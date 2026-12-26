@@ -1,44 +1,8 @@
 #include "common.h"
+#include "structs/hero.h"
 
-/* the hero object, with the fields this function reads */
-typedef struct {
-    u8  pad00[0x20];
-    f32 axis20[4];
-    u8  pad30[0x50];
-    f32 position[4];
-    u8  pad90[0x156];
-    s16 f1E6;
-    u8  pad1E8[8];
-    s16 air_frames;
-    u8  pad1F2[0x26];
-    s16 f218;
-    u8  pad21A[0x16];
-    f32 contact_a[4];
-    f32 contact_b[4];
-    f32 f250;
-    f32 f254;
-    u8  pad258[0xC];
-    f32 radius;
-    u8  pad268[4];
-    s32 collision_id;
-    u8  pad270[0x17];
-    u8  collision_flag;
-    u8  pad288[0x38];
-    f32 axis2C0[4];
-    u8  pad2D0[0x1FC0];
-    s32 object;
-    u8  pad2294[8];
-    s32 control_mode;
-    u8  pad22A0[0x14];
-    u8  f22B4;
-    u8  pad22B5[0xE];
-    u8  f22C3;
-    u8  pad22C4[0x23A];
-    s16 f24FE;
-} Hero;
 
 /* -G8 is required for the movement-mode flag at D_001A8FF0. */
-extern Hero g_hero_state;
 extern char g_collision_quad[];
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern void vec_clear_128(void *);
@@ -68,56 +32,56 @@ int ResolveHeroPositionCollisions(int reason)
     int n;
     int hit;
 
-    if (g_hero_state.air_frames)
+    if (g_hero.collision_off_frames)
         return 1;
 
-    qcopy(old, g_hero_state.position);
+    qcopy(old, g_hero.motion.pos);
     vec_clear_128(move);
-    if (g_hero_state.f24FE) {
+    if (g_hero.path_constrain_pending) {
         hero_check_timed_condition();
-        g_hero_state.f24FE = 0;
+        g_hero.path_constrain_pending = 0;
     }
 
     grounded = 0;
-    if (FastVecDot(g_hero_state.axis20, g_hero_state.axis2C0) > -0.92f)
+    if (FastVecDot(&g_hero.rot_matrix[8], g_hero.gravity_dir) > -0.92f)
         grounded = 1;
 
-    if (g_hero_state.control_mode != 0x11) {
-        if (g_hero_state.f22C3 || g_hero_state.f218 || grounded) {
-            if (g_hero_state.f22B4 == 2) {
+    if (g_hero.state.control_mode != HERO_MODE_SWIM) {
+        if (g_hero.gravity_mode || g_hero.ground_tilt_timer || grounded) {
+            if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
                 cam_offset_point_in_view_space(move, move, 5.0f);
-            } else if (g_hero_state.f22C3 == 1 || g_hero_state.f218) {
+            } else if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL || g_hero.ground_tilt_timer) {
                 hero_build_relative_point(move, 0, 0.0f, 0.0f, 0.6f);
             } else if (g_hero_height_zone_active) {
                 cam_offset_point_in_view_space(move, move, 0.77f);
             } else {
-                hero_build_relative_point(move, 0, 0.0f, 0.0f, g_hero_state.f254);
+                hero_build_relative_point(move, 0, 0.0f, 0.0f, g_hero.capsule_bottom);
             }
         } else {
-            move[2] = g_hero_state.f254;
+            move[2] = g_hero.capsule_bottom;
         }
     }
-    FastVecAdd(g_hero_state.position, g_hero_state.position, move);
+    FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, move);
 
     for (n = 0; n < 8; n++) {
-        if (g_hero_state.control_mode == 0x11) {
-            if (!coll_test_point(0.6f, g_hero_state.position, 0x24, g_hero_state.object))
+        if (g_hero.state.control_mode == HERO_MODE_SWIM) {
+            if (!coll_test_point(0.6f, &g_hero.motion, 0x24, (s32)g_hero.moby))
                 break;
         } else {
-            if (g_hero_state.f22C3 || grounded) {
-                hit = coll_test_point(g_hero_state.radius, g_hero_state.position, 0x24,
-                                    g_hero_state.object) |
-                      (g_hero_state.f1E6 ? 0 : coll_process_triangles(g_hero_state.radius,
-                                                           g_hero_state.position));
+            if (g_hero.gravity_mode || grounded) {
+                hit = coll_test_point(g_hero.capsule_radius, &g_hero.motion, 0x24,
+                                    (s32)g_hero.moby) |
+                      (g_hero.unk_1E6 ? 0 : coll_process_triangles(g_hero.capsule_radius,
+                                                           &g_hero.motion));
             } else {
-                float height = g_hero_state.f250 - g_hero_state.f254;
+                float height = g_hero.capsule_top - g_hero.capsule_bottom;
 
                 if (height < 0.05f)
                     height = 0.05f;
-                hit = func_L00_002E0200(g_hero_state.radius, height, g_hero_state.position, 0x24,
-                                        g_hero_state.object) |
-                      (g_hero_state.f1E6 ? 0 : coll_process_triangles(g_hero_state.radius,
-                                                           g_hero_state.position));
+                hit = func_L00_002E0200(g_hero.capsule_radius, height, &g_hero.motion, 0x24,
+                                        (s32)g_hero.moby) |
+                      (g_hero.unk_1E6 ? 0 : coll_process_triangles(g_hero.capsule_radius,
+                                                           &g_hero.motion));
             }
             if (!hit)
                 break;
@@ -126,17 +90,17 @@ int ResolveHeroPositionCollisions(int reason)
         {
             char *collision = g_collision_quad;
 
-            qcopy(g_hero_state.position, collision);
-            qcopy(g_hero_state.contact_a, collision + 0x10);
-            qcopy(g_hero_state.contact_b, collision - 0x10);
-            g_hero_state.collision_flag = 1;
-            g_hero_state.collision_id = *(s32 *)(collision - 0x18);
+            qcopy(g_hero.motion.pos, collision);
+            qcopy(g_hero.wall_contact_normal, collision + 0x10);
+            qcopy(g_hero.wall_contact_point, collision - 0x10);
+            g_hero.wall_hit = 1;
+            *(s32 *)&g_hero.coll_hit_moby = *(s32 *)(collision - 0x18);
         }
     }
 
-    FastVecSub(g_hero_state.position, g_hero_state.position, move);
-    FastVecSub(delta, g_hero_state.position, old);
-    if (FastVecLength(delta) > g_hero_state.radius * 1.5f) {
+    FastVecSub(g_hero.motion.pos, g_hero.motion.pos, move);
+    FastVecSub(delta, g_hero.motion.pos, old);
+    if (FastVecLength(delta) > g_hero.capsule_radius * 1.5f) {
         if (reason == 15) {
             if (delta[0] > 512.0f)
                 delta[0] = 512.0f;
@@ -150,8 +114,8 @@ int ResolveHeroPositionCollisions(int reason)
                 delta[2] = 512.0f;
             else if (delta[2] < -512.0f)
                 delta[2] = -512.0f;
-            vec_scale_to_length(delta, delta, g_hero_state.radius);
-            FastVecAdd(g_hero_state.position, old, delta);
+            vec_scale_to_length(delta, delta, g_hero.capsule_radius);
+            FastVecAdd(g_hero.motion.pos, old, delta);
         }
         return -1;
     }

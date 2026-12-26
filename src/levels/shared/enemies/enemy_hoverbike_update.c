@@ -1,4 +1,25 @@
 #include "common.h"
+#include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct EnemyHoverbikeVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ u8 pad_34[0x58];
+    /* 0x8C */ void *unk_8C;
+    /* 0x90 */ f32 unk_90;
+    /* 0x94 */ u8 pad_94[0x14];
+    /* 0xA8 */ f32 target_distance;
+    /* 0xAC */ u8 pad_AC[0x64];
+    /* 0x110 */ void *path;
+    /* 0x114 */ u8 pad_114[0x4C];
+    /* 0x160 */ void *unk_160;
+    /* 0x164 */ void *leader;
+    /* 0x168 */ u8 pad_168[0x50];
+    /* 0x1B8 */ s32 unk_1B8;
+    /* 0x1BC */ u8 pad_1BC[0x88];
+    /* 0x244 */ s32 unk_244;
+} EnemyHoverbikeVars;
 
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { Quad v[3]; } __attribute__((aligned(16))) Axes4045E0;
@@ -32,9 +53,9 @@ extern void FindNearestRoutePoint(u8 *, u8 *, void *, void *, void *, void *);
    nearest path node and, after 300 frames, leaves for the leader once it is 5 units away and
    out of sight; state 4 drops both targets. The leader's own state can hold it entirely. */
 /* Updates the enemy hoverbike that follows a race path behind its leader. */
-void enemy_hoverbike_update(u8 *bike)
+void enemy_hoverbike_update(Moby *bike)
 {
-    u8 *vars = *(u8 **)(bike + 0x68);
+    EnemyHoverbikeVars *vars = bike->pvars;
     u8 *leader;
     u8 *leader_vars;
     u8 *pos;
@@ -53,39 +74,39 @@ void enemy_hoverbike_update(u8 *bike)
     int j;
     f32 *phase_ptr;
 
-    *(f32 *)(bike + 0x2C) = *(f32 *)(*(u8 **)(bike + 0x24) + 0x24) * 0.25f;
-    bike[0x30] = 0xFF;
-    *(s16 *)(bike + 0x32) = 0x7F;
-    if (bike[0x31] != 0 && fast_vec_dist(bike + 0x10, g_camera_l04_position) < 9.0f) {
+    bike->scale = bike->pclass->scale * 0.25f;
+    bike->update_dist = 0xFF;
+    bike->draw_dist = 0x7F;
+    if (bike->in_view != 0 && fast_vec_dist(bike->position, g_camera_l04_position) < 9.0f) {
         moby_update_ground_check(bike);
-        bike[0x6F] = 8;
+        bike->shadow_range = 8;
     }
-    if (*(u8 **)(vars + 0x164) != 0) {
-        if ((*(u8 **)(vars + 0x164))[0x20] == 1 || (*(u8 **)(vars + 0x164))[0x20] == 4 || (*(u8 **)(vars + 0x164))[0x20] == 0)
+    if (vars->leader != 0) {
+        if ((((u8 *)vars->leader))[0x20] == 1 || (((u8 *)vars->leader))[0x20] == 4 || (((u8 *)vars->leader))[0x20] == 0)
             return;
-        if ((*(u8 **)(vars + 0x164))[0x20] == 2 && (u8)((*(u8 **)(vars + 0x164))[0xBC] - 5) < 2)
-            (*(s32 *)(vars + 0x1B8))++;
+        if ((((u8 *)vars->leader))[0x20] == 2 && (u8)((((u8 *)vars->leader))[0xBC] - 5) < 2)
+            (vars->unk_1B8)++;
     }
-    switch (bike[0x20]) {
+    switch (bike->state) {
     case 0:
-        if (coll_test_point(bike + 0x10, 4, bike, *(f32 *)(vars + 0x90)))
-            *(Quad *)(bike + 0x10) = g_collision_quad;
-        *(Quad *)(vars + 0xB0) = *(Quad *)(bike + 0x10);
-        *(Quad *)(vars + 0xC0) = *(Quad *)(bike + 0xF0);
-        dst = vars + 0x200;
-        phases = (f32 *)(vars + 0x184);
+        if (coll_test_point(bike->position, 4, bike, vars->unk_90))
+            *(Quad *)bike->position = g_collision_quad;
+        *(Quad *)((u8 *)vars + 0xB0) = *(Quad *)bike->position;
+        *(Quad *)((u8 *)vars + 0xC0) = *(Quad *)bike->rot;
+        dst = (u8 *)vars + 0x200;
+        phases = (f32 *)((u8 *)vars + 0x184);
         racer_compute_route_lengths(bike);
-        bike[0x20] = 1;
-        *(s32 *)(vars + 0x30) = 0;
+        bike->state = 1;
+        vars->unk_30 = 0;
         axis_row0 = g_hoverbike_axes.v[0];
         axis_row1 = g_hoverbike_axes.v[1];
         axis_row2 = g_hoverbike_axes.v[2];
-        *(u16 *)(bike + 0x34) |= 0x41;
-        bike[0x62] = 1;
+        bike->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+        bike->lod_dist = 1;
         u.axes.v[0] = axis_row0;
         u.axes.v[1] = axis_row1;
         u.axes.v[2] = axis_row2;
-        scale = *(f32 *)(bike + 0x2C) / *(f32 *)(*(u8 **)(bike + 0x24) + 0x24);
+        scale = bike->scale / bike->pclass->scale;
         src = (u8 *)&u.axes;
         for (i = 2; i >= 0; i--) {
             FastVecScale(dst, src, scale);
@@ -99,7 +120,7 @@ void enemy_hoverbike_update(u8 *bike)
     case 1:
         break;
     case 2:
-        if (*(u8 **)(vars + 0x164) != 0 && (*(u8 **)(vars + 0x164))[0x20] == 2 && (*(u8 **)(vars + 0x164))[0xBC] == 0)
+        if (vars->leader != 0 && (((u8 *)vars->leader))[0x20] == 2 && (((u8 *)vars->leader))[0xBC] == 0)
             return;
         UpdateRouteFollowerPace(bike, vars);
         racer_update_boost_pad_contact(bike, vars);
@@ -108,35 +129,35 @@ void enemy_hoverbike_update(u8 *bike)
         racer_update_bike_lean(bike, vars);
         return;
     case 3:
-        if (*(u16 *)(bike + 0x96) == 0) {
-            nearest_point = FindNearestRoutePointIndex(bike, *(u8 **)(vars + 0x110), 1);
-            *(Quad *)(bike + 0x10) = *(Quad *)(*(u8 **)(vars + 0x110) + nearest_point * 16 + 0x10);
-            target_distance = IntToFloat(nearest_point) * *(f32 *)(*(u8 **)(vars + 0x110) + 0x1C) +
-                (*(s32 *)(vars + 0x244) != 0 ? 15.0f : 5.0f);
-            *(f32 *)(vars + 0xA8) = target_distance;
-            anim_sample_key_track(target_distance, *(f32 *)(*(u8 **)(vars + 0x110) + 0x1C), *(u8 **)(vars + 0x110),
-                          vars + 0x114, vars + 0x118, vars + 0xF0);
+        if (bike->state_time == 0) {
+            nearest_point = FindNearestRoutePointIndex(bike, vars->path, 1);
+            *(Quad *)bike->position = *(Quad *)(((u8 *)vars->path) + nearest_point * 16 + 0x10);
+            target_distance = IntToFloat(nearest_point) * *(f32 *)(((u8 *)vars->path) + 0x1C) +
+                (vars->unk_244 != 0 ? 15.0f : 5.0f);
+            vars->target_distance = target_distance;
+            anim_sample_key_track(target_distance, *(f32 *)(((u8 *)vars->path) + 0x1C), vars->path,
+                          (u8 *)vars + 0x114, (u8 *)vars + 0x118, (u8 *)vars + 0xF0);
         }
-        if (*(u16 *)(bike + 0x96) >= 300 && (leader = *(u8 **)(vars + 0x164)) != 0) {
-            pos = bike + 0x10;
+        if (bike->state_time >= 300 && (leader = vars->leader) != 0) {
+            pos = bike->position;
             leader_vars = *(u8 **)(leader + 0x68);
             FastVecSub(u.d, pos, leader + 0x10);
             if (fast_bsphere_check(pos, 60.0f) == -1 && FastVecDot(u.d, u.d) > 25.0f) {
-                *(s32 *)(bike + 0x98) = *(s32 *)(*(u8 **)(bike + 0x24) + 0x10);
-                *(u16 *)(bike + 0x34) = (*(u16 *)(bike + 0x34) & 0xFFBE) | 0x1400;
-                if (*(u8 **)(vars + 0x8C) != 0)
-                    *(u16 *)(*(u8 **)(vars + 0x8C) + 0x34) &= 0xFFBE;
-                FindNearestRoutePoint(bike, leader_vars, vars + 0x120, vars + 0x124, vars + 0x11C, *(void **)(vars + 0x160));
-                bike[0x20] = 2;
+                bike->collision = bike->pclass->collision;
+                bike->flags = (bike->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1400;
+                if (vars->unk_8C != 0)
+                    *(u16 *)(((u8 *)vars->unk_8C) + 0x34) &= 0xFFBE;
+                FindNearestRoutePoint(bike, leader_vars, (u8 *)vars + 0x120, (u8 *)vars + 0x124, (u8 *)vars + 0x11C, vars->unk_160);
+                bike->state = 2;
             }
         }
-        (*(u16 *)(bike + 0x96))++;
+        (bike->state_time)++;
         break;
     case 4:
-        *(s32 *)(bike + 0x48) = 0;
-        if (*(u8 **)(vars + 0x8C) != 0)
-            *(s32 *)(*(u8 **)(vars + 0x8C) + 0x48) = 0;
-        bike[0x20] = 1;
+        bike->anim_speed = 0;
+        if (vars->unk_8C != 0)
+            *(s32 *)(((u8 *)vars->unk_8C) + 0x48) = 0;
+        bike->state = 1;
         break;
     }
 }

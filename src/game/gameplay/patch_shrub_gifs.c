@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct {
@@ -61,16 +62,9 @@ extern int snd_compute_falloff(void *curve, float distance, float near_distance,
 
 extern u8 g_sound_state[];
 
-extern u8 g_hero_state_vectors[];
 
 extern u8 g_sound_voice_records[];
 
-typedef struct {
-    u8 pad0[4640];
-    u32 field4640;
-    u8 gap[4204];
-    u32 field8848;
-} NativeView;
 
 extern int F29eece9b_FUN_002E5AD0(char *p, int a1, char *a2, int a3, int a4);
 
@@ -332,8 +326,8 @@ s32 snd_find_free_voice(s32 id)
     s32 limit;
 
     limit = 52;
-    if (id == 0 || (((NativeView *)&g_hero_state_vectors)->field8848 != (u32)id &&
-                    ((NativeView *)&g_hero_state_vectors)->field4640 != (u32)id))
+    if (id == 0 || ((u32)g_hero.moby != (u32)id &&
+                    (u32)g_hero.items[0].moby != (u32)id))
         limit = 42;
 
     id = 0;

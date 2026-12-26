@@ -73,7 +73,7 @@ extern float math_random_angle(void);
 extern Link *moby_get_private_value_0(void *);
 extern void mat_get_euler_angles(float *, float *);
 extern float fast_arc_tan(float, float);
-extern struct { char pad[0x80]; float x, y; } g_hero_state;
+extern struct { char pad[0x80]; float x, y; } g_hero;
 extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
 extern void AddMobyToIndexList(void *, short *, short);
 
@@ -102,7 +102,7 @@ MobyView *dark_sheep_spawn_from_object_us2(MobyView *source) {
             mat_get_euler_angles(mtx, dark_sheep->rot);
         } else {
             vec_clear_128(dark_sheep->rot);
-            dark_sheep->rot[2] = fast_arc_tan(dark_sheep->pos[0] - g_hero_state.x, dark_sheep->pos[1] - g_hero_state.y);
+            dark_sheep->rot[2] = fast_arc_tan(dark_sheep->pos[0] - g_hero.x, dark_sheep->pos[1] - g_hero.y);
         }
         dark_sheep->state = 1;
         vars->f56 = 0;

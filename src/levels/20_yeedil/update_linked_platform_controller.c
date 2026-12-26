@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern char *g_group_l20_member_table;
 extern char *g_linked_moby_table;
@@ -9,7 +10,6 @@ extern u32 g_level_mode __attribute__((nosda));
 extern float g_level_shared_float;
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
-extern float g_hero_position[];
 extern int g_boss_timer;
 extern int g_hero_vehicle_mode;
 extern int MemcardSave(int, int);
@@ -34,7 +34,7 @@ void UpdateLinkedPlatformController(Moby *moby) {
     if (g_level_mode < 2) g_level_shared_float = 85.0f;
     switch (moby->state) {
     case 0: {
-        char *other_moby;
+        Moby *other_moby;
         save_offset = g_current_map_index * 16;
         state[8] = g_level_mode;
         state[5] = 0;
@@ -43,29 +43,29 @@ void UpdateLinkedPlatformController(Moby *moby) {
         if ((g_moby_group_flags[state[1] + save_offset] & 0x80) == 0) {
             state[0x1F] = 0;
             other_moby = (char *)((state[0x1C] << 8) + (u32)g_group_l20_member_table);
-            *(float *)(state + 0x1D) = *(float *)(other_moby + 0x18);
-            *(float *)(other_moby + 0x18) += 20.0f;
+            *(float *)(state + 0x1D) = other_moby->position[2];
+            other_moby->position[2] += 20.0f;
         } else state[0x1F] = 1;
         moby_set_state(moby, 1, -1);
         break;
     }
     case 1: {
-        char *other_moby;
+        Moby *other_moby;
         if (state[0x23] == 0 &&
             (g_moby_group_flags[state[2] + g_current_map_index * 16] & 0x80) != 0 &&
-            IsPointInCuboid(g_hero_position, state[10]) != 0) {
+            IsPointInCuboid((&g_hero.motion), state[10]) != 0) {
             state[0x23] = 1;
             MemcardSave(0, -1);
         }
         if (g_level_mode == 2) {
             if (state[4] == 0) {
-                if (IsPointInCuboid(g_hero_position, state[0x18])) {
+                if (IsPointInCuboid((&g_hero.motion), state[0x18])) {
                     state[4] = 1;
                     script_queue_keyed_request(state[0x20], -1);
                 }
             }
         }
-        if (IsPointInCuboid(g_hero_position, state[11]) != 0) {
+        if (IsPointInCuboid((&g_hero.motion), state[11]) != 0) {
             if (g_moby_group_flags[state[1] + g_current_map_index * 16] & 0x80) return;
             moby_mark_table_entry_flagged(state[1]);
             if (state[0x13] >= 0)
@@ -80,12 +80,12 @@ void UpdateLinkedPlatformController(Moby *moby) {
         if (*(u8 *)(g_group_l20_member_table + state[0x1B] * 0x100 + 0xBC) == 1) return;
         if (state[0x1F] != 0) return;
         other_moby = g_group_l20_member_table + state[0x19] * 0x100;
-        if (other_moby != 0 && *(s16 *)(other_moby + 0xAA) == MOBY_CLASS_MEGACORP_HOVER_TANK &&
-            *(u8 *)(other_moby + 0x20) != 0xFE && *(u8 *)(other_moby + 0x20) != 0xFD) return;
+        if (other_moby != 0 && other_moby->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK &&
+            other_moby->state != MOBY_FREE && other_moby->state != MOBY_DELETED) return;
         other_moby = g_group_l20_member_table + state[0x1A] * 0x100;
-        if (other_moby != 0 && *(s16 *)(other_moby + 0xAA) == MOBY_CLASS_MEGACORP_HOVER_TANK) {
-            int status = *(u8 *)(other_moby + 0x20);
-            if (status != 0xFE && *(u8 *)(other_moby + 0x20) != 0xFD) return;
+        if (other_moby != 0 && other_moby->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK) {
+            int status = other_moby->state;
+            if (status != 0xFE && other_moby->state != MOBY_DELETED) return;
         }
         moby_set_state(moby, 7, -1);
         break;
@@ -103,12 +103,12 @@ movement_callback:
         gfx_add_draw_callback_third((void (*)(void *))moby_set_scaled_speed_capped, moby);
         break;
     case 4: {
-        char *other_moby;
+        Moby *other_moby;
         s32 *entry = (s32 *)((u32)state + (state[15] * 4));
         other_moby = g_linked_moby_table + entry[9] * 0x80;
         load_scene_chunk(state[8], state[0x21]);
         moby_mark_table_entry_flagged(state[0]);
-        hero_reset_position_and_direction(other_moby + 0x30, other_moby + 0x70, 0x6F, 1);
+        hero_reset_position_and_direction(&other_moby->update_dist, &other_moby->height_min, 0x6F, 1);
         hero_load_state_by_game_mode(0);
         state[7] = 1;
         g_hero_timer_trigger_a = 1.0f;
@@ -157,12 +157,12 @@ movement_callback:
         break;
     }
     case 7: {
-        char *other_moby;
+        Moby *other_moby;
         if (flag_set_first_pending(moby)) {
             other_moby = g_group_l20_member_table + state[0x1B] * 0x100;
-            other_moby[0xBC] = 1;
+            other_moby->unk_BC = 1;
             {
-                int duration = *(int *)(*(char **)(other_moby + 0x68) + 0x2C);
+                int duration = *(int *)(((char *)other_moby->pvars) + 0x2C);
                 state[0x1F] = 1;
                 state[6] = duration;
                 state[0x1E] = duration;

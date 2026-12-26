@@ -1,6 +1,15 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct Part2Vars {
+    /* 0x00 */ u8 pad_00[0x6C];
+    /* 0x6C */ s32 alpha;
+    /* 0x70 */ u8 pad_70[0xC];
+    /* 0x7C */ s32 unk_7C;
+} Part2Vars;
+
 extern int ref_L00_003DD2B8_00(void *);
 extern int ref_L00_003DD2B8_01(float);
 extern void ref_L00_003DD2B8_02(void *, void *, void *);
@@ -304,7 +313,7 @@ extern void gfx_draw_directional_sprite(char *pos, int a1, int a2, float f12, fl
 /* Effect update by state: 1 starts the burst (one random-angle puff), 2 counts the timer down and draws the two fade rings. */
 void part_l00_update_burst_effect(Moby *obj)
 {
-    char *vars = obj->pvars;
+    Part2Vars *vars = obj->pvars;
     Quad640 pos;
     float zero, scale;
     int n;
@@ -312,22 +321,22 @@ void part_l00_update_burst_effect(Moby *obj)
     switch (obj->state) {
     case 1:
         pos = *(Quad640 *)obj->position;
-        gfx_draw_tapered_ribbon(0.0f, 0.85f, 0.25f, &pos, vars + 0x10, 0x103080, 4);
+        gfx_draw_tapered_ribbon(0.0f, 0.85f, 0.25f, &pos, (char *)vars + 0x10, 0x103080, 4);
         scale = obj->scale * 95.0f;
         n = func_0031A768_1(0x5F, 0x6F) >> 2;
         gfx_draw_camera_facing_sprite(obj->position, 0x103080, scale, n, func_0031A888_1(), (char *)0xB, 2, -1.0f);
         break;
     case 2:
-        if (--*(int *)(vars + 0x6C) <= 0)
-            *(int *)(vars + 0x6C) = 0;
+        if (--vars->alpha <= 0)
+            vars->alpha = 0;
         zero = 0.0f;
         pos = *(Quad640 *)obj->position;
-        gfx_draw_tapered_ribbon(zero, 0.85f, 0.25f, &pos, vars + 0x10, 0x103080, 4);
-        if (*(int *)(vars + 0x7C) == 0) {
-            gfx_draw_directional_sprite(obj->position, 0x103080, *(int *)(vars + 0x6C),
-                              obj->scale * 45.0f, zero, (char *)0xB, 2, vars + 0x50);
-            gfx_draw_directional_sprite(obj->position, 0x3F3F3F, *(int *)(vars + 0x6C),
-                              obj->scale * 33.75f, zero, (char *)0xB, 2, vars + 0x50);
+        gfx_draw_tapered_ribbon(zero, 0.85f, 0.25f, &pos, (char *)vars + 0x10, 0x103080, 4);
+        if (vars->unk_7C == 0) {
+            gfx_draw_directional_sprite(obj->position, 0x103080, vars->alpha,
+                              obj->scale * 45.0f, zero, (char *)0xB, 2, (char *)vars + 0x50);
+            gfx_draw_directional_sprite(obj->position, 0x3F3F3F, vars->alpha,
+                              obj->scale * 33.75f, zero, (char *)0xB, 2, (char *)vars + 0x50);
         }
         break;
     }

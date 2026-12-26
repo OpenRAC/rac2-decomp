@@ -90,11 +90,6 @@ typedef struct FighterState {
     int route_node_count;
 
 } FighterState;
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
-#define H(p,o) (*(short *)((char *)(p)+(o)))
-#define U(p,o) (*(u8 *)((char *)(p)+(o)))
 extern char *g_moby_l17_pool;
 extern float g_snapper_init_value __attribute__((sda)),g_snapper_float_param_c __attribute__((sda)),g_snapper_init_value_b __attribute__((sda));
 extern char g_tether_origin_pos[];
@@ -111,7 +106,7 @@ extern int weapon_select_aim_target(void *,int,void *,int,float,float);
    the ground check when near the tether, applies incoming damage and picks an aim target. */
 void snapper_init_state_check_hits(Moby *moby)
 {
-    FighterState *pvars=(FighterState *)P(moby,0x68);
+    FighterState *pvars=(FighterState *)moby->pvars;
     char *hit_record;
     int platform_index;
     float vf80;
@@ -131,13 +126,13 @@ void snapper_init_state_check_hits(Moby *moby)
     float vf13C;
     float vf30;
     float vf118;float e48;int v;
-    if(!U(moby,0x20)) {register float t;float o1, o2, o3, o4, o5, o6; /* FAKEMATCH: `register` keeps t live to the end of its scope (-frac2-register-scope, retail's $f20); no-code copy chain of the 1.0 for state->f30 (tied in local-alloc, deleted by reload); its quantity holds $f2 over the init window like retail */int c1,c7,cE,cD,c8,c9,c3,c20,c12,c4,c6,c60;
-        F(moby,0x2c)=F(P(moby,0x24),0x24)*0.85f;
+    if(!moby->state) {register float t;float o1, o2, o3, o4, o5, o6; /* FAKEMATCH: `register` keeps t live to the end of its scope (-frac2-register-scope, retail's $f20); no-code copy chain of the 1.0 for state->f30 (tied in local-alloc, deleted by reload); its quantity holds $f2 over the init window like retail */int c1,c7,cE,cD,c8,c9,c3,c20,c12,c4,c6,c60;
+        moby->scale=moby->pclass->scale*0.85f;
         platform_index=pvars->platform_index;
-        if((unsigned)(platform_index+1)>=2) F(moby,0x18)=F(g_moby_l17_pool+platform_index*256,0x18)+1.4f;
+        if((unsigned)(platform_index+1)>=2) moby->position[2]=*(float *)((u8 *)(g_moby_l17_pool+platform_index*256) + 0x18)+1.4f;
         pvars->start_position.q=*(Q *)moby->position;
         pvars->f110=g_snapper_init_value;
-        pvars->start_position.f[3]=F(moby,0xf8);pvars->f6E8=0;pvars->f6EC=0;
+        pvars->start_position.f[3]=moby->rot[2];pvars->f6E8=0;pvars->f6EC=0;
 t=15.0f;pvars->f48=FloatToInt(t);pvars->f4A=FloatToInt(12.8f);
 /*BEGIN*/
 o1=1.0f; /* FAKEMATCH: see o1..o6 */
@@ -204,16 +199,16 @@ pvars->f98=0;
         
         if((unsigned)(pvars->platform_index+1)<2) moby_set_state(moby,3,0);else moby_set_state(moby,1,5);
         pvars->f730=1;pvars->claim_slot=pvars->f744;
-        if(pvars->f744) I(pvars->f744,0)=-1;
+        if(pvars->f744) *(int *)((u8 *)pvars->f744 + 0)=-1;
         pvars->route_node_count=path_build_route_nodes(moby,pvars->path_index,(char *)pvars+0x280,32);
     }
-    if(U(moby,0x31) && fast_vec_dist(moby->position,g_tether_origin_pos)<24.0f) {moby_update_ground_check(moby);U(moby,0x6f)=22;}
+    if(moby->in_view && fast_vec_dist(moby->position,g_tether_origin_pos)<24.0f) {moby_update_ground_check(moby);moby->shadow_range=22;}
     hit_record=moby_get_hit(moby,0x10000,1);
-    if(hit_record && P(hit_record,0x20) && (H(P(hit_record,0x20),0xaa)==0x31a /* moby class 794 */ || H(P(hit_record,0x20),0xaa)==0x1256 /* moby class 4694 */ || H(P(hit_record,0x20),0xaa)==0x1305 /* moby class 4869 */)) goto impact;
-    if(U(moby,0x20)!=1) moby_apply_damage_to_object(moby,(char *)pvars+0x60,0);
+    if(hit_record && *(char **)((u8 *)hit_record + 0x20) && (*(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x31a /* moby class 794 */ || *(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x1256 /* moby class 4694 */ || *(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x1305 /* moby class 4869 */)) goto impact;
+    if(moby->state!=1) moby_apply_damage_to_object(moby,(char *)pvars+0x60,0);
     goto damage;
 impact:
-    if(hit_record) U(moby,0xa8)=255;
+    if(hit_record) moby->hit_slot=255;
 damage:;
     pvars->f69E=weapon_select_aim_target(moby,pvars->f680,0,0,0.0f,0.0f);
     pvars->f6A4=pvars->f250;

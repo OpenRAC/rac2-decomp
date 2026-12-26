@@ -9,18 +9,19 @@
  */
 
 #include "common.h"
+#include "structs/hero.h"
 
 /* Adapted from Lombyte's project (GPL-3.0): src/assembly/textbin/ui/map/draw_map_overlay.c. */
-struct DmaTag { u32 tag, addr, vif0, vif1; };
-struct TagPtr { struct DmaTag *p; };
+typedef struct DmaTag { u32 tag, addr, vif0, vif1; } DmaTag;
+typedef struct TagPtr { DmaTag *p; } TagPtr;
 typedef struct { s32 flags; u8 pad4[12]; } MapIdFlags;
 
-struct ScreenOffsets {
+typedef struct ScreenOffsets {
     s32 width, height;
     u8 pad8[8];
     s32 x;
     s32 y;
-};
+} ScreenOffsets;
 
 typedef struct {
     s16 id; /* 0x00 */
@@ -66,15 +67,6 @@ typedef struct {
     s32 texture_address; /* 0x24C */
 } MapOverlayState;
 
-typedef struct {
-    u8 pad0[0x80];
-    f32 x; /* 0x80 */
-    f32 y; /* 0x84 */
-    u8 pad88[0x10];
-    f32 angle; /* 0x98 */
-    u8 pad9C[0x2200];
-    s32 mode; /* 0x229C */
-} MapPlayerState;
 
 typedef struct {
     s16 pad0;
@@ -105,10 +97,9 @@ typedef struct {
 } MapIconBounds;
 
 
-extern struct TagPtr g_dma_packet_cursor MACRO_ADDR;
-extern struct ScreenOffsets g_screen_width MACRO_ADDR;
+extern TagPtr g_dma_packet_cursor MACRO_ADDR;
+extern ScreenOffsets g_screen_width MACRO_ADDR;
 extern MapOverlayState g_map_overlay_state NOT_SDA;
-extern MapPlayerState g_hero_state NOT_SDA;
 extern MapTextureTables g_hud_state MACRO_ADDR;
 extern MapIdFlags g_map_id_flags[] NOT_SDA;
 extern struct { u8 pad[0x150]; u16 size[2]; } g_screen_adjust_offsets NOT_SDA;
@@ -162,7 +153,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
     } label_buffer;
     FontWindow text_window;
     s32 map_x0, map_y0, map_x1, map_y1;
-    struct DmaTag *tag;
+    DmaTag *tag;
     u64 *packet_words;
     u64 background_tex0;
     u64 map_tex0;
@@ -263,7 +254,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
     packet_words[8] = ((bg_x1 + g_screen_width.x) - 8) | ((u64)((bg_y1 + g_screen_width.y) - 8) << 16) |
                       ((u64)g_map_overlay_state.z << 32);
     packet_words[9] = 0;
-    g_dma_packet_cursor.p = (struct DmaTag *)((u8 *)g_dma_packet_cursor.p + 0x50);
+    g_dma_packet_cursor.p = (DmaTag *)((u8 *)g_dma_packet_cursor.p + 0x50);
     VU1_addGSregister(8, 5);
     VU1_addGSregister(0x47, 0x60B);
 
@@ -290,7 +281,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
     packet_words[8] = ((map_x1 + g_screen_width.x) - 8) | ((u64)((map_y1 + g_screen_width.y) - 8) << 16) |
                       ((u64)g_map_overlay_state.z << 32);
     packet_words[9] = 0;
-    g_dma_packet_cursor.p = (struct DmaTag *)((u8 *)g_dma_packet_cursor.p + 0x50);
+    g_dma_packet_cursor.p = (DmaTag *)((u8 *)g_dma_packet_cursor.p + 0x50);
     VU1_addGSregister(0x47, 0x360B);
 
     if (g_map_overlay_state.show_markers != 0 && g_map_overlay_state.marks_enabled != 0) {
@@ -579,8 +570,8 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
 
             image_index = GetIconFrame(0xE99A, 5);
             draw_scale = ((overlay->zoom[overlay->selected_map] * 4.0f + 10.0f) * 0.75f) / 13.0f;
-            angle = g_hero_state.angle;
-            flip = g_hero_state.mode == 0xF;
+            angle = g_hero.motion.rot[2];
+            flip = g_hero.state.control_mode == HERO_MODE_GRIND;
             if (flip) {
                 angle = FastAddRotations(angle, 1.5707964f);
             }
@@ -588,9 +579,9 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
                 angle = 3.1415927f;
             else if (moby_get_current_variant_index() >= 0 && g_current_map_index == 7)
                 angle = g_map_variant_angles[moby_get_current_variant_index()];
-            if (!GetSpecialMapCoordinates(g_hero_state.x, g_hero_state.y,
+            if (!GetSpecialMapCoordinates(g_hero.motion.pos[0], g_hero.motion.pos[1],
                                &label_buffer.f[0], &label_buffer.f[1], g_current_map_index))
-                map_convert_world_to_map_position(g_hero_state.x, g_hero_state.y,
+                map_convert_world_to_map_position(g_hero.motion.pos[0], g_hero.motion.pos[1],
                               &label_buffer.f[0], &label_buffer.f[1], g_current_map_index);
             label_buffer.f[0] = (f32)map_x0 + label_buffer.f[0] * (f32)(map_x1 - map_x0);
             label_buffer.f[1] = (f32)map_y0 + label_buffer.f[1] * (f32)(map_y1 - map_y0);

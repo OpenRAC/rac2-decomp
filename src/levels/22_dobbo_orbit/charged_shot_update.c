@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 /* Retail state update, reconstructed from USA v1.01 level 22. */
@@ -7,13 +8,6 @@ typedef union { Quad q; float f[4]; } Vec;
 #define I32(p,o) (*(int *)((char *)(p)+(o)))
 #define S16(p,o) (*(short *)((char *)(p)+(o)))
 #define U8(p,o) (*(unsigned char *)((char *)(p)+(o)))
-typedef struct {
-    char prefix[0x80]; Vec position;
-    char gap90[8]; float angle;
-    char gap9c[0x2290-0x9c]; int object;
-    char gap2294[0x20]; unsigned char state;
-} Hero;
-extern Hero g_hero_state;
 extern char *g_player_slot_flag_hero __attribute__((sda)), *g_player_slot_flag_other __attribute__((sda));
 extern int g_charge_voice_player __attribute__((sda)), g_charge_voice_other __attribute__((sda));
 extern float g_charged_shot_turn_normal __attribute__((sda)), g_charged_shot_turn_alt __attribute__((sda));
@@ -62,12 +56,12 @@ void charged_shot_update(Moby *moby) {
     char **shot_slot = &g_player_slot_flag_other;
     int hit;
     float hit_radius, effect_scale, rotation_length, turn_rate;
-    if (I32(moby,0xB8)==g_hero_state.object) shot_slot=&g_player_slot_flag_hero;
+    if (I32(moby,0xB8)==(int)g_hero.moby) shot_slot=&g_player_slot_flag_hero;
     switch (U8(moby,0x20)) {
     case 0: {
         float charge, light_intensity, light_size;
         int r, g, b, count;
-        if (S16(pvars,0x2E) && (g_hero_state.state==2 || !S16(pvars,0x40))) {
+        if (S16(pvars,0x2E) && (g_hero.vehicle_mode==HERO_AS_GIANT_CLANK || !S16(pvars,0x40))) {
             if (!I32(pvars,0x10) && shot_slot==&g_player_slot_flag_other) { g_charged_shot_screen_effect.enabled=1; g_charged_shot_screen_effect.color=0xFFFF00; }
             charge=IntToFloat(++I32(pvars,0x10))*0.033333335f;
             if(charge>1.0f) charge=1.0f;
@@ -120,8 +114,8 @@ void charged_shot_update(Moby *moby) {
             if(S16(pvars,0x40)) { if(g_charge_voice_player!=-1) {snd_stop_voice(g_charge_voice_player);g_charge_voice_player=snd_start_in_slot(21,0,0);} }
             else if(g_charge_voice_other!=-1) {snd_stop_voice(g_charge_voice_other);g_charge_voice_other=snd_start_in_slot(21,0,0);}
             if(!g_hero_flag_a) {
-                F32(pvars,0)=FastCos(g_hero_state.angle)*0.6666667f;
-                F32(pvars,4)=FastSin(g_hero_state.angle)*0.6666667f;F32(pvars,8)=0.0f;U8(moby,0x20)=1;
+                F32(pvars,0)=FastCos(g_hero.motion.rot[2])*0.6666667f;
+                F32(pvars,4)=FastSin(g_hero.motion.rot[2])*0.6666667f;F32(pvars,8)=0.0f;U8(moby,0x20)=1;
             } else {FastVecScale(pvars,moby->rot_rows,2.0f);U8(moby,0x20)=1;}
             I32(pvars,0x14)=0;
         }
@@ -141,7 +135,7 @@ void charged_shot_update(Moby *moby) {
         quaternion_to_rotation_basis(&frame.rotation,frame.matrix);
         multiply_matrix3x3(moby->rot_rows,frame.matrix,moby->rot_rows);
         if(S16(pvars,0x40)) {
-            if(fast_vec_dist(&g_hero_state.position,moby->position)<g_charged_shot_hero_range) { I32(pvars,0x44)=0;S16(pvars,0x42)=0; }
+            if(fast_vec_dist((Vec *)g_hero.motion.pos,moby->position)<g_charged_shot_hero_range) { I32(pvars,0x44)=0;S16(pvars,0x42)=0; }
         } else {FastVecScale(&frame.motion,pvars+0x50,1.0f);vec_scale_to_length(&frame.scratch,&frame.motion,1.0f);qcopy(moby->rot_rows,&frame.scratch);}
         if(I32(pvars,0x44) && S16(pvars,0x40) && S16(pvars,0x42) && I32(pvars,0x14)>=6) {
             FastVecSub(&frame.scratch,moby->position,*(char **)(pvars+0x44)+0x10);
@@ -158,15 +152,15 @@ void charged_shot_update(Moby *moby) {
             effects[S16(pvars,0x2C)].radius*=0.39999998f;
             if(effects[S16(pvars,0x2C)].radius<0.0001f) {gfx_free_point_light(S16(pvars,0x2C));S16(pvars,0x2C)=-1;}
         }
-        if(I32(pvars,0x14)>50 || g_hero_state.state!=2) {
-            if(I32(moby,0xB8)==g_hero_state.object) {if(g_charge_voice_player!=-1){snd_stop_voice(g_charge_voice_player);g_charge_voice_player=-1;}}
+        if(I32(pvars,0x14)>50 || g_hero.vehicle_mode!=HERO_AS_GIANT_CLANK) {
+            if(I32(moby,0xB8)==(int)g_hero.moby) {if(g_charge_voice_player!=-1){snd_stop_voice(g_charge_voice_player);g_charge_voice_player=-1;}}
             else if(g_charge_voice_other!=-1){snd_stop_voice(g_charge_voice_other);g_charge_voice_other=-1;}
             DeleteMoby(*shot_slot);*shot_slot=0;return;
         }
         add_vectors(&frame.ground,moby->position,pvars);
         if(!S16(pvars,0x40) && gravity_get_center_distance(moby->position)-g_planet_radius<1.3f) arena_push_point_out(moby->position,1.3f);
         if(F32(moby,0x10)<2.0f || F32(moby,0x10)>1021.0f || F32(moby,0x14)<2.0f || F32(moby,0x14)>1021.0f || F32(moby,0x18)<2.0f || F32(moby,0x18)>1021.0f) {
-            if(I32(moby,0xB8)==g_hero_state.object) {if(g_charge_voice_player!=-1){snd_stop_voice(g_charge_voice_player);g_charge_voice_player=-1;}}
+            if(I32(moby,0xB8)==(int)g_hero.moby) {if(g_charge_voice_player!=-1){snd_stop_voice(g_charge_voice_player);g_charge_voice_player=-1;}}
             else if(g_charge_voice_other!=-1){snd_stop_voice(g_charge_voice_other);g_charge_voice_other=-1;}
             DeleteMoby(*shot_slot);*shot_slot=0;return;
         }

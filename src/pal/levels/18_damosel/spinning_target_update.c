@@ -4,6 +4,21 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpinningTargetVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x31];
+    /* 0x57 */ u8 unk_57;
+    /* 0x58 */ u8 unk_58;
+    /* 0x59 */ u8 unk_59;
+    /* 0x5A */ u8 pad_5A[0xA];
+    /* 0x64 */ f32 unk_64;
+    /* 0x68 */ s32 sound;
+} SpinningTargetVars;
+
 extern float FastAddRotations(float, float);
 extern int g_color_effect_freed_flag;
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
@@ -26,7 +41,7 @@ extern void gfx_update_color_fade_pal(void *, void *);
 
 /* Spinning target: plays its hum, turns, takes damage from hits with a flash and spins on until it is destroyed (PAL: 50 Hz speeds). */
 void spinning_target_update_pal(Moby *obj) {
-    u8 *state;
+    SpinningTargetVars *state;
     u8 *hit_flash;
     float damage;
 
@@ -34,27 +49,27 @@ void spinning_target_update_pal(Moby *obj) {
     state = obj->pvars;
     switch (obj->state) {
     case 0:
-        *(short *)(state + 0x24) = 0x12;
-        *(float *)(state + 0x20) = 18.0f;
+        state->unk_24 = 0x12;
+        state->unk_20 = 18.0f;
         moby_set_state(obj, 1, -1);
         return;
     case 1:
-        if (snd_is_voice_playing_for_owner(obj, *(s32 *)(state + 0x68)) == 0) {
-            *(s32 *)(state + 0x68) = PlayMobySound(0, 4, obj);
+        if (snd_is_voice_playing_for_owner(obj, state->sound) == 0) {
+            state->sound = PlayMobySound(0, 4, obj);
         }
-        hit_flash = state + 0x50;
+        hit_flash = (u8 *)state + 0x50;
         obj->rot[2] = FastAddRotations(obj->rot[2],
-                                               *(float *)(state + 0x64) * 0.0003490659f);
+                                               state->unk_64 * 0.0003490659f);
         damage = moby_update_aim_target_strength_pal(obj, moby_get_hit(obj, 0x230000, 0));
         if (damage > 0.0f) {
-            *(u8 *)(state + 0x57) = 0xFF;
-            *(u8 *)(state + 0x58) = 0x40;
-            *(u8 *)(state + 0x59) = 0;
+            state->unk_57 = 0xFF;
+            state->unk_58 = 0x40;
+            state->unk_59 = 0;
             gfx_start_color_fade_pal(obj, hit_flash);
-            *(float *)(state + 0x20) = *(float *)(state + 0x20) - damage;
+            state->unk_20 = state->unk_20 - damage;
         }
         gfx_update_color_fade_pal(obj, hit_flash);
-        obj->hit_slot = 0xFF;
+        obj->hit_slot = MOBY_NO_HIT;
         return;
     }
 }

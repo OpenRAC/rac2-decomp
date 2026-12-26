@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 typedef int Quad __attribute__((mode(TI)));
@@ -9,8 +10,7 @@ typedef struct {
     float distance, side_distance, up_distance, yaw[5];
 } Follow;
 extern Follow g_camera_follow_state;
-typedef struct {char prefix[0x80]; Vec pos, rot; char padA0[0x21f4]; int state; char pad2298[0x208]; int mode;} Hero;
-extern char g_hero_state[], g_hero_state_block[];
+typedef struct {char prefix[0x80]; Vec pos, rot; char padA0[0x21f4]; int state; char pad2298[0x208]; int mode;} HeroView;
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -22,7 +22,7 @@ void cam_update_follow_hero(void)
 {
     Vec dir, projection;
     Follow *follow = &g_camera_follow_state;
-    char *hero = g_hero_state_block;
+    char *hero = g_hero.gravity_dir;
     float d;
     int i;
     vec_scale_to_length(&dir, hero, -1.0f);
@@ -48,7 +48,7 @@ void cam_update_follow_hero(void)
     d = 1.0f / follow->side_distance;
     FastVecScale(&follow->side, &follow->side, d);
     follow->prev_pos.q = *(Quad *)(hero - 0x240);
-    { Hero *heroState = (Hero *)(hero - 0x2c0);
+    { HeroView *heroState = (HeroView *)(hero - 0x2c0);
     if (heroState->mode != 0x50 || heroState->state == 0x11) {
         follow->pos.f[0] = heroState->pos.f[0];
         follow->pos.f[1] = heroState->pos.f[1];
@@ -60,5 +60,5 @@ void cam_update_follow_hero(void)
     }
     }
     for (i = 0; i < 4; i++) follow->yaw[i] = follow->yaw[i + 1];
-    follow->yaw[i] = ((Hero *)g_hero_state)->rot.f[2];
+    follow->yaw[i] = g_hero.motion.rot[2];
 }

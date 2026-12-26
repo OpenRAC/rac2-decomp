@@ -7,7 +7,7 @@ typedef struct {
     char reserved_124C[0x107C];
     int value_22C8;
 } GameState;
-extern GameState g_hero_state;
+extern GameState g_hero;
 typedef struct {
     int mode, pad4, value;
     int padC[2];
@@ -71,7 +71,7 @@ void menu_close_and_save_choices_us2(void)
         int old = g_menu_choice_table[j];
         int selected = ((MenuState *)&g_pause_menu_state)->choices[j];
         if (old != selected)
-            ((SavedChoices *)&g_hero_state)->choices[j] = selected ? selected : 0x77;
+            ((SavedChoices *)&g_hero)->choices[j] = selected ? selected : 0x77;
     }
     g_vram_frame_base = ((MenuState *)&g_pause_menu_state)->value;
     Hud_SendResidentBank(0, g_hud_group_size_table->c[0], 0);

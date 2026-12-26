@@ -1,9 +1,10 @@
 #include "names.h"
 /* func_PAL_L00_0042EA98, the PAL copy of func_L00_00429568: the same C, where rename func_L00_002C42E0 becomes func_PAL_L00_002C4480; scale func_00283CF0(20.0f); rename func_L00_002D99A0 becomes func_00272198. */
 #include "common.h"
+#include "structs/hero.h"
 
-struct CamK_72D8 { int unused[4]; float vals[9]; };
-struct CamKeys { char pad[0x60]; float vals[8]; int ids[8]; };
+typedef struct CamK_72D8 { int unused[4]; float vals[9]; } CamK_72D8;
+typedef struct CamKeys { char pad[0x60]; float vals[8]; int ids[8]; } CamKeys;
 extern char *g_camera_def_table MACRO_ADDR;
 extern float g_hero_scalar_transition_value MACRO_ADDR;
 extern char *g_moby_array_base MACRO_ADDR;
@@ -13,7 +14,6 @@ extern int g_cinematic_phase_flag MACRO_ADDR;
 extern float g_fast_math_ratio;
 extern char g_hud_float_params[];
 extern char g_cam_follow_matrix[];
-extern char g_hero_state_block[];
 extern void cam_set_transition_frames(float);
 extern int FloatToInt(float);
 void matrix_mul_vec3(void *,void *,void *);
@@ -42,7 +42,7 @@ void cam_path_update_cinematic_pal(char *moby) {
     float ib;
     char *vars;
     char *motion;
-    struct CamK_72D8 *k;
+    CamK_72D8 *k;
     char *cam_def;
     char *path;
     short phase;
@@ -50,7 +50,7 @@ void cam_path_update_cinematic_pal(char *moby) {
 
     vars = *(char **)(moby + 0x70);
     motion = vars + 0x40;
-    k = (struct CamK_72D8 *)(vars + 0x58);
+    k = (CamK_72D8 *)(vars + 0x58);
     cam_def = *(char **)(g_camera_def_table + *(short *)(moby + 0x84) * 0x20 + 0x1C);
     g_cinematic_phase_flag = 1;
     phase = *(short *)(motion + 0x14);
@@ -84,7 +84,7 @@ void cam_path_update_cinematic_pal(char *moby) {
             } else {
                 FastVecSub(va, b + 0x10, position);
             }
-            FastVecScale(v1, g_hero_state_block, -1.0f);
+            FastVecScale(v1, g_hero.gravity_dir, -1.0f);
             vec_scale_to_length(moby, va, 1.0f);
             FastVecCross(moby + 0x10, moby, v1);
             vec_scale_to_length(moby + 0x10, moby + 0x10, 1.0f);
@@ -109,7 +109,7 @@ void cam_path_update_cinematic_pal(char *moby) {
             *(short *)(moby + 0x7E) = 4;
             g_cam_path_cinematic_flag = 0;
             if (*(int *)(cam_def + 0x4C) == 0) {
-                hero_l00_set_move_state_pal(0, 1);
+                hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
             }
         }
         if (*(int *)(cam_def + 0x40) == 0) {
@@ -129,7 +129,7 @@ void cam_path_update_cinematic_pal(char *moby) {
         float travelled;
         int finished;
         int i;
-        struct CamKeys *keys;
+        CamKeys *keys;
 
         path = g_launch_path_table[*(int *)(cam_def + 0x20)];
         qcopy(va, (moby + 0x30));
@@ -153,7 +153,7 @@ void cam_path_update_cinematic_pal(char *moby) {
                 return;
             }
         }
-        keys = (struct CamKeys *)cam_def;
+        keys = (CamKeys *)cam_def;
         i = 0;
         while (i < 7 && keys->ids[i] >= 0 && keys->ids[i + 1] >= 0) {
             if (*(int *)motion >= keys->ids[i] && *(int *)motion < keys->ids[i + 1]) {
@@ -205,7 +205,7 @@ void cam_path_update_cinematic_pal(char *moby) {
             Spline_AdvanceByDistance(h, v2, &ia, &ib, d, 0);
             FastVecSub(v1, v2, (moby + 0x30));
         }
-        FastVecScale(v2, g_hero_state_block, -1.0f);
+        FastVecScale(v2, g_hero.gravity_dir, -1.0f);
         vec_scale_to_length(moby, v1, 1.0f);
         FastVecCross(moby + 0x10, moby, v2);
         vec_scale_to_length(moby + 0x10, moby + 0x10, 1.0f);

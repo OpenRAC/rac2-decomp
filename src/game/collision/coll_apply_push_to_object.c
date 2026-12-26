@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 #ifndef RAC2_T_V4_002AD6F0
 #define RAC2_T_V4_002AD6F0
@@ -19,7 +20,6 @@ extern void copy_matrix_rotation(char *dst, char *src);
 extern void vec_clamp_length(char *vec, float x);
 extern char *moby_get_private_value_2(char *a);
 extern int moby_get_attachment_rotation_angles(char *unused, char *obj, char *arg2, char *arg3, char *arg4, char *arg5);
-extern char *g_hero_moby;
 
 /* Places a moby that rides a carrier moby: turns its position and rotation relative to the
    carrier into world space. With carrier flag bit 2 it also adds the carrier's vector at +0x10
@@ -49,7 +49,7 @@ int coll_apply_push_to_object(char *rider, char *carrier, char *local_position, 
         moby_get_attachment_rotation_angles(rider, carrier, out_position, out_rotation, local_position, local_rotation);
         return 1;
     }
-    if (rider == g_hero_moby)
+    if (rider == g_hero.moby)
         return 1;
     if ((unsigned char)rider[0x22] < (unsigned char)carrier[0x22]) {
         qcopy(carry, info + 16);

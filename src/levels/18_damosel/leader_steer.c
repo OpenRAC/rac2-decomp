@@ -1,4 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct LeaderVars {
+    /* 0x00 */ u8 pad_00[0x70];
+    /* 0x70 */ f32 target[4];
+} LeaderVars;
 
 extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
 extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
@@ -32,75 +39,73 @@ extern u8 g_leader_exhaust_offset_left[16] __attribute__((sda));
 extern u8 g_leader_exhaust_offset_right[] __attribute__((sda));
 extern u8 g_leader_steer_offsets[];
 
-#define F(p, o) (*(float *)((p) + (o)))
-#define W(p, o) (*(int *)((p) + (o)))
 
 /* Turns and tilts the leader toward its target spot, moves it there, places its
    attached pieces, and sprays exhaust particles. */
-void leader_steer(u8 *moby, int turn, int tilt)
+void leader_steer(Moby *moby, int turn, int tilt)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    LeaderVars *vars = moby->pvars;
     int i;
 
     if (turn) {
-        if (moby[0x20] == 2)
-            math_update_wrapped_angle_offset(moby, vars + 0xC8, vars + 0xCC, g_leader_roll_blend,
+        if (moby->state == 2)
+            math_update_wrapped_angle_offset(moby, (u8 *)vars + 0xC8, (u8 *)vars + 0xCC, g_leader_roll_blend,
                           g_leader_yaw_limit * 0.00029088824f, -1.0f);
         else
-            math_update_wrapped_angle_offset(moby, vars + 0xC8, vars + 0xCC, g_leader_yaw_blend,
+            math_update_wrapped_angle_offset(moby, (u8 *)vars + 0xC8, (u8 *)vars + 0xCC, g_leader_yaw_blend,
                           g_leader_yaw_limit * 0.00029088824f, -1.0f);
     }
     if (tilt) {
-        if (moby[0x20] == 2)
-            moby_scale_owner_words_by_angles(moby, vars + 0xD0, vars + 0xD4, g_leader_roll_scale,
+        if (moby->state == 2)
+            moby_scale_owner_words_by_angles(moby, (u8 *)vars + 0xD0, (u8 *)vars + 0xD4, g_leader_roll_scale,
                           g_leader_pitch_limit * 0.00029088824f,
                           g_leader_pitch_rate * 0.00029088824f);
         else
-            moby_scale_owner_words_by_angles(moby, vars + 0xD0, vars + 0xD4, g_leader_pitch_blend,
+            moby_scale_owner_words_by_angles(moby, (u8 *)vars + 0xD0, (u8 *)vars + 0xD4, g_leader_pitch_blend,
                           g_leader_pitch_limit * 0.00029088824f,
                           g_leader_pitch_rate * 0.00029088824f);
     } else {
-        ApproachValue(moby + 0xF0, 0.0f, 0.052359886f);
-        ApproachValue(moby + 0xF4, 0.0f, 0.052359886f);
+        ApproachValue(moby->rot, 0.0f, 0.052359886f);
+        ApproachValue(&moby->rot[1], 0.0f, 0.052359886f);
     }
-    math_step_value_toward_target(moby + 0x10, vars + 0x80, F(vars, 0x70),
+    math_step_value_toward_target(moby->position, (u8 *)vars + 0x80, vars->target[0],
                   g_leader_spin_rate_x * 0.00027777778f,
                   g_leader_spin_rate_y * 0.00027777778f,
                   g_leader_exhaust_speed * 0.0166666675f);
-    math_step_value_toward_target(moby + 0x14, vars + 0x84, F(vars, 0x74),
+    math_step_value_toward_target(&moby->position[1], (u8 *)vars + 0x84, vars->target[1],
                   g_leader_spin_rate_x * 0.00027777778f,
                   g_leader_spin_rate_y * 0.00027777778f,
                   g_leader_exhaust_speed * 0.0166666675f);
-    math_step_value_toward_target(moby + 0x18, vars + 0x88, F(vars, 0x78),
+    math_step_value_toward_target(&moby->position[2], (u8 *)vars + 0x88, vars->target[2],
                   g_leader_spin_rate_x * 0.00027777778f,
                   g_leader_spin_rate_y * 0.00027777778f,
                   g_leader_exhaust_speed * 0.0166666675f);
-    if (vec_distance_xy(moby + 0x10, vars + 0x70) > 1.0f) {
-        u8 *heading = moby + 0xF8;
-        float angle = fast_arc_tan(F(vars, 0x70) - F(moby, 0x10),
-                                    F(vars, 0x74) - F(moby, 0x14));
-        math_approach_target_with_direction_mode(heading, vars + 0xD8, angle,
+    if (vec_distance_xy(moby->position, vars->target) > 1.0f) {
+        u8 *heading = &moby->rot[2];
+        float angle = fast_arc_tan(vars->target[0] - moby->position[0],
+                                    vars->target[1] - moby->position[1]);
+        math_approach_target_with_direction_mode(heading, (u8 *)vars + 0xD8, angle,
                       g_leader_roll_limit * 0.0000048481374f,
                       g_leader_roll_rate * 0.0000048481374f,
                       g_leader_sway_limit * 0.00029088824f, 0);
     }
     {
-        int *ids = (int *)(vars + 0x90);
+        int *ids = (int *)((u8 *)vars + 0x90);
         u8 *offset = g_leader_steer_offsets;
 
         for (i = 0; i < 6; i++, offset += 16, ids++) {
             if (*ids != -1) {
-                u8 *piece = g_moby_l18_table + (*ids << 8);
-                matrix_mul_vec3(piece + 0x10, offset, moby + 0xC0);
-                FastVecAdd(piece + 0x10, piece + 0x10, moby + 0x10);
+                Moby *piece = g_moby_l18_table + (*ids << 8);
+                matrix_mul_vec3(piece->position, offset, moby->rot_rows);
+                FastVecAdd(piece->position, piece->position, moby->position);
                 if (i < 3) {
-                    F(piece, 0xF0) = F(moby, 0xF4);
-                    F(piece, 0xF4) = -F(moby, 0xF0);
-                    F(piece, 0xF8) = FastAddRotations(F(moby, 0xF8), g_leader_piece_rotation_table[i]);
+                    piece->rot[0] = moby->rot[1];
+                    piece->rot[1] = -moby->rot[0];
+                    piece->rot[2] = FastAddRotations(moby->rot[2], g_leader_piece_rotation_table[i]);
                 } else {
-                    F(piece, 0xF0) = -F(moby, 0xF4);
-                    F(piece, 0xF4) = F(moby, 0xF0);
-                    F(piece, 0xF8) = FastAddRotations(F(moby, 0xF8), g_leader_piece_rotation_table[i]);
+                    piece->rot[0] = -moby->rot[1];
+                    piece->rot[1] = moby->rot[0];
+                    piece->rot[2] = FastAddRotations(moby->rot[2], g_leader_piece_rotation_table[i]);
                 }
             }
         }

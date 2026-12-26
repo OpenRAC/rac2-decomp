@@ -9,6 +9,19 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaHudDraw2Vars {
+    /* 0x00 */ u8 pad_00[0x140];
+    /* 0x140 */ s32 unk_140;
+    /* 0x144 */ u8 pad_144[0x3C];
+    /* 0x180 */ void *unk_180;
+    /* 0x184 */ u8 pad_184[0x4];
+    /* 0x188 */ s32 elapsed_frames;
+    /* 0x18C */ u8 pad_18C[0x64];
+    /* 0x1F0 */ s16 unk_1F0;
+    /* 0x1F2 */ s16 unk_1F2;
+} JobaHudDraw2Vars;
+
 typedef struct {
     u16 w[12];
 } Rect;
@@ -122,7 +135,7 @@ extern s32 g_hud_coord_mode;
             { s32 c = D_L11_001B1718; s32 n = func_001157AC(buf); fn((r), c, buf, n); }
 #define sprintf_n func_00115DA8
 
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
+static __inline__ int label_y(JobaHudDraw2Vars *handle, float value, float scale, float half, int active)
 {
     int mode = g_hud_coord_mode;
     float scaled = value * scale + half;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L17_003C7A80, the PAL copy of func_L17_003C3C50: the same C, where the periods
    D * 60 become the 50 Hz (D * 300 + 2) / 6 and the cooldown 30 becomes 25.
@@ -27,7 +28,6 @@ extern MotionAnchor *g_path_l17_table[];
 /* One macro pointer: a GP load in case 1's delay slots, absolute in case 4. */
 extern char *g_moby_l17_pool MACRO_ADDR;
 extern float g_anchor_move_seconds __attribute__((sda)), g_anchor_delay_seconds __attribute__((sda));
-extern MotionQuad g_hero_position[];
 extern int fast_dec_word_timer(void *);
 extern void platform_place_on_path_by_timer_pal(void *, void *, void *);
 extern int platform_is_point_below(void *, void *);
@@ -132,7 +132,7 @@ void triggered_anchor_mover_update_pal(Moby *obj)
     if (vars->cooldown) {
         vars->blocked = 1;
     } else if (vars->speed < 0.0f) {
-        frame.probe1.q = g_hero_position[0];
+        frame.probe1.q = *(MotionQuad *)&g_hero.motion;
         if (platform_is_point_below(obj, &frame.probe1)) {
             if (!vars->cooldown)
                 vars->cooldown = 25;
@@ -141,7 +141,7 @@ void triggered_anchor_mover_update_pal(Moby *obj)
             goto check_clear;
     } else {
 check_clear:
-        frame.probe2.q = g_hero_position[0];
+        frame.probe2.q = *(MotionQuad *)&g_hero.motion;
         if (!platform_is_point_below(obj, &frame.probe2))
             vars->blocked = 0;
     }

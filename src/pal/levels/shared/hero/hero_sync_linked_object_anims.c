@@ -1,12 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef struct {
- unsigned char pad0[0x1310]; char *p1310, *p1314;
- unsigned char pad1[0x1334-0x1318]; int mode;
- unsigned char pad2[0x229C-0x1338]; int action, state;
-} HeroState;
-extern HeroState g_hero_state;
+#include "structs/hero.h"
 extern int hero_pick_linked_anim_pair(int, int *, int *);
 extern int FindSlotTableKey(int, int *);
 extern int hero_slot_item_id(int);
@@ -24,10 +19,10 @@ void hero_sync_linked_object_anims_pal(int anim_id, int blend_arg, float speed)
     int blend_frames;
     float speed_copy = speed;
 
-    if (g_hero_state.mode != 2)
+    if (g_hero.items[3].state != HERO_ITEM_READY)
         return;
-    first_object = g_hero_state.p1310;
-    second_object = g_hero_state.p1314;
+    first_object = g_hero.items[3].moby;
+    second_object = g_hero.items[3].moby2;
     if (first_object == 0)
         return;
     if (second_object == 0)
@@ -45,7 +40,7 @@ void hero_sync_linked_object_anims_pal(int anim_id, int blend_arg, float speed)
     allow_idle = 1;
     {
 
-        if (g_hero_state.action == 0) {
+        if (g_hero.state.control_mode == HERO_MODE_IDLE) {
             if (FindSlotTableKey((unsigned char)first_object[0x43], &anim_id) != 0 && anim_id == 0)
                 allow_idle = 0;
         }
@@ -53,7 +48,7 @@ void hero_sync_linked_object_anims_pal(int anim_id, int blend_arg, float speed)
             return;
 
         blend_frames = 6;
-        if (g_hero_state.state == 8) {
+        if (g_hero.state.prev == HERO_STATE_PACK_GLIDE) {
             if (hero_slot_item_id(3) == 2)
                 blend_frames = 0x10;
         }

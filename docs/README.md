@@ -27,6 +27,10 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 
 | Doc | What it covers |
 |---|---|
+| [mobys.md](game/mobys.md) | The objects of the game: the record, its flags, its states and its private data |
+| [hero.md](game/hero.md) | How the player works: one frame, states, jumps, water, ground |
+| [pvars.md](game/pvars.md) | The private data of each kind of moby, and where its struct is |
+| [shared-enemies.md](game/shared-enemies.md) | The enemies that levels share, and how they behave |
 | [engine-symbol-names.md](game/engine-symbol-names.md) | Engine symbol names from the August 8 prototype |
 | [assert-message-names.md](game/assert-message-names.md) | Names from assert messages ([table](game/assert-message-names.tsv)) |
 | [moby-dispatch-tables.md](game/moby-dispatch-tables.md) | Moby dispatch tables ([table](game/moby-dispatch.tsv)) |

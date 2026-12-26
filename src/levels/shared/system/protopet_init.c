@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/protopet.h"
 extern s32 FloatToInt(float);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void moby_set_state(u8 *, s32, s32);
@@ -33,13 +34,13 @@ typedef struct {
 /* Sets up a new Protopet: its timings, speeds, sizes and starting animation. */
 void protopet_init(Moby *object)
 {
-    u8 *state = object->pvars;
+    ProtopetVars *state = object->pvars;
     s16 mode;
     s32 configuration;
     InitializationFields *settings = (InitializationFields *)state;
     settings->duration = FloatToInt(15.0f);
     settings->speed = FloatToInt(6.0f);
-    configuration = *(s32 *)(state + 0x260);
+    configuration = state->configuration;
     settings->type = 17;
     settings->ready = 1;
     settings->count = 3;
@@ -53,26 +54,26 @@ void protopet_init(Moby *object)
     }
     settings->kind = 3;
     settings->blend = 0.5f;
-    state[0x2E] = 1;
-    *(float *)(state + 0x134) = 1.4f;
-    *(float *)(state + 0x104) = 0.2f;
-    *(float *)(state + 0x100) = 0.4f;
-    *(float *)(state + 0x12C) = 0.0055555556900799274f;
-    *(float *)(state + 0x108) = 2.0f;
-    *(float *)(state + 0x10C) = 5.0f;
-    *(float *)(state + 0x110) = 1.5707964897155762f;
+    ((u8 *)state)[0x2E] = 1;
+    state->unk_134 = 1.4f;
+    state->unk_104 = 0.2f;
+    state->reach = 0.4f;
+    state->unk_12C = 0.0055555556900799274f;
+    state->unk_108 = 2.0f;
+    state->unk_10C = 5.0f;
+    state->unk_110 = 1.5707964897155762f;
     moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f, 0.0034906589426100254f, 0.20943954586982727f);
-    if (*(s32 *)(state + 0x260) != -1) *(s32 *)(state + 0x13C) = *(s32 *)(state + 0x260);
-    *(float *)(state + 0x268) = object->scale;
-    if (*(s32 *)(state + 0x280) != -1) *(u8 **)(state + 0x258) = g_moby_l18_table + (*(s32 *)(state + 0x280) << 8);
-    object->collision = *(s32 *)(object->pclass + 0x10);
+    if (state->configuration != -1) state->unk_13C = state->configuration;
+    state->unk_268 = object->scale;
+    if (state->unk_280 != -1) state->unk_258 = g_moby_l18_table + (state->unk_280 << 8);
+    object->collision = object->pclass->collision;
     moby_set_state(object, 6, 2);
-    mode = *(s16 *)(state + 0x296);
+    mode = state->mode;
     if (mode == 14) {
-        if (*(s32 *)(state + 0x26C) != -1) moby_set_state(object, 14, 2);
+        if (state->route_26C != -1) moby_set_state(object, 14, 2);
     } else if (mode == 1) protopet_reset_to_idle(object);
     else if (mode == 2) moby_set_state(object, 2, 0);
-    qcopy((state + 0x210), object->position);
-    qcopy((state + 0x220), object->rot);
+    qcopy(state->unk_210, object->position);
+    qcopy(state->unk_220, object->rot);
     moby_set_table_entry_byte(object, 0, 3);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_PAL_L17_003C7F18, the PAL copy of func_L17_003C4090: the same C, where the frame
    counts become the 50 Hz (x * 300 + 2) / 6, the 60-frame flash cycle 50 and its 15-frame
@@ -62,7 +63,6 @@ extern float g_motion_bob_amplitude __attribute__((sda));
 extern float g_motion_sway_amplitude __attribute__((sda));
 extern float g_motion_sway_period __attribute__((sda));
 extern float g_motion_tilt_period __attribute__((sda));
-extern char g_hero_position[];          /* the hero's position */
 extern SoundRecord g_sound_state[];
 extern char g_effect_color_params[] MACRO_ADDR;
 
@@ -182,7 +182,7 @@ void bobbing_spinning_object_update_pal(Moby *moby)
                   360.0f / g_motion_tilt_period * 0.0003490659f);
     moby->rotation[2] = FastAddRotations(moby->rotation[2], vars->spin_speed);
 
-    if (vec_distance_xy(moby->position, g_hero_position) < 80.0f) {
+    if (vec_distance_xy(moby->position, g_hero.motion.pos) < 80.0f) {
         SoundVoice *voice = (SoundVoice *)&g_sound_state[vars->sound];
         if (voice->owner != moby || !voice->active)
             vars->sound = PlayMobySound(0, 4, moby);

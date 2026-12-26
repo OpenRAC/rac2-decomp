@@ -1,10 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ShotVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ void *unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0xC];
+    /* 0x24 */ s32 unk_24;
+} ShotVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 typedef union { TI128 q; float f[4]; } EffectVector;
-struct CollisionFilter { Quad16 direction; int owner, mode; u16 unknown18, objectType; float radius; int active; };
+typedef struct CollisionFilter { Quad16 direction; int owner, mode; u16 unknown18, objectType; float radius; int active; } CollisionFilter;
 extern char *g_hit_l11_result NOT_SDA;
 extern int g_glow_flare_disabled __attribute__((sda));
 extern u32 g_shot_light_sprite __attribute__((sda));
@@ -12,7 +21,7 @@ extern int coll_sweep_from_object(void *, float, float *, int, float, float, int
 extern void moby_set_state(u8 *, u8, int);
 extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
-extern int CollLine(void *, void *, int, void *, struct CollisionFilter *);
+extern int CollLine(void *, void *, int, void *, CollisionFilter *);
 extern int coll_test_point(void *, int, void *, float);
 extern void FastVecScale(void *, void *, float);
 extern void vec_scale_to_length(void *, void *, float);
@@ -27,23 +36,23 @@ extern void gfx_add_draw_callback_third(void (*)(void *), void *);
    240 frames, adds glow effects, and draws it. */
 void shot_l11_update(Moby *object) {
     EffectVector destination;
-    struct CollisionFilter filter;
+    CollisionFilter filter;
     EffectVector backward, light;
-    char *vars = object->pvars;
+    ShotVars *vars = object->pvars;
     float size, growth, size2, growth2;
-    *(int *)(vars + 0x24) += 1;
-    if (*(int *)(vars + 0x24) > 240) {
-        coll_sweep_from_object(object, 0.6f, object->position, 0x10001, *(float *)(vars + 0x14), 0.0f, 0, 1, 0);
+    vars->unk_24 += 1;
+    if (vars->unk_24 > 240) {
+        coll_sweep_from_object(object, 0.6f, object->position, 0x10001, vars->unk_14, 0.0f, 0, 1, 0);
         moby_set_state(object, 1, -1);
     }
     switch (object->state) {
     case 0:
         FastVecAdd(&destination, object->position, vars);
-        make_hit_descriptor((char *)&filter, (int)object, 1, *(float *)(vars + 0x14), (Quad16 *)vars);
+        make_hit_descriptor((char *)&filter, (int)object, 1, vars->unk_14, (Quad16 *)vars);
         filter.objectType = (u16)object->oclass;
         if (CollLine(object->position, &destination, 0, object, &filter) || coll_test_point(object->position, 0, object, 0.3f)) {
-            if (!g_hit_l11_result || g_hit_l11_result != *(char **)(vars + 0x10)) {
-                coll_sweep_from_object(object, 0.6f, object->position, 0x10001, *(float *)(vars + 0x14), 0.0f, 0, 1, 0);
+            if (!g_hit_l11_result || g_hit_l11_result != vars->unk_10) {
+                coll_sweep_from_object(object, 0.6f, object->position, 0x10001, vars->unk_14, 0.0f, 0, 1, 0);
                 moby_set_state(object, 1, -1);
                 return;
             }

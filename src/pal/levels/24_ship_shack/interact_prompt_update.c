@@ -1,18 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct { float x,y,z,w; } Point;
-typedef struct {
-    unsigned char pad0[0x80];
-    Point position;
-    unsigned char pad90[8];
-    float heading;
-    unsigned char pad9c[0x2294-0x9c];
-    int mode;
-    unsigned char pad2298[4];
-    int activity;
-} PlayerView;
-extern unsigned char g_hero_state[];
 extern int g_prompt_angle_a __attribute__((sda));
 extern int g_prompt_angle_b __attribute__((sda));
 extern int g_prompt_hidden_flag;
@@ -41,17 +31,17 @@ void interact_prompt_update_pal(Moby *moby)
         claimed = 0;
         math_store_angle_update_result((char *)moby, vars,
                           g_prompt_angle_a, g_prompt_angle_b, 0.052359886f);
-        if (((PlayerView *)g_hero_state)->activity && ((PlayerView *)g_hero_state)->mode != 3) {
-            if (((PlayerView *)g_hero_state)->activity != 1) in_range = 0;
+        if (g_hero.state.control_mode && g_hero.state.current != HERO_STATE_STOP) {
+            if (g_hero.state.control_mode != HERO_MODE_RUN) in_range = 0;
         }
-        if (vec_distance_xy(moby->position, &((PlayerView *)g_hero_state)->position) > 3.0f ||
-            math_fabs(((PlayerView *)g_hero_state)->position.z - moby->position[2]) > 0.7f)
+        if (vec_distance_xy(moby->position, (Point *)g_hero.motion.pos) > 3.0f ||
+            math_fabs(g_hero.motion.pos[2] - moby->position[2]) > 0.7f)
             in_range = 0;
-        if (FastDiffRots(((PlayerView *)g_hero_state)->heading,
-              fast_arc_tan(moby->position[0] - ((PlayerView *)g_hero_state)->position.x,
-                            moby->position[1] - ((PlayerView *)g_hero_state)->position.y)) > 1.5707965f)
+        if (FastDiffRots(g_hero.motion.rot[2],
+              fast_arc_tan(moby->position[0] - g_hero.motion.pos[0],
+                            moby->position[1] - g_hero.motion.pos[1])) > 1.5707965f)
             in_range = 0;
-        if (((PlayerView *)g_hero_state)->mode == 0x1c || ((PlayerView *)g_hero_state)->mode == 0x31) in_range = 0;
+        if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero.state.current == HERO_STATE_RIDE) in_range = 0;
         if (in_range) claimed = TryClaimNotice(1, 0x12EB, 1) != 0;
         if ((g_pad_held_flags & 0x10) && claimed) {
             request_begin_slot(5, 1, (int)moby, 0, 0);

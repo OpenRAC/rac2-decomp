@@ -31,7 +31,7 @@ void moby_init_controller_params(Moby *moby, char *controller, char *local_offse
     default_78 = g_controller_param_vec_d;
     default_60 = g_controller_param_vec_e;
     default_9c = g_controller_param_vec_d;
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     default_90 = g_controller_param_vec_f;
     if (local_offset != 0) {
         matrix_mul_vec3(controller, local_offset, moby->rot_rows);

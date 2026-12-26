@@ -2,15 +2,35 @@
 
 #include "common.h"
 #include "structs/moby.h"
-#define S32_AT(p, o) (*(int *)((u8 *)(p) + (o)))
-#define F32_AT(p, o) (*(float *)((u8 *)(p) + (o)))
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdatePartsPurchaseNpcVars {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ f32 pitch;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x4];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ u8 pad_74[0x74];
+    /* 0xE8 */ f32 unk_E8;
+    /* 0xEC */ u8 pad_EC[0x14];
+    /* 0x100 */ f32 unk_100[4];
+    /* 0x110 */ u8 pad_110[0x4];
+    /* 0x114 */ s32 timer_114;
+    /* 0x118 */ s32 timer_118;
+    /* 0x11C */ u8 pad_11C[0x2];
+    /* 0x11E */ u16 timer_11E;
+    /* 0x120 */ s32 cuboid_index;
+    /* 0x124 */ s32 unk_124;
+} UpdatePartsPurchaseNpcVars;
+
 #define U8_AT(p, o) (*((u8 *)(p) + (o)))
-#define U16_AT(p, o) (*(u16 *)((u8 *)(p) + (o)))
 typedef struct { u8 pad[0x84]; u8 first; u8 pad85; u8 second; u8 pad87[2]; u8 third; } PurchaseParts;
 typedef struct { u8 pad[0x37]; u8 planet; } PurchaseSave;
 typedef struct { u8 pad[0x80]; int cost; u8 tail[0x5C]; } PurchaseLevelInfo;
 typedef struct { u8 pad[0xE0]; float x; float y; } PurchaseHero;
-extern u8 g_hero_position[], g_weapon_l18_table[], g_request_l18_queue[];
+extern u8 g_weapon_l18_table[];
+extern u8 g_request_l18_queue[];
 extern PurchaseParts g_game_flag_table;
 extern PurchaseSave g_item_slot_to_record;
 extern int g_object_state_flags_h NOT_SDA;
@@ -49,13 +69,13 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
     float target[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    u8 *state = obj->pvars;
+    UpdatePartsPurchaseNpcVars *state = obj->pvars;
     float speed, yaw, pitch, random_yaw;
     float blend = 0.3f;
     int active;
 
     moby_reset_matching_effects(obj);
-    switch (U8_AT(obj, 0x20)) {
+    switch (U8_AT((u8 *)obj, 0x20)) {
     case 0:
         if (g_mover_trigger_flag)
             goto remove_object;
@@ -66,7 +86,7 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero_position, S32_AT(state, 0x120)) && req_push_queue(g_request_l18_queue, 0x90)) {
+        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) && req_push_queue(g_request_l18_queue, 0x90)) {
             level_apply_index_for_key(obj);
             req_launch_queued(g_request_l18_queue);
             moby_set_state(obj, 2, -1);
@@ -75,14 +95,14 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
     case 2:
         g_door_trigger_flags[1] = 1;
         if (g_game_l18_mode_state == 2) {
-            U8_AT(obj, 0x31) = 0;
-            U16_AT(obj, 0x34) |= 1;
+            U8_AT((u8 *)obj, 0x31) = 0;
+            obj->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
-            hero_reset_position_and_direction(g_waypoint_table + S32_AT(state, 0x120) * 128 + 0x30,
-                              g_waypoint_table + S32_AT(state, 0x120) * 128 + 0x70, 0, 1);
-            U8_AT(obj, 0x31) = 1;
-            U16_AT(obj, 0x34) &= 0xFFFE;
+            hero_reset_position_and_direction(g_waypoint_table + state->cuboid_index * 128 + 0x30,
+                              g_waypoint_table + state->cuboid_index * 128 + 0x70, 0, 1);
+            U8_AT((u8 *)obj, 0x31) = 1;
+            obj->flags &= 0xFFFE;
             g_door_trigger_flags[1] = 0;
             moby_set_state(obj, 3, -1);
         }
@@ -125,48 +145,48 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
             if ((g_pad_held_flags & 16) && req_push_queue(g_request_l18_queue, 0x91)) {
                 req_launch_queued(g_request_l18_queue);
                 moby_set_state(obj, 6, -1);
-                moby_mark_table_entry_flagged(U8_AT(obj, 0xB0));
+                moby_mark_table_entry_flagged(U8_AT((u8 *)obj, 0xB0));
             }
         }
         break;
     case 6:
         if (g_game_l18_mode_state == 2) {
-            U8_AT(obj, 0x31) = 0;
-            U16_AT(obj, 0x34) |= 1;
+            U8_AT((u8 *)obj, 0x31) = 0;
+            obj->flags |= 1;
         }
         {
-            unsigned int timer = U16_AT(obj, 0x96);
+            unsigned int timer = obj->state_time;
             unsigned int elapsed = timer++;
-            U16_AT(obj, 0x96) = timer;
+            obj->state_time = timer;
             if (elapsed >= 20) {
                 g_door_trigger_flags[1] = 1;
                 if (!game_is_either_mode_two()) {
                     g_door_trigger_flags[1] = 0;
-                    U8_AT(obj, 0x31) = 1;
-                    U16_AT(obj, 0x34) &= 0xFFFE;
+                    U8_AT((u8 *)obj, 0x31) = 1;
+                    obj->flags &= 0xFFFE;
                     if (!g_mover_trigger_flag) {
                         g_player_bolts -= ((PurchaseLevelInfo *)g_weapon_l18_table)[g_purchase_level_index].cost;
                         module_call_table_handler(180);
-                        if (S32_AT(state, 0x124) != -1)
-                            U8_AT(g_moby_l18_table + S32_AT(state, 0x124) * 256, 0xBC) = 1;
+                        if (state->unk_124 != -1)
+                            U8_AT(g_moby_l18_table + state->unk_124 * 256, 0xBC) = 1;
                         help_unlock_entry(55);
                         moby_handle_request_slot_state(55);
                     }
                     moby_set_state(obj, 7, -1);
-                    U8_AT(obj, 0x31) = 0;
-                    U16_AT(obj, 0x34) |= 1;
+                    U8_AT((u8 *)obj, 0x31) = 0;
+                    obj->flags |= 1;
                 }
             }
         }
         break;
     case 7: {
-        unsigned int timer = U16_AT(obj, 0x96);
+        unsigned int timer = obj->state_time;
         unsigned int elapsed = timer++;
-        U16_AT(obj, 0x96) = timer;
+        obj->state_time = timer;
         if (elapsed >= 41) {
             value_set_entry_by_index_us2(0x1231, -1);
             subtitle_request_voice_line_us2(0xA11, 0x68);
-            level_capture_checkpoint_state(g_hero_position, g_hero_position + 16);
+            level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 16);
             MemcardSave(0, -1);
         remove_object:
             DeleteMoby(obj);
@@ -175,50 +195,50 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
         break;
     }
     }
-    if (U8_AT(obj, 0x20)) {
-        if (!U8_AT(obj, 0x43) && FastDecTimer(state + 0x11E)) {
-            U16_AT(state, 0x11E) = FloatToInt(math_random_float_range(1200, 2400));
-            if (U8_AT(obj, 0x43) != 1)
+    if (U8_AT((u8 *)obj, 0x20)) {
+        if (!U8_AT((u8 *)obj, 0x43) && FastDecTimer(&state->timer_11E)) {
+            state->timer_11E = FloatToInt(math_random_float_range(1200, 2400));
+            if (U8_AT((u8 *)obj, 0x43) != 1)
                 anim_start_blended(obj, 1, 0, 10);
-        } else if ((U8_AT(obj, 0x60) & 2) && U8_AT(obj, 0x43)) {
+        } else if ((U8_AT((u8 *)obj, 0x60) & 2) && U8_AT((u8 *)obj, 0x43)) {
             anim_start_blended(obj, 0, 0, 10);
         }
     }
     speed = 0.02f;
     active = 0;
-    if (!U8_AT(obj, 0x43)) {
+    if (!U8_AT((u8 *)obj, 0x43)) {
         active = 1;
-        if (vec_distance_xy(obj->position, g_hero_position) < 8 &&
-            FastDiffRots(F32_AT(obj, 0xF8),
-                          fast_arc_tan(((PurchaseHero *)(g_hero_position - 128))->x - F32_AT(obj, 0x10),
-                                        ((PurchaseHero *)(g_hero_position - 128))->y - F32_AT(obj, 0x14))) < 1.5707965f) {
-            if (FastVecLength(g_hero_position + 0x90) > 0.01f)
-                S32_AT(state, 0x114) = 120;
+        if (vec_distance_xy(obj->position, g_hero.motion.pos) < 8 &&
+            FastDiffRots(obj->rot[2],
+                          fast_arc_tan(((PurchaseHero *)(((char *)&g_hero + 0x80) - 128))->x - obj->position[0],
+                                        ((PurchaseHero *)(((char *)&g_hero + 0x80) - 128))->y - obj->position[1])) < 1.5707965f) {
+            if (FastVecLength((char *)&g_hero + 0x110) > 0.01f)
+                state->timer_114 = 120;
             else
-                fast_dec_word_timer(state + 0x114);
-        } else if (S32_AT(state, 0x114)) {
-            S32_AT(state, 0x114) = 0;
-            qcopy_nc(state + 0x100, g_hero_position + 0x60);
+                fast_dec_word_timer(&state->timer_114);
+        } else if (state->timer_114) {
+            state->timer_114 = 0;
+            qcopy_nc(state->unk_100, ((char *)&g_hero + 0x80) + 0x60);
         }
-        if (fast_dec_word_timer(state + 0x118)) {
-            S32_AT(state, 0x118) = FloatToInt(math_random_float_range(180, 300));
-            random_yaw = FastAddRotations(F32_AT(obj, 0xF8), math_random_float_range(-90, 90) * 0.017453294f);
+        if (fast_dec_word_timer(&state->timer_118)) {
+            state->timer_118 = FloatToInt(math_random_float_range(180, 300));
+            random_yaw = FastAddRotations(obj->rot[2], math_random_float_range(-90, 90) * 0.017453294f);
             pitch = math_random_float_range(0, 30);
-            vec_build_spherical_offset(state + 0x100, 6, random_yaw, pitch * 0.017453294f);
-            FastVecAdd(state + 0x100, state + 0x100, obj->position);
+            vec_build_spherical_offset(state->unk_100, 6, random_yaw, pitch * 0.017453294f);
+            FastVecAdd(state->unk_100, state->unk_100, obj->position);
         }
-        if (S32_AT(state, 0x114)) {
-            qcopy_nc(target, g_hero_position + 0x60);
+        if (state->timer_114) {
+            qcopy_nc(target, ((char *)&g_hero + 0x80) + 0x60);
             speed = 0.04f;
         } else {
-            qcopy_nc(target, state + 0x100);
+            qcopy_nc(target, state->unk_100);
         }
     }
     if (active) {
         qcopy_nc(position, obj->position);
         position[2] += 2;
         FastVecSub(delta, target, position);
-        yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), F32_AT(obj, 0xF8));
+        yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), obj->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
         if (yaw > 1.5707965f)
             yaw = 1.5707965f;
@@ -228,12 +248,12 @@ void UpdatePartsPurchaseNpc_us2(Moby *obj)
             pitch = 0.52359885f;
         else if (pitch < -0.52359885f)
             pitch = -0.52359885f;
-        F32_AT(state, 0x64) = pitch;
-        F32_AT(state, 0x68) = yaw * 0.6f;
-        F32_AT(state, 0xE8) = yaw * 0.4f;
+        state->pitch = pitch;
+        state->unk_68 = yaw * 0.6f;
+        state->unk_E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags)
-        F32_AT(state, 0x70) = 2.75f;
+        state->unk_70 = 2.75f;
     moby_update_eased_node(obj, state, 0, speed, blend);
-    moby_update_eased_node(obj, state + 0x80, 1, speed, blend);
+    moby_update_eased_node(obj, (u8 *)state + 0x80, 1, speed, blend);
 }

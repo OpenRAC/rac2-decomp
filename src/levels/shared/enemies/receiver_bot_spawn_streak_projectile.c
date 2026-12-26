@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern float fast_arc_tan(float, float);
 extern float vec_length_xy(void *);
@@ -9,7 +10,6 @@ extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecLength(void *);
 extern int FloatToInt(float);
 extern int PlayMobySound(int, int, char *);
-extern char g_hero_state_block[];
 
 /* Creates a streaking projectile that flies along a direction with a trail, and tells the Receiver Bot owner that it fired. */
 char *receiver_bot_spawn_streak_projectile(void *position, Moby *owner, float *direction,
@@ -24,7 +24,7 @@ char *receiver_bot_spawn_streak_projectile(void *position, Moby *owner, float *d
         struct { unsigned short value; } mark;
         int half;
         mark.value = 255;
-        object->flags = 0x100;
+        object->flags = MOBY_OWN_MATRIX;
         ((unsigned char *)object)[0x30] = mark.value;
         half = 255;
         object->draw_dist = half;
@@ -38,7 +38,7 @@ char *receiver_bot_spawn_streak_projectile(void *position, Moby *owner, float *d
         *(char **)(state + 0x30) = part_spawn_sized(object, -1, 0.1f, 0xf0208080, 0.01f, 0x60);
         *(float *)(state + 0x1c) = y;
         qcopy(object->rot_rows, state);
-        FastVecCross(object->rot_rows[1], object->rot_rows, g_hero_state_block);
+        FastVecCross(object->rot_rows[1], object->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], -1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         angle = FastVecLength(direction);
@@ -53,7 +53,7 @@ char *receiver_bot_spawn_streak_projectile(void *position, Moby *owner, float *d
         if (owner->oclass == MOBY_CLASS_RECEIVER_BOT)
             PlayMobySound(5, 0, owner);
         object->in_view = 0;
-        object->flags |= 1;
+        object->flags |= MOBY_HIDDEN;
     }
     return object;
 }

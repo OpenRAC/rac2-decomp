@@ -1,6 +1,57 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyInitVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ u8 pad_20[0x10];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ u8 pad_40[0x140];
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ u8 pad_184[0x34];
+    /* 0x1B8 */ s32 unk_1B8;
+    /* 0x1BC */ s32 unk_1BC;
+    /* 0x1C0 */ s32 unk_1C0;
+    /* 0x1C4 */ u8 pad_1C4[0xA4];
+    /* 0x268 */ s32 unk_268;
+    /* 0x26C */ s32 unk_26C;
+    /* 0x270 */ u8 pad_270[0x80];
+    /* 0x2F0 */ s32 unk_2F0;
+    /* 0x2F4 */ s32 unk_2F4;
+} MobyInitVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct Record2Vars {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ s32 unk_24;
+} Record2Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct EmitScaledParticleBurstVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x8];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ u8 pad_28[0x4];
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad_30[0xC];
+    /* 0x3C */ s32 unk_3C;
+} EmitScaledParticleBurstVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobySpawn2Vars {
+    /* 0x00 */ u8 pad_00[0x268];
+    /* 0x268 */ s32 unk_268;
+} MobySpawn2Vars;
+
 extern float func_332BB0(float, float);
 extern int func_307778(float);
 extern int func_332AF8(int, int);
@@ -197,20 +248,20 @@ void moby_check_player_in_view_and_range(Moby *moby, int require_on_screen, floa
 
 extern void func_3065F8(int);
 
-struct MobyLinkRecord {
+typedef struct MobyLinkRecord {
     char pad0[0x10];
     int f10;
     int f14;
     int f18;
     int f1C;
     int f20;
-};
+} MobyLinkRecord;
 
 /* Releases the link record func_379CA0 returns for the moby and resets its link fields, so that
    it is free again. */
 void moby_clear_links(char *moby)
 {
-    struct MobyLinkRecord *links = (struct MobyLinkRecord *)func_379CA0(moby);
+    MobyLinkRecord *links = (MobyLinkRecord *)func_379CA0(moby);
 
     if (links == 0)
         return;
@@ -292,15 +343,15 @@ int moby_get_state_value(char *moby)
 /* func_L05_0037CEE0 is in L05_0037CEE0-g8.c. */
 
 
-struct SpawnEntry {
+typedef struct SpawnEntry {
     char pad0[0xC];
     int f0C;
     int f10;
     int f14;
     char pad1[0x10];
-};
+} SpawnEntry;
 
-extern struct SpawnEntry g_spawn_entry_table[];
+extern SpawnEntry g_spawn_entry_table[];
 
 extern int table_find_last_used_entry(int);
 
@@ -391,7 +442,7 @@ void record_animate_owned(Moby *moby)
 {
     float delta[4] __attribute__((aligned(16)));
     int i;
-    char *pvars = moby->pvars;
+    Record2Vars *pvars = moby->pvars;
     for (i = 0; i < 24; i++) {
         Record *record = &g_effect_records[i];
         if (record->owner == moby) {
@@ -425,7 +476,7 @@ void record_animate_owned(Moby *moby)
             p->f[4] = FastCos(p->f[29]) * p->f[35];
             p->f[5] = FastSin(p->f[30]) * p->f[36];
             p->f[6] = -FastSin(p->f[31]) * p->f[37];
-            if (*(int *)(pvars + 0x24))
+            if (pvars->unk_24)
                 lerp_vector(&p->f[12], &p->f[8], &p->f[16], 0.55f);
             else
                 lerp_vector(&p->f[12], &p->f[8], &p->f[16], 0.4f);
@@ -447,53 +498,53 @@ void EmitScaledParticleBurst(Moby *moby)
     float pos[4];
     float vel[4];
     ParticleColors99268 colors;
-    char *pvars = moby->pvars;
+    EmitScaledParticleBurstVars *pvars = moby->pvars;
     int i, j, k, sign;
     float hero_yaw;
     char *particle, *particle_data;
 
-    for (i = 0; i < *(int *)(pvars + 0x20); i++) {
+    for (i = 0; i < pvars->unk_20; i++) {
         int type, lifetime;
         float scale;
 
         type = func_307778(func_332BB0(2.0f, 5.0f));
         lifetime = func_332AF8(30, 50);
-        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.1f) * *(float *)(pvars + 0x14);
-        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.1f) * *(float *)(pvars + 0x14);
-        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.1f) * *(float *)(pvars + 0x14);
-        scale = func_332B50(0.6f, 1.0f) * *(float *)(pvars + 0x14);
+        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
+        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
+        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
+        scale = func_332B50(0.6f, 1.0f) * pvars->unk_14;
         func_332C60(vel, 0.06f, 0.1f);
         func_352B28(pos, vel, lifetime, 0x102FFF, type, 255, 0, 1, scale * 210000.0f, scale * 105000.0f, 0.0019444444915279746f);
     }
 
-    for (j = 0; j < *(int *)(pvars + 0x24); j++) {
+    for (j = 0; j < pvars->unk_24; j++) {
         int type, lifetime;
         float scale;
 
         type = func_307778(func_332BB0(2.0f, 5.0f));
         lifetime = func_332AF8(30, 50);
-        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.1f) * *(float *)(pvars + 0x14);
-        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.1f) * *(float *)(pvars + 0x14);
-        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.1f) * *(float *)(pvars + 0x14);
-        scale = func_332B50(0.75f, 1.5f) * *(float *)(pvars + 0x14);
+        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
+        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
+        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.1f) * pvars->unk_14;
+        scale = func_332B50(0.75f, 1.5f) * pvars->unk_14;
         func_332C60(vel, 0.5f, 0.8f);
-        func_352B28(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, *(float *)(pvars + 0x14) * 2100.0f, 0.004055555909872055f);
+        func_352B28(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, pvars->unk_14 * 2100.0f, 0.004055555909872055f);
     }
 
     hero_yaw = func_306CD0(g_camera_l05_state.pos[0] - moby->position[0], g_camera_l05_state.pos[1] - moby->position[1]);
     sign = 1;
-    for (k = 0; (float)k < (float)*(int *)(pvars + 0x2C) * 3.0f + (float)(*(int *)(pvars + 0x3C) * 10); k++) {
+    for (k = 0; (float)k < (float)pvars->unk_2C * 3.0f + (float)(pvars->unk_3C * 10); k++) {
         float scale, elevation, yaw_offset;
 
-        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.5f) * *(float *)(pvars + 0x14);
+        pos[0] = moby->position[0] + func_332BB0(0.0f, 0.5f) * pvars->unk_14;
         sign = -sign;
-        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.5f) * *(float *)(pvars + 0x14);
-        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.5f) * *(float *)(pvars + 0x14);
-        scale = func_332B50(0.01666666753590107f, 0.02500000223517418f) * *(float *)(pvars + 0x14);
+        pos[1] = moby->position[1] + func_332BB0(0.0f, 0.5f) * pvars->unk_14;
+        pos[2] = moby->position[2] + func_332BB0(0.0f, 0.5f) * pvars->unk_14;
+        scale = func_332B50(0.01666666753590107f, 0.02500000223517418f) * pvars->unk_14;
         elevation = func_332BB0(0.0f, 1.396263599395752f);
         yaw_offset = func_332BB0(0.0f, 1.5707964897155762f);
         func_33B330(vel, scale, func_307620(hero_yaw, yaw_offset), elevation);
-        particle = func_347040(pos, sign, vel, *(int *)(pvars + 0x3C) ? 0xD10572 : 0x5A182, 0.0f, 1.0f, 1.01f, *(float *)(pvars + 0x14) * 31500.001953125f, 0);
+        particle = func_347040(pos, sign, vel, pvars->unk_3C ? 0xD10572 : 0x5A182, 0.0f, 1.0f, 1.01f, pvars->unk_14 * 31500.001953125f, 0);
         colors = g_record_particle_colors;
         if (particle) {
             particle_data = particle + 0x20;
@@ -501,7 +552,7 @@ void EmitScaledParticleBurst(Moby *moby)
                 int index = func_001163B0() % 2;
                 particle[3] = colors.v[index];
             }
-            if (*(int *)(pvars + 0x3C))
+            if (pvars->unk_3C)
                 *(short *)(particle + 0xA) = func_332AF8(120, 150);
             else
                 *(short *)(particle + 0xA) = func_332AF8(90, 120);
@@ -525,7 +576,7 @@ void EmitScaledParticleBurst(Moby *moby)
    phase, a phase rate, a staggered alpha timer and a size for each. */
 void moby_init_private_vars(Moby *moby)
 {
-    char *pvars = moby->pvars;
+    MobyInitVars *pvars = moby->pvars;
     float *phase = (float *)pvars;
     int *alpha_timer;
     int i;
@@ -534,22 +585,22 @@ void moby_init_private_vars(Moby *moby)
 
     for (i = 3; i >= 0; i--)
         *phase++ = (float)func_332AB8(0xFF);
-    *(float *)(pvars + 0x10) = -1.0f;
-    *(float *)(pvars + 0x14) = -2.25f;
-    *(float *)(pvars + 0x18) = 1.25f;
-    *(float *)(pvars + 0x1C) = 2.5f;
+    pvars->unk_10 = -1.0f;
+    pvars->unk_14 = -2.25f;
+    pvars->unk_18 = 1.25f;
+    pvars->unk_1C = 2.5f;
     j = 3;
-    alpha_timer = (int *)(pvars + 0x2C);
+    alpha_timer = (int *)((char *)pvars + 0x2C);
     alpha = 0xFF;
     for (; j >= 0; j--) {
         *alpha_timer = alpha;
         alpha_timer = (int *)((char *)alpha_timer - 4);
         alpha -= 0x40;
     }
-    *(float *)(pvars + 0x30) = 2.8f;
-    *(float *)(pvars + 0x34) = 3.5f;
-    *(float *)(pvars + 0x3C) = 2.8f;
-    *(float *)(pvars + 0x38) = 3.5f;
+    pvars->unk_30 = 2.8f;
+    pvars->unk_34 = 3.5f;
+    pvars->unk_3C = 2.8f;
+    pvars->unk_38 = 3.5f;
 }
 
 
@@ -590,7 +641,7 @@ extern void func_33B330(void *, float, float, float);
    cuboid that the challenge state selects. */
 void moby_init_reach_and_position(Moby *moby)
 {
-    char *pvars = moby->pvars;
+    MobyInitVars *pvars = moby->pvars;
     char *spawn_cuboid;
     float radius, angle_a, angle_b;
 
@@ -599,10 +650,10 @@ void moby_init_reach_and_position(Moby *moby)
     *(int *)(func_379CA0(moby) + 0x148) = 1;
     func_37AEC0(moby, 1);
     spawn_cuboid = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
-    *(int *)(pvars + 0x1BC) = -1;
-    *(int *)(pvars + 0x1C0) = -1;
-    *(float *)(pvars + 0x180) = 1.0f;
-    *(int *)(pvars + 0x1B8) = 0;
+    pvars->unk_1BC = -1;
+    pvars->unk_1C0 = -1;
+    pvars->unk_180 = 1.0f;
+    pvars->unk_1B8 = 0;
     moby->scale = 0.06f;
     radius = func_332B50(0.0f, *(float *)spawn_cuboid);
     angle_a = func_332C18();
@@ -739,7 +790,7 @@ void moby_rotate_toward_vector(void *position, void *direction, void *aim_point,
    cuboid. */
 void moby_init_state_and_position(Moby *moby)
 {
-    char *pvars = moby->pvars;
+    MobyInitVars *pvars = moby->pvars;
     char *spawn_cuboid;
     float radius, angle_a, angle_b;
 
@@ -748,17 +799,17 @@ void moby_init_state_and_position(Moby *moby)
     *(int *)(func_379CA0(moby) + 0x148) = 5;
     func_37AEC0(moby, 1);
     spawn_cuboid = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
-    *(float *)(pvars + 0x180) = 5.0f;
-    *(int *)(pvars + 0x2F0) = -1;
-    *(int *)(pvars + 0x2F4) = -1;
-    *(int *)(pvars + 0x268) = 0;
+    pvars->unk_180 = 5.0f;
+    pvars->unk_2F0 = -1;
+    pvars->unk_2F4 = -1;
+    pvars->unk_268 = 0;
     moby->scale = 0.04f;
     radius = func_332B50(0.0f, *(float *)spawn_cuboid);
     angle_a = func_332C18();
     angle_b = func_332C18();
     func_33B330(moby->position, radius, angle_a, angle_b);
     func_306630(moby->position, spawn_cuboid + 0x30, moby->position);
-    *(int *)(pvars + 0x26C) = 0;
+    pvars->unk_26C = 0;
 }
 
 
@@ -767,7 +818,7 @@ void moby_init_state_and_position(Moby *moby)
    projectile, plays a sound one time in three and sets the cooldown to 60. */
 void moby_spawn_effect_after_guards(Moby *moby)
 {
-    char *pvars = moby->pvars;
+    MobySpawn2Vars *pvars = moby->pvars;
     char *motion;
 
     motion = func_379CA0(moby);
@@ -775,12 +826,12 @@ void moby_spawn_effect_after_guards(Moby *moby)
         return;
     if (*(int *)(motion + 0x120) == 0)
         return;
-    if (*(int *)(pvars + 0x268) != 0)
+    if (pvars->unk_268 != 0)
         return;
     func_379FA0(moby, 0x60000090, 1, 0, 0.6f, 2.0f, 1.0f, 1.3f, 0, -1, 0);
     if (func_332AB8(3) == 0)
         func_3719A8(0, 0, moby, 0x97C);
-    *(int *)(pvars + 0x268) = 0x3C;
+    pvars->unk_268 = 0x3C;
 }
 
 /* func_L05_003D1AB8 is in L05_003D1AB8-g8.c. */

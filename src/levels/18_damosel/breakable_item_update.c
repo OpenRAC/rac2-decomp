@@ -43,7 +43,7 @@ void breakable_item_update(Moby *moby) {
         if (moby_get_hit(moby, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
             moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2: {
         s32 mask = 0xFFFF;

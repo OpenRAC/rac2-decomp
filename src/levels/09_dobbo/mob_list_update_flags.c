@@ -1,5 +1,68 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DobboDebrisVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} DobboDebrisVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SubObjectVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x2];
+    /* 0x28 */ u8 unk_28;
+    /* 0x29 */ u8 pad_29[0x6];
+    /* 0x2F */ u8 unk_2F;
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ u8 pad_34[0x58];
+    /* 0x8C */ s32 unk_8C;
+    /* 0x90 */ u8 pad_90[0x14];
+    /* 0xA4 */ s32 unk_A4;
+    /* 0xA8 */ u8 pad_A8[0x270];
+    /* 0x318 */ s32 unk_318;
+    /* 0x31C */ u8 pad_31C[0x8];
+    /* 0x324 */ s32 save;
+    /* 0x328 */ u8 pad_328[0x2];
+    /* 0x32A */ s16 wrap;
+    /* 0x32C */ u8 pad_32C[0x5C];
+    /* 0x388 */ f32 unk_388;
+    /* 0x38C */ u8 pad_38C[0x60];
+    /* 0x3EC */ f32 keep;
+} SubObjectVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateBeamLinkEmitterVars {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ u8 pad_68[0x18];
+    /* 0x80 */ f32 max_distance;
+    /* 0x84 */ u8 pad_84[0x8];
+    /* 0x8C */ s32 unk_8C;
+    /* 0x90 */ u8 pad_90[0x2];
+    /* 0x92 */ s16 timer;
+    /* 0x94 */ f32 radius;
+    /* 0x98 */ f32 unk_98;
+    /* 0x9C */ u16 unk_9C;
+    /* 0x9E */ u16 unk_9E;
+    /* 0xA0 */ s16 unk_A0;
+    /* 0xA2 */ s16 unk_A2;
+    /* 0xA4 */ s32 unk_A4;
+    /* 0xA8 */ s32 unk_A8;
+} UpdateBeamLinkEmitterVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct CounterVars {
+    /* 0x00 */ u8 pad_00[0x154];
+    /* 0x154 */ s32 unk_154;
+} CounterVars;
 
 extern int g_beam_slot_angle_x[] MACRO_ADDR;
 extern int g_beam_slot_angle_y[] MACRO_ADDR;
@@ -38,7 +101,6 @@ typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 extern unsigned char g_item_slot_to_record[];
-extern char *g_hero_moby NOT_SDA;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l09_model_ptr __attribute__((sda));
 extern int g_ripple_surface_handle __attribute__((sda)), g_ripple_surface_param __attribute__((sda));
@@ -167,7 +229,8 @@ void debris_update_falling(Moby *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *ctx = obj->pvars, *position = obj->position;
+    DobboDebrisVars *ctx = obj->pvars;
+    char *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -177,14 +240,14 @@ void debris_update_falling(Moby *obj) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, ctx, position);
-    part_steer_effect_direction(*(int *)(ctx + 0x1C), ctx, 0);
+    part_steer_effect_direction(ctx->unk_1C, ctx, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(ctx, ctx);
     vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
     part_emit_sparkle(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(ctx + 0x18) < 0x122)
+    if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material =
@@ -197,14 +260,14 @@ void debris_update_falling(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(ctx + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_surface_handle, g_ripple_surface_param, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
-            *(int *)(ctx + 0x14) = 1;
+            ctx->unk_14 = 1;
             vec_clear_128(ctx);
-            *(float *)(ctx + 8) = -0.025000002f;
+            ctx->unk_08 = -0.025000002f;
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_l09_result.point.f[2];
@@ -232,7 +295,7 @@ void debris_update_falling(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == 0xC0) && *(int *)(ctx + 0x18) > 0x121)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == 0xC0) && ctx->timer > 0x121)
                     goto finish;
                 reread = &g_collision_l09_result;
                 model = reread->hit;
@@ -253,13 +316,13 @@ void debris_update_falling(Moby *obj) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(ctx + 0x1C));
+        table_clear_entry_flag(ctx->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
@@ -278,7 +341,7 @@ void debris_update_ground(Moby *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = obj->pvars;
+    DobboDebrisVars *ctx = obj->pvars;
     char *position = obj->position;
     char *hit;
     Collision *collision;
@@ -294,7 +357,7 @@ void debris_update_ground(Moby *obj) {
     part_spawn_random_bubble(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(ctx + 0x18) < 0x122)
+    if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_item_l09_record_table)->material;
@@ -305,14 +368,14 @@ void debris_update_ground(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(ctx + 0x14))++;
+    (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_l09_result;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == 0xC0) && *(int *)(ctx + 0x18) >= 0x122)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == 0xC0) && ctx->timer >= 0x122)
                 goto finish;
             reread = &g_collision_l09_result;
             model = reread->hit;
@@ -337,14 +400,14 @@ void debris_update_ground(Moby *obj) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(ctx + 0x1C));
-        if (*(int *)(ctx + 0x14) < 20)
+        table_clear_entry_flag(ctx->unk_1C);
+        if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
@@ -448,14 +511,14 @@ void random_turn_update(Moby *moby) {
    at 0xA4 copied to 0x8C, the byte 3, the scale 1.0f and the live byte 0x2F,
    then the resident four-argument starter on the record. */
 void sub_object_arm_defaults(Moby *moby) {
-    unsigned char *state = moby->pvars;
+    SubObjectVars *state = moby->pvars;
 
-    *(float *)(state + 0x20) = 10.0f;
-    *(short *)(state + 0x24) = 10;
-    *(unsigned char *)(state + 0x28) = 3;
-    *(float *)(state + 0x30) = 1.0f;
-    *(unsigned char *)(state + 0x2F) = 1;
-    *(int *)(state + 0x8C) = *(int *)(state + 0xA4);
+    state->unk_20 = 10.0f;
+    state->unk_24 = 10;
+    state->unk_28 = 3;
+    state->unk_30 = 1.0f;
+    state->unk_2F = 1;
+    state->unk_8C = state->unk_A4;
     func_002A7750_3(moby, 0, 1);
 }
 
@@ -464,12 +527,12 @@ void sub_object_arm_defaults(Moby *moby) {
    the resident two-call teardown on the sub-object; the counter's guard is an
    unsigned `x < 0xFFFFu`, which cc1 prints as `0xFFFE < x`. */
 void counter_tick_release_sounds(Moby *moby) {
-    unsigned char *vars = moby->pvars;
+    UpdateBeamLinkEmitterVars *vars = moby->pvars;
     if (moby->state_time < 0xFFFFu) {
         moby->state_time = moby->state_time + 1;
     }
-    FastDecTimer((unsigned short *)(vars + 0x92));
-    fast_dec_byte_timer((unsigned short *)(vars + 0x90));
+    FastDecTimer((unsigned short *)&vars->timer);
+    fast_dec_byte_timer((unsigned short *)((unsigned char *)vars + 0x90));
 }
 
 
@@ -497,10 +560,6 @@ extern struct DobboMoby *SpawnBeamLink(void *, void *, struct DobboMoby *, struc
                                            int, float, float, float);
 extern int ReserveDobboPairSlot(unsigned char *, unsigned char *, int, int);
 
-#define S32(p, o) (*(int *)((p) + (o)))
-#define S16(p, o) (*(short *)((p) + (o)))
-#define U16(p, o) (*(unsigned short *)((p) + (o)))
-#define F32(p, o) (*(float *)((p) + (o)))
 
 /* Updates the beam-link emitter; outside the region limits it does nothing. The mode byte at
    +0x95 can move it to state 1 or 0, then the state at +0x20 runs the cycle: 1 waits for the
@@ -509,79 +568,81 @@ extern int ReserveDobboPairSlot(unsigned char *, unsigned char *, int, int);
    pair only when both links spawned, then moves to 3; 3 waits for the timer and moves to 4; 4
    moves back to 1 once the animation flag is set; 5 does the same to 4; and 6 destroys the
    emitter in an explosion. Every state but 6 then steps the emitter's counter and timers. */
-void UpdateBeamLinkEmitter(unsigned char *object)
+void UpdateBeamLinkEmitter(Moby *object)
 {
-    unsigned char *state, *first, *second;
+    UpdateBeamLinkEmitterVars *state;
+    Moby *first;
+    unsigned char *second;
     Vec point, direction;
     int i;
 
     if (g_dobbo_limits.mode) {
-        if (F32(object, 0x18) < g_dobbo_limits.low && g_dobbo_limits.side == 1)
+        if (object->position[2] < g_dobbo_limits.low && g_dobbo_limits.side == 1)
             return;
-        if (g_dobbo_limits.low < F32(object, 0x18) && g_dobbo_limits.side == 0)
+        if (g_dobbo_limits.low < object->position[2] && g_dobbo_limits.side == 0)
             return;
         if (g_dobbo_limits.mode == 2) {
-            if (g_dobbo_limits.high < F32(object, 0x18) && g_dobbo_limits.side == 1)
+            if (g_dobbo_limits.high < object->position[2] && g_dobbo_limits.side == 1)
                 return;
-            if (F32(object, 0x18) < g_dobbo_limits.high && g_dobbo_limits.side == 2)
+            if (object->position[2] < g_dobbo_limits.high && g_dobbo_limits.side == 2)
                 return;
         }
     }
-    state = *(unsigned char **)(object + 0x68);
+    state = object->pvars;
     dobbo_handle_damage(object);
     /* the jump table has entries 0 to 4; 0, 3 and 4 do nothing */
-    switch (object[0x95]) {
+    switch (object->behavior) {
     case 0:
     case 3:
     case 4:
         break;
     case 1:
-        if (S32(state, 0x64) == 1) {
-            S32(state, 0x8C) = S32(state, 0xA4);
+        if (state->unk_64 == 1) {
+            state->unk_8C = state->unk_A4;
             func_002A7750_3(object, 1, 2);
         }
         break;
     case 2:
-        if (S32(state, 0x64) != 1 && object[0x20] == 1) {
-            S32(state, 0x8C) = S32(state, 0xA8);
-            if (object[0x43])
+        if (state->unk_64 != 1 && object->state == 1) {
+            state->unk_8C = state->unk_A8;
+            if (object->next_seq)
                 anim_start_blended(object, 0, 0, 3);
             func_002A7750_3(object, 0, 1);
         }
         break;
     }
     /* the jump table starts at state 0, which only steps the timers */
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
         break;
     case 1:
-        if (!S16(state, 0x92)) {
-            if (object[0x43] != 1)
+        if (!state->timer) {
+            if (object->next_seq != 1)
                 anim_start_blended(object, 1, 0, 3);
             func_002A7750_3(object, 2, -1);
         }
         break;
     case 2:
-        if (object[0x60] & 2) {
-            S16(state, 0x92) = U16(state, 0x9C);
-            if (object[0x43] != 2)
+        if (object->anim_flags & MOBY_ANIM_ENDED) {
+            state->timer = state->unk_9C;
+            if (object->next_seq != 2)
                 anim_start_blended(object, 2, 0, 3);
             PlayMobySound(2, 0, object);
             for (i = 0; i < 6; i += 2) {
-                vec_scale_to_length(&direction, object + 0xC0, F32(state, 0x98) * (1.0f / 60.0f));
+                vec_scale_to_length(&direction, object->rot_rows, state->unk_98 * (1.0f / 60.0f));
                 moby_transform_joint_to_world(object, i, &point);
                 first = (unsigned char *)SpawnBeamLink(&point, &direction,
-                    (struct DobboMoby *)object, 0, (i / 2) * S16(state, 0xA0) + S16(state, 0xA2),
-                    F32(state, 0x94), (float)state[0x34], F32(state, 0x80));
-                if (first && S16(first, 0xAA) == 0xD09 && first[0x20] != 254 && first[0x20] != 253) {
+                    (struct DobboMoby *)object, 0, (i / 2) * state->unk_A0 + state->unk_A2,
+                    state->radius, (float)((unsigned char *)state)[0x34], state->max_distance);
+                if (first && first->oclass == 0xD09 && first->state != MOBY_FREE && first->state != MOBY_DELETED) {
                     moby_transform_joint_to_world(object, i + 1, &point);
                     second = (unsigned char *)SpawnBeamLink(&point, &direction,
                         (struct DobboMoby *)object, (struct DobboMoby *)first,
-                        (i / 2) * S16(state, 0xA0) + S16(state, 0xA2),
-                        F32(state, 0x94), (float)state[0x34], F32(state, 0x80));
+                        (i / 2) * state->unk_A0 + state->unk_A2,
+                        state->radius, (float)((unsigned char *)state)[0x34], state->max_distance);
                     /* the first link's partner */
-                    *(unsigned char **)(*(unsigned char **)(first + 0x68) + 0x24) = second;
-                    if (second && S16(second, 0xAA) == 0xD09 && second[0x20] != 254 &&
+                    *(unsigned char **)(((unsigned char *)first->pvars) + 0x24) = second;
+                    if (second && *(short *)(second + 0xAA) == 0xD09 && second[0x20] != 254 &&
                         second[0x20] != 253)
                         ReserveDobboPairSlot(first, second, 1, 0);
                     else
@@ -592,25 +653,25 @@ void UpdateBeamLinkEmitter(unsigned char *object)
         }
         break;
     case 3:
-        if (!S16(state, 0x92)) {
-            S16(state, 0x92) = U16(state, 0x9E);
-            if (object[0x43] != 3)
+        if (!state->timer) {
+            state->timer = state->unk_9E;
+            if (object->next_seq != 3)
                 anim_start_blended(object, 3, 0, 3);
             func_002A7750_3(object, 4, -1);
         }
         break;
     case 4:
-        if (object[0x60] & 2) {
-            if (object[0x43])
+        if (object->anim_flags & MOBY_ANIM_ENDED) {
+            if (object->next_seq)
                 anim_start_blended(object, 0, 0, 3);
             func_002A7750_3(object, 1, -1);
         }
         break;
     case 5:
-        if (object[0x60] & 2) {
-            S32(state, 0x8C) = S32(state, 0xA4);
-            S16(state, 0x92) = U16(state, 0x9E);
-            if (object[0x43] != 3)
+        if (object->anim_flags & MOBY_ANIM_ENDED) {
+            state->unk_8C = state->unk_A4;
+            state->timer = state->unk_9E;
+            if (object->next_seq != 3)
                 anim_start_blended(object, 3, 0, 1);
             func_002A7750_3(object, 4, -1);
         }
@@ -618,7 +679,7 @@ void UpdateBeamLinkEmitter(unsigned char *object)
     case 6:
         SetDeathBits(object, 0, 3);
         moby_transform_joint_to_world(object, 6, &direction);
-        FastVecSub(&point, &direction, object + 0x10);
+        FastVecSub(&point, &direction, object->position);
         SpawnExplosionEffects(object, &point, &direction, 0, 0, 10, 3, 16, 4, 2, 9, 1, -1, 15, 1, 1, -1, 0,
                       0x810001);
         PlayMobySound(3, 0, object);
@@ -628,10 +689,6 @@ void UpdateBeamLinkEmitter(unsigned char *object)
     counter_tick_release_sounds(object);
 }
 
-#undef S32
-#undef S16
-#undef U16
-#undef F32
 
 typedef struct DobboMoby DobboMoby;
 
@@ -918,25 +975,25 @@ void DrawBeamLinks(Moby *moby)
    reported no live record, the saved 0x324 word and 0x3EC float are put back
    and the 0x388 angle is negated. */
 void sub_object_ramp_channels(Moby *moby) {
-    unsigned char *vars = moby->pvars;
+    SubObjectVars *vars = moby->pvars;
     float buf[4];
     float step = 0.02f;
-    float keep = *(float *)(vars + 0x3EC);
-    int save = *(int *)(vars + 0x324);
+    float keep = vars->keep;
+    int save = vars->save;
     int live = Spline_AdvanceByDistance(
-        (char *)g_path_l09_table[*(int *)(vars + 0x318)], (char *)buf,
-        (char *)(vars + 0x324), (char *)(vars + 0x3EC), *(short *)(vars + 0x32A),
-        *(float *)(vars + 0x388));
-    math_spring_float_to_goal((char *)(vars + 0x390), (char *)(vars + 0x3A0), buf[0], step, 0.2f,
+        (char *)g_path_l09_table[vars->unk_318], (char *)buf,
+        &vars->save, &vars->keep, vars->wrap,
+        vars->unk_388);
+    math_spring_float_to_goal((char *)((unsigned char *)vars + 0x390), (char *)((unsigned char *)vars + 0x3A0), buf[0], step, 0.2f,
                   0.0f);
-    math_spring_float_to_goal((char *)(vars + 0x394), (char *)(vars + 0x3A4), buf[1], step, 0.2f,
+    math_spring_float_to_goal((char *)((unsigned char *)vars + 0x394), (char *)((unsigned char *)vars + 0x3A4), buf[1], step, 0.2f,
                   0.0f);
-    math_spring_float_to_goal((char *)(vars + 0x398), (char *)(vars + 0x3A8), buf[2], step, 0.2f,
+    math_spring_float_to_goal((char *)((unsigned char *)vars + 0x398), (char *)((unsigned char *)vars + 0x3A8), buf[2], step, 0.2f,
                   0.0f);
-    if (*(short *)(vars + 0x32A) == 0 && live != 0) {
-        *(float *)(vars + 0x3EC) = keep;
-        *(int *)(vars + 0x324) = save;
-        *(float *)(vars + 0x388) = -*(float *)(vars + 0x388);
+    if (vars->wrap == 0 && live != 0) {
+        vars->keep = keep;
+        vars->save = save;
+        vars->unk_388 = -vars->unk_388;
     }
 }
 
@@ -1002,15 +1059,15 @@ int track_count_entries(Moby *moby) {
    two-track restart: track 0x412 only when its live word at 0x154 is clear,
    then tracks 0x428 and 0x426 unconditionally. */
 void counter_tick_restart_tracks(Moby *moby) {
-    unsigned char *vars = moby->pvars;
+    CounterVars *vars = moby->pvars;
     if (moby->state_time < 0xFFFFu) {
         moby->state_time = moby->state_time + 1;
     }
-    if (*(int *)(vars + 0x154) == 0) {
-        FastDecTimer((unsigned short *)(vars + 0x412));
+    if (vars->unk_154 == 0) {
+        FastDecTimer((unsigned short *)((unsigned char *)vars + 0x412));
     }
-    fast_dec_byte_timer((unsigned short *)(vars + 0x428));
-    FastDecTimer((unsigned short *)(vars + 0x426));
+    fast_dec_byte_timer((unsigned short *)((unsigned char *)vars + 0x428));
+    FastDecTimer((unsigned short *)((unsigned char *)vars + 0x426));
 }
 
 /* func_L09_003FE978 is defined in L09_002F8BA0-g8.c (it reads the group count through $gp). */

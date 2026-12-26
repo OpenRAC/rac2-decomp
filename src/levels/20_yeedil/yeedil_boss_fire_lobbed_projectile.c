@@ -5,6 +5,8 @@
    without the flag. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/yeedil_boss.h"
 
 extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
 extern float FastAddRotations(float, float);
@@ -17,7 +19,6 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern char *part_create_interpolated_emitter(int, int, void *, void *, void *, int, int, int);
-extern char g_hero_position[];
 
 /* Clamps the aim angle's magnitude into [pi/6, pi/4], keeping its sign, then
    launches a projectile along the rotated, flattened offset.  Retail's
@@ -26,7 +27,7 @@ extern char g_hero_position[];
 /* Throws a projectile at the hero. The throw angle is kept inside a fixed range and a little randomness is added. */
 char *yeedil_boss_fire_lobbed_projectile(Moby *moby)
 {
-    char *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
     float launch_pos[4];
     float launch_velocity[4];
     float spread[4];
@@ -57,8 +58,8 @@ char *yeedil_boss_fire_lobbed_projectile(Moby *moby)
         FastVecScale(spread, launch_velocity, math_random_float_range(0.4f, 0.6f) * 180.0f);
     }
     FastVecAdd(spread, spread, launch_pos);
-    FastVecSub(spread, g_hero_position, spread);
+    FastVecSub(spread, g_hero.motion.pos, spread);
     spread[2] = 0.0f;
     vec_scale_to_length(spread, spread, 0.16666667f);
-    return part_create_interpolated_emitter((int)moby, 0, launch_pos, launch_velocity, spread, 0xB4, 0x258, *(unsigned char *)(state + 0x36));
+    return part_create_interpolated_emitter((int)moby, 0, launch_pos, launch_velocity, spread, 0xB4, 0x258, state->ray_mask);
 }

@@ -1,11 +1,5 @@
 #include "structs/moby.h"
 
-/* The part of a moby class that this file reads. */
-typedef struct {
-    u8 unk_00[0xC];
-    /* 0x0C */ u8 seq_count;
-} MobyClass;
-
 extern Moby *g_effect_object __attribute__((sda));
 extern void moby_init_with_private_data(Moby *moby, int oclass);
 extern void anim_start_immediate(Moby *moby, int seq, int frame);
@@ -19,7 +13,7 @@ Moby *part_init_shared_effect_object(int oclass, int seq)
 
     moby = g_effect_object;
     moby_init_with_private_data(moby, oclass);
-    moby->flags &= 0xFFBC;
+    moby->flags &= ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM);
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x20;
     moby->in_view = 1;
@@ -37,7 +31,7 @@ Moby *part_init_shared_effect_object(int oclass, int seq)
             anim_start_immediate(moby, 1, 0);
         }
     }
-    if ((moby->flags & 4) == 0) {
+    if ((moby->flags & MOBY_NO_BOUNDS) == 0) {
         func_002A0F48(moby);
     }
     return moby;

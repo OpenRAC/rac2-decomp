@@ -52,7 +52,7 @@ u8 *snivelak_spawn_aimed_shot_pal(float speed, u8 *owner, float *velocity, TI128
         euler_rotation_basis(rotation, obj->rot);
         obj->alpha = 128;
         obj->scale = g_snivelak_shot_scale;
-        obj->flags |= 0x100;
+        obj->flags |= MOBY_OWN_MATRIX;
         *(s32 *)(state + 0x24) = 0;
         scale = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(pos, 12, g_snivelak_glow_texture_a, 0, 10, g_particle_template, scale * 0.3f, scale, 0.0f, 0);

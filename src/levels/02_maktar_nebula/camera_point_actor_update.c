@@ -1,9 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-/* Prefix view of the effect-position field; not a complete global layout. */
-typedef struct { char pad[0xB0]; float effect_position[4]; } EffectPositionView;
-extern EffectPositionView g_hero_state;
 /* Keep the destination address as the assembler's absolute-address macro. */
 extern char g_arena_anchor_pos[] __attribute__((sda));
 extern char *g_actor_shared_state __attribute__((sda));
@@ -18,15 +16,15 @@ extern void moby_set_state(u8 *, s32, s32);
 void camera_point_actor_update(Moby *moby) {
     switch (moby->state) {
     case 0: {
-        EffectPositionView *hero_block = &g_hero_state;
+        Hero *hero_block = &g_hero;
 
         float *source;
         char *dest;
-        hero_block->effect_position[1] = 200.0f;
-        hero_block->effect_position[0] = 500.0f;
-        hero_block->effect_position[2] = 500.0f;
-        hero_block->effect_position[3] = 1.0f;
-        source = hero_block->effect_position;
+        hero_block->motion.gravity_point[1] = 200.0f;
+        hero_block->motion.gravity_point[0] = 500.0f;
+        hero_block->motion.gravity_point[2] = 500.0f;
+        hero_block->motion.gravity_point[3] = 1.0f;
+        source = (hero_block->motion.gravity_point);
         dest = g_arena_anchor_pos;
         qcopy(dest, source);
         moby->update_dist = 0xFF;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* Built with -G8 and -frac2-gcse-unsplit-edges: gcse inserts the zero vector's shared %hi at
    the end of the speed test's block, as GCC 2.95 does, instead of splitting the edge to
@@ -25,7 +26,6 @@ extern MotionAnchor *g_path_l17_table[];
 /* One macro pointer: a GP load in case 1's delay slots, absolute in case 4. */
 extern char *g_moby_l17_pool MACRO_ADDR;
 extern float g_anchor_move_seconds __attribute__((sda)), g_anchor_delay_seconds __attribute__((sda));
-extern MotionQuad g_hero_position[];
 extern int fast_dec_word_timer(void *);
 extern void platform_place_on_path_by_timer(void *, void *, void *);
 extern int platform_is_point_below(void *, void *);
@@ -130,7 +130,7 @@ void UpdateTriggeredAnchorMover(Moby *obj)
     if (vars->cooldown) {
         vars->blocked = 1;
     } else if (vars->speed < 0.0f) {
-        frame.probe1.q = g_hero_position[0];
+        frame.probe1.q = *(MotionQuad *)&g_hero.motion;
         if (platform_is_point_below(obj, &frame.probe1)) {
             if (!vars->cooldown)
                 vars->cooldown = 30;
@@ -139,7 +139,7 @@ void UpdateTriggeredAnchorMover(Moby *obj)
             goto check_clear;
     } else {
 check_clear:
-        frame.probe2.q = g_hero_position[0];
+        frame.probe2.q = *(MotionQuad *)&g_hero.motion;
         if (!platform_is_point_below(obj, &frame.probe2))
             vars->blocked = 0;
     }

@@ -4,6 +4,19 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ThreePartTurretUpdatePartsVars {
+    /* 0x00 */ u8 pad_00[0x270];
+    /* 0x270 */ void *target_270;
+    /* 0x274 */ void *target_274;
+    /* 0x278 */ void *target_278;
+    /* 0x27C */ f32 angle;
+    /* 0x280 */ u8 pad_280[0x10];
+    /* 0x290 */ s32 sound;
+    /* 0x294 */ s32 unk_294;
+} ThreePartTurretUpdatePartsVars;
+
 extern float FastAddRotations(float, float);
 extern float math_fabs(float);
 extern void math_build_axis_angle_quat(void *, void *, float);
@@ -22,62 +35,62 @@ extern char g_sound_state[];
 void three_part_turret_update_parts_pal(Moby *object)
 {
     float axis[4];
-    char *state = object->pvars;
+    ThreePartTurretUpdatePartsVars *state = object->pvars;
     if (object->behavior != 0 &&
         object->state != 3 &&
         object->behavior != 5 &&
-        *(int *)(state + 0x294) == 0) {
-        *(float *)(state + 0x27C) = FastAddRotations(*(float *)(state + 0x27C), 0.3141593039035797f);
-        if (0.00001f <= math_fabs(*(float *)(state + 0x27C))) {
+        state->unk_294 == 0) {
+        state->angle = FastAddRotations(state->angle, 0.3141593039035797f);
+        if (0.00001f <= math_fabs(state->angle)) {
             char *target;
-            target = *(char **)(state + 0x270);
-            math_build_axis_angle_quat(axis, target + 0xE0, *(float *)(state + 0x27C));
-            { char *row = *(char **)(state + 0x270) + 0xC0;
+            target = state->target_270;
+            math_build_axis_angle_quat(axis, target + 0xE0, state->angle);
+            { char *row = ((char *)state->target_270) + 0xC0;
                 vec_rotate_by_quaternion(row, row, axis); }
-            { char *row = *(char **)(state + 0x270) + 0xD0;
+            { char *row = ((char *)state->target_270) + 0xD0;
                 vec_rotate_by_quaternion(row, row, axis); }
-            target = *(char **)(state + 0x274);
-            math_build_axis_angle_quat(axis, target + 0xE0, *(float *)(state + 0x27C));
-            { char *row = *(char **)(state + 0x274) + 0xC0;
+            target = state->target_274;
+            math_build_axis_angle_quat(axis, target + 0xE0, state->angle);
+            { char *row = ((char *)state->target_274) + 0xC0;
                 vec_rotate_by_quaternion(row, row, axis); }
-            { char *row = *(char **)(state + 0x274) + 0xD0;
+            { char *row = ((char *)state->target_274) + 0xD0;
                 vec_rotate_by_quaternion(row, row, axis); }
-            target = *(char **)(state + 0x278);
-            math_build_axis_angle_quat(axis, target + 0xE0, *(float *)(state + 0x27C));
-            { char *row = *(char **)(state + 0x278) + 0xC0;
+            target = state->target_278;
+            math_build_axis_angle_quat(axis, target + 0xE0, state->angle);
+            { char *row = ((char *)state->target_278) + 0xC0;
                 vec_rotate_by_quaternion(row, row, axis); }
-            { char *row = *(char **)(state + 0x278) + 0xD0;
+            { char *row = ((char *)state->target_278) + 0xD0;
                 vec_rotate_by_quaternion(row, row, axis); }
         }
         /* Each snapshot is consumed by the immediately following opaque call;
          * no C memory access crosses the non-clobbering transfer. */
         if (math_random_int_below(g_turret_random_range) == 1) {
-            qcopy_nc(axis, *(char **)(state + 0x270) + 0x10);
+            qcopy_nc(axis, ((char *)state->target_270) + 0x10);
             part_spawn_spark_pairs_pal(axis, 1);
         }
         if (math_random_int_below(g_turret_random_range) == 1) {
-            qcopy_nc(axis, *(char **)(state + 0x274) + 0x10);
+            qcopy_nc(axis, ((char *)state->target_274) + 0x10);
             part_spawn_spark_pairs_pal(axis, 1);
         }
         if (math_random_int_below(g_turret_random_range) == 1) {
-            qcopy_nc(axis, *(char **)(state + 0x278) + 0x10);
+            qcopy_nc(axis, ((char *)state->target_278) + 0x10);
             part_spawn_spark_pairs_pal(axis, 1);
         }
-        if (!snd_is_voice_playing_for_owner(*(void **)(state + 0x278), *(int *)(state + 0x290)))
-            *(int *)(state + 0x290) = PlayMobySound(0, 4, *(void **)(state + 0x278));
+        if (!snd_is_voice_playing_for_owner(state->target_278, state->sound))
+            state->sound = PlayMobySound(0, 4, state->target_278);
     } else {
-        int handle = *(int *)(state + 0x290);
+        int handle = state->sound;
         if (handle != -1) {
             char *sound = g_sound_state + handle * 112;
-            if (*(char **)(sound + 0x88) == *(char **)(state + 0x278) &&
+            if (*(char **)(sound + 0x88) == state->target_278 &&
                 *(unsigned char *)(sound + 0x74) != 0)
                 snd_stop_voice(handle);
         }
-        *(int *)(state + 0x290) = -1;
+        state->sound = -1;
     }
-    gfx_update_color_fade_pal(object, state + 0x50);
-    FastDecTimer(state + 0x240);
-    FastDecTimer(state + 0x242);
+    gfx_update_color_fade_pal(object, (char *)state + 0x50);
+    FastDecTimer((char *)state + 0x240);
+    FastDecTimer((char *)state + 0x242);
     if (object->state_time < 0xFFFF)
         object->state_time += 1;
 }

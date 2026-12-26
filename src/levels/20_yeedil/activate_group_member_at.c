@@ -8,13 +8,12 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern u16 *g_group_l20_id_lists[];
 extern int g_group_count __attribute__((sda));
 typedef u8 ActorSlot[0x100];
 extern ActorSlot *g_group_l20_member_table __attribute__((sda));
-typedef struct { u8 prefix[0x80]; float position[4]; } ResidentPoseView;
-extern ResidentPoseView g_hero_state;
 extern float fast_arc_tan(float, float);
 extern void anim_start_immediate(s8 *, int, int);
 extern void moby_set_state(void *, int, int);
@@ -44,12 +43,12 @@ u8 *ActivateGroupMemberAt(int group, const float position[4], const float veloci
         if (actor->state == 6) {
             qcopy(actor->position, position);
             actor->rot[2] = fast_arc_tan(
-                g_hero_state.position[0] - actor->position[0],
-                g_hero_state.position[1] - actor->position[1]);
+                g_hero.motion.pos[0] - actor->position[0],
+                g_hero.motion.pos[1] - actor->position[1]);
             flags = actor->flags;
             flags = (flags & 0xFFBE) | 0x1000;
             actor->flags = flags;
-            actor->collision = *(int *)(actor->pclass + 0x10);
+            actor->collision = actor->pclass->collision;
             actor->flags = flags & 0xEFFF;
             anim_start_immediate((s8 *)actor, 7, 0);
             moby_set_state(actor, 7, 3);
@@ -63,8 +62,8 @@ u8 *ActivateGroupMemberAt(int group, const float position[4], const float veloci
             actor->pvars = state;
             *(float *)(state + 0x288) = lifetime;
             {
-                int cycle = *(int *)(actor->pclass + 0x10);
-                u16 control = actor->flags | 0x1000;
+                int cycle = actor->pclass->collision;
+                u16 control = actor->flags | MOBY_IS_TARGET;
                 actor->ray_collision = 1;
                 actor->collision = cycle;
                 actor->flags = control;

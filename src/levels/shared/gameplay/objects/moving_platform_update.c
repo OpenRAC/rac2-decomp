@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
-typedef struct { u8 pad[0x88]; float z; u8 pad2[0x2b0]; int object; int state; } EHero;
-extern EHero g_hero_state;
 typedef struct { u8 pad[0x74]; u8 active; u8 pad2[0x13]; int object; } ESound;
 extern u8 g_sound_state[];
 extern u8 *g_collision_box_table __attribute__((sda));
@@ -41,9 +40,9 @@ void moving_platform_update(Moby *moby)
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        dist_to_start=math_fabs(E_F((u8 *)platform,0x68)-g_hero_state.z);
-        dist_to_end=math_fabs(E_F(g_collision_box_table+platform->index*128,0x38)-g_hero_state.z);
-        if (((!platform->trigger || FloatToInt(platform->progress)==platform->side) && g_hero_state.object==(int)moby && g_hero_state.state!=0) ||
+        dist_to_start=math_fabs(E_F((u8 *)platform,0x68)-g_hero.motion.pos[2]);
+        dist_to_end=math_fabs(E_F(g_collision_box_table+platform->index*128,0x38)-g_hero.motion.pos[2]);
+        if (((!platform->trigger || FloatToInt(platform->progress)==platform->side) && (int)g_hero.ground_moby==(int)moby && g_hero.grounded_frames!=0) ||
             (platform->progress<0.1f && dist_to_end<dist_to_start) || (platform->progress>0.9f && dist_to_start<dist_to_end)) {
             moby->unk_BC^=1;
             moby_set_state(moby,2,-1);
@@ -72,7 +71,7 @@ void moving_platform_update(Moby *moby)
         }
         break;
     case 3:
-        if(g_hero_state.object!=(int)moby) moby_set_state(moby,1,-1);
+        if((int)g_hero.ground_moby!=(int)moby) moby_set_state(moby,1,-1);
         break;
     }
     if(moby->state<4) {

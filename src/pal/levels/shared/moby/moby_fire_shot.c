@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L00_003C7548, the PAL copy of func_L00_003C37C8: the same C, where rename func_L00_003C3920 becomes func_PAL_L00_003C76A0; rename func_L00_003A98E8 becomes func_PAL_L00_003AD088. */
 
@@ -11,15 +12,6 @@
 /* Gate followed by a fixed sequence of four bound helpers on the state record at offset 0x68. */
 extern char g_item_slot_to_record[];
 
-typedef struct {
-    char prefix[0x760];
-    float vector[4];
-    char pad770[0xBF8 - 0x770];
-    int mode;
-    char padBFC[0x24EC - 0xBFC];
-    short state;
-} Player37;
-extern Player37 g_hero_state_shot_view;
 
 extern char g_weapon_l00_table[];
 
@@ -58,17 +50,17 @@ void moby_fire_shot_pal(Moby *moby, char *muzzle_pos)
     rec = g_weapon_l00_table + (unsigned char)g_item_slot_to_record[0x19] * 0xE0;
     value = *(float *)(rec + 0x50);
     step_speed = value * 0.020000001f;
-    mode = g_hero_state_shot_view.state;
+    mode = g_hero.item_near_wall;
     if (mode == 1)
         vec_scale_to_length(scratch, moby->rot_rows[1], -step_speed);
     else
-        vec_scale_to_length(scratch, g_hero_state_shot_view.vector, step_speed);
+        vec_scale_to_length(scratch, (g_hero.facing), step_speed);
 
     rec2 = g_weapon_l00_table + (unsigned char)g_item_slot_to_record[0x19] * 0xE0;
     second_value = *(float *)(rec2 + 0x70);
     part_l00_spawn_spark_shower_pal(moby, muzzle_pos, scratch);
 
-    mode = g_hero_state_shot_view.mode;
+    mode = (int)g_hero.unk_BF8;
     if (mode != 0)
         vec_compute_object_to_target(mode, muzzle_pos, scratch, step_speed);
 

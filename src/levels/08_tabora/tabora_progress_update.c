@@ -1,5 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ProgressVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 area;
+    /* 0x10 */ u8 pad_10[0x10];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ u8 pad_28[0x8];
+    /* 0x30 */ s32 unk_30;
+} ProgressVars;
+
 typedef struct {
     u8 pad00[0x20]; u8 state; u8 pad21[0x68-0x21];
     void *data; u8 pad6c[0xB0-0x6c]; u8 id; u8 padB1;
@@ -18,12 +33,11 @@ extern TaboraLevelFlags g_moby_spawn_state_flags_b, g_moby_spawn_state_flags_a;
 extern u8 g_moby_group_flags[], g_moby_nibble_table[], g_level_progress_flags[];
 extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern int g_current_map_index, g_tabora_seen_mask NOT_SDA;
-extern float g_hero_height_limit NOT_SDA;
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern int g_tabora_progress_mode NOT_SDA, g_cutscene_l08_active_flag, g_tabora_progress_flag;
 extern float g_tabora_float_param __attribute__((sda));
 extern float g_tabora_ground_height NOT_SDA;
-extern char g_request_l08_queue[], g_hero_position[];
+extern char g_request_l08_queue[];
 extern char g_str_tabora_debug[], g_str_tabora_progress_first[], g_str_tabora_progress_second[], g_str_tabora_progress_third[], g_str_tabora_progress_fourth[], g_str_tabora_progress_fifth[], g_str_tabora_progress_sixth[], g_str_tabora_progress_seventh[], g_str_tabora_progress_mode[], g_str_tabora_progress_eighth[], g_str_tabora_progress_ninth[], g_str_tabora_progress_tenth[], g_str_tabora_progress_eleventh[], g_str_tabora_progress_twelfth[];
 extern void STUB_printf(char *, ...);
 extern void hero_reset_position_and_direction(void *,void *,int,int);
@@ -65,7 +79,7 @@ static __inline__ int TaboraStageComplete(void)
 /* Per-frame update of the level's progress controller moby (class 3114): checks which goals are done, plays the talk lines, moves between states and retires its helper mobys. */
 void tabora_progress_update(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    ProgressVars *vars = moby->pvars;
     TaboraMoby *other;
     int mode;
     int bits;
@@ -75,8 +89,8 @@ void tabora_progress_update(Moby *moby)
         moby->update_dist=255;
         moby->state_time=0;
         if (!g_game_flag_table[0x1C]) state_set_flag_one();
-        if (*(int *)(vars+4)!=-1 && g_hero_height_limit < g_init_context.value) {
-            other=(g_moby_array+*(int *)(vars+4));
+        if (vars->unk_04!=-1 && g_hero.motion.pos[2] < g_init_context.value) {
+            other=(g_moby_array+vars->unk_04);
             if (other->state || (g_moby_group_flags[other->id+(g_current_map_index<<4)]&128) ||
                 g_moby_spawn_state_flags_b.flags[other->index])
                 goto relocate_child;
@@ -89,11 +103,11 @@ relocate_child:
             }
         }
         if (TaboraStageComplete()) {
-            if (*(int *)(vars+0x30)!=-1) {
-                DeleteMoby((g_moby_array+*(int *)(vars+0x30)));
-                *(int *)(vars+0x30)=-1;
+            if (vars->unk_30!=-1) {
+                DeleteMoby((g_moby_array+vars->unk_30));
+                vars->unk_30=-1;
             }
-            if (g_hero_height_limit < g_init_context.value) {
+            if (g_hero.motion.pos[2] < g_init_context.value) {
                 mode=0;
                 STUB_printf(g_str_tabora_progress_first);
                 g_tabora_progress_mode=0;
@@ -129,19 +143,19 @@ relocate_child:
             moby_set_state(moby,1,-1);
             moby->state_time=6;
         }
-        if (g_item_owned_flags[0x15] && *(int *)(vars+0x20)!=-1 &&
-            (g_moby_array+*(int *)(vars+0x20))->state!=0xFE &&
-            (g_moby_array+*(int *)(vars+0x20))->state!=0xFD &&
-            *(int *)(vars+0x24)!=-1 &&
-            (g_moby_array+*(int *)(vars+0x24))->state!=0xFE &&
-            (g_moby_array+*(int *)(vars+0x24))->state!=0xFD) {
+        if (g_item_owned_flags[0x15] && vars->unk_20!=-1 &&
+            (g_moby_array+vars->unk_20)->state!=0xFE &&
+            (g_moby_array+vars->unk_20)->state!=0xFD &&
+            vars->unk_24!=-1 &&
+            (g_moby_array+vars->unk_24)->state!=0xFE &&
+            (g_moby_array+vars->unk_24)->state!=0xFD) {
             STUB_printf(g_str_tabora_progress_sixth);
-            if (!g_level_progress_flags[*(int *)g_moby_array[*(int *)(vars+0x24)].data+(g_current_map_index<<2)]) {
+            if (!g_level_progress_flags[*(int *)g_moby_array[vars->unk_24].data+(g_current_map_index<<2)]) {
                 mode=1;
                 g_tabora_progress_mode=mode;
                 STUB_printf(g_str_tabora_progress_seventh);
                 {
-                    TaboraMoby *replacement = g_moby_array + *(int *)(vars+0x20);
+                    TaboraMoby *replacement = g_moby_array + vars->unk_20;
                     hero_reset_position_and_direction((u8 *)replacement+0x10,(u8 *)replacement+0xF0,0,1);
                 }
                 state_set_flag_one();
@@ -183,7 +197,7 @@ relocate_child:
         }
         break;
     case 3:
-        if (coll_point_inside_region(g_hero_position,*(int *)vars)) {
+        if (coll_point_inside_region(&g_hero.motion,*(int *)vars)) {
             if (req_push_queue(g_request_l08_queue,0x56)) {
                 req_launch_queued(g_request_l08_queue);
                 STUB_printf(g_str_tabora_progress_tenth);
@@ -192,9 +206,9 @@ relocate_child:
         }
         break;
     case 4:
-        if (g_cutscene_l08_active_flag==2 && *(int *)(vars+0x30)!=-1) {
-            DeleteMoby((g_moby_array+*(int *)(vars+0x30)));
-            *(int *)(vars+0x30)=-1;
+        if (g_cutscene_l08_active_flag==2 && vars->unk_30!=-1) {
+            DeleteMoby((g_moby_array+vars->unk_30));
+            vars->unk_30=-1;
         }
         if (!game_is_either_mode_two() && moby->state_time>=6) {
             if (flag_is_byte_set()) menu_seek_chain_entry(10,4);
@@ -202,8 +216,8 @@ relocate_child:
             gfx_run_screen_update_steps(1);
             help_show_message_for_id(10);
             moby_replace_tracked(moby);
-            if (*(int *)(vars+8)!=-1) {
-                other=g_moby_array + *(int *)(vars+8);
+            if (vars->unk_08!=-1) {
+                other=g_moby_array + vars->unk_08;
                 STUB_printf(g_str_tabora_progress_eleventh);
                 g_moby_spawn_state_flags_a.flags[other->index]=other->id+2;
                 {
@@ -224,7 +238,7 @@ relocate_child:
         seen = (unsigned)g_tabora_seen_mask & (1 << g_current_map_index);
         if (!seen) subtitle_request_voice_line(0x9F9,0x50);
     }
-    TriggerSubtitleInCuboid(0xA3A,0x91,0,*(int *)(vars+0xC),-1);
+    TriggerSubtitleInCuboid(0xA3A,0x91,0,vars->area,-1);
     if (g_init_context.state==1) {
         g_tabora_ground_height=level_get_height_map_ground(moby);
         gfx_add_draw_callback_first(gfx_l08_draw_lens_flare,moby);

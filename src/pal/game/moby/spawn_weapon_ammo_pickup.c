@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int AmmoSpawnQuad __attribute__((mode(TI)));
 typedef struct {
@@ -22,7 +23,6 @@ extern int g_ground_check_inhibit;
 extern unsigned char g_item_slot_to_record[];
 extern AmmoSpawnWeapon g_weapon_table[];
 extern unsigned char g_extras_unlocked_flag;
-extern char g_hero_state_scene_view[];
 extern float math_random_angle(void);
 extern float fast_arc_tan(float, float);
 extern void gravity_get_up_direction(float *, float *, int);
@@ -45,7 +45,7 @@ char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int ext
     unsigned char *slots;
     AmmoSpawnWeapon *weapons;
     int stride;
-    char *hero;
+    Hero *hero;
     Moby *spawn;
     AmmoSpawnData *data;
     float spread, speed;
@@ -63,12 +63,12 @@ char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int ext
         rotation[2] = fast_arc_tan(velocity[0], velocity[1]);
     }
     vec_random_direction(velocity, 0.040000003f, 0.080000006f);
-    hero = g_hero_state_scene_view;
-    vec_transform_and_set_height(*(char **)(hero + 0x2290), velocity, velocity, 0,
+    hero = &g_hero;
+    vec_transform_and_set_height(hero->moby, velocity, velocity, 0,
                   math_random_float_range(4.0f, 8.0f) * (0.020000001f));
     spread = math_random_float_range(180.0f, 360.0f);
     speed = math_random_float_range(10.0f, 15.0f);
-    spawn = cam_moby_create_pal(*(char **)(hero + 0x2290), 2, 0xCDB /* moby class 3291 */, 0, position, rotation, velocity,
+    spawn = cam_moby_create_pal(hero->moby, 2, 0xCDB /* moby class 3291 */, 0, position, rotation, velocity,
                           255, spread, speed);
     if (spawn) {
         spawn->state = 1;

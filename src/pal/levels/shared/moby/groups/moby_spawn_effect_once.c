@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobySpawnVars {
+    /* 0x00 */ u8 pad_00[0x1B8];
+    /* 0x1B8 */ s32 unk_1B8;
+} MobySpawnVars;
+
 extern int g_current_map_index;
 extern char *moby_get_motion_data(char *object);
 extern void SpawnSpaceProjectile(char *, int, int, int, float, float, float, float, int, int, int);
@@ -12,7 +18,7 @@ extern int snd_play_from_class_bank(int, int, char *, int);
  * loads the constant once and copies it into the two argument registers. */
 void moby_spawn_effect_once_pal(Moby *obj)
 {
-    char *s1 = obj->pvars;
+    MobySpawnVars *s1 = obj->pvars;
     char *r;
 
     r = moby_get_motion_data(obj);
@@ -20,7 +26,7 @@ void moby_spawn_effect_once_pal(Moby *obj)
         return;
     if (*(int *)(r + 0x120) == 0)
         return;
-    if (*(int *)(s1 + 0x1B8) != 0)
+    if (s1->unk_1B8 != 0)
         return;
     if (obj->state == 1) {
         if (g_current_map_index == 0xF)
@@ -30,5 +36,5 @@ void moby_spawn_effect_once_pal(Moby *obj)
     }
     if (math_random_int_below(3) == 0)
         snd_play_from_class_bank(0, 0, obj, 0x957);
-    *(int *)(s1 + 0x1B8) = 0x11;
+    s1->unk_1B8 = 0x11;
 }

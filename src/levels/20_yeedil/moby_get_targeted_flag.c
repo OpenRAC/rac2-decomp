@@ -1,6 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilMobyGetVars {
+    /* 0x00 */ u8 pad_00[0xAC];
+    /* 0xAC */ u32 unk_AC;
+} YeedilMobyGetVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilTurretDeathVars {
+    /* 0x00 */ u8 pad_00[0x1B8];
+    /* 0x1B8 */ s32 voice_index;
+} YeedilTurretDeathVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(char *, int, int);
@@ -26,17 +38,17 @@ extern void snd_stop_voice(int);
 
 /* Returns the flag that says whether this object has been marked as targeted. */
 u32 moby_get_targeted_flag(Moby *moby) {
-    char *state = moby->pvars;
+    YeedilMobyGetVars *state = moby->pvars;
 
-    return *(u32 *)(state + 0xAC);
+    return state->unk_AC;
 }
 
 /* Puts the object back into its quiet idle state and clears its visibility flags. */
 void moby_reset_to_idle(Moby *moby) {
-    moby->flags &= 0xEFFF;
+    moby->flags &= ~MOBY_IS_TARGET;
     moby_set_state(moby, 1, -1);
     moby->collision = 0;
-    moby->flags = (moby->flags | 0x41) & 0xEFFF;
+    moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
 }
 
 /* func_L20_00449AE8 is defined in L20_00449178-g8.c (this unit has no $gp access for it). */
@@ -73,7 +85,7 @@ void turret_death_burst(Moby *moby) {
         TI128 q;
         float f[4];
     } offset;
-    char *state;
+    YeedilTurretDeathVars *state;
 
     offset.q = 0;
     offset.f[2] = 0.3f;
@@ -82,9 +94,9 @@ void turret_death_burst(Moby *moby) {
     SpawnExplosion(&offset, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 0.666f, 20.0f, 1, 0,
                   0, 0);
     state = moby->pvars;
-    if (*(int *)(state + 0x1B8) != -1) {
-        snd_stop_voice(*(int *)(state + 0x1B8));
-        *(int *)(state + 0x1B8) = -1;
+    if (state->voice_index != -1) {
+        snd_stop_voice(state->voice_index);
+        state->voice_index = -1;
     }
 }
 

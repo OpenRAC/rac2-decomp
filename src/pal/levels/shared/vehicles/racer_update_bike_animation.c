@@ -4,6 +4,7 @@
  * unit of its own; see config/cflags.txt. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef struct { char pad0[0x24]; float scale; } Model1006;
 typedef struct {
@@ -46,9 +47,7 @@ extern float math_fabs(float);
 extern float fast_subtract_rotations(float,float);
 extern float math_approach_with_velocity(void *,float,void *,float,float,float,int);
 extern char *g_moby_l04_pool;
-extern float g_bike_speed_ratio NOT_SDA;
 extern float g_stick_axis_scaled NOT_SDA;
-extern float g_height_threshold NOT_SDA;
 /* Read as D_001A7A40[1]: an sda array at a nonzero offset is one unsplit lui+lbu pair. */
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern unsigned char g_bike_variant_flag NOT_SDA;
@@ -92,7 +91,7 @@ void racer_update_bike_animation_pal(Moby *moby,char *s) {
   if(target>1.0f) target=1.0f;
   if(target<-1.0f) target=-1.0f;
   target*=-0.52359885f;
-  if(B(moby,0x20)!=3 && g_bike_speed_ratio<0.2f) target=0;
+  if(B(moby,0x20)!=3 && g_hero.stick_magnitude<0.2f) target=0;
  }
  math_approach_with_velocity(moby->rot,target,s+0x300,scale*0.050400004f,0.648f,scale*0.03316126f,0);
  obj=(Object1006 *)(g_moby_l04_pool+(I(s,0x1dc)<<8));
@@ -152,7 +151,7 @@ void racer_update_bike_animation_pal(Moby *moby,char *s) {
   }
  }
   if(g_race_bike_mode) {
-   *(Quadword *)v=*(Quadword *)moby->position;v[2]=g_height_threshold;*(Quadword *)mat=*(Quadword *)moby->position;
+   *(Quadword *)v=*(Quadword *)moby->position;v[2]=g_hero.ground_z;*(Quadword *)mat=*(Quadword *)moby->position;
    emit_trail_effects_pal(moby,mat,s+0x290,F(s,0x30c)+F(s,0x27c));
   }
   F(s,0x6c0)=FastAddRotations(F(s,0x6c0),(F(s,0x30c)+F(s,0x27c)*4.0f)*0.2f+0.01f);

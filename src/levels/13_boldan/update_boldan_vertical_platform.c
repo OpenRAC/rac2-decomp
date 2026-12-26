@@ -3,15 +3,28 @@
  */
 #include "common.h"
 #include "structs/moby.h"
-#define I(p, o) (*(int *)((u8 *)(p)+(o)))
-#define P(p, o) (*(u8 **)((u8 *)(p)+(o)))
-#define F(p, o) (*(float *)((u8 *)(p)+(o)))
-typedef struct {
-    u8 pad0[0x88]; float height;
-    u8 pad8c[0x33C-0x8C]; u8 *platform;
-    u8 pad340[0x2294-0x340]; int mode;
-} PlatformHero;
-extern PlatformHero g_hero_state;
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateBoldanVerticalPlatformVars {
+    /* 0x00 */ u8 pad_00[0x5C];
+    /* 0x5C */ s32 unk_5C;
+    /* 0x60 */ s32 unk_60;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x8];
+    /* 0x74 */ s32 unk_74;
+    /* 0x78 */ s32 unk_78;
+    /* 0x7C */ s32 unk_7C;
+    /* 0x80 */ f32 unk_80[4];
+    /* 0x90 */ f32 unk_90[4];
+    /* 0xA0 */ u8 pad_A0[0x10];
+    /* 0xB0 */ s32 sound_id;
+    /* 0xB4 */ s32 unk_B4;
+    /* 0xB8 */ void *unk_B8;
+    /* 0xBC */ s32 unk_BC;
+} UpdateBoldanVerticalPlatformVars;
+
 extern u8 g_sound_state[] NOT_SDA;
 extern u8 *g_hit_l13_result;
 extern int g_game_l13_frame_counter MACRO_ADDR;
@@ -29,7 +42,7 @@ extern void mat_combine_and_store(void *,void *,void *,void *);
    player or when ridden, with a looping sound and an optional camera override. It also pulses
    the platform's tint on a one-second cycle. */
 void UpdateBoldanVerticalPlatform(Moby *moby) {
-    u8 *vars=P(moby,0x68);
+    UpdateBoldanVerticalPlatformVars *vars=moby->pvars;
     u8 old_position[16] __attribute__((aligned(16)));
     u8 old_rotation[16] __attribute__((aligned(16)));
     u8 movement[16] __attribute__((aligned(16)));
@@ -37,85 +50,85 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
     unsigned int intensity, color;
     int whole_seconds;
     float phase;
-    if(g_hero_state.mode==0x82) return;
+    if(g_hero.state.current==HERO_STATE_LEVITATOR) return;
     qcopy_nc(old_position,moby->position);
     qcopy_nc(old_rotation,moby->rot);
     switch(moby->state) {
     case 0:
         moby->update_dist=255;
-        I(vars,0x7C)=I(vars,0x78);
-        I(vars,0x5C)|=1;
-        qcopy_nc(vars+0x90,moby->position);
-        qcopy_nc(vars+0x80,vars+0x90);
-        F(vars,0x88)=F(vars,0x98)-F(vars,0x68);
-        I(vars,0x60)=I(vars,0x74);
+        vars->unk_7C=vars->unk_78;
+        vars->unk_5C|=1;
+        qcopy_nc(vars->unk_90,moby->position);
+        qcopy_nc(vars->unk_80,vars->unk_90);
+        vars->unk_80[2]=vars->unk_90[2]-vars->unk_68;
+        vars->unk_60=vars->unk_74;
         moby->state=1;
-        I(vars,0xB0)=-1;
-        I(vars,0x64)=0;
+        vars->sound_id=-1;
+        vars->unk_64=0;
         break;
     case 1:
-        sound_id=I(vars,0xB0);
+        sound_id=vars->sound_id;
         if(sound_id!=-1) {
-            u8 *sound=g_sound_state+sound_id*0x70; if(P(sound,0x88)==moby && sound[0x74]) snd_stop_voice(sound_id);
+            u8 *sound=g_sound_state+sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)==moby && sound[0x74]) snd_stop_voice(sound_id);
         }
-        I(vars,0xB0)=-1;
+        vars->sound_id=-1;
         if(hero_is_current_selected_id(moby)) {
-            if(F(moby,0x18)==F(vars,0x98)) {
-                if(I(vars,0xB4)) {
-                    P(vars,0xB8)=cam_alloc_override_slot(5);
-                    F(P(vars,0xB8),0)=1.0f;
-                    F(P(vars,0xB8),4)=4.5f;
-                    I(vars,0xBC)=1;
+            if(moby->position[2]==vars->unk_90[2]) {
+                if(vars->unk_B4) {
+                    vars->unk_B8=cam_alloc_override_slot(5);
+                    *(float *)((u8 *)((u8 *)vars->unk_B8) + 0)=1.0f;
+                    *(float *)((u8 *)((u8 *)vars->unk_B8) + 4)=4.5f;
+                    vars->unk_BC=1;
                 }
                 moby_set_state(moby,2,-1);
             } else {
-                if(I(vars,0xB4)) {
-                    P(vars,0xB8)=cam_alloc_override_slot(5);
-                    F(P(vars,0xB8),0)=1.0f;
-                    F(P(vars,0xB8),4)=4.5f;
-                    I(vars,0xBC)=1;
+                if(vars->unk_B4) {
+                    vars->unk_B8=cam_alloc_override_slot(5);
+                    *(float *)((u8 *)((u8 *)vars->unk_B8) + 0)=1.0f;
+                    *(float *)((u8 *)((u8 *)vars->unk_B8) + 4)=4.5f;
+                    vars->unk_BC=1;
                 }
                 moby_set_state(moby,3,-1);
             }
         }
         {
-            if(F(moby,0x18)-g_hero_state.height>F(vars,0x68)*0.5f && F(moby,0x18)==F(vars,0x98)) moby_set_state(moby,2,-1);
-            else if(F(moby,0x18)-g_hero_state.height<-F(vars,0x68)*0.5f && F(moby,0x18)==F(vars,0x88) && g_hero_state.mode!=0x82) moby_set_state(moby,3,-1);
+            if(moby->position[2]-g_hero.motion.pos[2]>vars->unk_68*0.5f && moby->position[2]==vars->unk_90[2]) moby_set_state(moby,2,-1);
+            else if(moby->position[2]-g_hero.motion.pos[2]<-vars->unk_68*0.5f && moby->position[2]==vars->unk_80[2] && g_hero.state.current!=HERO_STATE_LEVITATOR) moby_set_state(moby,3,-1);
         }
         break;
     case 2:
-        if(F(moby,0x18)<=F(vars,0x88)) {
-            if(I(vars,0xBC)) { cam_end_override(P(vars,0xB8)); I(vars,0xBC)=0; }
-            sound_id=I(vars,0xB0);
-            if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(P(sound,0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
-            I(vars,0xB0)=-1;
+        if(moby->position[2]<=vars->unk_80[2]) {
+            if(vars->unk_BC) { cam_end_override(vars->unk_B8); vars->unk_BC=0; }
+            sound_id=vars->sound_id;
+            if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
+            vars->sound_id=-1;
             if(!hero_is_current_selected_id(moby)) moby->state=1;
         } else if(!coll_test_point(moby->position,1,moby,2.8f) ||
-            (F(moby,0x18)<=g_hero_state.height || (g_hero_state.platform!=0 && g_hero_state.platform==moby) || (g_hit_l13_result && *(short *)(g_hit_l13_result+0xAA)==0xEA3))) {
-            { u8 *sound=g_sound_state+I(vars,0xB0)*0x70; if(P(sound,0x88)!=moby || !sound[0x74]) I(vars,0xB0)=PlayMobySound(0,4,moby); }
-            math_step_value_toward_target(&moby->position[2],(float *)(vars+0x64),F(vars,0x88),0.00194444449f,0.00166666671f,0.100000009f);
+            (moby->position[2]<=g_hero.motion.pos[2] || (g_hero.ground_moby!=0 && g_hero.ground_moby==moby) || (g_hit_l13_result && *(short *)(g_hit_l13_result+0xAA)==0xEA3))) {
+            { u8 *sound=g_sound_state+vars->sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)!=moby || !sound[0x74]) vars->sound_id=PlayMobySound(0,4,moby); }
+            math_step_value_toward_target(&moby->position[2],&vars->unk_64,vars->unk_80[2],0.00194444449f,0.00166666671f,0.100000009f);
         } else {
-            sound_id=I(vars,0xB0);
-            if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(P(sound,0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
-            I(vars,0xB0)=-1;
+            sound_id=vars->sound_id;
+            if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
+            vars->sound_id=-1;
         }
         break;
     case 3:
-        math_step_value_toward_target(&moby->position[2],(float *)(vars+0x64),F(vars,0x98),0.00194444449f,0.00166666671f,0.100000009f);
-        if(F(moby,0x18)>=F(vars,0x98)) {
-            if(I(vars,0xBC)) { cam_end_override(P(vars,0xB8)); I(vars,0xBC)=0; }
-            sound_id=I(vars,0xB0);
-            if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(P(sound,0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
-            I(vars,0xB0)=-1;
-            if(!hero_is_current_selected_id(moby)) { I(vars,0x60)=I(vars,0x74); --I(vars,0x78); moby->state=1; }
+        math_step_value_toward_target(&moby->position[2],&vars->unk_64,vars->unk_90[2],0.00194444449f,0.00166666671f,0.100000009f);
+        if(moby->position[2]>=vars->unk_90[2]) {
+            if(vars->unk_BC) { cam_end_override(vars->unk_B8); vars->unk_BC=0; }
+            sound_id=vars->sound_id;
+            if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
+            vars->sound_id=-1;
+            if(!hero_is_current_selected_id(moby)) { vars->unk_60=vars->unk_74; --vars->unk_78; moby->state=1; }
         } else {
-            { u8 *sound=g_sound_state+I(vars,0xB0)*0x70; if(P(sound,0x88)!=moby || !sound[0x74]) I(vars,0xB0)=PlayMobySound(0,4,moby); }
+            { u8 *sound=g_sound_state+vars->sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)!=moby || !sound[0x74]) vars->sound_id=PlayMobySound(0,4,moby); }
         }
         break;
     case 4:
-        sound_id=I(vars,0xB0);
-        if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(P(sound,0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
-        I(vars,0xB0)=-1; break;
+        sound_id=vars->sound_id;
+        if(sound_id!=-1) { u8 *sound=g_sound_state+sound_id*0x70; if(*(u8 **)((u8 *)sound + 0x88)==moby && sound[0x74]) snd_stop_voice(sound_id); }
+        vars->sound_id=-1; break;
     }
     phase=(float)g_game_l13_frame_counter*(1.0f/60.0f);
     whole_seconds=(int)phase;
@@ -123,7 +136,7 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
     if(!(whole_seconds&1)) phase=1.0f-phase;
     intensity=(int)(phase*255.0f);
     color=(intensity<<8)|0x7F000000;
-    I(moby,0x78)=(intensity<<16)|color|intensity;
+    moby->glow_color=(intensity<<16)|color|intensity;
     FastVecSub(movement,moby->position,old_position);
-    mat_combine_and_store(vars+0x20,movement,old_rotation,moby->rot);
+    mat_combine_and_store((u8 *)vars+0x20,movement,old_rotation,moby->rot);
 }

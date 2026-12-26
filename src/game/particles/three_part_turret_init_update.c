@@ -63,33 +63,33 @@ void three_part_turret_init_update(Moby *moby)
         vars->rotors_stand_still = 0;
         vars->has_called_group = 0;
         /* KEPT: the settings in this order, which gives retail's order of the stores. */
-        vars->reaction.unk_30 = 0.5f;
-        vars->reaction.unk_34 = 0.5f;
-        vars->walk_settings.unk_04 = 0.5f;
-        vars->reaction.unk_24 = 0.004166666883975267f;
-        vars->reaction.unk_3C = 0.4000000059604645f;
-        vars->reaction.unk_6C[0] = -1;
-        vars->reaction.unk_6C[1] = -1;
-        vars->reaction.unk_6C[2] = -1;
-        vars->reaction.unk_6C[3] = -1;
-        vars->reaction.unk_72 = -1;
-        vars->walk_settings.unk_08 = 0.4000000059604645f;
+        vars->reaction.radius = 0.5f;
+        vars->reaction.height = 0.5f;
+        vars->walk_settings.clearance = 0.5f;
+        vars->reaction.gravity = 0.004166666883975267f;
+        vars->reaction.bounce = 0.4000000059604645f;
+        vars->reaction.small_top_time = -1;
+        vars->reaction.small_land_time = -1;
+        vars->reaction.big_top_time = -1;
+        vars->reaction.big_land_time = -1;
+        vars->reaction.death_top_time = -1;
+        vars->walk_settings.max_step_up = 0.4000000059604645f;
         vars->reaction.state = TURRET_HURT;
         vars->reaction.behavior = TURRET_BEHAVIOR_HURT;
-        vars->reaction.unk_11 = 19;
-        vars->reaction.unk_12 = 21;
-        vars->reaction.unk_16 = 23;
-        vars->reaction.unk_17 = 24;
-        vars->reaction.unk_1C = 0.10000000894069672f;
-        vars->reaction.unk_20 = 0.06666667014360428f;
-        vars->reaction.unk_28 = 0.008333333767950535f;
-        vars->reaction.unk_2C = 0.004166666883975267f;
-        vars->reaction.unk_73 = -1;
-        vars->walk_settings.unk_00 = 0.800000011920929f;
-        vars->walk_settings.unk_0C = 0.4000000059604645f;
-        vars->walk_settings.unk_10 = 1.134464144706726f;
-        vars->walk_settings.unk_30 = 0.523598849773407f;
-        vars->walk_settings.unk_2C = 0.0055555556900799274f;
+        vars->reaction.small_anim = 19;
+        vars->reaction.big_anim = 21;
+        vars->reaction.death_anim = 23;
+        vars->reaction.tumble_anim = 24;
+        vars->reaction.speed = 0.10000000894069672f;
+        vars->reaction.rise_speed = 0.06666667014360428f;
+        vars->reaction.fall_gravity = 0.008333333767950535f;
+        vars->reaction.drag = 0.004166666883975267f;
+        vars->reaction.death_land_time = -1;
+        vars->walk_settings.radius = 0.800000011920929f;
+        vars->walk_settings.max_step_down = 0.4000000059604645f;
+        vars->walk_settings.max_slope = 1.134464144706726f;
+        vars->walk_settings.walk_angle = 0.523598849773407f;
+        vars->walk_settings.gravity = 0.0055555556900799274f;
         moby_set_controller_speed_limits(moby, 0.004444444552063942f, 0.13333334028720856f, 0.0011635529808700085f, 0.10471977293491364f);
         qcopy(vars->unk_200, position);
         vars->height_speed = 0;
@@ -168,8 +168,8 @@ void three_part_turret_init_update(Moby *moby)
     hit_result = moby_apply_damage_to_object(moby, &vars->reaction, 0);
     if (hit_result) {
         if (hit_result == 5) {
-            vars->reaction.unk_90 = 0;
-            vars->reaction.unk_94 = 0.8377581834793091f; /* 48 degrees */
+            vars->reaction.spin[0] = 0;
+            vars->reaction.spin[1] = 0.8377581834793091f; /* 48 degrees */
         }
         three_part_turret_alert_group(moby);
         /* 4: the hit killed it. The next one of its group may attack. */

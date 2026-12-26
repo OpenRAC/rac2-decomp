@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "names.h"
 /* func_L00_002D9D98: selects the default camera and copies its position and target. */
 typedef int Quad __attribute__((mode(TI)));
@@ -15,7 +16,6 @@ typedef struct {
 } CameraState;
 extern CameraState g_camera_l00_state;
 extern char g_cam_default_params[];
-extern float g_hero_position[3];
 extern char *moby_find_record_by_handle_id(int);
 extern void cam_update_follow_hero(void);
 extern void moby_call_class_update(char *);
@@ -49,7 +49,7 @@ void cam_reset_default(void)
       { float *saved_position=(float *)(camera_object+0x64);
         saved_position[0]=position[0]; saved_position[1]=position[1]; saved_position[2]=position[2];
       }
-      { float *target=camera->target; float *hero_position=g_hero_position;
+      { float *target=camera->target; float *hero_position=(&g_hero.motion);
         target[0]=hero_position[0]; target[1]=hero_position[1]; target[2]=hero_position[2];
       }
     }

@@ -1,6 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SwingshotNodeVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ u8 pad_34[0x8];
+    /* 0x3C */ s32 unk_3C;
+} SwingshotNodeVars;
+
 /* func_L03_003A40A0 (716 bytes, 12 places). The turn call uses func_002AAA00's real prototype,
  * float (void *out, float, float, float, float, void *in, int), and func_L03_0043AC40 takes the
  * object. D_L03_001B2548 and D_001A79F0 are read in retail's absolute macro form (lui/lw into
@@ -31,7 +39,7 @@ extern int moby_fuse_linked_objects(void *, void *, void *, int, int);
 
 /* Updates a Swingshot node moby: sets it up, aims it at the hero, shoots sparks, and re-arms it when its trigger turns on. */
 void swingshot_node_update(Moby *object) {
-    unsigned char *state = object->pvars;
+    SwingshotNodeVars *state = object->pvars;
     unsigned char *related;
     SwitchVector position;
     SwitchVector velocity;
@@ -43,11 +51,11 @@ void swingshot_node_update(Moby *object) {
     int inputBits;
     switch (object->state) {
     case 0:
-        flags = object->flags | 0x1000;
+        flags = object->flags | MOBY_IS_TARGET;
         object->flags = flags;
-        if (*(int *)(state + 0x30) != -1 ||
-            (*(int *)(state + 0x3C) != -1 &&
-             (related = g_moby_record_base + (*(int *)(state + 0x3C) << 8)) != 0 &&
+        if (state->unk_30 != -1 ||
+            (state->unk_3C != -1 &&
+             (related = g_moby_record_base + (state->unk_3C << 8)) != 0 &&
              related[0x20] != 0xFE && related[0x20] != 0xFD)) {
             object->update_dist = 0xFF;
             object->flags = flags | 0x41;
@@ -63,7 +71,7 @@ void swingshot_node_update(Moby *object) {
             anglePointer = &object->rot[2];
             angle = fast_arc_tan(((SwitchPlayer *)g_hero_l03_state_block)->x - object->position[0],
                                   ((SwitchPlayer *)g_hero_l03_state_block)->y - object->position[1]);
-            math_approach_target_with_direction_mode(anglePointer, angle, 0.0017453294713050127f, 0.0017453294713050127f, 0.20943955f, state + 0x38, 0);
+            math_approach_target_with_direction_mode(anglePointer, angle, 0.0017453294713050127f, 0.0017453294713050127f, 0.20943955f, (unsigned char *)state + 0x38, 0);
             inputBits = g_frame_l03_counter[0];
             if ((inputBits & 1) && object->in_view) {
                 direction = 1.0f;
@@ -81,16 +89,16 @@ void swingshot_node_update(Moby *object) {
             cam_update_aim_target_candidate(object);
         break;
     case 2:
-        if (g_moby_group_flags[*(int *)(state + 0x30) + g_current_map_index[0] * 16] == 0) {
-            if (*(int *)(state + 0x3C) == -1)
+        if (g_moby_group_flags[state->unk_30 + g_current_map_index[0] * 16] == 0) {
+            if (state->unk_3C == -1)
                 return;
-            related = g_moby_record_base + (*(int *)(state + 0x3C) << 8);
+            related = g_moby_record_base + (state->unk_3C << 8);
             if (related && related[0x20] != 0xFE && related[0x20] != 0xFD)
                 return;
         }
-        object->flags &= 0xFFBE;
+        object->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
         moby_fuse_linked_objects(object, object->position, object->rot, 0, 0);
-        *(int *)(state + 0x30) = -1;
+        state->unk_30 = -1;
         object->state = 0;
         break;
     default:

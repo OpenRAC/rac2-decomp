@@ -1,16 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef struct {
-    char pad0[0x80];
-    char pos[8];
-    float f88;
-    char pad1[0x2236];
-    unsigned char b22C2;
-    char pad2[0x22D];
-    unsigned char b24F0;
-} Hero;
-extern Hero g_hero_state;
+/* The private data of the object, as far as this file uses it. */
+typedef struct SceneVars {
+    /* 0x00 */ u8 pad_00[0x110];
+    /* 0x110 */ s32 score;
+} SceneVars;
+
 extern s32 g_group_max_index[] __attribute__((sda));
 extern s32 moby_is_state_six(char *);
 extern s32 moby_is_state_one_cleared_vars(char *);
@@ -34,18 +31,18 @@ extern int MemcardSave(int, int);
    D_001395B8 is computed in the entry block, and the switch keeps its `b default` with the
    default body last, as in retail. `+= 1` keeps the counter's address out of the call. */
 void scene_start_count_views_pal(Moby *moby, int challenge) {
-    char *state = moby->pvars;
+    SceneVars *state = moby->pvars;
     int saved;
-    char *hero;
+    Hero *hero;
     int bolts;
 
     if (challenge == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] == 0) {
-        hero = (char *)&g_hero_state;
-        saved = *(int *)(hero + 0x22C8);
+        hero = &g_hero;
+        saved = hero->pending_item[0];
         arena_start_announcer_message(moby, 7);
         help_unlock_entry(0x26);
         moby_handle_request_slot_state(0x26);
-        *(int *)(hero + 0x22C8) = saved;
+        hero->pending_item[0] = saved;
     } else {
         switch (challenge) {
         case 6:
@@ -60,7 +57,7 @@ void scene_start_count_views_pal(Moby *moby, int challenge) {
         }
         g_challenge_score_words[1] = g_challenge_score_words[1] + moby_compute_scaled_entry_value_shifted(challenge);
         bolts = moby_compute_scaled_entry_value(challenge);
-        *(int *)(state + 0x110) = bolts;
+        *(int *)((char *)state + 0x110) = bolts;
         g_player_bolts = g_player_bolts + bolts;
         module_l00_call_handler_with_arg_4(0x12C);
     }

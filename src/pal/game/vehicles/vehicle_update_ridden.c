@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef struct {
     float x, y, z, w;
 } UpdateVec;
@@ -29,10 +30,8 @@ typedef struct {
 extern char g_global_object_vector[] MACRO_ADDR;
 extern UpdateCollision g_collision_result;
 extern char g_hero_l00_velocity[];
-extern char g_hero_state[];
 extern char *g_follow_camera_object __attribute__((nosda));
 extern int g_bolt_counter_base[] MACRO_ADDR;
-extern int g_hero_current_state __attribute__((nosda));
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode __attribute__((sda));
 extern float g_global_object_timer_rate __attribute__((sda));
@@ -105,7 +104,7 @@ void vehicle_update_ridden_pal(char *obj)
     char *vars = P(obj, 0x68);
     int i, hit, action;
     float (*particles)[2];
-    char *hero;
+    Hero *hero;
 
     if (STATE(obj) >= 2)
     gravity_get_dir_at_object(obj, g_global_object_vector, 1);
@@ -150,10 +149,10 @@ void vehicle_update_ridden_pal(char *obj)
             level_store_value_pair_pal(0, hud_draw_timer_b);
         /* fall through */
     case 1:
-        hero = g_hero_state;
-        action = I(hero, 0x2294);
-        if (action == 98 || g_game_l00_mode == 2 || action == 111 || action == 100 ||
-            action == 99 || action == 23 || action == 24 || action == 129 || action == 39) {
+        hero = &g_hero;
+        action = hero->state.current;
+        if (action == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == 2 || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
+            action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             ref_L00_003FFBA0_00();
             STATE(obj) = 7;
             object_set_root_data_active();
@@ -172,7 +171,7 @@ void vehicle_update_ridden_pal(char *obj)
         if (CollLine(&scratch.previous, obj + 0x10, 0, obj, 0)) {
             UpdateCollision *collision = &g_collision_result;
             Moby *other = collision->hit;
-            if (other && (other == P(hero, 0x2290) || other->oclass == 0x907))
+            if (other && (other == hero->moby || other->oclass == 0x907))
                 break;
             qcopy(obj + 0x10, &collision->point);
             ForceClaimNotice(6, 0, 1);
@@ -186,7 +185,7 @@ void vehicle_update_ridden_pal(char *obj)
     case 2:
         STATE(obj) = 3;
         PlayMobySound(2, 0, obj);
-        if (g_hero_current_state != 28 || g_game_l00_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
             ref_L00_003FFBA0_00();
             STATE(obj) = 9;
             I(vars, 0x60) = 0;
@@ -206,7 +205,7 @@ void vehicle_update_ridden_pal(char *obj)
             STATE(obj) = 9;
             I(vars, 0x60) = 8;
         }
-        if (g_hero_current_state != 28 || g_game_l00_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
             ref_L00_003FFBA0_00();
             STATE(obj) = 9;
             I(vars, 0x60) = 0;
@@ -258,7 +257,7 @@ void vehicle_update_ridden_pal(char *obj)
             part_spawn_blast_effect_moby_pal(obj, obj + 0x10, &scratch.rotation, F(obj, 0x18));
             STATE(obj) = 6;
             *(unsigned short *)(obj + 0x34) |= 0x41;
-            if (g_hero_current_state != 28 || g_game_l00_mode == 2) {
+            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
                 ref_L00_003FFBA0_00();
                 I(vars, 0x60) = 0;
             } else
@@ -277,7 +276,7 @@ void vehicle_update_ridden_pal(char *obj)
             STATE(obj) = 8;
         break;
     case 8:
-        if (g_hero_current_state == 28)
+        if (g_hero.state.current == HERO_STATE_VISIBOMB)
             stub_empty_8(0, 1);
         if (*(short *)(g_follow_camera_object + 0x86) == 27)
             ref_L00_003FFBA0_00();

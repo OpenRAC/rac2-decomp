@@ -1,5 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct OozlaPartSpawnVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} OozlaPartSpawnVars;
+
 extern s32 g_debris_sprite_a __attribute__((sda));
 extern s32 g_debris_sprite_b __attribute__((sda));
 extern f32 g_debris_color_a_base __attribute__((sda));
@@ -38,14 +46,14 @@ void part_spawn_debris_burst(Moby *moby) {
     f32 velocity[4] __attribute__((aligned(16)));
     f32 acceleration[4] __attribute__((aligned(16)));
     f32 position[4] __attribute__((aligned(16)));
-    u8 *pvars = moby->pvars;
+    OozlaPartSpawnVars *pvars = moby->pvars;
     f32 yaw, pitch, speed, angle;
     s32 i, color_a, color_b, color_c;
     u8 *particle;
     velocity[3]=g_debris_vel_w;
     acceleration[3]=g_debris_accel_w;
-    yaw=fast_arc_tan(*(f32 *)pvars,*(f32 *)(pvars+4));
-    pitch=-fast_arc_tan(vec_length_xy(pvars),*(f32 *)(pvars+8));
+    yaw=fast_arc_tan(*(f32 *)pvars,pvars->unk_04);
+    pitch=-fast_arc_tan(vec_length_xy(pvars),pvars->unk_08);
     for(i=0;i<g_debris_count_a;i++) {
         qcopy(position,moby->position);
         position[0]+=math_random_float_range(-0.065f,0.065f);

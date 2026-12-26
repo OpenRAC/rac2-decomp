@@ -2,19 +2,8 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-#define W(p,o) (*(int *)((char *)(p)+(o)))
-#define H(p,o) (*(short *)((char *)(p)+(o)))
-#define U(p,o) (*(unsigned short *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
-struct CC7Hero {
-    char pad0[0xd0]; float direction[4];
-    char pade0[0x18c]; unsigned char *obj26c; unsigned char *obj270;
-    char pad274[0xc8]; int portal; int active;
-    char pad344[0x1f4c]; int target;
-};
-extern struct CC7Hero g_hero_state;
 extern char g_camera_l02_position[];
 extern int g_frame_l02_counter MACRO_ADDR;
 extern int g_linked_child_frame_counter __attribute__((sda));
@@ -36,7 +25,7 @@ extern int ref_L02_003CC7B0_15(int,int);
 extern void ref_L02_003CC7B0_16(void *,int,int,int,float,float);
 extern float ref_L02_003CC7B0_17(float,float);
 extern float ref_L02_003CC7B0_18(float,float);
-struct CC7Data {
+typedef struct CC7Data {
     char pad0[0x28];
     unsigned char kind;
     unsigned char init;
@@ -101,11 +90,11 @@ struct CC7Data {
     short h386;
     float f388;
     float f38c;
-};
+} CC7Data;
 /* Updates a chained enemy and the child moby linked to it: sets both up in state 0, keeps the
    child on the parent's matrix, checks hits and tracks the hero (PAL: 50 Hz timings). */
 int linked_child_update_pal(Moby *obj) {
-    struct CC7Data *data=(struct CC7Data *)P(obj,0x68);
+    CC7Data *data=(CC7Data *)obj->pvars;
     unsigned char *hit;
     char *child;
     float mat[16] __attribute__((aligned(16)));
@@ -119,27 +108,27 @@ int linked_child_update_pal(Moby *obj) {
             qcopy((char *)data+0x340,obj->position); qcopy((char *)data+0x350,obj->position);
             data->b60=16; data->w98=3; data->f80=0.5f;
             data->f84=0.5f; data->b69=0xfe; data->f8c=0.4f;
-            data->f90=F(obj,0x18)-6.0f; data->wcc=data->w330;
+            data->f90=obj->position[2]-6.0f; data->wcc=data->w330;
             data->b65=19; data->kind=3; data->f30=1.25f;
             if (!data->h310) data->other=ref_L02_003CC7B0_02(0xa20);
             else data->other=ref_L02_003CC7B0_02(0xa21);
             child=data->other;
             if (!child) return 1;
             ref_L02_003CC7B0_03(child,obj);
-            U(data->other,0x32)=U(obj,0x32);
-            U(data->other,0x34)|=0x100;
+            *(unsigned short *)((u8 *)data->other + 0x32)=(unsigned short)obj->draw_dist;
+            *(unsigned short *)((u8 *)data->other + 0x34)|=0x100;
             data->f38c=ref_L02_003CC7B0_04();
             data->f388=ref_L02_003CC7B0_04();
             data->f134=0.05f; data->f104=0.2f; data->f100=0.825f; data->f108=0.4f;
             data->f10c=0.4f; data->f110=1.5707964897155762f; data->f130=0.523598849773407f;
             data->w13c=data->w318; data->p14c=(char *)data+0x210;
             data->mode=1;
-            if (ref_L02_003CC7B0_05(2)) U(obj,0x34)|=0x8000; else U(obj,0x34)&=0x7fff;
+            if (ref_L02_003CC7B0_05(2)) obj->flags|=0x8000; else obj->flags&=0x7fff;
             if (data->h312) {
                 ref_L02_003CC7B0_06(obj,23,4);
-                W(obj,0x98)=0; U(obj,0x34)=(U(obj,0x34)|0x41)&0xefff;
-                U(data->other,0x34)|=0x41;
-                U(data->other,0x34)&=0xefff; W(data->other,0x98)=0;
+                obj->collision=0; obj->flags=(obj->flags|0x41)&0xefff;
+                *(unsigned short *)((u8 *)data->other + 0x34)|=0x41;
+                *(unsigned short *)((u8 *)data->other + 0x34)&=0xefff; *(int *)((u8 *)data->other + 0x98)=0;
             } else if (data->w320!=-1 && data->w324!=-1) ref_L02_003CC7B0_06(obj,17,4);
             else if (data->w328!=-1) ref_L02_003CC7B0_06(obj,19,4);
             else ref_L02_003CC7B0_06(obj,1,0);
@@ -152,7 +141,7 @@ int linked_child_update_pal(Moby *obj) {
     ref_L02_003CC7B0_10(data->other+0xc0,mat);
     qcopy(data->other+0x10,mat+12);
     hit=ref_L02_003CC7B0_11(obj,0x10000,0);
-    if (hit && P(hit,0x20) && H(P(hit,0x20),0xaa)==0xb5a) obj->hit_slot=0xff;
+    if (hit && *(char **)((u8 *)hit + 0x20) && *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0xb5a) obj->hit_slot=MOBY_NO_HIT;
     if (ref_L02_003CC7B0_12(obj,(char *)data+0x50,0)) ref_L02_003CC7B0_13(obj);
     if ((unsigned char)data->mode==2) ref_L02_003CC7B0_14(obj);
     if (data->w314!=-1 && (g_linked_child_frame_counter&15)==(((int)obj>>8)&15)) {
@@ -165,12 +154,12 @@ int linked_child_update_pal(Moby *obj) {
     if (data->w204==1) {
         if (data->w33c) {
             allowed=0;
-            if (g_hero_state.obj26c==obj || g_hero_state.obj270==obj || (g_hero_state.active && !g_hero_state.portal)) allowed=1;
-            else if (ref_L02_003CC7B0_18(F(obj,0xf8),ref_L02_003CC7B0_17(F(data,0x1f0)-F(obj,0x10),F(data,0x1f4)-F(obj,0x14)))<1.5707964897155762f) allowed=1;
+            if (g_hero.coll_hit_moby==obj || g_hero.moby_ahead==obj || (g_hero.grounded_frames && !(int)g_hero.ground_moby)) allowed=1;
+            else if (ref_L02_003CC7B0_18(obj->rot[2],ref_L02_003CC7B0_17(*(float *)((u8 *)data + 0x1f0)-obj->position[0],*(float *)((u8 *)data + 0x1f4)-obj->position[1]))<1.5707964897155762f) allowed=1;
             if (!allowed) data->w204=0; else data->h386=250;
         } else data->h386=250;
     } else if (data->h386) {
-        data->w200=g_hero_state.target; qcopy((char *)data+0x1f0,g_hero_state.direction); data->w204=1;
+        data->w200=(int)g_hero.moby; qcopy((char *)data+0x1f0,(g_hero.motion.near_ground_point)); data->w204=1;
     }
     return 0;
 }

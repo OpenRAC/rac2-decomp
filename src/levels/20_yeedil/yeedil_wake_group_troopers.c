@@ -14,10 +14,10 @@ void yeedil_wake_group_troopers(Moby *moby) {
     unsigned short *q;
     Moby *member;
 
-    if (moby->group == 0xFF)
+    if (moby->group == MOBY_NO_GROUP)
         return;
     q = g_group_l20_id_lists[moby->group];
-    while (moby->group != 0xFF && moby->group <= g_group_count && q != 0 &&
+    while (moby->group != MOBY_NO_GROUP && moby->group <= g_group_count && q != 0 &&
            ((q != 0 && (short)q[-1] >= 0) || q == g_group_l20_id_lists[moby->group])) {
         char *trooper_vars;
 
@@ -28,7 +28,7 @@ void yeedil_wake_group_troopers(Moby *moby) {
             trooper_vars = member->pvars;
             if (trooper_vars != 0 && (trooper_vars[0x302] & 1) && *(int *)(trooper_vars + 0x420) == 1) {
                 trooper_vars[0x302] = 2;
-                member->flags &= 0xFFFD;
+                member->flags &= ~MOBY_NO_UPDATE;
             }
         }
         q++;

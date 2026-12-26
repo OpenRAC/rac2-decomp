@@ -6,6 +6,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct NotakActorSetVars {
+    /* 0x00 */ u8 pad_00[0x31C];
+    /* 0x31C */ f32 unk_31C;
+} NotakActorSetVars;
+
 extern void moby_set_byte_on_group(int, int);
 extern int fast_dec_word_timer(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
@@ -47,7 +54,7 @@ c1:
     moby->collision = 0;
     goto done;
 c2:
-    if ((moby->anim_flags & 2) == 0)
+    if ((moby->anim_flags & MOBY_ANIM_ENDED) == 0)
         goto done;
     moby->state = 3;
     if (moby->next_seq == 2)
@@ -63,14 +70,14 @@ c3:
     anim_start_blended_pal(moby, 3, 0, 0);
     goto done;
 c4:
-    if ((moby->anim_flags & 2) == 0)
+    if ((moby->anim_flags & MOBY_ANIM_ENDED) == 0)
         goto done;
     moby->state = 1;
     if (moby->next_seq == 0)
         goto tail;
     anim_start_blended_pal(moby, 0, 0, 0);
 tail:
-    moby->collision = *(int *)((int)moby->pclass + 0x10);
+    moby->collision = *(int *)((int)((u8 *)moby->pclass) + 0x10);
     *(int *)state = 0x4E2;
     moby_set_byte_on_group(moby->group, 0);
     goto done;
@@ -86,13 +93,13 @@ extern int func_36C1B0(float);
 /* Starts or stops the actor's glow effect. */
 int actor_set_glow_effect_pal(Moby *obj, int unused, int glow_mode)
 {
-    char *state = obj->pvars;
+    NotakActorSetVars *state = obj->pvars;
     int result;
 
     if (glow_mode == 0) {
         result = func_36C158();
     } else {
-        result = func_36C1B0(*(float *)(state + 0x31C));
+        result = func_36C1B0(state->unk_31C);
     }
     return result;
 }

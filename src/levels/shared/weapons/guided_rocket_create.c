@@ -1,7 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; float f[0x980]; char *p[0x980]; } Hero;
-extern char g_hero_state[];
+#include "structs/hero.h"
 typedef struct {
     char pad0[4];
     u8 upgraded;
@@ -71,7 +70,6 @@ extern char g_camera_l00_state[];
 extern char g_cam_follow_matrix[];
 extern Hit g_collision_result;
 extern Kind g_weapon_l00_table[];
-#define HERO ((Hero *)D_00189E20)
 typedef struct { char pad[0x150]; float v[4]; } View;
 #define VIEW (((View *)D_L00_001B8C80)->v)
 /* Creates a guided rocket (class 2170) for the owner, places it at the muzzle, aims it and picks a target if there is one. Returns the new rocket, or 0 if it could not be set up. */
@@ -115,14 +113,14 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
     else
         rocket->glow_color = 0xFF0A0AFF;
     if (from_hero) {
-        FastVecScale(a, HERO->p[0x2290 / 4] + 0xE0, 0.3f);
+        FastVecScale(a, g_hero.moby->rot_rows[2], 0.3f);
         FastVecAdd(rocket->position, rocket->position, a);
-        FastVecScale(b, HERO->p[0x2290 / 4] + 0xD0, 0.3f);
+        FastVecScale(b, g_hero.moby->rot_rows[1], 0.3f);
         FastVecAdd(rocket->position, rocket->position, b);
-        FastVecScale(c, HERO->p[0x2290 / 4] + 0xC0, 0.5f);
+        FastVecScale(c, g_hero.moby->rot_rows, 0.5f);
         FastVecAdd(rocket->position, rocket->position, c);
-        FastVecAdd(d, g_hero_state + 0x80, a);
-        if (CollLine(d, rocket->position, 0x10, HERO->p[0x2290 / 4], 0)) {
+        FastVecAdd(d, g_hero.motion.pos, a);
+        if (CollLine(d, rocket->position, 0x10, g_hero.moby, 0)) {
             FastVecSub(e, d, rocket->position);
             FastVecScale(e, e, 0.75f);
             FastVecAdd(rocket->position, rocket->position, e);
@@ -132,9 +130,9 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
     vec_clear_128(vars);
     launch_speed = (g_weapon_l00_table + g_item_slot_to_record.x16)->speed * 0.016666668f;
     if (aim_from_view) {
-        HERO->f[0xC04 / 4] = VIEW[2];
-        HERO->f[0xC08 / 4] = FastAddRotations(-VIEW[1], 0.12217305600643158f);
-        vec_build_spherical_offset(vars, launch_speed, HERO->f[0xC04 / 4], HERO->f[0xC08 / 4]);
+        g_hero.aim_yaw = VIEW[2];
+        g_hero.aim_pitch = FastAddRotations(-VIEW[1], 0.12217305600643158f);
+        vec_build_spherical_offset(vars, launch_speed, g_hero.aim_yaw, g_hero.aim_pitch);
     } else
         cam_offset_point_by_side_direction(vars, vars, launch_speed);
     vec_clear_128(a);
@@ -146,14 +144,14 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
         euler_rotation_basis(f, a);
         multiply_matrix3x3(b, f, b);
     } else
-        multiply_matrix3x3(b, HERO->p[0x2290 / 4] + 0xC0, b);
+        multiply_matrix3x3(b, g_hero.moby->rot_rows, b);
     copy_matrix_rotation(e, b);
     mat_get_euler_angles(e, rocket->rot);
     copy_matrix3x4(rocket->rot_rows, e);
     rocket->rot_rows[0][3] = rocket->rot_rows[1][3] = rocket->rot_rows[2][3] = 0.0f;
-    rocket->flags |= 0x100;
+    rocket->flags |= MOBY_OWN_MATRIX;
     vars->scale = 1.0f;
-    if (coll_process_hit(rocket->position, 1, HERO->p[0x2290 / 4], 0, 1.0f) != 0
+    if (coll_process_hit(rocket->position, 1, g_hero.moby, 0, 1.0f) != 0
         && ((g_collision_result.moby != 0 && *(char **)(g_collision_result.moby + 0x24) != 0
              && *(s16 *)(*(char **)(g_collision_result.moby + 0x24) + 0x46) == 5)
             || moby_is_in_special_class_range(g_collision_result.moby) != 0)) {
@@ -165,7 +163,7 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
             FastVecAdd(rocket->position, vars->target + 0x10, offset);
         }
     } else if (from_hero == 0) {
-        char *lock = HERO->p[0x1450 / 4];
+        char *lock = g_hero.lock_target;
         if (lock != 0 && ((u8 *)lock)[0x20] != 0xFE && ((u8 *)lock)[0x20] != 0xFD)
             vars->target = lock;
         else
@@ -184,14 +182,14 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
             FastVecScale(vars->aim_point, g_cam_follow_matrix, 64.0f);
             FastVecAdd(vars->aim_point, vars->aim_point, g_cam_follow_matrix - 0x230);
         } else {
-            FastVecScale(direction, HERO->p[0x2290 / 4] + 0xC0, 64.0f);
+            FastVecScale(direction, g_hero.moby->rot_rows, 64.0f);
             FastVecAdd(vars->aim_point, rocket->position, direction);
         }
         if (g_hero_locked_flag != 0)
             vars->steer_to_aim = 0;
         else {
-            if ((HERO->i[0x1500 / 4] == 0 && HERO->i[0x2294 / 4] != 0x1D && HERO->i[0x2294 / 4] != 1)
-                || ((*(u16 *)(HERO->p[0x2290 / 4] + 0x34) ^ 1) & 1)) {
+            if ((g_hero.item_mode == 0 && g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON && g_hero.state.current != HERO_STATE_LOOK)
+                || ((g_hero.moby->flags ^ 1) & 1)) {
                 gravity_get_up_direction(rocket->position, direction, 1);
                 math_apply_axis_rotation_to_quat(vars, vars, direction, -0.43633235f);
             }

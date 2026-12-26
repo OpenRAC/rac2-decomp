@@ -39,7 +39,7 @@ void beam_to_target_update_pal(Moby *moby) {
             PlayMobySound(0, 0, moby);
             moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         DeleteMoby(moby);

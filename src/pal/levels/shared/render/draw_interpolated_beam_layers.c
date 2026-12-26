@@ -2,6 +2,15 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawInterpolatedBeamLayersVars {
+    /* 0x00 */ u8 pad_00[0x34];
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ u8 pad_38[0x14];
+    /* 0x4C */ void *unk_4C;
+} DrawInterpolatedBeamLayersVars;
+
 extern int g_beam_color_start __attribute__((sda));
 extern float g_beam_l05_width_start __attribute__((sda));
 extern float g_beam_height_start __attribute__((sda));
@@ -41,8 +50,8 @@ typedef int BeamVec __attribute__((mode(TI)));
 /* Draws the beam layers of the thruster flame from sprite lines, widening them with the thruster level (more when an attachment is fitted), then the trail particles and, with a shield, the thruster glow. */
 void DrawInterpolatedBeamLayers_pal(Moby *object)
 {
-    char *state = object->pvars;
-    char *attachment = *(char **)(state + 0x4C);
+    DrawInterpolatedBeamLayersVars *state = object->pvars;
+    char *attachment = state->unk_4C;
     float pos[4], direction[4], offset[4], offset2[4], offset3[4];
     float offsetX, offsetZ;
 
@@ -59,7 +68,7 @@ void DrawInterpolatedBeamLayers_pal(Moby *object)
         offset[3] = 1.0f;
         matrix_mul_vec3(pos, offset, object->rot_rows);
         FastVecAdd(pos, pos, object->position);
-        factor = IntToFloat(*(int *)(state + 0x34)) / IntToFloat(7);
+        factor = IntToFloat(state->unk_34) / IntToFloat(7);
         factor *= 0.5f;
         length = g_beam_length_start + (g_beam_length_end - g_beam_length_start) * factor;
         length2 = g_beam_length2_start + (g_beam_length2_end - g_beam_length2_start) * factor;
@@ -111,7 +120,7 @@ void DrawInterpolatedBeamLayers_pal(Moby *object)
         offset[3] = 1.0f;
         matrix_mul_vec3(pos, offset, object->rot_rows);
         FastVecAdd(pos, pos, object->position);
-        factor = IntToFloat(*(int *)(state + 0x34)) / IntToFloat(7);
+        factor = IntToFloat(state->unk_34) / IntToFloat(7);
         length = g_beam_length_start + (g_beam_length_end - g_beam_length_start) * factor;
         length2 = g_beam_length2_start + (g_beam_length2_end - g_beam_length2_start) * factor;
         count = FloatToInt((float)g_beam_count_start + (float)(g_beam_count_end - g_beam_count_start) * factor);

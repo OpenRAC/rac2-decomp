@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct {
@@ -8,7 +9,6 @@ typedef struct {
     float uv[4][2];
     char tail[32];
 } __attribute__((aligned(16))) DrawBatch;
-extern int g_hero_current_state[];
 extern float g_beam_quad_angle_rate __attribute__((sda));
 extern int g_beam_quad_color_start __attribute__((sda));
 extern int g_beam_quad_color_end __attribute__((sda));
@@ -53,7 +53,7 @@ void DrawEffectRecordQuads(Moby *object)
     base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, *(short *)(object->pvars + 26));
     gfx_init_quad_packet_state(&first, 54, 0, 128);
     gfx_init_quad_packet_state(&second, 54, 1, 128);
-    if (g_hero_current_state[0] == 29)
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
         alphaScale = 32.0f;
     {
         int index, texture;

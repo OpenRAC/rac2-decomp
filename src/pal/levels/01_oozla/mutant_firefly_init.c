@@ -71,7 +71,7 @@ void mutant_firefly_init_pal(Moby *moby)
     *(float *)(state + 0x264) = math_random_float_range(-3.1415927f, 3.1415927f) * 0.0003490659f;
     *(float *)(state + 0x268) = math_random_float_range(-3.1415927f, 3.1415927f) * 0.0003490659f;
     *(void **)(state + 0x190) = g_str_firefly_default;
-    *(float *)(state + 0x1C0) = *(float *)(moby->pclass + 0x24);
+    *(float *)(state + 0x1C0) = moby->pclass->scale;
     *(float *)(state + 0x1B0) = *(float *)(state + 0x30);
     *(short *)(state + 0x202) = -1;
     *(float *)(state + 0x204) = 0.0f;
@@ -85,7 +85,7 @@ void mutant_firefly_init_pal(Moby *moby)
         moby->position[2] = *(float *)(state + 0x224) - 1.7f;
         qcopy(state + 0x1D0, moby->position);
         qzero_nc(state + 0x1F0);
-        moby->flags &= 0xEFFF;
+        moby->flags &= ~MOBY_IS_TARGET;
         if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 3);
         moby_set_state(moby, 1, -1);
         break;
@@ -94,7 +94,7 @@ void mutant_firefly_init_pal(Moby *moby)
         moby->position[2] += *(float *)(state + 0x24C) + 1.7f;
         qcopy(state + 0x1D0, moby->position);
         qzero_nc(state + 0x1F0);
-        moby->flags |= 0x1000;
+        moby->flags |= MOBY_IS_TARGET;
         if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 3);
         moby_set_state(moby, 6, 0);
         break;
@@ -103,7 +103,7 @@ void mutant_firefly_init_pal(Moby *moby)
         FastVecAdd(moby->position, moby->position, state + 0x1F0);
         qcopy(state + 0x1D0, moby->position);
         if (moby->next_seq != 5) anim_start_blended_pal(moby, 5, 0, 3);
-        moby->flags |= 0x1000;
+        moby->flags |= MOBY_IS_TARGET;
         moby_set_state(moby, 4, -1);
         break;
     }

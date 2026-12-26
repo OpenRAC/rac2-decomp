@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 extern f32 vec_distance_xy(void *, s32);
 extern s32 point_in_path_xy(s32, void *, s32);

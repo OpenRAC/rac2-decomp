@@ -1,15 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateCollisionTriggeredSpawnerVars {
+    /* 0x00 */ u8 pad_00[0x84];
+    /* 0x84 */ s32 dialogue;
+} UpdateCollisionTriggeredSpawnerVars;
 
 typedef int Quad __attribute__((mode(TI)));
-typedef struct {
-    char position[16];
-    char pad10[0x25C];
-    char *attached;
-    char pad270[0x2024];
-    int state;
-} PlayerState;
-extern PlayerState g_hero_state;
 typedef struct {
     u8 header[0x464];
     u8 entries[0];
@@ -53,7 +52,7 @@ void UpdateCollisionTriggeredSpawner(Moby *obj)
     float velocity[4] __attribute__((aligned(16)));
     float temporary[4] __attribute__((aligned(16)));
     float angles[4] __attribute__((aligned(16)));
-    char *vars = obj->pvars;
+    UpdateCollisionTriggeredSpawnerVars *vars = obj->pvars;
     char *collision = moby_get_hit(obj, 0x10000, 0);
     int i, dialogue;
     float value;
@@ -63,9 +62,9 @@ void UpdateCollisionTriggeredSpawner(Moby *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (!collision && !(g_hero_state.state == 0x10 && g_hero_state.attached == obj))
+        if (!collision && !(g_hero.state.current == HERO_STATE_PACK_LONG_JUMP && g_hero.coll_hit_moby == obj))
             break;
-        dialogue = *(int *)(vars + 0x84);
+        dialogue = vars->dialogue;
         if (dialogue >= 0) {
             u16 id = (u16)obj->uid;
             if (!g_trigger_l03_flags.entries[(s16)id]) {
@@ -90,13 +89,13 @@ void UpdateCollisionTriggeredSpawner(Moby *obj)
         if (collision)
             vec_set_length_xy(target, collision + 0x10, g_target_approach_speed * 0.0166666675f);
         else
-            vec_set_length_xy(target, g_hero_state.position, g_target_approach_speed * 0.0166666675f);
+            vec_set_length_xy(target, g_hero.rot_matrix, g_target_approach_speed * 0.0166666675f);
         target[2] = g_target_height_speed * 0.0166666675f;
         FastVecCross(position, velocity, target);
         value = FastSin(g_target_l03_angle_degrees * 0.000290888245f);
         vec_set_direction_with_complement(position, position, value * 0.5f);
         cam_moby_init_tracking(obj, 0, -1, target, position, 255, 15.0f);
-        obj->collision = *(int *)(obj->pclass + 0x10);
+        obj->collision = obj->pclass->collision;
         moby_set_state(obj, 2, -1);
         break;
     case 2:
@@ -143,7 +142,7 @@ void UpdateCollisionTriggeredSpawner(Moby *obj)
     if (collision && *(float *)(collision + 0x2C) >= 3.0f) {
         moby_set_state(obj, 4, -1);
         obj->collision = 0;
-        obj->flags = (obj->flags | 0x41) & ~0x1000;
+        obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & ~0x1000;
         mat_get_euler_angles(obj->rot_rows, obj->rot);
         part_spawn_masked_debris(obj, 0x1FF, g_effect_descriptor_default, 255, 3.0f, 5.0f, 5.0f, 10.0f);
         *(Quad *)target = 0;

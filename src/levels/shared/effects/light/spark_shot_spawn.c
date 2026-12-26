@@ -30,7 +30,7 @@ u8 *spark_shot_spawn(u8 *owner, void *position, f32 *velocity, s32 value)
         vars->timer = 0x5A;
         vars->owner = owner;
         vars->count = 0;
-        object->scale = *(f32 *)(object->pclass + 0x24) * g_spark_shot_speed_scale;
+        object->scale = object->pclass->scale * g_spark_shot_speed_scale;
     }
     return object;
 }

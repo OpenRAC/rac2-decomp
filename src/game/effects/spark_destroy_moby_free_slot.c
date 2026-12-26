@@ -1,6 +1,38 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkDestroyVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 pad_18[0x2C];
+    /* 0x44 */ s32 unk_44;
+} SparkDestroyVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw2Vars {
+    /* 0x00 */ u8 pad_00[0x280];
+    /* 0x280 */ s32 step_count;
+    /* 0x284 */ s32 newest;
+    /* 0x288 */ f32 first_blend;
+    /* 0x28C */ u8 pad_28C[0x114];
+    /* 0x3A0 */ f32 positions[4];
+    /* 0x3B0 */ u8 pad_3B0[0xF0];
+    /* 0x4A0 */ f32 rotations[4];
+} GfxDraw2Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GroupClaimVars {
+    /* 0x00 */ u8 pad_00[0x350];
+    /* 0x350 */ s32 unk_350;
+} GroupClaimVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GroupPassVars {
+    /* 0x00 */ u8 pad_00[0x350];
+    /* 0x350 */ s32 unk_350;
+} GroupPassVars;
+
 extern int g_sheepinator_record_count __attribute__((sda));
 extern int g_sheepinator_slot_table[][4];
 extern void glow_ring_free_entries(void *);
@@ -10,12 +42,12 @@ extern void DeleteMoby(void *);
 /* Cleans up when the object is removed: frees its effect slot and its sound, then deletes it. */
 void spark_destroy_moby_free_slot(Moby *object)
 {
-    char *data = object->pvars;
-    int index = *(int *)(data + 0x14);
+    SparkDestroyVars *data = object->pvars;
+    int index = data->unk_14;
     --g_sheepinator_record_count;
     g_sheepinator_slot_table[index][0] = 0;
     glow_ring_free_entries(object);
-    table_clear_entry_flag(*(int *)(data + 0x44));
+    table_clear_entry_flag(data->unk_44);
     DeleteMoby(object);
 }
 
@@ -29,10 +61,10 @@ void gfx_draw_trail_ribbon(Moby *object)
 {
     int count = g_flyer_trail_start_color;
     int state = g_flyer_trail_end_color;
-    char *data = object->pvars;
-    part_draw_trail_ribbon(&g_flyer_trail_vertices, 4, data + 0x3A0, data + 0x4A0,
-        *(int *)(data + 0x284), *(int *)(data + 0x280),
-        count, state, *(float *)(data + 0x288));
+    GfxDraw2Vars *data = object->pvars;
+    part_draw_trail_ribbon(&g_flyer_trail_vertices, 4, data->positions, data->rotations,
+        data->newest, data->step_count,
+        count, state, data->first_blend);
 }
 
 extern unsigned short *g_moby_group_lists[];
@@ -41,7 +73,7 @@ extern char *g_moby_pool_start __attribute__((sda));
 /* Wakes up every live object of the same group that is a type 2460 moby. */
 void flyer_alert_group(Moby *self)
 {
-    if (self->group != 0xFF) {
+    if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
             char *base = g_moby_pool_start;
@@ -60,7 +92,7 @@ void flyer_alert_group(Moby *self)
 /* Wakes up every live object of the same group that is a type 2484 moby. */
 void hover_enemy_alert_group(Moby *self)
 {
-    if (self->group != 0xFF) {
+    if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
             char *base = g_moby_pool_start;
@@ -79,7 +111,7 @@ void hover_enemy_alert_group(Moby *self)
 /* Wakes up every live object of the same group that is a type 2485 moby. */
 void three_part_turret_alert_group(Moby *self)
 {
-    if (self->group != 0xFF) {
+    if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
             char *base = g_moby_pool_start;
@@ -98,12 +130,12 @@ void three_part_turret_alert_group(Moby *self)
 /* Takes the group's lead token if no other group member of the same kind holds it. Returns whether this object has it. */
 int group_claim_lead_token(Moby *self)
 {
-    char *data = self->pvars;
+    GroupClaimVars *data = self->pvars;
     unsigned short *list;
     unsigned short *entry;
     Moby *object;
 
-    if (self->group == 0xFF)
+    if (self->group == MOBY_NO_GROUP)
         return 0;
     list = g_moby_group_lists[self->group];
     if (list == 0)
@@ -120,15 +152,15 @@ int group_claim_lead_token(Moby *self)
             }
         } while ((short)*entry++ >= 0);
         if (!busy)
-            *(int *)(data + 0x350) = 1;
+            data->unk_350 = 1;
     }
-    return *(int *)(data + 0x350);
+    return data->unk_350;
 }
 
 /* Hands the group's lead token to another group member of the same kind. Returns 1 if it was passed on. */
 int group_pass_lead_token(Moby *self)
 {
-    char *data = self->pvars;
+    GroupPassVars *data = self->pvars;
     char *found = 0;
     int prev = -1;
     unsigned short *list;
@@ -137,12 +169,12 @@ int group_pass_lead_token(Moby *self)
     char *other;
     int value;
 
-    if (self->group == 0xFF)
+    if (self->group == MOBY_NO_GROUP)
         return 0;
     list = g_moby_group_lists[self->group];
     if (list == 0)
         return 0;
-    if (*(int *)(data + 0x350) == 0)
+    if (data->unk_350 == 0)
         return 0;
     entry = list;
     do {
@@ -161,7 +193,7 @@ int group_pass_lead_token(Moby *self)
     } while ((short)*entry++ >= 0);
     if (found != 0) {
         *(int *)(found + 0x350) = 1;
-        *(int *)(data + 0x350) = 0;
+        data->unk_350 = 0;
         return 1;
     }
     return 0;

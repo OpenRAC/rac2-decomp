@@ -2,14 +2,16 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AimFindTarget2Vars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ void *unk_10;
+} AimFindTarget2Vars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
-typedef struct {
-    unsigned char pad0[0x80]; Vec position; unsigned char pad90[0x294];
-    float pitch; unsigned char pad328[0x20]; short allowed;
-    unsigned char pad34a[0x1f46]; char *object;
-} PlayerView;
-extern PlayerView g_hero_state;
 extern int g_hero_l08_input_blocked;
 extern int g_hero_action_blocked __attribute__((sda));
 extern float g_aim_cone_half_angle __attribute__((sda)),g_aim_l08_max_distance __attribute__((sda));
@@ -28,57 +30,58 @@ extern void vec_build_spherical_offset(void *,float,float,float);
 char *aim_find_target_pal(Moby *obj,Vec *origin,float *yaw,float *pitch) {
     struct { Vec origin,offset,player; char *disabled[128]; Vec target,aim,ray,axis; } frame;
     Vec *start=&frame.origin;
-    char *ctx=obj->pvars,*selected;
+    AimFindTarget2Vars *ctx=obj->pvars;
+    char *selected;
     Moby *candidate;
     char *definition,*hit;
     Vec *pos; int n,index,accepted,visible,tries,i;
     float best=g_aim_l08_max_distance,heading,elevation,delta,distance,dot,length,angle,radius;
     start->q=origin->q;
-    FastVecScale(&frame.offset,g_hero_state.object+0xE0,0.5f);
+    FastVecScale(&frame.offset,g_hero.moby->rot_rows[2],0.5f);
     selected=0;
-    FastVecAdd(&frame.player,g_hero_state.object+0x10,&frame.offset);
-    if(CollLine(&frame.player,start,6,g_hero_state.object,0)) {
+    FastVecAdd(&frame.player,g_hero.moby->position,&frame.offset);
+    if(CollLine(&frame.player,start,6,g_hero.moby,0)) {
         qcopy(start,&g_collision_l08_hit_point);
         return 0;
     }
     n=0; index=0;
     while((candidate=g_target_l08_list[index])!=0) {
-        if(candidate->state==0xFE) goto next;
-        if(candidate->state==0xFD) goto next;
+        if(candidate->state==MOBY_FREE) goto next;
+        if(candidate->state==MOBY_DELETED) goto next;
         if(candidate->oclass==0xE7D || candidate->oclass==0xEB0) goto next;
         { Vec *t=&frame.target; qcopy(t,candidate->position); }
         definition=moby_get_private_value_0(candidate);
         if(!definition || *(unsigned char *)(definition+0xE)==3) goto next;
         FastVecScale(&frame.aim,candidate->rot_rows[2],*(float *)(definition+0x10));
         FastVecAdd(&frame.target,&frame.target,&frame.aim);
-        if(!candidate || !candidate->pclass || *(short *)(candidate->pclass+0x46)!=5) goto next;
+        if(!candidate || !candidate->pclass || candidate->pclass->type!=MOBY_TYPE_CREATURE) goto next;
         accepted=0;
         heading=fast_arc_tan(frame.target.f[0]-start->f[0],frame.target.f[1]-start->f[1]);
         elevation=fast_arc_tan(vec_distance_xy(start,&frame.target),frame.target.f[2]-start->f[2]);
         delta=FastDiffRots(*yaw,heading);
         distance=fast_vec_dist(start,&frame.target);
-        if(g_hero_l08_input_blocked || g_hero_state.allowed || g_hero_action_blocked) {
+        if(g_hero_l08_input_blocked || g_hero.magnet_mode || g_hero_action_blocked) {
             if(distance<2.5f) {
-            FastVecSub(&frame.ray,candidate->position,g_hero_state.object+0x10);
-            dot=FastVecDot(&frame.ray,g_hero_state.object+0xE0);
+            FastVecSub(&frame.ray,candidate->position,g_hero.moby->position);
+            dot=FastVecDot(&frame.ray,g_hero.moby->rot_rows[2]);
             if(math_fabs(dot)<2.0f) {
-                FastVecScale(&frame.axis,g_hero_state.object+0xE0,dot);
+                FastVecScale(&frame.axis,g_hero.moby->rot_rows[2],dot);
                 FastVecSub(&frame.ray,&frame.ray,&frame.axis);
-                dot=FastVecDot(&frame.ray,g_hero_state.object+0xC0);
+                dot=FastVecDot(&frame.ray,g_hero.moby->rot_rows);
                 { float len=FastVecLength(&frame.ray);
                 if(len!=0.0f && 1.5707964f-FastArcSin(dot/len)<1.0471977f) accepted=1; }
             }
             }
         } else {
             if(distance<2.5f) {
-                char *pobj=g_hero_state.object;
-                angle=fast_arc_tan(candidate->position[0]-g_hero_state.position.f[0],candidate->position[1]-g_hero_state.position.f[1]);
+                char *pobj=g_hero.moby;
+                angle=fast_arc_tan(candidate->position[0]-g_hero.motion.pos[0],candidate->position[1]-g_hero.motion.pos[1]);
                 if(FastDiffRots(*(float *)(pobj+0xF8),angle)<1.0471977f && math_fabs(start->f[2]-frame.target.f[2])<2.0f) accepted=1;
             }
         }
-        if(accepted && !CollLine(start,&frame.target,6,g_hero_state.object,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
-        if((distance>best && candidate!=*(char **)(ctx+0x10)) || distance>g_aim_l08_max_distance) goto next;
-        vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero_state.pitch*0.5f);
+        if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
+        if((distance>best && candidate!=ctx->unk_10) || distance>g_aim_l08_max_distance) goto next;
+        vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero.ground_pitch*0.5f);
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
         angle=FastArcSin(angle/(distance+distance)); angle+=angle;
@@ -106,7 +109,7 @@ char *aim_find_target_pal(Moby *obj,Vec *origin,float *yaw,float *pitch) {
                 }
                 visible=0; break;
             }
-            if(visible) { *pitch=-elevation; best=distance; if(delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==*(char **)(ctx+0x10)) return selected; }
+            if(visible) { *pitch=-elevation; best=distance; if(delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==ctx->unk_10) return selected; }
         }
 next:
         ++index;

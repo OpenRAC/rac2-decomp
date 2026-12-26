@@ -4,6 +4,7 @@
 
 
 #include "common.h"
+#include "structs/hero.h"
 extern u8 g_hero_position_vec[];
 extern f32 fast_vec_dist(void *, void *);
 extern f32 IntToFloat(int);
@@ -93,7 +94,6 @@ extern f32 func_3278F0(f32, f32);
 extern f32 func_2FA3C8(f32);
 extern f32 func_2FA3E0(f32);
 extern f32 g_ground_height_result;
-extern f32 g_hero_height_limit;
 extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 extern void vehicle_compute_height_limits(Ent *);
 extern void sandfly_release_sounds(Ent *);

@@ -2,12 +2,10 @@
    (given by its name). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* Word, byte and pointer views of the resident hero state at the offsets read here. */
-typedef union { u8 b[0x2600]; s32 i[0x980]; u8 *ptr[0x980]; } Hero2E68;
-#define H ((Hero2E68 *)D_00189E20)
 
-extern u8 g_hero_state[];
 extern u8 g_hero_moby_default[];
 /* A level object list: its count and its entry pointers. */
 typedef struct { u8 pad[0x44]; s16 count; u8 pad46[0x18C - 0x46]; u8 *entries[1]; } ObjectTable;
@@ -24,7 +22,7 @@ extern s32 hero_is_action_allowed(void);
 /* Turns on the same flag bit for the hero and all the objects attached to it, with a few exceptions for some modes. */
 void hero_set_objects_flag_bit(void)
 {
-    u8 *base;
+    Hero *base;
     u8 *guard;
     u8 *slot;
     Moby *obj;
@@ -35,11 +33,11 @@ void hero_set_objects_flag_bit(void)
     s32 found;
     s32 mode;
 
-    hero = H->ptr[0xC18 / 4];
+    hero = g_hero.own_moby;
     *(u16 *)(hero + 0x34) |= 1;
     guard = g_hero_moby_default;
     for (i = 0; i < 7; i++) {
-        base = g_hero_state;
+        base = &g_hero;
         if (i == 0 && hero_is_action_allowed())
             continue;
         mode = g_game_l00_mode;
@@ -55,22 +53,22 @@ void hero_set_objects_flag_bit(void)
         if (mode == 6 && (*(s16 *)(guard + 0x20) == 0 || *(s16 *)(guard + 0x20) == 3)
             && (u32)(i - 1) < 2)
             continue;
-        slot = base + i * 0x50;
+        slot = (char *)(u8 *)base + i * 0x50;
         obj = *(u8 **)(slot + 0x1220);
-        if (obj) obj->flags |= 1;
+        if (obj) obj->flags |= MOBY_HIDDEN;
         obj = *(u8 **)(slot + 0x1224);
-        if (obj) obj->flags |= 1;
+        if (obj) obj->flags |= MOBY_HIDDEN;
         obj = *(u8 **)(slot + 0x1228);
-        if (obj) obj->flags |= 1;
+        if (obj) obj->flags |= MOBY_HIDDEN;
     }
-    tail = H->ptr[0x131C / 4];
+    tail = g_hero.items[3].glow_moby;
     if (tail) *(u16 *)(tail + 0x34) |= 1;
-    if (H->b[0x22B4] == 1) {
-        tail = H->ptr[0x1864 / 4];
+    if (g_hero.vehicle_mode == HERO_AS_CLANK) {
+        tail = g_hero.antenna_moby;
         if (tail) *(u16 *)(tail + 0x34) |= 1;
     }
-    if (H->i[0x1248 / 4] == 10) {
-        tail = H->ptr[0x1220 / 4];
+    if (g_hero.items[0].item_id == 10) {
+        tail = g_hero.items[0].moby;
         if (tail && g_game_l00_mode == 0 && tail[0x20])
             *(u16 *)(tail + 0x34) &= ~0x41;
     }

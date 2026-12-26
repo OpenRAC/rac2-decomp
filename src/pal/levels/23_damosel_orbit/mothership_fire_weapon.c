@@ -13,6 +13,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/mothership.h"
 
 extern float g_mothership_aim_dot __attribute__((sda));
 
@@ -39,7 +40,7 @@ extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int, float
 extern void mothership_turn_joints_pal(char *, float, float);
 
 int mothership_fire_weapon_pal(Moby *boss, char *target_pos) {
-    char *state = boss->pvars;
+    MothershipVars *state = boss->pvars;
     float shot_scale;
     float shot_vel[4];
     int kind = boss->state;
@@ -54,8 +55,8 @@ int mothership_fire_weapon_pal(Moby *boss, char *target_pos) {
         if ((boss->state_time & 3) != 2)
             return 1;
         do {
-            vec_scale_to_length((char *)shot_vel, g_mothership_aim_direction, *(short *)(state + 0x33A) * 0.020000001f);
-            shot_scale = *(float *)(state + 0x300) * 1.5f;
+            vec_scale_to_length((char *)shot_vel, g_mothership_aim_direction, state->unk_33A * 0.020000001f);
+            shot_scale = state->damage * 1.5f;
             directed_shot_create_pal(g_mothership_shot_origin, (char *)shot_vel, &shot_scale);
         } while (0);
         snd_start_in_slot(0x21, 0, 0);
@@ -65,21 +66,21 @@ int mothership_fire_weapon_pal(Moby *boss, char *target_pos) {
         return 1;
     mothership_turn_joints_pal(boss, 2.0f, 2.0f);
     if (boss->state == 0x10) {
-        int blink_level = *(short *)(state + 0x336);
+        int blink_level = state->unk_336;
         if ((boss->state_time & ((1 << (9 - blink_level)) - 1)) != ((1 << (9 - blink_level)) - 1))
             return 1;
         FastVecSub((char *)shot_vel, target_pos, g_mothership_shot_origin);
-        vec_scale_to_length((char *)shot_vel, (char *)shot_vel, *(short *)(state + 0x33C) * 0.020000001f);
-        flying_shot_create_child_pal(boss, (char *)shot_vel, g_mothership_shot_origin, 0, *(float *)(state + 0x304));
+        vec_scale_to_length((char *)shot_vel, (char *)shot_vel, state->unk_33C * 0.020000001f);
+        flying_shot_create_child_pal(boss, (char *)shot_vel, g_mothership_shot_origin, 0, state->shot_damage);
         SpawnExplosion_pal(g_mothership_shot_origin, 0, 2, 3, 2, 2, 0xA, 0, 0.5f, 20.0f, 1, 1, 0, 0);
         snd_start_in_slot(0x1A, 0, 0);
     } else {
-        int blink_level = *(short *)(state + 0x334);
+        int blink_level = state->unk_334;
         if ((boss->state_time & ((1 << (9 - blink_level)) - 1)) != ((1 << (9 - blink_level)) - 1))
             return 1;
         FastVecSub((char *)shot_vel, target_pos, g_mothership_aim_direction);
-        vec_scale_to_length((char *)shot_vel, (char *)shot_vel, *(short *)(state + 0x33A) * 0.020000001f);
-        directed_shot_create_pal(g_mothership_shot_origin, (char *)shot_vel, (float *)(state + 0x300));
+        vec_scale_to_length((char *)shot_vel, (char *)shot_vel, state->unk_33A * 0.020000001f);
+        directed_shot_create_pal(g_mothership_shot_origin, (char *)shot_vel, &state->damage);
         snd_start_in_slot(0x21, 0, 0);
     }
     return 1;

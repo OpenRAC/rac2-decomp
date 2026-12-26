@@ -30,7 +30,7 @@ int snd_fade_looping_by_distance(Moby *owner, unsigned char *state, int low, int
     if (record->owner != owner) return -1;
     id = record->id;
     if (id != *(int *)(state + 0x18)) return -1;
-    definition = *(unsigned char **)(owner->pclass + 0x28) + id * 32;
+    definition = ((unsigned char *)owner->pclass->sounds) + id * 32;
     if (low == -100000) low = *(int *)(definition + 0x10);
     if (high == -100000) high = *(int *)(definition + 0x14);
     current = record->level;

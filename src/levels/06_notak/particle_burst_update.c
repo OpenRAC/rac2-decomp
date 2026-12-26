@@ -23,7 +23,7 @@ void particle_burst_update(Moby *object)
     case 1:
         if (moby_get_hit(object, 0x4010000, 0) != 0 && state[0] == 0)
             moby_set_state(object, 2, -1);
-        object->hit_slot = 0xff;
+        object->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         velocity.whole = 0;

@@ -6,16 +6,16 @@ typedef struct {
     int slot[9];
     int want[9];
 } Owner;
-extern Owner g_hero_state;
+extern Owner g_hero;
 extern char g_sound_state[];
 extern int PlayMobySound(int index, int mode, void *object);
 
 /* Keeps a sound slot playing the wanted object, starting a new sound if it changed or stopped. */
 void snd_update_slot_object(int index, int wanted, int handle)
 {
-    char *record = g_sound_state + g_hero_state.slot[index] * 0x70;
+    char *record = g_sound_state + g_hero.slot[index] * 0x70;
 
     if (*(int *)(record + 0x88) != wanted || *(unsigned char *)(record + 0x74) == 0)
-        g_hero_state.slot[index] = PlayMobySound(handle, 4, (void *)wanted);
-    g_hero_state.want[index] = wanted;
+        g_hero.slot[index] = PlayMobySound(handle, 4, (void *)wanted);
+    g_hero.want[index] = wanted;
 }

@@ -1,7 +1,7 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 /* func_PAL_L00_002CB3E0, the PAL copy of func_L00_002CB038. */
-extern char D_00189E20_36[];
 
 extern unsigned char g_movie_seen_flags[] __attribute__((sda));
 extern unsigned int g_pad_pressed_flags;
@@ -25,7 +25,7 @@ extern char *SelectBestEligibleTarget(void *, float, float, float, float, int, i
 /* keeps the hero's held target (0x1450) while both low pad bits are set: clears it on an ineligible screen, beyond 30 units or on release, records a statistic when the target stops being eligible; with no target and both bits set plus either in the next pad word, picks one from the camera's view and then from the hero's */
 void UpdateHeroHeldTarget_pal(void)
 {
-    char *hero = D_00189E20_36;
+    char *hero = &g_hero;
     int screen = *(int *)(hero + 0x1248);
     char *object;
 

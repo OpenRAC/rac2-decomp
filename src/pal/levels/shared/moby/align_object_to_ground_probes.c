@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AlignObjectToGroundProbesVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+} AlignObjectToGroundProbesVars;
+
 typedef struct { int index[8]; } GroundProbeOrder;
 extern const GroundProbeOrder g_ground_probe_order;
 extern float g_ground_probe_offsets[8][4];
@@ -42,7 +49,7 @@ void AlignObjectToGroundProbes_pal(Moby *object)
     float (*probes)[4] = g_ground_probe_offsets;
     float edges[8][4];
     float offset[4], center[4], normal[4];
-    char *state = object->pvars;
+    AlignObjectToGroundProbesVars *state = object->pvars;
     GroundProbeOrder order = g_ground_probe_order;
     float a[4], b[4], c[4], axis[4], matrix[12];
     float target[4];
@@ -66,7 +73,7 @@ void AlignObjectToGroundProbes_pal(Moby *object)
             hit = 1;
             if (weapon_get_group(GetCollHitMaterial())) {
                 object->state = 9;
-                *(int *)(state + 0x20) = 8;
+                state->unk_20 = 8;
                 continue;
             }
             FastVecScale(b, g_hero_l00_velocity, 0.0009765625f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_PAL_L17_003EB968, the PAL copy of func_L17_003E7068: the same C at 50 Hz. Frame counts
  * become literals or (x * 5 + 2) / 6, rates per frame are multiplied by 6/5. It has a unit of its
@@ -52,7 +53,6 @@ extern void grulch_release_slot(u8 *);
 extern int grulch_pick_random_path_point(u8 *);
 extern int grulch_is_target_reachable(u8 *);
 extern void snapper_init_state_check_hits_pal(void);
-extern u8 g_hero_state[];
 extern u8 *g_moby_l17_pool[] __attribute__((sda));
 extern int g_snapper_joint_index[] __attribute__((sda));
 extern u8 *g_group_l17_member_table[];
@@ -234,7 +234,7 @@ b62:
         if ((hit_flags & 2) && g_snapper_attack_hit_progress <= attack_progress) moby_set_state(self, 0xD, 2);
         if (self[0x42] == 0xD && g_snapper_attack_end_progress <= attack_progress) {
             if (self[0x43] != 4) anim_start_blended_pal(self, 4, 0, 8);
-            *(s16 *)(g_hero_state + 0x1DC) = 0;
+            g_hero.invulnerable_frames = 0;
         }
         break;
     }

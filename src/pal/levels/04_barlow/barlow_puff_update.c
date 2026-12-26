@@ -25,7 +25,7 @@ void barlow_puff_update_pal(Moby *moby)
         vec_random_direction(velocity, 0.080000006f, 0.120000005f);
         velocity[2] = math_fabs(velocity[2]) * 1.5f;
         part_spawn_glow_fade_effects_pal(moby, position, 15, 1, velocity, 0.5f, 3.0f, 0.75f, 1.25f, 0x50404040, 0);
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         DeleteMoby(moby);
         DeleteMoby(moby);
     }

@@ -1,11 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_PAL_L00_00423418, the PAL copy of func_L00_0041E168: the same C, where the particle life 60 becomes 50,
  * 1/60 becomes 0.02 and the last argument of both particle calls gains * 1.44f. */
 
-extern char g_camera_l00_position[], g_camera_position[];
+extern char g_camera_l00_position[];
 typedef struct { u8 pad0[4]; u8 flag; u8 pad5[224 - 5]; } Weapon;
 typedef struct { u8 pad0[0x16]; u8 slot; } Save;
 extern Weapon g_weapon_l00_table[];
@@ -46,7 +47,7 @@ void part_l00_spawn_hit_sparks_pal(float *origin, int count, int mode)
         axis[2] = 1.0f;
         axis[3] = 1.0f;
     } else {
-        FastVecSub(projection, origin, g_camera_position);
+        FastVecSub(projection, origin, g_hero.motion.gravity_point);
         vec_scale_to_length(axis, projection, 1.0f);
         FastVecScale(projection, axis, FastVecDot(axis, difference));
         FastVecSub(difference, difference, projection);

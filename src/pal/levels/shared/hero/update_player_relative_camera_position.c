@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union {
     Quad q;
@@ -40,7 +41,6 @@ extern float g_cam_smoothing __attribute__((sda));
 extern int g_cam_side_flip __attribute__((sda));
 extern int g_cam_boost_timer __attribute__((sda));
 extern float g_cam_boost_zoom __attribute__((sda));
-extern CameraPlayer g_hero_state;
 extern CameraCollision g_probe_hit;
 extern void FastVecScale(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -81,8 +81,8 @@ void UpdatePlayerRelativeCameraPosition_pal(CameraObject *obj) {
         if (g_cam_boost_timer == -1 && (*(int *)(state + 0x278) > 0 || *(int *)(state + 0x338) > 0)) g_cam_boost_timer = 75;
         if (*(int *)(state + 0x278) <= 0 && *(int *)(state + 0x338) <= 0) g_cam_boost_timer = -1;
     }
-    FastVecScale(&negative, &g_hero_state, -1.0f);
-    qcopy(&center, &g_hero_state.position);
+    FastVecScale(&negative, ((CameraPlayer *)&g_hero), -1.0f);
+    qcopy(&center, (CameraVector *)g_hero.motion.pos);
     velocity.q = 0;
     velocity.f[2] = 1.0f;
     velocity.f[3] = 1.0f;
@@ -91,7 +91,7 @@ void UpdatePlayerRelativeCameraPosition_pal(CameraObject *obj) {
     vec_scale_to_length(&projection, &projection, 1.0f);
     FastVecCross(&negative, &axis, &projection);
     transform_vector(&rotated, &offset, &negative);
-    FastVecSub(&delta, &rotated, &g_hero_state.position);
+    FastVecSub(&delta, &rotated, (CameraVector *)g_hero.motion.pos);
     lerp_vector(motion, motion, &delta, smoothing);
     velocity.q = motion->q;
     if (g_cam_boost_timer > 0) {
@@ -105,7 +105,7 @@ void UpdatePlayerRelativeCameraPosition_pal(CameraObject *obj) {
         }
         fast_dec_word_timer(&g_cam_boost_timer);
     }
-    FastVecAdd(&obj->position, &g_hero_state.position, &velocity);
+    FastVecAdd(&obj->position, (CameraVector *)g_hero.motion.pos, &velocity);
     if (CollLine(&old, &obj->position, 4, 0, 0)) {
         hit = g_probe_hit.hit;
         if (!hit || (*(short *)(hit + 0xAA) != 0xB2D && *(short *)(hit + 0xAA) != 0xBBC && *(short *)(hit + 0xAA) != 0xA1F)) {
@@ -114,12 +114,12 @@ void UpdatePlayerRelativeCameraPosition_pal(CameraObject *obj) {
             FastVecAdd(&obj->position, &old, &velocity);
         }
     }
-    if (CollLine(&g_hero_state.position, &obj->position, 2, 0, 0)) {
+    if (CollLine((CameraVector *)g_hero.motion.pos, &obj->position, 2, 0, 0)) {
         hit = g_probe_hit.hit;
         if (!hit || (*(short *)(hit + 0xAA) != 0xB2D && *(short *)(hit + 0xAA) != 0xBBC && *(short *)(hit + 0xAA) != 0xA1F)) {
-            FastVecSub(&rotated, &g_probe_hit.point, &g_hero_state.position);
+            FastVecSub(&rotated, &g_probe_hit.point, (CameraVector *)g_hero.motion.pos);
             FastVecScale(&velocity, &rotated, 0.95f);
-            FastVecAdd(&obj->position, &g_hero_state.position, &velocity);
+            FastVecAdd(&obj->position, (CameraVector *)g_hero.motion.pos, &velocity);
         }
     }
     if (coll_test_point(&obj->position, 4, 0, 0.15f)) {

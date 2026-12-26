@@ -4,12 +4,9 @@
 /* Update the launch target, hero motion, fade state, tutorial and looping sound. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { float f0,f4,f8,f12,f16,f20; u8 f24,f25; s16 f26; u8 f28,f29,f30,f31,pad32[16]; s16 f48,f50; int f52,f56,f60; } PoolRecord64;
-#define F(p,o) (*(float *)((u8 *)(p)+(o)))
-#define I(p,o) (*(int *)((u8 *)(p)+(o)))
-typedef struct { u8 pad0[0x88]; float height; u8 pad8C[0x6C]; float upward; u8 padFC[0x10]; float velocityW; u8 pad110[0x90]; float heading; u8 pad1A4[0x38]; s16 timer; u8 pad1DE[0x15E]; u8 *owner; u8 pad340[0x1F54]; int mode; } ResidentView;
-extern ResidentView g_hero_state;
 extern u8 g_sound_state[];
 typedef struct { u16 count, pad; u32 time, levels; } SubtitleHistory;
 extern SubtitleHistory g_subtitle_history[];
@@ -59,11 +56,11 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
         if (level_gp==16) g_hero_speed_param_b[0]=g_effect_float_param;
         if (state->target_index!=-1) {
             target=(u8 *)((state->target_index<<7)+(u32)g_beam_definition_table);
-            F(object,0xF8)=fast_arc_tan(F(object,0x10)-F(target,0x30),F(object,0x14)-F(target,0x34));
+            object->rot[2]=fast_arc_tan(object->position[0]-*(float *)((u8 *)target + 0x30),object->position[1]-*(float *)((u8 *)target + 0x34));
         } else {
             if (state->object_index==-1) { DeleteMoby(object); return; }
             target=(u8 *)((state->object_index<<8)+(u32)objects_gp);
-            F(object,0xF8)=fast_arc_tan(F(object,0x10)-F(target,0x10),F(object,0x14)-F(target,0x14));
+            object->rot[2]=fast_arc_tan(object->position[0]-*(float *)((u8 *)target + 0x10),object->position[1]-*(float *)((u8 *)target + 0x14));
         }
         state->sound=-1;
         object->update_dist=255;
@@ -71,23 +68,23 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
         moby_set_state(object,1,-1);
         break;
     case 1:
-        if (g_hero_state.owner==object) {
+        if (g_hero.ground_moby==object) {
             moby_get_launch_target_pos(object,state->position);
-            launch_gp=(state->position[2]-g_hero_state.height)*2.5f;
+            launch_gp=(state->position[2]-g_hero.motion.pos[2])*2.5f;
             if (launch_gp<37.0f) g_hero_speed_param_a[0]=37.0f;
         }
-        if (g_hero_state.mode==0x81) {
-            if (g_hero_state.owner==object && g_hero_state.upward>0.0f) {
+        if (g_hero.state.current==HERO_STATE_BOUNCE_JUMP) {
+            if (g_hero.ground_moby==object && g_hero.motion.velocity[2]>0.0f) {
                 multiplier=0.5f;
                 PlayMobySound(1,0,(char *)object);
                 if (g_current_map_index[0]==16) multiplier=0.3f;
-                distance=vec_distance_xy((u8 *)&g_hero_state+0x80,state->position);
+                distance=vec_distance_xy(g_hero.motion.pos,state->position);
                 rate=g_hero_speed_param_b[0]*(distance*0.00040000002f)*multiplier/g_hero_speed_param_a[0];
                 value=square_root((rate+rate)*distance);
-                FastVecSub(difference,state->position,(u8 *)&g_hero_state+0x80);
+                FastVecSub(difference,state->position,g_hero.motion.pos);
                 difference[2]=0.0f;
                 vec_set_length_xy(state->velocity,difference,value);
-                vec_set_length_xy((u8 *)&g_hero_state+0xF0,(u8 *)&g_hero_state+0xF0,0.0f);
+                vec_set_length_xy(g_hero.motion.velocity,g_hero.motion.velocity,0.0f);
                 state->rate=rate;
                 moby_set_state(object,2,-1);
             }
@@ -96,22 +93,22 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
         }
         break;
     case 2:
-        if (g_hero_state.mode==0x81) {
+        if (g_hero.state.current==HERO_STATE_BOUNCE_JUMP) {
             value=vec_length_xy(state->velocity);
-            distance=vec_distance_xy((u8 *)&g_hero_state+0x80,state->position);
+            distance=vec_distance_xy(g_hero.motion.pos,state->position);
             if (distance<0.5f) value=0.0f;
             else if (value!=0.0f) {
-                FastVecSub(difference,state->position,(u8 *)&g_hero_state+0x80);
+                FastVecSub(difference,state->position,g_hero.motion.pos);
                 difference[2]=0.0f;
                 if (FastVecDot(difference,state->velocity)<0.0f) value=0.0f;
             }
             value-=state->rate;
             vec_set_length_xy(state->velocity,state->velocity,value);
-            vec_set_length_xy((u8 *)&g_hero_state+0xF0,(u8 *)&g_hero_state+0xF0,0.0f);
-            qcopy((u8 *)&g_hero_state+0x100,state->velocity);
-            g_hero_state.velocityW=0.0f;
-            if (value!=0.0f) g_hero_state.heading=fast_arc_tan(state->velocity[0],state->velocity[1]);
-            g_hero_state.timer=8;
+            vec_set_length_xy(g_hero.motion.velocity,g_hero.motion.velocity,0.0f);
+            qcopy(g_hero.motion.platform_delta,state->velocity);
+            g_hero.motion.platform_delta[3]=0.0f;
+            if (value!=0.0f) g_hero.motion.move_yaw=fast_arc_tan(state->velocity[0],state->velocity[1]);
+            g_hero.invulnerable_frames=8;
             if (g_current_map_index[0]==17 && !state->active) {
                 effect=cam_alloc_override_slot_pal(5);
                 state->effect=effect;
@@ -138,7 +135,7 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
         u8 *fade_target=g_moby_instance_table[0][state->object_index];
         if ((*(u16 *)(fade_target+0x34)&1)) {
             if (object->alpha) {
-                I(object,0x98)=0;
+                object->collision=0;
                 if (object->alpha>3) object->alpha-=4;
                 else object->alpha=0;
                 break;
@@ -149,14 +146,14 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
             else {
                 object->alpha=128;
                 moby_set_state(object,1,-1);
-                I(object,0x98)=I(object->pclass,0x10);
+                object->collision=*(int *)((u8 *)object->pclass + 0x10);
             }
         }
         break;
     }
     }
     if (object->in_view && object->state!=3) part_spawn_sparkle_in_triangle_pal(object);
-    if (g_current_map_index[0]==16 && vec_distance_squared_xy((u8 *)&g_hero_state+0x80,object->position)<9.0f) {
+    if (g_current_map_index[0]==16 && vec_distance_squared_xy(g_hero.motion.pos,object->position)<9.0f) {
         if (g_subtitle_history[99].count!=0) {
             if (((s32)(g_frame_counter[0])*5+2)/6-g_subtitle_history[99].time>900 || g_subtitle_history[99].time==0) subtitle_request_voice_line_pal(0xA0C,99);
             else if (((s32)(g_frame_counter[0])*5+2)/6>g_subtitle_history[99].time) g_subtitle_history[99].time=((s32)(g_frame_counter[0])*5+2)/6;
@@ -167,7 +164,7 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
         }
     }
     if (object->state==2) g_subtitle_history[99].count=-1;
-    if (((object->flags^1)&1) && I(object,0x98)!=0) {
+    if (((object->flags^1)&1) && object->collision!=0) {
         u8 *sound=state->sound*0x70+g_sound_state;
         if (*(u8 **)(sound+0x88)==object && sound[0x74]) return;
         state->sound=PlayMobySound(0,4,(char *)object);

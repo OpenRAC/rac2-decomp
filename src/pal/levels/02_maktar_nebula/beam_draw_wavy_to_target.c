@@ -2,6 +2,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BeamDrawWavyToTargetVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 phase;
+} BeamDrawWavyToTargetVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     float x, y, z, w;
@@ -64,7 +72,7 @@ void beam_draw_wavy_to_target_pal(Moby *moby) {
     Vec4 front __attribute__((aligned(16)));
     Vec4 vel __attribute__((aligned(16)));
     Vec4 spot __attribute__((aligned(16)));
-    u8 *state;
+    BeamDrawWavyToTargetVars *state;
     float phase;
     float step;
     float amp;
@@ -91,7 +99,7 @@ void beam_draw_wavy_to_target_pal(Moby *moby) {
         FastVecAdd(next, &pts[i], &delta);
         next->w = widths.f[0];
     }
-    phase = *(float *)(state + 0x14);
+    phase = state->phase;
     step = 1.0f / IntToFloat(13) * 3.1415927f;
     for (j = 1; j < 13; j++) {
         Vec4 *point = &pts[j];
@@ -100,10 +108,10 @@ void beam_draw_wavy_to_target_pal(Moby *moby) {
         point->z += amp * t * FastSin((float)j * step);
         phase = FastAddRotations(phase, step + step);
     }
-    col0 = FastTweenColor(beam.rgba[0] & 0xFFFFFF, beam.rgba[0], *(float *)(state + 0xC));
-    col1 = FastTweenColor(beam.rgba[1] & 0xFFFFFF, beam.rgba[1], *(float *)(state + 0xC));
+    col0 = FastTweenColor(beam.rgba[0] & 0xFFFFFF, beam.rgba[0], state->unk_0C);
+    col1 = FastTweenColor(beam.rgba[1] & 0xFFFFFF, beam.rgba[1], state->unk_0C);
     DrawTwoLayerPolylineRibbon(pts, layers.b[0], layers.b[1], 13, col0, col1, widths.f[0], widths.f[1],
-                      *(float *)(state + 0x10));
+                      state->unk_10);
     if (g_arena_state_words == 0) {
         qzero_nc(&vel);
         seg = math_random_int_below(12);

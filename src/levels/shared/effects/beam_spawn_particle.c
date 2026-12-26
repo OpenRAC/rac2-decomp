@@ -1,8 +1,7 @@
 /* func_L00_003A8670 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
 #include "common.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
-typedef struct { char pad[0x2294]; int level; } Context;
-extern char g_hero_state[];
 extern float g_beam_particle_spin_min __attribute__((sda));
 extern float g_beam_particle_spin_max __attribute__((sda));
 extern float g_beam_particle_scale_max __attribute__((sda));
@@ -35,7 +34,7 @@ void beam_spawn_particle(TI128 *position, int index)
     char *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, index);
     BeamParticle *entry;
     int i, j;
-    Context *context = (Context *)g_hero_state;
+    Hero *context = &g_hero;
     for (i = 0, entry = (BeamParticle *)base; i < 80; ++i, ++entry) {
         if (entry->active == 0) {
             float high;
@@ -46,7 +45,7 @@ void beam_spawn_particle(TI128 *position, int index)
             entry->scale = math_random_float_range(g_beam_particle_scale_min, g_beam_particle_scale_max);
             entry->duration = math_random_int_range(g_beam_particle_duration_min, g_beam_particle_duration_max);
             entry->reciprocal = 1.0f / IntToFloat(entry->duration);
-            if (context->level == 29)
+            if (context->state.current == HERO_STATE_LOOK_WITH_WEAPON)
                 high = g_beam_particle_drift_high_b;
             else
                 high = g_beam_particle_drift_high_a;

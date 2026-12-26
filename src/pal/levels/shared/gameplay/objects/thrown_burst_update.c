@@ -2,6 +2,25 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ThrownBurstUpdateL04Vars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ u8 pad_30[0x14];
+    /* 0x44 */ s32 timer;
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ s32 unk_4C;
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ s32 unk_58;
+} ThrownBurstUpdateL04Vars;
+
 typedef int Quad __attribute__((mode(TI)));
 extern int g_thrown_burst_initialized __attribute__((sda));
 typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
@@ -30,16 +49,16 @@ extern void DrawObjectSpriteEffects_pal(void);
 void thrown_burst_update_l04_pal(Moby *self)
 {
     float previous[4], velocity[4];
-    char *state = self->pvars;
+    ThrownBurstUpdateL04Vars *state = self->pvars;
     float angle, elevation;
     switch (self->state) {
     case 0: {
         self->state = 1;
-        *(int *)(state + 0x48) = 0;
+        state->unk_48 = 0;
         {
             int initialized = g_thrown_burst_initialized;
-            *(int *)(state + 0x4C) = 0;
-            *(int *)(state + 0x50) = 0;
+            state->unk_4C = 0;
+            state->unk_50 = 0;
             if (!initialized) {
                 int i;
                 for (i = 99; i >= 0; i--) g_spark_records[i].owner = 0;
@@ -58,23 +77,23 @@ void thrown_burst_update_l04_pal(Moby *self)
     case 1:
         *(Quad *)previous = *(Quad *)self->position;
         FastVecAdd(self->position, self->position, state);
-        *(float *)(state + 8) -= 0.0044f;
-        self->rot[1] = FastAddRotations(self->rot[1], *(float *)(state + 0x14));
-        self->rot[2] = FastAddRotations(self->rot[2], *(float *)(state + 0x18));
+        state->unk_08 -= 0.0044f;
+        self->rot[1] = FastAddRotations(self->rot[1], state->unk_14);
+        self->rot[2] = FastAddRotations(self->rot[2], state->unk_18);
         part_claim_spark_record(self);
         SpawnObjectParticle_pal(self, self->position, fast_vec_dist(previous, self->position) * 0.5f);
         if (moby_place_at_collision_point(self, previous)) {
             self->state = 2;
-            *(int *)(state + 0x44) = 17;
-            *(int *)(state + 0x58) = 128;
+            state->timer = 17;
+            state->unk_58 = 128;
             self->flags |= 8;
             vec_clear_128(state);
             hero_check_hit_by_object(self);
             PlayMobySound(0, 0, self);
-            FastVecScale(state + 0x20, g_coll_hit_position + 0x20, 0.0009765625f);
-            vec_scale_to_length(state + 0x20, state + 0x20, 1.0f);
-            *(Quad *)(state + 0x30) = *(Quad *)g_coll_hit_position;
-            if (!*(int *)(state + 0x54)) {
+            FastVecScale(state->unk_20, g_coll_hit_position + 0x20, 0.0009765625f);
+            vec_scale_to_length(state->unk_20, state->unk_20, 1.0f);
+            *(Quad *)((char *)state + 0x30) = *(Quad *)g_coll_hit_position;
+            if (!state->unk_54) {
                 float *v = velocity;
                 int i;
                 for (i = 7; i >= 0; i--) {
@@ -89,24 +108,24 @@ void thrown_burst_update_l04_pal(Moby *self)
     case 2:
         SpawnObjectParticle_pal(self, self->position, 0.1f);
         FastVecAdd(self->position, self->position, state);
-        *(float *)(state + 8) -= 0.0022f;
+        state->unk_08 -= 0.0022f;
         self->alpha -= 4;
-        fast_dec_word_timer((int *)(state + 0x44));
+        fast_dec_word_timer((int *)&state->timer);
         if (self->alpha > 4) self->alpha -= 4;
-        if (!*(int *)(state + 0x44) && self->alpha < 4) self->state = 3;
+        if (!state->timer && self->alpha < 4) self->state = 3;
         break;
     case 3:
         if (self->alpha) --self->alpha;
-        if (*(int *)(state + 0x58) >= 5) *(int *)(state + 0x58) -= 4;
-        else if (*(int *)(state + 0x58) > 0) --*(int *)(state + 0x58);
-        if (!*(long long *)(state + 0x48) && !*(int *)(state + 0x58)) {
+        if (state->unk_58 >= 5) state->unk_58 -= 4;
+        else if (state->unk_58 > 0) --state->unk_58;
+        if (!*(long long *)&state->unk_48 && !state->unk_58) {
             self->state = 4;
             self->collision = 0;
-            self->flags = (self->flags | 0x41) & 0xEFFF;
+            self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         }
         break;
     case 4:
-        if (fast_dec_word_timer((int *)(state + 0x5C))) {
+        if (fast_dec_word_timer((int *)((char *)state + 0x5C))) {
             DeleteMoby(self);
             return;
         }

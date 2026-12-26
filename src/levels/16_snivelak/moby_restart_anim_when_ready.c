@@ -72,7 +72,7 @@ void spawner_l16_update(char *object) {
     switch (self->state) {
     case 0:
         self->draw_dist = 0x200;
-        self->flags |= 0x4000;
+        self->flags |= MOBY_TAKES_HITS;
         moby_set_state(self, 1, -1);
         break;
     case 1:

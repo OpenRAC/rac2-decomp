@@ -48,13 +48,13 @@ Moby *part_spawn_spark_moby(Moby *source, void *position, void *velocity, int mo
         vars->direction[2] = 0;
         vec_scale_to_length(vars->direction, vars->direction, 1.0f);
         if (mode == SWAYING_MODEL) {
-            moby->flags &= ~1;
+            moby->flags &= ~MOBY_HIDDEN;
             moby->alpha = 80;
             moby->in_view = 1;
             moby->parts_left = (1 << math_random_int_below(4)) - 0x8000;
         } else {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
             vars->pictures[0] = 0x44;
             vars->pictures[1] = 0x46;
             moby->alpha = 127;

@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/moby_blocks.h"
 
 /* func_002B50E0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt). Its two returns
@@ -23,34 +24,34 @@ typedef int PoseVector128 __attribute__((mode(TI)));
 /* Runs one movement step for an object that has a movement controller: finds the ground, moves it toward the target, resolves collisions and returns the controller status. */
 int moby_step_controller(void *self, void *target, float amount)
 {
-    char *data = moby_get_controller(self);
+    MoveController *data = moby_get_controller(self);
     PoseVector128 work[3];
 
     if (data == 0)
         return 8;
-    if (g_game_time == *(int *)(data + 0xBC))
-        return *(int *)(data + 0x94);
-    *(int *)(data + 0x98) = *(int *)(data + 0x94);
-    *(int *)(data + 0x94) = 0;
-    if (!(*(int *)(data + 0x38) & 0x100))
+    if (g_game_time == data->last_frame)
+        return data->result;
+    data->last_result = data->result;
+    data->result = 0;
+    if (!(data->flags & 0x100))
         coll_check_ground_object_touch(self, data);
     {
         PoseVector128 *src = (PoseVector128 *)((char *)self + 0x10);
         work[0] = *src;
     }
-    if (g_game_time - *(int *)(data + 0xBC) >= 2 || *(int *)(data + 0xBC) == 0) {
+    if (g_game_time - data->last_frame >= 2 || data->last_frame == 0) {
         coll_find_ground_below_object(self, data, 0.0f);
-        *(unsigned char *)(data + 0xEA) = 0xFF;
-        *(int *)(data + 0x9C) &= ~2;
-        *(float *)(data + 0xB4) = 0.0f;
-        *(int *)(data + 0x80) = 0;
-        vec_clear_128(data + 0xA0);
+        data->anim_before_turn = 0xFF;
+        data->inner_flags &= ~2;
+        data->turn_velocity = 0.0f;
+        data->blocked_frames = 0;
+        vec_clear_128(data->velocity);
     }
-    *(int *)(data + 0xBC) = g_game_time;
+    data->last_frame = g_game_time;
     moby_update_controller_velocity(self, data, target, &work[1], &work[2], amount);
     coll_apply_velocity_and_resolve(self, data, &work[0], &work[2]);
     moby_update_ground_contact(self, data, target, &work[0]);
     anim_update_foot_tilt_angles(self, data, amount);
     thread_accumulate_timer_ticks();
-    return *(int *)(data + 0x94);
+    return data->result;
 }

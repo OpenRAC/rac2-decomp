@@ -2,6 +2,7 @@
 #include "structs/particle.h"
 #include "names.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
 /* ---- Sparkles ---- */
@@ -21,7 +22,6 @@ extern int g_sparkle_effect_third __attribute__((sda));
 extern int g_sparkle_other_color __attribute__((sda));
 extern float g_sparkle_scale __attribute__((sda));
 extern float g_sparkle_scale_third __attribute__((sda));
-extern char g_hero_state_block[];
 extern Particle *part_spawn_hero_relative(void *position, void *velocity, int color, int life, int spin, int mode,
                                           float size);
 
@@ -39,7 +39,7 @@ void part_spawn_sparkles(Moby *moby)
 
     vars = moby->pvars;
     FastVecSub(to_camera, g_camera_eye_state, moby->position);
-    basis = g_hero_state_block;
+    basis = g_hero.gravity_dir;
     FastVecScale(speed, basis,
                  math_random_float_range(g_sparkle_time_min * 0.016666668f, g_sparkle_time_max * 0.016666668f));
     math_apply_axis_rotation_to_quat(velocity, speed, to_camera, math_random_angle());

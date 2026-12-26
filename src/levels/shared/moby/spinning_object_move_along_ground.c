@@ -1,8 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpinningObjectVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x24];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+} SpinningObjectVars;
+
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { Vector128 difference, local, previous, velocity, lateral; } MotionWorkspace;
-extern char g_hero_state[];
 
 extern float g_spinning_move_length __attribute__((sda));
 extern void hero_resolve_stick_direction(int,float);
@@ -21,28 +31,28 @@ extern void vec_clamp_length(float *,float);
 void spinning_object_move_along_ground(Moby *object)
 {
     MotionWorkspace local;
-    char *state=object->pvars;
+    SpinningObjectVars *state=object->pvars;
     float alignment;
     hero_resolve_stick_direction(0,1.0f);
-    qcopy(&local.previous,(g_hero_state+0x190));
-    FastVecSub(&local.difference,g_hero_state+0x80,object->position);
-    FastVecCross((g_hero_state+0x190),&local.difference,object->rot_rows[2]);
-    vec_scale_to_length((g_hero_state+0x190),(g_hero_state+0x190),1.0f);
+    qcopy(&local.previous,g_hero.motion.move_dir);
+    FastVecSub(&local.difference,g_hero.motion.pos,object->position);
+    FastVecCross(g_hero.motion.move_dir,&local.difference,object->rot_rows[2]);
+    vec_scale_to_length(g_hero.motion.move_dir,g_hero.motion.move_dir,1.0f);
     vec_transform_by_object_or_given(object,(char *)&local.local,(char *)&local.difference,0);
     vec_set_length_xy(&local.velocity,&local.local,g_spinning_move_length);
     matrix_mul_vec3(&local.velocity,&local.velocity,object->rot_rows);
-    alignment=FastVecDot(&local.previous,(g_hero_state+0x190));
-    if (*(float *)(g_hero_state+0x24b8)>0.5f && alignment>0.5f)
-        ApproachValue((float *)(state+0x30),alignment*0.0833333358f,0.00138888892f);
-    else ApproachValue((float *)(state+0x30),0.0f,0.00138888892f);
-    if (*(float *)(state+0x30)!=0.0f) {
-        vec_scale_to_length(&local.lateral,(g_hero_state+0x190),*(float *)(state+0x30));
+    alignment=FastVecDot(&local.previous,g_hero.motion.move_dir);
+    if (g_hero.stick_magnitude>0.5f && alignment>0.5f)
+        ApproachValue(&state->unk_30,alignment*0.0833333358f,0.00138888892f);
+    else ApproachValue(&state->unk_30,0.0f,0.00138888892f);
+    if (state->unk_30!=0.0f) {
+        vec_scale_to_length(&local.lateral,g_hero.motion.move_dir,state->unk_30);
         FastVecAdd(&local.velocity,&local.velocity,&local.lateral);
-        *(float *)(state+0x34)+=*(float *)(state+0x30)/(*(float *)(state+8)*6.28318548f);
-        if (*(float *)(state+0x34)>1.0f) *(float *)(state+0x34)=1.0f;
+        state->unk_34+=state->unk_30/(state->unk_08*6.28318548f);
+        if (state->unk_34>1.0f) state->unk_34=1.0f;
     }
     FastVecAdd(&local.velocity,&local.velocity,object->position);
-    FastMemZero16(g_hero_state+0xf0,0xa0);
-    FastVecSub(g_hero_state+0xf0,&local.velocity,g_hero_state+0x80);
-    vec_clamp_length((float *)(g_hero_state+0xf0),0.100000009f);
+    FastMemZero16(g_hero.motion.velocity,0xa0);
+    FastVecSub(g_hero.motion.velocity,&local.velocity,g_hero.motion.pos);
+    vec_clamp_length(g_hero.motion.velocity,0.100000009f);
 }

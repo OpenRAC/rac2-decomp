@@ -2,6 +2,17 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GornPathMarkerVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ u8 pad_24[0xC];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ u8 pad_34[0x30];
+    /* 0x64 */ s32 timer;
+} GornPathMarkerVars;
+
 typedef struct { char pad[0x30]; unsigned char alpha; char pad31; unsigned short colour, flags; } PathObject;
 typedef int PathQuad __attribute__((mode(TI)));
 typedef union { PathQuad q; float f[4]; } PathVector;
@@ -51,7 +62,8 @@ extern int D_L15_001B3698_1 __attribute__((sda));
 void gorn_path_marker_course_update_pal(Moby *self)
 {
     PathVector up, camera, from_hero, from_camera;
-    char *state = self->pvars, *object, *hero;
+    GornPathMarkerVars *state = self->pvars;
+    char *object, *hero;
     PathRoute *path;
     char **list;
     float hero_dot, camera_dot;
@@ -70,11 +82,11 @@ void gorn_path_marker_course_update_pal(Moby *self)
         if (effect) DeleteMoby(effect);
         entry_init_all_registered(); effect = 0;
         hero_set_state_value_b(1);
-        g_gorn_challenge_vars.route = *(int *)(state + 0x30);
+        g_gorn_challenge_vars.route = state->unk_30;
         hero_set_state_value_a(0);
         list = level_get_object_list(); n = level_get_saved_value();
         for (i = 0; i < n; i++) if (*(short *)(list[i] + 0xAA) == 0xF82) entry_spawn_list_objects_with_flag_pal(list[i], 1);
-        path = g_path_l15_table[*(int *)(state + 0x30)];
+        path = g_path_l15_table[state->unk_30];
         while ((!first || !next) && index != path->point_count) {
             if (path->point[index].f[3] != -1) {
             object = CreateMoby(0x114A);
@@ -105,17 +117,17 @@ void gorn_path_marker_course_update_pal(Moby *self)
     if (!first && !next && !waiting) { gorn_finish_challenge_stage_pal(self, 3); return; }
     if (level_get_saved_value_b(level_find_object_by_class_id(0xF82))) {
         waiting = 1;
-        if (fast_dec_word_timer((int *)(state + 0x64))) { waiting = 0; *(int *)(state + 0x64) = 200; ResetGornStageCounters(self); entry_init_all_registered(); }
+        if (fast_dec_word_timer((int *)&state->timer)) { waiting = 0; state->timer = 200; ResetGornStageCounters(self); entry_init_all_registered(); }
         else level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x10F6), -1);
     } else if (misses >= 12) {
         waiting = 1;
-        if (!fast_dec_word_timer((int *)(state + 0x64))) level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x10F6), -1);
-        else { waiting = 0; *(int *)(state + 0x64) = 200; ResetGornStageCounters(self); entry_init_all_registered(); }
+        if (!fast_dec_word_timer((int *)&state->timer)) level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x10F6), -1);
+        else { waiting = 0; state->timer = 200; ResetGornStageCounters(self); entry_init_all_registered(); }
     }
     if (waiting) return;
     count = g_gorn_course_timer + 1;
     if (count < 2) return;
-    hero = g_moby_base + (*(int *)(state + 0x20) << 8);
+    hero = g_moby_base + (state->unk_20 << 8);
     qcopy(&camera, &g_camera_l15_position);
     FastVecSub(&from_camera, &camera, first + 0x10);
     vec_scale_to_length(&from_camera, &from_camera, 1);
@@ -124,7 +136,7 @@ void gorn_path_marker_course_update_pal(Moby *self)
     hero_dot = FastVecDot(first + 0xC0, &from_hero);
     camera_dot = FastVecDot(first + 0xC0, &from_camera);
     if ((hero_dot != oldHero && hero_dot > 0) || (camera_dot != oldCamera && camera_dot > 0)) {
-        path = g_path_l15_table[*(int *)(state + 0x30)];
+        path = g_path_l15_table[state->unk_30];
         if (fast_vec_dist(&camera, first + 0x10) <= 1.25f || fast_vec_dist(hero + 0x10, first + 0x10) <= 1.25f) {
             snd_play_from_class_bank(15, 0, self, 0xFBF); hero_add_clamped_stat(0.5f);
         } else { hero_add_clamped_stat(-0.75f); misses++; }

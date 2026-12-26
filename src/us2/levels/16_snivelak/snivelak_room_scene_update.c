@@ -71,7 +71,7 @@ void snivelak_room_scene_update_us2(void)
     if (g_current_map_index[0] == 16 && g_snivelak_scene.state == 1) {
         object = g_snivelak_scene.objects[6];
         object->glow_color = 0xff0020ff;
-        object->flags |= 16;
+        object->flags |= MOBY_GLOWS;
         if (subtract_integer_with_clamp(g_snivelak_scene.frame - 0x334) < 4) {
             float fade = (float)subtract_integer_with_clamp(g_snivelak_scene.frame - 0x334) * 0.333f;
             if (fade > 1.0f) fade = 1.0f;
@@ -110,7 +110,7 @@ void snivelak_room_scene_update_us2(void)
             if (object) {
                 moby_init_child_from_parent(object, 0);
                 moby_set_light_color(object, 0x80000000);
-                object->scale = *(float *)(object->pclass + 0x24) * 0.333f;
+                object->scale = object->pclass->scale * 0.333f;
                 position.q = 0;
                 position.f[0] = -3.0f;
                 position.f[1] = 2.0f;

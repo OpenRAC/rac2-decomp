@@ -1,7 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-extern int g_hero_current_state;
+/* The private data of the object, as far as this file uses it. */
+typedef struct VisibombMissileVars {
+    /* 0x00 */ u8 pad_00[0x140];
+    /* 0x140 */ s32 unk_140;
+} VisibombMissileVars;
+
 extern char *g_moby_l00_list_head[] __attribute__((sda));
 extern char *g_object_pointer_table[];
 extern int g_visibomb_watcher_flag __attribute__((sda));
@@ -17,7 +23,7 @@ extern void tether_release(char *a, char *b);
    against the target's position and releases the count as soon as one holds. */
 void visibomb_missile_watcher_update(Moby *object)
 {
-    char *state;
+    VisibombMissileVars *state;
     Moby *target = 0;
     char *node;
     char *slot;
@@ -26,7 +32,7 @@ void visibomb_missile_watcher_update(Moby *object)
 
     object->update_dist = 0xFF;
     state = object->pvars;
-    if (g_hero_current_state != 0x1C)
+    if (g_hero.state.current != HERO_STATE_VISIBOMB)
         goto reset;
     for (node = g_moby_l00_list_head[0]; node != 0; node = *(char **)(node + 0x28)) {
         if (*(short *)(node + 0xAA) == MOBY_CLASS_VISIBOMB_MISSILE) {
@@ -36,32 +42,32 @@ void visibomb_missile_watcher_update(Moby *object)
     }
     if (target == 0 || target->oclass != MOBY_CLASS_VISIBOMB_MISSILE) {
 reset:
-        *(int *)(state + 0x140) = 0;
+        state->unk_140 = 0;
         return;
     }
     pos = target->position;
     none = -1;
-    *(int *)(state + 0x140) = *(int *)(state + 0x140) + 1;
+    state->unk_140 = state->unk_140 + 1;
     slot = state;
     do {
         if (*(int *)slot != none && target->position[2] > *(float *)(slot + 4) &&
             target->position[2] < *(float *)(slot + 8)) {
             char *other = g_object_pointer_table[*(int *)slot];
             if (point_in_path_xy(pos, other + 0x10, *(int *)other) != 0) {
-                *(int *)(state + 0x140) = 0;
+                state->unk_140 = 0;
                 break;
             }
         }
         if (IsPointInCuboid(pos, *(int *)(slot + 0xC)) != 0) {
-            *(int *)(state + 0x140) = 0;
+            state->unk_140 = 0;
             break;
         }
         slot += 0x10;
-    } while ((int)slot < (int)state + 0x140);
-    if (*(int *)(state + 0x140) > 0) {
+    } while ((int)slot < (int)&state->unk_140);
+    if (state->unk_140 > 0) {
         if (g_visibomb_watcher_flag != 0)
             ref_L00_003A0C00_00(g_visibomb_script_data, object);
-        if (*(int *)(state + 0x140) >= 0x5B)
+        if (state->unk_140 >= 0x5B)
             tether_release(target, target->pvars);
     }
 }

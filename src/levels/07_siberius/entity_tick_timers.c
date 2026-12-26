@@ -1,7 +1,47 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "include_asm.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusEntitySpawnVars {
+    /* 0x00 */ u8 pad_00[0x1C0];
+    /* 0x1C0 */ f32 unk_1C0[4];
+    /* 0x1D0 */ u8 pad_1D0[0x144];
+    /* 0x314 */ s32 owner_314;
+    /* 0x318 */ u8 pad_318[0x20];
+    /* 0x338 */ s32 owner_338;
+} SiberiusEntitySpawnVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusEntityFollowVars {
+    /* 0x00 */ u8 pad_00[0x260];
+    /* 0x260 */ s32 unk_260;
+} SiberiusEntityFollowVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RideMobyBelowVars {
+    /* 0x00 */ u8 pad_00[0x88];
+    /* 0x88 */ s32 unk_88;
+    /* 0x8C */ u8 pad_8C[0xF4];
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ u8 pad_184[0x18C];
+    /* 0x310 */ f32 unk_310[4];
+    /* 0x320 */ f32 unk_320[4];
+    /* 0x330 */ u8 pad_330[0x8];
+    /* 0x338 */ void *platform;
+    /* 0x33C */ f32 unk_33C;
+} RideMobyBelowVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusMobyAttachVars {
+    /* 0x00 */ u8 pad_00[0xD0];
+    /* 0xD0 */ f32 unk_D0[4];
+    /* 0xE0 */ u8 pad_E0[0x10];
+    /* 0xF0 */ f32 unk_F0[4];
+    /* 0x100 */ u8 pad_100[0x10];
+    /* 0x110 */ s32 parent;
+} SiberiusMobyAttachVars;
 
 /* func_L07_003B72E8 is in L07_003B72E8-g8.c. */
 
@@ -96,12 +136,12 @@ extern int moby_transform_point_and_rotation_by_parent(char *, int, char *, char
 /* Moves the object along with the platform it stands on. */
 void entity_follow_platform(Moby *moby)
 {
-    char *vars = moby->pvars;
+    SiberiusEntityFollowVars *vars = moby->pvars;
     char scratch[16];
 
-    moby_transform_point_and_rotation_by_parent(moby, *(int *)(vars + 0x260), moby->position, moby->rot, moby->position, moby->rot);
+    moby_transform_point_and_rotation_by_parent(moby, vars->unk_260, moby->position, moby->rot, moby->position, moby->rot);
     if (moby->state == 9)
-        moby_transform_point_and_rotation_by_parent(moby, *(int *)(vars + 0x260), vars + 0x230, scratch, vars + 0x230, scratch);
+        moby_transform_point_and_rotation_by_parent(moby, vars->unk_260, (char *)vars + 0x230, scratch, (char *)vars + 0x230, scratch);
 }
 
 /* func_L07_003E61B8 is in the sibling file L07_00389EB8-g8.c: its body
@@ -154,13 +194,13 @@ extern Collision g_collision_l07_result;
    the attached platform and rebuild its orientation. */
 void RideMobyBelow(Moby *moby)
 {
-    char *state = moby->pvars;
+    RideMobyBelowVars *state = moby->pvars;
     float rayStart[4] __attribute__((aligned(16)));
     float rayEnd[4] __attribute__((aligned(16)));
     float localOffset[4] __attribute__((aligned(16)));
     char *pos, *platform;
 
-    platform = *(char **)(state + 0x338);
+    platform = state->platform;
     if (platform == 0) {
         pos = moby->position;
         qcopy(rayStart, pos);
@@ -169,32 +209,32 @@ void RideMobyBelow(Moby *moby)
         rayEnd[2] -= 3.0f;
         if (CollLine(rayStart, rayEnd, 0, moby, 0) && g_collision_l07_result.object != 0) {
             if (*(int *)(moby_get_private_value_2(g_collision_l07_result.object) + 0x3C) & 2) {
-                *(char **)(state + 0x338) = g_collision_l07_result.object;
-                FastVecSub(localOffset, pos, *(char **)(state + 0x338) + 0x10);
-                vec_transform_by_object_or_given(*(char **)(state + 0x338), localOffset, localOffset, 0);
-                *(float *)(state + 0x33C) = localOffset[2] - 1.0f;
-                moby_get_attachment_rotation_angles(moby, *(char **)(state + 0x338), pos, moby->rot,
-                             state + 0x310, state + 0x320);
+                state->platform = g_collision_l07_result.object;
+                FastVecSub(localOffset, pos, ((char *)state->platform) + 0x10);
+                vec_transform_by_object_or_given(state->platform, localOffset, localOffset, 0);
+                state->unk_33C = localOffset[2] - 1.0f;
+                moby_get_attachment_rotation_angles(moby, state->platform, pos, moby->rot,
+                             state->unk_310, state->unk_320);
             }
-            *(int *)(state + 0x88) |= 0x100;
+            state->unk_88 |= 0x100;
         }
     } else {
         if (moby->state == 9 || moby->state == 11) {
-            coll_apply_push_to_object(moby, platform, state + 0x310, state + 0x320, moby->position, moby->rot);
+            coll_apply_push_to_object(moby, platform, state->unk_310, state->unk_320, moby->position, moby->rot);
         } else {
             moby_transform_point_and_rotation_by_parent(moby, (int)platform, moby->position, moby->rot, moby->position, moby->rot);
         }
         euler_rotation_basis(moby->rot_rows, moby->rot);
-        mat_align_to_dir(moby->rot_rows, *(char **)(state + 0x338) + 0xE0, 0);
+        mat_align_to_dir(moby->rot_rows, ((char *)state->platform) + 0xE0, 0);
         mat_get_euler_angles(moby->rot_rows, moby->rot);
         if (moby->flags & 0x8000)
             FastVecScale(moby->rot_rows[1], moby->rot_rows[1], -1.0f);
         if (moby->behavior == 3) {
-            FastVecSub(rayStart, moby->position, *(char **)(state + 0x338) + 0x10);
-            vec_transform_by_object_or_given(*(char **)(state + 0x338), rayStart, rayStart, 0);
-            rayStart[2] = *(float *)(state + 0x33C);
-            matrix_mul_vec3((Quad128 *)rayStart, (Quad128 *)rayStart, *(char **)(state + 0x338) + 0xC0);
-            *(float *)(state + 0x180) = rayStart[2] + *(float *)(*(char **)(state + 0x338) + 0x18);
+            FastVecSub(rayStart, moby->position, ((char *)state->platform) + 0x10);
+            vec_transform_by_object_or_given(state->platform, rayStart, rayStart, 0);
+            rayStart[2] = state->unk_33C;
+            matrix_mul_vec3((Quad128 *)rayStart, (Quad128 *)rayStart, ((char *)state->platform) + 0xC0);
+            state->unk_180 = rayStart[2] + *(float *)(((char *)state->platform) + 0x18);
         }
     }
 }
@@ -226,22 +266,22 @@ extern void part_spawn_masked_debris(char *, int, TI128 *, float, float, float, 
 /* Plays the entity's death effects: an explosion, a sound and a burst of flying pickups. */
 void entity_spawn_death_effects(Moby *moby)
 {
-    char *vars;
+    SiberiusEntitySpawnVars *vars;
     TI128 burst_pos[1];
     TI128 impulse;
 
     vars = moby->pvars;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby->collision = 0;
-    group_destroy_attached_parts(moby, vars + 0x330);
+    group_destroy_attached_parts(moby, (char *)vars + 0x330);
     SetDeathBits(moby, 0, 3);
     burst_pos[0] = 0;
     ((float *)burst_pos)[2] = 0.75f;
     matrix_mul_vec3(burst_pos, burst_pos, moby->rot_rows);
     FastVecAdd(burst_pos, burst_pos, moby->position);
-    SpawnExplosion(burst_pos, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, *(int *)(vars + 0x338));
+    SpawnExplosion(burst_pos, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, vars->owner_338);
     PlayMobySound(6, 0, moby);
-    vec_scale_to_length(&impulse, vars + 0x1C0, 0.05000000447034836f);
+    vec_scale_to_length(&impulse, vars->unk_1C0, 0.05000000447034836f);
     part_spawn_masked_debris(moby, 1016, &impulse, 3.0f, 6.0f, 3.0f, 6.0f, 255);
 }
 
@@ -259,7 +299,7 @@ void entity_launch_member_a(Moby *moby, int from_pos, int to_pos, int owner, int
 
     moby_set_state(moby, 10, -1);
     moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-    moby->collision = *(int *)(moby->pclass + 0x10);
+    moby->collision = moby->pclass->collision;
     random_value = math_random_int_range(0x2D, 0x4B);
     part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, random_value, owner, flag);
 }
@@ -318,7 +358,7 @@ void entity_spawn_death_effects_b(Moby *moby)
 {
     float position[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
-    char *state = moby->pvars;
+    SiberiusEntitySpawnVars *state = moby->pvars;
     moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xefff;
     SetDeathBits(moby, 0, 3);
@@ -327,9 +367,9 @@ void entity_spawn_death_effects_b(Moby *moby)
     matrix_mul_vec3((TI128 *)position, (TI128 *)position, moby->rot_rows);
     FastVecAdd((TI128 *)position, (TI128 *)position, moby->position);
     SpawnExplosion((TI128 *)position, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f,
-                 1, 0, 0, *(int *)(state + 0x314));
+                 1, 0, 0, state->owner_314);
     PlayMobySound(9, 0, moby);
-    vec_scale_to_length((TI128 *)direction, (TI128 *)(state + 0x1c0), 0.0500000045f);
+    vec_scale_to_length((TI128 *)direction, (TI128 *)state->unk_1C0, 0.0500000045f);
     part_spawn_masked_debris(moby, 0x7f8, (TI128 *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);
 }
 
@@ -342,7 +382,7 @@ void entity_launch_member_b(Moby *moby, int from_pos, int to_pos, int owner, int
 
     moby_set_state(moby, 8, -1);
     moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-    moby->collision = *(int *)(moby->pclass + 0x10);
+    moby->collision = moby->pclass->collision;
     random_value = math_random_int_range(0x2D, 0x4B);
     part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, random_value, owner, flag);
 }
@@ -355,7 +395,6 @@ extern int IsPointInCuboid(int, int);
 
 extern void moby_set_group_enabled(int, int);
 
-extern char g_hero_position[];
 
 /* Per-frame update for moby class 3388: when each of up to eight conditions is met, it
    triggers the linked object once. */
@@ -375,7 +414,7 @@ void timed_trigger_slots_update(Moby *moby)
         target_ids = vars + 8;
         for (i = 0; i < 8; i++) {
             if (target_ids[i] != -1) {
-                if (IsPointInCuboid((int)g_hero_position, *condition_ids) != 0) {
+                if (IsPointInCuboid((int)&g_hero.motion, *condition_ids) != 0) {
                     moby_set_group_enabled(target_ids[i], 1);
                     target_ids[i] = -1;
                 }
@@ -394,7 +433,7 @@ void moby_attach_to_parent(Moby *moby, char *parent, TI128 *offset_pos, TI128 *s
 {
     TI128 offsets[2];
     TI128 *second = &offsets[1];
-    char *vars;
+    SiberiusMobyAttachVars *vars;
     unsigned short flags;
 
     offsets[0] = *offset_pos;
@@ -404,23 +443,23 @@ void moby_attach_to_parent(Moby *moby, char *parent, TI128 *offset_pos, TI128 *s
     moby->flags = (flags & 0xFFBE) | 0x1000;
 
     vars = moby->pvars;
-    moby->collision = *(int *)((int)moby->pclass + 0x10);
+    moby->collision = *(int *)((int)((u8 *)moby->pclass) + 0x10);
     moby_set_state((unsigned char *)moby, 2, -1);
 
     moby->update_dist = 0xFF;
     moby->draw_dist = 0xFF;
 
-    *(int *)(vars + 0x110) = (int)parent;
+    vars->parent = (int)parent;
 
     matrix_mul_vec3((TI128 *)moby->position, &offsets[0], parent + 0xC0);
     FastVecAdd((TI128 *)moby->position, (TI128 *)moby->position,
-                  (char *)(*(int *)(vars + 0x110) + 0x10));
+                  (char *)(vars->parent + 0x10));
 
     flags = moby->flags;
     moby->flags = flags & 0xEFFF;
 
-    qcopy(vars + 0xF0, moby->position);
-    qcopy(vars + 0xD0, second);
+    qcopy(vars->unk_F0, moby->position);
+    qcopy(vars->unk_D0, second);
 }
 
 

@@ -1,9 +1,21 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct VehicleHandleVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ u8 pad_30[0x20];
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ u8 pad_54[0x18];
+    /* 0x6C */ s32 checkpoint_index;
+    /* 0x70 */ u8 pad_70[0x40];
+    /* 0xB0 */ s32 unk_B0;
+} VehicleHandleVars;
+
 typedef int ContactQuad __attribute__((mode(TI)));
 typedef union { ContactQuad q; float f[4]; } ContactVector;
-typedef struct { char pad[0x2290]; void *collision; char gap[0x24CC-0x2294]; int contact; } ContactHero;
-extern ContactHero g_hero_state;
 extern char g_collision_l08_hit_point[], g_str_effect_name[] MACRO_ADDR;
 typedef struct { char pad[0x10]; ContactQuad position; char tail[0xE0]; } ContactEntry;
 extern ContactEntry *g_moby_array __attribute__((sda));
@@ -31,26 +43,26 @@ extern void moby_place_at_stored_transform(void *),set_hero_animation(int,int,fl
 int vehicle_handle_collision(Moby *object, void *prev_pos)
 {
     ContactVector temp_vec, hit_point;
-    char *vars=object->pvars;
+    VehicleHandleVars *vars=object->pvars;
     int hit,checkpoint_index,result;
     float full_dist,part_dist,fall_speed;
-    ContactHero *hero=&g_hero_state;
+    Hero *hero = &g_hero;
 
     vec_scale_to_length(&temp_vec,object->rot_rows,g_vehicle_bounce_scale_b);
     FastVecAdd(&hit_point,&temp_vec,object->position);
     vec_scale_to_length(&temp_vec,object->rot_rows[2],g_vehicle_bounce_scale_a);
     FastVecAdd(&hit_point,&hit_point,&temp_vec);
-    hit=coll_test_point(&hit_point,0,g_vehicle_collision_probe_z,hero->collision);
+    hit=coll_test_point(&hit_point,0,g_vehicle_collision_probe_z,hero->moby);
     if (!hit) {
         moby_transform_joint_to_world(object,1,&temp_vec);
-        hit=CollLine(&hit_point,&temp_vec,0x10,hero->collision,0);
+        hit=CollLine(&hit_point,&temp_vec,0x10,hero->moby,0);
         if (!hit) {
             moby_transform_joint_to_world(object,4,&temp_vec);
-            hit=CollLine(&hit_point,&temp_vec,0x10,hero->collision,0);
+            hit=CollLine(&hit_point,&temp_vec,0x10,hero->moby,0);
             if (!hit) {
                 qcopy(&hit_point,prev_pos);
                 qcopy(&temp_vec,vars);
-                hit=CollLine(prev_pos,vars,0x10,hero->collision,0);
+                hit=CollLine(prev_pos,vars,0x10,hero->moby,0);
             }
         }
         if (hit) {
@@ -63,37 +75,37 @@ int vehicle_handle_collision(Moby *object, void *prev_pos)
     }
     if (hit) {
         SpawnExplosionEffects(object,g_str_effect_name,g_collision_l08_hit_point,0.0f,0.0f,3,3,3,0.0f,0.0f,9.0f,0.8f,-1,0.0f,0,3,-1,7,0x810001);
-        if (!*(int *)(vars+0xB0)) {
+        if (!vars->unk_B0) {
             snd_play_from_class_bank(4,0,object,0x988);
-            *(int *)(vars+0xB0)=15;
+            vars->unk_B0=15;
         }
         FastVecSub(&hit_point,vars,&hit_point);
         FastVecAdd(g_collision_l08_hit_point+0x10,g_collision_l08_hit_point+0x10,&hit_point);
         if (g_current_map_index!=9 && (result=GetCollHitMaterial())==1) {
             g_vehicle_collision_x=g_vehicle_saved_x;
             g_vehicle_collision_y=g_vehicle_saved_y;
-            *(int *)(vars+0x50)=0;
-            hero_l08_set_move_state(0,1);
+            vars->unk_50=0;
+            hero_l08_set_move_state(HERO_STATE_IDLE,1);
             if (object->next_seq) anim_start_blended(object,0,0,10);
-            checkpoint_index=*(int *)(vars+0x6C);
+            checkpoint_index=vars->checkpoint_index;
             if (checkpoint_index>0) {
                 qcopy(vars,&g_moby_array[checkpoint_index].position);
                 moby_place_at_stored_transform(object);
             }
             moby_set_state(object,1,-1);
-            g_hero_state.contact=result;
+            g_hero.health.hp=result;
         } else {
             qcopy(vars,g_collision_l08_hit_point+0x10);
-            reflect_vector(vars+0x20,vars+0x20,g_collision_l08_hit_point+0x20);
-            FastVecScale(vars+0x20,vars+0x20,g_vehicle_collision_velocity_scale);
+            reflect_vector(vars->unk_20,vars->unk_20,g_collision_l08_hit_point+0x20);
+            FastVecScale(vars->unk_20,vars->unk_20,g_vehicle_collision_velocity_scale);
             fall_speed=g_vehicle_fall_speed*0.00027777778450399637f;
-            *(float *)(vars+0x28)-=fall_speed;
+            vars->unk_20[2]-=fall_speed;
             if (object->state!=9) {
-                if (*(float *)(vars+0x28)>0.0f) *(float *)(vars+0x28)=-fall_speed;
+                if (vars->unk_20[2]>0.0f) vars->unk_20[2]=-fall_speed;
                 set_hero_animation(0x80,0,15.0f);
                 moby_set_state(object,9,-1);
             }
-            FastVecAdd(object->position,object->position,vars+0x20);
+            FastVecAdd(object->position,object->position,vars->unk_20);
         }
     }
     return hit;

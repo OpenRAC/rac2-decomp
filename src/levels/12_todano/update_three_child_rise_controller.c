@@ -1,5 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateThreeChildRiseControllerVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ s32 timer;
+} UpdateThreeChildRiseControllerVars;
 
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 g_moby_nibble_table[];
@@ -9,7 +18,6 @@ extern u8 *D_L12_001B2E9C_gp SDATA(D_L12_001B2E9C);
 extern s32 g_break_child_duration __attribute__((sda));
 /* The burst helper reads a vector at this GP-relative address. */
 extern f32 g_explosion_position_offset[] SDATA(D_L12_001B1DD0);
-extern u8 g_hero_position[];
 
 extern void DeleteMoby(void *);
 extern s32 linked_moby_is_finished(void *);
@@ -27,7 +35,7 @@ extern void part_spawn_masked_debris(void *, s32, void *, u8, f32, f32, f32, f32
 /* Waits for three linked mobys to be ready, lifts them, then blows up and leaves a burst of effects. */
 void UpdateThreeChildRiseController(Moby *self)
 {
-    u8 *vars = self->pvars;
+    UpdateThreeChildRiseControllerVars *vars = self->pvars;
     s32 ready;
     f32 temp[4] __attribute__((aligned(16)));
 
@@ -37,7 +45,7 @@ void UpdateThreeChildRiseController(Moby *self)
         s32 packed;
 
         self->state = 1;
-        *(f32 *)(vars + 0x10) = self->position[2];
+        vars->unk_10 = self->position[2];
         id = (u16)self->uid;
         if (g_object_flags.flags[(s16)id])
             goto Destroy0;
@@ -75,20 +83,20 @@ Destroy0:
         s32 *child_ids;
         s32 i;
 
-        *(f32 *)(vars + 0xC) += 0.0013888889f;
-        self->position[2] += *(f32 *)(vars + 0xC);
+        vars->unk_0C += 0.0013888889f;
+        self->position[2] += vars->unk_0C;
         child_ids = (s32 *)vars;
         for (i = 0; i < 3; i++) {
             if (child_ids[i] != -1)
-                *(f32 *)((child_ids[i] << 8) + (u32)base + 0x18) += *(f32 *)(vars + 0xC);
+                *(f32 *)((child_ids[i] << 8) + (u32)base + 0x18) += vars->unk_0C;
         }
-        if (*(f32 *)(vars + 0x10) + 8.0f < self->position[2])
+        if (vars->unk_10 + 8.0f < self->position[2])
             self->state = 5;
         break;
     }
     case 2:
         moby_set_state(self, 3, -1);
-        *(s32 *)(vars + 0x14) = g_break_child_duration;
+        vars->timer = g_break_child_duration;
         break;
 
     case 3: {
@@ -97,12 +105,12 @@ Destroy0:
         s32 *child_ids2;
         s32 j;
 
-        if (fast_dec_word_timer(vars + 0x14)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             SpawnExplosion(g_explosion_position_offset, 1, 14, 10, 15, 10, 20, 1,
                           1, 1, 0, 0, 2.0f, 20.0f);
             self->collision = 0;
-            self->flags = (self->flags | 0x41) & 0xEFFF;
-            FastVecSub(temp, self->position, g_hero_position);
+            self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
+            FastVecSub(temp, self->position, g_hero.motion.pos);
             vec_transform_and_set_height(self, temp, temp, 0, 0.0f);
             vec_scale_to_length(temp, temp, 0.10000001f);
             part_spawn_masked_debris(self, 0xFFF, temp, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
@@ -115,7 +123,7 @@ Destroy0:
                 }
             }
         }
-        if (*(s32 *)(vars + 0x14) == g_break_child_duration / 2) {
+        if (vars->timer == g_break_child_duration / 2) {
             child_ids2 = (s32 *)vars;
             for (j = 0; j < 3; j++) {
                 if (child_ids2[j] != -1)
@@ -137,7 +145,7 @@ Destroy0:
             if (child_ids[i] != -1) {
                 base = D_L12_001B2E9C_gp;
                 child = (u8 *)((child_ids[i] << 8) + (u32)base);
-                child->flags &= 0xEFFF;
+                child->flags &= ~MOBY_IS_TARGET;
                 DeleteMoby(base + (child_ids[i] << 8));
             }
         }

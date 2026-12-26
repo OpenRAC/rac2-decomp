@@ -1,13 +1,11 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
 extern int g_vector_parent_moby __attribute__((sda));
-extern unsigned char g_hero_moby[];
 extern int moby_get_parent_transformed_point(int, int, int, int);
 
-typedef int s32;
 
-typedef float f32;
 
 /* func_00300048 lives in the boot and in every level, but the vector it scales, the
    four constants it passes and the five functions it calls all sit at a different
@@ -71,10 +69,9 @@ void shop_spawn_preview_light_burst(void *unused_object)
 void shop_trigger_current_state_effect(int a0, int a1) {
     int state = g_vector_parent_moby;
     if (state != 0)
-        moby_get_parent_transformed_point(*(int *)g_hero_moby, state, a1, a0);
+        moby_get_parent_transformed_point((int)g_hero.moby, state, a1, a0);
 }
 
-typedef unsigned short u16;
 
 /* The 16-byte box the walk below steps through: three coordinates and two
    half extents, the last two read as unsigned shorts. */

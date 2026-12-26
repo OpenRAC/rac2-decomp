@@ -1,8 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpiderbotGloveVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 normal[4];
+    /* 0x20 */ s32 timer;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+} SpiderbotGloveVars;
 
 extern int fast_dec_word_timer(char *);
-extern char g_hero_state[];
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, char **, int *, float);
 extern int weapon_get_group(int);
@@ -37,85 +49,85 @@ void spiderbot_glove_pickup_update(Moby *moby) {
     float *launch_velocity;
     char *hit;
     int aux;
-    char *vars = moby->pvars;
+    SpiderbotGloveVars *vars = moby->pvars;
     int result, state, ready;
     float height;
 
     {
-        char *hero = g_hero_state;
+        Hero *hero = &g_hero;
 
-        if (*(int *)(hero + 0x1244) == 3)
+        if (hero->items[0].state == HERO_ITEM_RELEASED)
             g_active_pickup_object = 0;
         moby_transform_joint_to_world(moby, 0, pos);
-        *(int *)(vars + 0x2C) = 0;
+        vars->unk_2C = 0;
         launch_velocity = velocity_storage;
-        height = (*(int *)(hero + 0x2294) == 29) ? 11.0f : 4.5f;
+        height = (hero->state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
         CalculateAimedLaunchVelocity(launch_velocity, pos, 0, 0, 1.6f, height, 0.13333334028720856f, 0.003055555745959282f);
     }
-    *(int *)(vars + 0x24) = coll_trace_projectile_to_impact(pos, launch_velocity, vars, vars + 0x10, moby, &hit, &aux, 0.003055555745959282f);
+    vars->unk_24 = coll_trace_projectile_to_impact(pos, launch_velocity, vars, vars->normal, moby, &hit, &aux, 0.003055555745959282f);
     result = weapon_get_group(aux);
     if (g_game_l00_mode || g_input_lock_state != -2)
-        *(int *)(vars + 0x2C) = 1;
-    if (g_hero_action_blocked_flag && *(float *)(vars + 8) < 462.42999267578125f)
-        *(int *)(vars + 0x2C) = 1;
-    if (result || !*(int *)(vars + 0x24) || !*(int *)(vars + 0x28))
+        vars->unk_2C = 1;
+    if (g_hero_action_blocked_flag && vars->unk_08 < 462.42999267578125f)
+        vars->unk_2C = 1;
+    if (result || !vars->unk_24 || !vars->unk_28)
         goto blocked;
     {
-        char *hero = g_hero_state;
+        Hero *hero = &g_hero;
 
-        state = *(int *)(hero + 0x2294);
+        state = hero->state.current;
         if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6 ||
             state == 116 || state == 129)
             goto blocked;
-        if (*(char **)(hero + 0x33C) && (*(short *)(*(char **)(hero + 0x33C) + 0xAA) == MOBY_CLASS_TAXI ||
-                                      *(short *)(*(char **)(hero + 0x33C) + 0xAA) == 0xB21 /* moby class 2849 */))
+        if (hero->ground_moby && (hero->ground_moby->oclass == MOBY_CLASS_TAXI ||
+                                      hero->ground_moby->oclass == 0xB21 /* moby class 2849 */))
             goto blocked;
         if (hit && (*(short *)(hit + 0xAA) == 0xB21 /* moby class 2849 */ || *(short *)(hit + 0xAA) == 0xB5B /* moby class 2907 */))
             goto blocked;
     }
     moby_get_facing_direction(vars, normal);
-    if (!(FastVecDot(vars + 0x10, normal) < 0.75f))
+    if (!(FastVecDot(vars->normal, normal) < 0.75f))
         goto timer;
 blocked:
-    *(int *)(vars + 0x2C) = 1;
+    vars->unk_2C = 1;
 timer:
     {
-        char *hero = g_hero_state;
+        Hero *hero = &g_hero;
 
         ready = 1;
-        if (*(int *)(hero + 0x2294) == 29) {
-            if (!fast_dec_word_timer(hero + 0x2534))
+        if (hero->state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+            if (!fast_dec_word_timer(&hero->weapon_cooldown))
                 ready = 0;
         } else
-            *(int *)(hero + 0x2534) = 40;
+            hero->weapon_cooldown = 40;
     }
     switch (moby->state) {
     case 0:
         g_active_pickup_object = (OBJ2 *)moby;
         moby->state = 1;
-        *(int *)(vars + 0x28) = 1;
-        *(int *)(vars + 0x24) = 0;
+        vars->unk_28 = 1;
+        vars->unk_24 = 0;
         /* falls through */
     case 1: {
-        char *hero = g_hero_state;
+        Hero *hero = &g_hero;
 
-        if ((g_pad_held_flags & *(int *)(hero + 0x1230)) && !*(unsigned char *)(hero + 0x22BC) &&
-            !*(int *)(vars + 0x2C) && ready) {
+        if ((g_pad_held_flags & hero->items[0].button_mask) && !hero->item_use_locked &&
+            !vars->unk_2C && ready) {
             if (weapon_spend_ammo(-1, 1)) {
-                *(short *)(hero + 0x1E0) = 120;
+                hero->move_lock_timer = 120;
                 ForceClaimNotice(6, 0, 1);
-                *(short *)(hero + 0x1D2) = 0;
+                hero->item_select_unlock_timer = 0;
                 start_equipped_item_animation();
                 moby->state = 2;
-                *(int *)(vars + 0x20) = 12;
-                *(int *)(vars + 0x28) = 0;
+                vars->timer = 12;
+                vars->unk_28 = 0;
             } else
                 PlayMobySound(0, 0, moby);
         }
         break;
     }
     case 2:
-        if (fast_dec_word_timer(vars + 0x20)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             char *bot = spider_bot_spawn(pos, launch_velocity);
 
             if (bot)
@@ -123,11 +135,11 @@ timer:
             PlayMobySound(1, 0, moby);
             cancel_hero_item_animation();
             moby->state = 3;
-            *(int *)(vars + 0x20) = 5;
+            vars->timer = 5;
         }
         break;
     case 3:
-        if (fast_dec_word_timer(vars + 0x20))
+        if (fast_dec_word_timer(&vars->timer))
             moby->state = 1;
         break;
     }

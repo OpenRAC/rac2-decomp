@@ -70,7 +70,7 @@ void breakable_l18_object_update(Moby *obj) {
                              0xFFFF, -1, g_breakable_piece_lifetime, 9, -128, 255, 0);
             moby_set_state(obj, 2, -1);
         }
-        obj->hit_slot = 255;
+        obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces(obj, g_breakable_piece_offset, g_breakable_piece_spread_range, g_breakable_piece_speed_range,

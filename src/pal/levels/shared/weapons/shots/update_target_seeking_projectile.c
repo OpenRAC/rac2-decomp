@@ -3,6 +3,7 @@
  * -frac2-hazard-labels (the fast/slow arms' cross-jump lands on the mtc1 hazard nop). */
 
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct Vec4 {
     f32 x, y, z, w;
@@ -102,8 +103,6 @@ typedef struct Collide {
 } Collide;
 
 extern MobyView *g_area_hit_targets[];
-extern void *g_hero_moby;
-extern s16 g_hero_busy_flag;
 extern s32 g_hero_locked_flag __attribute__((sda));
 extern s32 g_hero_action_blocked_flag;
 extern s32 g_active_tether_object MACRO_ADDR;
@@ -213,7 +212,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
                         goto searched;
                     m = g_area_hit_targets[i];
                     mode = &m->flags.h.mode;
-                    if ((*mode & 0x1000) && m->oclass != 0xA7E && m != g_hero_moby) {
+                    if ((*mode & 0x1000) && m->oclass != 0xA7E && m != g_hero.moby) {
                         cls = m->cls;
                         kind = &cls->kind;
                         if (*kind == 5) {
@@ -314,7 +313,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
             n = g_hero_locked_flag;
             if (n == 0)
                 n = g_hero_action_blocked_flag;
-            if (n == 0 && g_hero_busy_flag == 0) {
+            if (n == 0 && g_hero.magnet_mode == 0) {
                 info.v.b.y += FastSin(vars->wobble) * (dist * 0.749f < 0.749f ? dist * 0.749f : 0.749f);
                 info.v.b.x -= FastCos(vars->wobble) * (dist * 0.751f < 0.751f ? dist * 0.751f : 0.751f);
                 info.v.b.z += (FastSin(vars->wobble_z) + 1.0f) * (dist * 0.5f < 0.5f ? dist * 0.5f : 0.5f);

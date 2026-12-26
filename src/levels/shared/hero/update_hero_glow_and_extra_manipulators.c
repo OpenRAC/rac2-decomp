@@ -17,7 +17,7 @@ typedef struct {
     unsigned char pad1190[0x24FC - 0x1190];
     short disabled;
 } Hero5840;
-extern Hero5840 g_hero_state;
+extern Hero5840 g_hero;
 extern unsigned char g_state_flag_b;
 extern float g_glow_scale SDATA(D_L00_001A7CF8);
 extern int g_frame_l00_counter;
@@ -49,7 +49,7 @@ void UpdateHeroGlowAndExtraManipulators(void) {
         ApproachValue(&g_glow_scale, 1.8f, 0.05f);
     else
         ApproachValue(&g_glow_scale, 1.0f, 0.05f);
-    hero0 = (unsigned char *)&g_hero_state;
+    hero0 = (unsigned char *)&g_hero;
     if ((unsigned int)(hero0[0x22B4] - 1) < 2)
         object = *(unsigned char **)(hero0 + 0x2290);
     else {
@@ -57,8 +57,8 @@ void UpdateHeroGlowAndExtraManipulators(void) {
         object = *(unsigned char **)(hero0 + 0x1314);
     }
     if (object == 0) return;
-    hero1 = (unsigned char *)&g_hero_state;
-    object->flags |= 0x10;
+    hero1 = (unsigned char *)&g_hero;
+    object->flags |= MOBY_GLOWS;
     alpha = 128;
     green = 136;
     blue = 56;
@@ -98,34 +98,34 @@ void UpdateHeroGlowAndExtraManipulators(void) {
         color |= blue;
         object->glow_color = color;
     }
-    hero2 = (unsigned char *)&g_hero_state;
+    hero2 = (unsigned char *)&g_hero;
     if (hero2[0x22B4] != 0 || *(int *)(hero2 + 0x2294) == 124) return;
     if (FastDecTimer((short *)(hero2 + 0x118C)) && object->next_seq == 1) {
         *(short *)(hero2 + 0x118C) = math_random_int_range(50, 200);
         *(short *)(hero2 + 0x118E) = 1;
     }
-    if (g_hero_state.timer == 0) return;
-    g_hero_state.timer++;
-    if (g_hero_state.timer > 21) g_hero_state.timer = 0;
-    if (g_hero_state.timer == 0) {
+    if (g_hero.timer == 0) return;
+    g_hero.timer++;
+    if (g_hero.timer > 21) g_hero.timer = 0;
+    if (g_hero.timer == 0) {
         int i;
         for (i = 0; i < 4; i++)
-            if (g_hero_state.effects[i].attached)
-                moby_detach_manipulator((char *)object, (char *)&g_hero_state.effects[i]);
+            if (g_hero.effects[i].attached)
+                moby_detach_manipulator((char *)object, (char *)&g_hero.effects[i]);
     } else {
         int i, j;
         const Vector *scale = g_hero_effect_scale_table;
         for (i = 0; i < 4; scale++, i++) {
-            if (!g_hero_state.effects[i].attached) {
-                AttachManipulator(object, g_hero_effect_manipulator_ids[i], (unsigned char *)&g_hero_state.effects[i]);
-                g_hero_state.effects[i].absolute = 1;
-                qcopy(&g_hero_state.effects[i].quat, &g_hero_effect_quat_table[i]);
-                qcopy(&g_hero_state.effects[i].scale, scale);
-                qcopy(&g_hero_state.effects[i].translation, &g_hero_effect_translation_table[i]);
-                FastVecScale(&g_hero_state.effects[i].translation, &g_hero_state.effects[i].translation, object->scale);
+            if (!g_hero.effects[i].attached) {
+                AttachManipulator(object, g_hero_effect_manipulator_ids[i], (unsigned char *)&g_hero.effects[i]);
+                g_hero.effects[i].absolute = 1;
+                qcopy(&g_hero.effects[i].quat, &g_hero_effect_quat_table[i]);
+                qcopy(&g_hero.effects[i].scale, scale);
+                qcopy(&g_hero.effects[i].translation, &g_hero_effect_translation_table[i]);
+                FastVecScale(&g_hero.effects[i].translation, &g_hero.effects[i].translation, object->scale);
             }
         }
         for (j = 0; j < 4; j++)
-            g_hero_state.effects[j].blend = g_hero_effect_blend_table[g_hero_state.timer];
+            g_hero.effects[j].blend = g_hero_effect_blend_table[g_hero.timer];
     }
 }

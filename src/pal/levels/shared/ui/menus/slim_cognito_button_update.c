@@ -2,15 +2,24 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SlimCognitoVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 cuboid_index_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 cuboid_index_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ s32 link_index;
+} SlimCognitoVars;
+
 extern u8 *g_moby_record_base[] MACRO_ADDR;
 extern u8 *D_L03_001B2A1C_gp SDATA(D_L03_001B2A1C);
-typedef struct { u8 pad[0x2294]; int state; } PlayerState;
-extern PlayerState g_hero_state;
 extern u8 g_game_flag_table[];
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_hero_l03_mode[] MACRO_ADDR;
-extern int g_hero_current_state __attribute__((nosda));
 extern u8 g_str_clank_scene_key[];
 typedef struct { u8 pad[0x158]; float yaw; u8 pad2[0x34]; u8 *camera; } CameraState;
 extern CameraState g_hero_l03_state_alias;
@@ -42,31 +51,32 @@ extern void clamp_vector_length(void *,void *,float);
 /* Runs the Slim Cognito button that opens a door: it watches the player, plays the camera when pressed, and opens the linked door (PAL version). */
 void slim_cognito_button_update_pal(Moby *moby) {
  float offset[4], angle, delta, interpolated[4];
- u8 *vars=moby->pvars, *other, *camera_vars, *camera;
+ SlimCognitoVars *vars=moby->pvars;
+ u8 *other, *camera_vars, *camera;
  int number;
  switch(moby->state) {
  case 0:
   if (*(int *)vars) {moby_set_state(moby,3,-1);break;}
   moby_set_state(moby,1,-1);
   {u8 *base=g_moby_record_base[0]; Moby *child;
-  moby->collision=0; moby->flags=(moby->flags|0x41)&0xefff;
-  child=base+(*(int *)(vars+8)<<8);
-  child->collision=0; child->flags=(child->flags|0x41)&0xefff;}
+  moby->collision=0; moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
+  child=base+(vars->unk_08<<8);
+  child->collision=0; child->flags=(child->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;}
   break;
  case 1:
   level_set_bit_in_flag_table(g_current_map_index[0],1);
-  if (g_hero_state.state!=0x31) {
-   if(IsPointInCuboid((u8 *)&g_hero_state+0x80,*(int *)(vars+4))) {
+  if (g_hero.state.current!=HERO_STATE_RIDE) {
+   if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_04)) {
     TryClaimNotice(1,0x12EB,1);
     if(hero_is_allowed_for_mode(1) && (g_pad_held_flags&0x10)) moby_set_state(moby,2,-1);
    }
-   if(!g_game_flag_table[0x8c] && IsPointInCuboid((u8 *)&g_hero_state+0x80,*(int *)(vars+0xc))) {
+   if(!g_game_flag_table[0x8c] && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_0C)) {
     number=-1;
     switch(g_current_map_index[0]) {case 3:number=0x35;break;case 8:number=0x5c;break;case 13:number=0x79;break;}
     if(number!=-1 && req_push_queue(g_str_clank_scene_key,number)) {req_launch_queued(g_str_clank_scene_key);g_game_flag_table[0x8c]=1;moby_set_state(moby,4,-1);}
    }
   }
-  moby->collision=0; moby->flags=(moby->flags|0x41)&0xefff;
+  moby->collision=0; moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
   break;
  case 2:
   if(flag_set_first_pending(moby)) {
@@ -77,28 +87,28 @@ void slim_cognito_button_update_pal(Moby *moby) {
   *(int *)(camera_vars+0x10)|=3;
   angle=fast_arc_tan(*(float *)(camera+0x160),*(float *)(camera+0x164));
   interpolated[0]=fast_subtract_rotations(moby->rot[2],angle);
-  math_approach_target_with_direction_mode(interpolated,0.0f,(float *)(vars+0x10),0,0.0013962636f,0.0013962636f,0.06981318f);
-  *(float *)(camera_vars+0x1c)=1.0f;*(float *)(camera_vars+0x14)=-*(float *)(vars+0x10);
+  math_approach_target_with_direction_mode(interpolated,0.0f,&vars->unk_10,0,0.0013962636f,0.0013962636f,0.06981318f);
+  *(float *)(camera_vars+0x1c)=1.0f;*(float *)(camera_vars+0x14)=-vars->unk_10;
   delta=FastDiffRots(g_hero_l03_state_alias.yaw,moby->rot[2]);
-  other=g_moby_record_base[0]+(*(int *)(vars+8)<<8);
+  other=g_moby_record_base[0]+(vars->unk_08<<8);
   if(delta>1.5707964f)moby_start_drop_pal(other,0);
   if(hero_get_target_state_kind()==2 && delta>3.135f && moby_is_at_stored_height(other)) {
    moby_set_state(moby,1,-1);hero_start_loader_state(0);request_begin_slot(5,1,moby,0,0);
-  } else if((unsigned)(g_hero_current_state-0x62)>=3)moby_set_state(moby,1,-1);
+  } else if((unsigned)(g_hero.state.current-0x62)>=3)moby_set_state(moby,1,-1);
   break;
  case 4:
   {unsigned timer=moby->state_time,old=timer++;
   moby->state_time=timer;
   if(old>17 && !g_hero_l03_mode[0]) {
-   moby_start_drop_pal(g_moby_record_base[0]+(*(int *)(vars+8)<<8),1);request_begin_slot(5,1,moby,0,0);
+   moby_start_drop_pal(g_moby_record_base[0]+(vars->unk_08<<8),1);request_begin_slot(5,1,moby,0,0);
   }}break;
  case 3:
-  if(g_hero_l03_mode[0]==2){moby->in_view=0;moby->flags|=1;}
-  else {moby->in_view=1;moby->flags&=0xfffe;}
+  if(g_hero_l03_mode[0]==2){moby->in_view=0;moby->flags|=MOBY_HIDDEN;}
+  else {moby->in_view=1;moby->flags&=~MOBY_HIDDEN;}
   break;
  }
- number=*(int *)(vars+0x14);
- if(number!=-1 && g_hero_current_state!=0x31) {
+ number=vars->link_index;
+ if(number!=-1 && g_hero.state.current!=HERO_STATE_RIDE) {
   other=D_L03_001B2A1C_gp+(number<<8)+0x10;
   FastVecSub(offset,other,moby->position);
   if(FastVecLength(offset)<20.0f){if(offset[0]!=0.0f)offset[0]=20.0f/offset[0];if(offset[1]!=0.0f)offset[1]=20.0f/offset[1];offset[2]=0.0f;clamp_vector_length(offset,offset,0.20000002f);FastVecAdd(other,other,offset);}

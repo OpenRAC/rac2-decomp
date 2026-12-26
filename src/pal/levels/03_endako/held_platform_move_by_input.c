@@ -3,13 +3,23 @@
    0.020000001f; 0.000277777785f becomes 0.00040000002f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct HeldPlatformVars {
+    /* 0x00 */ u8 pad_00[0xE0];
+    /* 0xE0 */ f32 unk_E0[4];
+    /* 0xF0 */ void *held_moby;
+    /* 0xF4 */ f32 unk_F4;
+    /* 0xF8 */ u8 pad_F8[0x10];
+    /* 0x108 */ s32 slot;
+} HeldPlatformVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 extern float g_held_platform_turn_degrees __attribute__((sda)),g_held_platform_move_scale __attribute__((sda)),g_held_platform_other_move_scale __attribute__((sda)),g_held_platform_special_move_scale __attribute__((sda));
 extern float g_held_platform_clamp_scale __attribute__((sda)),g_held_platform_other_clamp_scale __attribute__((sda)),g_held_platform_special_clamp_scale __attribute__((sda));
 extern u8 g_held_platform_state_byte __attribute__((sda));
 extern float g_hero_l03_aux_state NOT_SDA, g_collision_hit_height NOT_SDA;
-typedef struct { float vec[4]; char pad[0x2d4]; int mode; } PlayerState;
-extern PlayerState g_player_state;
 typedef struct { char pad[0x74]; u8 active; char pad75[0x13]; char *owner; } L03ControlEntry;
 extern u8 g_sound_state[];
 extern float FastAddRotations(float,float);
@@ -31,7 +41,7 @@ void held_platform_move_by_input_pal(Moby *moby)
 {
     float a[4],b[4],c[4];
     union { float m[12]; struct { float pad[4], d[4]; } v; } scratch;
-    char *vars=moby->pvars;
+    HeldPlatformVars *vars=moby->pvars;
     char *held;
     int id;
     if(moby->state==2) {
@@ -39,53 +49,53 @@ void held_platform_move_by_input_pal(Moby *moby)
         c[2]=FastAddRotations(g_hero_l03_aux_state,g_held_platform_turn_degrees*0.017453294f);
         *(TI128 *)(b)=*(TI128 *)(c);
         euler_rotation_basis(scratch.m,b);
-        qcopy(a,g_player_state.vec);
-        if(FastVecLength(a)>0.0f && g_player_state.mode==0x31) {
-            L03ControlEntry *entry=(L03ControlEntry *)(g_sound_state+*(int *)(vars+0x108)*0x70);
+        qcopy(a,(&g_hero.stick_x));
+        if(FastVecLength(a)>0.0f && g_hero.state.current==HERO_STATE_RIDE) {
+            L03ControlEntry *entry=(L03ControlEntry *)(g_sound_state+vars->slot*0x70);
             if(entry->owner!=moby || !entry->active)
-                *(int *)(vars+0x108)=PlayMobySound(0,4,moby);
+                vars->slot=PlayMobySound(0,4,moby);
         } else {
-            id=*(int *)(vars+0x108);
+            id=vars->slot;
             if(id!=-1) {
                 L03ControlEntry *entry=(L03ControlEntry *)(g_sound_state+id*0x70);
                 if(entry->owner==moby && entry->active) snd_stop_voice(id);
             }
-            *(int *)(vars+0x108)=-1;
+            vars->slot=-1;
         }
         a[0]=-a[0];
         matrix_mul_vec3(a,a,scratch.m);
-        held=*(char **)(vars+0xf0);
+        held=vars->held_moby;
         if(held) {
             if(*(short *)(held+0xaa)==0xb85) FastVecScale(a,a,g_held_platform_special_move_scale*(0.020000001f));
             else FastVecScale(a,a,g_held_platform_other_move_scale*(0.020000001f));
         } else FastVecScale(a,a,g_held_platform_move_scale*(0.020000001f));
     } else {
-        id=*(int *)(vars+0x108);
+        id=vars->slot;
         if(id!=-1) {
             L03ControlEntry *entry=(L03ControlEntry *)(g_sound_state+id*0x70);
             if(entry->owner==moby && entry->active) snd_stop_voice(id);
         }
-        *(int *)(vars+0x108)=-1;
+        vars->slot=-1;
         vec_clear_128(a);
     }
-    FastVecSub(b,a,vars+0xe0);
+    FastVecSub(b,a,vars->unk_E0);
     b[2]=0;
-    held=*(char **)(vars+0xf0);
+    held=vars->held_moby;
     if(held) {
         if(*(short *)(held+0xaa)==0xb85) vec_clamp_length(b,g_held_platform_special_clamp_scale*0.00040000002f);
         else vec_clamp_length(b,g_held_platform_other_clamp_scale*0.00040000002f);
     } else {
         vec_clamp_length(b,g_held_platform_clamp_scale*0.00040000002f);
     }
-    FastVecAdd(vars+0xe0,vars+0xe0,b);
-    FastVecAdd(moby->position,moby->position,vars+0xe0);
+    FastVecAdd(vars->unk_E0,vars->unk_E0,b);
+    FastVecAdd(moby->position,moby->position,vars->unk_E0);
     path_push_point_away(*(int *)vars,moby->position,moby->position,1.25f);
     moby_transform_joint_to_world(moby,2,c);
     qcopy(scratch.m,c);
     scratch.m[2]+=20.0f;
     qcopy(scratch.v.d,c);
     scratch.v.d[2]+=0.5f;
-    if(CollLine(scratch.v.d,scratch.m,2,moby,0)) *(float *)(vars+0xf4)=g_collision_hit_height;
+    if(CollLine(scratch.v.d,scratch.m,2,moby,0)) vars->unk_F4=g_collision_hit_height;
     moby_update_ground_check(moby);
     moby->shadow_light=g_held_platform_state_byte;
 }

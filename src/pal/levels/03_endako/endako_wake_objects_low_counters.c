@@ -2,6 +2,14 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct WakeObjectsVars {
+    /* 0x00 */ u8 pad_00[0xAC];
+    /* 0xAC */ s32 unk_AC;
+} WakeObjectsVars;
+
 extern s32 g_frame_l03_counter;
 extern u8 *g_moby_record_base;
 extern u8 g_item_owned_flags[] __attribute__((sda));
@@ -9,7 +17,6 @@ extern u8 g_item_slot_to_record[];
 extern s32 g_item_ammo_counts[];
 extern struct { u8 pad[0xE0]; } g_item_l03_record_table[];
 extern s16 *g_wake_object_lists[];
-extern u8 g_hero_position[];
 extern s32 moby_is_state_six(u8 *obj);
 extern void nanotech_crate_init(u8 *obj);
 extern f32 fast_vec_dist(u8 *a, u8 *b);
@@ -19,7 +26,7 @@ extern int moby_fuse_linked_objects(u8 *obj, u8 *pos, u8 *vel, s32 a3, s32 t0);
    objects listed for the state that are in range. */
 void endako_wake_objects_low_counters_pal(Moby *self)
 {
-    u8 *state = self->pvars;
+    WakeObjectsVars *state = self->pvars;
     s32 low = 0;
     Moby *obj;
     u8 *pos;
@@ -38,13 +45,13 @@ void endako_wake_objects_low_counters_pal(Moby *self)
         }
     }
     if (low != 0) {
-        list = g_wake_object_lists[*(s32 *)(state + 0xAC)];
+        list = g_wake_object_lists[state->unk_AC];
         if (list != 0) {
             do {
                 obj = g_moby_record_base + (((u16)*list & 0x7FFF) << 8);
                 if (moby_is_state_six(obj) != 0 && *(s32 *)(obj->pvars + 0x100) >= 0x33) {
                     pos = obj->position;
-                    if (fast_vec_dist(g_hero_position, pos) > 3.0f) {
+                    if (fast_vec_dist(g_hero.motion.pos, pos) > 3.0f) {
                         nanotech_crate_init(obj);
                         moby_fuse_linked_objects(obj, pos, obj->rot, 0, 0);
                     }

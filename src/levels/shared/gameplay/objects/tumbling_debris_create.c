@@ -25,7 +25,7 @@ char *tumbling_debris_create(Quad *position,Quad *velocity,int extra_life,int mo
         object->draw_dist=255; object->update_dist=255; object->state=0;
         *(Quad *)object->position=*position; *(Quad *)state=*velocity;
         *(short *)(state+0x20)=math_random_int_range(g_tumbling_debris_spin_min,g_tumbling_debris_spin_max);
-        object->flags|=0x100;
+        object->flags|=MOBY_OWN_MATRIX;
         object->rot[0]=math_random_angle();
         object->rot[1]=math_random_angle();
         object->rot[2]=math_random_angle();

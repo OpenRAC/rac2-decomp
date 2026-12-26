@@ -3,6 +3,7 @@
  * table 1 when it unpacks the archive's six resource tables, and sixteen of its callees are
  * v2.00's own functions. As elsewhere in v2.00, the pad's pressed word is at 0x1A4, not 0x1A0. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct { char *data; int words[3]; } LoaderResource;
 typedef struct { int code, count, data, size; } LoaderBank;
@@ -24,7 +25,6 @@ typedef struct {
 
 typedef struct { char pad[0x1A4]; unsigned int pressed; } LoaderPad;
 typedef struct { char pad[0x2C]; int count; } LoaderTables;
-typedef struct { char pad[0x24CC]; int enabled; } LoaderGame;
 typedef struct { char pad[7]; char flag; } LoaderSound;
 typedef struct { int active; short *sequence; } LoaderMovie;
 typedef struct { char pad[10]; unsigned char index; } LoaderSelection;
@@ -36,7 +36,6 @@ extern LoaderDisc g_copy_setup_data;
 extern BootMemcard g_memcard_state[];
 extern LoaderPad g_pad_state;
 extern LoaderTables g_subtitle_state;
-extern LoaderGame g_hero_state;
 extern LoaderSound g_music_state;
 extern LoaderMovie g_loader_movie;
 extern LoaderSelection g_item_slot_to_record;
@@ -224,7 +223,7 @@ void RunBootTitleLoop_us2(void)
     ShowSplashImage(archive->offsets[0x58 / 4] + (int)archive);
     {
         LoaderSound *sound;
-        g_hero_state.enabled = 1;
+        g_hero.health.hp = 1;
         sound = &g_music_state;
         g_global_bank_count[0] = 20;
         g_loader_constant_flag[0] = 20;

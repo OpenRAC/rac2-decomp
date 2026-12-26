@@ -2,15 +2,16 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/protopet.h"
 
 /* Tells if the object has run out of time or steps. */
 int protopet_is_action_finished_pal(Moby *object) {
     int finished;
-    void *state;
+    ProtopetVars *state;
 
     finished = 0;
     state = object->pvars;
-    if (((unsigned short) (object->state_time) >= 0xC9U) || ((*(short *)((unsigned char *)state + 0x294)) >= (*(short *)((unsigned char *)state + 0x2A4)))) {
+    if (((unsigned short) (object->state_time) >= 0xC9U) || ((state->unk_294) >= (state->unk_2A4))) {
         finished = 1;
     }
     return finished;

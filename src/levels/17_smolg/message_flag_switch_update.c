@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-extern char g_hero_position[];
 extern u8 g_game_flag_table[];
 
 /* Two level globals that retail reaches both ways: absolutely, as the assembler
@@ -24,7 +24,7 @@ void message_flag_switch_update(Moby *self) {
     u8 mode;
 
     self->update_dist = 0xFF;
-    if (IsPointInCuboid(g_hero_position, state[0]) != 0) {
+    if (IsPointInCuboid(&g_hero.motion, state[0]) != 0) {
         g_message_switch_state[0] = 2;
         D_L17_001B2868_gp = 55.0f;
     } else if (g_message_switch_state[0] == 2) {
@@ -34,7 +34,7 @@ void message_flag_switch_update(Moby *self) {
     mode = self->state;
     switch (mode) {
     case 0:
-        if (IsPointInCuboid(g_hero_position, state[1]) != 0) {
+        if (IsPointInCuboid(&g_hero.motion, state[1]) != 0) {
             moby_set_state(self, 1, -1);
         } else {
             moby_set_state(self, 2, -1);
@@ -46,7 +46,7 @@ void message_flag_switch_update(Moby *self) {
             g_game_flag_table[0x85] = 1;
             g_message_switch_float_param[0] = 75.0f;
         }
-        if (IsPointInCuboid(g_hero_position, state[1]) == 0) {
+        if (IsPointInCuboid(&g_hero.motion, state[1]) == 0) {
             moby_set_state(self, 2, -1);
         }
         break;
@@ -54,7 +54,7 @@ void message_flag_switch_update(Moby *self) {
         if (flag_set_first_pending(self) != 0) {
             script_queue_keyed_request(state[6], state[5]);
         }
-        if (IsPointInCuboid(g_hero_position, state[1]) != 0) {
+        if (IsPointInCuboid(&g_hero.motion, state[1]) != 0) {
             moby_set_state(self, 1, -1);
         }
         break;

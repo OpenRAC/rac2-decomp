@@ -37,7 +37,7 @@ void breakable_l09_object_update(Moby *obj) {
         break;
     case 1:
         if (moby_get_hit(obj,0x4010000,0) && !*(int *)data) moby_set_state(obj,2,-1);
-        obj->hit_slot = 0xFF;
+        obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces(obj,g_break_piece_params_a,g_break_piece_params_b,g_break_piece_params_c,0xFFFF,0,g_break_group_index,0,0x87F,0xFF,0);

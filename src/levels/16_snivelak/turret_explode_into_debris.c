@@ -1,6 +1,22 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/snivelak_turret.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct RotationCycleVars {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ f32 timer_14;
+    /* 0x18 */ f32 timer_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ f32 saved_angle;
+} RotationCycleVars;
 
 /* func_L16_004165B0 is defined in L16_004165B0-fx-g8.c. */
 
@@ -51,8 +67,8 @@ f32 turret_get_horizontal_speed(Moby *moby) {
 
 /* the model index the object's data block points at */
 s32 turret_get_model_index(Moby *moby) {
-    char *vars = moby->pvars;
-    return *(s32 *)(vars + 0x60);
+    SnivelakTurretVars *vars = moby->pvars;
+    return vars->unk_60;
 }
 
 /* func_L16_00417798 is defined in L16_00417798-g8.c. */
@@ -70,7 +86,6 @@ s32 turret_get_model_index(Moby *moby) {
 /* func_L16_00419140 is defined in L16_00419140-g8.c. */
 
 
-extern char g_hero_state[];
 extern void func_00315728(char *, char *, s32, char *, f32);
 extern void func_00315948(char *, char *);
 
@@ -82,22 +97,22 @@ extern void moby_set_state(char *, s32, s32);
 
 /* Controls the timed rotation cycle and restores the original settings. */
 void rotation_cycle_update(Moby *self) {
-    char *vars = self->pvars;
+    RotationCycleVars *vars = self->pvars;
     f32 firstTime, secondTime, savedAngle;
     switch (self->state) {
     case 0:
-        *(s32 *)(vars + 0) = 0;
-        *(s32 *)(vars + 4) = 0;
-        *(s32 *)(vars + 8) = 0;
-        *(s32 *)(vars + 12) = 0;
-        *(s32 *)(vars + 16) = 0;
-        firstTime = *(f32 *)(vars + 20);
+        vars->unk_00 = 0;
+        vars->unk_04 = 0;
+        vars->unk_08 = 0;
+        vars->unk_0C = 0;
+        vars->unk_10 = 0;
+        firstTime = vars->timer_14;
         savedAngle = self->rot[0];
-        secondTime = *(f32 *)(vars + 24);
-        *(f32 *)(vars + 40) = savedAngle;
-        *(s32 *)(vars + 36) = self->unk_BC;
-        *(f32 *)(vars + 32) = secondTime;
-        *(f32 *)(vars + 28) = firstTime;
+        secondTime = vars->timer_18;
+        vars->saved_angle = savedAngle;
+        vars->unk_24 = self->unk_BC;
+        vars->unk_20 = secondTime;
+        vars->unk_1C = firstTime;
         moby_set_state(self, 1, -1);
         break;
     case 1:
@@ -105,27 +120,27 @@ void rotation_cycle_update(Moby *self) {
             moby_set_state(self, 4, -1);
         break;
     case 4:
-        if (*(s32 *)(vars + 16) < 180) {
+        if (vars->unk_10 < 180) {
             self->rot[0] = FastAddRotations(self->rot[0], 0.0872664749622345f);
-            *(s32 *)(vars + 16) += 5;
+            vars->unk_10 += 5;
         } else moby_set_state(self, 2, -1);
         break;
     case 2:
-        if (fast_dec_float_timer(vars + 20)) moby_set_state(self, 3, -1);
+        if (fast_dec_float_timer(&vars->timer_14)) moby_set_state(self, 3, -1);
         break;
     case 3:
-        if (fast_dec_float_timer(vars + 24)) moby_set_state(self, 5, -1);
+        if (fast_dec_float_timer(&vars->timer_18)) moby_set_state(self, 5, -1);
         gfx_submit_subobject_angle_scale(self);
         break;
     case 5:
-        if (*(s32 *)(vars + 16) > 0) {
+        if (vars->unk_10 > 0) {
             self->rot[0] = fast_subtract_rotations(self->rot[0], 0.0872664749622345f);
-            *(s32 *)(vars + 16) -= 5;
+            vars->unk_10 -= 5;
         } else {
-            self->unk_BC = *(u8 *)(vars + 36);
-            *(f32 *)(vars + 20) = *(f32 *)(vars + 28);
-            *(f32 *)(vars + 24) = *(f32 *)(vars + 32);
-            firstTime = *(f32 *)(vars + 40);
+            self->unk_BC = *(u8 *)&vars->unk_24;
+            vars->timer_14 = vars->unk_1C;
+            vars->timer_18 = vars->unk_20;
+            firstTime = vars->saved_angle;
             self->rot[0] = firstTime;
             moby_set_state(self, 1, -1);
         }

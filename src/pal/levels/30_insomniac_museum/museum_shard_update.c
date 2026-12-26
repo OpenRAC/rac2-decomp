@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } V4;
 typedef struct {
@@ -13,7 +14,6 @@ typedef struct {
     char pad28[0x34 - 0x28];
     s32 stuck;
 } Shard;
-extern char g_hero_state[];
 extern char g_hero_l00_position[];
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -32,7 +32,7 @@ void museum_shard_update_pal(Moby *obj)
 {
     Shard *st;
     V4 from, dir, at;
-    char *game;
+    Hero *game;
 
     st = obj->pvars;
     dir.q = 0;
@@ -40,9 +40,9 @@ void museum_shard_update_pal(Moby *obj)
     qcopy(&from, obj->position);
     vec_build_spherical_offset(st, st->fade, obj->rot[2], -obj->rot[1]);
     FastVecAdd(obj->position, obj->position, st);
-    game = g_hero_state;
-    if (CollLine(&from, obj->position, 0, *(void **)(game + 0x2290), 0)
-        || coll_test_point(obj->position, 1, *(void **)(game + 0x2290), 0.3f)) {
+    game = &g_hero;
+    if (CollLine(&from, obj->position, 0, game->moby, 0)
+        || coll_test_point(obj->position, 1, game->moby, 0.3f)) {
         qcopy(&at, g_hero_l00_position);
         reflect_vector(&dir, st, g_hero_l00_position + 0x20);
         vec_scale_to_length(&dir, &dir, 0.040000003f);

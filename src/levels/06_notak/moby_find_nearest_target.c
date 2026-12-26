@@ -1,13 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef float Vector[4] __attribute__((aligned(16)));
-/* Measured resident-player prefix; the complete object extent is unknown. */
-typedef struct {
-    unsigned char prefix[0xD0]; Vector first, second;
-    unsigned char gap[0x21A0]; char *target; int state;
-    int unused; int mode;
-} PlayerView;
-extern PlayerView g_hero_state;
 extern char *g_moby_l06_table;
 extern short g_target_index_list[] __attribute__((sda));
 extern float vec_distance_xy(char *, char *);
@@ -15,11 +9,11 @@ extern float vec_distance_xy(char *, char *);
 /* Find the nearest active target and fill the target's position frames. */
 int moby_find_nearest_target(char *moby, char *target, float distance)
 {
-    char *best = g_hero_state.target;
+    char *best = g_hero.moby;
     int kind = 0;
     int index;
-    if (g_hero_state.mode == 0x18 ||
-        g_hero_state.state == 0x6F) {
+    if (g_hero.state.control_mode == HERO_MODE_CUTSCENE ||
+        g_hero.state.current == HERO_STATE_STAND_STILL) {
         best = 0;
         kind = 2;
     }
@@ -28,8 +22,8 @@ int moby_find_nearest_target(char *moby, char *target, float distance)
         if (candidate &&
             (candidate->oclass == MOBY_CLASS_DECOY ||
              candidate->oclass == 0x76C /* moby class 1900 */) &&
-            candidate->state != 0xFE &&
-            candidate->state != 0xFD &&
+            candidate->state != MOBY_FREE &&
+            candidate->state != MOBY_DELETED &&
             candidate->state == 3) {
             float current = vec_distance_xy(moby + 0x10, candidate->position);
             if (current < distance) {
@@ -43,9 +37,9 @@ int moby_find_nearest_target(char *moby, char *target, float distance)
         *(char **)(target + 0x40) = best;
         qcopy(target, (best + 0x10));
         qcopy((target + 0x10), (best + 0xF0));
-        if (best == g_hero_state.target) {
-            qcopy((target + 0x20), &g_hero_state.first);
-            qcopy((target + 0x30), &g_hero_state.second);
+        if (best == g_hero.moby) {
+            qcopy((target + 0x20), g_hero.motion.near_ground_point);
+            qcopy((target + 0x30), g_hero.motion.body_center);
         } else {
             qcopy((target + 0x30), target);
             *(float *)(target + 0x38) += 0.6f;

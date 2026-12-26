@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/miniturret.h"
 
 typedef int ProjectileQuad __attribute__((mode(TI)));
 typedef union { ProjectileQuad quad; struct { float x, y, z, w; } v; } ProjectileVector;
@@ -70,14 +72,10 @@ extern void moby_l00_follow_source_position(void *);
 typedef void (*ProjectileDrawCallback)(void *);
 extern void gfx_add_draw_callback_third(ProjectileDrawCallback, void *);
 extern void projectile_draw_effects(void *);
-#define PI(p,o) (*(int *)((p)+(o)))
-#define PF(p,o) (*(float *)((p)+(o)))
-#define PP(p,o) (*(unsigned char **)((p)+(o)))
-#define PV(p,o) (*(ProjectileVector *)((p)+(o)))
 
 /* Updates the Miniturret moby (class 4966): moves it, bounces it off what it hits, sticks it to surfaces and blows it up. */
-void miniturret_update(unsigned char *object) {
-    unsigned char *state = PP(object, 0x68);
+void miniturret_update(Moby *object) {
+    MiniturretVars *state = object->pvars;
     unsigned char *attached, *created;
     ProjectileVector oldPosition;
     int excluded[2];
@@ -88,31 +86,31 @@ void miniturret_update(unsigned char *object) {
     float inverse[16];
     float halfAngle;
     int collision, response, index;
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
-        object[0x20] = 1;
+        object->state = 1;
         { int counter = g_miniturret_counter;
-        PI(state, 0x6C) = counter;
+        state->counter = counter;
         g_miniturret_counter = (counter + 1) % 100; }
-        PI(object, 0x98) = 0;
+        object->collision = 0;
     case 1:
-        moby_get_facing_direction(object + 0x10, &normal);
-        vec_scale_to_length(&forward, object + 0xE0, 1.0f);
+        moby_get_facing_direction(object->position, &normal);
+        vec_scale_to_length(&forward, object->rot_rows[2], 1.0f);
         FastVecCross(&cross, &forward, &normal);
         halfAngle = FastVecDot(&forward, &normal) * 0.5f;
         FastVecScale(&quaternion, &cross, FastSin(halfAngle));
         quaternion.v.w = FastCos(halfAngle);
         quaternion_to_rotation_basis(&quaternion, matrix);
-        multiply_matrix3x3(object + 0xC0, matrix, object + 0xC0);
-        qcopy(&oldPosition, object + 0x10);
-        FastVecAdd(object + 0x10, object + 0x10, state);
-        part_steer_effect_direction((signed char)state[0x4F], state, 0);
-        vec_add_object_direction_scaled(g_miniturret_move_speed * 0.00027777778450399637f, object + 0x10, state);
-        vec_transform_or_copy(object + 0x10, object + 0x10);
+        multiply_matrix3x3(object->rot_rows, matrix, object->rot_rows);
+        qcopy(&oldPosition, object->position);
+        FastVecAdd(object->position, object->position, state);
+        part_steer_effect_direction((signed char)((unsigned char *)state)[0x4F], state, 0);
+        vec_add_object_direction_scaled(g_miniturret_move_speed * 0.00027777778450399637f, object->position, state);
+        vec_transform_or_copy(object->position, object->position);
         excluded[0] = 0;
         excluded[1] = 0xC5A; /* Miniturret Glove */
         qcopy(&query.previous, &oldPosition);
-        qcopy(&query.position, object + 0x10);
+        qcopy(&query.position, object->position);
         qcopy(&query.velocity, state);
         query.hitObject = object;
         query.excluded = excluded;
@@ -126,56 +124,56 @@ void miniturret_update(unsigned char *object) {
         query.active = 1;
         query.enabled = 1;
         collision = CollideSweptSphere(&query);
-        qcopy(object + 0x10, &query.position);
+        qcopy(object->position, &query.position);
         qcopy(state, &query.velocity);
         if (collision == 2) {
-            unsigned char *hit = query.hitObject;
-            if (!hit || (*(short *)(hit + 0xAA) != MOBY_CLASS_DECOY &&
-                *(short *)(hit + 0xAA) != MOBY_CLASS_MINITURRET && *(short *)(hit + 0xAA) != MOBY_CLASS_MEGATURRET)) {
+            Moby *hit = query.hitObject;
+            if (!hit || (hit->oclass != MOBY_CLASS_DECOY &&
+                hit->oclass != MOBY_CLASS_MINITURRET && hit->oclass != MOBY_CLASS_MEGATURRET)) {
                 qzero_nc(state);
-                PP(state, 0x70) = hit;
+                state->attached = hit;
                 if (hit) {
-                    PF(state, 0x74) = PF(hit, 0x10);
-                    PF(state, 0x78) = PF(hit, 0x14);
-                    PF(state, 0x7C) = PF(hit, 0x18);
+                    state->unk_74 = hit->position[0];
+                    state->unk_78 = hit->position[1];
+                    state->unk_7C = hit->position[2];
                 }
                 response = weapon_get_group(query.surface);
                 if (response == 2) {
-                    PF(state, 8) = -0.02500000223517418f;
-                    object[0x20] = 7;
+                    state->unk_08 = -0.02500000223517418f;
+                    object->state = 7;
                     if (!query.surface) {
-                        RippleDisturb(g_ripple_param_a, g_ripple_param_b[0], 1, PF(object, 0x10), PF(object, 0x14), 0.5f, -0.35f);
-                        created = moby_spawn_scaled_effect(2.0f, object + 0x10);
+                        RippleDisturb(g_ripple_param_a, g_ripple_param_b[0], 1, object->position[0], object->position[1], 0.5f, -0.35f);
+                        created = moby_spawn_scaled_effect(2.0f, object->position);
                         if (created)
                             created[0x23] = 0x70;
                     }
                 } else if (response == 1) {
-                    object[0x20] = 8;
+                    object->state = 8;
                 } else {
-                    state[0x4E] = slot_list_add(&g_miniturret_projectile_pool, object);
+                    ((unsigned char *)state)[0x4E] = slot_list_add(&g_miniturret_projectile_pool, object);
                     state_l00_apply_shared_reset_words();
-                    if (g_miniturret_projectile_pool.row1[(signed char)state[0x4E]]) {
-                        object[0x20] = 2;
+                    if (g_miniturret_projectile_pool.row1[(signed char)((unsigned char *)state)[0x4E]]) {
+                        object->state = 2;
                         PlayMobySound(1, 0, object);
                         anim_start_blended_with_flags(object, 1, 0, 0, 0);
                     } else {
-                        object[0x20] = 6;
+                        object->state = 6;
                     }
                 }
-                table_clear_entry_flag((signed char)state[0x4F]);
+                table_clear_entry_flag((signed char)((unsigned char *)state)[0x4F]);
                 { unsigned char *owner = g_miniturret_l03_owner_table[0];
-                g_miniturret_l03_owner_table_2[PI(state, 0x6C)] = owner;
+                g_miniturret_l03_owner_table_2[state->counter] = owner;
                 if (owner) {
-                    FastVecSub(&relative, object + 0x10, owner + 0x10);
-                    matrix_from_basis_rows(inverse, g_miniturret_l03_owner_table_2[PI(state, 0x6C)] + 0xC0);
+                    FastVecSub(&relative, object->position, owner + 0x10);
+                    matrix_from_basis_rows(inverse, g_miniturret_l03_owner_table_2[state->counter] + 0xC0);
                     transform_vector(&relative, &relative, inverse);
-                    { int entry = PI(state, 0x6C) * 12;
+                    { int entry = state->counter * 12;
                     entry += (int)g_miniturret_projectile_offsets;
                     ((ProjectileOffset *)entry)->x = relative.v.x;
                     ((ProjectileOffset *)entry)->y = relative.v.y;
                     ((ProjectileOffset *)entry)->z = relative.v.z; }
                 } }
-                PI(object, 0x98) = PI(PP(object, 0x24), 0x10);
+                object->collision = object->pclass->collision;
             } else {
                 FastVecScale(state, state, 1.1f);
             }
@@ -184,7 +182,7 @@ void miniturret_update(unsigned char *object) {
     case 2:
         if (moby_get_anim_value(object) >= 6.0f) {
             anim_start_blended_with_flags(object, 2, 0, 0, 0);
-            object[0x20] = 3;
+            object->state = 3;
         }
         break;
     case 3:
@@ -194,31 +192,31 @@ void miniturret_update(unsigned char *object) {
         miniturret_aim_at_target(object);
         miniturret_fire_shot(object);
 checkAttached:
-        attached = PP(state, 0x70);
+        attached = state->attached;
         if (attached) {
             if (attached[0x20] != 0xFE) {
                 if (attached[0x20] != 0xFD)
                     break;
             }
-            PI(object, 0x98) = 0;
-            state[0x4F] = part_alloc_effect_slot(1.0f, 1.0f, 1.0f, object, 0);
-            object[0x20] = 1;
-            PP(state, 0x70) = 0;
+            object->collision = 0;
+            ((unsigned char *)state)[0x4F] = part_alloc_effect_slot(1.0f, 1.0f, 1.0f, object, 0);
+            object->state = 1;
+            state->attached = 0;
         }
         break;
     case 5:
         if (moby_get_anim_value(object) <= 1.0f) {
             anim_start_blended_with_flags(object, 0, 0, 0, 0);
-            PF(object, 0x48) = 1.0f;
-            object[0x20] = 6;
+            object->anim_speed = 1.0f;
+            object->state = 6;
         }
         break;
     case 6:
-        if (g_miniturret_projectile_pool.row1[(signed char)state[0x4E]]) {
-            object[0x20] = 2;
+        if (g_miniturret_projectile_pool.row1[(signed char)((unsigned char *)state)[0x4E]]) {
+            object->state = 2;
             PlayMobySound(1, 0, object);
             anim_start_blended_with_flags(object, 1, 0, 0, 0);
-            PI(state, 0x48) = slot_alloc_for_object(object, 0);
+            state->unk_48 = slot_alloc_for_object(object, 0);
         }
         break;
     case 7:
@@ -227,55 +225,55 @@ checkAttached:
         break;
     case 8:
         PlayMobySound(3, 0, object);
-        part_spawn_explosion_with_sparks(0.5f, 13.0f, object, object + 0x10, -1);
-        object[0x20] = 9;
-        *(unsigned short *)(object + 0x34) |= 0x41;
+        part_spawn_explosion_with_sparks(0.5f, 13.0f, object, object->position, -1);
+        object->state = 9;
+        object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         break;
     case 9:
-        if (!PI(state, 0x64)) {
-            if (PI(state, 0x48) != -1)
-                slot_free(PI(state, 0x48));
-            if ((signed char)state[0x4E] != -1)
-                slot_list_remove(&g_miniturret_projectile_pool, (signed char)state[0x4E]);
+        if (!state->unk_64) {
+            if (state->unk_48 != -1)
+                slot_free(state->unk_48);
+            if ((signed char)((unsigned char *)state)[0x4E] != -1)
+                slot_list_remove(&g_miniturret_projectile_pool, (signed char)((unsigned char *)state)[0x4E]);
             DeleteMoby(object);
             return;
         }
         break;
     }
-    if (object[0x20] >= 2 && g_miniturret_l03_owner_table_2[PI(state, 0x6C)]) {
-        index = PI(state, 0x6C);
+    if (object->state >= 2 && g_miniturret_l03_owner_table_2[state->counter]) {
+        index = state->counter;
         { int entry = index * 12;
         entry += (int)g_miniturret_projectile_offsets;
         normal.v.x = ((ProjectileOffset *)entry)->x;
         normal.v.y = ((ProjectileOffset *)entry)->y;
         normal.v.z = ((ProjectileOffset *)entry)->z; }
         normal.v.w = 0;
-        matrix_mul_vec3(&normal, &normal, g_miniturret_l03_owner_table_2[PI(state, 0x6C)] + 0xC0);
-        FastVecAdd(object + 0x10, g_miniturret_l03_owner_table_2[PI(state, 0x6C)] + 0x10, &normal);
+        matrix_mul_vec3(&normal, &normal, g_miniturret_l03_owner_table_2[state->counter] + 0xC0);
+        FastVecAdd(object->position, g_miniturret_l03_owner_table_2[state->counter] + 0x10, &normal);
     }
-    if ((unsigned int)(object[0x20] - 3) < 2)
+    if ((unsigned int)(object->state - 3) < 2)
         moby_l00_advance_child_blend(object);
-    fast_dec_float_timer(state + 0x5C);
-    if ((fast_dec_word_timer(state + 0x40) || PI(g_hero_l03_state_block, 0x2294) == 0x6F) && object[0x20] != 9)
-        object[0x20] = 8;
+    fast_dec_float_timer(&state->timer_5C);
+    if ((fast_dec_word_timer((unsigned char *)state + 0x40) || *(int *)(g_hero_l03_state_block + 0x2294) == 0x6F) && object->state != 9)
+        object->state = 8;
     UpdateOwnedParticleTrails(object);
-    if ((unsigned int)(object[0x20] - 3) < 2) {
+    if ((unsigned int)(object->state - 3) < 2) {
         projectile_check_hit_break(object);
-        if (!g_miniturret_projectile_pool.row1[(signed char)state[0x4E]]) {
+        if (!g_miniturret_projectile_pool.row1[(signed char)((unsigned char *)state)[0x4E]]) {
             anim_start_blended_with_flags(object, 1, 9, 0, 0);
-            object[0x20] = 5;
-            PF(object, 0x48) = -1.0f;
-            slot_free(PI(state, 0x48));
-            PI(state, 0x48) = -1;
-            *(short *)(state + 0x4C) = 1;
-            PI(state, 0x50) = 0;
-            PI(state, 0x44) = 0;
-            PI(state, 0x68) = 0;
-            qcopy(state + 0x30, state + 0x10);
-            qcopy(state + 0x20, state + 0x10);
+            object->state = 5;
+            object->anim_speed = -1.0f;
+            slot_free(state->unk_48);
+            state->unk_48 = -1;
+            state->unk_4C = 1;
+            state->unk_50 = 0;
+            state->unk_44 = 0;
+            *(int *)&state->target = 0;
+            qcopy(state->unk_30, state->unk_10);
+            qcopy(state->unk_20, state->unk_10);
         }
     }
-    if (object[0x20] < 8 && PP(state, 0x70))
+    if (object->state < 8 && state->attached)
         moby_l00_follow_source_position(object);
     gfx_add_draw_callback_third(projectile_draw_effects, object);
 }

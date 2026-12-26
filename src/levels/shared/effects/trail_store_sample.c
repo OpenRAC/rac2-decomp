@@ -1,5 +1,6 @@
 /* func_L00_003A8E28: store a fresh trail sample in the source's slot (flags in config/cflags.txt). */
 #include "common.h"
+#include "structs/hero.h"
 typedef int qword __attribute__((mode(TI)));
 typedef union { qword q; float f[4]; } Vec;
 
@@ -29,7 +30,6 @@ typedef struct {
     Source *source;     /* 0x68 */
 } Actor;
 
-extern int g_hero_current_state __attribute__((nosda));
 extern int g_hero_locked_flag MACRO_ADDR;
 extern short g_trail_sample_count __attribute__((sda));
 extern char *level_get_slot_body(int, int);
@@ -48,7 +48,7 @@ void trail_store_sample(Actor *self)
     char *base;
 
     source = self->source;
-    if (g_hero_current_state == 0x1D) return;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) return;
     base = level_get_slot_body(0x5CB, source->id);
     slots = (Slot *)(base + *level_get_slot_header(0x5CB, source->id));
     vec_scale_to_length(&forward, source, 1.0f);
@@ -74,12 +74,10 @@ void trail_store_sample(Actor *self)
  * group ends (flags in config/cflags.txt: the zeroed vectors are por/sq). */
 typedef struct { float x, y, z, w; } Vec16;
 typedef int EffectQuad __attribute__((mode(TI)));
-typedef struct { char pad[0x2290]; int owner; } EffectContext;
 typedef struct { unsigned char pad[0x23]; unsigned char index; } EffectSelector;
 typedef struct { unsigned int tag; unsigned char enabled; unsigned char tail[0xDB]; } EffectMaterial;
 typedef struct { int v[6]; } EffectSix;
 
-extern EffectContext g_hero_state __attribute__((nosda));
 extern EffectSelector g_item_slot_to_record __attribute__((nosda));
 extern EffectMaterial g_weapon_l00_table[] __attribute__((nosda));
 extern char g_area_hit_targets[] __attribute__((nosda));
@@ -117,9 +115,9 @@ void trail_spawn_group_burst(float x, float y, float z)
     position.x = x;
     position.y = y;
     position.z = z;
-    total = coll_process_hit(&position, 16, g_hero_state.owner, 0, 3.0f);
+    total = coll_process_hit(&position, 16, (int)g_hero.moby, 0, 3.0f);
     one = 1.0f;
-    moby_queue_knockback_for_nodes(g_hero_state.owner, &position, g_area_hit_targets, total, 0, 0x830000, 2, 1, 8.0f, one, one);
+    moby_queue_knockback_for_nodes((int)g_hero.moby, &position, g_area_hit_targets, total, 0, 0x830000, 2, 1, 8.0f, one, one);
     *(EffectQuad *)&velocity = 0;
     velocity.z = 1.0f / 30.0f;
     FastVecSub(&delta, g_camera_l00_position, &position);
@@ -149,26 +147,26 @@ void trail_spawn_group_burst(float x, float y, float z)
         }
     }
     if (distance > 9.0f) {
-        part_create_explosion(g_hero_state.owner, &position, &velocity, 15, 127, 127, 127, 32, one * 4.0f);
+        part_create_explosion((int)g_hero.moby, &position, &velocity, 15, 127, 127, 127, 32, one * 4.0f);
         tint_red = 127;
         tint_green = 32;
         tint_blue = 0;
         swap_color_channel_words(&tint_red, &tint_green, &tint_blue, g_weapon_l00_table[g_item_slot_to_record.index].enabled != 0);
-        part_create_explosion(g_hero_state.owner, &position, &velocity, 24, tint_red, tint_green, tint_blue, 32, one * 4.0f);
+        part_create_explosion((int)g_hero.moby, &position, &velocity, 24, tint_red, tint_green, tint_blue, 32, one * 4.0f);
     }
     flash_red = 127;
     flash_green = 63;
     flash_blue = 0;
     swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_l00_table[g_item_slot_to_record.index].enabled != 0);
-    part_create_explosion(g_hero_state.owner, &position, &velocity, 20, flash_red, flash_green, flash_blue, 48, one * 4.0f);
+    part_create_explosion((int)g_hero.moby, &position, &velocity, 20, flash_red, flash_green, flash_blue, 48, one * 4.0f);
     flash_red = 96;
     flash_green = 16;
     flash_blue = 0;
     swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_l00_table[g_item_slot_to_record.index].enabled != 0);
-    part_create_explosion(g_hero_state.owner, &position, &velocity, 27, flash_red, flash_green, flash_blue, 64, one * 3.5f);
+    part_create_explosion((int)g_hero.moby, &position, &velocity, 27, flash_red, flash_green, flash_blue, 64, one * 3.5f);
     flash_red = 32;
     flash_green = 0;
     flash_blue = 0;
     swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_l00_table[g_item_slot_to_record.index].enabled != 0);
-    part_create_explosion(g_hero_state.owner, &position, &velocity, 29, flash_red, flash_green, flash_blue, 32, one * 3.0f);
+    part_create_explosion((int)g_hero.moby, &position, &velocity, 29, flash_red, flash_green, flash_blue, 32, one * 3.0f);
 }

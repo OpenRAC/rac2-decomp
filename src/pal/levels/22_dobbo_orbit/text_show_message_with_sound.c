@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern void *moby_get_hit(void *a0, s32 a1, s32 a2);
 extern s32 math_random_int_below(s32 a0);
 extern s32 snd_play_from_class_bank(s32 a0, s32 a1, char *a2, s32 a3);
@@ -10,7 +11,6 @@ extern void part_spawn_masked_debris_pal(char *a0, s32 a1, f32 *a2, u8 a3, f32 f
                         f32 f15);
 extern void DeleteMoby(char *a0);
 extern int math_random_int_below(int);
-extern u8 *g_hero_moby;
 extern s32 g_trigger_event_list_head __attribute__((sda));
 extern u8 g_unused_level_byte __attribute__((sda));
 extern s32 g_trigger_event_flag __attribute__((sda));
@@ -21,7 +21,6 @@ extern f32 func_2F4AD0(f32, f32);
 extern void text_show_message_with_sound(s32, s32, s32);
 extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
 extern f32 g_space_ship_param_y __attribute__((sda));
-extern u8 *g_hero_moby;
 extern void DeleteMoby(char *a0);
 
 /* Shows a text message with a sound at the object and starts its effect. Does nothing if the object has no target. */

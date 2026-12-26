@@ -687,7 +687,7 @@ void shop_close_sub_menu(void)
             Moby *moby;
             load_disc_table_entry_for_draw(g_equipment_bits & 3);
             moby = g_hero_moby_default.moby;
-            if (moby && moby->collision) moby->collision = *(int *)(moby->pclass + 0x10);
+            if (moby && moby->collision) moby->collision = moby->pclass->collision;
         }
         if (g_hero_moby_default.b != (g_hero_texture_bits & 31)) LoadDiscTableTexture(g_hero_texture_bits & 31);
         SpawnEquipmentPieces(0);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 
 extern void func_0032F620(int, int, int);
 
@@ -23,7 +24,6 @@ typedef struct { int count; int reserved[3]; PathPoint point[0]; } CameraPath;
 extern char *g_cam_settings_table[] __attribute__((sda));
 extern char *g_camera_path_source;
 extern CameraPath *g_guard_path_table[];
-extern float g_hero_position[4];
 extern float fast_vec_dist(void *, void *);
 extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
 extern void FastVecSub(void *, void *, void *);
@@ -59,14 +59,14 @@ void cam_path_start(char *camera) {
         CameraPath *path = g_guard_path_table[*(int *)(settings + 0x20)];
         segment = 0;
         fraction = 0.0f;
-        if (find_nearest_path_point(path, g_hero_position, projected, &segment, &fraction, 0, 20.0f, 1.0f, 0.0f)) {
+        if (find_nearest_path_point(path, (&g_hero.motion), projected, &segment, &fraction, 0, 20.0f, 1.0f, 0.0f)) {
             int count = path->count;
             int next = segment + 1;
             if (next >= count) next = count - 1;
             FastVecSub(tangent, &path->point[next], &path->point[segment]);
             if (FastVecLength(tangent) != 0.0f && next != segment) {
                 vec_scale_to_length(tangent, tangent, 1.0f);
-                FastVecSub(difference, camera + 0x30, g_hero_position);
+                FastVecSub(difference, camera + 0x30, (&g_hero.motion));
                 if (FastVecDot(difference, tangent) > 0.0f)
                     *(short *)(settings + 0x36) = 1;
             }

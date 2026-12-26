@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_002EB1E0 (cutscene_update_scripted_actors), split from 002E7018.c: this unit needs
    -frac2-gcse-unsplit-edges for the skip test's branch layout. */
@@ -41,10 +42,6 @@ typedef struct {
     SceneActor *actors[17];         /* 0x18C */
 } Scene;
 
-typedef struct {
-    char pad0[0x2290];
-    SceneActor *focus;              /* 0x2290 */
-} Game;
 
 typedef struct {
     char pad0[0x1A0];
@@ -64,7 +61,6 @@ typedef struct {
 } Global;
 
 extern Scene g_scene_playback_state;
-extern Game g_hero_state_scene_view;
 extern char g_pad_state[];
 #define INPUT ((Input *)D_00138180)
 extern char g_scene_music_state[];
@@ -173,7 +169,7 @@ int cutscene_update_scripted_actors(void)
             actor->alpha = 255;
             func_002A0F48(actor);
             if (actor->type == 0) {
-                g_hero_state_scene_view.focus = actor;
+                g_hero.moby = actor;
                 stub_empty_16(actor, 1);
             }
         }

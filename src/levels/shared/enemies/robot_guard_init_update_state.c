@@ -1,11 +1,8 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/robot_guard.h"
+#include "structs/hero.h"
 
-#define B(p, o) (*(unsigned char *)((char *)(p) + (o)))
-#define H(p, o) (*(short *)((char *)(p) + (o)))
-#define U(p, o) (*(unsigned short *)((char *)(p) + (o)))
-#define W(p, o) (*(int *)((char *)(p) + (o)))
-#define F(p, o) (*(float *)((char *)(p) + (o)))
-#define P(p, o) (*(char **)((char *)(p) + (o)))
 
 extern char g_hero_prev_position[];
 extern int FloatToInt(float);
@@ -33,106 +30,105 @@ extern float g_robot_guard_spawn_height __attribute__((sda));
 extern float g_robot_guard_smooth_value __attribute__((sda));
 extern int g_frame_l12_counter __attribute__((sda));
 extern char *g_hit_l12_result NOT_SDA;
-extern char *g_hero_moby NOT_SDA;
 
 /* Sets up the robot guard on its first frame, then handles its hits, its colour pulse and its awareness of the hero. */
-void robot_guard_init_update_state(char *obj) {
-    char *vars = P(obj, 0x68);
+void robot_guard_init_update_state(Moby *obj) {
+    RobotGuardVars *vars = obj->pvars;
     unsigned char old_state, old_anim;
     int hit_result;
     float angle;
     float pos[4];
-    if (!B(obj, 0x20)) {
-        H(P(obj, 0x24), 0x46) = 5;
-        U(obj, 0x34) |= 0x1000;
-        F(vars, 0x30) = 2.25f;
-        B(vars, 0x48) = FloatToInt(20.0f);
-        B(vars, 0x4A) = FloatToInt(24.0f);
-        B(vars, 0x70) = 17;
-        W(vars, 0xA8) = 3;
-        B(vars, 0x71) = 4;
-        B(vars, 0x72) = 5;
-        B(vars, 0x76) = 6;
-        F(vars, 0x7C) = 0.1666666716337204f;
-        F(vars, 0x80) = 0.06666667014360428f;
-        F(vars, 0x88) = 0.0069444444961845875f;
-        F(vars, 0x8C) = F(vars, 0x84) = 0.004166666883975267f;
-        F(vars, 0x94) = F(vars, 0x90) = 0.5f;
-        F(vars, 0x9C) = 0.4f;
-        B(vars, 0xCD) = 26;
-        B(vars, 0xCE) = 8;
-        B(vars, 0xCF) = B(vars, 0xCC) = 11;
-        B(vars, 0xD2) = 10;
-        B(vars, 0xD3) = 17;
-        B(vars, 0xD5) = 1;
-        if (W(vars, 0x158) == -1) {
+    if (!obj->state) {
+        *(short *)((u8 *)((char *)obj->pclass) + 0x46) = 5;
+        obj->flags |= MOBY_IS_TARGET;
+        vars->info.aim_height = 2.25f;
+        vars->info.look_range = FloatToInt(20.0f);
+        vars->info.look_height = FloatToInt(24.0f);
+        vars->reaction.state = 17;
+        vars->reaction.behavior = 3;
+        vars->reaction.small_anim = 4;
+        vars->reaction.big_anim = 5;
+        vars->reaction.death_anim = 6;
+        vars->reaction.speed = 0.1666666716337204f;
+        vars->reaction.rise_speed = 0.06666667014360428f;
+        vars->reaction.fall_gravity = 0.0069444444961845875f;
+        vars->reaction.drag = vars->reaction.gravity = 0.004166666883975267f;
+        vars->reaction.height = vars->reaction.radius = 0.5f;
+        vars->reaction.bounce = 0.4f;
+        vars->reaction.small_land_time = 26;
+        vars->reaction.big_top_time = 8;
+        vars->reaction.big_land_time = vars->reaction.small_top_time = 11;
+        vars->reaction.death_top_time = 10;
+        vars->reaction.death_land_time = 17;
+        vars->reaction.no_repeat = 1;
+        if (vars->path == -1) {
             DeleteMoby(obj);
             return;
         }
-        W(vars, 0x1A8) |= 0x15;
-        B(vars, 0x28) = 3;
-        F(vars, 0x1A4) = 0.3f;
-        F(vars, 0x170) = 1.25f;
-        F(vars, 0x17C) = F(vars, 0x178) = F(vars, 0x174) = 2.0f;
-        F(vars, 0x180) = 3.1415929794311523f;
-        F(vars, 0x1A0) = 0.523598849773407f;
-        F(vars, 0x19C) = 0.0055555556900799274f;
-        B(vars, 0xD6) = 1;
-        moby_set_state(obj, 5, 0);
-        if (B(obj, 0x43))
+        vars->move.flags |= 0x15;
+        vars->info.weight = 3;
+        vars->move.arrive_distance = 0.3f;
+        vars->move.radius = 1.25f;
+        vars->move.max_step_down = vars->move.max_step_up = vars->move.clearance = 2.0f;
+        vars->move.max_slope = 3.1415929794311523f;
+        vars->move.walk_angle = 0.523598849773407f;
+        vars->move.gravity = 0.0055555556900799274f;
+        vars->reaction.no_motion = 1;
+        moby_set_state(obj, ROBOT_GUARD_RESTS, ROBOT_GUARD_IS_CALM);
+        if (obj->next_seq)
             anim_start_blended(obj, 0, 0, 0);
-        W(vars, 0x154) = W(vars, 0x150);
-        if (W(vars, 0x164) == -1)
-            qcopy(obj + 0x10, g_path_zone_table[W(vars, 0x158)] + 0x10);
+        vars->area = vars->sleep_area;
+        if (vars->entry_path == -1)
+            qcopy(obj->position, g_path_zone_table[vars->path] + 0x10);
         else
-            qcopy(obj + 0x10, g_path_zone_table[W(vars, 0x164)] + 0x10);
-        if (W(vars, 0x164) != -1)
-            moby_set_state(obj, 2, 7);
-        if (P(vars, 0x294))
-            W(P(vars, 0x294), 0) = -1;
+            qcopy(obj->position, g_path_zone_table[vars->entry_path] + 0x10);
+        if (vars->entry_path != -1)
+            moby_set_state(obj, ROBOT_GUARD_WAITS_UNSEEN, ROBOT_GUARD_IS_ABSENT);
+        if (vars->attacker_slot)
+            *(int *)((u8 *)((char *)vars->attacker_slot) + 0) = -1;
     }
-    if (B(obj, 0x31) && fast_vec_dist(obj + 0x10, g_hero_prev_position) < 24.0f) {
+    if (obj->in_view && fast_vec_dist(obj->position, g_hero_prev_position) < 24.0f) {
         moby_update_ground_check(obj);
-        B(obj, 0x6F) = 22;
+        obj->shadow_range = 22;
     }
-    if (W(vars, 0x2A0) && flag_is_third_pending_set(obj))
-        moby_set_state(obj, 24, 4);
-    old_state = B(obj, 0x20);
-    old_anim = B(obj, 0x95);
-    hit_result = moby_apply_damage_to_object(obj, vars + 0x60, 0);
+    if (vars->removes_itself && flag_is_third_pending_set(obj))
+        moby_set_state(obj, ROBOT_GUARD_SWITCHES_OFF, ROBOT_GUARD_REMOVES_ITSELF);
+    old_state = obj->state;
+    old_anim = obj->behavior;
+    hit_result = moby_apply_damage_to_object(obj, &vars->reaction, 0);
     if (hit_result) {
         if (hit_result == 4) {
             STUB_printf(g_str_debug_robot_guard_init);
-            W(vars, 0x278) = 5;
+            vars->hit_kind = ROBOT_GUARD_HIT_DEAD;
         } else
-            W(vars, 0x278) = 1;
-        B(obj, 0x20) = old_state;
-        B(obj, 0x95) = old_anim;
+            vars->hit_kind = ROBOT_GUARD_HIT_REACTS;
+        obj->state = old_state;
+        obj->behavior = old_anim;
         flag_set_first_pending(obj);
         flag_set_second_pending(obj);
-        H(vars, 0x26) = g_robot_guard_init_value;
-        H(vars, 0x274) = 150;
+        vars->info.hit_timer = g_robot_guard_init_value;
+        vars->hit_timer = 150;
     }
-    if (FastDecTimer(vars + 0x274)) {
-        if (W(vars, 0x278) != 1)
-            W(vars, 0x278) = 0;
+    if (FastDecTimer(&vars->hit_timer)) {
+        if (vars->hit_kind != ROBOT_GUARD_HIT_REACTS)
+            vars->hit_kind = ROBOT_GUARD_NOT_HIT;
         else
-            H(vars, 0x274) = 50;
+            vars->hit_timer = 50;
     }
-    H(vars, 0x276) = weapon_select_aim_target(obj, W(vars, 0x150), 0, 0, 6.0f, 0.0f);
-    W(vars, 0x270) = W(vars, 0x140);
-    if (P(vars, 0x140) && vec_distance_xy(P(vars, 0x140) + 0x10, obj + 0x10) < 16.0f) {
-        qcopy(pos, obj + 0x10);
+    vars->sees_hero = weapon_select_aim_target(obj, vars->sleep_area, 0, 0, 6.0f, 0.0f);
+    *(int *)&vars->target = (int)vars->aim.moby;
+    if (vars->aim.moby && vec_distance_xy(vars->aim.moby->position, obj->position) < 16.0f) {
+        qcopy(pos, obj->position);
         pos[2] += g_robot_guard_spawn_height;
-        if (!CollLine(pos, vars + 0x130, 16, 0, 0) || g_hit_l12_result == g_hero_moby) {
-            if (H(vars, 0x276) != 1)
-                H(vars, 0x276) = 1;
+        if (!CollLine(pos, vars->aim.position, 16, 0, 0) || g_hit_l12_result == g_hero.moby) {
+            if (vars->sees_hero != 1)
+                vars->sees_hero = 1;
         }
     }
-    if (B(obj, 0x31)) {
+    if (obj->in_view) {
         angle = IntToFloat(g_frame_l12_counter % 60);
         angle = angle * 6.2831854820251465f / IntToFloat(60) - 3.1415927410125732f;
-        W(obj, 0x78) = PulseColor(0x80808080, 0x80303030, angle);
+        obj->glow_color = PulseColor(0x80808080, 0x80303030, angle);
     }
-    value_set_and_smooth(obj, vars + 0x2B0, 1, 1, g_robot_guard_smooth_value);
+    value_set_and_smooth(obj, &vars->head_turn, 1, 1, g_robot_guard_smooth_value);
 }

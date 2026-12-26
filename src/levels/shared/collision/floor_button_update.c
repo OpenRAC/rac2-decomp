@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* The moby fields this unit reads. */
 typedef struct {
@@ -39,13 +40,6 @@ typedef struct {
     u8 byUid[0];                /* 0x464: nonzero starts the button pressed */
 } ProgressFlags;
 
-/* Prefix of the hero. */
-typedef struct {
-    u8 pad000[0x33C];
-    void *groundMoby;           /* 0x33C: the moby the hero stands on */
-    u8 pad340[0x34E - 0x340];
-    short f34E;                 /* 0x34E */
-} Hero;
 
 /* 0x400 bytes per level: three-bit press counts, two to a byte (low bits for an even uid),
    at uid / 2. Indexed by hand: a [][0x400] view adds the two offsets in the other order. */
@@ -55,7 +49,6 @@ extern u8 g_moby_group_flags[][16];
 extern ProgressFlags g_controller_level_state;
 extern int g_current_map_index __attribute__((sda));       /* the current level */
 extern PathSlot *g_launch_path_table[];                /* the level's paths */
-extern Hero g_hero_state;
 
 extern float math_random_angle(void);
 extern float FastAddRotations(float angle, float delta);
@@ -138,7 +131,7 @@ waiting:
         moby->color = blue | alphaGreen | grey;
 
         /* Wait for the hero to stand on the button, or for its mission. */
-        if (g_hero_state.groundMoby != moby || g_hero_state.f34E) {
+        if (g_hero.ground_moby != moby || g_hero.air_frames) {
             if (!vars->byMission)
                 return;
             if (!(g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* This unit is built with -G8: func_L20_0039DBC8 needs the -G8 profile. In a -G0 unit
    the loop's copies of the group index and the entry address are allocated to other
@@ -28,10 +29,6 @@ extern int g_group_count;
 
 extern YeedilObject *g_group_l20_member_table;
 
-extern struct {
-    char reserved00[0x80];
-    float position[4];
-} D_00189E20;
 
 extern int trooper_init_spawned(void *, const void *, void *);
 
@@ -88,8 +85,8 @@ end:
 
         qzero(&buf);
 
-        ((float *)&buf)[2] = fast_arc_tan(g_hero_state.position[0] - pos[0],
-                                           g_hero_state.position[1] - pos[1]);
+        ((float *)&buf)[2] = fast_arc_tan(g_hero.motion.pos[0] - pos[0],
+                                           g_hero.motion.pos[1] - pos[1]);
         if (trooper_init_spawned(found, pos, &buf) == 0) {
             found = 0;
         }

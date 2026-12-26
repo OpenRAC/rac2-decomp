@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 typedef unsigned int PreviewQuad __attribute__((mode(TI)));
 typedef struct {
@@ -41,7 +42,6 @@ extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern float FastAddRotations(float, float);
 extern void gfx_pack_render_command_fields(void *, int, int, int, int);
 extern void func_002A0F48(void *);
-#define F(p, o) (*(float *)((char *)(p) + (o)))
 
 /* Lets the player move through the model preview list with left and right, turns the shown model toward a set angle (or by the stick) and highlights the matching part. */
 int UpdateModelPreviewMenu(void)
@@ -50,7 +50,7 @@ int UpdateModelPreviewMenu(void)
     int i, color, type;
     float dx, dy;
     union { unsigned int q __attribute__((mode(TI))); float f[4]; } pos;
-    char *preview_obj;
+    Moby *preview_obj;
     if (flags & 0x10) {
         int callback_value = *(int *)(g_pause_menu_state.source + 0xE0);
         if (callback_value) g_pause_menu_state.value = callback_value;
@@ -129,17 +129,17 @@ default_rotation:
     for (i = 0; i < g_pause_menu_state.count; i++) {
         float step = 0.0057142856530845165f;
         preview_obj = g_pause_menu_state.entries + i * 0x100;
-        *(PreviewQuad *)(preview_obj + 0x10) = pos.q;
+        *(PreviewQuad *)preview_obj->position = pos.q;
         if (g_pause_menu_state.timer <= 0) {
-            F(preview_obj, 0xf0) = FastAddRotations(F(preview_obj, 0xf0), (g_pause_menu_state.x - F(preview_obj, 0xf0)) * step);
-            F(preview_obj, 0xf4) = FastAddRotations(F(preview_obj, 0xf4), (g_pause_menu_state.y - F(preview_obj, 0xf4)) * step);
-            F(preview_obj, 0xf8) = FastAddRotations(F(preview_obj, 0xf8), (g_pause_menu_state.z - F(preview_obj, 0xf8)) * step);
+            preview_obj->rot[0] = FastAddRotations(preview_obj->rot[0], (g_pause_menu_state.x - preview_obj->rot[0]) * step);
+            preview_obj->rot[1] = FastAddRotations(preview_obj->rot[1], (g_pause_menu_state.y - preview_obj->rot[1]) * step);
+            preview_obj->rot[2] = FastAddRotations(preview_obj->rot[2], (g_pause_menu_state.z - preview_obj->rot[2]) * step);
         } else {
-            F(preview_obj, 0xf8) = FastAddRotations(F(preview_obj, 0xf8), dx);
-            F(preview_obj, 0xf4) = FastAddRotations(F(preview_obj, 0xf4), dy);
+            preview_obj->rot[2] = FastAddRotations(preview_obj->rot[2], dx);
+            preview_obj->rot[1] = FastAddRotations(preview_obj->rot[1], dy);
         }
         type = ((unsigned char *)preview_obj)[0xbc];
-        F(preview_obj, 0x2c) = F(*(char **)(preview_obj + 0x24), 0x24);
+        preview_obj->scale = *(float *)((u8 *)((char *)preview_obj->pclass) + 0x24);
         if ((type == 0 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x30) ||
             (type == 1 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x40) ||
             (type == 2 && g_preview_choices[g_preview_selection.selection].selectionMask == 0x180) ||

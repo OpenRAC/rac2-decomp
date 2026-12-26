@@ -1,5 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateSnivelakContactSparksVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 cuboid_index;
+    /* 0x0C */ s32 loop_handle;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+} UpdateSnivelakContactSparksVars;
 
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct {
@@ -12,7 +25,7 @@ extern struct {
     float position[4];
     char pad[0x2200];
     char *collision;
-} D_00189EA0;
+} g_hero_position;
 extern struct {
     char pad[0x18];
     char *owner;
@@ -20,12 +33,12 @@ extern struct {
     Vector128 point;
 } D_L16_001BFF40;
 /* These offsets are relative to a 0x70-stride sound anchor, not an array element extent. */
-struct SoundAnchor {
+typedef struct SoundAnchor {
     char pad[0x74];
     unsigned char active;
     char pad1[0x13];
     char *owner;
-};
+} SoundAnchor;
 extern char g_sound_state[];
 
 extern int IsPointInCuboid(void *, int);
@@ -47,22 +60,22 @@ extern void snd_stop_voice(int);
 void UpdateSnivelakContactSparks(Moby *object)
 {
     SparkWorkspace local;
-    char *state = object->pvars;
+    UpdateSnivelakContactSparksVars *state = object->pvars;
     char *target;
-    struct SoundAnchor *sound;
+    SoundAnchor *sound;
     float speed, firstAngle, secondAngle, magnitude;
     int i, index, handle;
 
     if (object->state == 0) {
         object->state = 1;
         object->collision = 0;
-        object->flags |= 0x41;
+        object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     }
     if (object->state == 1) {
         target = g_moby_instance_table + *(int *)state*0x100;
         if (target == 0 || *(unsigned char *)(target + 0x20) == 0xfe || *(unsigned char *)(target + 0x20) == 0xfd) {
-            if (IsPointInCuboid(&g_hero_position, *(int *)(state + 8)) != 0) {
-                int snapshot = *(int *)(object->pclass + 0x10);
+            if (IsPointInCuboid(&g_hero_position, state->cuboid_index) != 0) {
+                int snapshot = object->pclass->collision;
                 object->state = 2;
                 object->collision = snapshot;
             }
@@ -70,16 +83,16 @@ void UpdateSnivelakContactSparks(Moby *object)
     }
     if (object->state != 2)
         return;
-    *(float *)(state + 0x10) += *(float *)(state + 0x14);
-    *(float *)(state + 0x18) += *(float *)(state + 0x1c);
-    if (*(float *)(state + 0x10) >= 8.0f)
-        *(float *)(state + 0x10) -= 8.0f;
-    if (*(float *)(state + 0x18) >= 8.0f)
-        *(float *)(state + 0x18) -= 8.0f;
-    *(float *)(state + 0x14) = math_random_float_range(0.003f, 0.005f);
-    *(float *)(state + 0x1c) = math_random_float_range(0.001f, 0.0025f);
+    state->unk_10 += state->unk_14;
+    state->unk_18 += state->unk_1C;
+    if (state->unk_10 >= 8.0f)
+        state->unk_10 -= 8.0f;
+    if (state->unk_18 >= 8.0f)
+        state->unk_18 -= 8.0f;
+    state->unk_14 = math_random_float_range(0.003f, 0.005f);
+    state->unk_1C = math_random_float_range(0.001f, 0.0025f);
     gfx_add_draw_callback_third(moby_bind_small_data_words, object);
-    if (moby_count_group_not_in_state(*(int *)(state + 4), -1) == 0) {
+    if (moby_count_group_not_in_state(state->unk_04, -1) == 0) {
         object->collision = 0;
         object->state = 3;
     }
@@ -90,10 +103,10 @@ void UpdateSnivelakContactSparks(Moby *object)
         {
             char *audioBank = g_sound_state;
             for (i = 2; i >= 0; i--) {
-                int loopHandle = *(int *)(state + 12);
-                struct SoundAnchor *loopSound = (struct SoundAnchor *)(audioBank + 0x70*loopHandle);
+                int loopHandle = state->loop_handle;
+                SoundAnchor *loopSound = (SoundAnchor *)(audioBank + 0x70*loopHandle);
                 if (loopSound->owner != object || loopSound->active == 0)
-                    *(int *)(state + 12) = PlayMobySound(1, 4, object);
+                    state->loop_handle = PlayMobySound(1, 4, object);
                 speed = math_random_float_range(1.0f, 2.0f);
                 index = math_random_int_below(2);
                 if (index == 0)
@@ -111,11 +124,11 @@ void UpdateSnivelakContactSparks(Moby *object)
         }
         return;
     }
-    handle = *(int *)(state + 12);
+    handle = state->loop_handle;
     if (handle != -1) {
-        sound = (struct SoundAnchor *)(g_sound_state + 0x70*handle);
+        sound = (SoundAnchor *)(g_sound_state + 0x70*handle);
         if (sound->owner == object && sound->active != 0)
             snd_stop_voice(handle);
     }
-    *(int *)(state + 12) = -1;
+    state->loop_handle = -1;
 }

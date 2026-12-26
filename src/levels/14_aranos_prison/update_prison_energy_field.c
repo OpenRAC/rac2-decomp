@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct {
     char pad00[0x5C];
@@ -52,8 +53,6 @@ extern void part_l14_spawn_flash(void *);
 
 /* The level's entity array, read as a bare symbol (lui/lw) as in the level's other units. */
 extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribute__((sda));
-extern float g_hero_height_limit NOT_SDA;
-extern FieldMob *g_field_mob_contact NOT_SDA;
 extern int g_emitter_color_blue __attribute__((sda));
 extern int g_emitter_color_green __attribute__((sda));
 extern int g_emitter_color_red __attribute__((sda));
@@ -122,7 +121,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
             self->animation = 0;
             self->flags |= 1;
         }
-        if (field->requested || (field->proximity && self->position[2] > g_hero_height_limit)) {
+        if (field->requested || (field->proximity && self->position[2] > g_hero.motion.pos[2])) {
             moby_set_state(self, 2, -1);
         }
         break;
@@ -160,13 +159,13 @@ void UpdatePrisonEnergyField(FieldMob *self) {
             field->timer = field->activeTime;
             self->color = 0x80008000;
         }
-        if ((hero_is_current_selected_id(self) && !field->contact) || (g_field_mob_contact == self && field->contact)) {
+        if ((hero_is_current_selected_id(self) && !field->contact) || (g_hero.unk_294 == self && field->contact)) {
             linked_entity = field->linked;
             if (linked_entity != 0 && linked_entity->oclass == 0xAFE /* moby class 2814 */) {
                 *(int *)(linked_entity->pvars + 0x80) = 1;
             }
         }
-        if (field->proximity && self->position[2] > g_hero_height_limit) {
+        if (field->proximity && self->position[2] > g_hero.motion.pos[2]) {
             field->timer = field->activeTime;
         }
         if (fast_dec_word_timer(&field->timer)) {

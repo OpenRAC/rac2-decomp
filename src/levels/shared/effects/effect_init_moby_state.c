@@ -1,36 +1,62 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct EffectInitVars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ s32 unk_60;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ s32 unk_68;
+    /* 0x6C */ s32 unk_6C;
+    /* 0x70 */ u8 pad_70[0x10];
+    /* 0x80 */ s32 unk_80;
+    /* 0x84 */ u8 pad_84[0x10];
+    /* 0x94 */ s32 unk_94;
+    /* 0x98 */ u8 pad_98[0x4];
+    /* 0x9C */ s32 unk_9C;
+    /* 0xA0 */ f32 unk_A0;
+    /* 0xA4 */ f32 unk_A4;
+    /* 0xA8 */ s32 unk_A8;
+    /* 0xAC */ u8 pad_AC[0x10];
+    /* 0xBC */ s32 unk_BC;
+    /* 0xC0 */ s32 unk_C0;
+    /* 0xC4 */ u8 pad_C4[0x14];
+    /* 0xD8 */ s32 unk_D8;
+    /* 0xDC */ s32 unk_DC;
+    /* 0xE0 */ u8 pad_E0[0x8];
+    /* 0xE8 */ f32 unk_E8;
+} EffectInitVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_effect_init_flag __attribute__((sda));
 
 /* Sets the starting values (colors, sizes, timers and position) of an effect moby when it is created. */
 void effect_init_moby_state(Moby *object) {
-    unsigned char *state = object->pvars;
+    EffectInitVars *state = object->pvars;
     unsigned char *source = object;
     int value;
 
-    value = *(int *)(state + 0x9C);
-    *(int *)(state + 0x94) = 0;
+    value = state->unk_9C;
+    state->unk_94 = 0;
     if (value < 0)
-        *(int *)(state + 0x9C) = 0xE;
-    value = *(int *)(state + 0x80);
+        state->unk_9C = 0xE;
+    value = state->unk_80;
     if (value < 0)
-        *(int *)(state + 0x80) = 0x10;
-    *(int *)(state + 0xBC) = 0x80402080;
-    *(int *)(state + 0xC0) = 0x80004880;
-    *(float *)(state + 0xA4) = 1.0f;
-    *(float *)(state + 0xA0) = 0.25f;
-    *(int *)(state + 0xA8) = 0;
-    *(int *)(state + 0x60) = 0x807F0000;
-    *(int *)(state + 0x64) = 0x8000007F;
-    *(int *)(state + 0x68) = 0x807F0000;
-    *(int *)(state + 0x6C) = 0x8000007F;
+        state->unk_80 = 0x10;
+    state->unk_BC = 0x80402080;
+    state->unk_C0 = 0x80004880;
+    state->unk_A4 = 1.0f;
+    state->unk_A0 = 0.25f;
+    state->unk_A8 = 0;
+    state->unk_60 = 0x807F0000;
+    state->unk_64 = 0x8000007F;
+    state->unk_68 = 0x807F0000;
+    state->unk_6C = 0x8000007F;
     source += 0x10;
-    *(TI128 *)(state + 0xE0) = *(TI128 *)source;
-    *(int *)(state + 0xD8) = -1;
-    *(int *)(state + 0xDC) = *(int *)(state + 0xDC) << 3;
-    *(float *)(state + 0xE8) = *(float *)(state + 0xE8) + 1.1f;
+    *(TI128 *)((unsigned char *)state + 0xE0) = *(TI128 *)source;
+    state->unk_D8 = -1;
+    state->unk_DC = state->unk_DC << 3;
+    state->unk_E8 = state->unk_E8 + 1.1f;
     g_effect_init_flag = 0;
 }

@@ -1,12 +1,13 @@
 /* func_PAL_L00_0038D7E8, the PAL copy of func_L00_0038A748: the same C, where scale D_L00_001AEFA8. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword bits; float f[4]; } Vector4;
 
-extern char *CreateMoby(int);
 extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern void euler_rotation_basis(void *, void *);
@@ -23,7 +24,6 @@ extern void vec_clear_128(void *);
 extern int slot_alloc_for_object(unsigned char *, unsigned int);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
 
-extern char *g_hero_moby[];
 extern int g_megaturret_shot_value __attribute__((sda));
 typedef struct {
     char pad00[0x58];
@@ -80,7 +80,7 @@ char *megaturret_spawn_shot_pal(void *owner, Vector4 *position, Vector4 *velocit
         ((TrailMoby *)object)->alpha = initialState;
         qcopy(&((TrailMoby *)object)->position, position);
         qcopy(&work->velocity, velocity);
-        euler_rotation_basis(object + 0xC0, g_hero_moby[0] + 0xF0);
+        euler_rotation_basis(object + 0xC0, g_hero.moby->rot);
         moby_get_facing_direction(object + 0x10, &direction);
         vec_scale_to_length(&forward, object + 0xE0, 1);
         FastVecCross(&axis, &forward, &direction);

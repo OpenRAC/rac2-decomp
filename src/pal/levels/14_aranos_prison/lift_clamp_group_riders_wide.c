@@ -2,6 +2,14 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct LiftVars {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ s32 unk_68;
+} LiftVars;
+
 extern void matrix_from_basis_rows(void *dst, void *src);
 extern void FastVecSub(void *dst, void *a, void *b);
 extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
@@ -31,15 +39,15 @@ extern int g_group_link_limit __attribute__((sda));
 void lift_clamp_group_riders_wide_pal(Moby *self) {
     float mtx[16];
     float off[4];
-    char *state = self->pvars;
+    LiftVars *state = self->pvars;
     unsigned short *list;
     unsigned char *rider;
     int clamped;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
-    for (list = g_group_entity_lists[*(int *)(state + 0x64)];
-         (*(int *)(state + 0x64) & 0xFF) != 0xFF && *(int *)(state + 0x64) <= g_group_link_limit &&
-         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_group_entity_lists[*(int *)(state + 0x64)]);
+    for (list = g_group_entity_lists[state->unk_64];
+         (state->unk_64 & 0xFF) != 0xFF && state->unk_64 <= g_group_link_limit &&
+         list != 0 && ((list != 0 && (short)list[-1] >= 0) || list == g_group_entity_lists[state->unk_64]);
          list++) {
         rider = g_moby_l14_pool + ((*list & 0x7FFF) << 8);
         if (rider == 0)

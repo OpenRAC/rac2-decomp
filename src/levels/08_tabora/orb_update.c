@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/hero.h"
 #define F(p,T,o) (*(T *)((char *)(p)+(o)))
-typedef struct { char pad[0x2294]; int mode; int unused; int action; } Globals;
-extern Globals g_hero_state;
 typedef struct { char pad0[0x24]; char *descriptor; char pad1[4]; float scale; } ObjectView;
-extern char g_hero_position[], g_moby_group_flags[], g_moby_nibble_table[];
+extern char g_moby_group_flags[];
+extern char g_moby_nibble_table[];
 extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
 extern int g_current_map_index;
@@ -35,7 +35,7 @@ void orb_update(char *moby) {
         if (F(moby,u8,0x43)) anim_start_blended(moby,0,0,0);
         break;
     case 1:
-        if (vec_distance_xy(moby+0x10,g_hero_position) < g_orb_pickup_distance) {
+        if (vec_distance_xy(moby+0x10,g_hero.motion.pos) < g_orb_pickup_distance) {
             F(vars,float,0) = g_orb_reset_value;
             if (F(moby,u8,0x43) != 1) anim_start_blended(moby,1,0,0x14);
             F(moby,float,0x48) = F(vars,float,0) + F(vars,float,0);
@@ -46,12 +46,12 @@ void orb_update(char *moby) {
     case 2:
         F(vars,float,0) += (1.0f - F(vars,float,0)) * g_orb_ease_rate;
         F(moby,float,0x48) = F(vars,float,0) + F(vars,float,0);
-        FastVecSub(to_hero,g_hero_position,moby+0x10);
+        FastVecSub(to_hero,g_hero.motion.pos,moby+0x10);
         to_hero[2] += 0.6f;
         hero_distance = vec_length_xy(to_hero);
         arrive_distance = 0.12f;
         if (F(moby,u16,0x96) < 180) {
-            if (F(g_hero_position,int,0x2214) != 0x31)
+            if (F(&g_hero.motion,int,0x2214) != 0x31)
                 fly_speed = g_orb_fly_speed_near * (F(vars,float,0) * 0.016666668f);
             else {
                 fly_speed = g_orb_fly_speed_far * (F(vars,float,0) * 0.016666668f);
@@ -63,8 +63,8 @@ void orb_update(char *moby) {
         if (((ObjectView *)moby)->scale > 0.1f || hero_distance < arrive_distance || hero_distance < fly_speed)
             ((ObjectView *)moby)->scale -= g_orb_shrink_rate * F(((ObjectView *)moby)->descriptor,float,0x24);
         if ((hero_distance < fly_speed && ((ObjectView *)moby)->scale < F(((ObjectView *)moby)->descriptor,float,0x24)*0.01f) ||
-            g_hero_state.action == 0x14 || g_hero_state.action == 0x19 ||
-            g_hero_state.mode == 0x39 || g_hero_state.mode == 0x6F) {
+            g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
+            g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             snd_play_from_class_bank(3,0,moby,0x96A);
             g_orb_counter++;
             if (F(vars,char *,4)) {

@@ -1,6 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct TodanoMobyResetVars {
+    /* 0x00 */ u8 pad_00[0x210];
+    /* 0x210 */ f32 unk_210[4];
+    /* 0x220 */ u8 pad_220[0x4];
+    /* 0x224 */ u32 unk_224;
+} TodanoMobyResetVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TodanoHelperPushVars {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ f32 unk_40;
+} TodanoHelperPushVars;
+
 typedef struct {
     char pad0[0x110];
     s32 f110;             /* 0x110 */
@@ -194,12 +208,12 @@ void guard_reattach_helpers(Ent49B8 *guard)
 void moby_reset_to_saved_position(Moby *self)
 {
     u8 *dst = self->position;
-    u8 *vars = self->pvars;
+    TodanoMobyResetVars *vars = self->pvars;
     void *class_def;
 
-    qcopy(dst, vars + 0x210);
-    self->rot[2] = *(f32 *)(vars + 0x21C);
-    *(u32 *)(vars + 0x224) = 0;
+    qcopy(dst, vars->unk_210);
+    self->rot[2] = vars->unk_210[3];
+    vars->unk_224 = 0;
     self->flags = (self->flags & 0xFFBE) | 0x1000;
     class_def = self->pclass;
     self->collision = *(u32 *)((u8 *)class_def + 0x10);
@@ -221,13 +235,13 @@ void moby_reset_to_saved_position(Moby *self)
    frame. */
 void helper_push_objects(Moby *self)
 {
-    u8 *vars = self->pvars;
-    u8 **slot = (u8 **)(vars + 8);
+    TodanoHelperPushVars *vars = self->pvars;
+    u8 **slot = (u8 **)((u8 *)vars + 8);
     s32 i;
 
     for (i = 1; i >= 0; i--, slot++) {
         if (*slot != 0) {
-            f32 scale = (*(f32 *)((u8 *)slot + 0x2C) + *(f32 *)(vars + 0x40) * 0.5f)
+            f32 scale = (*(f32 *)((u8 *)slot + 0x2C) + vars->unk_40 * 0.5f)
                     * 0.16666667f;
             f32 size;
 

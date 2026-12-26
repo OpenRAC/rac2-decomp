@@ -1,5 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BreakableMachineVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x42];
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ f32 unk_6C;
+    /* 0x70 */ f32 unk_70[4];
+    /* 0x80 */ s32 unk_80;
+} BreakableMachineVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 extern void moby_set_state(char *, int, int);
 extern float math_random_float_range(float,float);
@@ -20,7 +34,6 @@ extern float FastAddRotations(float,float);
 extern int coll_sweep_from_object(char *,void *,float,float,float,int,int,int,int);
 extern void part_spawn_masked_debris(char *,int,void *,int,float,float,float,float);
 extern void part_spawn_crash_debris(char *);
-extern int g_hero_current_state __attribute__((nosda));
 extern float g_breakable_local_point __attribute__((sda));
 extern float D_L06_001B1D70_4[] MACRO_ADDR;
 extern struct { char pad[0x160]; float f160; int pad164, n168, n16c; char pad170[16]; float f180; int pad184,n188; } g_camera_state __attribute__((nosda));
@@ -29,35 +42,35 @@ extern struct { char pad[0x160]; float f160; int pad164, n168, n16c; char pad170
 /* Updates a Notak breakable machine: it takes damage until its health runs out, tips over with smoke and sparks, then falls and crashes. */
 void breakable_machine_update(Moby *moby) {
  float pos[4],vel[4];
- char *vars=moby->pvars;
+ BreakableMachineVars *vars=moby->pvars;
  float damage,frac;
  int i;
  switch(moby->state) {
  case 0:
- *(short *)(vars+0x24)=6; *(float *)(vars+0x20)=6; *(int *)(vars+0x80)=0;
+ vars->unk_24=6; vars->unk_20=6; vars->unk_80=0;
  *(Quad *)vel=0; vel[0]=0.06666667f; vel[2]=math_random_float_range(6,9)*0.0166666675f;
  *(Quad *)pos=*(Quad *)vel;
  func_002A0F48(moby);
- matrix_mul_vec3(vars+0x70,pos,moby->rot_rows);
+ matrix_mul_vec3(vars->unk_70,pos,moby->rot_rows);
  moby_set_state(moby,1,-1); break;
  case 1:
  damage=moby_update_aim_target_strength(moby,func_0035CBA0(moby,0x230000,0));
  if(damage>0) {
  ((unsigned char *)vars)[0x57]=255; ((unsigned char *)vars)[0x58]=128; ((unsigned char *)vars)[0x59]=128;
- gfx_start_color_fade(moby,vars+0x50);
- *(float *)(vars+0x20)-=damage;
+ gfx_start_color_fade(moby,(char *)vars+0x50);
+ vars->unk_20-=damage;
  }
- if(*(float *)(vars+0x20)<0) moby_set_state(moby,2,-1);
- gfx_update_color_fade(moby,vars+0x50); ((unsigned char *)moby)[0xA8]=255; break;
+ if(vars->unk_20<0) moby_set_state(moby,2,-1);
+ gfx_update_color_fade(moby,(char *)vars+0x50); ((unsigned char *)moby)[0xA8]=255; break;
  case 2:
  if(flag_set_first_pending(moby)) {
  SpawnExplosion(moby->position,1,25,20,20,20,45,1,1,20,1,1,0,0);
  func_003A0948(1,0,moby);
  }
- gfx_update_color_fade(moby,vars+0x50);
- *(float *)(vars+0x68)+=0.000290888245f;
- moby->rot[1]=FastAddRotations(moby->rot[1],*(float *)(vars+0x68));
- if(moby->rot[1]>0.628318548f && g_hero_current_state!=140) {
+ gfx_update_color_fade(moby,(char *)vars+0x50);
+ vars->unk_68+=0.000290888245f;
+ moby->rot[1]=FastAddRotations(moby->rot[1],vars->unk_68);
+ if(moby->rot[1]>0.628318548f && g_hero.state.current!=HERO_STATE_SURFACE_HURT) {
  moby->collision=0;
  for(i=0;i<6;i++) {
  frac=i*0.2f;
@@ -85,12 +98,12 @@ void breakable_machine_update(Moby *moby) {
  FastVecAdd(moby->position,moby->position,vel);
  }
  coll_sweep_from_object(moby,moby->position,2.5f,4,1,0x4030000,0,1,0);
- FastVecAdd(moby->position,moby->position,vars+0x70);
- *(float *)(vars+0x78)-=0.003f;
- if (!*(int *)(vars+0x80) && moby->position[2] < *(float *)(vars+0x6C)) {
+ FastVecAdd(moby->position,moby->position,vars->unk_70);
+ vars->unk_70[2]-=0.003f;
+ if (!vars->unk_80 && moby->position[2] < vars->unk_6C) {
      part_spawn_crash_debris(moby);
-     *(int *)(vars+0x80)=1;
- } else if (moby->position[2] < *(float *)(vars+0x6C)-4.0f)
+     vars->unk_80=1;
+ } else if (moby->position[2] < vars->unk_6C-4.0f)
      func_00350388(moby);
  break;
  }

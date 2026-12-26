@@ -23,12 +23,12 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int TI __attribute__((mode(TI)));
 
-extern TI g_hero_position;
 
 /* Copies a fixed vector from the hero data into the output. */
 TI hero_copy_vector_to_out(s32 moby, TI *out) {
-    return *out = g_hero_position;
+    return *out = *(TI *)&g_hero.motion;
 }

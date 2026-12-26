@@ -1,30 +1,5 @@
 #include "common.h"
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; } Hero;
-extern char g_hero_state[];
-typedef struct {
-    float pos[4];
-    float vel[4];
-    char pad20[0x30];
-    float aim[4];
-    char pad60[0x20];
-    float size;
-    char pad84[0x10];
-    float near[4];
-} Cam;
-typedef struct {
-    float base[4];
-    float step[4];
-    float mid[4];
-    char pad30[0x20];
-    float look[4];
-    float target[4];
-    float o70[4];
-    float rate;
-    char pad84[0x24];
-    float a0;
-    char padB4[0x20];
-    short o;
-} Dummy;
+#include "structs/hero.h"
 extern float math_step_spring_damper_clamped(void *, float, float, float, float, float);
 extern int CollLine(void *, void *, int, int, int);
 extern int FastDecTimer(void *);
@@ -46,7 +21,6 @@ extern int g_cam_collision_line_mask MACRO_ADDR;
 extern char *g_follow_camera_object[];
 extern char g_camera_move_state[];
 extern char g_hero_l00_position[];
-#define HERO ((Hero *)D_00189E20)
 /* Updates the follow camera each frame: eases its offsets from the hero with spring-dampers,
    then probes up and down along the up axis and moves the eye height so the camera stays clear
    of the ceiling and floor. */
@@ -100,11 +74,11 @@ void cam_follow_update_collision(char *camera)
         FastVecAdd(vars + 0xA0, offset, ray_start);
     }
     weapon_update_anim_blend(camera, offset);
-    if (HERO->b[0x22B4] == 2)
+    if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK)
         FastVecScale(offset, view + 0x20, 3.0f);
-    else if (HERO->b[0x22B4] == 1)
+    else if (g_hero.vehicle_mode == HERO_AS_CLANK)
         FastVecScale(offset, view + 0x20, 0.4f);
-    else if (HERO->i[0x8A7] == 0x11)
+    else if (g_hero.state.control_mode == HERO_MODE_SWIM)
         qzero(offset);
     else
         FastVecScale(offset, view + 0x20, 0.5f);
@@ -118,13 +92,13 @@ void cam_follow_update_collision(char *camera)
     /* Probe 20 units up, then 20 units down, for the ceiling and floor. */
     FastVecScale(ray_end, view + 0x20, 20.0f);
     FastVecAdd(ray_end, ray_start, ray_end);
-    if (CollLine(ray_start, ray_end, g_cam_collision_line_mask, HERO->i[0x8A4], 0))
+    if (CollLine(ray_start, ray_end, g_cam_collision_line_mask, (s32)g_hero.moby, 0))
         qcopy(ceiling_point, g_hero_l00_position);
     else
         qcopy(ceiling_point, ray_end);
     FastVecScale(ray_end, view + 0x20, 20.0f);
     FastVecSub(ray_end, ray_start, ray_end);
-    if (CollLine(ray_start, ray_end, g_cam_collision_line_mask, HERO->i[0x8A4], 0))
+    if (CollLine(ray_start, ray_end, g_cam_collision_line_mask, (s32)g_hero.moby, 0))
         qcopy(ray_end, g_hero_l00_position);
         FastVecSub(difference, ray_end, ceiling_point);
     if (FastVecLength(difference) < 2.0f * clearance) {

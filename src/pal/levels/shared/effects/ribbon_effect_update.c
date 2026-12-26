@@ -2,13 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef struct {
     char x[10];
 } Sequence;
 extern Sequence g_ribbon_sequence;
 extern int g_current_map_index;
-extern u8 g_screen_mode_flag NOT_SDA;
 extern char g_hero_l06_position[];
 typedef struct {
     u8 pad[0x74];
@@ -75,7 +75,7 @@ void ribbon_effect_update_pal(Moby *obj) {
     case 0: {
         int i, j, k;
         float r;
-        if (g_current_map_index == 10 && g_screen_mode_flag == 1) {
+        if (g_current_map_index == 10 && g_hero.vehicle_mode == HERO_AS_CLANK) {
             DeleteMoby(obj);
             break;
         }

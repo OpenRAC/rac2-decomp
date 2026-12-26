@@ -2,6 +2,7 @@
 /* func_US2_L03_004201B8, the USA v2.00 copy of func_L03_0041EAE0: the same C, where rename func_002B0A18 becomes func_US2_002B1880; rename func_002A6C58 becomes func_US2_002A7AA8. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_US2_L03_004201B8 reaches several level words through $gp, so it needs -G8.
  * Its state record is written through struct members: their MEMs are
@@ -30,7 +31,6 @@ extern float g_robot_speed_scale __attribute__((sda));
 extern float g_robot_turn_scale __attribute__((sda));
 extern float g_laser_bot_damage_scale __attribute__((sda));
 extern float g_laser_bot_beam_point[4] SDATA(D_L03_001B1C30) __attribute__((sda));
-extern int g_hero_current_state NOT_SDA;
 extern int g_bot_hit_count[] NOT_SDA __attribute__((sda));
 extern int D_L03_001A9044_gp SDATA(D_L03_001A9044) __attribute__((sda));
 extern int g_bot_hit_flag[] __attribute__((sda));
@@ -99,7 +99,7 @@ void laser_bot_init_check_hit_us2(Moby *moby) {
             snd_stop_voice(vars->f340);
             vars->f340=-1;
         }
-        *(s16 *)(moby->pclass+0x46)=5;
+        moby->pclass->type=5;
         if(vars->f288) {
             moby_set_state(moby,4,1);
             anim_start_immediate(moby,0,0);
@@ -124,7 +124,7 @@ void laser_bot_init_check_hit_us2(Moby *moby) {
                 anim_start_immediate(moby,0,0);
                 vars->f33C=0;
                 moby->collision=0;
-                moby->flags=(moby->flags|0x41)&0xEFFF;
+                moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
             } else {
                 moby_set_state(moby,3,0);
                 anim_start_immediate(moby,0,0);
@@ -153,13 +153,13 @@ void laser_bot_init_check_hit_us2(Moby *moby) {
         vars->f330=1;
         vars->f130=move_speed;
         vars->f138=turn_speed;
-        moby->scale=*(float *)(moby->pclass+0x24)*g_laser_bot_damage_scale;
+        moby->scale=moby->pclass->scale*g_laser_bot_damage_scale;
         vars->f290=0;
     }
     hit=moby_get_hit(moby,0x10000,0);
     if(hit && *(u8 **)((u8 *)hit+0x20)) {
         Moby *other=*(u8 **)((u8 *)hit+0x20);
-        if(other->oclass==MOBY_CLASS_MEGACORP_LASER_BOT && other->position[2]<moby->position[2]+2) moby->hit_slot=0xFF;
+        if(other->oclass==MOBY_CLASS_MEGACORP_LASER_BOT && other->position[2]<moby->position[2]+2) moby->hit_slot=MOBY_NO_HIT;
     }
     if(moby_apply_damage_to_object(moby,vars->f60,0) && vars->f20<=0) {
         matrix_mul_vec3(point,g_laser_bot_beam_point,moby->rot_rows);
@@ -167,7 +167,7 @@ void laser_bot_init_check_hit_us2(Moby *moby) {
         SpawnExplosion(point,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
         vec_scale_to_length(velocity,vars->fE0,0.06666667f);
         part_spawn_masked_debris(moby,31,velocity,3,6,3,6,255);
-        if(g_hero_current_state==49) {
+        if(g_hero.state.current==HERO_STATE_RIDE) {
             D_L03_001A9044_gp=g_bot_hit_count[0]+1;
             if(D_L03_001A9044_gp>=10 && !g_item_enabled_flags[0x1C]) {
                 g_item_enabled_flags[0x1C]=1;

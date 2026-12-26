@@ -1,8 +1,6 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
-typedef unsigned char u8;
-typedef short s16;
-extern char g_hero_state[];
 extern u8 g_item_slot_to_record[];
 extern char g_weapon_l00_table[];
 extern int hero_slot_item_id(int);
@@ -14,15 +12,15 @@ typedef struct {
 /* Returns an id number for the hero's current weapon or form, or 0 when none applies. */
 int hero_get_weapon_or_form_id(char *useWeapon)
 {
-    char *hero = g_hero_state;
+    Hero *hero = &g_hero;
 
-    if (*(u8 *)(hero + 0x22B4) == 1)
+    if (hero->vehicle_mode == HERO_AS_CLANK)
         return 0;
-    if (useWeapon != 0 && *(u8 *)(hero + 0x22BA) != 0 && *(s16 *)(hero + 0x24EC) == 0) {
+    if (useWeapon != 0 && hero->item_anim_held != 0 && hero->item_near_wall == 0) {
         int weaponSlot = hero_slot_item_id(0);
         return ((WeaponEntry *)(g_weapon_l00_table + g_item_slot_to_record[weaponSlot] * 224))->v;
     }
-    useWeapon = g_hero_state;
+    useWeapon = &g_hero;
     if (*(int *)(useWeapon + 0x24CC) != 1)
         return *(u8 *)(useWeapon + 0x1492) ? 0x67 : 0;
     return 0x51;

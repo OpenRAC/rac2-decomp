@@ -1,6 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawObjectRibbonPair2Vars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x8];
+    /* 0x38 */ s32 unk_38;
+} DrawObjectRibbonPair2Vars;
+
 /* func_PAL_L11_00472280, the PAL copy of func_L11_0046C118: the same C, where wrap D_L11_001B2604 (({e}) * 1.2f). */
 
 /* Level 11's own data: the addresses are the ones in level 11, and every other
@@ -27,7 +35,7 @@ extern void DrawScrollingRibbonWithHaloAlpha(int a0, int a1, int a2, int a3, flo
  * the first at the table's head, the second one record further on. */
 void draw_object_ribbon_pair_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    DrawObjectRibbonPair2Vars *vars = moby->pvars;
     float scroll;
 
     scroll = g_trail_l11_uv_scroll - ((g_trail_scroll_step) * 1.2f);
@@ -35,10 +43,10 @@ void draw_object_ribbon_pair_pal(Moby *moby)
     if (scroll <= -8.0f) {
         g_trail_l11_uv_scroll = scroll + 8.0f;
     }
-    DrawScrollingRibbonWithHaloAlpha(*(int *)(vars + 0x38) * 640 + (int)g_ribbon_row_table,
-                      g_trail_int_param_a, g_trail_int_param_b, *(int *)(vars + 0x2C) - 2,
+    DrawScrollingRibbonWithHaloAlpha(vars->unk_38 * 640 + (int)g_ribbon_row_table,
+                      g_trail_int_param_a, g_trail_int_param_b, vars->unk_2C - 2,
                       g_trail_width_scale, g_trail_float_param_a, g_trail_float_param_d);
-    DrawScrollingRibbonWithHaloAlpha(*(int *)(vars + 0x38) * 640 + (int)(g_ribbon_row_table + 0x140),
-                      g_trail_int_param_c, g_trail_int_param_d, *(int *)(vars + 0x2C),
+    DrawScrollingRibbonWithHaloAlpha(vars->unk_38 * 640 + (int)(g_ribbon_row_table + 0x140),
+                      g_trail_int_param_c, g_trail_int_param_d, vars->unk_2C,
                       g_trail_float_param_b, g_trail_float_param_c, g_trail_float_param_e);
 }

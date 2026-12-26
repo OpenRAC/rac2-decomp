@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ScrollingStreamVars {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ f32 span;
+} ScrollingStreamVars;
+
 typedef union { int q __attribute__((mode(TI))); float f[4]; } Vector;
 extern int g_stream_scroll_flags[];
 extern int g_current_map_index MACRO_ADDR;
@@ -44,7 +51,7 @@ typedef union { float f[0x40]; int i[0x40]; u16 uh[0x80]; } Fields;
 void scrolling_stream_update(Moby *actor)
 {
     Vector position, step, rotation;
-    u8 *state = actor->pvars;
+    ScrollingStreamVars *state = actor->pvars;
     if (g_stream_scroll_flags[0] != 0 || (g_moby_group_flags[actor->mission + (g_current_map_index << 4)] & 0x80)) {
         DeleteMoby(actor);
         return;
@@ -56,16 +63,16 @@ void scrolling_stream_update(Moby *actor)
         euler_rotation_basis(actor->rot_rows, actor->rot);
         actor->update_dist = 0xFF;
         actor->state = 1;
-        ((Fields *)actor)->f[0x2C / 4] = *(float *)(actor->pclass + 0x24) * (g_stream_ring_radius_a * g_stream_speed_scale);
+        ((Fields *)actor)->f[0x2C / 4] = actor->pclass->scale * (g_stream_ring_radius_a * g_stream_speed_scale);
         span = g_stream_span_a;
         span *= 6.0f;
         g_stream_scroll_w_a = g_stream_scroll_v_velocity = g_stream_scroll_u_velocity = g_stream_speed_velocity = 0.0f;
         g_stream_scroll_v_a = g_stream_scroll_u_a = g_stream_scroll_y_a = g_stream_scroll_x_a = 0.0f;
-        ((Fields *)state)->f[0x20 / 4] = span;
+        state->span = span;
         FastVecScale(&position, actor->rot_rows, span);
         FastVecAdd(&position, &position, actor->position);
         {
-            float *head = (float *)(state + 0x24);
+            float *head = (float *)((u8 *)state + 0x24);
             head[0] = position.f[0];
             head[1] = position.f[1];
             head[2] = position.f[2];
@@ -96,19 +103,19 @@ void scrolling_stream_update(Moby *actor)
             FastVecScale(&position, actor->rot_rows, -amount);
             FastVecAdd(pos, pos, &position);
             objectState = object->pvars;
-            ((Fields *)objectState)->f[0x10 / 4] += amount;
-            if (((Fields *)state)->f[0x20 / 4] <= ((Fields *)objectState)->f[0x10 / 4]) {
-                float *base = (float *)(state + 0x24);
+            *(float *)(objectState + 0x10) += amount;
+            if (state->span <= *(float *)(objectState + 0x10)) {
+                float *base = (float *)((u8 *)state + 0x24);
                 pos[0] = base[0];
                 pos[1] = base[1];
                 pos[2] = base[2];
                 pos[3] = 0;
-                ((Fields *)objectState)->i[0x10 / 4] = 0;
+                *(int *)(objectState + 0x10) = 0;
             }
         }
     }
     }
-    if (*(int *)(*(char **)(g_feltzin_target_mobys + (((Fields *)state)->i[0x1C / 4] << 8) + 0x68) + 0x34) != 0) {
+    if (*(int *)(*(char **)(g_feltzin_target_mobys + (state->unk_1C << 8) + 0x68) + 0x34) != 0) {
         g_stream_speed_current = math_step_spring_damper_clamped(&g_stream_speed_velocity, g_stream_speed_current, g_stream_speed_target_b, 0.02f, 0.2f, 0.0f);
         g_stream_scroll_u_speed = math_step_spring_damper_clamped(&g_stream_scroll_u_velocity, g_stream_scroll_u_speed, g_stream_scroll_u_target_b, 0.02f, 0.2f, 0.0f);
         g_stream_scroll_v_speed = math_step_spring_damper_clamped(&g_stream_scroll_v_velocity, g_stream_scroll_v_speed, g_stream_scroll_v_target_b, 0.02f, 0.2f, 0.0f);

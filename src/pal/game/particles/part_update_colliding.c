@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int TI128_BE400 __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } Vec4_BE400 __attribute__((aligned(16)));
 typedef struct { Vec4_BE400 motion; float r, g, b, alpha; } State_BE400;
@@ -17,7 +18,6 @@ extern void FastVecScale(Vec4_BE400 *, Vec4_BE400 *, float);
 extern int FastDecTimer(short *);
 extern void part_kill(void *);
 extern int gfx_pack_color_floats(float, float, float, float);
-extern int g_hero_moby;
 extern Vec4_BE400 g_coll_hit_position;
 extern int g_ground_check_inhibit __attribute__((sda));
 
@@ -47,7 +47,7 @@ void part_update_colliding_pal(Particle_BE400 *particle)
     FastVecAdd(&next, position, &state->motion);
     collisionPosition = position;
     if (state->motion.x != 0.0f || state->motion.y != 0.0f || state->motion.z != 0.0f) {
-        if (CollLine(collisionPosition, &next, 2, g_hero_moby, 0)) {
+        if (CollLine(collisionPosition, &next, 2, (int)g_hero.moby, 0)) {
             particle->position = *(TI128_BE400 *)&g_coll_hit_position;
             vec_clear_128(&state->motion);
             particle->size += particle->size;

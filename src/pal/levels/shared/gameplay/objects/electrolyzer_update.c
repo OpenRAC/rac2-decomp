@@ -2,14 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef unsigned int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float v[4]; } Vector;
 typedef struct {Vector position,angles;} PartialCameraPose;
 extern PartialCameraPose g_camera_l00_position;
 typedef struct {unsigned char reserved[0x1A0];unsigned int held,pressed;} PartialInput;
 extern PartialInput g_pad_state;
-typedef struct {unsigned char reserved[0x1FB0];float pitch,yaw;unsigned char middle[0x24B8-0x1FB8];float delta;} PartialRoot;
-extern PartialRoot g_hero_state;
 typedef struct { short vector[4]; int active; } PartialCameraLock;
 extern PartialCameraLock g_partial_camera_lock __attribute__((sda));
 extern int g_hero_locked_flag;
@@ -42,9 +41,9 @@ void electrolyzer_update_pal(Moby *object)
     case 1:
         break;
     case 2:
-        if(g_pad_state.pressed&0x200) {cam_set_mode_state(0);hero_l00_set_move_state_pal(0,1);moby_set_state(object,1,-1);}
+        if(g_pad_state.pressed&0x200) {cam_set_mode_state(0);hero_l00_set_move_state_pal(HERO_STATE_IDLE,1);moby_set_state(object,1,-1);}
         level_start_timed_object_once_pal();
-        object->in_view=0;object->flags|=1;
+        object->in_view=0;object->flags|=MOBY_HIDDEN;
         g_partial_camera_lock.active=1;
         ForceClaimNotice(6,0,1);
         qcopy(&position,&g_camera_l00_position.position);
@@ -55,9 +54,9 @@ void electrolyzer_update_pal(Moby *object)
         vec_scale_to_length(&movement,matrix,state[0]);
         FastVecAdd(&position,&position,&movement);
         step=g_electrolyzer_turn_step*6.981318e-06f;
-        if(g_hero_state.delta>0.1f)step*=g_hero_state.delta;
-        ApproachValue(state+1,-g_hero_state.pitch*0.062831864f,step);
-        ApproachValue(state+2,-g_hero_state.yaw*0.062831864f,step);
+        if(g_hero.stick_magnitude>0.1f)step*=g_hero.stick_magnitude;
+        ApproachValue(state+1,-g_hero.stick_x*0.062831864f,step);
+        ApproachValue(state+2,-g_hero.stick_y*0.062831864f,step);
         gravity_get_up_direction(&position,&forward,1);
         FastVecCross(&cross,matrix,&forward);
         pitch=state[2];

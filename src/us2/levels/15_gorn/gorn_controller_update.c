@@ -2,6 +2,7 @@
    no longer searches for a record to start from. It sets D_L15_001B15B0 to 1 directly, and
    sets D_L15_001B15C4 after the zeroed counters instead of before them. */
 #include "common.h"
+#include "enums/hero_state.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 typedef struct {
@@ -62,7 +63,7 @@ typedef struct {
 
 extern MissionState g_gorn_challenge_vars;
 extern SaveGame g_game_flag_table;
-extern Hero g_hero_state;
+extern Hero g_hero;
 extern Moby *g_moby_base;
 extern s32 g_gorn_timer_start_value;
 extern s32 g_gorn_timer_limit_value;
@@ -182,8 +183,8 @@ void gorn_controller_update_us2(Moby *moby)
             g_gorn_cutscene_active_flag = 1;
         else
             g_gorn_cutscene_active_flag = 0;
-        if (g_hero_state.moby != 0)
-            g_hero_state.moby->flags |= 0x41;
+        if (g_hero.moby != 0)
+            g_hero.moby->flags |= 0x41;
         /* fall through */
     case 1: {
         /* One 1 for the stores and the test below: literal 1s compile differently. */
@@ -199,7 +200,7 @@ void gorn_controller_update_us2(Moby *moby)
         if (g_gorn_message_counter++ < 5 || g_challenge_mode == 2)
             break;
 
-        hero_l00_set_move_state_us2(0x31, 0);
+        hero_l00_set_move_state_us2(HERO_STATE_RIDE, 0);
         if (g_gorn_enabled_flag) {
             hero_set_state_value_c(on);
             g_challenge_menu_choice = LockedEntryMenuInput_us2();

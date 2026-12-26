@@ -2,12 +2,11 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } Vector;
 extern char g_camera_l00_position[];
 extern void func_002A0F48(void *);
-typedef struct { char pad[0x2290]; char *camera; int mode; char gap[0x254]; short alternate; } ProjectileOwner;
-extern ProjectileOwner g_hero_state;
 extern void FastVecScale(char *, char *, float);
 extern float math_random_angle(void);
 extern unsigned char g_kilonoid_weapon_index;
@@ -35,14 +34,14 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, char *target)
     float speed;
     if (object) {
         object->update_dist = 255;
-        object->flags = 256;
+        object->flags = MOBY_OWN_MATRIX;
         object->draw_dist = 255;
         object->in_view = 1;
         object->parent = source;
         object->state = 0;
         state = object->pvars;
         speed = (*(ProjectileTuning *)(g_kilonoid_weapon_index * 224 + (char *)g_weapon_l00_table)).speed * 0.020000001f;
-        if (g_hero_state.mode==29 && (*(unsigned short *)(g_hero_state.camera+0x34)&1)) {
+        if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags&1)) {
             qcopy(object->position,g_camera_l00_position);
             FastVecScale((char *)&vec_a,g_camera_l00_position+0x250,-0.5f);
             FastVecAdd(object->position,object->position,&vec_a);
@@ -52,11 +51,11 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, char *target)
             FastVecAdd(object->position,object->position,&vec_c);
             FastVecScale((char *)&vec_d,g_camera_l00_position+0x230,20.0f);
             FastVecAdd(&vec_d,g_camera_l00_position,&vec_d);
-            if(CollLine(g_camera_l00_position,&vec_d,0,g_hero_state.camera,0)) qcopy(&vec_d,g_hero_l00_position);
+            if(CollLine(g_camera_l00_position,&vec_d,0,g_hero.moby,0)) qcopy(&vec_d,g_hero_l00_position);
             FastVecSub(state+0x20,&vec_d,object->position);
             vec_scale_to_length(state+0x20,state+0x20,speed);
         } else {
-            if (g_hero_state.alternate==1) {
+            if (g_hero.item_near_wall==1) {
                 vec_scale_to_length(state+0x20,source+0xD0,-speed);
                 qcopy(object->position,position);
             } else {
@@ -80,7 +79,7 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, char *target)
         *(int *)(state+0x38)=((s32)(FloatToInt(16.666666f)) * 5 + 2) / 6;
         { float duration = IntToFloat(*(int *)(state+0x38));
             *(float *)(state+0x3C)=1.0f/duration; }
-        object->scale=*(float *)(object->pclass+0x24)*6.0f;
+        object->scale=object->pclass->scale*6.0f;
         object->state=0;
         *(char **)(state+0x1C)=target;
         if(target) {

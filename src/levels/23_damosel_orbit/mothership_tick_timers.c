@@ -1,9 +1,46 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/mothership.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MothershipRelatchVars {
+    /* 0x00 */ u8 pad_00[0x58C];
+    /* 0x58C */ s32 unk_58C;
+    /* 0x590 */ u8 pad_590[0x3C];
+    /* 0x5CC */ s32 unk_5CC;
+    /* 0x5D0 */ f32 unk_5D0;
+    /* 0x5D4 */ f32 unk_5D4;
+    /* 0x5D8 */ s32 unk_5D8;
+    /* 0x5DC */ s32 unk_5DC;
+} MothershipRelatchVars;
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MothershipPushVars {
+    /* 0x00 */ u8 pad_00[0x394];
+    /* 0x394 */ u16 unk_394;
+    /* 0x396 */ u8 pad_396[0x8];
+    /* 0x39E */ s16 unk_39E;
+} MothershipPushVars;
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MothershipSpringVars {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ f32 unk_74;
+    /* 0x78 */ u8 pad_78[0x510];
+    /* 0x588 */ f32 unk_588;
+    /* 0x58C */ s32 unk_58C;
+    /* 0x590 */ u8 pad_590[0x44];
+    /* 0x5D4 */ f32 unk_5D4;
+    /* 0x5D8 */ s32 unk_5D8;
+} MothershipSpringVars;
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselPartResetVars {
+    /* 0x00 */ u8 pad_00[0x2FA];
+    /* 0x2FA */ s16 unk_2FA;
+    /* 0x2FC */ u8 pad_2FC[0x2];
+    /* 0x2FE */ s16 unk_2FE;
+} DamoselPartResetVars;
 
 /* func_L23_00416388 is matched in L23_00416388-boss-g8.c. */
 
@@ -15,14 +52,14 @@ extern int FastDecTimer(char *);
 
 /* Refreshes two measured state pairs and advances the two counters under their limits. */
 void mothership_tick_timers(Moby *moby) {
-    char *state = moby->pvars;
+    MothershipVars *state = moby->pvars;
 
-    fast_dec_word_timer(state + 0x348);
-    FastDecTimer(state + 0x34C);
+    fast_dec_word_timer((char *)state + 0x348);
+    FastDecTimer((char *)state + 0x34C);
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
-    if (*(s32 *)(state + 0x5AC) <= 0xFFFE)
-        *(s32 *)(state + 0x5AC) = *(s32 *)(state + 0x5AC) + 1;
+    if (state->unk_5AC <= 0xFFFE)
+        state->unk_5AC = state->unk_5AC + 1;
 }
 
 /* func_L23_00418160 is matched in L23_00418160-g8.c. */
@@ -83,17 +120,17 @@ s32 math_get_mask_bit(u64 value, s32 shift) { return (s32)((value >> shift) & 1)
 
 /* Advances the three-slot ring at +0x398, storing the previous value of +0x394. */
 void mothership_push_path_history(Moby *moby, s16 newValue) {
-    char *state = moby->pvars;
-    s16 ringPos = *(s16 *)(state + 0x39E);
-    u16 oldValue = *(u16 *)(state + 0x394);
+    MothershipPushVars *state = moby->pvars;
+    s16 ringPos = state->unk_39E;
+    u16 oldValue = state->unk_394;
     int byteOffset;
     int nextPos;
 
     nextPos = (ringPos + 1) % 3;
     byteOffset = nextPos * 2;
-    *(s16 *)(state + 0x39E) = nextPos;
-    *(s16 *)(state + byteOffset + 0x398) = oldValue;
-    *(s16 *)(state + 0x394) = newValue;
+    state->unk_39E = nextPos;
+    *(s16 *)((char *)state + byteOffset + 0x398) = oldValue;
+    state->unk_394 = newValue;
 }
 
 /* func_L23_004190C8 is defined in L23_004190C8-g8.c. */
@@ -153,22 +190,22 @@ extern float math_fabs(float);
 
 /* Relatches the first measure when the incoming one has moved at least a tenth away. */
 void mothership_relatch_first_measure(Moby *moby, float *newMeasure) {
-    char *state = moby->pvars;
+    MothershipRelatchVars *state = moby->pvars;
 
-    if (!(math_fabs(*(float *)(state + 0x5D0) - *newMeasure) < 0.1f)) {
-        *(float *)(state + 0x5D0) = *newMeasure;
-        *(s32 *)(state + 0x5CC) = 0;
-        *(s32 *)(state + 0x5DC) = 0;
+    if (!(math_fabs(state->unk_5D0 - *newMeasure) < 0.1f)) {
+        state->unk_5D0 = *newMeasure;
+        state->unk_5CC = 0;
+        state->unk_5DC = 0;
     }
 }
 
 /* Clears three words of the state at +0x68. */
 void mothership_clear_measure_flags(Moby *moby) {
-    char *state = moby->pvars;
+    MothershipVars *state = moby->pvars;
 
-    *(s32 *)(state + 0x5CC) = 0;
-    *(s32 *)(state + 0x5C8) = 0;
-    *(s32 *)(state + 0x5DC) = 0;
+    state->unk_5CC = 0;
+    state->unk_5C8 = 0;
+    state->unk_5DC = 0;
 }
 
 /* Returns the new value in $f0. Declared void, the call leaves $f0 free and the measure
@@ -178,27 +215,27 @@ extern float math_step_value_toward_target(float *, float *, float, float, float
 /* Springs the second measure toward its target, doubles the word at +0x74, and latches the
  * measure once it is within a tenth of the target. */
 void mothership_spring_second_measure(Moby *moby) {
-    char *state = moby->pvars;
+    MothershipSpringVars *state = moby->pvars;
 
-    if (*(s32 *)(state + 0x5D8) != 0)
+    if (state->unk_5D8 != 0)
         return;
-    math_step_value_toward_target((float *)(state + 0x588), (float *)(state + 0x58C), *(float *)(state + 0x5D4),
+    math_step_value_toward_target(&state->unk_588, &state->unk_58C, state->unk_5D4,
                   0.016666668f, 0.016666668f, 0.40833336f);
-    *(float *)(state + 0x74) *= 2.0f;
-    if (math_fabs(*(float *)(state + 0x588) - *(float *)(state + 0x5D4)) < 0.1f) {
-        *(s32 *)(state + 0x5D8) = 1;
-        *(s32 *)(state + 0x58C) = 0;
+    state->unk_74 *= 2.0f;
+    if (math_fabs(state->unk_588 - state->unk_5D4) < 0.1f) {
+        state->unk_5D8 = 1;
+        state->unk_58C = 0;
     }
 }
 
 /* The same relatch as the first measure, for the second one and its own flags. */
 void mothership_relatch_second_measure(Moby *moby, float *newMeasure) {
-    char *state = moby->pvars;
+    MothershipRelatchVars *state = moby->pvars;
 
-    if (!(math_fabs(*(float *)(state + 0x5D4) - *newMeasure) < 0.1f)) {
-        *(float *)(state + 0x5D4) = *newMeasure;
-        *(s32 *)(state + 0x58C) = 0;
-        *(s32 *)(state + 0x5D8) = 0;
+    if (!(math_fabs(state->unk_5D4 - *newMeasure) < 0.1f)) {
+        state->unk_5D4 = *newMeasure;
+        state->unk_58C = 0;
+        state->unk_5D8 = 0;
     }
 }
 
@@ -294,7 +331,7 @@ extern s32 g_effect_pools[3][60];
  * the 0xF0 factor and the count array; and an explicit row (rather than D[i][j] in the inner
  * loop) keeps the multiply ahead of the counter increment, so the counter stays in place. */
 void part_reset_effect_pools(Moby *moby) {
-    char *state = moby->pvars;
+    DamoselPartResetVars *state = moby->pvars;
     s32 i, j;
 
     g_effect_pool_total = 0;
@@ -306,8 +343,8 @@ void part_reset_effect_pools(Moby *moby) {
         for (j = 0x31; j >= 0; j--)
             row[j] = 0;
     }
-    g_effect_pool_limits[3] = *(s16 *)(state + 0x2FE);
-    g_effect_pool_limits[2] = *(s16 *)(state + 0x2FA);
+    g_effect_pool_limits[3] = state->unk_2FE;
+    g_effect_pool_limits[2] = state->unk_2FA;
     g_effect_pool_limits[0] = 0;
     g_effect_pool_limits[1] = 0;
 }

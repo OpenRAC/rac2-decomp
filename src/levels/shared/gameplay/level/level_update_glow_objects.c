@@ -1,5 +1,7 @@
-#include "names.h"
-extern char g_hero_state[];
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+
 extern int g_game_l00_mode __attribute__((sda));
 
 extern void SpawnHeroItemMobies(void);
@@ -12,17 +14,6 @@ extern void level_fade_glow_colors(void);
 
 #ifndef RAC2_T_BASE_2A
 #define RAC2_T_BASE_2A
-typedef struct {
-    unsigned char pad0[0x1270];
-    void *f1270;
-    void *f1274;
-    unsigned char pad1[0x12C0 - 0x1278];
-    void *f12C0;
-    unsigned char pad2[0x1360 - 0x12C4];
-    void *f1360;
-    void *f1364;
-    void *f1368;
-} Base_2A;
 #endif
 
 #ifndef RAC2_T_REC_1BCAC0
@@ -43,21 +34,21 @@ extern RecordView g_tutorial_probe_context;
 void level_update_glow_objects(char *object)
 {
     int i;
-    void *listObject;
+    Moby *listObject;
     unsigned short flags;
 
     if (g_game_l00_mode != 2 && g_game_l00_mode != 6)
         return;
 
-    if (((Base_2A *)g_hero_state)->f12C0 == 0)
+    if (g_hero.items[2].moby == 0)
         SpawnHeroItemMobies();
 
     for (i = 0; i < g_tutorial_probe_context.count; i++) {
         listObject = g_tutorial_probe_context.list[i];
-        if (listObject != 0 && (*(short *)((char *)listObject + 0xAA) == 0x50A /* moby class 1290 */ ||
-                          *(short *)((char *)listObject + 0xAA) == 0xD54 /* moby class 3412 */)) {
-            flags = *(unsigned short *)((char *)listObject + 0x34);
-            *(unsigned short *)((char *)listObject + 0x34) = flags | 0x800;
+        if (listObject != 0 && (listObject->oclass == 0x50A /* moby class 1290 */ ||
+                          listObject->oclass == 0xD54 /* moby class 3412 */)) {
+            flags = listObject->flags;
+            listObject->flags = flags | 0x800;
         }
     }
 
@@ -66,38 +57,38 @@ void level_update_glow_objects(char *object)
     level_fade_glow_colors();
 
     {
-        void *listObject;
-        Base_2A *hero = (Base_2A *)g_hero_state;
+        Moby *listObject;
+        Hero *hero = &g_hero;
 
-        listObject = hero->f12C0;
+        listObject = hero->items[2].moby;
         if (listObject != 0) {
-            flags = *(unsigned short *)((char *)listObject + 0x34);
-            *(unsigned short *)((char *)listObject + 0x34) = flags & 0xFFFE;
+            flags = listObject->flags;
+            listObject->flags = flags & 0xFFFE;
         }
-        listObject = hero->f1270;
+        listObject = hero->items[1].moby;
         if (listObject != 0) {
-            flags = *(unsigned short *)((char *)listObject + 0x34);
-            *(unsigned short *)((char *)listObject + 0x34) = flags & 0xFFFE;
+            flags = listObject->flags;
+            listObject->flags = flags & 0xFFFE;
         }
-        listObject = hero->f1274;
+        listObject = hero->items[1].moby2;
         if (listObject != 0) {
-            flags = *(unsigned short *)((char *)listObject + 0x34);
-            *(unsigned short *)((char *)listObject + 0x34) = flags & 0xFFFE;
+            flags = listObject->flags;
+            listObject->flags = flags & 0xFFFE;
         }
-        listObject = hero->f1360;
+        listObject = hero->items[4].moby;
         if (listObject != 0) {
-            flags = *(unsigned short *)((char *)listObject + 0x34);
-            *(unsigned short *)((char *)listObject + 0x34) = flags & 0xFFFE;
+            flags = listObject->flags;
+            listObject->flags = flags & 0xFFFE;
         }
-        listObject = hero->f1364;
+        listObject = hero->items[4].moby2;
         if (listObject != 0) {
-            flags = *(unsigned short *)((char *)listObject + 0x34);
-            *(unsigned short *)((char *)listObject + 0x34) = flags & 0xFFFE;
+            flags = listObject->flags;
+            listObject->flags = flags & 0xFFFE;
         }
-        listObject = hero->f1368;
+        listObject = *(void * *)((char *)(u8 *)hero + 0x1368);
         if (listObject != 0) {
-            flags = *(unsigned short *)((char *)listObject + 0x34);
-            *(unsigned short *)((char *)listObject + 0x34) = flags & 0xFFFE;
+            flags = listObject->flags;
+            listObject->flags = flags & 0xFFFE;
         }
     }
 }

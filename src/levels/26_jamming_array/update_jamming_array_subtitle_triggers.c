@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern void moby_set_state(char *, int, int);
 extern int subtitle_request_voice_line(int, int);
@@ -11,7 +12,6 @@ typedef struct {
     unsigned int time, levels;
 } SubtitleHistory;
 extern SubtitleHistory g_subtitle_history[];
-extern int g_hero_current_state NOT_SDA;
 extern int g_frame_l26_counter[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 
@@ -58,7 +58,7 @@ void UpdateJammingArraySubtitleTriggers(char *moby) {
         if (g_progress_statistics.f1a4 == 0 ||
             0x1A5E0u <
                 (unsigned int)(g_frame_counter[0] - g_progress_statistics.f1a8)) {
-            if (g_hero_current_state == 0 && g_frame_l26_counter[0] >= 0x4B1) {
+            if (g_hero.state.current == HERO_STATE_IDLE && g_frame_l26_counter[0] >= 0x4B1) {
                 unsigned int flags = g_subtitle_history[12].levels;
                 mask = 1u << g_current_map_index[0];
                 if ((flags & mask) == 0) {

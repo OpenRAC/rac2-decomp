@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/teleporter.h"
 
 typedef int Quad __attribute__((mode(TI)));
 extern float g_teleporter_child_height_offset __attribute__((sda));
@@ -12,8 +13,8 @@ extern void FastVecAdd(void *, void *, void *);
 void teleporter_update_orbiting_children(Moby *object)
 {
     Quad displacement;
-    u8 *state=object->pvars;
-    u8 **slot=(u8 **)(state+0x14);
+    TeleporterVars *state=object->pvars;
+    u8 **slot=(u8 **)&state->unk_10[1];
     int left=2;
     do {
         float distance;
@@ -25,11 +26,11 @@ void teleporter_update_orbiting_children(Moby *object)
         yaw=g_teleporter_child_yaw_degrees*0.017453294f;
         *(float *)(child+0x18)=height;
         *(float *)(*slot+0xF4)=yaw;
-        distance=*(float *)(state+0x20)*2.4f-1.2f;
+        distance=state->distance*2.4f-1.2f;
         euler_rotation_basis(*slot+0xC0,*slot+0xF0);
         vec_scale_to_length(&displacement,*slot+0xC0,distance);
         FastVecAdd(*slot+0x10,*slot+0x10,&displacement);
-        *(float *)(*slot+0xF4)=*(float *)(state+0x24)*-1.0471977f-0.3490659f;
+        *(float *)(*slot+0xF4)=state->unk_24*-1.0471977f-0.3490659f;
         euler_rotation_basis(*slot+0xC0,*slot+0xF0);
         slot++;
     } while (--left>=0);

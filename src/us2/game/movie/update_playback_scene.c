@@ -1,6 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 #define scene (&D_001B8840)
 #define state (&D_00152C00)
 #define W(p,o) (*(int *)((char *)(p)+(o)))
@@ -101,7 +103,7 @@ typedef struct {
     float forward[4], right[4], up[4];
 } PlaybackCamera;
 extern PlaybackCamera g_active_camera;
-extern char g_hero_joint_buffer[], g_hero_state[];
+extern char g_hero_joint_buffer[];
 extern char g_scene_skip_table[], g_hero_class_slot_flags[];
 extern char g_robot_part_ids_c[] __attribute__((sda));
 extern char *g_moby_pool_end[] __attribute__((sda));
@@ -119,7 +121,6 @@ extern int g_mode_change_flag __attribute__((sda));
 extern int g_frontend_done_flag __attribute__((sda));
 extern int g_current_game_mode __attribute__((sda));
 extern unsigned int g_equipment_bits[] __attribute__((sda));
-extern short g_hud_offset_flag;
 extern float g_hero_attach_offset[] SDATA(D_001AC1B0);
 extern float g_companion_attach_offset[] SDATA(D_001AC1C0);
 extern void game_reset_frame_counters(void), moby_update_visible_objects(void), snd_run_callbacks(void);
@@ -144,7 +145,6 @@ extern s32 UpdateSoundVoices(void);
 extern short snd_pump_music_and_disc_read(int);
 extern int sceGsSyncV(int);
 extern s32 snd_resume_music_stream(void);
-extern PlaybackMoby *CreateMoby(int);
 extern void SetCamera5Pose(void *,void *,int,int,int);
 extern float fast_arc_tan(float,float), math_fabs(float);
 extern float fast_vec_dist(void *,void *), vec_distance_xy(void *,void *);
@@ -349,7 +349,7 @@ int UpdatePlaybackScene_us2(void)
                         if(p) {
                             if(state->mode==0) {
                                 int offset,color;
-                                offset=g_hud_offset_flag ? 144 : -18;
+                                offset=g_hero.pack_disabled ? 144 : -18;
                                 if(scene->frame<504-offset) {
                                     color=(int)((scene->frame-(360.0f-offset))*1.5f);
                                     if(color>255) color=255;
@@ -408,21 +408,21 @@ int UpdatePlaybackScene_us2(void)
             state->object->opacity=255;
             state->object->update_state=0;
             if (state->curve_index>=0) {
-                char *global;
+                Hero *global;
                 state->hero=CreateMoby(0);
-                global=g_hero_state;
+                global=&g_hero;
                 state->hero->draw_distance=0x1FF;
                 state->hero->opacity=255;
                 state->hero->update_state=0;
                 state->hero->flags|=6;
-                state->hero->color_data=*(unsigned long long *)(P(global,0x2290)+0x38);
-                if (B(g_hero_class_slot_flags,0)!=255 && H(global,0x24FC)==0) {
+                state->hero->color_data=global->moby->light;
+                if (B(g_hero_class_slot_flags,0)!=255 && global->pack_disabled==0) {
                     state->companion=CreateMoby(10);
                     state->companion->draw_distance=0x1FF;
                     state->companion->opacity=255;
                     state->companion->update_state=0;
                     state->companion->flags|=6;
-                    state->companion->color_data=*(unsigned long long *)(P(global,0x2290)+0x38);
+                    state->companion->color_data=global->moby->light;
                 } else state->companion=0;
             }
             SetCamera5Pose(g_active_camera.position,g_active_camera.rotation,1,0,0);

@@ -471,7 +471,7 @@ fail:
 #undef IN
 
 typedef int HeroQuad __attribute__((mode(TI)));
-extern char g_hero_state[];
+extern char g_hero[];
 extern unsigned char g_item_slot_to_record[];
 extern char g_hero_attached_moby_buffers[];
 extern int get_ammo(int);
@@ -524,7 +524,7 @@ typedef struct WeaponInfo {
     char pad34[0xAC];
 } WeaponInfo;
 
-/* The hero block (D_00189E20), the fields func_L01_002B0318 uses. */
+/* The hero block (g_hero), the fields func_L01_002B0318 uses. */
 typedef struct HeroState {
     char pad00[0x90];
     HeroQuad position;          /* 0x90 */
@@ -567,11 +567,11 @@ void hero_update_attached_mobys(void)
     int weaponId, animation;
     int i;
 
-    hero = (HeroState *)g_hero_state;
+    hero = (HeroState *)g_hero;
     if (hero->f22B8 && hero->f22BA && !get_ammo(-1))
         cancel_hero_item_animation();
     for (i = 0; i < 2; i++) {
-        HeroState *player = (HeroState *)g_hero_state;
+        HeroState *player = (HeroState *)g_hero;
         Moby **slot = &player->attached[i];
 
         if (*slot) {
@@ -589,7 +589,7 @@ void hero_update_attached_mobys(void)
                 }
             }
             {
-                HeroState *owner = (HeroState *)g_hero_state;
+                HeroState *owner = (HeroState *)g_hero;
 
                 AdvanceAndDecodeAnimationFrames(owner->moby, *slot);
                 if (owner->attachedMode) {
@@ -597,7 +597,7 @@ void hero_update_attached_mobys(void)
                         ApproachValue(&(*slot)->fade, 0.0f, 0.25f);
                     else
                         ApproachValue(&(*slot)->fade, 0.0f, 0.07f);
-                    hero = (HeroState *)g_hero_state;
+                    hero = (HeroState *)g_hero;
                     if ((*slot)->fade == 0.0f) {
                         release_moby_animation_slot(hero->moby, slot);
                         return;
@@ -614,8 +614,8 @@ void hero_update_attached_mobys(void)
             }
         }
     }
-    matrix = ((HeroState *)g_hero_state)->matrix;
-    state = (HeroState *)g_hero_state;
+    matrix = ((HeroState *)g_hero)->matrix;
+    state = (HeroState *)g_hero;
     {
         Moby *moby = state->moby;
 
@@ -641,11 +641,11 @@ extern void hero_clear_queued_anim(void);
 extern void func_002A677C(int a0);
 extern s32 SetHeroMoveState(int a0, int a1);
 extern void hero_l01_update_blend_channels(void);
-extern char g_hero_state[];
+extern char g_hero[];
 
 /* Switches the hero to a new mode and a new moby, and resets the hero's state for it. */
 void hero_switch_mode_and_moby(int mode, int move_state, int new_moby) {
-    char *old_hero = g_hero_state;
+    char *old_hero = g_hero;
 
     cancel_hero_item_animation();
     old_hero[0x22B6] = 1;
@@ -659,7 +659,7 @@ void hero_switch_mode_and_moby(int mode, int move_state, int new_moby) {
     hero_clear_tracked_slots();
     attachment_reset_all();
     {
-        char *hero_for_mode = g_hero_state;
+        char *hero_for_mode = g_hero;
 
         *(unsigned char *)(hero_for_mode + 0x22B4) = mode;
         *(int *)(hero_for_mode + 0xC14) = new_moby;
@@ -667,7 +667,7 @@ void hero_switch_mode_and_moby(int mode, int move_state, int new_moby) {
     }
     hero_l01_update_blend_channels();
     {
-        char *hero_for_state = g_hero_state;
+        char *hero_for_state = g_hero;
 
         *(float *)(hero_for_state + 0x250) = *(float *)(hero_for_state + 0x258);
         *(float *)(hero_for_state + 0x254) = *(float *)(hero_for_state + 0x25C);

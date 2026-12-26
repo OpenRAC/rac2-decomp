@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
 /* The resident word the hero's key is read from; an array so the load keeps the
  * two-instruction `lui`/`lw` form instead of reusing the destination as the base. */
-extern u32 g_hero_moby[];
 
 /* The two resident slots this object can own; the hero's key selects the lower one.
  * Both addresses differ between the level-22 and level-23 placements, so they are
@@ -43,7 +43,7 @@ u8 *keyed_object_create(u8 *hero, TI128 *position) {
 
     obj = CreateMoby(0x5F3 /* moby class 1523 */);
     slot = &g_charged_shot_moby_other;
-    if (hero == (u8 *)g_hero_moby[0]) {
+    if (hero == (u8 *)(u32)g_hero.moby) {
         slot = &g_charged_shot_moby_player;
     }
     if (obj != 0 && *slot == 0) {
@@ -65,7 +65,7 @@ u8 *keyed_object_create(u8 *hero, TI128 *position) {
         *(s16 *)(payload + 0x2C) = gfx_add_point_light(position, 0, 0.0f, 0.0f);
     }
     if (g_hero_flag_a != 0) {
-        obj->flags = obj->flags | 0x100;
+        obj->flags = obj->flags | MOBY_OWN_MATRIX;
         *(TI128 *)obj->rot_rows = *(TI128 *)(hero + 0xC0);
         *(TI128 *)obj->rot_rows[1] = *(TI128 *)(hero + 0xD0);
         *(TI128 *)obj->rot_rows[2] = *(TI128 *)(hero + 0xE0);

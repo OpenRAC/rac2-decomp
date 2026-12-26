@@ -1,5 +1,6 @@
 /* func_L00_003F5F90: store a fresh trail sample in the source's slot (sibling of func_L00_003A8E28). */
 #include "common.h"
+#include "structs/hero.h"
 typedef int qword __attribute__((mode(TI)));
 typedef union { qword q; float f[4]; } Vec;
 
@@ -29,7 +30,6 @@ typedef struct {
     Source *source;     /* 0x68 */
 } Actor;
 
-extern int g_hero_current_state __attribute__((nosda));
 extern int g_hero_locked_flag MACRO_ADDR;
 extern short g_vaporizer_trail_sample_count __attribute__((sda));
 extern char *level_get_slot_body(int, int);
@@ -49,7 +49,7 @@ void vaporizer_bolt_start_trail_sample(Actor *self)
     char *base;
 
     source = self->source;
-    if (g_hero_current_state == 0x1D) return;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) return;
     base = level_get_slot_body(MOBY_CLASS_VAPORIZER, source->id);
     slots = (Slot *)(base + *level_get_slot_header(MOBY_CLASS_VAPORIZER, source->id));
     vec_scale_to_length(&m, source, 1.0f);

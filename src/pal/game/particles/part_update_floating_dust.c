@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "structs/hero.h"
 extern void vec_transform_or_copy(char *, char *);
 extern void FastVecScale(char *, char *, float);
 extern void vec_scale_to_length(char *, char *, float);
@@ -15,7 +16,6 @@ extern float FastSin(float);
 extern void part_kill(char *);
 extern int g_game_time __attribute__((sda));
 extern char g_active_camera[];
-extern char g_hero_position[];
 extern float fast_vec_dist(char *, char *);
 extern void FastVecSub(char *, char *, char *);
 
@@ -31,7 +31,7 @@ void part_update_floating_dust_pal(char *p)
     FastVecScale(d, d, 0.9f);
     *(float *)(d + 8) -= *(float *)(d + 12);
     FastVecAdd(position, position, d);
-    hero = g_hero_position;
+    hero = &g_hero.motion;
     if (fast_vec_dist(position, hero) < 1.05f) {
       base = hero - 128;
       if (*(float *)(base + 0x170) != 0) {

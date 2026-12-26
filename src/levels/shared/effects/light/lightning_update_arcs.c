@@ -1,6 +1,17 @@
 /* func_L00_003D3388: a unit of its own for -frac2-qcopy -frac2-qcopy-barrier. */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct LightningVars {
+    /* 0x00 */ u8 pad_00[0xA];
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ u8 pad_20[0x10];
+    /* 0x30 */ f32 unk_30[4];
+} LightningVars;
+
 typedef int ArcQuad __attribute__((mode(TI)));
 typedef union { ArcQuad q; float f[4]; } ArcVector;
 extern short g_lightning_arc_timers[] MACRO_ADDR;
@@ -21,16 +32,16 @@ extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void 
 void lightning_update_arcs(Moby *object)
 {
     ArcVector local, direction, position, eye, delta[5];
-    char *data = object->pvars;
+    LightningVars *data = object->pvars;
     int i, j;
     int shortArc;
     float angle, turn, sign, ratio;
     float scale;
-    if (*(short *)(data + 0xA) == 0) return;
-    qcopy(&direction, data + 0x30);
+    if (data->unk_0A == 0) return;
+    qcopy(&direction, data->unk_30);
     for (i = 0; i < 6; i++) {
         scale = g_lightning_arc_scale;
-        qcopy(&position, data + 0x10);
+        qcopy(&position, data->unk_10);
         if (FastDecTimer(&g_lightning_arc_timers[i])) {
             g_lightning_arc_alphas[i] = 0;
             if (i < 4) {

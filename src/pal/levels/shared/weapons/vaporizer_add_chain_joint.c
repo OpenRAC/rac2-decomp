@@ -5,6 +5,15 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct VaporizerVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s16 unk_18;
+    /* 0x1A */ s16 unk_1A;
+    /* 0x1C */ u8 pad_1C[0x4];
+    /* 0x20 */ s16 unk_20;
+} VaporizerVars;
+
 extern char *level_get_slot_body(int a0, int a1);
 
 extern void vaporizer_set_chain_joint_offset(char *rec, int index);
@@ -35,17 +44,17 @@ typedef struct {
    reloaded chain pointer at every store, as retail's addu order shows. */
 void vaporizer_add_chain_joint_pal(Moby *object, char *position)
 {
-    char *state = object->pvars;
-    char **table = (char **)level_get_slot_body(0xc04, *(short *)(state + 0x1a));
-    short index = *(short *)(state + 0x20);
+    VaporizerVars *state = object->pvars;
+    char **table = (char **)level_get_slot_body(0xc04, state->unk_1A);
+    short index = state->unk_20;
     char **entry;
     int offset = index * 0x30;
-    entry = (char **)((*(short *)(state + 0x18) << 2) + (int)table);
+    entry = (char **)((state->unk_18 << 2) + (int)table);
     qcopy(((L00Joint *)(offset + (int)*entry))->position, position);
     ((L00Joint *)(offset + (int)*entry))->angle = math_wrap_angle_to_pi(IntToFloat(index) * 0.017453294f * g_vaporizer_joint_angle_step);
     ((L00Joint *)(offset + (int)*entry))->f28 = math_random_float_range(g_vaporizer_joint_angle_min, g_vaporizer_joint_angle_max) * 0.017453294f;
     ((L00Joint *)(offset + (int)*entry))->length = g_vaporizer_joint_length;
     ((L00Joint *)(offset + (int)*entry))->f2c = math_random_signed_float_range(g_vaporizer_joint_spin_min, g_vaporizer_joint_spin_max) * 0.020000001f;
     vaporizer_set_chain_joint_offset(*entry, index);
-    (*(unsigned short *)(state + 0x20))++;
+    ((unsigned short)state->unk_20)++;
 }

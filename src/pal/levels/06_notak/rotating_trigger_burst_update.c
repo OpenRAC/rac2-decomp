@@ -35,7 +35,7 @@ void rotating_trigger_burst_update_pal(Moby *moby)
             }
             moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         *(L06_7270TI *)impulse = 0;

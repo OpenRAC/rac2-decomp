@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int HeroQ __attribute__((mode(TI)));
-typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
-extern unsigned char g_hero_state[];
 
 extern char *g_moby_instance_table;
 
@@ -50,7 +49,7 @@ void lightning_l16_beam_update_pal(Moby *object)
         if (object->state == 1) {
             target = g_moby_instance_table + *(int *)(state + 1576) * 256;
             if (target == 0 || *(unsigned char *)(target + 32) == 254 || *(unsigned char *)(target + 32) == 253) {
-                if (IsPointInCuboid((&((Hero *)g_hero_state)->c[128]), *(int *)(state + 1632))) {
+                if (IsPointInCuboid((&g_hero.motion), *(int *)(state + 1632))) {
                     clear_link(state);
                     object->state = 2;
                     goto active;

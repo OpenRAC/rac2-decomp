@@ -28,7 +28,7 @@ void spark_l06_effect_update_pal(Moby *moby) {
         float scale;
         *(u128 *)pos = 0;
         pos[2] = 3.75f;
-        scale = moby->scale / *(float *)(moby->pclass + 0x24);
+        scale = moby->scale / moby->pclass->scale;
         pos[2] *= scale;
         part_spawn_object_following_effect(pos, moby, 0x300033FF, -1, 1, -1, 0, scale * 525000.0f, 0.75f, -1);
         part_spawn_object_following_effect(pos, moby, 0x280033FF, -1, 0, -1, 0, scale * 525000.0f, 0.75f, -1);
@@ -38,7 +38,7 @@ void spark_l06_effect_update_pal(Moby *moby) {
     }
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) && *(int *)vars == 0) moby_set_state(moby, 2, -1);
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, &g_spark_effect_param_a, &g_spark_effect_param_b, &g_spark_effect_param_c, 0xFFFF, 0, -1, 6, 0xFF, 0xFF, 0);

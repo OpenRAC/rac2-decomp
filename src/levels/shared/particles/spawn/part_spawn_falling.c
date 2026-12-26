@@ -1,6 +1,8 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "structs/hit_descriptor.h"
+#include "pvars/trooper.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
 typedef union {
@@ -22,7 +24,6 @@ extern int coll_sweep_from_object(void *moby, void *start, int flags, int first,
                                   f32 damage, f32 scale);
 extern void *part_spawn_scaling(void *position, void *velocity, unsigned int color, int end_color, int life,
                                 int size_start, int size_gain, int adds);
-extern f32 g_hero_position[];
 extern float g_falling_part_hero_range __attribute__((sda));
 extern float g_falling_l09_part_drop __attribute__((sda)); /* how far below a joint it looks */
 extern float g_falling_part_sweep_radius __attribute__((sda));
@@ -41,7 +42,7 @@ void part_spawn_falling(Moby *moby)
 
     for (i = 5; i < 8; i++) {
         moby_transform_joint_to_world(moby, i, &position);
-        if (vec_distance_xy(&position, g_hero_position) < g_falling_part_hero_range) {
+        if (vec_distance_xy(&position, (&g_hero.motion)) < g_falling_part_hero_range) {
             /* velocity: here the place to look at. */
             qcopy(&velocity, &position);
             velocity.f[2] -= g_falling_l09_part_drop;
@@ -139,24 +140,6 @@ void enemy_step_animation(Moby *moby)
 /* ---- The Megacorp trooper ---- */
 
 /* The own data of the trooper's legs, as far as this file reads it. */
-typedef struct {
-    u8 unk_000[0x2E0];
-    /* 0x2E0 */ s16 spawn_timer; /* the timers are in frames */
-    /* 0x2E2 */ s16 timer_2E2;
-    u8 unk_2E4[2];
-    /* 0x2E6 */ s16 timer_2E6;
-    /* 0x2E8 */ u16 rearm_timer;
-    /* 0x2EA */ u8 wants_delay; /* set the spawn timer again when it is short */
-    u8 unk_2EB[0xD];
-    /* 0x2F8 */ s32 smooth_target; /* passed to value_set_and_smooth (assumed) */
-    u8 unk_2FC[6];
-    /* 0x302 */ u8 is_out; /* the two functions below leave it out (assumed) */
-    u8 unk_303[0x11D];
-    /* 0x420 */ s32 squad_value; /* its meaning is not known */
-    u8 unk_424[0xC];
-    /* 0x430 */ u8 smooth_state[4]; /* the size is not known */
-} TrooperVars;
-
 extern int g_trooper_rearm_threshold __attribute__((sda));
 extern int g_trooper_spawn_delay_min __attribute__((sda));
 extern int g_trooper_spawn_delay_max __attribute__((sda));
@@ -181,7 +164,7 @@ int trooper_legs_count_with_value(Moby *moby, int wanted_value)
     }
     /* The first entry has none before it to look at. */
     for (id = g_track_entry_table[moby->group];
-         (moby->group != 0xFF) && (moby->group <= g_max_l09_group_id) && (id != 0)
+         (moby->group != MOBY_NO_GROUP) && (moby->group <= g_max_l09_group_id) && (id != 0)
              && (((id != 0) && ((s16)id[-1] >= 0)) || (id == g_track_entry_table[moby->group]));
          id++) {
         member = D_L09_001B285C_1[0] + (*id & 0x7FFF);
@@ -190,8 +173,8 @@ int trooper_legs_count_with_value(Moby *moby, int wanted_value)
         }
         vars = member->pvars;
         if (member->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
-            if ((vars != 0) && ((vars->is_out ^ 1) & 1)) {
-                if (vars->squad_value == wanted_value) {
+            if ((vars != 0) && ((vars->wake_flags ^ 1) & TROOPER_WAITS_FOR_WAKE)) {
+                if (vars->squad == wanted_value) {
                     count++;
                 }
             }
@@ -210,7 +193,7 @@ int trooper_legs_find_largest_value(Moby *moby)
     int value;
 
     for (id = g_track_entry_table[moby->group];
-         (moby->group != 0xFF) && (moby->group <= g_max_l09_group_id) && (id != 0)
+         (moby->group != MOBY_NO_GROUP) && (moby->group <= g_max_l09_group_id) && (id != 0)
              && (((id != 0) && ((s16)id[-1] >= 0)) || (id == g_track_entry_table[moby->group]));
          id++) {
         member = D_L09_001B285C_1[0] + (*id & 0x7FFF);
@@ -219,8 +202,8 @@ int trooper_legs_find_largest_value(Moby *moby)
         }
         vars = member->pvars;
         if (member->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
-            if ((vars != 0) && (vars->is_out == 0)) {
-                value = vars->squad_value;
+            if ((vars != 0) && (vars->wake_flags == 0)) {
+                value = vars->squad;
                 if (value >= largest) {
                     largest = value;
                 }
@@ -235,22 +218,22 @@ void trooper_rearm_spawn_timers(Moby *moby)
 {
     TrooperVars *vars = moby->pvars;
 
-    if (vars->wants_delay != 0) {
-        vars->wants_delay = 0;
-        if (vars->spawn_timer < g_trooper_rearm_threshold) {
-            vars->spawn_timer = math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max);
+    if (vars->was_woken != 0) {
+        vars->was_woken = 0;
+        if (vars->alert_timer < g_trooper_rearm_threshold) {
+            vars->alert_timer = math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max);
         }
     }
-    if (FastDecTimer(&vars->spawn_timer) == 0) {
-        vars->rearm_timer = g_trooper_rearm_timer_init;
+    if (FastDecTimer(&vars->alert_timer) == 0) {
+        vars->look_timer = g_trooper_rearm_timer_init;
     }
-    FastDecTimer(&vars->timer_2E2);
-    FastDecTimer(&vars->timer_2E6);
-    FastDecTimer(&vars->rearm_timer);
+    FastDecTimer(&vars->unk_2E2);
+    FastDecTimer(&vars->rest_timer);
+    FastDecTimer(&vars->look_timer);
     if (moby->state_time <= 0xFFFE) {
         moby->state_time = moby->state_time + 1;
     }
-    value_set_and_smooth(vars->smooth_target, vars->smooth_state, 4, 1, 1.9f);
+    value_set_and_smooth(vars->torso, &vars->torso_joint, 4, 1, 1.9f);
 }
 
 /* ---- A projectile ---- */

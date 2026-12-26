@@ -1,29 +1,24 @@
 /* func_PAL_L01_003BFAF4, the PAL copy of func_L01_003BBF68: the same C with 50 Hz timings. */
 #include "common.h"
 #include "structs/moby.h"
-typedef struct {
-    char pad0[0x80];
-    float pos[4];
-    char pad90[0x60];
-    float vel[4];
-    char pad100[0x10];
-    float v110[4], v120[4], v130[4];
-    char pad140[0xB0];
-    short control;
-    char pad1F2[0x12A];
-    float f31C;
-    char pad320[0x1C];
-    char *obj;
-    int active;
-    char pad344[0x1F4C];
-    int query;
-    int action;
-    char pad2298[0x1D];
-    char flag;
-    char pad22B6[0x216];
-    int f24CC;
-} Hero;
-extern Hero g_hero_state;
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct OozlaHeroGrabberVars {
+    /* 0x00 */ u8 pad_00[0x34];
+    /* 0x34 */ u8 unk_34;
+    /* 0x35 */ u8 pad_35[0x1B];
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ u8 pad_54[0xC];
+    /* 0x60 */ s32 timer_60;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ s32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x4];
+    /* 0x70 */ s32 timer_70;
+    /* 0x74 */ f32 frame;
+    /* 0x78 */ s32 unk_78;
+} OozlaHeroGrabberVars;
+
 extern float g_grabber_field_value __attribute__((sda));
 extern float g_grabber_scale_factor __attribute__((sda));
 extern float moby_get_anim_value(void *);
@@ -53,56 +48,56 @@ void hero_grabber_update_pal(Moby *moby)
         char query[0x24];
         struct { float pos[4], delta[4]; } vec;
     } scratch;
-    char *state = moby->pvars;
+    OozlaHeroGrabberVars *state = moby->pvars;
     float frame = moby_get_anim_value(moby);
     switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         if (moby->next_seq != 0) anim_start_blended_pal(moby, 0, 0, 2);
         moby->ray_collision = 3;
-        moby->flags &= 0xEFFF;
-        *(int *)(state + 0x78) = -1;
+        moby->flags &= ~MOBY_IS_TARGET;
+        state->unk_78 = -1;
         break;
     case 1:
-        if (g_hero_state.obj == moby && g_hero_state.active) {
+        if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
             moby_set_state(moby, 2, -1);
-            *(int *)(state + 0x60) = FloatToInt((*(float *)(state + 0x50) * 300.0f + 2.0f) * 0.16666667f);
-            *(int *)(state + 0x78) = actuator_play_pattern(7);
+            state->timer_60 = FloatToInt((state->unk_50 * 300.0f + 2.0f) * 0.16666667f);
+            state->unk_78 = actuator_play_pattern(7);
             if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 8);
         }
         break;
     case 2:
-        if (g_hero_state.obj == moby && g_hero_state.active) {
-            *(int *)(state + 0x78) = actuator_play_pattern(4);
-        } else if (*(int *)(state + 0x78) != -1) {
-            actuator_end_looping_waves(*(int *)(state + 0x78));
-            *(int *)(state + 0x78) = -1;
+        if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
+            state->unk_78 = actuator_play_pattern(4);
+        } else if (state->unk_78 != -1) {
+            actuator_end_looping_waves(state->unk_78);
+            state->unk_78 = -1;
         }
-        if (fast_dec_word_timer(state + 0x70) && fast_dec_word_timer(state + 0x60)) {
-            if (*(int *)(state + 0x78) != -1) {
-                actuator_end_looping_waves(*(int *)(state + 0x78));
-                *(int *)(state + 0x78) = -1;
+        if (fast_dec_word_timer((char *)state + 0x70) && fast_dec_word_timer(&state->timer_60)) {
+            if (state->unk_78 != -1) {
+                actuator_end_looping_waves(state->unk_78);
+                state->unk_78 = -1;
             }
             moby_set_state(moby, 3, -1);
             PlayMobySound(0, 0, moby);
             if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 5);
-            if (g_hero_state.obj == moby && g_hero_state.active)
-                *(int *)(state + 0x78) = actuator_play_pattern(5);
+            if (g_hero.ground_moby == moby && g_hero.grounded_frames)
+                state->unk_78 = actuator_play_pattern(5);
             moby->anim_speed = g_grabber_field_value;
         }
         break;
     case 3:
-        if (*(float *)(state + 0x74) < 4.0f && frame > 4.0f) {
-            moby->flags |= 0x1000;
-            *(int *)(state + 0x64) = 500;
-            if (g_hero_state.obj == moby && g_hero_state.f31C < 0.5f) {
-                *(int *)(state + 0x78) = actuator_play_pattern(5);
-                *(int *)(state + 0x68) = 1;
+        if (state->frame < 4.0f && frame > 4.0f) {
+            moby->flags |= MOBY_IS_TARGET;
+            state->unk_64 = 500;
+            if (g_hero.ground_moby == moby && g_hero.ground_distance < 0.5f) {
+                state->unk_78 = actuator_play_pattern(5);
+                state->unk_68 = 1;
                 moby->ray_collision = -1;
             } else {
-                if (*(int *)(state + 0x78) != -1) {
-                    actuator_end_looping_waves(*(int *)(state + 0x78));
-                    *(int *)(state + 0x78) = -1;
+                if (state->unk_78 != -1) {
+                    actuator_end_looping_waves(state->unk_78);
+                    state->unk_78 = -1;
                 }
                 moby->ray_collision = 0x80000000;
             }
@@ -110,49 +105,49 @@ void hero_grabber_update_pal(Moby *moby)
         }
         break;
     case 4:
-        if (*(int *)(state + 0x68) && !math_random_int_below(11)) *(int *)(state + 0x78) = actuator_play_pattern(5);
-        if (*(float *)(state + 0x74) < 46.0f && frame > 46.0f) {
-            if (*(int *)(state + 0x68)) {
-                if (g_hero_state.f24CC < 2) hero_record_play_counters_pal();
+        if (state->unk_68 && !math_random_int_below(11)) state->unk_78 = actuator_play_pattern(5);
+        if (state->frame < 46.0f && frame > 46.0f) {
+            if (state->unk_68) {
+                if (g_hero.health.hp < 2) hero_record_play_counters_pal();
                 else {
-                    part_init_effect_record(scratch.query, moby, 1, (float)*(unsigned char *)(state + 0x34));
-                    QueueMobyImpact(g_hero_state.query, scratch.query);
+                    part_init_effect_record(scratch.query, moby, 1, (float)state->unk_34);
+                    QueueMobyImpact((int)g_hero.moby, scratch.query);
                 }
-                g_hero_state.flag = 0;
+                g_hero.hide_hero = 0;
                 hero_start_move_state_walk_or_run(0);
-                *(int *)(state + 0x68) = 0;
-                *(int *)(state + 0x70) = 100;
+                state->unk_68 = 0;
+                state->timer_70 = 100;
             }
             moby->ray_collision = 3;
-            moby->flags &= 0xEFFF;
+            moby->flags &= ~MOBY_IS_TARGET;
         }
-        if (moby->anim_flags & 2) {
-            if (*(int *)(state + 0x78) != -1) {
-                actuator_end_looping_waves(*(int *)(state + 0x78));
-                *(int *)(state + 0x78) = -1;
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
+            if (state->unk_78 != -1) {
+                actuator_end_looping_waves(state->unk_78);
+                state->unk_78 = -1;
             }
             moby_set_state(moby, 1, -1);
             if (moby->next_seq != 0) anim_start_blended_pal(moby, 0, 0, 8);
-        } else if (*(int *)(state + 0x68)) {
-            if (g_hero_state.action != 111) {
+        } else if (state->unk_68) {
+            if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                 SetHeroMoveState_pal(111, 1);
                 set_hero_animation_pal(10, 0, 8.0f);
             }
-            g_hero_state.control = 2;
+            g_hero.collision_off_frames = 2;
             qcopy(scratch.vec.pos, moby->position);
             scratch.vec.pos[2] += 2.0f;
-            FastVecSub(scratch.vec.delta, scratch.vec.pos, g_hero_state.pos);
+            FastVecSub(scratch.vec.delta, scratch.vec.pos, (&g_hero.motion));
             vec_clamp_length(scratch.vec.delta, 0.080000006f);
-            FastVecAdd(g_hero_state.pos, g_hero_state.pos, scratch.vec.delta);
-            vec_clear_128(g_hero_state.vel);
-            vec_clear_128(g_hero_state.v110);
-            vec_clear_128(g_hero_state.v120);
-            vec_clear_128(g_hero_state.v130);
-            if (*(int *)(state + 0x64) > 50) *(int *)(state + 0x64) = 50;
+            FastVecAdd((&g_hero.motion), (&g_hero.motion), scratch.vec.delta);
+            vec_clear_128((g_hero.motion.velocity));
+            vec_clear_128((g_hero.motion.displacement));
+            vec_clear_128((g_hero.motion.resolved_velocity));
+            vec_clear_128((g_hero.motion.resolved_velocity_z));
+            if (state->unk_64 > 50) state->unk_64 = 50;
         }
         break;
     }
-    moby->scale = *(float *)(moby->pclass + 0x24) * g_grabber_scale_factor;
-    moby->hit_slot = 255;
-    *(float *)(state + 0x74) = frame;
+    moby->scale = moby->pclass->scale * g_grabber_scale_factor;
+    moby->hit_slot = MOBY_NO_HIT;
+    state->frame = frame;
 }

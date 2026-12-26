@@ -1,4 +1,18 @@
 #include "common.h"
+#include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RotatingEffectVars {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ void *unk_04;
+    /* 0x08 */ void *unk_08;
+    /* 0x0C */ void *unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 pad_14[0x40];
+    /* 0x54 */ f32 phase;
+    /* 0x58 */ f32 base_height;
+} RotatingEffectVars;
+
 typedef int EffectQuad __attribute__((mode(TI)));
 typedef struct { unsigned char b[256]; } EffectSlot;
 extern EffectSlot *g_moby_l04_pool;
@@ -9,51 +23,46 @@ extern float FastAddRotations(float,float);
 extern void math_update_wrapped_angle_offset(void *,void *,void *,float,float,float);
 extern int fast_dec_word_timer(void *);
 extern void glow_ring_update(void *);
-#define EFFECT_WORD(p,o) (*(int *)((p)+(o)))
-#define EFFECT_PTR(p,o) (*(unsigned char **)((p)+(o)))
-#define EFFECT_FLOAT(p,o) (*(float *)((p)+(o)))
-#define EFFECT_FLAGS(p,o) (*(unsigned short *)((p)+(o)))
-#define EFFECT_QUAD(p,o) (*(EffectQuad *)((p)+(o)))
 /* Updates a three-part rotating effect and cycles its highlighted part. */
-void rotating_effect_update(unsigned char *m) {
-    unsigned char *s=EFFECT_PTR(m,0x68);
+void rotating_effect_update(Moby *m) {
+    RotatingEffectVars *s=m->pvars;
     float delta=0;
     int mode;
-    if(EFFECT_WORD(s,0x10)!=-1) {
-        if ((unsigned)(g_moby_l04_pool[EFFECT_WORD(s,0x10)].b[0x20]-2)>=2) return;
+    if(s->unk_10!=-1) {
+        if ((unsigned)(g_moby_l04_pool[s->unk_10].b[0x20]-2)>=2) return;
     }
-    if(m[0x20]==0) {
-        EFFECT_FLOAT(m,0x18)+=0.5f; EFFECT_FLOAT(s,0x54)=0; EFFECT_WORD(s,0)=0;
-        EFFECT_FLOAT(s,0x58)=EFFECT_FLOAT(m,0x18); m[0x30]=255; EFFECT_FLAGS(m,0x32)=127;
-        EFFECT_FLOAT(m,0x2C)=EFFECT_FLOAT(EFFECT_PTR(m,0x24),0x24);
-        EFFECT_WORD(s,4)=0; EFFECT_WORD(s,8)=0; EFFECT_WORD(s,12)=0;
-        glow_l04_ring_init(m); m[0x20]=1;
+    if(m->state==0) {
+        m->position[2]+=0.5f; s->phase=0; s->unk_00=0;
+        s->base_height=m->position[2]; m->update_dist=255; m->draw_dist=127;
+        m->scale=m->pclass->scale;
+        *(int *)&s->unk_04=0; *(int *)&s->unk_08=0; *(int *)&s->unk_0C=0;
+        glow_l04_ring_init(m); m->state=1;
     }
-    if(!EFFECT_PTR(s,4))EFFECT_PTR(s,4)=moby_create_at_parent_pose(m,(void *)0xB1C,1.0f);
-    if(!EFFECT_PTR(s,8))EFFECT_PTR(s,8)=moby_create_at_parent_pose(m,(void *)0xB1D,1.0f);
-    if(!EFFECT_PTR(s,12))EFFECT_PTR(s,12)=moby_create_at_parent_pose(m,(void *)0xB1E,1.0f);
-    if(!EFFECT_PTR(s,4)||!EFFECT_PTR(s,8)||!EFFECT_PTR(s,12))return;
-    EFFECT_FLOAT(m,0xF8)=FastAddRotations(EFFECT_FLOAT(m,0xF8),0.05235988646745682f);
-    math_update_wrapped_angle_offset(m,s+0x54,&delta,0.01f,0.10471977293491364f,EFFECT_FLOAT(s,0x58));
+    if(!s->unk_04)s->unk_04=moby_create_at_parent_pose(m,(void *)0xB1C,1.0f);
+    if(!s->unk_08)s->unk_08=moby_create_at_parent_pose(m,(void *)0xB1D,1.0f);
+    if(!s->unk_0C)s->unk_0C=moby_create_at_parent_pose(m,(void *)0xB1E,1.0f);
+    if(!s->unk_04||!s->unk_08||!s->unk_0C)return;
+    m->rot[2]=FastAddRotations(m->rot[2],0.05235988646745682f);
+    math_update_wrapped_angle_offset(m,&s->phase,&delta,0.01f,0.10471977293491364f,s->base_height);
     mode=g_game_tick_counter;
-    EFFECT_QUAD(EFFECT_PTR(s,4),0x10)=EFFECT_QUAD(m,0x10);
-    EFFECT_QUAD(EFFECT_PTR(s,8),0x10)=EFFECT_QUAD(m,0x10);
-    EFFECT_QUAD(EFFECT_PTR(s,12),0x10)=EFFECT_QUAD(m,0x10);
-    EFFECT_QUAD(EFFECT_PTR(s,4),0xF0)=EFFECT_QUAD(m,0xF0);
-    EFFECT_QUAD(EFFECT_PTR(s,8),0xF0)=EFFECT_QUAD(m,0xF0);
-    EFFECT_QUAD(EFFECT_PTR(s,12),0xF0)=EFFECT_QUAD(m,0xF0);
+    *(EffectQuad *)(((unsigned char *)s->unk_04) + 0x10)=*(EffectQuad *)m->position;
+    *(EffectQuad *)(((unsigned char *)s->unk_08) + 0x10)=*(EffectQuad *)m->position;
+    *(EffectQuad *)(((unsigned char *)s->unk_0C) + 0x10)=*(EffectQuad *)m->position;
+    *(EffectQuad *)(((unsigned char *)s->unk_04) + 0xF0)=*(EffectQuad *)m->rot;
+    *(EffectQuad *)(((unsigned char *)s->unk_08) + 0xF0)=*(EffectQuad *)m->rot;
+    *(EffectQuad *)(((unsigned char *)s->unk_0C) + 0xF0)=*(EffectQuad *)m->rot;
     switch((mode%60)/15) {
-    case 0: EFFECT_WORD(EFFECT_PTR(s,4),0x78)=0x804040FF;EFFECT_WORD(EFFECT_PTR(s,8),0x78)=0x80000040;EFFECT_WORD(EFFECT_PTR(s,12),0x78)=0x80000040;break;
-    case 1: EFFECT_WORD(EFFECT_PTR(s,4),0x78)=0x80000040;EFFECT_WORD(EFFECT_PTR(s,8),0x78)=0x804040FF;EFFECT_WORD(EFFECT_PTR(s,12),0x78)=0x80000040;break;
-    case 2: EFFECT_WORD(EFFECT_PTR(s,4),0x78)=0x80000040;EFFECT_WORD(EFFECT_PTR(s,8),0x78)=0x80000040;EFFECT_WORD(EFFECT_PTR(s,12),0x78)=0x804040FF;break;
-    case 3: EFFECT_WORD(EFFECT_PTR(s,4),0x78)=0x80000040;EFFECT_WORD(EFFECT_PTR(s,8),0x78)=0x80000040;EFFECT_WORD(EFFECT_PTR(s,12),0x78)=0x80000040;break;
+    case 0: *(int *)(((unsigned char *)s->unk_04) + 0x78)=0x804040FF;*(int *)(((unsigned char *)s->unk_08) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->unk_0C) + 0x78)=0x80000040;break;
+    case 1: *(int *)(((unsigned char *)s->unk_04) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->unk_08) + 0x78)=0x804040FF;*(int *)(((unsigned char *)s->unk_0C) + 0x78)=0x80000040;break;
+    case 2: *(int *)(((unsigned char *)s->unk_04) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->unk_08) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->unk_0C) + 0x78)=0x804040FF;break;
+    case 3: *(int *)(((unsigned char *)s->unk_04) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->unk_08) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->unk_0C) + 0x78)=0x80000040;break;
     }
     if(fast_dec_word_timer(s)) {
-        EFFECT_FLAGS(m,0x34)&=0xFFBE; EFFECT_FLAGS(EFFECT_PTR(s,4),0x34)&=0xFFBE;
-        EFFECT_FLAGS(EFFECT_PTR(s,8),0x34)&=0xFFBE; EFFECT_FLAGS(EFFECT_PTR(s,12),0x34)&=0xFFBE;
+        m->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM); *(unsigned short *)(((unsigned char *)s->unk_04) + 0x34)&=0xFFBE;
+        *(unsigned short *)(((unsigned char *)s->unk_08) + 0x34)&=0xFFBE; *(unsigned short *)(((unsigned char *)s->unk_0C) + 0x34)&=0xFFBE;
         glow_ring_update(m);
     }else{
-        EFFECT_FLAGS(m,0x34)|=0x41; EFFECT_FLAGS(EFFECT_PTR(s,4),0x34)|=0x41;
-        EFFECT_FLAGS(EFFECT_PTR(s,8),0x34)|=0x41; EFFECT_FLAGS(EFFECT_PTR(s,12),0x34)|=0x41;
+        m->flags|=MOBY_HIDDEN | MOBY_NO_ANIM; *(unsigned short *)(((unsigned char *)s->unk_04) + 0x34)|=0x41;
+        *(unsigned short *)(((unsigned char *)s->unk_08) + 0x34)|=0x41; *(unsigned short *)(((unsigned char *)s->unk_0C) + 0x34)|=0x41;
     }
 }

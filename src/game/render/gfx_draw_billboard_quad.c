@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef union { int q __attribute__((mode(TI))); f32 f[4]; } Vector;
 typedef struct { f32 matrix[16]; u32 color[4]; f32 uv[8]; u64 state[4]; } Packet;
@@ -14,7 +15,6 @@ extern void FastVecAdd(void *, void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void draw_world_quad(Packet *, s32, s32);
 extern u8 g_camera_eye_state[];
-extern u8 g_hero_state_block[];
 extern f32 g_billboard_quad_corners[][4];
 
 /* Draws a camera-facing textured square at a position, with size, offset and an optional spin. */
@@ -39,7 +39,7 @@ void gfx_draw_billboard_quad(void *position, s32 texture, u32 color, s32 kind,
     qcopy(&frame.position, position);
     FastVecSub(&frame.basis[0], g_camera_eye_state, &frame.position);
     vec_scale_to_length(&frame.basis[0], &frame.basis[0], 1.0f);
-    FastVecCross(&frame.basis[1], &frame.basis[0], g_hero_state_block);
+    FastVecCross(&frame.basis[1], &frame.basis[0], g_hero.gravity_dir);
     vec_scale_to_length(&frame.basis[1], &frame.basis[1], 1.0f);
     FastVecCross(&frame.basis[2], &frame.basis[1], &frame.basis[0]);
     if (angle != 0.0f) {

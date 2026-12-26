@@ -1,11 +1,24 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PathPlatformVars {
+    /* 0x00 */ u8 pad_00[0x88];
+    /* 0x88 */ f32 unk_88;
+    /* 0x8C */ u8 pad_8C[0x50];
+    /* 0xDC */ s32 unk_DC;
+    /* 0xE0 */ s32 path;
+    /* 0xE4 */ f32 unk_E4;
+    /* 0xE8 */ f32 unk_E8;
+    /* 0xEC */ f32 unk_EC;
+} PathPlatformVars;
+
 extern void pushable_moby_update(void *, void *, int, float, float, float);
 extern float IntToFloat(int);
 extern int PulseColor(int, int, float);
 extern void FastVecSub(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
-extern char *g_target_moby NOT_SDA;
 extern int g_current_map_index;
 extern unsigned short g_path_platform_id NOT_SDA;
 extern int g_oozla_intro_stage __attribute__((sda));
@@ -14,20 +27,20 @@ extern int g_platform_pulse_color_b;
 /* Moves a path-following moby along its route and carries anything riding on it. */
 void path_platform_update(Moby *moby) {
     float pos[4], rot[4], delta[4];
-    char *vars = moby->pvars;
+    PathPlatformVars *vars = moby->pvars;
     qcopy_nc(pos, moby->position);
     qcopy_nc(rot, moby->rot);
     switch ((unsigned char)moby->state) {
     case 0:
-    moby->flags |= 0x1000;
-    *(int *)(vars + 0xDC) |= 1;
+    moby->flags |= MOBY_IS_TARGET;
+    vars->unk_DC |= 1;
     moby->state = 1;
-    if (moby->oclass == 0xE2A /* moby class 3626 */) *(float *)(vars + 0x88) = 12.0f;
+    if (moby->oclass == 0xE2A /* moby class 3626 */) vars->unk_88 = 12.0f;
     break;
     case 1: {
-    float scale = moby->scale/ *(float *)(moby->pclass + 0x24);
-    pushable_moby_update(moby, vars + 0x50, *(int *)(vars + 0xE0), *(float *)(vars + 0xEC)*scale, *(float *)(vars + 0xE4)*scale, *(float *)(vars + 0xE8)*scale);
-    if (g_target_moby == moby && g_current_map_index == 2) g_path_platform_id = 0xFFFF;
+    float scale = moby->scale/ moby->pclass->scale;
+    pushable_moby_update(moby, (char *)vars + 0x50, vars->path, vars->unk_EC*scale, vars->unk_E4*scale, vars->unk_E8*scale);
+    if (g_hero.lock_moby == moby && g_current_map_index == 2) g_path_platform_id = 0xFFFF;
     break;
     }
     }
@@ -37,5 +50,5 @@ void path_platform_update(Moby *moby) {
     moby->glow_color = PulseColor(g_platform_pulse_color_a, g_platform_pulse_color_b, angle);
     }
     FastVecSub(delta, moby->position, pos);
-    mat_combine_and_store(vars + 0xA0, delta, rot, moby->rot);
+    mat_combine_and_store((char *)vars + 0xA0, delta, rot, moby->rot);
 }

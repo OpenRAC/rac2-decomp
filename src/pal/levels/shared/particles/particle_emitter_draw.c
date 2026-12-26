@@ -2,6 +2,28 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ParticleL04EmitterDrawVars {
+    /* 0x00 */ s16 unk_00;
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x30];
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ u8 pad_3C[0x4];
+    /* 0x40 */ s16 unk_40;
+    /* 0x42 */ s16 unk_42;
+    /* 0x44 */ u8 pad_44[0x4];
+    /* 0x48 */ f32 unk_48;
+    /* 0x4C */ f32 unk_4C;
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ s32 unk_58;
+    /* 0x5C */ u8 alpha;
+    /* 0x5D */ u8 unk_5D;
+    /* 0x5E */ u8 unk_5E;
+    /* 0x5F */ u8 rgb;
+} ParticleL04EmitterDrawVars;
+
 /* DrawEmitterParticles, the render callback that func_L04_003C3BA0
  * (L04-particle-emitter-g8.c) registers. It builds a basis facing the camera and its
  * mirror, then draws each particle of the emitter's range: two faces of the
@@ -11,10 +33,6 @@
 typedef unsigned int EQ __attribute__((mode(TI)));
 typedef union { EQ q; float f[4]; } EVec;
 typedef struct { float x,y,z,w; } RPoint __attribute__((aligned(16)));
-#define EB(p,o) (*(u8 *)((char *)(p)+(o)))
-#define EH(p,o) (*(s16 *)((char *)(p)+(o)))
-#define EI(p,o) (*(s32 *)((char *)(p)+(o)))
-#define EF(p,o) (*(float *)((char *)(p)+(o)))
 extern char *g_linked_record_table;
 extern char g_camera_l04_position[];
 extern EVec g_particle_positions[];
@@ -60,11 +78,11 @@ void particle_l04_emitter_draw_pal(Moby *moby) {
         RPoint vertices[4];
         u32 colors[4]; struct { float u,v; } uv[4]; u64 giftag[4];
     } packet;
-    char *vars=moby->pvars;
-    char *matrix=g_linked_record_table+EI(vars,4)*128;
-    u32 alpha=(u32)EB(vars,0x5C)<<24;
-    u32 rgb=(EB(vars,0x5F)<<16)|(EB(vars,0x5E)<<8)|EB(vars,0x5D);
-    int end=EH(vars,0)+EH(vars,2)+EH(vars,0x40);
+    ParticleL04EmitterDrawVars *vars=moby->pvars;
+    char *matrix=g_linked_record_table+vars->unk_04*128;
+    u32 alpha=(u32)vars->alpha<<24;
+    u32 rgb=(vars->rgb<<16)|(vars->unk_5E<<8)|vars->unk_5D;
+    int end=vars->unk_00+vars->unk_02+vars->unk_40;
     int i,j,k,index,opacity;
     RPoint *vertex;
     float speed,size,age;
@@ -85,11 +103,11 @@ void particle_l04_emitter_draw_pal(Moby *moby) {
         FastVecCross(&other[2],&other[1],&other[0]);
         qcopy(&other[3],&basis[3]);
     } while (0);
-    packet.giftag[1]=GetEffectTextureDescriptor(EI(vars,0x54)+0x3F);
+    packet.giftag[1]=GetEffectTextureDescriptor(vars->unk_54+0x3F);
     packet.giftag[2]=0xFF9000000260ULL; packet.giftag[3]=0x8000000048ULL;
     packet.giftag[0]=0;
     VU1_addGSregister(0x4A,0); VU1_addGSregister(0x47,0x51001);
-    for(i=EH(vars,0);i<end;i++) {
+    for(i=vars->unk_00;i<end;i++) {
         EVec *transform,*chosen;
         age=g_particle_uv_offsets[i]-((g_particle_life_rates[i]) * 1.2f);
         chosen=g_particle_mirror_flags[i] ? other : basis;
@@ -138,24 +156,24 @@ void particle_l04_emitter_draw_pal(Moby *moby) {
                 vertex->w=1.0f;
                 packet.uv[k].u=g_particle_l04_uv_u_table[k*2]-g_particle_uv_offsets[i];
                 packet.uv[k].v=g_particle_l04_uv_v_table[k*2];
-                packet.colors[k]=(u32)opacity*g_particle_color_weights[k]|EI(vars,0x38);
+                packet.colors[k]=(u32)opacity*g_particle_color_weights[k]|vars->unk_38;
                 TransformVertex(vertex,transform);
             }
             draw_world_quad(&packet,0,0);
         }
     }
-    packet.giftag[1]=GetEffectTextureDescriptor(EI(vars,0x58)+0x3F);
+    packet.giftag[1]=GetEffectTextureDescriptor(vars->unk_58+0x3F);
     packet.giftag[3]=0x8000000044ULL;
     qcopy(&basis[3],matrix+0x30);
-    basis[3].f[2]-=EF(vars,0x50);
-    if(!EH(vars,0x42)) {
+    basis[3].f[2]-=vars->unk_50;
+    if(!vars->unk_42) {
         for(j=0;j<6;j++) {
             for(k=0;k<4;k++) {
                 vertex=&packet.vertices[k];
                 index=g_particle_quad_indices[j][k];
                 vertex->x=g_particle_vertex_offsets_a[index].x;
-                vertex->y=g_particle_vertex_offsets_a[index].y*EF(vars,0x48);
-                vertex->z=g_particle_vertex_offsets_a[index].z*EF(vars,0x4C);
+                vertex->y=g_particle_vertex_offsets_a[index].y*vars->unk_48;
+                vertex->z=g_particle_vertex_offsets_a[index].z*vars->unk_4C;
                 vertex->w=1.0f;
                 TransformVertex(vertex,basis);
                 packet.uv[k].u=g_particle_l04_uv_u_table_2[index*2]+ref_L04_003C4050_00;

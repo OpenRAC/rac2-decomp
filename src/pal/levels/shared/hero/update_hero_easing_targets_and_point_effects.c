@@ -1,34 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
-typedef struct {
-    unsigned char pad0[0x300];
-    float f300;
-    float f304;
-    float f308;
-    float f30C;
-    float f310;
-    float f314;
-    unsigned char pad318[0x30];
-    short f348;
-    unsigned char pad34a[0x152];
-    unsigned char f49C;
-    unsigned char pad49d[0xdd3];
-    int f1270;
-    unsigned char pad1274[0x1bc];
-    float f1430;
-    float f1434;
-    int f1438;
-    short f143C;
-    unsigned short f143E;
-    unsigned char pad1440[0xe50];
-    unsigned char *f2290;
-    int f2294;
-    unsigned char pad2298[0x4];
-    int f229C;
-} PointEffectHero;
-extern PointEffectHero g_hero_state;
 typedef struct {
     unsigned char pad0[0x320];
     float f320;
@@ -51,7 +25,6 @@ extern float math_fabs(float);
 extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void hero_set_level_clock_and_bytes(short, unsigned char, unsigned char, unsigned char, float, float);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern float math_random_float_range(float, float);
 extern void part_spawn_spark_effect_pal(void *, void *, float);
 
@@ -63,23 +36,23 @@ void UpdateHeroEasingTargetsAndPointEffects_pal(void)
     float left, right, draw;
     int index;
 
-    if (g_hero_state.f1270) {
+    if ((int)g_hero.items[1].moby) {
         g_hero_item_attach_records.f36C = 0.01f;
         g_hero_item_attach_records.f41C = 0.01f;
     }
     if (hero_is_in_special_kind_or_mode())
         return;
-    if ((math_fabs(g_hero_state.f300) > 0.015f ||
-         math_fabs(g_hero_state.f304) > 0.015f ||
-         math_fabs(g_hero_state.f308) > 0.01745329424738884f ||
-         math_fabs(g_hero_state.f30C) > 0.01745329424738884f ||
-         math_fabs(g_hero_state.f310) > 0.01745329424738884f ||
-         math_fabs(g_hero_state.f314) > 0.01745329424738884f) &&
-        g_hero_state.f348 != 1) {
-        g_hero_item_attach_records.f324 = -g_hero_state.f308;
-        g_hero_item_attach_records.f3D4 = -g_hero_state.f30C;
-        left = fast_arc_tan(0.2f, g_hero_state.f300) * 1.2f;
-        right = -fast_arc_tan(0.2f, g_hero_state.f304) * 1.2f;
+    if ((math_fabs(g_hero.foot_height[0]) > 0.015f ||
+         math_fabs(g_hero.foot_height[1]) > 0.015f ||
+         math_fabs(g_hero.foot_pitch[0]) > 0.01745329424738884f ||
+         math_fabs(g_hero.foot_pitch[1]) > 0.01745329424738884f ||
+         math_fabs(g_hero.foot_roll[0]) > 0.01745329424738884f ||
+         math_fabs(g_hero.foot_roll[1]) > 0.01745329424738884f) &&
+        g_hero.magnet_mode != 1) {
+        g_hero_item_attach_records.f324 = -g_hero.foot_pitch[0];
+        g_hero_item_attach_records.f3D4 = -g_hero.foot_pitch[1];
+        left = fast_arc_tan(0.2f, g_hero.foot_height[0]) * 1.2f;
+        right = -fast_arc_tan(0.2f, g_hero.foot_height[1]) * 1.2f;
         if (left > 0.785398244857788f)
             left = 0.785398244857788f;
         if (left < -0.174532949924469f)
@@ -90,31 +63,31 @@ void UpdateHeroEasingTargetsAndPointEffects_pal(void)
             right = -0.785398244857788f;
         g_hero_item_attach_records.f480 = left;
         g_hero_item_attach_records.f530 = right;
-        g_hero_item_attach_records.f320 = -fast_subtract_rotations(g_hero_state.f310, -left);
-        g_hero_item_attach_records.f3D0 = -fast_subtract_rotations(g_hero_state.f314, -right);
+        g_hero_item_attach_records.f320 = -fast_subtract_rotations(g_hero.foot_roll[0], -left);
+        g_hero_item_attach_records.f3D0 = -fast_subtract_rotations(g_hero.foot_roll[1], -right);
     }
-    if (!(g_hero_state.f143E & 0x80)) {
-        if (g_hero_state.f2294 == 3)
+    if (!((unsigned short)g_hero.items[6].dust_flags & 0x80)) {
+        if (g_hero.state.current == HERO_STATE_STOP)
             hero_set_level_clock_and_bytes(1, 2, 1, 0, 0.021f, 0.002f);
-        if (g_hero_state.f229C == 4 && g_hero_state.f49C && g_hero_state.f49C < 10)
+        if (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing && g_hero.frames_since_landing < 10)
             hero_set_level_clock_and_bytes(1, 2, 0, 1, 0.016f, 0.002f);
-        if (g_hero_state.f1438 > 0 && g_hero_state.f143C) {
+        if (g_hero.items[6].dust_frames > 0 && g_hero.items[6].dust_count) {
             matrix = 0;
-            if (g_hero_state.f143E & 1)
-                matrix = g_hero_state.f2290 + 0xC0;
-            --g_hero_state.f1438;
-            moby_transform_joint_to_world((char *)g_hero_state.f2290, 22, (char *)&position);
-            for (index = 0; index < g_hero_state.f143C; ++index) {
-                draw = math_random_float_range(-g_hero_state.f1434, g_hero_state.f1434);
-                part_spawn_spark_effect_pal(&position, matrix, g_hero_state.f1430 + draw);
+            if ((unsigned short)g_hero.items[6].dust_flags & 1)
+                matrix = g_hero.moby->rot_rows;
+            --g_hero.items[6].dust_frames;
+            moby_transform_joint_to_world((char *)g_hero.moby, 22, (char *)&position);
+            for (index = 0; index < g_hero.items[6].dust_count; ++index) {
+                draw = math_random_float_range(-g_hero.items[6].dust_size_range, g_hero.items[6].dust_size_range);
+                part_spawn_spark_effect_pal(&position, matrix, g_hero.items[6].dust_size + draw);
             }
-            moby_transform_joint_to_world((char *)g_hero_state.f2290, 23, (char *)&position);
-            for (index = 0; index < g_hero_state.f143C; ++index) {
-                draw = math_random_float_range(-g_hero_state.f1434, g_hero_state.f1434);
-                part_spawn_spark_effect_pal(&position, matrix, g_hero_state.f1430 + draw);
+            moby_transform_joint_to_world((char *)g_hero.moby, 23, (char *)&position);
+            for (index = 0; index < g_hero.items[6].dust_count; ++index) {
+                draw = math_random_float_range(-g_hero.items[6].dust_size_range, g_hero.items[6].dust_size_range);
+                part_spawn_spark_effect_pal(&position, matrix, g_hero.items[6].dust_size + draw);
             }
         }
     } else {
-        g_hero_state.f1438 = 0;
+        g_hero.items[6].dust_frames = 0;
     }
 }

@@ -1,36 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int VelocityQuad __attribute__((mode(TI)));
-typedef struct {
-    unsigned char pad0[240];
-    float xf0;
-    float xf4;
-    float xf8;
-    unsigned char padfc[120];
-    float x174;
-    float x178;
-    unsigned char pad17c[36];
-    float x1a0;
-    unsigned char pad1a4[12];
-    float x1b0;
-    float x1b4;
-    unsigned char pad1b8[207];
-    unsigned char x287;
-    unsigned char pad288[194];
-    short x34a;
-    unsigned char pad34c[472];
-    short x524;
-    unsigned char pad526[3886];
-    short x1454;
-    unsigned char pad1456[3646];
-    int x2294;
-    unsigned char pad2298[4];
-    int x229c;
-    unsigned char pad22a0[35];
-    unsigned char x22c3;
-} PlayerVelocityState;
-extern PlayerVelocityState g_hero_state;
 extern float FastCos(float);
 extern float FastSin(float);
 extern float vec_length_xy(void *);
@@ -50,16 +22,16 @@ void hero_approach_velocity_pal(float rate) {
     float temp[4] __attribute__((aligned(16)));
     float flat[4] __attribute__((aligned(16)));
     float angle,speed,dot,target_length,velocity_length;
-    switch(g_hero_state.x22c3) {
-    case 0:
-        angle=g_hero_state.x1a0;speed=g_hero_state.x1b0;
-        if(g_hero_state.x229c==4 && g_hero_state.x524 && g_hero_state.x287) speed=0.10000001f;
-        if(g_hero_state.x34a && g_hero_state.x2294==14 && speed>0.020000001f) speed=0.020000001f;
+    switch(g_hero.gravity_mode) {
+    case HERO_GRAVITY_WORLD_DOWN:
+        angle=g_hero.motion.move_yaw;speed=g_hero.target_speed;
+        if(g_hero.state.control_mode==HERO_MODE_JUMP && g_hero.jump_blocked_ahead && g_hero.wall_hit) speed=0.10000001f;
+        if(g_hero.on_no_walk_moby && g_hero.state.current==HERO_STATE_DOUBLE_JUMP && speed>0.020000001f) speed=0.020000001f;
         target[0]=FastCos(angle)*speed;
         target[1]=FastSin(angle)*speed;
-        target[2]=g_hero_state.xf8;
-        dot=-(g_hero_state.xf0*target[0]+g_hero_state.xf4*target[1]);
-        target_length=vec_length_xy(target);velocity_length=vec_length_xy((char *)&g_hero_state+0xf0);
+        target[2]=g_hero.motion.velocity[2];
+        dot=-(g_hero.motion.velocity[0]*target[0]+g_hero.motion.velocity[1]*target[1]);
+        target_length=vec_length_xy(target);velocity_length=vec_length_xy(g_hero.motion.velocity);
         if(target_length==0.0f || velocity_length==0.0f) dot=0.0f;
         else {
             dot/=target_length;
@@ -70,20 +42,20 @@ void hero_approach_velocity_pal(float rate) {
         if(dot>3.0f) dot=3.0f;
         if(dot<1.0f) dot=1.0f;
         rate*=dot;
-        FastVecSub(target,target,(char *)&g_hero_state+0xf0);
+        FastVecSub(target,target,g_hero.motion.velocity);
         if(vec_length_xy(target)>rate) vec_set_length_xy(target,target,rate);
-        FastVecAdd((char *)&g_hero_state+0xf0,(char *)&g_hero_state+0xf0,target);
-        *(VelocityQuad *)temp=*(VelocityQuad *)((char *)&g_hero_state+0xa60);
-        g_hero_state.x1b4=g_hero_state.x178-hero_get_speed_along_forward(temp);
-        if(g_hero_state.x1454) g_hero_state.x1b4=g_hero_state.x174;
+        FastVecAdd(g_hero.motion.velocity,g_hero.motion.velocity,target);
+        *(VelocityQuad *)temp=*(VelocityQuad *)g_hero.move_impulse;
+        g_hero.ground_speed=g_hero.motion.forward_speed-hero_get_speed_along_forward(temp);
+        if(g_hero.locked_on) g_hero.ground_speed=g_hero.motion.flat_speed;
         break;
-    case 1:case 2:
-        *(VelocityQuad *)temp=*(VelocityQuad *)((char *)&g_hero_state+0x190);speed=g_hero_state.x1b0;
+    case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:case HERO_GRAVITY_TOWARD_REFERENCE_POINT:
+        *(VelocityQuad *)temp=*(VelocityQuad *)g_hero.motion.move_dir;speed=g_hero.target_speed;
         cam_set_view_space_height(target,temp,0.0f);
         vec_scale_to_length(target,target,speed);
-        cam_set_view_space_height(flat,(char *)&g_hero_state+0xf0,0.0f);
+        cam_set_view_space_height(flat,g_hero.motion.velocity,0.0f);
         dot=-FastVecDot(flat,target);
-        target_length=cam_get_view_space_vector_length(target);velocity_length=cam_get_view_space_vector_length((char *)&g_hero_state+0xf0);
+        target_length=cam_get_view_space_vector_length(target);velocity_length=cam_get_view_space_vector_length(g_hero.motion.velocity);
         if(target_length==0.0f || velocity_length==0.0f) dot=0.0f;
         else {
             dot/=target_length;
@@ -94,12 +66,12 @@ void hero_approach_velocity_pal(float rate) {
         if(dot>3.0f) dot=3.0f;
         if(dot<1.0f) dot=1.0f;
         rate*=dot;
-        FastVecSub(target,target,(char *)&g_hero_state+0xf0);
+        FastVecSub(target,target,g_hero.motion.velocity);
         cam_set_view_space_height(target,target,0.0f);
         if(cam_get_view_space_vector_length(target)>rate) cam_set_view_space_vector_length(target,target,rate);
-        FastVecAdd((char *)&g_hero_state+0xf0,(char *)&g_hero_state+0xf0,target);
-        g_hero_state.x1b4=g_hero_state.x178;
-        if(g_hero_state.x1454) g_hero_state.x1b4=g_hero_state.x174;
+        FastVecAdd(g_hero.motion.velocity,g_hero.motion.velocity,target);
+        g_hero.ground_speed=g_hero.motion.forward_speed;
+        if(g_hero.locked_on) g_hero.ground_speed=g_hero.motion.flat_speed;
         break;
     }
 }

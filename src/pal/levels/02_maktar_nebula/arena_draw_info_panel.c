@@ -1,5 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/maktar_nebula_arena.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarMenuSelectVars {
+    /* 0x00 */ u8 pad_00[0x118];
+    /* 0x118 */ s16 unk_118;
+} MaktarMenuSelectVars;
 
 extern void arena_draw_menu_help_prompts(char *, int);
 extern char *GetLocalizedString(int);
@@ -51,7 +59,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
 void arena_draw_info_panel_pal(Moby *moby) {
     char buf1[0x20];
     char buf2[0x70];
-    char *state;
+    MaktarNebulaArenaVars *state;
     char *text;
     char *msg;
     float x, s, half;
@@ -73,13 +81,13 @@ void arena_draw_info_panel_pal(Moby *moby) {
     r3 = scaled_coord(g_text_l02_window_coord_b, s, half, one);
     FontSetWindow(buf1, r1, r2, g_font_l02_window_param_a, g_font_l02_window_param_b, g_font_l02_window_flags_a, r3,
                   g_font_l02_window_param_c, 3);
-    if (*(short *)(state + 0x118) == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
+    if (state->unk_118 == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
         text = (char *)GetLocalizedString(0xE6B);
         text_draw_window_large(buf1, g_text_l02_window_large_param, text, func_001157AC(text));
     } else {
         text = (char *)GetLocalizedString(0xE87);
         msg = (char *)GetLocalizedString(0xE83);
-        sprintf(buf2, g_str_level_debug_format, text, *(int *)(state + 0x110), msg);
+        sprintf(buf2, g_str_level_debug_format, text, state->unk_110, msg);
         text_draw_window_large(buf1, g_text_l02_window_large_param, buf2, func_001157AC(buf2));
     }
     text = (char *)GetLocalizedString(0xE6C);
@@ -111,9 +119,7 @@ extern int arena_get_challenge_save_index(int);
 extern int arena_start_announcer_message(char *, int);
 extern s32 g_frame_l02_counter;
 extern s32 math_random_int_range(s32, s32);
-extern s32 g_request_enabled_flag __attribute__((nosda));
 extern s32 arena_start_announcer_message(char *, s32);
-extern s32 g_hero_current_state __attribute__((nosda));
 extern u8 g_game_flag_table[];
 extern u8 g_item_slot_to_record[];
 typedef struct {
@@ -134,7 +140,7 @@ extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
 extern s32 fast_dec_word_timer(void *);
 
-/* Calls func_PAL_L00_002C4480(0x6F, 1) unless D_0018C0B4 already is 0x6F.  When the input test
+/* Calls func_PAL_L00_002C4480(0x6F, 1) unless *(s32 *)g_hero.state.current already is 0x6F.  When the input test
    func_L00_0032EF10(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at D_L02_001B1190 that is usable: the flag
    of D_001395B8 at the index func_L02_003F9B70 gives for the entry's word at +8 is set, entries from
@@ -143,15 +149,15 @@ extern s32 fast_dec_word_timer(void *);
    D_001395B8[0x3C].  Otherwise, when func_L00_0032EF10(0x10, 0x3C, 0) holds, func_PAL_L02_004011D8
    runs; if neither test holds the callback func_PAL_L02_00403FF0 is registered for the object. */
 void menu_select_next_usable_pal(Moby *moby) {
-    char *state = moby->pvars;
+    MaktarMenuSelectVars *state = moby->pvars;
     s32 i;
     Record *r;
 
-    if (g_hero_current_state != 0x6F)
-        hero_l00_set_move_state_pal(0x6F, 1);
+    if (g_hero.state.current != HERO_STATE_STAND_STILL)
+        hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
     if (PadPressedWithin(0x40, 0x32, 0) != 0) {
         moby_set_state(moby, 7, -1);
-        for (i = *(s16 *)(state + 0x118) + 1; i < 0xE; i++) {
+        for (i = state->unk_118 + 1; i < 0xE; i++) {
             if (g_game_flag_table[arena_get_challenge_save_index(*(s32 *)(g_arena_challenge_table_2[i] + 8))] == 0)
                 continue;
             if (i >= 0xC && flag_is_byte_set() == 0)
@@ -166,8 +172,8 @@ void menu_select_next_usable_pal(Moby *moby) {
                 if (r->f4 == 0)
                     continue;
             }
-            *(s16 *)(state + 0x118) = i;
-            g_game_flag_table[0x3C] = *(u8 *)(state + 0x118);
+            state->unk_118 = i;
+            g_game_flag_table[0x3C] = *(u8 *)&state->unk_118;
             return;
         }
     } else if (PadPressedWithin(0x10, 0x32, 0) != 0) {

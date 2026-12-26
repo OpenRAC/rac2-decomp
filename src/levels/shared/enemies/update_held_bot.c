@@ -127,7 +127,7 @@ typedef struct { float v[4]; } RatesAE900;
 typedef struct { char pad000[0x160]; float amount; char pad164[4]; int frames; int counter; } CameraShakeState;
 
 
-extern HeroAE900 g_hero_state;
+extern HeroAE900 g_hero;
 extern unsigned char g_item_slot_to_record[];
 extern WeaponAE900 g_weapon_table_2[];
 extern SoundVoiceTable g_sound_state;
@@ -285,18 +285,18 @@ void UpdateHeldBot(MobyAE900 *moby)
     vars = moby->vars;
     UpdateMobyLinks();
 
-    if ((g_hero_state.b22B5 != 0 || g_hero_state.b22BF != 0) && moby->state == 1)
+    if ((g_hero.b22B5 != 0 || g_hero.b22BF != 0) && moby->state == 1)
         moby->flags |= 0x41;
     else
         moby->flags &= ~0x41;
 
-    if (g_hero_state.held == 0 || g_hero_state.held->oClass != 0x81E) {
+    if (g_hero.held == 0 || g_hero.held->oClass != 0x81E) {
         if (moby->state == 1) {
             DeleteMoby(moby);
             return;
         }
     }
-    if (g_hero_state.b22B4 != 0) {
+    if (g_hero.b22B4 != 0) {
         if (moby->state == 1) {
             DeleteMoby(moby);
             return;
@@ -308,7 +308,7 @@ void UpdateHeldBot(MobyAE900 *moby)
         if (owner->state != 0xFE)
             if (owner->state != 0xFD)
                 if (owner->oClass == 0x81E && vars->s36 == 0 && FastVecLength(vars) > 0.0f) {
-                    if (g_hero_state.standing == 0 || moby_get_private_value_2(g_hero_state.standing) == 0) {
+                    if (g_hero.standing == 0 || moby_get_private_value_2(g_hero.standing) == 0) {
                         PredictMineImpact(vars, moby, 1);
                     } else {
                         if (PredictMineImpact(vars, moby, 0) == 0)
@@ -319,7 +319,7 @@ void UpdateHeldBot(MobyAE900 *moby)
     /* State 1 is in the owner's hand. Otherwise the state is a set of flags: 2 is armed, 4 is at
        rest. */
     if (moby->state == 1) {
-        if (g_hero_state.held == 0 || g_hero_state.held->oClass != 0x81E) {
+        if (g_hero.held == 0 || g_hero.held->oClass != 0x81E) {
             DeleteMoby(moby);
             return;
         }
@@ -404,7 +404,7 @@ void UpdateHeldBot(MobyAE900 *moby)
             } else if (vars->inWater != 0 || GetCollHitMaterial() != 0) {
                 if (g_collision_result.hit) {
                     if (moby_is_in_special_class_range(g_collision_result.hit) || (g_collision_result.hit->flags & 0x1000)) {
-                        if (g_collision_result.hit->oClass != moby->oClass && g_collision_result.hit != g_hero_state.moby
+                        if (g_collision_result.hit->oClass != moby->oClass && g_collision_result.hit != g_hero.moby
                             && g_collision_result.hit != vars->owner) {
                             moby->bBC = 1;
                             if (moby->state != 1) {
@@ -434,7 +434,7 @@ void UpdateHeldBot(MobyAE900 *moby)
                         qcopy(&t130, &g_collision_result.normal);
                         goto align;
                     }
-                } else if ((g_collision_result.hit && g_collision_result.hit != g_hero_state.moby && g_collision_result.hit != vars->owner) || g_collision_result.count > 0) {
+                } else if ((g_collision_result.hit && g_collision_result.hit != g_hero.moby && g_collision_result.hit != vars->owner) || g_collision_result.count > 0) {
                     if (vars->inWater != 0 || GetCollHitMaterial() == 0 || vars->vel.f[2] < -9.8f * FRAME_AE900) {
                         moby->bBC = 1;
                         qcopy(&moby->pos, &g_collision_result.point);
@@ -608,14 +608,14 @@ void UpdateHeldBot(MobyAE900 *moby)
         moby->bA8 = 0xFF;
         if (moby->state & 2) {
             if (!(moby->state & 4)
-                || (vec_distance_xy(&g_hero_state.moby->pos, &moby->pos) < 0.75f
-                    && math_fabs(moby->pos.f[2] - g_hero_state.z) < 0.25f && (moby->state & 8))) {
+                || (vec_distance_xy(&g_hero.moby->pos, &moby->pos) < 0.75f
+                    && math_fabs(moby->pos.f[2] - g_hero.z) < 0.25f && (moby->state & 8))) {
                 moby->bBC = 1;
-            } else if (fast_vec_dist(&g_hero_state.moby->pos, &moby->pos) < 0.75f) {
-                FastVecSub(&t140, &moby->pos, &g_hero_state.moby->pos);
+            } else if (fast_vec_dist(&g_hero.moby->pos, &moby->pos) < 0.75f) {
+                FastVecSub(&t140, &moby->pos, &g_hero.moby->pos);
                 t120.q = t140.q;
                 vec_scale_to_length(&t120, &t120, 0.75f);
-                FastVecAdd(&t140, &g_hero_state.moby->pos, &t120);
+                FastVecAdd(&t140, &g_hero.moby->pos, &t120);
                 t130.q = t140.q;
                 moby_move_over_ground(moby, &moby->pos, &t130, 0.4f, 0.25f, 0.25f, 30.0f * DEG_AE900, 0);
             } else {

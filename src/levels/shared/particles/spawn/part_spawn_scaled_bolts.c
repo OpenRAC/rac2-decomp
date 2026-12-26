@@ -1,10 +1,10 @@
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
 #define LAST_BOLT_LEVEL 25 /* later levels give as much as this one */
 #define CLOSE_DISTANCE 7.0f
 
-extern f32 g_hero_position[];
 extern u32 g_current_map_index MACRO_ADDR;
 extern s32 g_bolt_amount_by_level[];
 extern void part_spawn_bolt_pickups(Moby *moby, s32 low, s32 high, s32 flags, s32 path, s32 max_count, f32 height);
@@ -17,7 +17,7 @@ void part_spawn_scaled_bolts(Moby *moby, s32 multiplier, f32 height)
     u32 level;
     s32 amount;
 
-    if (fast_vec_dist(moby->position, g_hero_position) < CLOSE_DISTANCE) {
+    if (fast_vec_dist(moby->position, (&g_hero.motion)) < CLOSE_DISTANCE) {
         flags = 3;
     }
     level = g_current_map_index;

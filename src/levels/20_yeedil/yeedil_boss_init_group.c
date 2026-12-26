@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/yeedil_boss.h"
 
 /* Own -G8 unit: func_L20_00442E68 reads D_L20_001B2FB8 through $gp, and the -G8 sibling
    L20_0043ECB0-g8.c is built with -mno-split-addresses, which this function does not want. */
@@ -19,14 +20,14 @@ extern void moby_finish_release_child(char *);
    lui/lw load in this -G8 unit. */
 /* Gets every object in this enemy group ready for the fight by setting a value on it and starting its setup. */
 void yeedil_boss_init_group(Moby *moby) {
-    char *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
     u16 *p;
     char *e;
 
-    for (p = g_group_l20_id_lists[*(s32 *)(state + 0x218)];
-         (*(s32 *)(state + 0x218) & 0xFF) != 0xFF && *(s32 *)(state + 0x218) <= g_group_count &&
+    for (p = g_group_l20_id_lists[state->unk_218];
+         (state->unk_218 & 0xFF) != 0xFF && state->unk_218 <= g_group_count &&
          p != 0 &&
-         ((p != 0 && (s16)p[-1] >= 0) || p == g_group_l20_id_lists[*(s32 *)(state + 0x218)]);
+         ((p != 0 && (s16)p[-1] >= 0) || p == g_group_l20_id_lists[state->unk_218]);
          p++) {
         e = g_group_l20_member_table[0] + ((*p & 0x7FFF) << 8);
         if (e == 0)

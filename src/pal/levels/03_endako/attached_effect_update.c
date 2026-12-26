@@ -3,6 +3,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AttachedEffectVars {
+    /* 0x00 */ u8 pad_00[0x5C];
+    /* 0x5C */ s32 unk_5C;
+} AttachedEffectVars;
+
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void func_32C010();
 extern void func_32C328(char *a0, char *a1, s32 a2);
@@ -22,16 +29,16 @@ extern u8   g_unused_byte_e;
 /* Starts an effect attached to the object and keeps it following the object each frame. */
 void attached_effect_update_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    AttachedEffectVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
-        *(s32 *)(vars + 0x5C) |= 1;
-        func_32C010(moby, vars + 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        vars->unk_5C |= 1;
+        func_32C010(moby, (char *)vars + 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        func_32C328(moby, vars + 0x60, 0);
+        func_32C328(moby, (char *)vars + 0x60, 0);
         break;
     }
 }

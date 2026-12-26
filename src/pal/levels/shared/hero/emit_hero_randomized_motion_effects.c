@@ -1,11 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
-extern unsigned char g_hero_state[];
 extern float math_random_float_range(float, float);
-extern void moby_transform_joint_to_world(char *, int, char *);
 extern void FastVecScale(void *, void *, float);
 extern void part_spawn_spark_effect_pal(Vector *, void *, float);
 extern unsigned char *part_spawn_bubble_pal(Vector *, Vector *, float, float);
@@ -16,38 +16,38 @@ extern unsigned char *part_spawn_bubble_pal(Vector *, Vector *, float, float);
 void EmitHeroRandomizedMotionEffects_pal(int count, int sourceMode, int sparks) {
     Vector position;
     Vector velocity;
-    unsigned char *player;
+    Hero *player;
     Vector *inheritedVelocity;
     int index;
     float size;
     for (index = 0; index < count; ++index) {
-        player = g_hero_state;
-        inheritedVelocity = (Vector *)(player + 0x110);
+        player = &g_hero;
+        inheritedVelocity = (Vector *)player->motion.displacement;
         if (sourceMode == 0) {
-            position.f[0] = *(float *)(player + 0x80) + math_random_float_range(-0.1f, 0.1f);
-            position.f[1] = *(float *)(player + 0x84) + math_random_float_range(-0.1f, 0.1f);
-            position.f[2] = *(float *)(player + 0x88) + math_random_float_range(-0.5f, 0.1f);
+            position.f[0] = player->motion.pos[0] + math_random_float_range(-0.1f, 0.1f);
+            position.f[1] = player->motion.pos[1] + math_random_float_range(-0.1f, 0.1f);
+            position.f[2] = player->motion.pos[2] + math_random_float_range(-0.5f, 0.1f);
         } else if (sourceMode == 1) {
             if (!(index & 1))
-                moby_transform_joint_to_world(*(char **)(player + 0x2290), 0, (char *)&position);
+                moby_transform_joint_to_world(player->moby, 0, (char *)&position);
             else
-                moby_transform_joint_to_world(*(char **)(player + 0x2290), 14, (char *)&position);
+                moby_transform_joint_to_world(player->moby, 14, (char *)&position);
         } else if (sourceMode == 2) {
             if (!(index & 1))
-                moby_transform_joint_to_world(*(char **)(player + 0x2290), 23, (char *)&position);
+                moby_transform_joint_to_world(player->moby, 23, (char *)&position);
             else
-                moby_transform_joint_to_world(*(char **)(player + 0x2290), 22, (char *)&position);
+                moby_transform_joint_to_world(player->moby, 22, (char *)&position);
         }
         qcopy(&velocity, inheritedVelocity);
-        if (*(int *)(player + 0x2294) == 0x33) FastVecScale(&velocity, &velocity, 1.15f);
+        if (player->state.current == HERO_STATE_SWIM_IDLE) FastVecScale(&velocity, &velocity, 1.15f);
         else FastVecScale(&velocity, &velocity, 0.7f);
         velocity.f[0] += math_random_float_range(-0.008f, 0.008f);
         velocity.f[1] += math_random_float_range(-0.008f, 0.008f);
         velocity.f[2] += math_random_float_range(-0.020000001f, 0.0f);
         if (sparks) {
-            unsigned char *matrix = *(unsigned char **)(player + 0x2290) + 0xC0;
+            unsigned char *matrix = player->moby->rot_rows;
             size = math_random_float_range(0.7f, 1.1f);
-            part_spawn_spark_effect_pal(&position, matrix, *(float *)(player + 0x170) * size);
+            part_spawn_spark_effect_pal(&position, matrix, player->motion.full_speed * size);
         } else {
             size = math_random_float_range(4200.0f, 7350.0f);
             part_spawn_bubble_pal(&position, &velocity, size, -1.0f);
@@ -75,7 +75,7 @@ void EmitHeroTimedEffects_pal(void) {
     unsigned int color;
     int alpha, index, firstLife, secondLife;
     float angle, speed, fade, firstAngle, secondAngle;
-    unsigned char *timer = g_hero_state + 0x51E;
+    unsigned char *timer = &g_hero.foot_spark_timer;
     if (FastDecTimer((short *)timer)) {
         unsigned char *base;
         qcopy(&position, timer - 0x49E);
@@ -108,8 +108,8 @@ void EmitHeroTimedEffects_pal(void) {
             part_spawn_scaling(&position, &velocity, color, 0x70F0, 33, firstLife, secondLife, 1);
         }
         {
-            unsigned char *finalBase = g_hero_state;
-            *(short *)(finalBase + 0x51C) = math_random_int_range(2, 6);
+            Hero *finalBase = &g_hero;
+            finalBase->foot_smoke_timer = math_random_int_range(2, 6);
         }
     }
 }

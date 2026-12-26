@@ -1,11 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
 /* The resident word the hero's key is read from. */
-extern u32 g_hero_moby[];
 
 /* the two resident slots func_L22_003B8FE8 fills */
 extern int g_charged_shot_moby_other __attribute__((sda));
@@ -17,9 +17,7 @@ extern s32 g_hero_flag_a;
 
 extern u8 *keyed_object_create(u8 *arg0, TI128 *arg1);
 
-typedef union { u8 b[0x100]; TI128 q[0x10]; } Hero;
 
-extern u8 g_hero_state[];
 
 /* the two handles the new object's sound slots get, one per key */
 extern s32 g_charge_voice_player __attribute__((sda));
@@ -90,7 +88,7 @@ void keyed_object_place(u8 *owner, TI128 *position, s32 is_alternate) {
             target = g_charged_shot_target_moby;
             if (target == 0) {
                 *(s32 *)(payload + 0x48) = 0;
-            } else if ((hero = (u8 *)g_hero_moby[0]) == 0) {
+            } else if ((hero = (u8 *)(u32)g_hero.moby) == 0) {
                 *(s32 *)(payload + 0x48) = 0;
             } else {
                 if (is_alternate != 0) {
@@ -111,7 +109,7 @@ void keyed_object_place(u8 *owner, TI128 *position, s32 is_alternate) {
                 vec_scale_to_length(&facing, &facing, 1.0f);
                 dot = FastVecDot(payload + 0x50, &facing);
                 if (is_alternate != 0) {
-                    dist = fast_vec_dist(target + 0x10, &((Hero *)g_hero_state)->q[8]);
+                    dist = fast_vec_dist(target + 0x10, g_hero.motion.pos);
                     if (dot < g_keyed_object_dot_limit) {
                         *(s32 *)(payload + 0x44) = 0;
                     } else if (g_keyed_object_dist_limit < dist) {

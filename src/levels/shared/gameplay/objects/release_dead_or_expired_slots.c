@@ -27,9 +27,9 @@ void ReleaseDeadOrExpiredSlots(u32 key)
             Moby *moby = (u8 *)entry->field00;
             OrbitalPairTableView16 *entryCopy = entry;
 
-            if ((moby->flags & 0x1000) == 0) {
+            if ((moby->flags & MOBY_IS_TARGET) == 0) {
                 entry->field04 = 0;
-            } else if (moby == 0 || moby->state == 0xFE || moby->state == 0xFD) {
+            } else if (moby == 0 || moby->state == MOBY_FREE || moby->state == MOBY_DELETED) {
                 entryCopy->field04 = 0;
             } else if (fast_dec_word_timer(&entry->field08) != 0) {
                 entry->field04 = 0;

@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L04_00364B90, the PAL copy of func_L04_00362768: the same C, where scale a2. */
 #include "common.h"
+#include "structs/hero.h"
 extern void FastVecCross(void *, void *, void *);
 
 extern void FastVecScale(void *, void *, float);
@@ -29,101 +30,13 @@ typedef union {
     float f[4];
 } HopVector;
 typedef struct {
-    unsigned char pad0[0x20];
-    HopVector unk_20;
-    unsigned char pad30[0x68];
-    float yaw;
-    unsigned char pad9C[0x54];
-    HopVector velocity;
-    unsigned char pad100[0x60];
-    HopVector momentum;
-    unsigned char pad170[0x4];
-    float flat_speed;
-    unsigned char pad178[0x18];
-    HopVector move_dir;
-    float move_yaw;
-    float yaw_rate;
-    float yaw_error;
-    unsigned char pad1AC[0x4];
-    float target_speed;
-    float ground_speed;
-    int state_timer;
-    unsigned char pad1BC[0x164];
-    float unk_320;
-    unsigned char pad324[0x24];
-    short unk_348;
-    short unk_34A;
-    unsigned char pad34C[0x108];
-    float unk_454;
-    unsigned char pad458[0x18];
-    HopVector unk_470;
-    HopVector unk_480;
-    unsigned char pad490[0x4];
-    float unk_494;
-    unsigned char pad498[0x6];
-    unsigned char unk_49E;
-    unsigned char pad49F[0xF];
-    short unk_4AE;
-    unsigned char pad4B0[0xC];
-    float ledge_jump_speed;
-    float high_jump_drift_yaw;
-    float takeoff_yaw;
-    unsigned char pad4C8[0xC];
-    int unk_4D4;
-    float air_target_speed;
-    float high_jump_drift_speed;
-    unsigned char pad4E0[0x10];
-    HopVector unk_4F0;
-    unsigned char pad500[0x20];
-    float jump_gravity;
-    short unk_524;
-    unsigned char pad526[0x2];
-    short unk_528;
-    unsigned char pad52A[0x3];
-    unsigned char unk_52D;
-    unsigned char pad52E[0x532];
-    HopVector move_impulse;
-    unsigned char padA70[0x14];
-    float unk_A84;
-    unsigned char padA88[0x1B0];
-    float anim_frame;
-    unsigned char padC3C[0x804];
-    HopVector unk_1440;
-    unsigned char pad1450[0x4];
-    short unk_1454;
-    unsigned char pad1456[0x2];
-    float unk_1458;
-    unsigned char pad145C[0x36];
-    unsigned char unk_1492;
-    unsigned char pad1493[0xE01];
-    int state;
-    unsigned char pad2298[0x4];
-    int control_mode;
-    unsigned char pad22A0[0x23];
-    unsigned char unk_22C3;
-    unsigned char pad22C4[0x1F4];
-    float stick_magnitude;
-} HopPlayer;
-typedef struct {
     unsigned char pad0[0x158];
     float yaw;
     unsigned char pad15C[0x370 - 0x15C];
     HopVector direction;
 } HopSavedState;
 #define HOP_SAVED (*(HopSavedState *)D_L04_001B9540)
-#define HOP_PLAYER (*(HopPlayer *)&D_00189E20)
 
-typedef struct {
-    u8 pad00[0x7A8];
-    f32 unk_7A8;
-    f32 unk_7AC;
-    f32 unk_7B0;
-    f32 unk_7B4;
-    u8 pad7B8[0x2290 - 0x7B8];
-    u32 unk_2290;
-    u32 unk_2294;
-} D00189E20;
-extern D00189E20 g_hero_state;
 /* Check the hero's surface contact and optionally apply its movement impulse. */
 /* func_L04_002DB970 is defined in L04_002CC748-collision-g8.c. */
 
@@ -131,7 +44,6 @@ extern D00189E20 g_hero_state;
 
 /* Per-state airborne steering; shares the hop-velocity state cases with
    rac1-decomp's hero_update_hop_velocity. */
-#undef HOP_PLAYER
 #undef HOP_SAVED
 
 #define NOT_SDA __attribute__((section(".data")))
@@ -338,7 +250,6 @@ typedef unsigned int B352Quad __attribute__((mode(TI)));
 typedef union { B352Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern char *g_hero_moby NOT_SDA;
 extern Collision g_probe_hit;
 extern Material g_item_l04_record_table[];
 extern int CollLine(void *, void *, int, void *, void *);

@@ -2,6 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/security_robot.h"
 extern void func_32C9E0();
 extern void func_32C700();
 extern s32 func_441868(s32 a0, s32 a1);
@@ -31,14 +33,13 @@ extern float fast_vec_dist(void *, void *);
 extern int math_random_int_below(int);
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern char g_hero_position[];
 
 /* Picks the attack variant the actor plays against its target: the aim vector comes from the
    state's target record, or the shared default, and a close and well aimed target starts one
    of three attacks. */
 int security_robot_try_start_attack_pal(Moby *object)
 {
-    char *state = object->pvars;
+    SecurityRobotVars *state = object->pvars;
     float v[4];
     float tmp[4];
     float ang;
@@ -46,14 +47,14 @@ int security_robot_try_start_attack_pal(Moby *object)
 
     if (joba_group_has_three_live_objects(object) != 0)
         return 0;
-    p = *(char **)(state + 0x350);
+    p = state->partner;
     if (p != 0)
         *(Rac2TI128 *)v = *(Rac2TI128 *)(p + 0x10);
     else
-        *(Rac2TI128 *)v = *(Rac2TI128 *)g_hero_position;
-    if (*(short *)(state + 0x36E) != 0) {
+        *(Rac2TI128 *)v = *(Rac2TI128 *)&g_hero.motion;
+    if (state->active != 0) {
         FastVecSub(tmp, v, object->position);
-        ang = vec_get_heading_angle(object, tmp, state + 0x2F0);
+        ang = vec_get_heading_angle(object, tmp, state->unk_2F0);
     } else {
         ang = FastDiffRots(fast_arc_tan(v[0] - object->position[0], v[1] - object->position[1]),
                             object->rot[2]);
@@ -64,7 +65,7 @@ int security_robot_try_start_attack_pal(Moby *object)
                 moby_set_state(object, 0xC, 5);
                 if (object->next_seq != 7)
                     anim_start_blended_pal(object, 7, 0, 0x8);
-            } else if (*(int *)(state + 0x354) != 0) {
+            } else if (state->child != 0) {
                 moby_set_state(object, 0xE, 6);
                 if (object->next_seq != 9)
                     anim_start_blended_pal(object, 9, 8, 0xC);

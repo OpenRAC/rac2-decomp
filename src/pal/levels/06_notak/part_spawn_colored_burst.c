@@ -2,6 +2,17 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct NotakActorChooseVars {
+    /* 0x00 */ u8 pad_00[0x23C];
+    /* 0x23C */ s32 unk_23C;
+    /* 0x240 */ u8 pad_240[0x252];
+    /* 0x492 */ s16 unk_492;
+    /* 0x494 */ u8 pad_494[0x10C];
+    /* 0x5A0 */ s32 unk_5A0;
+} NotakActorChooseVars;
+
 extern void FastVecSub(char *, char *, char *);
 extern void FastVecAdd(char *, char *, char *);
 extern int FloatToInt(float);
@@ -56,49 +67,49 @@ extern void anim_start_blended_pal(char *, int, int, int);
 /* Picks the actor's next walking or idle animation after it reaches a goal or finishes a turn (PAL: 50 Hz timings). */
 void actor_choose_idle_anim_pal(Moby *moby)
 {
-    char *state = moby->pvars;
+    NotakActorChooseVars *state = moby->pvars;
 
-    if (*(int *)(state + 0x5A0) == 1) {
-        if (*(int *)(state + 0x23C) == -1) {
-            if (fast_dec_word_timer(state + 0x25C)) {
+    if (state->unk_5A0 == 1) {
+        if (state->unk_23C == -1) {
+            if (fast_dec_word_timer((char *)state + 0x25C)) {
                 moby_set_state(moby, 7, 2);
                 if (moby->next_seq != 0x13) {
                     anim_start_blended_pal(moby, 0x13, 0, 17);
                 }
-                state[0x48] = FloatToInt(20.0f);
-                state[0x4A] = FloatToInt(24.0f);
+                ((char *)state)[0x48] = FloatToInt(20.0f);
+                ((char *)state)[0x4A] = FloatToInt(24.0f);
             }
         } else {
             moby_set_state(moby, 8, 2);
             if (moby->next_seq != 0x12) {
                 anim_start_blended_pal(moby, 0x12, 0, 17);
             }
-            state[0x48] = FloatToInt(20.0f);
-            state[0x4A] = FloatToInt(24.0f);
+            ((char *)state)[0x48] = FloatToInt(20.0f);
+            ((char *)state)[0x4A] = FloatToInt(24.0f);
         }
-    } else if (*(short *)(state + 0x492) != 0 && fast_dec_word_timer(state + 0x25C)) {
-        *(short *)(state + 0x492) = 0;
+    } else if (state->unk_492 != 0 && fast_dec_word_timer((char *)state + 0x25C)) {
+        state->unk_492 = 0;
         moby_set_state(moby, 7, 2);
         if (!math_random_int_below(2)) {
             if (moby->next_seq != 0x11) {
                 anim_start_blended_pal(moby, 0x11, 0, 17);
             }
-            state[0x48] = FloatToInt(20.0f);
-            state[0x4A] = FloatToInt(24.0f);
+            ((char *)state)[0x48] = FloatToInt(20.0f);
+            ((char *)state)[0x4A] = FloatToInt(24.0f);
         } else {
             if (moby->next_seq != 0x13) {
                 anim_start_blended_pal(moby, 0x13, 0, 17);
             }
-            state[0x48] = FloatToInt(20.0f);
-            state[0x4A] = FloatToInt(24.0f);
+            ((char *)state)[0x48] = FloatToInt(20.0f);
+            ((char *)state)[0x4A] = FloatToInt(24.0f);
         }
-    } else if (*(short *)(state + 0x492) == 0 && fast_dec_word_timer(state + 0x25C)) {
+    } else if (state->unk_492 == 0 && fast_dec_word_timer((char *)state + 0x25C)) {
         moby_set_state(moby, 9, 2);
         if (moby->next_seq != 0x12) {
             anim_start_blended_pal(moby, 0x12, 0, 17);
         }
-        state[0x48] = FloatToInt(20.0f);
-        state[0x4A] = FloatToInt(24.0f);
+        ((char *)state)[0x48] = FloatToInt(20.0f);
+        ((char *)state)[0x4A] = FloatToInt(24.0f);
     }
 }
 

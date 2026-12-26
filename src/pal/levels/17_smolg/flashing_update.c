@@ -1,6 +1,17 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SmolgPartBurstVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 timer;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+} SmolgPartBurstVars;
+
 extern s32 g_flashing_frame;
 
 /* Scales the level's shared word by the object's own signed halfword, takes it modulo
@@ -51,18 +62,18 @@ void part_burst_update_pal(Moby *obj)
 {
     float matrix[16];
     Vec position, velocity, step, jitter, random;
-    char *state = obj->pvars;
+    SmolgPartBurstVars *state = obj->pvars;
     switch (obj->state) {
     case 0:
-        *(int *)(state + 0xC) = *(int *)(state + 0x14);
+        state->timer = state->unk_14;
         obj->update_dist = 255;
         obj->state = 1;
         obj->position[2] -= 3.0f;
         break;
     case 1:
-        *(int *)(state + 0x10) = -1;
-        if (fast_dec_word_timer(state + 0xC)) {
-            *(int *)(state + 0xC) = *(int *)(state + 4);
+        state->unk_10 = -1;
+        if (fast_dec_word_timer(&state->timer)) {
+            state->timer = state->unk_04;
             obj->state = 2;
         }
         break;
@@ -79,25 +90,25 @@ void part_burst_update_pal(Moby *obj)
         FastVecScale(&jitter, &jitter, velocity.f[0] * g_burst_jitter_scale);
         transform_vector(&velocity, &velocity, matrix);
         add_vectors(&random, &velocity, &jitter);
-        if (*(int *)(state + 0xC) >= 8 || math_random_int_below(8 - *(int *)(state + 0xC)) == 0) {
+        if (state->timer >= 8 || math_random_int_below(8 - state->timer) == 0) {
             FastVecScale(&step, &velocity, 0.33f);
             part_spawn_scaled_smoke_pal(&position, &velocity, 0x40, obj, 0x80, 0x1FF);
         }
-        if (*(int *)(state + 0xC) >= 8 || math_random_int_below(8 - *(int *)(state + 0xC)) == 0) {
+        if (state->timer >= 8 || math_random_int_below(8 - state->timer) == 0) {
             FastVecAdd(&position, &position, &step);
             part_spawn_scaled_smoke_pal(&position, &velocity, 0x40, obj, 0x80, 0x1FF);
         }
-        if (fast_dec_word_timer(state + 0xC)) {
+        if (fast_dec_word_timer(&state->timer)) {
             int index;
-            *(int *)(state + 0xC) = *(int *)(state + 8);
+            state->timer = state->unk_08;
             obj->state = 1;
-            index = *(int *)(state + 0x10);
+            index = state->unk_10;
             if (index != -1) {
                 char *slot = g_sound_state + index * 0x70;
                 if (*(char **)(slot + 0x88) == obj && *(unsigned char *)(slot + 0x74))
                     snd_stop_voice(index);
             }
-            *(int *)(state + 0x10) = -1;
+            state->unk_10 = -1;
         }
         break;
     }

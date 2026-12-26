@@ -1,18 +1,13 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
 extern u8 g_inventory_have_flags, g_unlocked_item_flags;
 extern u32 g_object_state_flags_d NOT_SDA;
 extern u32 g_pad_held_flags NOT_SDA;
 extern u8 g_item_slot_to_record[];
 extern int g_player_bolts MACRO_ADDR;
-typedef struct {
-    u8 pad[0x80]; float position[4]; float rotation[4];
-    u8 padA0[0x40]; float aim[4]; u8 padF0[0x20]; float velocity[4];
-} JobaPlayerView;
-extern JobaPlayerView g_hero_state;
-extern u8 g_hero_target_point[];
 extern u8 g_request_l11_queue[];
 typedef struct {
     u8 pad[0x30];
@@ -81,7 +76,7 @@ void UpdateJobaPurchaseController_us2(u8 *object) {
         moby_reset_vars_defaults((char *)object);
         break;
     case 1:
-        if (IsPointInCuboid((char *)g_hero_state.position, *(int *)(vars + 0x120)) && req_push_queue(g_request_l11_queue, 0x6B)) {
+        if (IsPointInCuboid((char *)(&g_hero.motion), *(int *)(vars + 0x120)) && req_push_queue(g_request_l11_queue, 0x6B)) {
             level_apply_index_for_key((int)object);
             req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
             moby_set_state(object, 2, -1);
@@ -167,13 +162,13 @@ void UpdateJobaPurchaseController_us2(u8 *object) {
     rate = 0.02f;
     if (object[0x43] == 0) {
         tracking = 1;
-        distance = vec_distance_xy(object + 0x10, g_hero_state.position);
-        if (distance < 8.0f && FastDiffRots(*(float *)(object + 0xF8), fast_arc_tan(g_hero_state.aim[0] - *(float *)(object + 0x10), g_hero_state.aim[1] - *(float *)(object + 0x14))) < 1.5707965f) {
-            if (FastVecLength(g_hero_state.velocity) > 0.01f) *(int *)(vars + 0x114) = 120;
+        distance = vec_distance_xy(object + 0x10, (&g_hero.motion));
+        if (distance < 8.0f && FastDiffRots(*(float *)(object + 0xF8), fast_arc_tan(g_hero.motion.body_center[0] - *(float *)(object + 0x10), g_hero.motion.body_center[1] - *(float *)(object + 0x14))) < 1.5707965f) {
+            if (FastVecLength((g_hero.motion.displacement)) > 0.01f) *(int *)(vars + 0x114) = 120;
             else fast_dec_word_timer(vars + 0x114);
         } else if (*(int *)(vars + 0x114)) {
             *(int *)(vars + 0x114) = 0;
-            qcopy(vars + 0x100, g_hero_target_point);
+            qcopy(vars + 0x100, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(vars + 0x118)) {
             *(int *)(vars + 0x118) = FloatToInt(math_random_float_range(180.0f, 300.0f));
@@ -184,7 +179,7 @@ void UpdateJobaPurchaseController_us2(u8 *object) {
             FastVecAdd((float *)(vars + 0x100), (float *)(vars + 0x100), (float *)(object + 0x10));
         }
         if (*(int *)(vars + 0x114)) {
-            qcopy(destination, g_hero_target_point);
+            qcopy(destination, g_hero.motion.body_center);
             rate = 0.04f;
         } else qcopy(destination, vars + 0x100);
     }

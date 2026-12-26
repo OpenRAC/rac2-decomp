@@ -1,6 +1,31 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PrisonActorStateUpdateVars {
+    /* 0x00 */ u8 pad_00[0x700];
+    /* 0x700 */ f32 point[4];
+    /* 0x710 */ f32 target[4];
+    /* 0x720 */ f32 unk_720;
+    /* 0x724 */ f32 aim_rate_724;
+    /* 0x728 */ f32 unk_728;
+    /* 0x72C */ f32 aim_rate_72C;
+    /* 0x730 */ s32 route_730;
+    /* 0x734 */ s32 route_734;
+    /* 0x738 */ u8 pad_738[0x10];
+    /* 0x748 */ s32 unk_748;
+    /* 0x74C */ f32 unk_74C;
+    /* 0x750 */ s32 unk_750;
+    /* 0x754 */ u8 pad_754[0x10];
+    /* 0x764 */ s32 unk_764;
+    /* 0x768 */ u8 pad_768[0x8];
+    /* 0x770 */ s16 unk_770;
+    /* 0x772 */ u8 pad_772[0x8];
+    /* 0x77A */ s16 unk_77A;
+    /* 0x77C */ s16 reverse;
+} PrisonActorStateUpdateVars;
 
 extern float g_protopet_distance_threshold __attribute__((sda));
 extern void *moby_get_hit(char *a0, int a1, int a2);
@@ -57,7 +82,6 @@ extern char *g_platform_projection_table;
 extern int g_enemy_random_timer_max __attribute__((sda));
 extern int g_enemy_random_timer_period __attribute__((sda));
 extern int g_enemy_random_chance_range __attribute__((sda));
-extern char g_hero_position[];
 
 /*
  * Updates the actor's animation, movement phases and hit response.
@@ -67,7 +91,7 @@ extern char g_hero_position[];
  */
 void prison_actor_state_update_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    PrisonActorStateUpdateVars *vars = moby->pvars;
     float target[4];
     unsigned long flags;
     switch (moby->state) {
@@ -81,15 +105,15 @@ void prison_actor_state_update_pal(Moby *moby)
         break;
     case 3:
         if (flag_set_first_pending(moby)) {
-            float turn_rate = *(float *)(vars + 0x720);
-            float aim_rate = *(float *)(vars + 0x724);
+            float turn_rate = vars->unk_720;
+            float aim_rate = vars->aim_rate_724;
             moby_set_controller_speed_limits(moby, (turn_rate + turn_rate) * 0.00040000002f,
                 turn_rate * 0.020000001f, (aim_rate + aim_rate) * 6.981318e-06f,
                 aim_rate * 0.0003490659f);
             if (moby->next_seq != math_random_int_below(4) + 6)
                 anim_start_blended(moby, math_random_int_below(4) + 6, 0, 8);
-            *(short *)(vars + 0x770) = 0;
-        } else if (path_advance(moby, vars + 0x700, *(int *)(vars + 0x730), vars + 0x770, 0, 2.0f)) {
+            vars->unk_770 = 0;
+        } else if (path_advance(moby, vars->point, vars->route_730, &vars->unk_770, 0, 2.0f)) {
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -100,9 +124,9 @@ void prison_actor_state_update_pal(Moby *moby)
             moby->unk_BC = 0;
             moby->state_time = math_random_int_below(g_enemy_random_timer_max >> 1);
         } else {
-            qcopy_nc(target, (void *)((*(int *)(vars + 0x748) << 8) + (unsigned int)g_moby_l14_pool + 0x10));
+            qcopy_nc(target, (void *)((vars->unk_748 << 8) + (unsigned int)g_moby_l14_pool + 0x10));
             target[2] += 0.3f;
-            actor_aim_at_target(moby, g_moby_l14_pool + (*(int *)(vars + 0x748) << 8) + 0x10);
+            actor_aim_at_target(moby, g_moby_l14_pool + (vars->unk_748 << 8) + 0x10);
             if (moby->unk_BC == 0 && moby->state_time > ((s32)(g_enemy_random_timer_max) * 5 + 2) / 6) {
                 moby->state_time = math_random_int_below(g_enemy_random_timer_max >> 1);
                 if (math_random_int_below(5) != 0 && moby->next_seq != 5)
@@ -125,8 +149,8 @@ void prison_actor_state_update_pal(Moby *moby)
                 break;
             }
         }
-        if (*(int *)(vars + 0x764) != -1)
-            actor_aim_at_target(moby, g_platform_projection_table + (*(int *)(vars + 0x764) << 7) + 0x30);
+        if (vars->unk_764 != -1)
+            actor_aim_at_target(moby, g_platform_projection_table + (vars->unk_764 << 7) + 0x30);
         if (moby->anim_flags & 2)
             moby_set_state(moby, 5, 2);
         break;
@@ -137,22 +161,22 @@ void prison_actor_state_update_pal(Moby *moby)
                 anim_start_blended(moby, math_random_int_below(2) + 10, 0, 8);
         } else {
             if (moby->unk_BC == 0 && (moby->anim_flags & 2)) {
-                if (*(int *)(vars + 0x734) != -1) {
+                if (vars->route_734 != -1) {
                     float turn_rate, aim_rate;
                     moby->unk_BC = 1;
-                    turn_rate = *(float *)(vars + 0x728);
-                    aim_rate = *(float *)(vars + 0x72C);
+                    turn_rate = vars->unk_728;
+                    aim_rate = vars->aim_rate_72C;
                     moby_set_controller_speed_limits(moby, (turn_rate + turn_rate) * 0.00040000002f,
                         turn_rate * 0.020000001f, (aim_rate + aim_rate) * 6.981318e-06f,
                         aim_rate * 0.0003490659f);
                     if (moby->next_seq != math_random_int_below(2) + 14)
                         anim_start_blended(moby, math_random_int_below(2) + 14, 0, 8);
-                    *(short *)(vars + 0x770) = path_measure_moby_against_entry(moby->position, *(int *)(vars + 0x734), 0.0f);
+                    vars->unk_770 = path_measure_moby_against_entry(moby->position, vars->route_734, 0.0f);
                 } else {
                     moby->unk_BC = 2;
                 }
             } else if (moby->unk_BC == 1) {
-                path_advance(moby, vars + 0x700, *(int *)(vars + 0x734), vars + 0x770, *(short *)(vars + 0x77C), 1.0f);
+                path_advance(moby, vars->point, vars->route_734, &vars->unk_770, vars->reverse, 1.0f);
                 if (moby->state_time % g_enemy_random_timer_period == 0 && math_random_int_below(g_enemy_random_chance_range) == 0) {
                     moby->unk_BC = 2;
                     if (moby->next_seq != math_random_int_below(2) + 12)
@@ -175,16 +199,16 @@ void prison_actor_state_update_pal(Moby *moby)
             if (moby->unk_BC == 0 && (moby->anim_flags & 2)) {
                 float turn_rate, aim_rate;
                 moby->unk_BC = 1;
-                turn_rate = *(float *)(vars + 0x728);
-                aim_rate = *(float *)(vars + 0x72C);
+                turn_rate = vars->unk_728;
+                aim_rate = vars->aim_rate_72C;
                 moby_set_controller_speed_limits(moby, (turn_rate + turn_rate) * 0.00040000002f,
                     turn_rate * 0.020000001f, (aim_rate + aim_rate) * 6.981318e-06f,
                     aim_rate * 0.0003490659f);
                 if (moby->next_seq != math_random_int_below(2) + 14)
                     anim_start_blended(moby, math_random_int_below(2) + 14, 0, 8);
             } else if (moby->unk_BC == 1) {
-                qcopy(vars + 0x700, g_hero_position);
-                if (vec_distance_xy(moby->position, vars + 0x700) < *(float *)(vars + 0x74C) && moby->in_view) {
+                qcopy(vars->point, g_hero.motion.pos);
+                if (vec_distance_xy(moby->position, vars->point) < vars->unk_74C && moby->in_view) {
                     moby->unk_BC = 2;
                     if (moby->next_seq != math_random_int_below(2) + 12)
                         anim_start_blended(moby, math_random_int_below(2) + 12, 0, 8);
@@ -199,15 +223,15 @@ void prison_actor_state_update_pal(Moby *moby)
             if (moby->next_seq != math_random_int_below(2) + 14)
                 anim_start_blended(moby, math_random_int_below(2) + 14, 0, 8);
         }
-        ComputeRegionRouteHeading(moby->position, vars + 0x710, vars + 0x768, vars + 0x200,
-            *(int *)(vars + 0x750), vars + 0x75C, vars + 0x760, 0.0f, 0.4f);
-        qcopy(vars + 0x700, vars + 0x710);
-        *(short *)(vars + 0x77A) = 1;
-        if (vec_distance_xy(moby->position, vars + 0x710) < 0.2f)
+        ComputeRegionRouteHeading(moby->position, vars->target, (char *)vars + 0x768, (char *)vars + 0x200,
+            vars->unk_750, (char *)vars + 0x75C, (char *)vars + 0x760, 0.0f, 0.4f);
+        qcopy(vars->point, vars->target);
+        vars->unk_77A = 1;
+        if (vec_distance_xy(moby->position, vars->target) < 0.2f)
             moby_set_state(moby, 1, 1);
         break;
     case 8:
-        flags = moby_dispatch_action_by_kind(moby, vars + 0x60);
+        flags = moby_dispatch_action_by_kind(moby, (char *)vars + 0x60);
         if ((moby->seq == 0x12 && math_random_int_below(30) == 0) || ((flags & 1UL) == 1UL)) {
             SetDeathBits(moby, 0, 3);
             DeleteMoby(moby);

@@ -2,6 +2,16 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SwingingArmVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ void *unk_10;
+} SwingingArmVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 typedef union {
     TI128 q;
@@ -30,15 +40,15 @@ void swinging_l20_arm_update_pal(Moby *obj) {
     };
     Vec4 forward, side;
     unsigned int sel;
-    char *state = obj->pvars;
+    SwingingArmVars *state = obj->pvars;
     char *target = g_group_l20_member_table + (*(int *)state << 8);
 
     sel = obj->state;
     if (sel >= 8) goto c7;
     goto *jtbl_002B5940[sel];
     c0:
-        if (*(int *)(state + 8)>=0) *(char **)(state + 0x10)=(char *)(g_group_l20_member_table+(*(int *)(state + 8)<<8));
-        else *(char **)(state + 0x10)=0;
+        if (state->unk_08>=0) state->unk_10=(char *)(g_group_l20_member_table+(state->unk_08<<8));
+        else state->unk_10=0;
         moby_set_state(obj, 1, -1); goto c7;
     c1:
         if (flag_is_third_pending_set(target)) {
@@ -51,30 +61,30 @@ void swinging_l20_arm_update_pal(Moby *obj) {
         }
         goto c7;
     c2:
-        math_step_value_toward_target(obj->rot, state + 4, -1.5707965f, 0.000767945f, 251.32744f, 349.06592f);
+        math_step_value_toward_target(obj->rot, &state->unk_04, -1.5707965f, 0.000767945f, 251.32744f, 349.06592f);
         if (obj->rot[0]<=-0.785398245f) {
-            Moby *other=*(char **)(state + 0x10);
-            if (other && other->oclass==MOBY_CLASS_MEGACORP_HOVER_TANK && (unsigned char)(s8)other->state!=0xFE && (unsigned char)(s8)other->state!=0xFD)
+            Moby *other=state->unk_10;
+            if (other && other->oclass==MOBY_CLASS_MEGACORP_HOVER_TANK && (unsigned char)(s8)other->state!=MOBY_FREE && (unsigned char)(s8)other->state!=MOBY_DELETED)
                 moby_destroy_with_explosion_pal(other);
         }
-        if (obj->rot[0]<=-1.5707965f) { *(int *)(state + 4)=0; moby_set_state(obj, 3, -1); PlayMobySound(1, 0, obj); }
+        if (obj->rot[0]<=-1.5707965f) { state->unk_04=0; moby_set_state(obj, 3, -1); PlayMobySound(1, 0, obj); }
         goto c7;
     c3:
-        math_step_value_toward_target(obj->rot, state + 4, -1.308997f, 0.025132746f, 0.00062831864f, 1.0471977f);
-        if (obj->rot[0]>=-1.308997f) { *(int *)(state + 4)=0; moby_set_state(obj, 4, -1); }
+        math_step_value_toward_target(obj->rot, &state->unk_04, -1.308997f, 0.025132746f, 0.00062831864f, 1.0471977f);
+        if (obj->rot[0]>=-1.308997f) { state->unk_04=0; moby_set_state(obj, 4, -1); }
         goto c7;
     c4:
-        math_step_value_toward_target(obj->rot, state + 4, -1.5707965f, 0.00062831864f, 0.25132746f, 3.4906592f);
-        if (obj->rot[0]<=-1.5707965f) { *(int *)(state + 4)=0; moby_set_state(obj, 5, -1); PlayMobySound(1, 0, obj); }
+        math_step_value_toward_target(obj->rot, &state->unk_04, -1.5707965f, 0.00062831864f, 0.25132746f, 3.4906592f);
+        if (obj->rot[0]<=-1.5707965f) { state->unk_04=0; moby_set_state(obj, 5, -1); PlayMobySound(1, 0, obj); }
         goto c7;
     c5:
-        math_step_value_toward_target(obj->rot, state + 4, -1.48353f, 0.025132746f, 0.00062831864f, 1.0471977f);
-        if (obj->rot[0]>=-1.48353f) { *(int *)(state + 4)=0; moby_set_state(obj, 6, -1); }
+        math_step_value_toward_target(obj->rot, &state->unk_04, -1.48353f, 0.025132746f, 0.00062831864f, 1.0471977f);
+        if (obj->rot[0]>=-1.48353f) { state->unk_04=0; moby_set_state(obj, 6, -1); }
         goto c7;
     c6:
         if (flag_set_first_pending(obj)) yeedil_wake_group_troopers(obj);
-        math_step_value_toward_target(obj->rot, state + 4, -1.5707965f, 0.00062831864f, 0.25132746f, 3.4906592f);
-        if (obj->rot[0]<=-1.5707965f) { *(int *)(state + 4)=0; moby_set_state(obj, 7, -1); PlayMobySound(1, 0, obj); }
+        math_step_value_toward_target(obj->rot, &state->unk_04, -1.5707965f, 0.00062831864f, 0.25132746f, 3.4906592f);
+        if (obj->rot[0]<=-1.5707965f) { state->unk_04=0; moby_set_state(obj, 7, -1); PlayMobySound(1, 0, obj); }
         goto c7;
     c7:
     {

@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -16,7 +17,6 @@ typedef struct {
     int history_count;
     int filter_count;
 } Root;
-extern Root g_hero_state;
 extern int g_transform_history_filter_target __attribute__((sda));
 extern void copy_matrix3x4(void *, void *);
 extern void mat_normalize_columns(void *);
@@ -35,46 +35,46 @@ void FilterTransformHistory_pal(char *object, void *matrix, int filter)
     int i, j, n, rejected, accepted;
     Row *cursor;
     float max;
-    int index = g_hero_state.history_index;
+    int index = ((Root *)&g_hero)->history_index;
 
     {
-        Row *history = g_hero_state.history[0];
+        Row *history = ((Row *)((char *)&g_hero + 0x1530));
         copy_matrix3x4(history + index * 3, matrix);
-        mat_normalize_columns(history + g_hero_state.history_index * 3);
+        mat_normalize_columns(history + *(int *)((char *)&g_hero + 0x23CC) * 3);
     }
-    g_hero_state.history_index = (g_hero_state.history_index + 1) % 16;
-    g_hero_state.history_count++;
-    if (g_hero_state.history_count > 16)
-        g_hero_state.history_count = 16;
+    *(int *)((char *)&g_hero + 0x23CC) = (*(int *)((char *)&g_hero + 0x23CC) + 1) % 16;
+    (*(int *)((char *)&g_hero + 0x23D0))++;
+    if (*(int *)((char *)&g_hero + 0x23D0) > 16)
+        *(int *)((char *)&g_hero + 0x23D0) = 16;
     if (!filter)
         return;
     for (cursor = sum, j = 2; j >= 0; j--, cursor++)
         vec_clear_128(cursor);
-    if (g_hero_state.f2294 == 2)
+    if (g_hero.state.current == HERO_STATE_RUN)
         g_transform_history_filter_target = 5;
     else
         g_transform_history_filter_target = 11;
-    if (g_hero_state.filter_count < g_transform_history_filter_target)
-        g_hero_state.filter_count++;
-    else if (g_hero_state.filter_count > g_transform_history_filter_target)
-        g_hero_state.filter_count--;
-    n = g_hero_state.filter_count;
+    if (((Root *)&g_hero)->filter_count < g_transform_history_filter_target)
+        (*(int *)((char *)&g_hero + 0x23D4))++;
+    else if (*(int *)((char *)&g_hero + 0x23D4) > g_transform_history_filter_target)
+        (*(int *)((char *)&g_hero + 0x23D4))--;
+    n = ((Root *)&g_hero)->filter_count;
     if (n < 2)
         n = 2;
-    if (g_hero_state.f22b8 && g_hero_state.f1d8 < 8) {
+    if (g_hero.item_anim_active && g_hero.item_anim_frames < 8) {
         if (n > 3)
             n = 3;
     }
-    if (g_hero_state.history_count < n)
+    if (((Root *)&g_hero)->history_count < n)
         return;
     rejected = 0;
     for (i = 0; i < n; i++) {
-        int a = (g_hero_state.history_index + 15 - i) % 16;
+        int a = (((Root *)&g_hero)->history_index + 15 - i) % 16;
         for (j = 0; j < n; j++) {
             if (i != j) {
-                int b = (g_hero_state.history_index + 15 - j) % 16;
-                scores[i] += mat_measure_difference(g_hero_state.history[0] + a * 3,
-                                              g_hero_state.history[0] + b * 3);
+                int b = (((Root *)&g_hero)->history_index + 15 - j) % 16;
+                scores[i] += mat_measure_difference(((Row *)((char *)&g_hero + 0x1530)) + a * 3,
+                                              ((Row *)((char *)&g_hero + 0x1530)) + b * 3);
             }
         }
     }
@@ -93,9 +93,9 @@ void FilterTransformHistory_pal(char *object, void *matrix, int filter)
             continue;
         accepted++;
         {
-            int sample = (g_hero_state.history_index + 15 - i) % 16;
+            int sample = (((Root *)&g_hero)->history_index + 15 - i) % 16;
             {
-                Row *p = g_hero_state.history[0] + sample * 3;
+                Row *p = ((Row *)((char *)&g_hero + 0x1530)) + sample * 3;
                 Row *out;
                 for (out = sum, j = 2; j >= 0; out++, j--, p++)
                     FastVecAdd(out, out, p);

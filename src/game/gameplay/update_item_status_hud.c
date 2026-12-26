@@ -2,6 +2,7 @@
  * 13 November 2026; config/fakematch.tsv): three marked sites below. It builds with the switches of
  * tools/compiler/transformers/cea0_rules.py and earlier ones (config/cflags.txt;
  * docs/build/compiler-notes.md). */
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -47,8 +48,6 @@ extern MenuSlots *g_radial_menu_pages[] __attribute__((sda));
 extern unsigned char g_item_slot_to_record[];
 extern ItemRecord g_weapon_table[];
 extern int g_help_entry_state[], g_item_ammo_counts[];
-typedef struct { char pad00[0x22B4]; unsigned char state; char pad22B5[0x217]; int value; } HeroHudState;
-extern HeroHudState g_hero_state;
 extern int g_player_stats[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern char *g_resident_data_base[] __attribute__((sda));
@@ -149,9 +148,9 @@ void UpdateItemStatusHud(Hud *self)
     anim_step_morph(&self->ammoWidgets[2]);
     anim_update_keyframe(&self->middleWidget, 1);
     anim_step_morph(&self->endAmmoWidget);
-    menu_set_first_field(self->meter, g_hero_state.value);
+    menu_set_first_field(self->meter, g_hero.health.hp);
     {
-        unsigned char state = g_hero_state.state;
+        unsigned char state = g_hero.vehicle_mode;
         if (!state) goto heroFallback;
         if (state == 1)
         meter_set_value_start_timers(self->meter, 4);

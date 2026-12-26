@@ -1,21 +1,34 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarActorPickVars {
+    /* 0x00 */ u8 pad_00[0xD0];
+    /* 0xD0 */ s32 unk_D0;
+    /* 0xD4 */ u8 pad_D4[0x10];
+    /* 0xE4 */ s32 unk_E4;
+    /* 0xE8 */ f32 unk_E8;
+    /* 0xEC */ s32 unk_EC;
+    /* 0xF0 */ u8 pad_F0[0x10];
+    /* 0x100 */ s32 timer;
+    /* 0x104 */ u8 pad_104[0x1C];
+    /* 0x120 */ s16 unk_120;
+    /* 0x122 */ s16 unk_122;
+    /* 0x124 */ u8 pad_124[0xD0];
+    /* 0x1F4 */ s16 unk_1F4;
+    /* 0x1F6 */ s16 unk_1F6;
+    /* 0x1F8 */ u8 pad_1F8[0x8];
+    /* 0x200 */ s16 unk_200;
+    /* 0x202 */ s16 unk_202;
+    /* 0x204 */ u8 pad_204[0x12];
+    /* 0x216 */ s16 unk_216;
+    /* 0x218 */ s16 unk_218;
+} MaktarActorPickVars;
 
 /* func_PAL_L02_00405040, the PAL copy of func_L02_00400720: the same C, where scale D_L02_001B1530 + func_002A77E0(D_L02_001B1530). */
 
-/* Four bytes: cc1 then emits the address as a single `la`, which gas expands to an adjacent
-   lui/addiu pair (an array of unknown size is split by cc1 itself). */
-typedef struct {
-    char pad0[0x80];
-    char pos[8];
-    float f88;
-    char pad1[0x2236];
-    unsigned char b22C2;
-    char pad2[0x22D];
-    unsigned char b24F0;
-} Hero;
 
-extern Hero g_hero_state;
 
 /* Watches the hero block's height (+0x88) against 420.0 and the copy of it the actor kept at
    +0x98. Crossing it downwards clears the byte at +0x24F0 and the global flag; crossing it upwards
@@ -43,7 +56,7 @@ extern s32 math_random_int_below(s32);
    table record's limit (byte +0x12 less one: the counter is then stepped). The entity group the
    object names (+0x44) is walked: the first entity for which func_L02_003FD000 and
    func_L02_003D77B8 both return non-zero goes into the slot; if the slot is still empty, the
-   first one with func_L02_003D77B8 non-zero that is more than 30.0 away from D_00189EA0. */
+   first one with func_L02_003D77B8 non-zero that is more than 30.0 away from g_hero_position. */
 extern unsigned char g_game_flag_table[0x100];
 
 /* D_001A7A0C, written as the second word of an 8-byte object: cc1 then counts the store as two
@@ -67,7 +80,7 @@ extern int arena_start_announcer_message(char *, int);
 extern s32 arena_start_announcer_message(char *, s32);
 
 /* Picks the message to ask for after the entity the object is attending to (state word 0xD0),
-   for its kinds 0x9F8 and 0xA44: while D_0018C2EC is not positive, one of two at random (0x10 or
+   for its kinds 0x9F8 and 0xA44: while g_request_enabled_flag is not positive, one of two at random (0x10 or
    0x11, 0x16 or 0x17), dropped when the state's flag for it is set; then 0x12 (0x18) when the
    entity's float at +0x20 is below its half-word at +0x24 scaled by D_L02_001B1534, unless the
    state's half-word at 0x1F4 (0x200) is set, and 0x13 (0x19) when that float is not above zero,
@@ -82,7 +95,7 @@ typedef struct {
 extern Record g_material_l02_table[];
 
 extern s32 arena_get_challenge_save_index(s32);
-/* Calls func_L00_002C42E0(0x6F, 1) unless D_0018C0B4 already is 0x6F.  When the input test
+/* Calls func_L00_002C42E0(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
    func_L00_0032EF10(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at D_L02_001B1190 that is usable: the flag
    of D_001395B8 at the index func_L02_003F9B70 gives for the entry's word at +8 is set, entries from
@@ -120,10 +133,10 @@ extern s32 fast_dec_word_timer(void *);
 /* Picks an idle announcer message for the actor: timers and counters accumulate, and when they
    run out, one of the messages not yet played is chosen at random and started (PAL: 50 Hz timings). */
 void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, float threshold) {
-    char *state = moby->pvars;
+    MaktarActorPickVars *state = moby->pvars;
     Moby *music = g_music_state;
-    char *hero;
-    char *hero_again;
+    Hero *hero;
+    Hero *hero_again;
     s32 id23;
     s32 id24;
     s32 list[12];
@@ -138,56 +151,56 @@ void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, fl
         return;
     if ((s32)music->pclass != -1)
         return;
-    if (*(s32 *)(state + 0xE4) != 0)
+    if (state->unk_E4 != 0)
         return;
     candidate_count = 0;
-    time_total = *(float *)(state + 0xE8) + time_step;
-    count = *(s32 *)(state + 0xEC) + count_step;
-    *(s32 *)(state + 0xEC) = count;
-    *(float *)(state + 0xE8) = time_total;
+    time_total = state->unk_E8 + time_step;
+    count = state->unk_EC + count_step;
+    state->unk_EC = count;
+    state->unk_E8 = time_total;
     if (g_actor_idle_message_time_limit < time_total || g_actor_idle_message_count_limit < count) {
         list_ptr = list;
         for (i = 0; i < 6; i++) {
             s32 id;
 
-            if (i == 0 && *(s32 *)(state + 0xD0) != 0)
+            if (i == 0 && state->unk_D0 != 0)
                 continue;
             id = i + 0x1D;
-            if (*(s16 *)(state + 0x1D0 + id * 2) == 0)
+            if (*(s16 *)((char *)state + 0x1D0 + id * 2) == 0)
                 list_ptr[candidate_count++] = id;
         }
-        *(s32 *)(state + 0xEC) = 0;
-        *(s32 *)(state + 0xE8) = 0;
+        state->unk_EC = 0;
+        state->unk_E8 = 0;
     }
-    if (fast_dec_word_timer(state + 0x100) != 0) {
-        *(s32 *)(state + 0xEC) = 0;
-        *(s32 *)(state + 0x100) = 250;
-        *(s32 *)(state + 0xE8) = 0;
+    if (fast_dec_word_timer((char *)state + 0x100) != 0) {
+        state->unk_EC = 0;
+        state->timer = 250;
+        state->unk_E8 = 0;
     }
     if (g_actor_message_threshold < threshold) {
         list_ptr = list;
         for (j = 0; j < 3; j++) {
             s32 id = j + 0x1A;
 
-            if (*(s16 *)(state + 0x1D0 + id * 2) == 0)
+            if (*(s16 *)((char *)state + 0x1D0 + id * 2) == 0)
                 list_ptr[candidate_count++] = id;
         }
     }
-    hero = (char *)&g_hero_state;
-    if ((float)*(s32 *)(hero + 0x24CC) < (float)g_player_stats * g_actor_message_hero_scale) {
+    hero = &g_hero;
+    if ((float)hero->health.hp < (float)g_player_stats * g_actor_message_hero_scale) {
         id23 = 0x23;
-        if (*(s16 *)(state + 0x216) == 0)
+        if (state->unk_216 == 0)
             list[candidate_count++] = id23;
     }
-    hero_again = (char *)&g_hero_state;
-    if (*(s32 *)(hero_again + 0x24CC) <= 0) {
+    hero_again = &g_hero;
+    if (hero_again->health.hp <= 0) {
         id24 = 0x24;
-        if (*(s16 *)(state + 0x218) == 0)
+        if (state->unk_218 == 0)
             list[candidate_count++] = id24;
     }
     if (candidate_count != 0) {
         arena_start_announcer_message(moby, list[math_random_int_below(candidate_count)]);
-        *(s32 *)(state + 0xE4) = (((int)(g_actor_message_delay_base + math_random_int_below(g_actor_message_delay_base)) * 5 + 2) / 6);
+        state->unk_E4 = (((int)(g_actor_message_delay_base + math_random_int_below(g_actor_message_delay_base)) * 5 + 2) / 6);
     }
 }
 

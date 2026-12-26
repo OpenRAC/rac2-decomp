@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SmolgGrulchVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ u8 pad_34[0x2FC];
+    /* 0x330 */ f32 unk_330;
+    /* 0x334 */ u8 pad_334[0xC];
+    /* 0x340 */ f32 unk_340;
+} SmolgGrulchVars;
+
 extern void FastVecSub(char *, char *, char *);
 
 extern u8 g_grulch_anim_index;
@@ -25,7 +35,7 @@ extern float IntToFloat(int);
    is done and can be removed. */
 int grulch_update_pulled_in(Moby *object) {
     float delta[4];
-    u8 *data = object->pvars;
+    SmolgGrulchVars *data = object->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
     u8 *target;
     int result;
@@ -39,7 +49,7 @@ int grulch_update_pulled_in(Moby *object) {
         target = g_grulch_target_hero + 0x10;
         object->rot[2] = angle;
         FastVecSub((char *)delta, (char *)target, object->position);
-        delta[2] -= *(float *)(data + 0x330);
+        delta[2] -= data->unk_330;
         length = FastVecLength(delta);
         if (length != 0.0f) {
             float fraction;
@@ -56,16 +66,16 @@ int grulch_update_pulled_in(Moby *object) {
         }
         decay = IntToFloat(g_grulch_pull_decay);
         minimum = g_grulch_pull_minimum;
-        object->scale -= *(float *)(data + 0x340) / decay;
+        object->scale -= data->unk_340 / decay;
         if (object->scale < minimum)
             object->scale = minimum;
-        ratio = object->scale / *(float *)(data + 0x340);
+        ratio = object->scale / data->unk_340;
         if (ratio > 1.0f)
             ratio = 1.0f;
-        scale = g_grulch_pull_min_scale + (*(float *)(data + 0x30) - g_grulch_pull_min_scale) * ratio;
+        scale = g_grulch_pull_min_scale + (data->unk_30 - g_grulch_pull_min_scale) * ratio;
         {
             u8 *hero = g_grulch_target_hero;
-            *(float *)(data + 0x330) = scale;
+            data->unk_330 = scale;
             if (!hero || hero[0x20] == 0x5A || (s8)hero[0x20] < 0)
                 result = 1;
             else

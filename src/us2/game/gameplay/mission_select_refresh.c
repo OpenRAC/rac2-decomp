@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -107,12 +108,11 @@ states:
 
 /* func_US2_0029CCB8, the v2.00 copy of func_0029BEB8: the same C with one more test and the menu's new offset. */
 extern int g_mission_menu_depth __attribute__((sda));
-extern short g_menu_command_flag[];
 extern int g_notice_owner;
 extern void circle_menu_draw_us2(void *);
 
 void mission_select_draw_us2(void) {
-    if (g_mission_menu_depth != 0 && g_menu_command_flag[0] == 0 && g_notice_owner == 0 && g_mission_select_enabled != 0 && g_resident_data_base[0] != 0)
+    if (g_mission_menu_depth != 0 && g_hero.move_lock_timer == 0 && g_notice_owner == 0 && g_mission_select_enabled != 0 && g_resident_data_base[0] != 0)
         circle_menu_draw_us2(g_resident_data_base[0] + 0x3F7B0);
 }
 

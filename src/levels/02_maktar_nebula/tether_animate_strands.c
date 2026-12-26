@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 extern float g_tether_strand_length __attribute__((sda));
 extern float g_tether_height_phase_spacing __attribute__((sda)), g_tether_height_min __attribute__((sda)), g_tether_height_max __attribute__((sda));
@@ -12,8 +13,6 @@ extern float g_tether_toward_scale __attribute__((sda));
 extern int g_tether_l02_ground_effect_color __attribute__((sda));
 extern float g_tether_strand_points[2][20][4];
 extern float g_tether_strand_prev_heights[20], g_tether_strand_sideways[20][4], g_tether_strand_heights[20];
-typedef union { char b[0x2600]; float f[0x980]; Quad q[0x260]; } Hero;
-extern char g_hero_state[];
 extern char g_zero_l02_vector[] __attribute__((sda));
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern char *moby_get_private_value_0(void *);
@@ -58,7 +57,7 @@ void tether_animate_strands(Moby *actor) {
     FastVecSub(direction, state->end, state->start);
     vec_scale_to_length(direction, direction, 1.0f);
     if (state->target) {
-        FastVecCross(delta, direction, &((Hero *)g_hero_state)->q[0x2C0 / 16]);
+        FastVecCross(delta, direction, g_hero.gravity_dir);
         math_apply_axis_rotation_to_quat(direction, direction, delta, 0.17453295f);
     }
     FastVecScale(tangent, direction, length);
@@ -124,8 +123,8 @@ void tether_animate_strands(Moby *actor) {
     oscillation = math_random_signed_float_range(0.52359885f, 1.0471977f);
     phase = math_random_float_range(-0.52359885f, 1.0471977f);
     FastVecScale(toward, direction, g_tether_toward_scale);
-    math_apply_axis_rotation_to_quat(toward, toward, &((Hero *)g_hero_state)->q[0x740 / 16], phase);
-    math_apply_axis_rotation_to_quat(toward, toward, &((Hero *)g_hero_state)->q[0x750 / 16], oscillation);
+    math_apply_axis_rotation_to_quat(toward, toward, g_hero.basis[1], phase);
+    math_apply_axis_rotation_to_quat(toward, toward, g_hero.basis[2], oscillation);
     spin = math_random_int_range(1, 8);
     if (math_random_int_below(2)) spin = -spin;
     radius = math_random_float_range(0.2f, 0.6f);

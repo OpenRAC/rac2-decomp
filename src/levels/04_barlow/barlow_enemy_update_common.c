@@ -6,9 +6,6 @@
 #include "structs/moby.h"
 
 typedef int Quad __attribute__((mode(TI)));
-#define I(p,o) (*(int *)((u8 *)(p)+(o)))
-#define H(p,o) (*(short *)((u8 *)(p)+(o)))
-#define F(p,o) (*(float *)((u8 *)(p)+(o)))
 
 extern u8 *g_moby_l04_pool __attribute__((sda));
 extern float g_barlow_enemy_move_time __attribute__((sda));
@@ -122,12 +119,12 @@ void barlow_enemy_update_common(Moby *obj)
 
     obj->alpha = 128;
     if (obj->state == 0) {
-        F(obj, 0x18) = coll_probe_ground_height_below(obj->position, 0, 0.5f);
+        obj->position[2] = coll_probe_ground_height_below(obj->position, 0, 0.5f);
         qzero_nc(obj->rot);
         if (vars->i328 != -1) {
-            F(obj, 0x18) = F(g_moby_l04_pool + vars->i328 * 256, 0x18) + 1.4f;
-            H(obj, 0x34) |= 0x41;
-            I(obj, 0x98) = 0;
+            obj->position[2] = *(float *)((u8 *)(g_moby_l04_pool + vars->i328 * 256) + 0x18) + 1.4f;
+            obj->flags |= 0x41;
+            obj->collision = 0;
         }
         vars->i320 = 0;
         vars->i324 = 0;
@@ -169,7 +166,7 @@ void barlow_enemy_update_common(Moby *obj)
         vars->h300 = math_random_int_range(120, 700);
         vars->i31C = 0;
         hero_copy_field_to_moby(obj);
-        vars->f230 = F(obj, 0x2C);
+        vars->f230 = obj->scale;
         vars->f220 = vars->f30;
         vars->b28 = 0;
         vars->i318 = 0;

@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/megaturret.h"
 typedef float V4_F307808[4] __attribute__((aligned(16)));
 extern u8 g_item_slot_to_record[];
 extern char g_weapon_table[];
@@ -20,7 +21,7 @@ extern char *shot_moby_create_pal(void *, void *, float, float, float, float, un
 void megaturret_fire_shot_pal(Moby *moby)
 {
     V4_F307808 up_dir, target_pos, shot_velocity, muzzle_pos, target_motion;
-    char *vars = moby->pvars;
+    MegaturretVars *vars = moby->pvars;
     char *target_info;
     char *target;
     float speed;
@@ -29,11 +30,11 @@ void megaturret_fire_shot_pal(Moby *moby)
 
     moby_transform_joint_to_world(moby, 1, muzzle_pos);
     moby_get_facing_direction(moby->position, up_dir);
-    if (*(float *)(vars + 0x5C) == 0.0f) {
-        if (*(s32 *)(vars + 0x50) != 0) {
-            if (*(char **)(vars + 0x64) != 0) {
-                target_info = moby_get_private_value_0(*(char **)(vars + 0x64));
-                target = *(char **)(vars + 0x64);
+    if (vars->unk_5C == 0.0f) {
+        if (vars->unk_50 != 0) {
+            if (vars->target != 0) {
+                target_info = moby_get_private_value_0(vars->target);
+                target = vars->target;
                 qcopy(target_pos, target + 0x10);
                 if (target_info != 0) {
                     FastVecScale(target_motion, target + 0xE0, *(float *)(target_info + 0x10));
@@ -44,14 +45,14 @@ void megaturret_fire_shot_pal(Moby *moby)
                 FastVecSub(shot_velocity, target_pos, muzzle_pos);
                 vec_scale_to_length(shot_velocity, shot_velocity, speed);
                 snd_play_from_class_bank(0, 0, moby, 0x1367);
-                effect = shot_moby_create_pal(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, *(char **)(vars + 0x64));
+                effect = shot_moby_create_pal(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, vars->target);
                 if (effect != 0)
-                    *(s32 *)(effect + 0xB8) = *(s32 *)(vars + 0x68);
-                *(s32 *)(vars + 0x40) = ((s32)(g_megaturret_shot_param) * 5 + 2) / 6;
-                *(s32 *)(vars + 0x44) = 5;
-                if (--*(s32 *)(vars + 0x60) <= 0)
+                    *(s32 *)(effect + 0xB8) = vars->unk_68;
+                vars->unk_40 = ((s32)(g_megaturret_shot_param) * 5 + 2) / 6;
+                vars->unk_44 = 5;
+                if (--vars->unk_60 <= 0)
                     moby->state = 8;
-                *(float *)(vars + 0x5C) = 0.6666667f;
+                vars->unk_5C = 0.6666667f;
             }
         }
     }

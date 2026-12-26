@@ -7,8 +7,8 @@
  * The rebase of `h` before the 0x1494 store is retail's address rebuild there.
  */
 #include "common.h"
+#include "structs/hero.h"
 
-extern u8 g_hero_state[];
 extern u8 g_hero_input_enabled __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern void FastMemZero16(void *, s32);
@@ -20,18 +20,18 @@ extern s32 hero_l08_set_move_state(s32, s32);
    move state (0x7C, 0x78, 0x65 or 0x74) when the height and speed tests pass. */
 void hero_refresh_action_triggers(void)
 {
-    u8 *hero = g_hero_state;
-    s16 action = *(s16 *)(hero + 0x1490);
-    u8 saved_149d = hero[0x149D];
+    Hero *hero = &g_hero;
+    s16 action = hero->ground_type;
+    u8 saved_149d = hero->ground_sound_class;
 
-    FastMemZero16(hero + 0x1490, 16);
-    *(s16 *)(hero + 0x1490) = action;
-    hero[0x149D] = saved_149d;
-    hero[0x22B9] = 0;
-    *(u16 *)(hero + 0x348) = 0;
-    if (hero[0x22BD])
+    FastMemZero16(&hero->ground_type, 16);
+    hero->ground_type = action;
+    hero->ground_sound_class = saved_149d;
+    hero->wading = 0;
+    hero->magnet_mode = 0;
+    if (hero->tilt_disabled)
         return;
-    if (*(s32 *)(hero + 0x340) != 0) {
+    if (hero->grounded_frames != 0) {
         if (action == -1)
             return;
     } else {
@@ -39,79 +39,79 @@ void hero_refresh_action_triggers(void)
             return;
     }
     {
-        if (action == 2) {
-            u8 *hero_state = g_hero_state;
-            if (*(s16 *)(hero_state + 0x1DE) == 0 && (*(s16 *)(hero_state + 0x34C) == 0 || *(float *)(hero_state + 0x31C) < 2.5f)) {
-                hero_state[0x1497] = 1;
-                if (hero_state[0x22B4] == 0 && g_hero_input_enabled != 0)
-                    *(s16 *)(hero_state + 0x348) = 1;
+        if (action == GROUND_MAGNET) {
+            Hero *hero_state = &g_hero;
+            if (hero_state->grab_lockout == 0 && (hero_state->frames_off_ground == 0 || hero_state->ground_distance < 2.5f)) {
+                hero_state->on_magnet_ground = 1;
+                if (hero_state->vehicle_mode == HERO_AS_RATCHET && g_hero_input_enabled != 0)
+                    hero_state->magnet_mode = 1;
             }
         }
-        if (action == 14) {
-            u8 *hero_base = g_hero_state;
-            hero_base[0x1494] = 1;
-            *(float *)(hero_base + 0x24C4) = 0.2f;
-            *(float *)(hero_base + 0x330) = *(float *)(hero_base + 0x318) + 0.2f;
+        if (action == GROUND_SHALLOW_WATER) {
+            Hero *hero_base = &g_hero;
+            hero_base->in_water = 1;
+            hero_base->water_depth = 0.2f;
+            hero_base->water_surface_z = hero_base->ground_z + 0.2f;
         }
-        if (action == 0) {
+        if (action == GROUND_WATER) {
             float height_above;
-            u8 *hero_base = g_hero_state;
-            height_above = *(float *)(hero_base + 0x330) - *(float *)(hero_base + 0x318);
-            *(float *)(hero_base + 0x24C4) = height_above;
+            Hero *hero_base = &g_hero;
+            height_above = hero_base->water_surface_z - hero_base->ground_z;
+            hero_base->water_depth = height_above;
             if (height_above < 0.85f && height_above > 0.25f)
-                hero_base[0x22B9] = 1;
-            hero_base = g_hero_state;
-            hero_base[0x1494] = 1;
+                hero_base->wading = 1;
+            hero_base = &g_hero;
+            hero_base->in_water = 1;
         }
-        if (action == 3) {
-            u8 *hero_base = g_hero_state;
-            hero_base[0x1496] = 1;
+        if (action == GROUND_QUICKSAND) {
+            Hero *hero_base = &g_hero;
+            hero_base->on_quicksand = 1;
         }
-        if (action == 11) {
-            u8 *hero_base = g_hero_state;
-            hero_base[0x149B] = 1;
+        if (action == GROUND_DEADLY) {
+            Hero *hero_base = &g_hero;
+            hero_base->on_deadly_ground = 1;
         }
-        if (action == 7) {
-            u8 *hero_base = g_hero_state;
-            hero_base[0x1492] = 1;
+        if (action == GROUND_ICE) {
+            Hero *hero_base = &g_hero;
+            hero_base->on_ice_ground = 1;
         }
-        if (action == 13) {
-            u8 *hero_base = g_hero_state;
-            hero_base[0x149C] = 1;
+        if (action == GROUND_ICE_WATER) {
+            Hero *hero_base = &g_hero;
+            hero_base->on_ice_water = 1;
         }
-        if (action == 8) {
-            u8 *hero_base = g_hero_state;
-            hero_base[0x149A] = 1;
+        if (action == GROUND_SLIPPERY) {
+            Hero *hero_base = &g_hero;
+            hero_base->on_slip_ground = 1;
         }
-        if (action == 12) {
-            u8 *hero_base = g_hero_state;
-            hero_base[0x149A] = 1;
+        if (action == GROUND_SLIPPERY_NO_LEDGE) {
+            Hero *hero_base = &g_hero;
+            hero_base->on_slip_ground = 1;
         }
     }
 
-    if (g_hero_state[0x149C] && *(s32 *)(g_hero_state + 0x2294) != 0x7C &&
-        math_fabs(*(float *)(g_hero_state + 0x330) - (*(float *)(g_hero_state + 0x88) + 0.25f)) < 1.0f &&
-        *(float *)(g_hero_state + 0x330) - *(float *)(g_hero_state + 0x88) > 0.0f &&
-        (*(float *)(g_hero_state + 0x118) < 0.0f || *(s32 *)(g_hero_state + 0x2294) == 0x7B)) {
-        hero_l08_set_move_state(0x7C, 1);
-    } else if (g_hero_state[0x1496] && *(s32 *)(g_hero_state + 0x2294) != 0x65 &&
-        *(s32 *)(g_hero_state + 0x2294) != 0x78 &&
-        math_fabs(*(float *)(g_hero_state + 0x334) - (*(float *)(g_hero_state + 0x88) + 0.25f)) < 1.0f &&
-        *(float *)(g_hero_state + 0x334) - *(float *)(g_hero_state + 0x88) > 0.0f &&
-        (*(s32 *)(g_hero_state + 0x2294) != 0x66 || g_hero_state[0x49E]) &&
-        (*(float *)(g_hero_state + 0x118) < 0.0f || *(s32 *)(g_hero_state + 0x2294) == 0x7B)) {
-        if (!*(s32 *)(g_hero_state + 0x24CC))
-            hero_l08_set_move_state(0x78, 1);
+    if ((char)g_hero.on_ice_water && g_hero.state.current != HERO_STATE_FREEZE_IN_WATER &&
+        math_fabs(g_hero.water_surface_z - (g_hero.motion.pos[2] + 0.25f)) < 1.0f &&
+        g_hero.water_surface_z - g_hero.motion.pos[2] > 0.0f &&
+        (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
+        hero_l08_set_move_state(HERO_STATE_FREEZE_IN_WATER, 1);
+    } else if ((char)g_hero.on_quicksand && g_hero.state.current != HERO_STATE_QUICKSAND_STUCK &&
+        g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
+        math_fabs(g_hero.sink_surface_z - (g_hero.motion.pos[2] + 0.25f)) < 1.0f &&
+        g_hero.sink_surface_z - g_hero.motion.pos[2] > 0.0f &&
+        (g_hero.state.current != HERO_STATE_QUICKSAND_JUMP || (char)g_hero.past_jump_apex) &&
+        (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
+        if (!g_hero.health.hp)
+            hero_l08_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
         else
-            hero_l08_set_move_state(0x65, 1);
-    } else if (g_hero_state[0x149B] && *(s32 *)(g_hero_state + 0x2294) != 0x78 &&
-        *(s32 *)(g_hero_state + 0x2294) != 0x74 &&
-        math_fabs(*(float *)(g_hero_state + 0x334) - (*(float *)(g_hero_state + 0x88) + 0.25f)) < 1.0f &&
-        *(float *)(g_hero_state + 0x334) - *(float *)(g_hero_state + 0x88) > 0.0f &&
-        (*(float *)(g_hero_state + 0x118) < 0.0f || *(s32 *)(g_hero_state + 0x2294) == 0x7B)) {
+            hero_l08_set_move_state(HERO_STATE_QUICKSAND_STUCK, 1);
+    } else if ((char)g_hero.on_deadly_ground && g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
+        g_hero.state.current != HERO_STATE_FATAL_FALL &&
+        math_fabs(g_hero.sink_surface_z - (g_hero.motion.pos[2] + 0.25f)) < 1.0f &&
+        g_hero.sink_surface_z - g_hero.motion.pos[2] > 0.0f &&
+        (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
         if (g_current_map_index == 13)
-            hero_l08_set_move_state(0x74, 1);
+            hero_l08_set_move_state(HERO_STATE_FATAL_FALL, 1);
         else
-            hero_l08_set_move_state(0x78, 1);
+            hero_l08_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
     }
 }

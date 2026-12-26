@@ -1,11 +1,10 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 
-extern char g_hero_position[];
 extern int g_hero_locked_flag __attribute__((sda));
-extern char g_hero_state_block[];
-extern char *g_hero_moby;
 extern void vec_scale_to_length(char *, void *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern void coll_push_vector_from_negative_axes(char *, char *);
@@ -23,20 +22,20 @@ void BuildOffsetVectorPair(char *first_point, char *second_point, float first_he
 
     if (along_hero_up) {
         if (g_hero_locked_flag)
-            vec_scale_to_length(offset, g_hero_state_block, -second_height);
+            vec_scale_to_length(offset, g_hero.gravity_dir, -second_height);
         else
-            vec_scale_to_length(offset, g_hero_moby + 0xe0, second_height);
-        hero_position = (char *)&g_hero_position;
+            vec_scale_to_length(offset, g_hero.moby->rot_rows[2], second_height);
+        hero_position = &g_hero.motion;
         FastVecAdd(second_point, hero_position, offset);
         if (g_hero_locked_flag)
             vec_scale_to_length(offset, hero_position + 0x240, -first_height);
         else
             vec_scale_to_length(offset, *(char **)(hero_position + 0x2210) + 0xe0, first_height);
-        FastVecAdd(first_point, (char *)&g_hero_position, offset);
+        FastVecAdd(first_point, g_hero.motion.pos, offset);
         first_copy = *(Quad *)first_point;
         coll_push_vector_from_negative_axes((char *)&first_copy, second_point);
     } else {
-        qcopy(offset, &g_hero_position);
+        qcopy(offset, g_hero.motion.pos);
         qcopy(second_point, offset);
         raised_z = *(float *)(second_point + 8) + second_height;
         *(float *)(second_point + 8) = raised_z;

@@ -3,8 +3,8 @@
  * copy of func_00332658 (src/game/gameplay/creature_update_target_seeking.c). func_002A7CA0 is void here
  * as it is there; the evidence for that is in that file's header. */
 #include "common.h"
+#include "structs/hero.h"
 
-extern struct { char pad[0x80]; float pos[4]; char gap[0x2200]; int surface; } g_hero_state;
 extern int g_active_tether_object;
 extern int g_hero_locked_flag, g_hero_action_blocked_flag;
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_result;
@@ -60,7 +60,7 @@ void dark_sheep_update(char *object)
     }
     if (moby_get_hit(object,0x4010000,0)) moby_explode_and_hurt_nearby(object);
     AI_I(state,0x78)++;
-    angle=fast_arc_tan(AI_F(object,0x10)-g_hero_state.pos[0],AI_F(object,0x14)-g_hero_state.pos[1]);
+    angle=fast_arc_tan(AI_F(object,0x10)-g_hero.motion.pos[0],AI_F(object,0x14)-g_hero.motion.pos[1]);
     part_queue_ground_shadow(object,0.5f);
     switch (AI_B(object,0x20)) {
     case 0:
@@ -82,7 +82,7 @@ void dark_sheep_update(char *object)
                 }
             }
         }
-        if (vec_distance_xy(object+0x10,g_hero_state.pos)<2.0f && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
+        if (vec_distance_xy(object+0x10,(&g_hero.motion))<2.0f && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
             moby_set_state(object,2,-1);
             anim_start_blended(object,5,0,1);
             AI_F(object,0x48)=1.7f;
@@ -120,7 +120,7 @@ void dark_sheep_update(char *object)
         break;
     case 5:
         if (AI_B(object,0x60)&2) anim_start_blended(object,2,0,2);
-        if (vec_distance_xy(object+0x10,g_hero_state.pos)<2.0f) {
+        if (vec_distance_xy(object+0x10,(&g_hero.motion))<2.0f) {
             moby_set_state(object,2,-1);
             anim_start_blended(object,5,0,1);
         }
@@ -159,7 +159,7 @@ void dark_sheep_update(char *object)
         vec_scale_to_length(scratch,scratch,-1.0f);
         FastVecAdd(back,object+0x10,scratch);
         if (CollLine(back,front,0,object,0)) {
-            if (g_collision_result.surface!=g_hero_state.surface) qcopy(object+0x10,g_collision_result.point);
+            if (g_collision_result.surface!=(int)g_hero.moby) qcopy(object+0x10,g_collision_result.point);
         }
         hit=GetCollHitMaterial();
         if (hit>0 && hit!=10 && !g_hero_action_blocked_flag) {moby_explode_and_hurt_nearby(object);return;}

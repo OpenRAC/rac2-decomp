@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaGfxDraw4Vars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ f32 unk_2C;
+    /* 0x30 */ u32 unk_30;
+} JobaGfxDraw4Vars;
+
 extern void FastVecSub(void *,void *,void *),FastVecCross(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *),transform_vector(void *,void *,void *);
@@ -14,7 +21,7 @@ typedef struct { float v[4][4]; u32 color[4]; float uv[7]; float param; u64 prim
 /* Draws a flat glowing square that faces the player, using two textures. */
 void gfx_draw_facing_quad(Moby *moby) {
  struct { float forward[4],side[4],up[4],position[4],direction[4],offset[4]; QuadDrawPacket11 draw; } frame;
- u8 *vars=moby->pvars; int i; float *out,*corners; QuadDrawPacket11 *draw;
+ JobaGfxDraw4Vars *vars=moby->pvars; int i; float *out,*corners; QuadDrawPacket11 *draw;
  qcopy(frame.direction,moby->rot_rows[2]);qcopy(frame.position,moby->position);
  corners=(float *)g_facing_quad_corners;
  FastVecSub(frame.forward,g_camera_l11_position,frame.position);
@@ -35,9 +42,9 @@ void gfx_draw_facing_quad(Moby *moby) {
  frame.draw.uv[0]=0;frame.draw.uv[1]=0;frame.draw.uv[2]=0;frame.draw.uv[3]=1;
  frame.draw.uv[4]=1;frame.draw.uv[5]=0;frame.draw.uv[6]=1.0f;
  frame.draw.param=1.0f;
- frame.draw.color[0]=frame.draw.color[1]=frame.draw.color[2]=frame.draw.color[3]=*(u32 *)(vars+0x30);
+ frame.draw.color[0]=frame.draw.color[1]=frame.draw.color[2]=frame.draw.color[3]=vars->unk_30;
  out=draw->v[0];
- do {FastVecScale(out,corners,*(float *)(vars+0x2c));--i;corners+=4;transform_vector(out,out,frame.forward);out+=4;}while(i>=0);
+ do {FastVecScale(out,corners,vars->unk_2C);--i;corners+=4;transform_vector(out,out,frame.forward);out+=4;}while(i>=0);
  frame.draw.texture=GetEffectTextureDescriptor(11);draw_world_quad(draw,0,0);
  frame.draw.texture=GetEffectTextureDescriptor(6);draw_world_quad(draw,0,0);
 }

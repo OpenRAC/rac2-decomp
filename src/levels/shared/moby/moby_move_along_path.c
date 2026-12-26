@@ -1,5 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyMoveVars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ f32 unk_60;
+    /* 0x64 */ s32 done;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x7C];
+    /* 0xE8 */ f32 unk_E8;
+    /* 0xEC */ f32 unk_EC;
+    /* 0xF0 */ u8 pad_F0[0x18];
+    /* 0x108 */ f32 unk_108;
+} MobyMoveVars;
+
 typedef int L06Qword __attribute__((mode(TI)));
 typedef union { L06Qword bits; float f[4]; } L06Vector;
 extern char *g_path_list[];
@@ -31,45 +45,45 @@ int moby_move_along_path(Moby *moby, int path, int *sound)
     L06Vector target, delta;
     float height;
     char **route = &g_path_list[path];
-    char *st = moby->pvars;
+    MobyMoveVars *st = moby->pvars;
     int done = 0;
     float limit, angle;
     int handle;
     u8 *slot;
     float *yaw;
-    int point = *(int *)(st + 0x64);
+    int point = st->done;
     char *node = *route;
     height = 0;
     qcopy(&target, node + point * 16 + 0x10);
-    *(float *)(st + 0x108) = target.f[2];
-    *(float *)(st + 0xEC) = 0;
-    *(float *)(st + 0xE8) = 0;
+    st->unk_108 = target.f[2];
+    st->unk_EC = 0;
+    st->unk_E8 = 0;
     FastVecSub(&delta, &target, moby->position);
     if (FastVecLength(&delta) < g_path_wait_seconds * (1.0f / 60.0f) * 2.0f) {
-        ++*(int *)(st + 0x64);
-        done = *(int *)(st + 0x64) == *(int *)*route;
+        ++st->done;
+        done = st->done == *(int *)*route;
     }
     limit = fast_vec_dist(moby->position, *route + *(int *)*route * 16);
-    math_step_value_toward_target(&height, st + 0x60, limit,
+    math_step_value_toward_target(&height, &st->unk_60, limit,
         g_path_speed_scale * 0.00027777778450399637f,
         g_path_speed_scale * 0.00027777778450399637f,
         g_path_wait_seconds * (1.0f/60.0f));
-    vec_scale_to_length(&delta, &delta, *(float *)(st + 0x60));
+    vec_scale_to_length(&delta, &delta, st->unk_60);
     FastVecAdd(moby->position, &delta, moby->position);
     angle = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
     if (angle > 0.2617994248867035f) angle = 0.2617994248867035f;
     else if (angle < -0.2617994248867035f) angle = -0.2617994248867035f;
     yaw = &moby->rot[2];
-    math_approach_target_with_direction_mode(&moby->rot[1], st + 0x6C, 0, angle,
+    math_approach_target_with_direction_mode(&moby->rot[1], (char *)st + 0x6C, 0, angle,
         g_path_turn_rate * 0.000004848137291264255f,
         g_path_turn_rate * 0.000004848137291264255f, 0.20943954586982727f);
     angle = fast_arc_tan(target.f[0] - moby->position[0], target.f[1] - moby->position[1]);
-    math_approach_target_with_direction_mode(yaw, st + 0x68, 0, angle,
+    math_approach_target_with_direction_mode(yaw, &st->unk_68, 0, angle,
         g_path_pitch_rate * 0.000004848137291264255f,
         g_path_pitch_rate * 0.000004848137291264255f,
         g_path_yaw_rate * 0.0002908882452175021f);
-    math_approach_target_with_direction_mode(moby->rot, st + 0x70, 0,
-        *(float *)(st + 0x68) * *(float *)(st + 0x60) * g_path_speed_factor,
+    math_approach_target_with_direction_mode(moby->rot, (char *)st + 0x70, 0,
+        st->unk_68 * st->unk_60 * g_path_speed_factor,
         g_path_roll_rate * 0.000004848137291264255f,
         g_path_roll_rate * 0.000004848137291264255f, 0.20943954586982727f);
     if (!done) {

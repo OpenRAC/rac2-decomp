@@ -1,6 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw7Vars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ u8 pad_30[0x30];
+    /* 0x60 */ f32 unk_60;
+} GfxDraw7Vars;
+
 typedef struct { float vertex[4][4]; u32 color[4]; float uv[8]; u64 reserved,texture,setup,state; } QuadPacket;
 extern void ref_L02_00422D68_00(char *);
 extern float math_random_float_range(float,float);
@@ -28,15 +37,15 @@ void gfx_draw_beam_spark_point(Moby *object)
     float transform[16];
     float rotation[4];
     float position[4];
-    u8 *state=object->pvars;
+    GfxDraw7Vars *state=object->pvars;
     float size;
     int alpha;
     u32 color;
     ref_L02_00422D68_00((char *)&packet);
-    lerp_vector(position,state+0x10,state+0x20,math_random_float_range(0.0f,1.0f));
-    position[0]+=math_random_float_range(-0.1f,0.1f)**(float *)(state+0x60);
-    position[1]+=math_random_float_range(-0.1f,0.1f)**(float *)(state+0x60);
-    position[2]+=math_random_float_range(-0.1f,0.1f)**(float *)(state+0x60);
+    lerp_vector(position,state->unk_10,state->unk_20,math_random_float_range(0.0f,1.0f));
+    position[0]+=math_random_float_range(-0.1f,0.1f)*state->unk_60;
+    position[1]+=math_random_float_range(-0.1f,0.1f)*state->unk_60;
+    position[2]+=math_random_float_range(-0.1f,0.1f)*state->unk_60;
     packet.texture=GetEffectTextureDescriptor(11);
     packet.setup=0xFF9000000260ULL;
     packet.reserved=0;
@@ -52,7 +61,7 @@ void gfx_draw_beam_spark_point(Moby *object)
     rotation[0]=math_random_angle();
     euler_to_matrix(transform,rotation);
     transform[12]=position[0];transform[13]=position[1];transform[14]=position[2];transform[15]=1;
-    size=math_random_float_range(0.05f,0.15f)**(float *)(state+0x60);
+    size=math_random_float_range(0.05f,0.15f)*state->unk_60;
     FastVecScale(packet.vertex[0],packet.vertex[0],size);
     FastVecScale(packet.vertex[1],packet.vertex[1],size);
     FastVecScale(packet.vertex[2],packet.vertex[2],size);

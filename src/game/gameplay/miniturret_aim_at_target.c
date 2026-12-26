@@ -4,6 +4,7 @@
  * qcopy(), so the buffer address is set up before the motion is saved. */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/miniturret.h"
 
 extern char *moby_get_private_value_0(char *);
 extern void moby_get_facing_direction(void *object, float *out);
@@ -18,28 +19,28 @@ extern void matrix_mul_vec3(void *out, void *a, void *b);
 void miniturret_aim_at_target(Moby *object)
 {
     float vec[28];
-    char *vars = object->pvars;
-    char *target_info = moby_get_private_value_0(*(char **)(vars + 0x68));
+    MiniturretVars *vars = object->pvars;
+    char *target_info = moby_get_private_value_0(vars->target);
     char *target;
 
     moby_get_facing_direction(object->position, &vec[4]);
-    target = *(char **)(vars + 0x68);
+    target = vars->target;
     qcopy(&vec[0], target + 0x10);
     if (target_info != 0) {
         FastVecScale((char *)&vec[12], target + 0xE0, *(float *)(target_info + 0x10));
         FastVecAdd(&vec[0], &vec[0], &vec[12]);
     }
-    if (*(char **)(vars + 0x68) == 0
-            || *(unsigned char *)(*(char **)(vars + 0x68) + 0x20) == 0xFE
-            || *(unsigned char *)(*(char **)(vars + 0x68) + 0x20) == 0xFD
-            || !(*(unsigned short *)(*(char **)(vars + 0x68) + 0x34) & 0x1000)) {
+    if (vars->target == 0
+            || *(unsigned char *)(((char *)vars->target) + 0x20) == 0xFE
+            || *(unsigned char *)(((char *)vars->target) + 0x20) == 0xFD
+            || !(*(unsigned short *)(((char *)vars->target) + 0x34) & 0x1000)) {
         object->state = 3;
-        *(char **)(vars + 0x68) = 0;
+        vars->target = 0;
         return;
     }
     moby_transform_joint_to_world(object, 0, &vec[8]);
     FastVecSub(&vec[12], &vec[0], &vec[8]);
-    vec_scale_to_length(vars + 0x20, (char *)&vec[12], 1.0f);
+    vec_scale_to_length(vars->unk_20, (char *)&vec[12], 1.0f);
     invert_rotation_matrix(&vec[16], object->rot_rows);
-    matrix_mul_vec3(vars + 0x20, vars + 0x20, &vec[16]);
+    matrix_mul_vec3(vars->unk_20, vars->unk_20, &vec[16]);
 }

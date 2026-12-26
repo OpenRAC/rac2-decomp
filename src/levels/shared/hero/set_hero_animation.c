@@ -1,6 +1,7 @@
 /* func_L00_002D2168 (set_hero_animation) in its own unit: the curve frame table is read through
    $gp, so the unit needs -G8 (given by its name). */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct {
     u8 pad0[0x10]; u8 count; u8 sound; u8 triggers;
@@ -14,31 +15,8 @@ typedef struct {
     u8 pad4[0xA9-0x6F]; u8 prevSeq;
 } AnimObject;
 
-typedef struct {
-    u8 pad0[0xC20];
-    float speed;
-    float rate;
-    s32 flags;
-    s32 changing;
-    s32 curve;
-    s32 step;
-    u8 pad1[0x2290 - 0xC38];
-    AnimObject *object;
-    u8 pad2[0x22B4 - 0x2294];
-    u8 flag22b4;
-    u8 pad3[3];
-    u8 flag22b8;
-    u8 pad4[1];
-    u8 flag22ba;
-    u8 pad5[0x2494 - 0x22BB];
-    s32 slot;
-    u8 pad6[0x24B0 - 0x2498];
-    s32 mode;
-} HeroAnimation2168;
 
 /* The resident hero state; the fields are those AdvanceHeroAnimation (func_L00_002D24E8) uses. */
-extern u8 g_hero_state[];
-#define HA ((HeroAnimation2168 *)D_00189E20)
 
 /* Mirror flag: swaps the two facing animations. Incomplete with sda: retail reads it through an
    absolute macro load that uses its destination as the address temporary. */
@@ -68,8 +46,8 @@ void set_hero_animation(s32 seq, s32 frame, float speed)
     AnimObject *obj;
     s32 id;
 
-    obj = HA->object;
-    if (HA->flags & 2)
+    obj = g_hero.moby;
+    if (g_hero.anim_flags & 2)
         obj->time = 0.0f;
 
     if (g_state_flag_c[0] != 0) {
@@ -98,30 +76,30 @@ void set_hero_animation(s32 seq, s32 frame, float speed)
         obj->current = anim_copy_entry_data((char *)obj, obj->seq, obj->frame, (s32)g_hero_current_anim_buffer);
     obj->next = anim_copy_entry_data((char *)obj, obj->nextSeq, obj->nextFrame, (s32)g_hero_next_anim_buffer);
 
-    HA->speed = 1.0f;
+    g_hero.anim_speed = 1.0f;
     if (speed > 0.0f) {
-        HA->rate = 1.0f / speed;
+        g_hero.anim_frame_rate = 1.0f / speed;
         obj->time = 0.0f;
-        HA->curve = -1;
+        g_hero.anim_blend_curve = -1;
     } else {
-        HA->rate = 1.0f;
-        HA->curve = FloatToInt(-speed) - 1;
-        HA->step = 0;
+        g_hero.anim_frame_rate = 1.0f;
+        g_hero.anim_blend_curve = FloatToInt(-speed) - 1;
+        g_hero.anim_blend_step = 0;
         obj->time = 0.0f;
     }
 
     hero_clear_queued_anim();
 
     obj->sound = obj->model->seqs[seq]->sound;
-    HA->changing = 1;
+    g_hero.anim_changing = 1;
     if (speed < 0.0f)
-        speed = g_hero_anim_speed_table[HA->curve];
+        speed = g_hero_anim_speed_table[g_hero.anim_blend_curve];
 
-    if (HA->flag22b4 == 0)
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET)
         hero_sync_linked_object_anims(seq, frame, speed);
-    if (HA->flag22b4 == 0 && HA->flag22ba == 0 && seq != HA->mode)
-        HA->flag22b8 = 0;
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero.item_anim_held == 0 && seq != g_hero.item_hold_anim)
+        g_hero.item_anim_active = 0;
     hero_clear_anim_flags();
-    if (HA->slot != 0)
+    if ((s32)g_hero.linked_moby != 0)
         hero_start_linked_object_anim(seq, frame, speed);
 }

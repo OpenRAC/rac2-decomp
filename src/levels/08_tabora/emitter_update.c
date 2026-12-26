@@ -5,6 +5,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct EmitterVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 child_index;
+    /* 0x08 */ s32 timer;
+} EmitterVars;
 
 extern s32 g_moby_array __attribute__((sda));
 extern f32 g_emitter_spawn_fraction __attribute__((sda));
@@ -23,7 +29,7 @@ extern void DeleteMoby(char *a0);
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out. */
 void emitter_update(Moby *spawner) {
-    char *vars = spawner->pvars;
+    EmitterVars *vars = spawner->pvars;
     u8 state = spawner->state;
     char *hit;
     s32 child_index;
@@ -39,8 +45,8 @@ void emitter_update(Moby *spawner) {
             moby_set_state(spawner, 2, -1);
             return;
         }
-        spawner->hit_slot = 0xFF;
-        child_index = *(s32 *)(vars + 4);
+        spawner->hit_slot = MOBY_NO_HIT;
+        child_index = vars->child_index;
         if (child_index > 0) {
             char *child = (char *)(g_moby_array + (child_index << 8));
 
@@ -69,12 +75,12 @@ void emitter_update(Moby *spawner) {
             s32 count;
             spawner->in_view = 0;
             count = g_active_emitter_count;
-            spawner->flags |= 1;
+            spawner->flags |= MOBY_HIDDEN;
             spawner->collision = 0;
             g_active_emitter_count = count + 1;
-            *(s32 *)(vars + 8) = 0x78;
+            vars->timer = 0x78;
         }
-        if (fast_dec_word_timer(vars + 8) != 0) {
+        if (fast_dec_word_timer((char *)vars + 8) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
             DeleteMoby(spawner);
         }

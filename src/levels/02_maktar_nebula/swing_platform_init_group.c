@@ -31,13 +31,13 @@ void swing_platform_init_group(Moby *actor) {
     unsigned short *listEntry;
     Moby *entity;
 
-    if (actor->group == 0xFF)
+    if (actor->group == MOBY_NO_GROUP)
         return;
     first = 0;
     state = actor->pvars;
     *(TI128 *)center = 0;
     for (listEntry = g_entity_group_lists[actor->group];
-         actor->group != 0xFF && actor->group <= g_group_max_index[0] && listEntry != 0 &&
+         actor->group != MOBY_NO_GROUP && actor->group <= g_group_max_index[0] && listEntry != 0 &&
          ((listEntry != 0 && (short)listEntry[-1] >= 0) || listEntry == g_entity_group_lists[actor->group]);
          listEntry++) {
         entity = g_moby_l02_pool[0] + ((*listEntry & 0x7FFF) << 8);
@@ -65,7 +65,7 @@ void swing_platform_init_group(Moby *actor) {
     vec_scale_to_length(off, actor->rot_rows[1], 0.5f);
     off[2] -= 0.5f;
     for (listEntry = g_entity_group_lists[actor->group];
-         actor->group != 0xFF && actor->group <= g_group_max_index[0] && listEntry != 0 &&
+         actor->group != MOBY_NO_GROUP && actor->group <= g_group_max_index[0] && listEntry != 0 &&
          ((listEntry != 0 && (short)listEntry[-1] >= 0) || listEntry == g_entity_group_lists[actor->group]);
          listEntry++) {
         entity = g_moby_l02_pool[0] + ((*listEntry & 0x7FFF) << 8);
@@ -77,7 +77,7 @@ void swing_platform_init_group(Moby *actor) {
             entity->rot[0] = 3.1415927f;
             FastVecAdd(entity->position, center, off);
             entity->collision = 0;
-            entity->flags = (entity->flags | 0x41) & 0xEFFF;
+            entity->flags = (entity->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         }
     }
 }

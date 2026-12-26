@@ -1,14 +1,6 @@
 #include "common.h"
+#include "structs/hero.h"
 
-/* The game's input and level state, reached through their absolute names. */
-extern struct {
-    char pad0[0x1230];
-    int input;
-    char pad1234[0x10];
-    int mode;
-    char pad1248[0x104C];
-    int planet;
-} D_00189E20;
 extern int g_pad_pressed_flags;
 
 /* Both differ per level. The colours are one block: element 0 is the one-instruction
@@ -90,7 +82,7 @@ void thermanator_l24_update(Target *moby)
     beam_start = pvars->position;
     moby_transform_joint_to_world(moby, 0, beam_start);
     range = game_get_override_value(4.5f);
-    if (g_hero_state.planet == 29) {
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         range += 6.5f;
     }
     pvars->hit = 0;
@@ -130,7 +122,7 @@ void thermanator_l24_update(Target *moby)
         moby->state = 2;
         break;
     case 2:
-        if ((g_pad_pressed_flags & g_hero_state.input) && pvars->hit && pvars->valid && !pvars->disabled) {
+        if ((g_pad_pressed_flags & g_hero.items[0].button_mask) && pvars->hit && pvars->valid && !pvars->disabled) {
             start_equipped_item_animation();
             moby->state = 3;
             if (!pvars->reverse) {
@@ -147,7 +139,7 @@ void thermanator_l24_update(Target *moby)
         }
         break;
     case 3:
-        if (!(g_pad_pressed_flags & g_hero_state.input) || !pvars->hit || !pvars->valid || pvars->disabled) {
+        if (!(g_pad_pressed_flags & g_hero.items[0].button_mask) || !pvars->hit || !pvars->valid || pvars->disabled) {
             cancel_hero_item_animation();
             moby->state = 2;
         } else if (fast_dec_word_timer(&pvars->countdown)) {
@@ -174,7 +166,7 @@ void thermanator_l24_update(Target *moby)
         break;
     }
 
-    if (g_hero_state.mode == 3) {
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
         moby->state = 4;
         pvars->fade -= 0.02f;
     } else {

@@ -1,6 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct RibbonTrailVars {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ void *unk_24;
+    /* 0x28 */ u8 pad_28[0x4];
+    /* 0x2C */ s32 timer;
+} RibbonTrailVars;
+
 /* func_L23_00425848 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
@@ -31,17 +39,17 @@ extern s32 fast_dec_word_timer(void *);
    removes itself when it leaves the level or runs out of time. */
 void ribbon_trail_update(Moby *obj) {
     TI128 loc[3];
-    u8 *vars = obj->pvars;
+    RibbonTrailVars *vars = obj->pvars;
     TI128 *pos = (TI128 *)obj->position;
 
-    *pos = **(TI128 **)(vars + 0x24);
+    *pos = *((TI128 *)vars->unk_24);
     loc[0] = *pos;
     gravity_get_up_direction(pos, &loc[1], 1);
     loc[2] = *pos;
     switch (obj->state) {
     case 0:
         obj->state = 1;
-        obj->flags |= 0x41;
+        obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         obj->state_time = math_random_int_below(0xFFFF);
         break;
     case 1:
@@ -52,7 +60,7 @@ void ribbon_trail_update(Moby *obj) {
     if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f
         || obj->position[1] < 2.0f || obj->position[1] > 1021.0f
         || obj->position[2] < 2.0f || obj->position[2] > 1021.0f
-        || *(s32 *)(vars + 0x2C) == 0) {
+        || vars->timer == 0) {
         DeleteMoby(obj);
     } else {
         u16 *cp = (u16 *)&obj->state_time;
@@ -60,8 +68,8 @@ void ribbon_trail_update(Moby *obj) {
         if (*cp > 0xFFFE) {
             *cp = 0;
         }
-        if (*(s32 *)(vars + 0x2C) != -1) {
-            fast_dec_word_timer(vars + 0x2C);
+        if (vars->timer != -1) {
+            fast_dec_word_timer(&vars->timer);
         }
     }
 }

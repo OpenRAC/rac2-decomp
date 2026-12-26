@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GlowRingVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ f32 unk_18;
+} GlowRingVars;
+
 /* func_0031E560 in its own -g unit: the angle division carries the
    statement-boundary padding. */
 
@@ -30,7 +36,7 @@ void glow_ring_emit_beams(Moby *object)
 {
     float v[4] __attribute__((aligned(16)));
     Ring *e;
-    char *vars;
+    GlowRingVars *vars;
     float k;
     int n;
     int i;
@@ -45,7 +51,7 @@ void glow_ring_emit_beams(Moby *object)
         n = FloatToInt(FastCos(e->angle - 3.1415927f) * (k * 0.5f) + k * 0.5f);
         vars = object->pvars;
         FastVecAdd(v, v, object->position);
-        gfx_draw_two_strip_beam(object->position, v, 0x800000, n, 0x2F, 2, *(float *)(vars + 0x18) * 0.25f, 0.0f,
+        gfx_draw_two_strip_beam(object->position, v, 0x800000, n, 0x2F, 2, vars->unk_18 * 0.25f, 0.0f,
                       e->size);
     }
 }

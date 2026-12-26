@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-extern char g_hero_state[];
 extern void update_moby_animation_state(void *);
 extern void anim_start_blended(void *, int, int, int);
 
@@ -9,7 +9,7 @@ extern void anim_start_blended(void *, int, int, int);
 /* Makes the weapon object copy the hero's current swing animation, or go back to idle. */
 void weapon_sync_anim_to_hero(Moby *target)
 {
-    char *globals = g_hero_state;
+    char *globals = &g_hero;
     int state;
     Moby *source;
     int oldState;

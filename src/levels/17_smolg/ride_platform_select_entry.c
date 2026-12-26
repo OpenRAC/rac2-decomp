@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-extern char g_hero_position[];
+#include "structs/hero.h"
 extern char *g_path_l17_table[];
 extern float g_platform_move_speed __attribute__((sda));
 extern int func_003221C8(void *, int);
@@ -39,7 +39,7 @@ void ride_platform_select_entry(Moby *self) {
     int i;
     for (i = 0; i < 5; i++) {
         if ((data->triggers[i] != -1 || data->current == i) &&
-            (func_003221C8(g_hero_position, data->triggers[i]) || data->current == i)) {
+            (func_003221C8(&g_hero.motion, data->triggers[i]) || data->current == i)) {
             moby->animation = *(int *)(moby->model + 0x10);
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
             moby->animation = *(int *)(moby->model + 0x10);

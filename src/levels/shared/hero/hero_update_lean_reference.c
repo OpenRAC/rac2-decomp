@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 #ifndef RAC2_T_TI_F41EB487E
 #define RAC2_T_TI_F41EB487E
@@ -44,9 +45,7 @@ typedef struct {
 } ResidentState;
 #endif
 
-extern ResidentState g_hero_lean_state;
 
-extern char g_hero_shrink_vector[];
 
 extern float func_L00_002D3A58_1(void *p);
 
@@ -76,7 +75,6 @@ extern char  D_L00_001B8C80_2[];
 
 extern char  g_hero_l00_position[];
 
-extern char  g_hero_slope_probe_state[];
 
 typedef struct {
     u8 pad0[0x88];
@@ -113,7 +111,6 @@ typedef struct {
     u8 pad2298[0x220];
     float f24b8;
 } State9598;
-extern State9598 g_hero_steer_state;
 extern void hero_resolve_stick_direction(int, float);
 extern void hero_steer_heading(int, float, float, float);
 extern void hero_build_move_impulse(float, float);
@@ -144,27 +141,27 @@ void hero_update_lean_reference(void)
     old_center_offset.c = 0.8f;
     new_center_offset.c = 0.8f;
 
-    func_002830C0_2(&old_center_offset, &old_center_offset, &g_hero_lean_state);
+    func_002830C0_2(&old_center_offset, &old_center_offset, ((ResidentState *)&g_hero));
 
-    *(Quadword *)&target_up = *(Quadword *)&g_hero_lean_state.q2A0;
-    if (g_hero_lean_state.b22C3 == 2) {
-        func_00282D30_4(&target_up, &g_hero_lean_state.area2C0, -1.0f);
+    *(Quadword *)&target_up = *(Quadword *)(Quadword *)g_hero.ground_normal;
+    if (g_hero.gravity_mode == HERO_GRAVITY_TOWARD_REFERENCE_POINT) {
+        func_00282D30_4(&target_up, g_hero.gravity_dir, -1.0f);
     }
 
-    if (g_hero_lean_state.b22C3 == 1 && (g_hero_lean_state.h34E < 10 || g_hero_lean_state.f31C < 1.0f))
-        *(Quadword *)&target_up = *(Quadword *)&g_hero_lean_state.q2A0;
+    if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL && (g_hero.air_frames < 10 || g_hero.ground_distance < 1.0f))
+        *(Quadword *)&target_up = *(Quadword *)(Quadword *)g_hero.ground_normal;
 
-    if (g_hero_lean_state.h34E != 0 && g_hero_lean_state.h218 != 0) {
+    if (g_hero.air_frames != 0 && g_hero.ground_tilt_timer != 0) {
         lo = 0.001f;
         hi = lo;
     }
 
     hero_apply_reference_tilt_rotation(&target_up, tilted_matrix, 0, hi, lo, 0.0f);
 
-    if (g_hero_lean_state.b22C3 == 1 && g_hero_lean_state.h34E != 0) {
+    if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL && g_hero.air_frames != 0) {
         func_002830C0_2(&new_center_offset, &new_center_offset, tilted_matrix);
-        func_00282CF0_3(&g_hero_lean_state.area080, &g_hero_lean_state.area080, &new_center_offset);
-        func_00282CC0_3(&g_hero_lean_state.area080, &g_hero_lean_state.area080, &old_center_offset);
+        func_00282CF0_3(&g_hero.motion, &g_hero.motion, &new_center_offset);
+        func_00282CC0_3(&g_hero.motion, &g_hero.motion, &old_center_offset);
     }
 }
 
@@ -174,7 +171,7 @@ void hero_update_lean_reference(void)
    is cleared instead. */
 void hero_shrink_vector_by_amount(float amount)
 {
-    char *vector = g_hero_shrink_vector;
+    char *vector = g_hero.motion.momentum;
     float reduction = amount;
     float length = func_L00_002D3A58_1(vector);
     float new_length;
@@ -202,75 +199,73 @@ void hero_steer_reference_point(void)
     float opposition, limit, desired_length, angle, scale, step, length, adjustment;
     hero_resolve_stick_direction(0, 1.0f);
     hero_steer_heading(0, 0.02f, 0.2f, 0.061086535f);
-    if (g_hero_steer_state.f2294 == 19) {
-        if (g_hero_steer_state.f24b8 < 0.2f) g_hero_steer_state.f1a0 = g_hero_steer_state.f98;
-        g_hero_steer_state.f1b0 = 0.4f;
-    } else if (g_hero_steer_state.f2294 == 21) g_hero_steer_state.f1b0 = 0.0f;
-    desired[0] = FastCos(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.09833333641290665f;
-    desired[1] = FastSin(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.09833333641290665f;
+    if (g_hero.state.current == HERO_STATE_WRENCH_COMBO) {
+        if (g_hero.stick_magnitude < 0.2f) g_hero.motion.move_yaw = g_hero.motion.rot[2];
+        g_hero.target_speed = 0.4f;
+    } else if (g_hero.state.current == HERO_STATE_WRENCH_THROW) g_hero.target_speed = 0.0f;
+    desired[0] = FastCos(g_hero.motion.move_yaw) * g_hero.target_speed * 0.09833333641290665f;
+    desired[1] = FastSin(g_hero.motion.move_yaw) * g_hero.target_speed * 0.09833333641290665f;
     desired[2] = 0.0f;
     qcopy_nc(original, desired);
-    if (g_hero_steer_state.fa70 > 0.0f) {
+    if (g_hero.impulse_speed > 0.0f) {
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy_nc(previous, g_hero_steer_state.va60);
-        func_00282CC0_3(desired, desired, g_hero_steer_state.va60);
-        func_00282C88_5(g_hero_steer_state.va60);
+        qcopy_nc(previous, (g_hero.move_impulse));
+        func_00282CC0_3(desired, desired, (g_hero.move_impulse));
+        func_00282C88_5((g_hero.move_impulse));
     }
-    opposition = -(g_hero_steer_state.vf0[0] * desired[0] + g_hero_steer_state.vf0[1] * desired[1]);
+    opposition = -(g_hero.motion.velocity[0] * desired[0] + g_hero.motion.velocity[1] * desired[1]);
     if (opposition > 0.0f) {
         opposition /= func_00282E20_3(desired);
-        opposition /= func_00282E20_3(g_hero_steer_state.vf0);
+        opposition /= func_00282E20_3((g_hero.motion.velocity));
     }
     if (opposition > 1.0f) opposition = 1.0f;
     if (opposition < 0.0f) opposition = 0.0f;
-    limit = g_hero_steer_state.f1b0 * 0.00068055559f;
+    limit = g_hero.target_speed * 0.00068055559f;
     limit += opposition * 0.00055555557f;
     if (g_hero_state_flags) limit = 0.00030555556f;
-    if (g_hero_steer_state.f2294 == 19 && g_hero_steer_state.f1b8 < 15 && g_hero_steer_state.f170 < 0.050000004f)
+    if (g_hero.state.current == HERO_STATE_WRENCH_COMBO && g_hero.state_timer < 15 && g_hero.motion.full_speed < 0.050000004f)
         limit = 0.0030555557f;
-    if (g_hero_steer_state.f170 > 0.09833333641290665f) limit = 0.0036111111f;
-    if (g_hero_steer_state.fa70 > 0.0f) {
+    if (g_hero.motion.full_speed > 0.09833333641290665f) limit = 0.0036111111f;
+    if (g_hero.impulse_speed > 0.0f) {
         opposition = -FastVecDot(original, previous);
         length = FastVecLength(original);
         if (length > 0.0f) opposition /= length;
         length = func_00282E20_3(previous);
         adjustment = (length - opposition) / length * 0.00083333335f;
-        if (g_hero_steer_state.f24b8 < 0.3f && adjustment < 0.00083333335f) adjustment = 0.00083333335f;
+        if (g_hero.stick_magnitude < 0.3f && adjustment < 0.00083333335f) adjustment = 0.00083333335f;
         if (limit < adjustment) limit = adjustment;
     }
-    func_00282CF0_3(delta, desired, g_hero_steer_state.v140);
+    func_00282CF0_3(delta, desired, (g_hero.motion.resolved_velocity_xy));
     delta[2] = 0.0f;
     if (FastVecLength(delta) > limit) vec_scale_to_length(delta, delta, limit);
-    func_00282CC0_3(g_hero_steer_state.vf0, g_hero_steer_state.v140, delta);
-    if (g_hero_steer_state.f320 > 0.087266475f) {
-        angle = func_00283248_5(g_hero_steer_state.v2a0[0], g_hero_steer_state.v2a0[1]);
-        scale = g_hero_steer_state.f320 * 0.16976526f;
-        step = g_hero_steer_state.f320 * 0.0030062596779316664f;
+    func_00282CC0_3((g_hero.motion.velocity), (g_hero.motion.resolved_velocity_xy), delta);
+    if (g_hero.ground_slope > 0.087266475f) {
+        angle = func_00283248_5(g_hero.ground_normal[0], g_hero.ground_normal[1]);
+        scale = g_hero.ground_slope * 0.16976526f;
+        step = g_hero.ground_slope * 0.0030062596779316664f;
         delta[0] = FastCos(angle) * scale;
         delta[1] = FastSin(angle) * scale;
         delta[2] = 0.0f;
-        func_00282CF0_3(correction, delta, g_hero_steer_state.vf0);
+        func_00282CF0_3(correction, delta, (g_hero.motion.velocity));
         correction[2] = 0.0f;
         if (FastVecLength(correction) > step) vec_scale_to_length(correction, correction, step);
-        func_00282CC0_3(g_hero_steer_state.vf0, g_hero_steer_state.vf0, correction);
+        func_00282CC0_3((g_hero.motion.velocity), (g_hero.motion.velocity), correction);
     }
-    qcopy_nc(delta, g_hero_steer_state.vf0);
+    qcopy_nc(delta, (g_hero.motion.velocity));
     delta[2] = 0.0f;
-    g_hero_steer_state.f400 = FastVecDot(delta, desired);
+    ((State9598 *)&g_hero)->f400 = FastVecDot(delta, desired);
     desired_length = FastVecLength(desired);
-    if (desired_length > 0.0f) g_hero_steer_state.f400 /= desired_length * 0.09833333641290665f;
+    if (desired_length > 0.0f) *(float *)((char *)&g_hero + 0x400) /= desired_length * 0.09833333641290665f;
     ref_L00_002B9598_0(0);
-    if (g_hero_steer_state.f404 < 0.017453294f && g_hero_steer_state.f324 > 0.087266475f)
-        func_00282D30_4(g_hero_steer_state.vf0, g_hero_steer_state.vf0, FastCos(g_hero_steer_state.f324));
-    g_hero_steer_state.f404 = g_hero_steer_state.f324;
-    if (math_fabs(g_hero_steer_state.f88 - g_hero_steer_state.f318) < 0.15f) g_hero_steer_state.f88 = g_hero_steer_state.f318;
+    if (g_hero.ice_ground_pitch < 0.017453294f && g_hero.ground_pitch > 0.087266475f)
+        func_00282D30_4((g_hero.motion.velocity), (g_hero.motion.velocity), FastCos(g_hero.ground_pitch));
+    g_hero.ice_ground_pitch = g_hero.ground_pitch;
+    if (math_fabs(g_hero.motion.pos[2] - g_hero.ground_z) < 0.15f) g_hero.motion.pos[2] = g_hero.ground_z;
 }
 
 
 /* The resident block the slot table lives in, and the two vector helpers. */
-extern char g_hero_state_base[];
 
-extern char g_hero_direction_matrix[];
 
 extern void transform_vector(void *a0, void *a1, void *a2);
 
@@ -283,19 +278,18 @@ float hero_get_direction_angle_delta(void *direction, int selector)
 {
     float local_direction[4];
 
-    transform_vector(local_direction, direction, g_hero_direction_matrix);
+    transform_vector(local_direction, direction, g_hero.inv_rot_matrix);
     return math_shortest_angle_delta(fast_arc_tan(local_direction[0], local_direction[1]), selector, 0.0f);
 }
 
 /* The resident id this forwards, and the helper it calls. */
-extern int g_hero_moby;
 
 extern int PlayMobySound(int index, int flags, char *object);
 
 /* Forward the sound index, flags and resident object pointer; return the result. */
 int hero_play_sound(int index, int flags)
 {
-    return PlayMobySound(index, flags, (char *)g_hero_moby);
+    return PlayMobySound(index, flags, (char *)(int)g_hero.moby);
 }
 
 
@@ -303,8 +297,8 @@ int hero_play_sound(int index, int flags)
    queue. Drops the event if all slots are busy. */
 void hero_queue_delayed_event(int event_id, int delay, int event_arg)
 {
-    char *hero = g_hero_state_base;
-    short *entry = (short *)(hero + 0x23EC);
+    Hero *hero = &g_hero;
+    short *entry = (short *)((char *)(u8 *)hero + 0x23EC);
     int i;
 
     for (i = 0; i < 8; i++, entry += 4) {
@@ -356,7 +350,6 @@ void UpdateDelayedSounds(void)
     }
 }
 
-extern char g_hero_position[];
 
 extern int g_hero_ledge_move_flag;
 
@@ -407,7 +400,7 @@ typedef struct {
 void hero_reset_position_and_direction(void *position, void *direction, int sound, int refresh)
 {
     ResidentState_9D60 *res;
-    char *hero = g_hero_position;
+    char *hero = &g_hero.motion;
 
     qcopy(hero, position);
     res = (ResidentState_9D60 *)(hero - 0x80);
@@ -441,8 +434,8 @@ void hero_reset_position_and_direction(void *position, void *direction, int soun
 
     hero_l00_update_ground_contact();
 
-    if (func_00282E48_1(g_hero_position, g_hero_position + 0x250) < 1.0f)
-        qcopy(g_hero_position, g_hero_position + 0x250);
+    if (func_00282E48_1(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x250) < 1.0f)
+        qcopy(g_hero.motion.pos, ((char *)&g_hero + 0x80) + 0x250);
 
     tracked_moby_set_state(0, 0);
     global_object_start(0, 0);
@@ -450,7 +443,7 @@ void hero_reset_position_and_direction(void *position, void *direction, int soun
     if (refresh != 0)
         cam_reset_default();
 
-    level_apply_nearest_env_preset(*(void **)(g_hero_position + 0x2210));
+    level_apply_nearest_env_preset(g_hero.moby);
 }
 
 /* Casts a 10 unit ray along what is probably the camera's view and, on a hit, stores the yaw and
@@ -460,51 +453,26 @@ int hero_probe_ground_slope_ahead(void)
 {
     char buf[48];
     char *view = D_L00_001B8C80_2;
-    char *hero;
+    Hero *hero;
     float angle;
 
     func_002AF000_1(buf, 10.0f, *(float *)(view + 344), -*(float *)(view + 340));
     func_00282CC0_18(buf, buf, view + 320);
-    hero = g_hero_slope_probe_state;
-    if (func_002761F8_1(view + 320, buf, 4, *(int *)(hero + 8848), 0)) {
+    hero = &g_hero;
+    if (func_002761F8_1(view + 320, buf, 4, (int)hero->moby, 0)) {
         func_L00_002D36E0_1(buf + 16, 1, 0.5f, 0.0f, 0.5f);
         func_00282CF0_8(buf + 32, g_hero_l00_position, buf + 16);
         angle = func_00283248_5(*(float *)(buf + 32), *(float *)(buf + 36));
-        *(float *)(hero + 3076) = angle;
+        hero->aim_yaw = angle;
         angle = func_00282E20_3(buf + 32);
-        *(float *)(hero + 3080) = func_00283248_5(angle, *(float *)(buf + 40));
+        hero->aim_pitch = func_00283248_5(angle, *(float *)(buf + 40));
         return 1;
     }
     return 0;
 }
 
 /* The resident fields func_L00_002BA508 reads and writes. */
-typedef struct {
-    u8 pad0[0x184];
-    float f184;
-    u8 pad188[0x1B8 - 0x188];
-    int i1B8;
-    u8 pad1bc[0x278 - 0x1BC];
-    float f278;
-    u8 pad27c[0x280 - 0x27C];
-    float f280;
-    u8 b284;
-    u8 pad285[0xC04 - 0x285];
-    float fC04;
-    float fC08;
-    u8 padc0c[0x1220 - 0xC0C];
-    char *p1220;
-    u8 pad1224[0x123A - 0x1224];
-    u8 b123A;
-    u8 pad123b[0x1500 - 0x123B];
-    int i1500;
-    u8 pad1504[0x1A30 - 0x1504];
-    u8 area1A30[0x2290 - 0x1A30];
-    char *p2290;
-    int i2294;
-} ResidentState_A508;
 
-extern ResidentState_A508 D_00189E20_A508;
 
 /* The level vector at +0x150 of the block func_L00_002BA410 queries. */
 extern struct {
@@ -537,34 +505,34 @@ void hero_setup_attached_object_transform(void)
     char *record, *matrix;
     int special;
 
-    if (D_00189E20_A508.b123A)
+    if (g_hero.items[0].thrown)
         return;
 
     special = 0;
-    if (D_00189E20_A508.i1500)
+    if (g_hero.item_mode)
         special = 1;
-    if (D_00189E20_A508.i2294 == 1 || D_00189E20_A508.i2294 == 29) {
+    if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         special = 0;
-        if (D_00189E20_A508.i1B8 > 20)
+        if (g_hero.state_timer > 20)
             special = 1;
     }
 
     if (special && !hero_probe_ground_slope_ahead()) {
-        D_00189E20_A508.fC04 = D_L00_001B8C80_A508.z;
-        D_00189E20_A508.fC08 = FastAddRotations(-D_L00_001B8C80_A508.y, 0.12217305600643158f);
+        g_hero.aim_yaw = D_L00_001B8C80_A508.z;
+        g_hero.aim_pitch = FastAddRotations(-D_L00_001B8C80_A508.y, 0.12217305600643158f);
     }
 
-    object = D_00189E20_A508.p1220;
+    object = g_hero.items[0].moby;
     if (!moby_is_class_71(object))
         return;
-    D_00189E20_A508.b123A = 1;
+    g_hero.items[0].thrown = 1;
     if (special)
         hero_play_sound(17, 0);
 
     object->state = 10;
     record = object->pvars;
-    if (D_00189E20_A508.f278 < 1.2f && D_00189E20_A508.f280 > 0.6632251739501953f
-        && !D_00189E20_A508.b284)
+    if (g_hero.wall_probe_distance < 1.2f && g_hero.wall_normal_pitch > 0.6632251739501953f
+        && !g_hero.wall_is_crate)
         *(short *)(record + 0x76) = 1;
 
     matrix = record + 0x40;
@@ -572,7 +540,7 @@ void hero_setup_attached_object_transform(void)
     if (!special)
         cam_offset_point_by_side_direction(matrix, matrix, 1.0f);
     else
-        vec_build_spherical_offset(matrix, 1.0f, D_00189E20_A508.fC04, D_00189E20_A508.fC08);
+        vec_build_spherical_offset(matrix, 1.0f, g_hero.aim_yaw, g_hero.aim_pitch);
 
     vec_clear_128(scratch);
     euler_rotation_basis(transform, scratch);
@@ -583,17 +551,17 @@ void hero_setup_attached_object_transform(void)
         euler_rotation_basis(level_transform, scratch);
         multiply_matrix3x3(transform, level_transform, transform);
     } else {
-        multiply_matrix3x3(transform, D_00189E20_A508.p2290 + 0xC0, transform);
+        multiply_matrix3x3(transform, g_hero.moby->rot_rows, transform);
     }
     copy_matrix_rotation(composed, transform);
     mat_get_euler_angles(composed, object->rot);
 
     *(int *)(record + 0x64) = 0;
     *(float *)(record + 0x60) = 0.38333335518836975f;
-    if (D_00189E20_A508.f184 < 0.3333333432674408f) {
-        level_init_pending_slot(object, D_00189E20_A508.area1A30);
-        level_append_record_to_table(D_00189E20_A508.area1A30, 48, 3, 0.0f);
-        level_append_record_to_table(D_00189E20_A508.area1A30, 23, 5, 0.0f);
+    if (g_hero.motion.platform_speed < 0.3333333432674408f) {
+        level_init_pending_slot(object, ((u8 *)((char *)&g_hero + 0x1A30)));
+        level_append_record_to_table(((u8 *)((char *)&g_hero + 0x1A30)), 48, 3, 0.0f);
+        level_append_record_to_table(((u8 *)((char *)&g_hero + 0x1A30)), 23, 5, 0.0f);
     }
     anim_start_blended(object, 6, 0, 5);
 }

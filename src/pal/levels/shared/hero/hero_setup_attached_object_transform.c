@@ -2,31 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef struct {
-    u8 pad0[0x184];
-    float f184;
-    u8 pad188[0x1B8 - 0x188];
-    int i1B8;
-    u8 pad1bc[0x278 - 0x1BC];
-    float f278;
-    u8 pad27c[0x280 - 0x27C];
-    float f280;
-    u8 b284;
-    u8 pad285[0xC04 - 0x285];
-    float fC04;
-    float fC08;
-    u8 padc0c[0x1220 - 0xC0C];
-    char *p1220;
-    u8 pad1224[0x123A - 0x1224];
-    u8 b123A;
-    u8 pad123b[0x1500 - 0x123B];
-    int i1500;
-    u8 pad1504[0x1A30 - 0x1504];
-    u8 area1A30[0x2290 - 0x1A30];
-    char *p2290;
-    int i2294;
-} ResidentState_A508;
-extern ResidentState_A508 D_00189E20_A508;
+#include "structs/hero.h"
 extern struct {
     u8 pad0[0x150];
     float x, y, z;
@@ -56,34 +32,34 @@ void hero_setup_attached_object_transform_pal(void)
     char *record, *matrix;
     int special;
 
-    if (D_00189E20_A508.b123A)
+    if (g_hero.items[0].thrown)
         return;
 
     special = 0;
-    if (D_00189E20_A508.i1500)
+    if (g_hero.item_mode)
         special = 1;
-    if (D_00189E20_A508.i2294 == 1 || D_00189E20_A508.i2294 == 29) {
+    if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         special = 0;
-        if (D_00189E20_A508.i1B8 > 17)
+        if (g_hero.state_timer > 17)
             special = 1;
     }
 
     if (special && !hero_probe_ground_slope_ahead()) {
-        D_00189E20_A508.fC04 = D_L00_001B8C80_A508.z;
-        D_00189E20_A508.fC08 = FastAddRotations(-D_L00_001B8C80_A508.y, 0.12217305600643158f);
+        g_hero.aim_yaw = D_L00_001B8C80_A508.z;
+        g_hero.aim_pitch = FastAddRotations(-D_L00_001B8C80_A508.y, 0.12217305600643158f);
     }
 
-    object = D_00189E20_A508.p1220;
+    object = g_hero.items[0].moby;
     if (!moby_is_class_71(object))
         return;
-    D_00189E20_A508.b123A = 1;
+    g_hero.items[0].thrown = 1;
     if (special)
         hero_play_sound(17, 0);
 
     object->state = 10;
     record = object->pvars;
-    if (D_00189E20_A508.f278 < 1.2f && D_00189E20_A508.f280 > 0.6632251739501953f
-        && !D_00189E20_A508.b284)
+    if (g_hero.wall_probe_distance < 1.2f && g_hero.wall_normal_pitch > 0.6632251739501953f
+        && !g_hero.wall_is_crate)
         *(short *)(record + 0x76) = 1;
 
     matrix = record + 0x40;
@@ -91,7 +67,7 @@ void hero_setup_attached_object_transform_pal(void)
     if (!special)
         cam_offset_point_by_side_direction(matrix, matrix, 1.0f);
     else
-        vec_build_spherical_offset(matrix, 1.0f, D_00189E20_A508.fC04, D_00189E20_A508.fC08);
+        vec_build_spherical_offset(matrix, 1.0f, g_hero.aim_yaw, g_hero.aim_pitch);
 
     vec_clear_128(scratch);
     euler_rotation_basis(transform, scratch);
@@ -102,17 +78,17 @@ void hero_setup_attached_object_transform_pal(void)
         euler_rotation_basis(level_transform, scratch);
         multiply_matrix3x3(transform, level_transform, transform);
     } else {
-        multiply_matrix3x3(transform, D_00189E20_A508.p2290 + 0xC0, transform);
+        multiply_matrix3x3(transform, g_hero.moby->rot_rows, transform);
     }
     copy_matrix_rotation(composed, transform);
     mat_get_euler_angles(composed, object->rot);
 
     *(int *)(record + 0x64) = 0;
     *(float *)(record + 0x60) = 0.46000004f;
-    if (D_00189E20_A508.f184 < 0.40000004f) {
-        level_init_pending_slot(object, D_00189E20_A508.area1A30);
-        level_append_record_to_table(D_00189E20_A508.area1A30, 48, 3, 0.0f);
-        level_append_record_to_table(D_00189E20_A508.area1A30, 23, 5, 0.0f);
+    if (g_hero.motion.platform_speed < 0.40000004f) {
+        level_init_pending_slot(object, ((u8 *)((char *)&g_hero + 0x1A30)));
+        level_append_record_to_table(((u8 *)((char *)&g_hero + 0x1A30)), 48, 3, 0.0f);
+        level_append_record_to_table(((u8 *)((char *)&g_hero + 0x1A30)), 23, 5, 0.0f);
     }
     anim_start_blended_pal(object, 6, 0, 4);
 }

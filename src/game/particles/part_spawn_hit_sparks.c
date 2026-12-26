@@ -1,8 +1,8 @@
 #include "structs/particle.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
 extern float g_camera_eye_state[];
-extern char g_camera_position[];
 extern int g_ground_check_inhibit;
 extern float g_hit_sparks_speed_min __attribute__((sda)); /* speeds are in units a second */
 extern float g_hit_sparks_speed_max __attribute__((sda));
@@ -43,7 +43,7 @@ void part_spawn_hit_sparks(char *position, int count, int mode)
         axis[2] = 1.0f;
         axis[3] = 1.0f;
     } else {
-        FastVecSub(offset, position, g_camera_position);
+        FastVecSub(offset, position, g_hero.motion.gravity_point);
         vec_scale_to_length(axis, offset, 1.0f);
         FastVecScale(offset, axis, FastVecDot(axis, direction));
         FastVecSub(direction, direction, offset);

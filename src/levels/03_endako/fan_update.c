@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateThreeScrollOffsetsVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s32 unk_0C;
+} UpdateThreeScrollOffsetsVars;
 
 extern f32  g_fan_rotation_rate __attribute__((sda));
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
@@ -51,13 +58,13 @@ extern f32 g_trail_projectile_scale __attribute__((sda));
 void UpdateThreeScrollOffsets(Moby *moby)
 {
     s32 state = moby->state;
-    char *vars = moby->pvars;
+    UpdateThreeScrollOffsetsVars *vars = moby->pvars;
 
     switch (state) {
     case 0:
         moby->update_dist = 0xFF;
         func_31B920(moby, 1, -1);
-        *(s32 *)(vars + 0xC) = 1;
+        vars->unk_0C = 1;
         break;
     case 1: {
         f32 *dst = (f32 *)vars;
@@ -263,7 +270,6 @@ void shared_record_reset_update(char *moby)
 }
 
 extern s32  g_camera_trigger_active __attribute__((sda));
-extern char g_hero_position[];
 extern char g_camera_pose_buffer[];
 
 typedef struct {
@@ -318,7 +324,7 @@ void camera_trigger_area_update(Moby *moby)
         }
         break;
     case 1:
-        if (point_in_path_xy(g_hero_position, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) != 0) {
+        if (point_in_path_xy(&g_hero.motion, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) != 0) {
             SetCamera5Pose(g_camera_pose_buffer, g_camera_pose_buffer + 0x10, 1, 0, 0);
             moby_set_state(moby, 2, -1);
         }
@@ -337,7 +343,7 @@ void camera_trigger_area_update(Moby *moby)
         math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, &vars->f1C, target_angles[1], turn_rate, turn_rate, one, 0);
         math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, &vars->f20, target_angles[2], turn_rate, turn_rate, one, 0);
         cam_set_state_rotation(g_camera_pose_buffer + 0x10);
-        if (point_in_path_xy(g_hero_position, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) == 0) {
+        if (point_in_path_xy(&g_hero.motion, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) == 0) {
             cam_set_mode_state(1);
             moby_set_state(moby, 1, -1);
         }

@@ -3,6 +3,7 @@
  * just before its loop, and the 1/60 frame step becomes 1/50. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct {
     float position[4];
@@ -45,8 +46,6 @@ extern float g_gauge_base_offset __attribute__((sda)), g_gauge_screen_y __attrib
 extern unsigned char g_color_row_ptr[4] __attribute__((sda));
 extern unsigned g_hud_gauge_values[];
 extern char g_str_gauge_limit_format[];
-typedef struct { char pad[0x183C]; float health, max_health; } HudHero;
-extern HudHero g_hero_state;
 extern int sprintf(char *, const char *, ...);
 extern double __extendsfdf2(float);
 extern unsigned long GetEffectTextureDescriptor(int);
@@ -181,7 +180,7 @@ void hud_draw_health_gauge_pal(Moby *object)
         angle = FastAddRotations(g_gauge_angle_base_deg * 0.017453294f, scaled);
     }
     AppendRotatedSpriteQuad(g_gauge_l08_screen_x + 64.0f + 32.0f, (float)(g_screen_height - 0x30), 32.0f, 32.0f, angle, 0x20, 0x20, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
-    delta = g_hero_state.health - state->shown;
+    delta = g_hero.ship_hp - state->shown;
     delta *= 0.2f;
     {
         float d = math_fabs(delta);
@@ -189,7 +188,7 @@ void hud_draw_health_gauge_pal(Moby *object)
             delta /= d;
     }
     state->shown += delta;
-    level = FloatToInt(state->shown * 251.0f / g_hero_state.max_health) + 2;
+    level = FloatToInt(state->shown * 251.0f / g_hero.ship_hp_max) + 2;
     if (level > 0xFD)
         level = 0xFD;
     if (level < 2)
@@ -209,7 +208,7 @@ void hud_draw_health_gauge_pal(Moby *object)
     tex = GetEffectTextureDescriptor(state->texture + g_gauge_tex_base_i);
     DrawTexturedQuad(0x170, g_screen_height - 0x90, 0x80, 0x80, 0, 0, 0x80, 0x80, 0x70808080, tex);
     state->segments = level;
-    if (g_hero_state.health < g_hero_state.max_health * 0.1f) {
+    if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f) {
         if ((g_frame_l08_counter / 90) & 1)
             text_draw_centered_medium(0x100, 0x172, 0x80000080, GetLocalizedString(0x1149), 100);
     }

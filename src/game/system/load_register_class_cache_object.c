@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -31,36 +32,28 @@ void load_register_class_cache_object(char *object, int mapBase, int mapEntries,
 }
 
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef unsigned long long u64;
 
 /* The part list a moby hangs its parts from. */
-struct PartList {
+typedef struct PartList {
     u8 pad00[6];
     u8 flag;             /* 0x06 */
     u8 pad07[5];
     u8 used;             /* 0x0C */
     u8 pad0D[0x3B];
     u32 entries[1];      /* 0x48 */
-};
+} PartList;
 
 /* What the render globals point at for the colour a new moby takes. */
-struct ColorSrc {
+typedef struct ColorSrc {
     u8 pad00[0x38];
     u64 color;           /* 0x38 */
-};
+} ColorSrc;
 
-struct RenderGlobals {
-    u8 pad00[0x2290];
-    struct ColorSrc *color_src;    /* 0x2290 */
-};
 
 /* A moby: the engine's object. */
-struct Moby {
+typedef struct Moby {
     u8 pad00[0x24];
-    struct PartList *parts;    /* 0x24 */
+    PartList *parts;    /* 0x24 */
     u8 pad28[0x0A];
     u16 unk32;                /* 0x32 */
     u16 unk34;                /* 0x34 */
@@ -78,10 +71,10 @@ struct Moby {
     u32 unk94;                /* 0x98 */
     u8 pad9C[0x0E];
     short class_id;           /* 0xAA */
-};
+} Moby;
 
 /* The model record of a chunk: its parts, in the order the record lists them. */
-struct ModelRec {
+typedef struct ModelRec {
     u16 flags;        /* 0x00 */
     u8 pad02[2];
     u32 part_count;   /* 0x04 */
@@ -91,10 +84,10 @@ struct ModelRec {
     u8 pad0E[2];
     u32 end_off;      /* 0x10 */
     int part_off[1];  /* 0x14 */
-};
+} ModelRec;
 
 /* The state of the world objects: the record in hand and the mobies built from it. */
-struct TransferState {
+typedef struct TransferState {
     u8 pad00[0x38];
     u32 unk38;            /* 0x38 */
     u8 pad3C[4];
@@ -109,28 +102,27 @@ struct TransferState {
     u32 unk54;            /* 0x54 */
     u8 pad58[0x10];
     u32 unk68;            /* 0x68 */
-    struct ModelRec *rec; /* 0x6C */
+    ModelRec *rec; /* 0x6C */
     u32 unk70;            /* 0x70 */
     u8 pad74[0x118];
-    struct Moby *slots[1];/* 0x18C */
-};
+    Moby *slots[1];/* 0x18C */
+} TransferState;
 
-extern struct TransferState g_scene_playback_state;
-extern struct RenderGlobals g_hero_state;
-extern struct Moby *g_load_object_cursor __attribute__((sda));
+extern TransferState g_scene_playback_state;
+extern Moby *g_load_object_cursor __attribute__((sda));
 
 extern void FlushCache(int);
 extern int fast_decompress(int, int);
-extern struct Moby *CreateMoby(int);
-extern void moby_init_instance(struct Moby *, int);
+extern Moby *CreateMoby(int);
+extern void moby_init_instance(Moby *, int);
 
 /* The table of the two slots a load reserves. */
-struct LoadSlots {
+typedef struct LoadSlots {
     char pad00[0x34];
     int slot[4];
-};
+} LoadSlots;
 
-extern struct LoadSlots g_load_slots;
+extern LoadSlots g_load_slots;
 extern int g_class_cache_slot __attribute__((sda));
 
 /* Release the slot the object holds: remember its entry in the table of the two
@@ -154,8 +146,8 @@ out:
    part's pointer table is made absolute. */
 void load_relocate_world_object_parts(void)
 {
-    struct ModelRec *rec;
-    struct Moby *moby;
+    ModelRec *rec;
+    Moby *moby;
     int *partOffsets;
     int *partData;
     int i;
@@ -206,10 +198,10 @@ void load_relocate_world_object_parts(void)
             moby->unk34 |= 6;
             moby->flag72 = 0xFF;
             moby->unk94 = 0;
-            if (g_hero_state.color_src == 0) {
+            if (g_hero.moby == 0) {
                 moby->color = 0x38383800000000ULL;
             } else {
-                moby->color = g_hero_state.color_src->color;
+                moby->color = (((ColorSrc *)g_hero.moby))->color;
             }
             if (moby->parts->flag) {
                 moby->flag73 = 0x18;

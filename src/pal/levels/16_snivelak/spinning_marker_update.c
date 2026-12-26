@@ -2,10 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int HeroQ __attribute__((mode(TI)));
-typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
-extern unsigned char g_hero_state[];
-#define H ((Hero *)D_00189E20)
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct { Quad16 vector; int owner,flags; unsigned char enabled,kind; unsigned short id; float distance; int active; } CollisionRequest;
@@ -48,20 +46,20 @@ void spinning_marker_update_pal(Moby *object)
         object->update_dist=0xff;
         moby_set_state((unsigned char *)object,1,-1);
         object->in_view=0;
-        object->flags|=1;
+        object->flags|=MOBY_HIDDEN;
     goto common;
 active:
     if (g_current_map_index==16) {
 
-        qcopy(&local.position,&H->q[8]);
-        vec_scale_to_length(&local.offset,H->ptr[2212]+0xe0,0.75f);
+        qcopy(&local.position,g_hero.motion.pos);
+        vec_scale_to_length(&local.offset,g_hero.moby->rot_rows[2],0.75f);
         FastVecAdd(&local.position,&local.position,&local.offset);
-        if (coll_test_point(&local.position,0,H->ptr[2212],0.5f)!=0 && g_hit_l13_result!=0 && g_hit_l13_result==object) {
+        if (coll_test_point(&local.position,0,g_hero.moby,0.5f)!=0 && g_hit_l13_result!=0 && g_hit_l13_result==object) {
             make_hit_descriptor((char *)&local.request,(int)object,1,100.0f,&g_default_l13_effect_vector);
             local.request.id=(u16)object->oclass;
             hero_record_play_counters_pal();
         }
-        if (H->ptr[207]!=0 && H->ptr[207]==object && H->i[208]!=0) {
+        if (g_hero.ground_moby!=0 && g_hero.ground_moby==object && g_hero.grounded_frames!=0) {
             ((float *)&local.direction)[0]=0.0f;
             ((float *)&local.direction)[1]=1.0f;
             ((float *)&local.direction)[2]=0.0f;

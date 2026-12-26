@@ -1,16 +1,16 @@
 #include "names.h"
 /* func_PAL_00326010, the PAL copy of func_003248A8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002AC728 becomes func_PAL_002AD288; rename func_002A6C58 becomes func_PAL_002A7650. */
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/robot.h"
 extern int FloatToInt(float);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int,int);
 extern void moby_set_controller_speed_limits(void *,float,float,float,float);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern int CollLine(void *,void *,int,void *,int);
 extern float coll_probe_ground_height_below(void *,int,float);
 extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern char *CreateMoby(int);
 extern void func_002A0F48(void *);
 extern void enemy_spawn_child_parts(void *,void *,int,int);
 extern float fast_vec_dist(void *,void *);

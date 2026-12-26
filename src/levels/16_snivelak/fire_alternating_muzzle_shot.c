@@ -1,8 +1,14 @@
 /* func_L16_00416FB0: own -G8 unit (default game profile by name). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef union { u8 b[0x2600]; s32 i[0x980]; f32 f[0x980]; char *ptr[0x980]; } Hero;
+/* The private data of the object, as far as this file uses it. */
+typedef struct FireAlternatingMuzzleShotVars {
+    /* 0x00 */ u8 pad_00[0x88];
+    /* 0x88 */ s32 unk_88;
+    /* 0x8C */ s32 timer;
+} FireAlternatingMuzzleShotVars;
 
 /* The turret's tuning block at 0x001B1AD0: two muzzle offsets, then the aim offset whose w
    word is the ray radius, the shot speed (units per second), the projectile speed and the
@@ -18,7 +24,6 @@ extern s32 g_turret_aim_init_word __attribute__((sda));
 
 extern u32 g_pad_pressed_flags __attribute__((nosda));
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
-extern char g_hero_state[];
 extern char g_camera_l16_position[];
 extern char *g_aim_target_moby __attribute__((nosda));
 extern char g_aim_target_position[];
@@ -37,12 +42,12 @@ extern char *SpawnEA7Moby(char *, char *, char *, s32, f32);
    collision point, or the far end of the camera line), spawns the projectile and rearms. */
 void FireAlternatingMuzzleShot(Moby *self) {
     char muzzle[16], aim[16], far[16], near[16], velocity[16];
-    char *vars = self->pvars;
+    FireAlternatingMuzzleShotVars *vars = self->pvars;
     f32 speed;
 
-    if (!fast_dec_word_timer(vars + 0x8C)) return;
+    if (!fast_dec_word_timer(&vars->timer)) return;
     if (!(g_pad_pressed_flags & 0xA0)) return;
-    matrix_mul_vec3(muzzle, D_L16_001B1AD0_gp[*(s32 *)(vars + 0x88)], self->rot_rows);
+    matrix_mul_vec3(muzzle, D_L16_001B1AD0_gp[vars->unk_88], self->rot_rows);
     FastVecAdd(muzzle, muzzle, self->position);
     matrix_mul_vec3(aim, D_L16_001B1AF0_gp, self->rot_rows);
     FastVecAdd(aim, aim, self->position);
@@ -51,17 +56,17 @@ void FireAlternatingMuzzleShot(Moby *self) {
     vec_scale_to_length(far, g_camera_l16_position + 0x230, 120.0f);
     FastVecAdd(far, far, g_camera_l16_position);
     self->collision = 0;
-    if (coll_process_hit(aim, 0, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0, g_turret_aim_params[3]) && g_aim_target_moby)
+    if (coll_process_hit(aim, 0, g_hero.moby, 0, g_turret_aim_params[3]) && g_aim_target_moby)
         FastVecSub(velocity, g_aim_target_moby + 0x10, muzzle);
-    else if (CollLine(near, far, 0, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0))
+    else if (CollLine(near, far, 0, g_hero.moby, 0))
         FastVecSub(velocity, g_aim_target_position, muzzle);
     else
         FastVecSub(velocity, far, muzzle);
     vec_scale_to_length(velocity, velocity, g_turret_aim_velocity_scale * 0.01666666753590107f);
     speed = g_turret_aim_speed;
-    self->collision = *(s32 *)(self->pclass + 0x10);
+    self->collision = self->pclass->collision;
     if (g_extras_unlocked_flag[0]) speed *= 5.0f;
     SpawnEA7Moby(self, velocity, muzzle, 0, speed);
-    *(s32 *)(vars + 0x8C) = g_turret_aim_init_word;
-    *(s32 *)(vars + 0x88) = (*(s32 *)(vars + 0x88) + 1) & 1;
+    vars->timer = g_turret_aim_init_word;
+    vars->unk_88 = (vars->unk_88 + 1) & 1;
 }

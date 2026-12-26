@@ -1,6 +1,7 @@
 /* The -G8 sibling of L04_002CC748.c for the target search: the moby list count is read through
    $gp as well as through its absolute address. */
 #include "common.h"
+#include "structs/hero.h"
 #define WBYTE(p,o) (*(unsigned char *)((char *)(p)+(o)))
 #define WSHORT(p,o) (*(short *)((char *)(p)+(o)))
 typedef struct {
@@ -8,14 +9,6 @@ typedef struct {
     char *moby;
     int result;
 } SearchOutput;
-typedef struct {
-    char pad[0x2290];
-    char *moby;
-    int state;
-    int lastState;
-    int mode;
-} SearchHero;
-extern SearchHero g_hero_state;
 extern short g_moby_search_results[] MACRO_ADDR __attribute__((sda));
 extern char *g_moby_l04_pool;
 extern int IsPointInCuboid(void *, int);
@@ -28,14 +21,14 @@ extern float vec_distance_xy(void *, void *);
 int FindHeroOrMobyTarget(char *source, SearchOutput *out, int *areas, int count, void *region,
                       int regionCount, float distance)
 {
-    char *best = g_hero_state.moby;
+    char *best = g_hero.moby;
     int result = 0;
     char *velocity, *previous, *next;
     int i, j, valid;
     char *m;
     float d;
 
-    if (g_hero_state.mode == 24 || g_hero_state.state == 0x6F) {
+    if (g_hero.state.control_mode == HERO_MODE_CUTSCENE || g_hero.state.current == HERO_STATE_STAND_STILL) {
         best = 0;
         result = 2;
         velocity = (char *)out->velocity;
@@ -52,7 +45,7 @@ int FindHeroOrMobyTarget(char *source, SearchOutput *out, int *areas, int count,
             next = (char *)out->next;
         } while (0);
         for (; i < limit; i++) {
-            if (IsPointInCuboid((char *)&g_hero_state + 0x80, areas[i])) {
+            if (IsPointInCuboid(&g_hero.motion, areas[i])) {
                 best = 0;
                 result = 2;
                 break;
@@ -63,7 +56,7 @@ int FindHeroOrMobyTarget(char *source, SearchOutput *out, int *areas, int count,
         previous = (char *)out->previous;
         next = (char *)out->next;
         if (region && regionCount > 0
-            && !point_in_path_xy((char *)&g_hero_state + 0x80, region, regionCount)) {
+            && !point_in_path_xy(&g_hero.motion, region, regionCount)) {
             best = 0;
             result = 2;
         }
@@ -97,9 +90,9 @@ int FindHeroOrMobyTarget(char *source, SearchOutput *out, int *areas, int count,
         out->moby = best;
         qcopy(out, best + 0x10);
         qcopy(velocity, best + 0xF0);
-        if (best == g_hero_state.moby) {
-            qcopy(previous, (char *)&g_hero_state + 0xD0);
-            qcopy(next, (char *)&g_hero_state + 0xE0);
+        if (best == g_hero.moby) {
+            qcopy(previous, g_hero.motion.near_ground_point);
+            qcopy(next, g_hero.motion.body_center);
         } else {
             qcopy(next, out);
             out->next[2] += 0.6f;

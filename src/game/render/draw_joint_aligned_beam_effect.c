@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 /* Adapted from RAC1 visibomb_and_pyrocitor.c (OpenRAC, GPL-3.0). */
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) BeamVec;
 typedef int Quadword __attribute__((mode(TI)));
@@ -23,7 +24,6 @@ extern UV g_beam_uvs[];
 extern float g_beam_vectors[][4];
 extern P3 g_beam_glint_points[];
 extern int g_beam_colors[];
-extern char g_hero_state[];
 extern void moby_transform_point_list(void *, int, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -126,7 +126,7 @@ void draw_joint_aligned_beam_effect(Moby *moby) {
     FastVecAdd(&glow_position, &glow_position, &basis[3]);
     FastVecSub(&glow_forward, g_camera_eye_state, &glow_position);
     vec_scale_to_length(&glow_forward, &glow_forward, 1.0f);
-    FastVecCross(&glow_side, &glow_forward, g_hero_state + 0x2C0);
+    FastVecCross(&glow_side, &glow_forward, g_hero.gravity_dir);
     vec_scale_to_length(&glow_side, &glow_side, -1.0f);
     FastVecCross(&glow_up, &glow_side, &glow_forward);
     quad.col[0] = quad.col[1] = quad.col[2] = quad.col[3] = 0x7F2020FF;

@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern char g_hero_state[];
+#include "structs/hero.h"
 extern u8 g_item_slot_to_record[];
 extern s32 hero_slot_item_id(s32 index);
 extern void weapon_wheel_init_pal(void);
@@ -31,27 +31,27 @@ extern void UpdateYeedilHeroCollisionCapsule_pal(void);
 /* Puts the hero into a new mode (on foot or riding) and attaches it to the given object. (PAL version) */
 void SetYeedilHeroVehicleMode_pal(s32 new_mode_arg, s32 animation_arg, char *attach_object_arg)
 {
-    char *hero = g_hero_state;
+    Hero *hero = &g_hero;
     s32 new_mode = new_mode_arg;
     char *attach_object = attach_object_arg;
     s32 animation = animation_arg;
-    char *block;
+    Hero *block;
 
     cancel_hero_item_animation_pal();
-    *(u8 *)(hero + 0x22B6) = 1;
+    hero->force_wrench = 1;
     UpdateHeroSlotCallbacks_pal();
-    *(s32 *)(hero + 0x2290) = *(s32 *)(hero + 0xC18);
-    level_release_slot_list(hero + 0x18E0);
-    level_release_slot_list(hero + 0x1A30);
-    *(s32 *)(*(s32 *)(hero + 0x2290) + 0x9C) = -1;
-    if (new_mode != 4 || *(u8 *)(hero + 0x22B4) != new_mode)
+    *(s32 *)&hero->moby = (s32)hero->own_moby;
+    level_release_slot_list((char *)(u8 *)hero + 0x18E0);
+    level_release_slot_list((char *)(u8 *)hero + 0x1A30);
+    *(s32 *)((s32)hero->moby + 0x9C) = -1;
+    if (new_mode != 4 || hero->vehicle_mode != new_mode)
         hero_set_objects_flag_bit();
     hero_clear_tracked_slots();
     attachment_reset_all();
-    block = g_hero_state;
-    *(u8 *)(block + 0x22B4) = new_mode;
-    *(s32 *)(block + 0xC14) = (s32)attach_object;
-    *(s32 *)(block + 0x2290) = (s32)attach_object;
+    block = &g_hero;
+    block->vehicle_mode = new_mode;
+    *(s32 *)&block->vehicle_moby = (s32)attach_object;
+    *(s32 *)&block->moby = (s32)attach_object;
     if ((new_mode & 0xFF) == 1) {
         if (g_pad_pressed_flags[0] & 0x10) {
             hud_set_slot_contents(0x23, 0, (void *)weapon_wheel_init_pal, (void *)UpdateRadialMenuSelection_pal,
@@ -60,27 +60,27 @@ void SetYeedilHeroVehicleMode_pal(s32 new_mode_arg, s32 animation_arg, char *att
         }
     }
     UpdateYeedilHeroCollisionCapsule_pal();
-    hero = g_hero_state;
-    *(f32 *)(hero + 0x250) = *(f32 *)(hero + 0x258);
-    *(f32 *)(hero + 0x254) = *(f32 *)(hero + 0x25C);
-    *(u16 *)(*(s32 *)(hero + 0x2290) + 0x34) |= 6;
-    *(f32 *)(hero + 0xC20) = 1.0f;
-    *(f32 *)(hero + 0xC24) = 1.0f;
+    hero = &g_hero;
+    hero->capsule_top = hero->capsule_top_target;
+    hero->capsule_bottom = hero->capsule_bottom_target;
+    *(u16 *)((s32)hero->moby + 0x34) |= 6;
+    hero->anim_speed = 1.0f;
+    hero->anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
-    func_002A677C(*(s32 *)(hero + 0x2290));
-    *(u16 *)(hero + 0x24F2) = animation;
+    func_002A677C((s32)hero->moby);
+    hero->condition_anim = animation;
     switch (new_mode) {
     case 1:
-        *(u16 *)(hero + 0x24D4) = *(u16 *)(hero + 0x24CC);
-        *(s32 *)(hero + 0x24CC) = *(s32 *)(hero + 0x24D0);
-        if (*(s32 *)(hero + 0x24CC) >= 5)
-            *(s32 *)(hero + 0x24CC) = 4;
+        hero->health.saved_hp = *(u16 *)&hero->health.hp;
+        hero->health.hp = hero->health.vehicle_mode_hp;
+        if (hero->health.hp >= 5)
+            hero->health.hp = 4;
         break;
     case 4:
-        qcopy(hero + 0x80, attach_object + 0x10);
-        qcopy(hero + 0x90, attach_object + 0xF0);
-        *(u16 *)(hero + 0x24D4) = *(u16 *)(hero + 0x24CC);
-        *(s32 *)(hero + 0x24CC) = 3;
+        qcopy(hero->motion.pos, attach_object + 0x10);
+        qcopy(hero->motion.rot, attach_object + 0xF0);
+        hero->health.saved_hp = *(u16 *)&hero->health.hp;
+        hero->health.hp = 3;
     }
     hero_l20_set_move_state_pal(animation, 2);
     if (new_mode == 4)

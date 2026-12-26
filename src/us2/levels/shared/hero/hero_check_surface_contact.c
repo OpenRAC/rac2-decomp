@@ -1,6 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern int g_hero_mode_state[] __attribute__((sda));
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
@@ -17,11 +19,6 @@ extern void AdjustPlayerHealth_us2(int);
 extern int hero_play_sound(int,int);
 extern void hero_flatten_push_vector(void *,int,float,float);
 extern void cam_scale_view_space_height(void *,void *,float);
-#define AB(p,o) (*(unsigned char *)((char *)(p)+(o)))
-#define AH(p,o) (*(short *)((char *)(p)+(o)))
-#define AI(p,o) (*(int *)((char *)(p)+(o)))
-#define AF(p,o) (*(float *)((char *)(p)+(o)))
-#define AP(p,o) (*(char **)((char *)(p)+(o)))
 typedef union {
     unsigned char b[0x2500];
     short h[0x1280];
@@ -29,7 +26,6 @@ typedef union {
     float f[0x940];
     char *p[0x940];
 } GroundHero;
-#define GROUND_HERO (*(GroundHero *)&D_00189E20)
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern u32 FastDecTimer(u8 *);
@@ -54,7 +50,6 @@ typedef struct {
     u32 field2290;
     u32 field2294;
 } D00189E20;
-extern D00189E20 g_hero_state;
 extern s32 FloatToInt(f32 value);
 extern s32 math_random_int_below(s32 limit);
 extern void FastVecSub(f32 *dst, f32 *a, f32 *b);
@@ -107,75 +102,76 @@ extern u32 g_running_total __attribute__((sda));
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */
 int hero_check_surface_contact_us2(int update) {
-    char *entry, *surface_moby;
+    char *entry;
+    Moby *surface_moby;
     HopVector delta;
     int special;
     float amount;
 
-    if (GROUND_HERO.i[0x229C / 4] == 20) return 0;
-    if (GROUND_HERO.i[0x229C / 4] == 7) return 0;
-    if (GROUND_HERO.i[0x2294 / 4] == 0x31) return 0;
-    if (GROUND_HERO.h[0x1DC / 2]) return 0;
+    if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x229C / 4] == 20) return 0;
+    if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x229C / 4] == 7) return 0;
+    if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x2294 / 4] == 0x31) return 0;
+    if ((*(GroundHero *)((D00189E20 *)&g_hero)).h[0x1DC / 2]) return 0;
     if (g_hero_mode_state[0]) return 0;
-    GROUND_HERO.i[0x249C / 4] = 0;
-    surface_moby = GROUND_HERO.p[0x2290 / 4];
-    if (AB(surface_moby, 0xA8) == 255) return 0;
-    entry = g_surface_table + AB(surface_moby, 0xA8) * 64;
-    if (AP(entry, 0x38) != surface_moby) return 0;
-    if (!(AI(entry, 0x24) & 9)) return 0;
-    if (AF(entry, 0x2C) != 0.0f) {
+    (*(GroundHero *)((D00189E20 *)&g_hero)).i[0x249C / 4] = 0;
+    surface_moby = (*(GroundHero *)((D00189E20 *)&g_hero)).p[0x2290 / 4];
+    if (surface_moby->hit_slot == 255) return 0;
+    entry = g_surface_table + surface_moby->hit_slot * 64;
+    if (*(char **)((u8 *)entry + 0x38) != surface_moby) return 0;
+    if (!(*(int *)((u8 *)entry + 0x24) & 9)) return 0;
+    if (*(float *)((u8 *)entry + 0x2C) != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
-    if (fade_get_value() != 0.0f && !GROUND_HERO.b[0x22B4]) {
-        AF(entry, 0x2C) = fade_reduce_value(AF(entry, 0x2C));
-        if (AF(entry, 0x2C) == 0.0f) return 0;
+    if (fade_get_value() != 0.0f && !(*(GroundHero *)((D00189E20 *)&g_hero)).b[0x22B4]) {
+        *(float *)((u8 *)entry + 0x2C) = fade_reduce_value(*(float *)((u8 *)entry + 0x2C));
+        if (*(float *)((u8 *)entry + 0x2C) == 0.0f) return 0;
     }
-    GROUND_HERO.p[0x249C / 4] = AP(entry, 0x20);
+    (*(GroundHero *)((D00189E20 *)&g_hero)).p[0x249C / 4] = *(char **)((u8 *)entry + 0x20);
     if (!update) return 1;
     hero_clear_tracked_slots();
     special = 0;
-    if (AI(entry, 0x30) & 1) {
+    if (*(int *)((u8 *)entry + 0x30) & 1) {
         qcopy(&delta, entry + 0x10);
-        if (AF(entry, 0x1C) == 5627.925f) special = 1;
-    } else if (AP(entry, 0x20)) {
-        FastVecSub(delta.f, (float *)(GROUND_HERO.b + 0x80),
-                     (float *)(AP(entry, 0x20) + 0x10));
+        if (*(float *)((u8 *)entry + 0x1C) == 5627.925f) special = 1;
+    } else if (*(char **)((u8 *)entry + 0x20)) {
+        FastVecSub(delta.f, (float *)((*(GroundHero *)((D00189E20 *)&g_hero)).b + 0x80),
+                     (float *)(*(char **)((u8 *)entry + 0x20) + 0x10));
     } else {
         hero_build_relative_point(&delta, 0, -1.0f, 0.0f, 0.0f);
     }
-    if (!GROUND_HERO.b[0x22B4]) {
-        char *surface_moby = GROUND_HERO.p[0x249C / 4];
-        if (surface_moby && (AH(surface_moby, 0xAA) == 0x4EB || AH(surface_moby, 0xAA) == 0x558)) {
-            hero_l04_set_move_state_us2(0x7D, 1);
+    if (!(*(GroundHero *)((D00189E20 *)&g_hero)).b[0x22B4]) {
+        Moby *surface_moby = (*(GroundHero *)((D00189E20 *)&g_hero)).p[0x249C / 4];
+        if (surface_moby && (surface_moby->oclass == 0x4EB || surface_moby->oclass == 0x558)) {
+            hero_l04_set_move_state_us2(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
-        if ((GROUND_HERO.i[0x2294 / 4] == 1 ||
-             GROUND_HERO.i[0x2294 / 4] == 0x1D || GROUND_HERO.i[0x1500 / 4]) &&
-            !(AI(entry, 0x24) & 8)) {
-            char *surface_moby = moby_get_hit(GROUND_HERO.p[0x2290 / 4], 1, 0);
-            if (surface_moby) AdjustPlayerHealth_us2(FloatToInt(AF(surface_moby, 0x2C)));
-            if (!GROUND_HERO.i[0x24CC / 4]) hero_l04_set_move_state_us2(0x16, 1);
-            GROUND_HERO.h[0x1DC / 2] = 0x4D;
-            if (!GROUND_HERO.h[0x21C / 2]) GROUND_HERO.h[0x21C / 2] = 0x12;
+        if (((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x2294 / 4] == 1 ||
+             (*(GroundHero *)((D00189E20 *)&g_hero)).i[0x2294 / 4] == 0x1D || (*(GroundHero *)((D00189E20 *)&g_hero)).i[0x1500 / 4]) &&
+            !(*(int *)((u8 *)entry + 0x24) & 8)) {
+            Moby *surface_moby = moby_get_hit((*(GroundHero *)((D00189E20 *)&g_hero)).p[0x2290 / 4], 1, 0);
+            if (surface_moby) AdjustPlayerHealth_us2(FloatToInt(surface_moby->scale));
+            if (!(*(GroundHero *)((D00189E20 *)&g_hero)).i[0x24CC / 4]) hero_l04_set_move_state_us2(HERO_STATE_HURT, 1);
+            (*(GroundHero *)((D00189E20 *)&g_hero)).h[0x1DC / 2] = 0x4D;
+            if (!(*(GroundHero *)((D00189E20 *)&g_hero)).h[0x21C / 2]) (*(GroundHero *)((D00189E20 *)&g_hero)).h[0x21C / 2] = 0x12;
             hero_play_sound(20, 0);
             return 0;
         }
-        if (GROUND_HERO.i[0x229C / 4] == 0x12) hero_l04_set_move_state_us2(0x72, 1);
-        else if (GROUND_HERO.i[0x229C / 4] == 0x11) hero_l04_set_move_state_us2(0x73, 1);
-        else if (AI(entry, 0x24) & 8) hero_l04_set_move_state_us2(0x8C, 1);
-        else hero_l04_set_move_state_us2(0x16, 1);
-        if (GROUND_HERO.i[0x2294 / 4] == 0x8C) {
+        if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x229C / 4] == 0x12) hero_l04_set_move_state_us2(HERO_STATE_WATER_SURFACE_HURT, 1);
+        else if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x229C / 4] == 0x11) hero_l04_set_move_state_us2(HERO_STATE_SWIM_HURT, 1);
+        else if (*(int *)((u8 *)entry + 0x24) & 8) hero_l04_set_move_state_us2(HERO_STATE_SURFACE_HURT, 1);
+        else hero_l04_set_move_state_us2(HERO_STATE_HURT, 1);
+        if ((*(GroundHero *)((D00189E20 *)&g_hero)).i[0x2294 / 4] == 0x8C) {
             qzero(&delta);
         } else {
             amount = 0.055000003427267075f;
-            if (GROUND_HERO.b[0x1497]) amount = 0.0f;
+            if ((*(GroundHero *)((D00189E20 *)&g_hero)).b[0x1497]) amount = 0.0f;
             hero_flatten_push_vector(&delta, special, amount, 0.028333336f);
-            if (special && AB(entry, 0x28) == 4)
+            if (special && *(unsigned char *)((u8 *)entry + 0x28) == 4)
                 cam_scale_view_space_height(&delta, &delta, 2.0f);
         }
     }
-    FastVecAdd(GROUND_HERO.b + 0xF0, GROUND_HERO.b + 0xF0, &delta);
-    FastVecAdd(GROUND_HERO.b + 0x110, GROUND_HERO.b + 0x110, &delta);
+    FastVecAdd((*(GroundHero *)((D00189E20 *)&g_hero)).b + 0xF0, (*(GroundHero *)((D00189E20 *)&g_hero)).b + 0xF0, &delta);
+    FastVecAdd((*(GroundHero *)((D00189E20 *)&g_hero)).b + 0x110, (*(GroundHero *)((D00189E20 *)&g_hero)).b + 0x110, &delta);
     return 1;
 }

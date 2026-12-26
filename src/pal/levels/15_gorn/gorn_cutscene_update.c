@@ -21,6 +21,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct CutsceneVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ u8 pad_24[0x4];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ u8 pad_2C[0x40];
+    /* 0x6C */ s32 timer;
+} CutsceneVars;
+
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -73,7 +83,7 @@ void gorn_cutscene_update_pal(Moby *self)
     Vector ahead;
     Vec up;
     Vector basis[3];
-    u8 *vars = self->pvars;
+    CutsceneVars *vars = self->pvars;
 
     if (g_cutscene_l15_started_flag == 0) {
         u8 **list;
@@ -84,7 +94,7 @@ void gorn_cutscene_update_pal(Moby *self)
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
-        *(int *)(vars + 0x6C) = 25;
+        vars->timer = 25;
         list = level_get_object_list();
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
@@ -109,11 +119,11 @@ void gorn_cutscene_update_pal(Moby *self)
         u8 *pos;
         float dist;
 
-        if (fast_dec_word_timer(vars + 0x6C) == 0)
+        if (fast_dec_word_timer(&vars->timer) == 0)
             return;
-        *(int *)(vars + 0x6C) = 50;
+        vars->timer = 50;
         effect_remove_family_mobys();
-        obj = g_moby_base + (*(int *)(vars + 0x20) << 8);
+        obj = g_moby_base + (vars->unk_20 << 8);
         pos = obj + 0x10;
         qcopy(camera_pos, pos);
         vec_scale_to_length(step, obj + 0xC0, 196.0f);
@@ -143,20 +153,20 @@ void gorn_cutscene_update_pal(Moby *self)
         self->state = 3;
         g_gorn_cutscene_started_flag = 1;
     } else if (g_gorn_cutscene_active_flag != 0) {
-        if (fast_dec_word_timer(vars + 0x6C) == 0)
+        if (fast_dec_word_timer(&vars->timer) == 0)
             return;
-        *(int *)(vars + 0x6C) = 8;
+        vars->timer = 8;
         moby_mark_flag_and_append_to_list(0x10);
         g_challenge_completed_a++;
         snd_clamp_copy_volumes();
         MemcardSave(0, -1);
         g_challenge_completed_a--;
-        moby_set_flag_bit(g_moby_base + (*(int *)(vars + 0x28) << 8), 1);
+        moby_set_flag_bit(g_moby_base + (*(int *)((u8 *)vars + 0x28) << 8), 1);
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
         hero_set_state_value_c(1);
         moby_mark_flag_and_append_to_list(0x10);
-    } else if (fast_dec_word_timer(vars + 0x6C) != 0) {
+    } else if (fast_dec_word_timer((u8 *)vars + 0x6C) != 0) {
         entry_init_all_registered();
         gorn_finish_challenge_stage_pal(self, 0);
     }

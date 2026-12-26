@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DobboGfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x380];
+    /* 0x380 */ f32 angle;
+} DobboGfxDrawVars;
+
 /* gfx_draw_spinning_layered_quads: the RAC1 counterpart is draw_blarg_heavy_interceptor_spinning_beam
    (rac1-decomp, src/overlays/l14_oltanis/heavy_interceptor_and_turrets.c). Its corner table is a
    complete four-vector, 64-byte object read through $gp, hence this unit's -G64 -Wa,-G64. */
@@ -26,7 +32,7 @@ extern void VU1_addGSregister(int, u64);
 /* Draws sixteen pairs of camera-facing quads offset along the object's spin direction, each pair
    larger and more transparent than the last, then advances the spin angle. */
 void gfx_draw_spinning_layered_quads(Moby *moby) {
-    char *pvars = moby->pvars;
+    DobboGfxDrawVars *pvars = moby->pvars;
     float joint_frame[4][4];    /* as in RAC1, only rows 0 and 3 are used: the frame keeps rows 1 and 2 */
     DobboBeamQuad quad;
     float camera_mat[4][4];
@@ -44,7 +50,7 @@ void gfx_draw_spinning_layered_quads(Moby *moby) {
 
     moby_transform_joint_to_world(moby, 8, joint_frame[3]);
     joint_frame[3][3] = 1.0f;
-    angle = *(float *)(pvars + 0x380);
+    angle = pvars->angle;
     joint_frame[0][0] = FastCos(angle);
     joint_frame[0][1] = FastSin(angle);
     joint_frame[0][2] = 0.0f;
@@ -111,7 +117,7 @@ void gfx_draw_spinning_layered_quads(Moby *moby) {
         if (alpha < 0)
             alpha = 0;
     }
-    *(float *)(pvars + 0x380) = FastAddRotations(*(float *)(pvars + 0x380), -0.06981318f);
+    pvars->angle = FastAddRotations(pvars->angle, -0.06981318f);
 }
 
 /* Per-moby state of the beam emitter, reached through the moby's +0x68 pointer. */

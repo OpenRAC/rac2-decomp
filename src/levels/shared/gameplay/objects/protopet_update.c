@@ -18,11 +18,11 @@ void protopet_update(char *moby)
     if (g_level_l18_mode_word == 0x13) {
         if (g_game_l18_mode_state == 2) {
             mobyAlias->collision = 0;
-            mobyAlias->flags = (mobyAlias->flags | 0x41) & 0xEFFF;
+            mobyAlias->flags = (mobyAlias->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         } else {
             char *classInfo = mobyAlias->pclass;
 
-            mobyAlias->flags = (mobyAlias->flags & 0xFFBE) | 0x1000;
+            mobyAlias->flags = (mobyAlias->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             mobyAlias->collision = *(int *)(classInfo + 0x10);
         }
     }

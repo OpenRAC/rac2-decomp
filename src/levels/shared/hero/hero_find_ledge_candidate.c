@@ -1,17 +1,15 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
 /* the hero and the pad words, through byte views */
-typedef union { u8 b[0x2600]; } Hero;
 typedef union { u8 b[0x400]; } Pad;
 
-extern u8 g_hero_state[];
 extern u8 g_pad_state[];
 
 #define HERO(o, t) (*(t *)&hero->b[(o)])
-#define HEROD(o, t) (*(t *)&((Hero *)D_00189E20)->b[(o)])
 
 extern void hero_get_offset_vector(void *);
 
@@ -34,7 +32,7 @@ void hero_find_ledge_candidate(void)
     s32 state;
     f32 height_above_ledge;
     f32 lowest_allowed;
-    Hero *hero = (Hero *)g_hero_state;
+    HeroWords *hero = (HeroWords *)((u8 *)&g_hero);
 
     HERO(0x6EC, s32) = 0;
     if (HERO(0x204, s16) != 0)
@@ -51,13 +49,13 @@ void hero_find_ledge_candidate(void)
             if (lowest_allowed < height_above_ledge && height_above_ledge < 0.4f) {
                 Hero *latched_hero;
 
-                qcopy(&HEROD(0x6D0, TI128), ledge);
-                latched_hero = (Hero *)g_hero_state;
-                *(s32 *)&latched_hero->b[0x6E0] = a;
-                *(s32 *)&latched_hero->b[0x6E4] = b;
-                *(f32 *)&latched_hero->b[0x6E8] = c;
-                *(s32 *)&latched_hero->b[0x6FC] = d;
-                *(s32 *)&latched_hero->b[0x6EC] = 1;
+                qcopy(&(*(TI128 *)g_hero.grab_rail_point), ledge);
+                latched_hero = &g_hero;
+                *(s32 *)&latched_hero->zipline_spline = a;
+                latched_hero->zipline_segment = b;
+                latched_hero->zipline_seg_frac = c;
+                latched_hero->zipline_loops = d;
+                latched_hero->grab_rail_found = 1;
             }
         }
     }

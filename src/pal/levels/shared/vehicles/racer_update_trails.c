@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L04_0041A790, the PAL copy of func_L04_00416018: the same C. */
 
@@ -22,7 +23,6 @@ typedef struct Trail {
     int tail;
 } Trail;
 extern Trail g_racer_trail_pool[] __attribute__((sda));
-extern unsigned char g_hero_state[];
 extern int g_race_bike_mode __attribute__((sda));
 extern void *g_race_controller __attribute__((sda));
 extern void FastVecAdd(float *, float *, float *);
@@ -51,7 +51,7 @@ void racer_update_trails_pal(void)
         count = trail->count;
         if (owner->oclass == 0xbbc) {
             /* Through a pointer, as retail keeps the hero base in a register. */
-            unsigned char *hero = g_hero_state;
+            unsigned char *hero = &g_hero;
             floor_z = *(float *)(hero + 0x318) + 0.1f;
         } else {
             floor_z = owner->position[2] - 0.25f;

@@ -1,5 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct WaterVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u8 pad_1C[0xC];
+    /* 0x28 */ f32 unk_28;
+} WaterVars;
 
 extern char *g_moby_array __attribute__((sda));
 
@@ -69,7 +80,6 @@ typedef struct {
     void *callback2;
 } L08SpawnBlock;
 
-extern char g_hero_state[];
 extern char g_water_spawn_table_zero[];
 extern char g_water_spawn_table_one[];
 extern char g_water_spawn_table_two[];
@@ -88,29 +98,29 @@ extern void water_advance_controller_state(L08SpawnBlock *);
 extern void water_update_ripple_patches(L08SpawnBlock *);
 
 /* Runs the shared spawn routines for the object, unless the level's player (the entity at
-   D_00189E20+0x1830, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
+   g_hero.ship_moby, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
    is the state's +0x10 plus an entry of D_L08_001B01B8 picked by +0x18 (1 when -1); state
    0 sets the object up first and then shares state 1's step, state 2 has its own. */
 /* Water object: runs the shared spawn routines that make the water splash and ripple effects. */
 void water_update(Moby *owner)
 {
     L08SpawnBlock spawn_block;
-    char *world = g_hero_state;
-    char *hero = *(char **)(world + 0x1830);
-    char *vars;
+    Hero *world = &g_hero;
+    char *hero = world->ship_moby;
+    WaterVars *vars;
     int spawn_count;
 
     if (hero != 0 && *(short *)(hero + 0xAA) == 0x45 &&
         *(unsigned char *)(hero + 0x20) != 0xFE && *(unsigned char *)(hero + 0x20) != 0xFD &&
-        *(int *)(world + 0x2294) == 0x31)
+        world->state.current == HERO_STATE_RIDE)
         return;
     vars = owner->pvars;
     if (vars == 0)
         return;
     spawn_count = 1;
-    if (*(int *)(vars + 0x18) != -1)
-        spawn_count = g_water_spawn_counts[*(int *)(vars + 0x18)];
-    spawn_count += *(int *)(vars + 0x10);
+    if (vars->unk_18 != -1)
+        spawn_count = g_water_spawn_counts[vars->unk_18];
+    spawn_count += vars->unk_10;
     spawn_block.kind = 7;
     spawn_block.count = spawn_count;
     spawn_block.small1 = &g_water_small_spawn_value_a;
@@ -127,7 +137,7 @@ void water_update(Moby *owner)
     switch (owner->state) {
     case 0:
         water_init_object(&spawn_block);
-        water_add_splash_entry(owner, *(float *)(vars + 0x28));
+        water_add_splash_entry(owner, vars->unk_28);
     case 1:
         water_update_controller(&spawn_block);
         break;
@@ -194,7 +204,7 @@ void SpawnParticlesAndDrawGlowRings(Moby *moby)
             angle_byte = 0xFF - angle_byte;
         part_spawn_fading(&ring_pos, ring_color, angle_byte, g_seesaw_ring_size_param, g_seesaw_ring_fade_param, 2, 0,
                       (IntToFloat(ring_index) + size)
-                          * (moby->scale / *(float *)(moby->pclass + 0x24)));
+                          * (moby->scale / *(float *)(((u8 *)moby->pclass) + 0x24)));
         FastVecAdd(&ring_pos, &ring_pos, &ring_step);
     }
 }

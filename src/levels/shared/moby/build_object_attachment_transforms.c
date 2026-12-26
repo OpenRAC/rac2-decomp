@@ -48,7 +48,7 @@ void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int
     }
     joint_count = 0;
     if (attachment) {
-        char *joint_header = *(char **)(attachment->pclass + 0x1C);
+        char *joint_header = ((char *)attachment->pclass->retarget_table);
         if (joint_header) joint_count = *(int *)joint_header;
         if (!joint_count || joint_count > 40) return;
         for (i = 0; i < joint_count; ++i) moby_transform_joint_point(attachment, i, joints[i]);
@@ -83,7 +83,7 @@ void BuildObjectAttachmentTransforms(char *object, AttachmentEntry *entries, int
             matrix_mul_vec3((char *)entries[count].position, (char *)entries[count].position, inverse);
             if (!(int)moby_item->pclass) euler_rotation_basis(moby_item->rot_rows, moby_item->rot);
             multiply_matrix3x3(&entries[count], inverse, moby_item->rot_rows);
-            moby_item->flags |= 0x104;
+            moby_item->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
             ++count;
         } while (*moby_ids++ >= 0);
     }

@@ -1,19 +1,11 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* Only the fields copied into the saved state are described here. */
 typedef struct {
     char pad[0x38];
     int a, b;
 } ObjectDF3F8;
-typedef struct {
-    char pad[0x2290];
-    ObjectDF3F8 *object;          /* 0x2290 */
-    char pad2[0x20];
-    unsigned char mode;          /* 0x22B4 */
-    char pad3[0x23D];
-    short count;                 /* 0x24F2 */
-} StateDF3F8;
-extern StateDF3F8 g_hero_state;
 extern unsigned char g_checkpoint_state_buffer_a[], g_checkpoint_state_buffer_b[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
@@ -46,7 +38,7 @@ void level_capture_checkpoint_state(void *vec_a, void *vec_b) {
     int i;
     int level;
     int offset;
-    if (g_hero_state.mode == 4)
+    if (g_hero.vehicle_mode == 4)
         return;
     mem_copy_aligned(g_checkpoint_state_buffer_a, g_checkpoint_state_buffer_b, 0x404);
     level = g_current_map_index;
@@ -76,12 +68,12 @@ void level_capture_checkpoint_state(void *vec_a, void *vec_b) {
     qcopy_nc(g_bolt_collection_checkpoint.a, vec_a);
     qcopy_nc(g_bolt_collection_checkpoint.b, vec_b);
     {
-        ObjectDF3F8 *obj = g_hero_state.object;
+        ObjectDF3F8 *obj = g_hero.moby;
         g_bolt_collection_checkpoint.obj_a = obj->a;
         g_bolt_collection_checkpoint.obj_b = obj->b;
-        g_bolt_collection_checkpoint.mode = g_hero_state.mode;
+        g_bolt_collection_checkpoint.mode = g_hero.vehicle_mode;
         g_bolt_collection_checkpoint.object = obj;
-        g_bolt_collection_checkpoint.count = g_hero_state.count;
+        g_bolt_collection_checkpoint.count = g_hero.condition_anim;
         g_bolt_collection_checkpoint.word = g_sound_state.word;
         g_bolt_collection_checkpoint.bytes[0] = g_sound_state.bytes[0];
         g_bolt_collection_checkpoint.bytes[1] = g_sound_state.bytes[1];

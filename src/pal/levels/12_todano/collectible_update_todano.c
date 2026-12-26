@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern void math_update_wrapped_angle_offset(u8 *, u8 *, u8 *, float, float, float);
 extern void DeleteMoby(void *);
 extern void gfx_draw_sparkle_trail_to_hero_pal(void *);
@@ -18,7 +19,6 @@ extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_collectible_angle_state_a[] MACRO_ADDR;
 extern u8 g_collectible_angle_state_b[] MACRO_ADDR;
 extern u8 g_moby_nibble_table[];
-extern u8 g_hero_position[];
 extern u8 *g_moby_list_start MACRO_ADDR;
 typedef struct {
     u8 pad[0x464];
@@ -70,7 +70,7 @@ kill:
 
 update:
     gfx_draw_sparkle_trail_to_hero_pal(moby);
-    if (vec_distance_xy(moby + 0x10, g_hero_position) < 1.5f) {
+    if (vec_distance_xy(moby + 0x10, g_hero.motion.pos) < 1.5f) {
         value_set_entry_by_index_pal(0x1246, 0x1A1);
         help_unlock_entry(0x10);
         moby_set_flag_bit(g_moby_list_start + (*(s32 *)vars << 8), 1);

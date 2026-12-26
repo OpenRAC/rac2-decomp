@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw6Vars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ f32 unk_60;
+} GfxDraw6Vars;
+
 typedef struct { float vertex[4][4]; u32 color[4]; float uv[8]; u64 reserved,texture,setup,state; } QuadPacket;
 extern void ref_L02_00422BB8_00(char *);
 extern u64 GetEffectTextureDescriptor(int);
@@ -23,7 +29,7 @@ void gfx_draw_beam_end_flare(Moby *object)
     QuadPacket packet;
     float transform[16];
     float rotation[4];
-    u8 *state=object->pvars;
+    GfxDraw6Vars *state=object->pvars;
     float size;
     u32 color;
     ref_L02_00422BB8_00((char *)&packet);
@@ -39,7 +45,7 @@ void gfx_draw_beam_end_flare(Moby *object)
     rotation[0]=math_random_angle();
     euler_to_matrix(transform,rotation);
     transform[12]=object->position[0]; transform[13]=object->position[1]; transform[14]=object->position[2]; transform[15]=1;
-    size=math_random_float_range(0.35f,0.45f)**(float *)(state+0x60);
+    size=math_random_float_range(0.35f,0.45f)*state->unk_60;
     FastVecScale(packet.vertex[0],packet.vertex[0],size);
     FastVecScale(packet.vertex[1],packet.vertex[1],size);
     FastVecScale(packet.vertex[2],packet.vertex[2],size);

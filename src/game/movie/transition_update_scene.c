@@ -1,8 +1,5 @@
 #include "common.h"
-#define W(p, o)  (*(int *)((char *)(p) + (o)))
-#define H(p, o)  (*(short *)((char *)(p) + (o)))
-#define B(p, o)  (*(unsigned char *)((char *)(p) + (o)))
-#define F(p, o)  (*(float *)((char *)(p) + (o)))
+#include "structs/moby.h"
 
 extern void game_reset_frame_counters(void);
 extern void game_update_idle_frame_counters(void);
@@ -219,8 +216,8 @@ after:
         FastVecAdd(actor->position, scratch_a, scratch_b);
         {
             char *definition = (char *)actor->definition;
-            actor->current_anim = B(definition, 0xC) - 1;
-            actor->next_anim = B(definition, 0xC) - 1;
+            actor->current_anim = *(unsigned char *)((u8 *)definition + 0xC) - 1;
+            actor->next_anim = *(unsigned char *)((u8 *)definition + 0xC) - 1;
             actor->key = key_index;
             actor->next_key = next_key_index;
         }
@@ -236,8 +233,8 @@ after:
                     if (D_001B2148_first[0] != 0) {
                         do {
                             int k;
-                            B((char *)g_transition_effect_list[list_index], 0x63) = 0;
-                            H((char *)g_transition_effect_list[list_index], 0x32) = 0x1FF;
+                            *(unsigned char *)((u8 *)((char *)g_transition_effect_list[list_index]) + 0x63) = 0;
+                            *(short *)((u8 *)((char *)g_transition_effect_list[list_index]) + 0x32) = 0x1FF;
                             qcopy((char *)g_transition_effect_list[list_index] + 0x10, actor->position);
                             for (k = 0; k < 3; k++) {
                                 ((MatrixEntity *)g_transition_effect_list[list_index])->basis[k].x = moby_matrix[k * 4];
@@ -263,8 +260,8 @@ after:
         func_002A0F48(actor);
         {
             char *definition = (char *)actor->definition;
-            actor->current_anim = B(definition, 0xC) - 1;
-            actor->next_anim = B(definition, 0xC) - 1;
+            actor->current_anim = *(unsigned char *)((u8 *)definition + 0xC) - 1;
+            actor->next_anim = *(unsigned char *)((u8 *)definition + 0xC) - 1;
             if (g_hero_moby_default.index == 4) {
                 int duration = g_scene_playback_state.duration;
                 int frame = g_scene_playback_state.frame;
@@ -272,11 +269,11 @@ after:
                     float scale_factor = (float)(duration - frame - 4) * 0.027777778f;
                     if (scale_factor < 0.0f)
                         scale_factor = 0.0f;
-                    actor->scale = F(definition, 0x24) * scale_factor;
+                    actor->scale = *(float *)((u8 *)definition + 0x24) * scale_factor;
                     g_transition_scale_factor = scale_factor;
                     if (D_001B2148_first[0] != 0) {
-                        char *entity = (char *)D_001B2148_first[0];
-                        F(entity, 0x2C) = F((char *)W(entity, 0x24), 0x24) * scale_factor;
+                        Moby *entity = D_001B2148_first[0];
+                        entity->scale = *(float *)((u8 *)((char *)(int)entity->pclass) + 0x24) * scale_factor;
                     }
                     actor->opacity = (int)(scale_factor * 232.0f);
                     if (actor->type == 0xD54 /* moby class 3412 */) {

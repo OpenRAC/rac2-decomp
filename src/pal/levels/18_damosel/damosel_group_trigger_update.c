@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern u16 *g_condition_target_lists[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
 extern s32 g_max_l18_group_index[] __attribute__((sda));
@@ -15,9 +16,7 @@ extern s32 g_two_step_trigger_step[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 g_game_flag_table[];
-extern u8 g_hero_position[];
 extern u8 g_request_l18_queue[];
-extern s32 g_hero_current_state[];
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_trigger_event_flags[] __attribute__((sda));
 extern int math_random_int_below(int);
@@ -136,7 +135,7 @@ void damosel_group_trigger_update_pal(u8 *object)
             g_game_flag_table[0x9F] = 0;
             g_reset_sequence_stage = 1;
         }
-        if (IsPointInCuboid(g_hero_position, WORD(state, 0x84)))
+        if (IsPointInCuboid(&g_hero.motion, WORD(state, 0x84)))
             WORD(state, 0x88) = 5;
     } else {
         if (g_frame_l18_counter[0] < 10 && g_reset_sequence_stage == 1) {
@@ -161,14 +160,14 @@ void damosel_group_trigger_update_pal(u8 *object)
                     moby_handle_request_slot_state(5);
                     value_set_entry_by_index_pal(0x129F, -1);
                 }
-                level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
+                level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
                 MemcardSave(0, -1);
             }
         }
-        if (g_hero_current_state[0] != 0x6F) {
+        if (g_hero.state.current != HERO_STATE_STAND_STILL) {
             for (i = 0; i < 4; i++) {
                 if (!*StreamFlag(state, i)) {
-                    if (IsPointInCuboid(g_hero_position, *StateSlot(state, i, 0x30)))
+                    if (IsPointInCuboid(&g_hero.motion, *StateSlot(state, i, 0x30)))
                         *StreamFlag(state, i) = 1;
                 } else if (*StreamFlag(state, i) > 0) {
                     if (FastDecTimer((s16 *)(state + 0xAA)) &&
@@ -177,7 +176,7 @@ void damosel_group_trigger_update_pal(u8 *object)
                 }
             }
         }
-        if (IsPointInCuboid(g_hero_position, *StateSlot(state, WORD(state, 0x88) + 1, 0x40))) {
+        if (IsPointInCuboid(&g_hero.motion, *StateSlot(state, WORD(state, 0x88) + 1, 0x40))) {
             WORD(state, 0x88)++;
             if (WORD(state, 0x88) == 6) {
                 protopet_wake_group_members(object);
@@ -188,7 +187,7 @@ void damosel_group_trigger_update_pal(u8 *object)
                 L18_DisableModeGroups(object, WORD(state, 0x88));
             }
         }
-        if (WORD(state, 0x88) == 5 && IsPointInCuboid(g_hero_position, WORD(state, 0x44))) {
+        if (WORD(state, 0x88) == 5 && IsPointInCuboid(&g_hero.motion, WORD(state, 0x44))) {
             protopet_wake_group_members(object);
             WORD(state, 0x88) = 1;
             L18_DisableModeGroups(object, 1);
@@ -210,7 +209,7 @@ void damosel_group_trigger_update_pal(u8 *object)
             for (i = 0; i < 4; i++) {
                 if (*StateSlot(state, i, 0x90) != -1 &&
                     ((u32)i >= 8 || (((g_game_flag_table[0x94] >> i) ^ 1) & 1)) &&
-                    IsPointInCuboid(g_hero_position, *StateSlot(state, i, 0x90))) {
+                    IsPointInCuboid(&g_hero.motion, *StateSlot(state, i, 0x90))) {
                     *StateSlot(state, i, 0x90) = -1;
                     HALF(state, 0xAE) = i;
                     part_start_timed_sequence_pal(object);

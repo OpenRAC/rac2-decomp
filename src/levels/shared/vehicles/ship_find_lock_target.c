@@ -21,7 +21,7 @@ extern int g_feltzin_mission_index[] __attribute__((sda));
 static __inline__ int target_class(Moby *object)
 {
     if (object && object->pclass)
-        return *(s16 *)(object->pclass + 0x46);
+        return object->pclass->type;
     return 0;
 }
 

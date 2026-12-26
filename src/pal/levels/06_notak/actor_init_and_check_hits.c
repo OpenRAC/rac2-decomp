@@ -118,7 +118,7 @@ void actor_init_and_check_hits_pal(Moby *moby)
             F(0xF4) = 1.0053098f;
         }
         actor_alert_group(moby);
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
     }
     I(0x228) = weapon_select_aim_target(moby, I(0x220), F(0x240), 10.0f, 0, 0);
     I(0x22C) = weapon_select_aim_target(moby, I(0x224), F(0x244), 10.0f, 0, 0);

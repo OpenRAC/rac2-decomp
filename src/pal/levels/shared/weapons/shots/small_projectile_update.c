@@ -4,14 +4,19 @@
 #include "common.h"
 #include "structs/moby.h"
 
-struct BFObject {
-    char pad[0x30];
-    unsigned char field_30;
-    unsigned char field_31;
-    unsigned short field_32;
-};
+/* The private data of the object, as far as this file uses it. */
+typedef struct SmallProjectileVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 owner;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s32 platform;
+} SmallProjectileVars;
 
-extern struct BFPlayer { char pad[0xbf8]; char *target; } g_hero_state NOT_SDA;
+
+extern struct BFPlayer { char pad[0xbf8]; char *target; } g_hero NOT_SDA;
 
 extern float FastAddRotations(float, float);
 extern void vec_clear_128(void *);
@@ -49,29 +54,29 @@ void small_projectile_update_pal(Moby *object)
     float velocity[4];
     float zero[4];
     float pos[4];
-    char *data = object->pvars;
+    SmallProjectileVars *data = object->pvars;
     float size0, size1, size2, spread;
 
     switch (object->state) {
     case 0:
-        *(float *)(data + 0x18) = FastAddRotations(*(float *)(data + 0x18), *(float *)(data + 0x1c));
+        data->unk_18 = FastAddRotations(data->unk_18, data->unk_1C);
         vec_clear_128(scale);
-        scale[1] = *(float *)(data + 0x18) * 0.25f;
-        scale[0] = *(float *)(data + 0x18) * 0.5f;
-        scale[2] = *(float *)(data + 0x18);
+        scale[1] = data->unk_18 * 0.25f;
+        scale[0] = data->unk_18 * 0.5f;
+        scale[2] = data->unk_18;
         euler_rotation_basis(object->rot_rows, scale);
         FastVecAdd(next, object->position, data);
-        make_hit_descriptor(query, *(int *)(data + 0x10), 1, data, *(float *)(data + 0x14));
+        make_hit_descriptor(query, data->owner, 1, data, data->unk_14);
         *(unsigned short *)(query + 0x1a) = (u16)object->oclass;
         if (CollLine(object->position, next, 0, object, query) || coll_test_point(object->position, 0, object, 0.3f)) {
             if (g_hit_l00_result) {
-                if (g_hit_l00_result != *(int *)(data + 0x10)) {
-                    coll_sweep_from_object(*(int *)(data + 0x10), 0.3f, object->position, 0x10001, *(float *)(data + 0x14), 0, 0, 1, 0);
+                if (g_hit_l00_result != data->owner) {
+                    coll_sweep_from_object(data->owner, 0.3f, object->position, 0x10001, data->unk_14, 0, 0, 1, 0);
                     moby_set_state(object, 1, -1);
                     return;
                 }
             } else {
-                coll_sweep_from_object(*(int *)(data + 0x10), 0.3f, object->position, 0x10001, *(float *)(data + 0x14), 0, 0, 1, 0);
+                coll_sweep_from_object(data->owner, 0.3f, object->position, 0x10001, data->unk_14, 0, 0, 1, 0);
                 moby_set_state(object, 1, -1);
                 return;
             }
@@ -79,32 +84,32 @@ void small_projectile_update_pal(Moby *object)
         qcopy(object->position, next);
         FastVecScale(velocity, data, -0.5f);
         vec_clear_128(zero);
-        if (*(int *)(data + 0x24)) {
-            moby_transform_point_by_attachment(object, *(int *)(data + 0x24), object->position, pos);
+        if (data->platform) {
+            moby_transform_point_by_attachment(object, data->platform, object->position, pos);
             FastVecAdd(velocity, velocity, pos);
         }
-        size0 = math_random_float_range(1.0f, 1.5f) * (*(float *)(data + 0x20) * 210000.0f);
+        size0 = math_random_float_range(1.0f, 1.5f) * (data->unk_20 * 210000.0f);
         spread = math_random_float_range(0.2f, 0.4f);
         part_spawn_gravity_fade(object->position, velocity, 5, g_small_projectile_particle_color, 3, 0x4f, 0, size0,
-                      spread * (*(float *)(data + 0x20) * 210000.0f), 0.0f, 0);
+                      spread * (data->unk_20 * 210000.0f), 0.0f, 0);
         qcopy(pos, object->position);
         pos[0] += math_random_signed_float_range(0.0f, 0.15f);
         pos[1] += math_random_signed_float_range(0.0f, 0.15f);
         pos[2] += math_random_signed_float_range(0.0f, 0.15f);
-        size1 = math_random_float_range(1.0f, 1.5f) * (*(float *)(data + 0x20) * 210000.0f);
+        size1 = math_random_float_range(1.0f, 1.5f) * (data->unk_20 * 210000.0f);
         spread = math_random_float_range(0.1f, 0.3f);
         part_spawn_gravity_fade(pos, velocity, 5, g_small_projectile_particle_color, 7, 0x5f, 0, size1,
-                      spread * (*(float *)(data + 0x20) * 210000.0f), 0.0f, 0);
+                      spread * (data->unk_20 * 210000.0f), 0.0f, 0);
         pos[0] += math_random_signed_float_range(0.0f, 0.15f);
         pos[1] += math_random_signed_float_range(0.0f, 0.15f);
         pos[2] += math_random_signed_float_range(0.0f, 0.15f);
-        size2 = math_random_float_range(1.0f, 1.5f) * (*(float *)(data + 0x20) * 210000.0f);
+        size2 = math_random_float_range(1.0f, 1.5f) * (data->unk_20 * 210000.0f);
         spread = math_random_float_range(0.2f, 0.4f);
         part_spawn_gravity_fade(pos, velocity, 5, g_small_projectile_particle_color, 12, 0x7f, 0, size2,
-                      spread * (*(float *)(data + 0x20) * 210000.0f), 0.0f, 0);
-        if (*(int *)(data + 0x24)) {
-            moby_transform_point_and_rotation_by_parent(object, *(int *)(data + 0x24), object->position, object->rot, object->position, object->rot);
-            moby_get_parent_transformed_point(object, *(int *)(data + 0x24), data, data);
+                      spread * (data->unk_20 * 210000.0f), 0.0f, 0);
+        if (data->platform) {
+            moby_transform_point_and_rotation_by_parent(object, data->platform, object->position, object->rot, object->position, object->rot);
+            moby_get_parent_transformed_point(object, data->platform, data, data);
         }
         break;
     case 1:
@@ -113,8 +118,8 @@ void small_projectile_update_pal(Moby *object)
         DeleteMoby(object);
         return;
     }
-    if (*(float *)(data + 0x20) < 1.0f)
-        *(float *)(data + 0x20) += 0.025f;
-    object->scale = math_random_float_range(0.01f, 0.0125f) * *(float *)(data + 0x20);
+    if (data->unk_20 < 1.0f)
+        data->unk_20 += 0.025f;
+    object->scale = math_random_float_range(0.01f, 0.0125f) * data->unk_20;
     gfx_add_draw_callback_third(part_spawn_bursts_at_moby, object);
 }

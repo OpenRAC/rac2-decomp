@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 typedef struct {
@@ -19,8 +20,6 @@ typedef struct {
     u8 pad2[0x20 - 2];
     float scale[3];
 } GlowManipulator;
-typedef struct { u8 pad0[0x1868]; float phase; } GlowResident;
-extern GlowResident g_hero_state;
 typedef struct { u8 pad0[0x30]; int state; int timer; } SceneGlow;
 extern int g_frame_l00_counter[] __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
@@ -73,16 +72,16 @@ void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
             emit = 0;
         if (emit) {
             moby_transform_joint_to_world((char *)object, 7, (char *)&position);
-            g_hero_state.phase = FastAddRotations(g_hero_state.phase, 0.08028516f);
-            pulse = FastSin(g_hero_state.phase);
+            g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, 0.08028516f);
+            pulse = FastSin(g_hero.glow_phase);
             alpha = (unsigned int)FloatToInt((pulse * 0.5f + 0.5f) * 13.0f) + 23U;
             alpha <<= 24;
             hero_queue_glow_point(&position, alpha | 0xC0U, 0.04f, 0.07f);
         } else object->color = 0x80505050U;
     } else if (!(g_current_map_index == 3 && g_tutorial_probe_context.state == 7 && g_tutorial_probe_context.timer > 0x3B2)) {
         moby_transform_joint_to_world((char *)object, 1, (char *)&position);
-        g_hero_state.phase = FastAddRotations(g_hero_state.phase, 0.08028516f);
-        pulse = FastSin(g_hero_state.phase);
+        g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, 0.08028516f);
+        pulse = FastSin(g_hero.glow_phase);
         alpha = (unsigned int)FloatToInt((pulse * 0.5f + 0.5f) * 13.0f) + 23U;
         alpha <<= 24;
         hero_queue_glow_point(&position, alpha | 0xC0U, 0.04f, 0.07f);

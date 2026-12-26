@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/yeedil_trooper.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 typedef struct {
@@ -34,7 +35,7 @@ extern int g_level_l20_progress_stage;
 /* Per-frame update of the Megacorp trooper: it picks a target, walks, turns and shoots, and breaks apart when it is hit. */
 void trooper_update(Moby *object) {
     Vector position, velocity;
-    unsigned char *state = object->pvars;
+    YeedilTrooperVars *state = object->pvars;
     Moby *child;
     Moby *target;
     unsigned long flags;
@@ -42,24 +43,24 @@ void trooper_update(Moby *object) {
     unsigned int tick;
     float angle;
     {
-        unsigned char *initial = *(unsigned char **)(state + 0x254);
+        unsigned char *initial = state->child_254;
         if (initial) *(int *)(initial + 0x98) = 0;
     }
     trooper_setup_stats_target(object);
     if (g_hero_vehicle_mode[0] == 2) {
         if (g_level_l20_progress_stage < 5) return;
-        child = *(unsigned char **)(state + 0x258);
+        child = state->child_258;
         if (child) DeleteMoby(child);
-        child = *(unsigned char **)(state + 0x25C);
+        child = state->child_25C;
         if (child) DeleteMoby(child);
-        child = *(unsigned char **)(state + 0x254);
+        child = state->child_254;
         if (child) DeleteMoby(child);
         DeleteMoby(object);
         return;
     }
     mode = object->behavior;
     if (mode == 1) {
-        flags = moby_dispatch_action_by_kind(object, (DispatchContext *)(state + 0x140));
+        flags = moby_dispatch_action_by_kind(object, (DispatchContext *)((unsigned char *)state + 0x140));
         if ((flags & 1UL) == 1UL) {
             position.q = *(Quadword *)object->position;
             position.f[2] += 0.5f;
@@ -76,7 +77,7 @@ void trooper_update(Moby *object) {
     case 6:
         goto finished;
     case 2:
-        if (object->anim_flags & 2) moby_set_state(object, 3, -1);
+        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 3, -1);
         break;
     case 3:
         if (flag_set_first_pending(object)) {
@@ -84,37 +85,37 @@ void trooper_update(Moby *object) {
             trooper_choose_stand_point(object);
             trooper_play_anim_with_torso((char *)object, 11, 20, 0.0f);
         }
-        if (*(float *)(state + 0x11C) <= *(float *)(state + 0x84)) {
-            unsigned char *aimTarget = *(unsigned char **)(state + 0x200);
+        if (state->unk_11C <= state->unk_84) {
+            unsigned char *aimTarget = state->unk_200;
             angle = fast_arc_tan(*(float *)(aimTarget + 0x10) - object->position[0],
                                   *(float *)(aimTarget + 0x14) - object->position[1]);
             moby_start_effect_from_entry((int)object, angle);
             if (FastDiffRots(object->rot[2], angle) < 0.05235988274216652f)
                 moby_set_state(object, 4, -1);
         } else {
-            moby_l01_turn_toward_target((char *)object, (char *)state + 0x260);
+            moby_l01_turn_toward_target((char *)object, &state->unk_260);
         }
         break;
     case 4:
         if (flag_set_first_pending(object)) trooper_play_anim_with_torso((char *)object, 10, 20, 0.0f);
-        *(float *)(state + 0x284) = fast_arc_tan(*(float *)(state + 0x1F0) - object->position[0],
-                                                *(float *)(state + 0x1F4) - object->position[1]);
+        state->unk_284 = fast_arc_tan(state->unk_1F0[0] - object->position[0],
+                                                state->unk_1F0[1] - object->position[1]);
         tick = object->state_time % 20;
         if (tick == 0 || tick == 10) {
             hand = tick == 0 ? 4 : 0;
-            moby_transform_joint_to_world(*(char **)(hand + state + 0x258), 0, (char *)&position);
-            FastVecSub(&velocity, state + 0x1F0, &position);
+            moby_transform_joint_to_world(*(char **)(hand + (unsigned char *)state + 0x258), 0, (char *)&position);
+            FastVecSub(&velocity, state->unk_1F0, &position);
             vec_scale_to_length(&velocity, &velocity, 0.25f);
-            PlayMobySound(1, 0, *(char **)(state + 0x254));
-            moby_spawn_aimed_effect(object, &velocity, &position, (float)state[0x34]);
+            PlayMobySound(1, 0, state->child_254);
+            moby_spawn_aimed_effect(object, &velocity, &position, (float)((unsigned char *)state)[0x34]);
         }
-        if (object->state_time > 120 || ((target = *(unsigned char **)(state + 0x280)) && (target->flags & 1)))
+        if (object->state_time > 120 || ((target = state->target) && (target->flags & MOBY_HIDDEN)))
             moby_set_state(object, 3, -1);
         break;
     }
     trooper_update_body((char *)object);
-    child = *(unsigned char **)(state + 0x254);
-    if (child) child->collision = *(int *)(child->pclass + 0x10);
+    child = state->child_254;
+    if (child) child->collision = child->pclass->collision;
 finished:
     return;
 }

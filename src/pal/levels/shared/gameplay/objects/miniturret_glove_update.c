@@ -1,27 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/miniturret_glove.h"
 
 /* func_PAL_L00_003EED30, the PAL copy of func_L00_003EAA58: the same C, where 0.25f becomes 0.3f,
    0.00305556f becomes 0.0044f, and the 50 Hz counts 40, 20 and 10 become 33, 17 and 8. */
 extern void miniturret_glove_draw_pal();
-/* Partial resident state layout measured from this handler's accesses. */
-typedef struct {
-    char p0[0xBF8];
-    int field_BF8;
-    char p1[0x1230 - 0xBFC];
-    int field_1230;
-    char p2[0x1240 - 0x1234];
-    int field_1240;
-    char p3[0x1450 - 0x1244];
-    int field_1450;
-    char p4[0x2294 - 0x1454];
-    int field_2294;
-    char p5[0x22BC - 0x2298];
-    unsigned char field_22BC;
-    char p6[0x2534 - 0x22BD];
-    int field_2534;
-} HeroState;
-extern HeroState g_hero_state;
 
 extern char g_pad_state[];
 extern void CalculateAimedLaunchVelocity(void *, void *, float, float, float, float, int, int);
@@ -35,46 +19,46 @@ void miniturret_l00_glove_update_pal(Moby *self)
 {
     char muzzle[16], aim_buf[16];
     char *aim;
-    char *vars = self->pvars;
+    MiniturretGloveVars *vars = self->pvars;
     int ready;
     float scale;
     char *shot;
     moby_transform_joint_to_world(self, 0, muzzle);
     aim = aim_buf;
-    scale = g_hero_state.field_2294 == 29 ? 11.0f : 4.5f;
+    scale = g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
     CalculateAimedLaunchVelocity(aim, muzzle, 1.5f, scale, 0.3f, 0.0044f, 0, 0);
-    *(int *)(vars + 0x24) = coll_trace_projectile_to_impact_pal(muzzle, aim, vars, vars + 0x10, self, 0, 0, 0.0044f);
+    vars->unk_24 = coll_trace_projectile_to_impact_pal(muzzle, aim, vars, vars->normal, self, 0, 0, 0.0044f);
     ready = 1;
-    if (g_hero_state.field_2294 == 29) {
-        if (!fast_dec_word_timer(&g_hero_state.field_2534)) ready = 0;
-    } else g_hero_state.field_2534 = 33;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) ready = 0;
+    } else g_hero.weapon_cooldown = 33;
     switch (self->state) {
     case 0:
         self->state = 1;
-        *(int *)(vars + 0x24) = 0;
+        vars->unk_24 = 0;
         /* Fall through. */
     case 1:
-        if ((*(int *)(g_pad_state + 0x1A4) & g_hero_state.field_1230) &&
-            !g_hero_state.field_22BC && ready) {
+        if ((*(int *)(g_pad_state + 0x1A4) & g_hero.items[0].button_mask) &&
+            !g_hero.item_use_locked && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 start_equipped_item_animation_pal();
                 self->state = 2;
-                *(int *)(vars + 0x20) = 17;
+                vars->timer = 17;
             } else PlayMobySound(2, 0, self);
         }
         break;
     case 2:
-        if (fast_dec_word_timer(vars + 0x20)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             PlayMobySound(0, 0, self);
             shot = miniturret_spawn_shot_pal(muzzle, aim);
             *(char **)(shot + 0xB8) = self;
             cancel_hero_item_animation_pal();
             self->state = 3;
-            *(int *)(vars + 0x20) = 8;
+            vars->timer = 8;
         }
         break;
     case 3:
-        if (fast_dec_word_timer(vars + 0x20)) self->state = 1;
+        if (fast_dec_word_timer(&vars->timer)) self->state = 1;
         break;
     }
     ref_L00_003EAA58_00(miniturret_glove_draw_pal, self);

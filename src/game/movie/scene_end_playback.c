@@ -1,7 +1,7 @@
+#include "structs/hero.h"
 #include "names.h"
 /* Shuts the scene down: runs the helpers, clears the resident flag and, when the scene record has no active entry, lifts the copy of its next record (third component adjusted) before the final transition. */
 typedef int TI128 __attribute__((mode(TI)));
-extern char g_hero_state[];
 extern char g_hero_moby_default[];
 extern void music_Unpause(void);
 extern void stub_empty_4(void);
@@ -19,7 +19,7 @@ void scene_end_playback(void) {
     float liftedPoint[4] __attribute__((aligned(16)));
 
     music_Unpause();
-    data = g_hero_state;
+    data = &g_hero;
     data[0x22B5] = 0;
     stub_empty_4();
     scene = g_hero_moby_default;

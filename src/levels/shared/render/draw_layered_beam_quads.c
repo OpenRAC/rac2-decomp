@@ -1,5 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawLayeredBeamQuadsVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ u8 pad_30[0x20];
+    /* 0x50 */ f32 unk_50;
+} DrawLayeredBeamQuadsVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -31,7 +41,7 @@ void DrawLayeredBeamQuads(Moby *object)
     BeamPacket beam, glow, core;
     BeamVector matrix[4];
     BeamVector beamWidth, glowWidth, coreWidth;
-    char *state = object->pvars;
+    DrawLayeredBeamQuadsVars *state = object->pvars;
 
     beam.texture = GetEffectTextureDescriptor(16);
     beam.control = 0x0000FF9000000260ULL;
@@ -69,9 +79,9 @@ void DrawLayeredBeamQuads(Moby *object)
     coreWidth.z = math_random_float_range(0.2f, 0.25f);
     beamWidth.z = math_random_float_range(0.3f, 0.4f);
     glowWidth.z = beamWidth.z + beamWidth.z;
-    coreWidth.z *= *(float *)(state + 0x50);
-    glowWidth.z *= *(float *)(state + 0x50);
-    beamWidth.z *= *(float *)(state + 0x50);
+    coreWidth.z *= state->unk_50;
+    glowWidth.z *= state->unk_50;
+    beamWidth.z *= state->unk_50;
 
     sprite_reset_large_record(&beam);
     sprite_reset_large_record(&glow);
@@ -101,14 +111,14 @@ void DrawLayeredBeamQuads(Moby *object)
     core.uv[6] = 1;
     core.uv[7] = 1;
 
-    FastVecSub(&matrix[0], state + 0x20, state + 0x10);
+    FastVecSub(&matrix[0], state->unk_20, state->unk_10);
     vec_scale_to_length((char *)&matrix[0], (char *)&matrix[0], 1.0f);
-    FastVecSub(&matrix[1], g_camera_l09_position, state + 0x10);
+    FastVecSub(&matrix[1], g_camera_l09_position, state->unk_10);
     FastVecCross((char *)&matrix[2], (char *)&matrix[1], (char *)&matrix[0]);
     vec_scale_to_length((char *)&matrix[2], (char *)&matrix[2], 1.0f);
     FastVecCross((char *)&matrix[1], (char *)&matrix[0], (char *)&matrix[2]);
 
-    qcopy(&matrix[3], state + 0x10);
+    qcopy(&matrix[3], state->unk_10);
     qcopy(&beam.vertices[0], &beamWidth);
     qcopy(&glow.vertices[0], &glowWidth);
     qcopy(&core.vertices[0], &coreWidth);
@@ -122,7 +132,7 @@ void DrawLayeredBeamQuads(Moby *object)
     transform_vector(&core.vertices[0], &core.vertices[0], matrix);
     transform_vector(&core.vertices[1], &core.vertices[1], matrix);
 
-    qcopy(&matrix[3], state + 0x20);
+    qcopy(&matrix[3], state->unk_20);
     qcopy(&beam.vertices[2], &beamWidth);
     qcopy(&glow.vertices[2], &glowWidth);
     qcopy(&core.vertices[2], &coreWidth);

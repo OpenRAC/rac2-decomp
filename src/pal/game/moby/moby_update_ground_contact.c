@@ -1,5 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/moby_blocks.h"
+
 typedef int Quadword __attribute__((mode(TI)));
 extern void coll_find_ground_below_object(void *, void *, float);
 extern float vec_length_xy(void *);
@@ -9,45 +11,9 @@ extern int coll_check_object_inside_polygon(void *);
 extern void anim_start_blended(void *, int, int, int);
 extern int coll_is_object_well_above_ground(void *, void *);
 extern void moby_queue_hit_default_push(void *, int, int, void *, float);
-typedef struct {
-    char pad0[0x10];
-    float pos[3];                  
-    char pad1[0x43 - 0x1C];
-    unsigned char b43;             
-    char pad2[0x48 - 0x44];
-    float f48;                     
-} Self;
-typedef struct {
-    char pad0[0x08];
-    float f08, f0C, f10;           
-    char pad1[0x28 - 0x14];
-    float f28;                     
-    char pad2[0x34 - 0x2C];
-    float f34;                     
-    unsigned flags38;              
-    char pad3[0x50 - 0x3C];
-    float v50[3];                  
-    char pad4[0x90 - 0x5C];
-    float f90;                     
-    unsigned flags94;              
-    char pad5[0x9C - 0x98];
-    int flags9C;                   
-    char pad6[0xA8 - 0xA0];
-    float fA8;                     
-    char pad7[0xB0 - 0xAC];
-    float speed;                   
-    float fB4;                     
-    char pad8[0xC0 - 0xB8];
-    short hC0, hC2;                
-    char pad9[0xCC - 0xC4];
-    float fCC;                     
-    float fD0, fD4;                
-    char padA[0xE6 - 0xD8];
-    unsigned char bE6, bE7, bE8, bE9, bEA;    
-} Ctl;
 
 /* Updates the ground contact of a controlled moby: finds the ground, raises flags on falling, climbing or reaching the target, and sets animation speed and effects (PAL). */
-void moby_update_ground_contact_pal(Self *self, Ctl *ctl, void *target, void *newpos)
+void moby_update_ground_contact_pal(Moby *self, MoveController *ctl, void *target, void *newpos)
 {
     int changed;
     float *position;
@@ -56,72 +22,72 @@ void moby_update_ground_contact_pal(Self *self, Ctl *ctl, void *target, void *ne
 
     coll_find_ground_below_object(self, ctl, 0.0f);
     changed = 0;
-    if (self->pos[2] < ctl->f90 - ctl->f08) {
+    if (self->position[2] < ctl->ground_height - ctl->max_step_up) {
         changed = 1;
-        ctl->flags94 |= 2;
+        ctl->result |= 2;
     }
-    if (((ctl->flags38 ^ 1) & 1) && ctl->hC2 < 5) {
-        if (ctl->f90 + ctl->f0C < self->pos[2]) {
+    if (((ctl->flags ^ 1) & 1) && ctl->air_frames < 5) {
+        if (ctl->ground_height + ctl->max_step_down < self->position[2]) {
             changed = 1;
-            ctl->flags94 |= 1;
+            ctl->result |= 1;
         }
     }
-    if (ctl->hC0 != 0) {
-        angle = fast_arc_tan(ctl->v50[2], vec_length_xy(ctl->v50));
-        if (ctl->f10 < angle) {
+    if (ctl->ground_frames != 0) {
+        angle = fast_arc_tan(ctl->ground_normal[2], vec_length_xy(ctl->ground_normal));
+        if (ctl->max_slope < angle) {
             changed = 1;
-            ctl->flags94 |= 4;
+            ctl->result |= 4;
         }
     }
-    position = self->pos;
+    position = self->position;
     if (changed) {
         *(Quadword *)position = *(Quadword *)newpos;
         coll_find_ground_below_object(self, ctl, 0.0f);
     }
-    if (self->pos[2] <= ctl->f90) {
-        if (ctl->f90 <= self->pos[2] - ctl->fA8)
-            self->pos[2] = ctl->f90;
-        ctl->hC2 = 0;
-        ctl->hC0++;
+    if (self->position[2] <= ctl->ground_height) {
+        if (ctl->ground_height <= self->position[2] - ctl->velocity[2])
+            self->position[2] = ctl->ground_height;
+        ctl->air_frames = 0;
+        ctl->ground_frames++;
     } else {
-        ctl->hC0 = 0;
-        ctl->hC2++;
+        ctl->ground_frames = 0;
+        ctl->air_frames++;
     }
     dist = vec_distance_xy(position, target);
-    ctl->fCC = dist;
-    if (dist <= ctl->f34)
-        ctl->flags94 |= 0x80;
-    if (ctl->flags9C & 1) {
+    ctl->target_distance = dist;
+    if (dist <= ctl->arrive_distance)
+        ctl->result |= 0x80;
+    if (ctl->inner_flags & 1) {
         if (coll_check_object_inside_polygon(self))
-            ctl->flags9C &= ~1;
+            ctl->inner_flags &= ~1;
         else
-            ctl->flags94 |= 0x100;
+            ctl->result |= 0x100;
     }
-    if (ctl->flags38 & 0x80) {
-        if (self->b43 == ctl->bE8 || self->b43 == ctl->bE9) {
-            div = ctl->fD0 != 0.0f ? ctl->fD0 : ctl->f28;
+    if (ctl->flags & 0x80) {
+        if (self->next_seq == ctl->walk_anim || self->next_seq == ctl->run_anim) {
+            div = ctl->anim_base_speed != 0.0f ? ctl->anim_base_speed : ctl->max_speed;
             ratio = ctl->speed / div;
-            self->f48 = ratio;
-            if (ctl->fD4 < ratio)
-                self->f48 = ctl->fD4;
-            else if (ratio < 1.0f / ctl->fD4)
-                self->f48 = 1.0f / ctl->fD4;
+            self->anim_speed = ratio;
+            if (ctl->max_anim_speed < ratio)
+                self->anim_speed = ctl->max_anim_speed;
+            else if (ratio < 1.0f / ctl->max_anim_speed)
+                self->anim_speed = 1.0f / ctl->max_anim_speed;
         }
     }
-    if (ctl->flags38 & 0x40) {
-        if ((ctl->flags9C & 2) && ctl->fB4 != 0.0f) {
-            if (self->b43 == ctl->bE8 || self->b43 == ctl->bE9) {
-                ctl->bEA = self->b43;
-                anim_start_blended(self, 0.0f < ctl->fB4 ? ctl->bE6 : ctl->bE7, 0, 8);
+    if (ctl->flags & 0x40) {
+        if ((ctl->inner_flags & 2) && ctl->turn_velocity != 0.0f) {
+            if (self->next_seq == ctl->walk_anim || self->next_seq == ctl->run_anim) {
+                ctl->anim_before_turn = self->next_seq;
+                anim_start_blended(self, 0.0f < ctl->turn_velocity ? ctl->turn_left_anim : ctl->turn_right_anim, 0, 8);
             }
         } else {
-            if (self->b43 == ctl->bE6 || self->b43 == ctl->bE7) {
-                if (ctl->bEA != 0xFF)
-                    anim_start_blended(self, ctl->bEA, 0, 8);
+            if (self->next_seq == ctl->turn_left_anim || self->next_seq == ctl->turn_right_anim) {
+                if (ctl->anim_before_turn != 0xFF)
+                    anim_start_blended(self, ctl->anim_before_turn, 0, 8);
             }
         }
     }
-    if (ctl->flags38 & 0x200) {
+    if (ctl->flags & 0x200) {
         if (coll_is_object_well_above_ground(self, ctl))
             moby_queue_hit_default_push(self, 0, 0x10000, position, 255.0f);
     }

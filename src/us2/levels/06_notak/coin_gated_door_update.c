@@ -1,14 +1,13 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 #define I(p,o) (*(int *)((p)+(o)))
 #define H(p,o) (*(unsigned short *)((p)+(o)))
 #define B(p,o) (*(unsigned char *)((p)+(o)))
 #define F(p,o) (*(float *)((p)+(o)))
-extern char g_hero_target_point[], g_request_l06_queue[], g_str_coin_door_message[];
-typedef struct { char pad0[0x80]; float position[4]; char pad90[0x50]; float vector_e0[4]; } PlayerView;
-extern PlayerView g_hero_state;
-#define PLAYER_POSITION ((char *)&D_00189E20.position)
+extern char g_request_l06_queue[];
+extern char g_str_coin_door_message[];
 extern unsigned char g_door_destroy_flag, g_challenge_mode_flag, g_unlocked_item_flags;
 extern unsigned char g_coin_door_flag NOT_SDA;
 extern int g_object_state_flags_c NOT_SDA, g_pad_held_flags NOT_SDA, g_coin_door_state;
@@ -49,7 +48,7 @@ void coin_gated_door_update_us2(char *obj)
         else moby_set_state(obj,1,-1);
         break;
     case 1:
-        if(IsPointInCuboid(PLAYER_POSITION,I(s,0x128))) {
+        if(IsPointInCuboid(((char *)&g_hero.motion),I(s,0x128))) {
             level_apply_index_for_key(obj);
             req_push_queue(g_request_l06_queue,0x4a);
             req_launch_queued(g_request_l06_queue);
@@ -148,17 +147,17 @@ void coin_gated_door_update_us2(char *obj)
     active=0;
     if(B(obj,0x43)==2) {
         active=1;
-        if(vec_distance_xy(obj+0x10,PLAYER_POSITION)<8.0f && FastDiffRots(F(obj,0xf8),fast_arc_tan(g_hero_state.vector_e0[0]-F(obj,0x10),g_hero_state.vector_e0[1]-F(obj,0x14)))<1.5707964897155762f) {
-            if(FastVecLength(PLAYER_POSITION+0x90)>0.01f) I(s,0x114)=120;
+        if(vec_distance_xy(obj+0x10,((char *)&g_hero.motion))<8.0f && FastDiffRots(F(obj,0xf8),fast_arc_tan(g_hero.motion.body_center[0]-F(obj,0x10),g_hero.motion.body_center[1]-F(obj,0x14)))<1.5707964897155762f) {
+            if(FastVecLength(((char *)&g_hero.motion)+0x90)>0.01f) I(s,0x114)=120;
             else fast_dec_word_timer(s+0x114);
-        } else if(I(s,0x114)) {I(s,0x114)=0;qcopy(s+0x100,g_hero_target_point);}
+        } else if(I(s,0x114)) {I(s,0x114)=0;qcopy(s+0x100,g_hero.motion.body_center);}
         if(fast_dec_word_timer(s+0x118)) {
             I(s,0x118)=FloatToInt(math_random_float_range(180,300));
             angle=FastAddRotations(F(obj,0xf8),math_random_float_range(-90,90)*0.01745329424738884f);
             vec_build_spherical_offset(s+0x100,6,angle,math_random_float_range(0,30)*0.01745329424738884f);
             FastVecAdd(s+0x100,s+0x100,obj+0x10);
         }
-        if(I(s,0x114)) {qcopy(target,g_hero_target_point);speed=0.04f;}
+        if(I(s,0x114)) {qcopy(target,g_hero.motion.body_center);speed=0.04f;}
         else qcopy(target,s+0x100);
     }
     if(active) {

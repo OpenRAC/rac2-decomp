@@ -1,6 +1,22 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct HoverbikeVars {
+    /* 0x00 */ u8 pad_00[0x25C];
+    /* 0x25C */ s32 group_25C;
+    /* 0x260 */ s32 group_260;
+    /* 0x264 */ u8 pad_264[0x230];
+    /* 0x494 */ s32 unk_494;
+    /* 0x498 */ s32 unk_498;
+    /* 0x49C */ s32 unk_49C;
+    /* 0x4A0 */ s32 unk_4A0;
+    /* 0x4A4 */ f32 unk_4A4;
+    /* 0x4A8 */ s32 unk_4A8;
+    /* 0x4AC */ s32 unk_4AC;
+    /* 0x4B0 */ s32 unk_4B0;
+} HoverbikeVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct {
@@ -29,7 +45,7 @@ extern int GetNextMobyInGroup(char **, char *, int, int);
 void hoverbike_init_race_course(Moby *obj)
 {
     InitValues vals = g_hoverbike_course_init_values;
-    char *data = obj->pvars;
+    HoverbikeVars *data = obj->pvars;
     Moby *moby;
     Moby *other;
     char *matrix;
@@ -38,14 +54,14 @@ void hoverbike_init_race_course(Moby *obj)
     int j;
 
     racer_reset_state(obj, 0);
-    *(int *)(data + 0x494) = -1;
-    *(int *)(data + 0x498) = 0;
-    *(float *)(data + 0x4A4) = -1;
-    *(int *)(data + 0x49C) = -1;
-    *(int *)(data + 0x4A0) = -1;
-    *(int *)(data + 0x4B0) = 0;
-    *(int *)(data + 0x4A8) = 0;
-    *(int *)(data + 0x4AC) = 0;
+    data->unk_494 = -1;
+    data->unk_498 = 0;
+    data->unk_4A4 = -1;
+    data->unk_49C = -1;
+    data->unk_4A0 = -1;
+    data->unk_4B0 = 0;
+    data->unk_4A8 = 0;
+    data->unk_4AC = 0;
     *(Quad *)g_route_frame_origin = *(Quad *)obj->position;
     matrix = g_route_frame_delta;
     *(Quad *)matrix = *(Quad *)obj->rot_rows;
@@ -57,33 +73,33 @@ void hoverbike_init_race_course(Moby *obj)
         *(int *)(g_race_ruler_slots + j * 8) = 0;
         *(float *)(g_race_ruler_slots + j * 8 + 4) = vals.v[j];
     }
-    indices = (int *)(data + 0x23C);
+    indices = (int *)((char *)data + 0x23C);
 
-    if (*(int *)(data + 0x260) != -1) {
-        GetFirstMobyInGroup(&moby, *(int *)(data + 0x260), 0, 0);
+    if (data->group_260 != -1) {
+        GetFirstMobyInGroup(&moby, data->group_260, 0, 0);
         if (moby) do {
             if (moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX) {
                 if (*(int *)(g_race_course_records + (g_current_race_index << 6)) & 1) {
                     *((int *)moby->pvars) = 0;
-                    moby->flags &= 0xFFBE;
-                    moby->collision = *(int *)(moby->pclass + 0x10);
-                    moby->flags &= 0xFFFD;
+                    moby->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+                    moby->collision = moby->pclass->collision;
+                    moby->flags &= ~MOBY_NO_UPDATE;
                 } else {
-                    moby->flags |= 0x41;
+                    moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                     moby->collision = 0;
-                    moby->flags |= 2;
+                    moby->flags |= MOBY_NO_UPDATE;
                 }
             }
             GetNextMobyInGroup(&moby, moby, 0, 0);
         } while (moby);
     }
 
-    if (*(int *)(data + 0x25C) != -1) {
-        GetFirstMobyInGroup(&other, *(int *)(data + 0x25C), 0, 0);
+    if (data->group_25C != -1) {
+        GetFirstMobyInGroup(&other, data->group_25C, 0, 0);
         if (other) do {
             if (other->oclass == 0xA99 /* moby class 2713 */) {
                 *((int *)other->pvars) = 0;
-                other->flags &= 0xFFBE;
+                other->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
             }
             GetNextMobyInGroup(&other, other, 0, 0);
         } while (other);
@@ -100,10 +116,10 @@ void hoverbike_init_race_course(Moby *obj)
                 if (target) {
                     if (*(int *)(g_race_course_records + (record << 6)) & 4) {
                         target->collision = 0;
-                        target->flags |= 0x41;
+                        target->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                     } else {
-                        target->flags &= 0xFFBE;
-                        target->collision = *(int *)(target->pclass + 0x10);
+                        target->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+                        target->collision = target->pclass->collision;
                     }
                 }
             }

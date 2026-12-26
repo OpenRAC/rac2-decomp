@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_L02_003E8CE8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -8,19 +9,12 @@
 
 typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct {
-    unsigned char pad000[0xE0];
-    float vecE0[4];
-    unsigned char pad0F0[0x5C0 - 0xF0];
-    char *target5C0;
-} Player;
 
 extern char *g_moby_l02_pool[3] __attribute__((sda));
 extern float g_tether_pull_height __attribute__((sda));
 extern float g_tether_pull_step_limit __attribute__((sda));
 extern float g_tether_spring_stiffness __attribute__((sda));
 extern float g_tether_pull_damping __attribute__((sda));
-extern Player g_hero_state;
 
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
@@ -48,8 +42,8 @@ void tether_pull_entity(Moby *actor) {
 
     *(TI128 *)pos = *(TI128 *)actor->position;
     pos[2] += g_tether_pull_height;
-    if (g_hero_state.target5C0 == target) {
-        FastVecSub(vec, g_hero_state.vecE0, pos);
+    if (g_hero.lock_moby == target) {
+        FastVecSub(vec, g_hero.motion.body_center, pos);
         step = FastVecLength(vec);
         ApproachValue(&step, 0.1f, g_tether_pull_step_limit);
         vec_scale_to_length(vec, vec, step);

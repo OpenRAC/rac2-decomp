@@ -1,6 +1,7 @@
 /* func_PAL_L01_003BD328, the PAL copy of func_L01_003B9798: the same C, where 0.00194444449f
    becomes 0.0028000001f; 0.00166666671f becomes 0.0024f; 0.100000009f becomes 0.120000005f. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { char pad[0x80]; Vec position; } PlayerView;
@@ -21,7 +22,6 @@ typedef struct {
     float speed;
     int contact;
 } Lift;
-extern PlayerView g_hero_state;
 typedef struct { char pad[0x74]; unsigned char active; char pad75[0x13]; void *owner; char pad8c[0x70-0x8c+0x70]; } SoundSlot;
 extern struct { char pad[0x70]; } g_sound_state[];
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
@@ -106,7 +106,7 @@ void lift_platform_update_pal(unsigned char *obj)
                 }
             }
         }
-        if (math_fabs(Z(obj) - g_hero_state.position[2]) > 3.0f && s->down == 0 && Z(obj) > g_hero_state.position[2]) {
+        if (math_fabs(Z(obj) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && s->down == 0 && Z(obj) > ((PlayerView *)&g_hero)->position[2]) {
             if (s->active != 1 && !(g_moby_group_flags[obj[0xB0] + (g_current_map_index << 4)] & 0x80)) {
                 w2 = W(obj);
                 if (g_level_save_state_backup.locked[(short)w2] == 0) {
@@ -126,7 +126,7 @@ play:
             break;
         }
 second:
-        if (math_fabs(Z(obj) - g_hero_state.position[2]) > 3.0f && s->down == 1 && g_hero_state.position[2] > Z(obj)) {
+        if (math_fabs(Z(obj) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && s->down == 1 && ((PlayerView *)&g_hero)->position[2] > Z(obj)) {
             if (s->active != 1 && !(g_moby_group_flags[obj[0xB0] + (g_current_map_index << 4)] & 0x80)) {
                 w2 = W(obj);
                 if (g_level_save_state_backup.locked[(short)w2] == 0) {
@@ -172,8 +172,8 @@ play2:
     case 3:
         flag_set_first_pending(obj);
         if (s->lowerZ < Z(obj)) {
-            if (Z(obj) - g_hero_state.position[2] < 2.8f && Z(obj) > g_hero_state.position[2]) {
-                if (IsPointInCuboid((char *)&g_hero_state + 0x80, s->contact) == 0) {
+            if (Z(obj) - ((PlayerView *)&g_hero)->position[2] < 2.8f && Z(obj) > ((PlayerView *)&g_hero)->position[2]) {
+                if (IsPointInCuboid(&g_hero.motion, s->contact) == 0) {
                     math_step_value_toward_target((float *)(obj + 0x18), (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
                     s->timer++;
                 }

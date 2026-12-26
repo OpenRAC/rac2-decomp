@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern int g_render_layer_flags[] MACRO_ADDR;
 extern int g_gfx_pass_mode[] MACRO_ADDR;
 extern int g_current_game_mode[] MACRO_ADDR;
@@ -14,7 +15,6 @@ extern char g_water_vu_program[];
 extern unsigned short g_water_vu_data_size NOT_SDA;
 extern int g_debug_position_overlay_enabled NOT_SDA;
 extern unsigned long g_debug_overlay_pad_buttons NOT_SDA;
-extern float g_hero_state[];
 extern float ref_0027BD70_03[];
 extern char g_debug_hero_position_format[], ref_0027BD70_05[];
 extern int g_screen_height[] MACRO_ADDR;
@@ -174,9 +174,9 @@ void RenderFrame_pal(void)
         DrawSubtitles();
     if (g_debug_position_overlay_enabled && (g_debug_overlay_pad_buttons & 5) == 5) {
         sprintf(text, g_debug_hero_position_format,
-            __extendsfdf2(g_hero_state[32]),
-            __extendsfdf2(g_hero_state[33]),
-            __extendsfdf2(g_hero_state[34]));
+            __extendsfdf2(g_hero.motion.pos[0]),
+            __extendsfdf2(g_hero.motion.pos[1]),
+            __extendsfdf2(g_hero.motion.pos[2]));
         text_draw_medium(24, g_screen_height[0] - 54, 0x80F0F0F0L, text, -1);
         sprintf(text, ref_0027BD70_05,
             __extendsfdf2(ref_0027BD70_03[80]),

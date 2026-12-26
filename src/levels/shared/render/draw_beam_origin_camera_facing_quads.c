@@ -3,6 +3,7 @@
  * Same packet and traversal as func_L00_00407C18, with this effect's data.
  */
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     float points[4][4];
     int colours[4];
@@ -16,7 +17,6 @@ extern float g_quad_offset_length __attribute__((sda));
 extern int g_quad_l00_color __attribute__((sda));
 extern char g_lightning_beam_points[];
 extern char g_camera_l00_position[];
-extern char g_hero_state_block[];
 extern u64 GetEffectTextureDescriptor(int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -61,7 +61,7 @@ void DrawBeamOriginCameraFacingQuads(char *object)
     FastVecAdd(basis[3], g_lightning_beam_points, offset);
     FastVecSub(offset, g_camera_l00_position, basis[3]);
     vec_scale_to_length(basis[0], offset, 1.0f);
-    FastVecCross(basis[1], basis[0], g_hero_state_block);
+    FastVecCross(basis[1], basis[0], g_hero.gravity_dir);
     vec_scale_to_length(basis[1], basis[1], -1.0f);
     FastVecCross(basis[2], basis[1], basis[0]);
     for (i = 3; i >= 0; i--) {
@@ -103,7 +103,7 @@ void DrawLightningArcSparks2(void)
             packet.colours[0] = packet.colours[1] = packet.colours[2] = packet.colours[3] = c;
             qcopy(&basis[3], &g_lightning_spark_positions[i]);
             qcopy(&basis[0], &g_lightning_spark_directions[i]);
-            FastVecScale(&basis[2], g_hero_state_block, -1.0f);
+            FastVecScale(&basis[2], g_hero.gravity_dir, -1.0f);
             FastVecCross(&basis[1], &basis[0], &basis[2]);
             vec_scale_to_length(&basis[1], &basis[1], 1.0f);
             FastVecCross(&basis[2], &basis[1], &basis[0]);

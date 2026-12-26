@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/lava_gun.h"
 
 typedef struct { int a, b; } PAIR8;
 
@@ -121,12 +122,12 @@ void lava_gun_spawn_entry_effect(Moby *object, void *entry)
 {
     int local[4];
     int sel[2];
-    char *state = object->pvars;
+    LavaGunVars *state = object->pvars;
     float scale;
 
     func_2EE0D0(local);
     *(PAIR8 *)sel = g_debris_choice_pair;
-    scale = *(float *)(state + 0x50) * 0.025f;
+    scale = state->unk_50 * 0.025f;
     func_3411A0(entry, local, sel[g_lava_gun_entry_effect_counter % 2], scale);
     g_lava_gun_entry_effect_counter = g_lava_gun_entry_effect_counter + 1;
 }

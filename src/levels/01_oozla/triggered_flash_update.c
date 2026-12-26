@@ -30,7 +30,7 @@ void triggered_flash_update(Moby *moby) {
             ref_L01_00412E00_00 = g_oozla_intro_timer - 1;
             func_3248E0(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         func_333240(moby, &g_flash_burst_param_a, &g_flash_burst_param_b, &g_flash_burst_param_c, 0xFFFF, 0, -1, 0,

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern void DeleteMoby(void *);
 extern int flag_is_third_pending_set(void *);
 extern void moby_mark_table_entry_flagged(u8);
@@ -14,7 +15,6 @@ extern void cam_lock_entry(s32);
 extern char *g_group_l20_member_table;
 extern u8 g_moby_nibble_table[] NOT_SDA;
 extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags_2;
-extern char g_hero_state[];
 extern s32 g_current_map_index[] __attribute__((sda));
 typedef struct {
     s32 group, timer;
@@ -95,14 +95,14 @@ void scripted_pickup_update_pal(ScriptMoby *self) {
         fast_dec_word_timer(&state->timer);
         group_raise_from_saved_heights(self);
         if (state->timer == 0) {
-            char *hero = g_hero_state;
+            Hero *hero = &g_hero;
 
-            if (*(s32 *)(hero + 0x2294) == 0x6F)
+            if (hero->state.current == HERO_STATE_STAND_STILL)
                 break;
             if (state->exit_vehicle)
                 hero_exit_vehicle_mode_pal(0);
             if (state->flag17)
-                level_capture_checkpoint_state(hero + 0x80, hero + 0x90);
+                level_capture_checkpoint_state(&hero->motion, hero->motion.rot);
             self->mode = 3;
         }
         break;

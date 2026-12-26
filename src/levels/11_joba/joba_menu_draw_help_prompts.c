@@ -9,6 +9,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaMenuDraw2Vars {
+    /* 0x00 */ u8 pad_00[0x1E8];
+    /* 0x1E8 */ s16 unk_1E8;
+} JobaMenuDraw2Vars;
+
 typedef struct {
     u8 pad[0x1a0];
     int field1a0;
@@ -69,7 +75,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* Draws the help prompts of the Joba menu: the two button labels and the arrows for the previous and next entry. */
 void joba_menu_draw_help_prompts(Moby *moby, int enabled)
 {
-    u8 *state;
+    JobaMenuDraw2Vars *state;
     int label, phase, i, one, k3, entry;
     unsigned int color, label_color;
     float confirm_x, next_x, label_x, labelY, pulse, half, scale, zero;
@@ -95,7 +101,7 @@ void joba_menu_draw_help_prompts(Moby *moby, int enabled)
     else pulse = (float)phase * 0.04f;
     color = FastTweenColor(g_help_l11_prompt_color_a, g_help_l11_prompt_color_b, pulse);
     if (enabled) {
-        if (*(short *)(state + 0x1e8) != 0) {
+        if (state->unk_1E8 != 0) {
             label = table_find_by_id(g_help_prompt_table + 0x8710, 0x4b);
             k3 = 1;
             confirm_x = (float)g_help_prompt_confirm_x;
@@ -103,7 +109,7 @@ void joba_menu_draw_help_prompts(Moby *moby, int enabled)
             labelY = (float)label_y((void *)label, (float)g_help_prompt_confirm_y, g_hud_label_y_param, 0.5f, k3);
             gfx_draw_scaled_object_two_axes((char *)label, confirm_x, label_color, labelY, g_help_prompt_label_scale, 1.0f, 0.0f);
         }
-        for (i = *(short *)(state + 0x1e8) + 1; i < 13; i++) {
+        for (i = state->unk_1E8 + 1; i < 13; i++) {
             if (!g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table[i][2])]) continue;
             if (i >= 11 && !flag_is_byte_set()) continue;
             if (i == 8) {

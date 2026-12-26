@@ -48,7 +48,7 @@ void fragments_burst_on_hit_pal(Moby *moby)
         part_spawn_masked_debris_pal(moby, 64, fragment_vel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
         DeleteMoby(moby);
     }
-    moby->hit_slot = 255;
+    moby->hit_slot = MOBY_NO_HIT;
 }
 
 

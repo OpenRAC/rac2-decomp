@@ -37,7 +37,7 @@ Moby *part_spawn_spinning_effect_moby(Moby *parent, f32 *rot, f32 *position, s32
         effect->size_factor = 1.0f;
         effect->unk_24 = unk_value;
         moby->alpha = 0x5D;
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         moby->scale = math_random_float_range(0.01f, 0.0125f) * effect->size_factor;
     }
     return moby;

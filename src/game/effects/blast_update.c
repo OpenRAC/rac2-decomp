@@ -11,17 +11,13 @@
  */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } Vec4 __attribute__((aligned(16)));
 typedef struct { float u, v; } UVPair;
 
-typedef struct {
-    char pad[0xE0];
-    Vec4 pos;
-    char pad2[0x21A0];
-    char *object;
-} Context;
 
 typedef struct {
     int done;
@@ -47,8 +43,6 @@ typedef struct {
     Vec4 pos;
 } Light;
 
-extern Context g_hero_state;
-extern char g_blast_direction[];
 extern UVPair g_blast_uv_angles[];
 extern char g_coll_hit_position[], g_camera_eye_state[];
 extern Light g_dynamic_lights[];
@@ -88,7 +82,7 @@ void blast_update(Blast *blast)
     float pulse, ratio, phase;
 
     /* The blast stays centered on the hero. */
-    qcopy(&blast->pos, g_hero_state.object + 0x10);
+    qcopy(&blast->pos, g_hero.moby->position);
     switch (blast->mode) {
     case 0:
         blast->mode = 1;
@@ -108,8 +102,8 @@ void blast_update(Blast *blast)
             float yaw = math_random_angle();
             float pitch = math_random_angle();
             vec_build_spherical_offset(scratch, pvars->radius, yaw, pitch);
-            FastVecAdd(scratch, scratch, &g_hero_state.pos);
-            if (CollLine(&g_hero_state.pos, scratch, 0, g_hero_state.object, 0))
+            FastVecAdd(scratch, scratch, (Vec4 *)g_hero.motion.body_center);
+            if (CollLine((Vec4 *)g_hero.motion.body_center, scratch, 0, g_hero.moby, 0))
                 qcopy(scratch, g_coll_hit_position);
             part_claim_lightning_bolt(blast, scratch, 10);
         }
@@ -118,16 +112,16 @@ void blast_update(Blast *blast)
         if (fast_dec_word_timer(&pvars->timer)) {
             pvars->timer = 120;
             blast->mode = 3;
-            count = coll_process_hit(&g_hero_state.pos, 0, blast, 0, 15.0f);
+            count = coll_process_hit((Vec4 *)g_hero.motion.body_center, 0, blast, 0, 15.0f);
             i = 0;
             if (i < count) {
                 list = g_nearby_mobys;
                 hit_info = &hit;
                 for (; i < count; i++) {
                     if ((*(unsigned long long *)((char *)list[i] + 0x30) & 0x500000000000ULL) &&
-                        (char *)list[i] != g_hero_state.object &&
+                        (char *)list[i] != g_hero.moby &&
                         *(short *)((char *)list[i] + 0xAA) != 3303 /* moby class 3303 */ && *(short *)((char *)list[i] + 0xAA) != MOBY_CLASS_SPACE_TOURIST) {
-                        FastVecSub(scratch, (char *)list[i] + 0x10, &g_hero_state.pos);
+                        FastVecSub(scratch, (char *)list[i] + 0x10, (Vec4 *)g_hero.motion.body_center);
                         vec_scale_to_length(scratch, scratch, 1.0f);
                         vec_scale_to_length(hit_info, hit_info, 1.0f);
                         make_hit_descriptor(hit_info, blast, 0x830000, scratch, 30.0f);
@@ -179,7 +173,7 @@ void blast_update(Blast *blast)
         *(float *)(pvars->first + 0xC0) *= 0.5f;
         *(float *)(pvars->first + 0xD4) *= 0.5f;
         *(float *)(pvars->first + 0xE8) = pulse * 1.5f;
-        qcopy(pvars->first + 0x10, g_hero_state.object + 0x10);
+        qcopy(pvars->first + 0x10, g_hero.moby->position);
     }
     if (pvars->second) {
         i = FloatToInt(pulse * 32.0f);
@@ -187,12 +181,12 @@ void blast_update(Blast *blast)
         *(float *)(pvars->second + 0xF8) = fast_subtract_rotations(*(float *)(pvars->second + 0xF8), 0.05235988646745682f);
         euler_rotation_basis(pvars->second + 0xC0, pvars->second + 0xF0);
         *(float *)(pvars->second + 0xE8) = pulse;
-        qcopy(pvars->second + 0x10, g_hero_state.object + 0x10);
+        qcopy(pvars->second + 0x10, g_hero.moby->position);
     }
     if (pvars->light_index != -1) {
         light = &g_dynamic_lights[pvars->light_index];
-        vec_scale_to_length(scratch, g_blast_direction, 0.5f);
-        FastVecAdd(&light->pos, *(char **)(g_blast_direction + 0x1FF0) + 16, scratch);
+        vec_scale_to_length(scratch, g_hero.ground_normal, 0.5f);
+        FastVecAdd(&light->pos, g_hero.moby->position, scratch);
         FastVecSub(scratch, g_camera_eye_state, &light->pos);
         vec_scale_to_length(scratch, scratch, 0.15f);
         FastVecAdd(&light->pos, &light->pos, scratch);

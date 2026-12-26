@@ -2,6 +2,7 @@
  * takes the 5/6 scale at its use, 0x37 becomes 0x2E and 0x46 becomes 0x3A. The 0xFA0 test takes
  * USA v2.00's `D_001A79F0 != 0x33` and `wanted`. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
@@ -29,7 +30,6 @@ typedef struct {
 extern YeedilStatePrefix g_yeedil_state_prefix;
 extern u32 g_current_map_index;
 typedef struct { u8 before_owner[0x5C0]; int owner; } YeedilHeroPrefix;
-extern YeedilHeroPrefix g_hero_state;
 extern u8 g_hero_matrix[];
 typedef struct {
     Vector origin, point;
@@ -105,18 +105,18 @@ void level_script_update_pal(void *incoming)
     {
         if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
             {
-                YeedilHeroPrefix *hero = &g_hero_state;
+                Hero *hero = &g_hero;
                 int owner = g_yeedil_state_prefix.refs.named.owner;
-                hero->owner = owner;
+                *(int *)&hero->lock_moby = owner;
                 if (g_yeedil_state_prefix.mode == 4) {
-                    hero->owner = g_yeedil_state_prefix.refs.named.secondary_owner;
+                    *(int *)&hero->lock_moby = g_yeedil_state_prefix.refs.named.secondary_owner;
                     target = g_yeedil_state_prefix.refs.named.secondary_target;
                     lower = (g_level_script_lower_a * 5 + 2) / 6;
                     upper = (g_level_script_upper_a * 5 + 2) / 6;
                 } else {
                     /* Same value as the store above. It leaves no instruction of its
                      * own, but it keeps owner live into this arm. */
-                    hero->owner = owner;
+                    *(int *)&hero->lock_moby = owner;
                     lower = (g_level_script_lower_b * 5 + 2) / 6;
                     target = g_yeedil_state_prefix.refs.named.alternate;
                     upper = (g_level_script_upper_b * 5 + 2) / 6;
@@ -149,7 +149,7 @@ void level_script_update_pal(void *incoming)
                             vec_scale_to_length(&work,&work,1.0f);
                             part_spawn_blast_effect_moby(*(void **)(g_hero_matrix-0x170),&offset,&work,0.0f);
                         }
-                    } else g_hero_state.owner = 0;
+                    } else ((YeedilHeroPrefix *)&g_hero)->owner = 0;
                 }
             }
         }

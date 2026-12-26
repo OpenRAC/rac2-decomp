@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct WupashMobyTickVars {
+    /* 0x00 */ void *unk_00;
+    /* 0x04 */ u8 pad_04[0xC];
+    /* 0x10 */ void *effect_link;
+} WupashMobyTickVars;
+
 /* func_L25_003752D8, func_L25_00376FE0 and func_L25_00377608 live in the sibling
    small-data unit (L25_00373ED0-g8.c): their loop counts are read through $gp. */
 
@@ -35,14 +42,14 @@ int moby_tick_death_timer(Moby *objectMoby, int flag)
     char *effectLink;
     float *timerPtr;
     char *frameInfo;
-    char *vars;
+    WupashMobyTickVars *vars;
     int ret = 0;
 
     frameInfo = moby_get_hit(objectMoby, 0x230000, 0);
-    objectMoby->hit_slot = 0xFF;
+    objectMoby->hit_slot = MOBY_NO_HIT;
     vars = objectMoby->pvars;
-    effectLink = *(char **)(vars + 0x10);
-    timerPtr = *(float **)(vars + 0x0);
+    effectLink = vars->effect_link;
+    timerPtr = vars->unk_00;
     if (effectLink != 0) {
         gfx_update_color_fade(objectMoby, effectLink);
     }

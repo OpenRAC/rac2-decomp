@@ -1,6 +1,14 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct VaporizerBolt2Vars {
+    /* 0x00 */ u8 pad_00[0x1A];
+    /* 0x1A */ s16 unk_1A;
+} VaporizerBolt2Vars;
+
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; struct { float x, y, z, w; } f; } Vector;
 typedef struct { Vector vertices[4]; unsigned int colors[4]; float uv[8]; long zero, texture, state, flags; } Packet;
@@ -15,7 +23,6 @@ extern float g_vaporizer_spark_blend_scale __attribute__((sda));
 extern int g_vaporizer_spark_color_end __attribute__((sda));
 extern int g_vaporizer_spark_color_start __attribute__((sda));
 extern int g_hero_locked_flag;
-extern int g_hero_current_state NOT_SDA;
 extern Vector g_camera_l00_position;
 extern Vector g_billboard_corner_table[4];
 extern char *level_get_slot_body(int, int);
@@ -42,7 +49,7 @@ void vaporizer_bolt_draw_sparks(Moby *object)
 {
     Packet packet;
     Vector up, matrix[4], point, rotated;
-    char *context = object->pvars;
+    VaporizerBolt2Vars *context = object->pvars;
     char *base, *table;
     Particle *particle;
     float alpha, sizeX, t, width, height, pulseX, pulseY, phaseCos, phaseSin, rotationCos, rotationSin, blend;
@@ -50,13 +57,13 @@ void vaporizer_bolt_draw_sparks(Moby *object)
     unsigned int color;
     float zero;
 
-    table = level_get_slot_body(MOBY_CLASS_VAPORIZER, *(short *)(context + 0x1A));
-    base = table + *(int *)(level_get_slot_header(MOBY_CLASS_VAPORIZER, *(short *)(context + 0x1A)) + 4);
+    table = level_get_slot_body(MOBY_CLASS_VAPORIZER, context->unk_1A);
+    base = table + *(int *)(level_get_slot_header(MOBY_CLASS_VAPORIZER, context->unk_1A) + 4);
     up.q = 0;
     up.f.z = 1.0f;
     up.f.w = 1.0f;
     alpha = IntToFloat(g_vaporizer_spark_alpha);
-    if (g_hero_current_state == 29)
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
         alpha *= 0.5f;
     gfx_init_quad_packet_state(&packet, 0x36, 0, 0x80);
     packet.uv[0] = 0.0f;

@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern char *g_group_l20_member_table;
 extern char *g_linked_moby_table;
 extern float g_hero_timer_trigger_a MACRO_ADDR;
@@ -10,7 +11,6 @@ extern u32 g_level_mode __attribute__((nosda));
 extern float g_level_shared_float;
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
-extern float g_hero_position[];
 extern int g_boss_timer;
 extern int g_hero_vehicle_mode;
 extern int MemcardSave(int, int);
@@ -54,19 +54,19 @@ void UpdateLinkedPlatformController_pal(Moby *object) {
         char *record;
         if (state[0x23] == 0 &&
             (g_moby_group_flags[state[2] + g_current_map_index * 16] & 0x80) != 0 &&
-            IsPointInCuboid(g_hero_position, state[10]) != 0) {
+            IsPointInCuboid((&g_hero.motion), state[10]) != 0) {
             state[0x23] = 1;
             MemcardSave(0, -1);
         }
         if (g_level_mode == 2) {
             if (state[4] == 0) {
-                if (IsPointInCuboid(g_hero_position, state[0x18])) {
+                if (IsPointInCuboid((&g_hero.motion), state[0x18])) {
                     state[4] = 1;
                     script_queue_keyed_request(state[0x20], -1);
                 }
             }
         }
-        if (IsPointInCuboid(g_hero_position, state[11]) != 0) {
+        if (IsPointInCuboid((&g_hero.motion), state[11]) != 0) {
             if (g_moby_group_flags[state[1] + g_current_map_index * 16] & 0x80) return;
             moby_mark_table_entry_flagged(state[1]);
             if (state[0x13] >= 0)

@@ -1,5 +1,55 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ExtermibotBeamVars {
+    /* 0x00 */ u8 pad_00[0x1F0];
+    /* 0x1F0 */ f32 unk_1F0[4];
+    /* 0x200 */ u8 pad_200[0x410];
+    /* 0x610 */ f32 unk_610[4];
+    /* 0x620 */ f32 unk_620[4];
+    /* 0x630 */ u8 pad_630[0x80];
+    /* 0x6B0 */ f32 unk_6B0[4];
+    /* 0x6C0 */ f32 unk_6C0[4];
+    /* 0x6D0 */ u8 pad_6D0[0x90];
+    /* 0x760 */ f32 unk_760[4];
+    /* 0x770 */ f32 unk_770[4];
+    /* 0x780 */ u8 pad_780[0x3C];
+    /* 0x7BC */ void *unk_7BC;
+    /* 0x7C0 */ u8 pad_7C0[0x8];
+    /* 0x7C8 */ void *unk_7C8;
+    /* 0x7CC */ u8 pad_7CC[0x14];
+    /* 0x7E0 */ f32 unk_7E0;
+    /* 0x7E4 */ void *attached;
+    /* 0x7E8 */ u8 pad_7E8[0x8];
+    /* 0x7F0 */ s32 sound;
+    /* 0x7F4 */ u8 pad_7F4[0x10];
+    /* 0x804 */ s16 unk_804;
+    /* 0x806 */ s16 unk_806;
+} ExtermibotBeamVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpinningTargetVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x31];
+    /* 0x57 */ u8 unk_57;
+    /* 0x58 */ u8 unk_58;
+    /* 0x59 */ u8 unk_59;
+    /* 0x5A */ u8 pad_5A[0xA];
+    /* 0x64 */ f32 unk_64;
+    /* 0x68 */ s32 sound;
+} SpinningTargetVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DestructibleObjectVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0xDC];
+    /* 0x100 */ s32 voice_index;
+} DestructibleObjectVars;
 
 extern float FastAddRotations(float, float);
 
@@ -52,7 +102,7 @@ extern void DeleteMoby(void *);
 extern void cam_mode_noop(void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern void SetDeathBits(void *, int, int);
-extern char g_sound_state[], g_hero_position[];
+extern char g_sound_state[];
 extern int math_random_int_below(int);
 extern float math_random_signed_float_range(float, float);
 extern int func_001163B0(void);
@@ -62,7 +112,7 @@ extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } RibbonVector;
-struct RibbonQuad { RibbonVector position[4]; u32 color[4]; float uv[4][2]; u64 clear, texture, giftag, flags; };
+typedef struct RibbonQuad { RibbonVector position[4]; u32 color[4]; float uv[4][2]; u64 clear, texture, giftag, flags; } RibbonQuad;
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void effect_reset_record(void *);
 extern void FastVecCross(void *, void *, void *);
@@ -76,10 +126,10 @@ void part_effect_callback(void) {
 
 /* Updates the two lightning arcs of the Extermibot beam: it eases their angles toward the targets and works out the sideways offsets. */
 void extermibot_update_arc_offsets(Moby *moby) {
-    u8 *state = moby->pvars;
+    ExtermibotBeamVars *state = moby->pvars;
     s32 i;
     for (i = 0; i < 2; i++) {
-        u8 *arc_point = &state[i * 0xA0 + 0x610];
+        u8 *arc_point = &((u8 *)state)[i * 0xA0 + 0x610];
         s32 j;
         for (j = 1; j >= 0; j--) {
             float x;
@@ -100,10 +150,6 @@ extern void FastVecAdd(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, float);
 extern char g_sound_state[];
 
-#define F(p,o) (*(float *)((u8 *)(p)+(o)))
-#define I(p,o) (*(s32 *)((u8 *)(p)+(o)))
-#define H(p,o) (*(s16 *)((u8 *)(p)+(o)))
-#define P(p,o) (*(u8 **)((u8 *)(p)+(o)))
 extern void vec_random_direction(void *,float,float);
 extern float IntToFloat(int);
 extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
@@ -123,24 +169,25 @@ typedef struct {
 void extermibot_beam_update(Moby *moby) {
  float start_point[4] __attribute__((aligned(16))),end_point[4] __attribute__((aligned(16))),delta[4] __attribute__((aligned(16)));
  struct { float direction[4] __attribute__((aligned(16))); int owner,mode; u8 type,flags;u16 id; float distance;int enabled; } hit;
- u8 *vars=P(moby,0x68),*stuck_moby;float progress;
- moby_transform_joint_to_world(P(vars,0x7c8),0,start_point);moby_transform_joint_to_world(P(vars,0x7c8),1,end_point);F(vars,0x7e0)=0;
- switch(H(vars,0x806)) {
+ ExtermibotBeamVars *vars=moby->pvars;
+ u8 *stuck_moby;float progress;
+ moby_transform_joint_to_world(vars->unk_7C8,0,start_point);moby_transform_joint_to_world(vars->unk_7C8,1,end_point);vars->unk_7E0=0;
+ switch(vars->unk_806) {
  /* Idle: the beam stays folded and its sound is stopped. */
  case 0:
-  qcopy(vars+0x610,start_point);qcopy(vars+0x620,end_point);qcopy(vars+0x6b0,end_point);qcopy(vars+0x6c0,start_point);
-  if(I(vars,0x7f0)!=-1) {
-   u8 *entry=g_sound_state+I(vars,0x7f0)*0x70;
-   if(P(entry,0x88)==moby && entry[0x74])snd_stop_voice(I(vars,0x7f0));
+  qcopy(vars->unk_610,start_point);qcopy(vars->unk_620,end_point);qcopy(vars->unk_6B0,end_point);qcopy(vars->unk_6C0,start_point);
+  if(vars->sound!=-1) {
+   u8 *entry=g_sound_state+vars->sound*0x70;
+   if(*(u8 **)((u8 *)entry + 0x88)==moby && entry[0x74])snd_stop_voice(vars->sound);
   }
-  I(vars,0x7f0)=-1;break;
+  vars->sound=-1;break;
  /* Charging. */
  case 1:
-  qcopy(vars+0x610,start_point);qcopy(vars+0x620,end_point);qcopy(vars+0x6b0,end_point);qcopy(vars+0x6c0,start_point);
-  coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)vars[0x34],1);
-  if(H(vars,0x804)>=6) {
-   u8 *target=vars+0x760;
-   u8 *amplitudes_b=vars+0x6a0,*amplitudes_a=vars+0x690,*angle_speeds_b=vars+0x680,*angle_speeds_a=vars+0x670;
+  qcopy(vars->unk_610,start_point);qcopy(vars->unk_620,end_point);qcopy(vars->unk_6B0,end_point);qcopy(vars->unk_6C0,start_point);
+  coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)((u8 *)vars)[0x34],1);
+  if(vars->unk_804>=6) {
+   u8 *target=vars->unk_760;
+   u8 *amplitudes_b=(u8 *)vars+0x6a0,*amplitudes_a=(u8 *)vars+0x690,*angle_speeds_b=(u8 *)vars+0x680,*angle_speeds_a=(u8 *)vars+0x670;
    int i;
    for(i=1;i>=0;i--) {
     vec_random_direction(angle_speeds_a,0.232710599899292f,0.290888249874115f);
@@ -148,42 +195,42 @@ void extermibot_beam_update(Moby *moby) {
     vec_random_direction(amplitudes_a,2,5);vec_random_direction(amplitudes_b,2,5);
     angle_speeds_a+=0xa0;angle_speeds_b+=0xa0;amplitudes_a+=0xa0;amplitudes_b+=0xa0;
    }
-   H(vars,0x804)=0;H(vars,0x806)=2;
-   if(!snd_is_voice_playing_for_owner(moby,I(vars,0x7f0)))I(vars,0x7f0)=PlayMobySound(1,4,moby);
-   if(P(vars,0x7bc))qcopy(target,P(vars,0x7bc)+0x10);else qcopy(target,vars+0x1f0);
-  } else F(vars,0x7e0)=IntToFloat(H(vars,0x804))/IntToFloat(5);
+   vars->unk_804=0;vars->unk_806=2;
+   if(!snd_is_voice_playing_for_owner(moby,vars->sound))vars->sound=PlayMobySound(1,4,moby);
+   if(vars->unk_7BC)qcopy(target,((u8 *)vars->unk_7BC)+0x10);else qcopy(target,vars->unk_1F0);
+  } else vars->unk_7E0=IntToFloat(vars->unk_804)/IntToFloat(5);
   break;
  /* Shooting out toward the target point until it hits something or runs out of time. */
  case 2:
-  qcopy(vars+0x610,start_point);qcopy(vars+0x6b0,end_point);
-  coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)vars[0x34],1);
-  if(H(vars,0x804)<6) {
-   progress=IntToFloat(H(vars,0x804))/IntToFloat(5);
-   F(vars,0x620)=start_point[0]+(F(vars,0x760)-start_point[0])*progress;
-   F(vars,0x624)=start_point[1]+(F(vars,0x764)-start_point[1])*progress;
-   F(vars,0x628)=start_point[2]+(F(vars,0x768)-start_point[2])*progress;
-   qcopy(vars+0x6c0,vars+0x620);
-   FastVecSub(delta,vars+0x620,vars+0x610);vec_scale_to_length(delta,delta,1.0f/30.0f);
-   make_hit_descriptor(&hit,moby,0x210001,delta,(float)vars[0x34]);
+  qcopy(vars->unk_610,start_point);qcopy(vars->unk_6B0,end_point);
+  coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)((u8 *)vars)[0x34],1);
+  if(vars->unk_804<6) {
+   progress=IntToFloat(vars->unk_804)/IntToFloat(5);
+   vars->unk_620[0]=start_point[0]+(vars->unk_760[0]-start_point[0])*progress;
+   vars->unk_620[1]=start_point[1]+(vars->unk_760[1]-start_point[1])*progress;
+   vars->unk_620[2]=start_point[2]+(vars->unk_760[2]-start_point[2])*progress;
+   qcopy(vars->unk_6C0,vars->unk_620);
+   FastVecSub(delta,vars->unk_620,vars->unk_610);vec_scale_to_length(delta,delta,1.0f/30.0f);
+   make_hit_descriptor(&hit,moby,0x210001,delta,(float)((u8 *)vars)[0x34]);
    hit.type=5;hit.flags=3;hit.id=(u16)moby->oclass;
-   if(CollLine(vars+0x610,vars+0x620,0,moby,&hit)) {
-    part_spawn_large_spark_smoke(vars+0x620,15);qcopy(vars+0x760,vars+0x620);H(vars,0x804)=0;
+   if(CollLine(vars->unk_610,vars->unk_620,0,moby,&hit)) {
+    part_spawn_large_spark_smoke(vars->unk_620,15);qcopy(vars->unk_760,vars->unk_620);vars->unk_804=0;
     if(g_hero_ground_hit.object) {
      float *point=g_hero_ground_hit.position;
      u8 *attached;
-     H(vars,0x806)=3;attached=g_hero_ground_hit.object;P(vars,0x7e4)=attached;
-     qcopy(vars+0x620,point);qcopy(vars+0x770,attached+0x10);
-    } else H(vars,0x806)=4;
+     vars->unk_806=3;attached=g_hero_ground_hit.object;vars->attached=attached;
+     qcopy(vars->unk_620,point);qcopy(vars->unk_770,attached+0x10);
+    } else vars->unk_806=4;
    }
-  } else {H(vars,0x806)=4;part_spawn_large_spark_smoke(vars+0x620,10);}
+  } else {vars->unk_806=4;part_spawn_large_spark_smoke(vars->unk_620,10);}
   break;
  /* Stuck to what it hit, following it. */
  case 3:
-  qcopy(vars+0x610,start_point);qcopy(vars+0x6b0,end_point);
-  if(H(vars,0x804)<51 && (stuck_moby=P(vars,0x7e4)) && stuck_moby[0x20]!=254 && stuck_moby[0x20]!=253) {
-   FastVecSub(delta,stuck_moby+0x10,vars+0x770);FastVecAdd(vars+0x620,vars+0x620,delta);
-   qcopy(vars+0x6c0,vars+0x620);qcopy(vars+0x770,P(vars,0x7e4)+0x10);
-   if((g_frame_l18_counter&15)==(((int)moby>>8)&15))part_spawn_large_spark_smoke(vars+0x620,1);
+  qcopy(vars->unk_610,start_point);qcopy(vars->unk_6B0,end_point);
+  if(vars->unk_804<51 && (stuck_moby=vars->attached) && stuck_moby[0x20]!=254 && stuck_moby[0x20]!=253) {
+   FastVecSub(delta,stuck_moby+0x10,vars->unk_770);FastVecAdd(vars->unk_620,vars->unk_620,delta);
+   qcopy(vars->unk_6C0,vars->unk_620);qcopy(vars->unk_770,((u8 *)vars->attached)+0x10);
+   if((g_frame_l18_counter&15)==(((int)moby>>8)&15))part_spawn_large_spark_smoke(vars->unk_620,1);
   } else {
    DamoselBeamState *state=(DamoselBeamState *)vars;
    state->attached=0;state->mode=4;state->timer=0;
@@ -191,18 +238,18 @@ void extermibot_beam_update(Moby *moby) {
   break;
  /* Pulling back. */
  case 4:
-  qcopy(vars+0x610,start_point);qcopy(vars+0x6b0,end_point);
-  if(H(vars,0x804)<5) {
-   progress=IntToFloat(H(vars,0x804))/IntToFloat(5);
-   F(vars,0x620)=F(vars,0x760)+(start_point[0]-F(vars,0x760))*progress;
-   F(vars,0x624)=F(vars,0x764)+(start_point[1]-F(vars,0x764))*progress;
-   F(vars,0x628)=F(vars,0x768)+(start_point[2]-F(vars,0x768))*progress;
-   F(vars,0x6c0)=F(vars,0x760)+(end_point[0]-F(vars,0x760))*progress;
-   F(vars,0x6c4)=F(vars,0x764)+(end_point[1]-F(vars,0x764))*progress;
-   F(vars,0x6c8)=F(vars,0x768)+(end_point[2]-F(vars,0x768))*progress;
+  qcopy(vars->unk_610,start_point);qcopy(vars->unk_6B0,end_point);
+  if(vars->unk_804<5) {
+   progress=IntToFloat(vars->unk_804)/IntToFloat(5);
+   vars->unk_620[0]=vars->unk_760[0]+(start_point[0]-vars->unk_760[0])*progress;
+   vars->unk_620[1]=vars->unk_760[1]+(start_point[1]-vars->unk_760[1])*progress;
+   vars->unk_620[2]=vars->unk_760[2]+(start_point[2]-vars->unk_760[2])*progress;
+   vars->unk_6C0[0]=vars->unk_760[0]+(end_point[0]-vars->unk_760[0])*progress;
+   vars->unk_6C0[1]=vars->unk_760[1]+(end_point[1]-vars->unk_760[1])*progress;
+   vars->unk_6C0[2]=vars->unk_760[2]+(end_point[2]-vars->unk_760[2])*progress;
   } else {
-   H(vars,0x804)=0;H(vars,0x806)=0;
-   { u8 *amplitudes_b=vars+0x6a0,*amplitudes_a=vars+0x690,*angle_speeds_b=vars+0x680,*angle_speeds_a=vars+0x670;
+   vars->unk_804=0;vars->unk_806=0;
+   { u8 *amplitudes_b=(u8 *)vars+0x6a0,*amplitudes_a=(u8 *)vars+0x690,*angle_speeds_b=(u8 *)vars+0x680,*angle_speeds_a=(u8 *)vars+0x670;
    int i;
    for(i=1;i>=0;i--) {
     vec_random_direction(angle_speeds_a,0.232710599899292f,0.290888249874115f);
@@ -215,17 +262,13 @@ void extermibot_beam_update(Moby *moby) {
  extermibot_update_arc_offsets(moby);
 }
 
-#undef F
-#undef I
-#undef H
-#undef P
 
 /* func_L18_00433B70 lives in L18_00433B70.c. */
 
 /* Draws a glowing lightning ribbon along a list of points, as a wide main strip with a thinner inner strip. */
 void gfx_l18_draw_lightning_ribbon(RibbonVector *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
     RibbonVector basis[4];
-    struct RibbonQuad mainQuad, innerQuad;
+    RibbonQuad mainQuad, innerQuad;
     RibbonVector template0, template1;
     float tex_u, next_tex_u, step;
     int i;
@@ -452,7 +495,7 @@ extern void gfx_update_color_fade(void *, void *);
 
 /* A spinning target: it turns slowly, flashes and loses health when hit, and plays a sound while it is being hit. */
 void spinning_target_update(Moby *obj) {
-    u8 *state;
+    SpinningTargetVars *state;
     u8 *hit_flash;
     float hit_damage;
 
@@ -460,27 +503,27 @@ void spinning_target_update(Moby *obj) {
     state = obj->pvars;
     switch (obj->state) {
     case 0:
-        *(short *)(state + 0x24) = 0x12;
-        *(float *)(state + 0x20) = 18.0f;
+        state->unk_24 = 0x12;
+        state->unk_20 = 18.0f;
         moby_set_state(obj, 1, -1);
         return;
     case 1:
-        if (snd_is_voice_playing_for_owner(obj, *(s32 *)(state + 0x68)) == 0) {
-            *(s32 *)(state + 0x68) = PlayMobySound(0, 4, obj);
+        if (snd_is_voice_playing_for_owner(obj, state->sound) == 0) {
+            state->sound = PlayMobySound(0, 4, obj);
         }
-        hit_flash = state + 0x50;
+        hit_flash = (u8 *)state + 0x50;
         obj->rot[2] = FastAddRotations(obj->rot[2],
-                                               *(float *)(state + 0x64) * 0.000290888245f);
+                                               state->unk_64 * 0.000290888245f);
         hit_damage = moby_update_aim_target_strength(obj, moby_get_hit(obj, 0x230000, 0));
         if (hit_damage > 0.0f) {
-            *(u8 *)(state + 0x57) = 0xFF;
-            *(u8 *)(state + 0x58) = 0x40;
-            *(u8 *)(state + 0x59) = 0;
+            state->unk_57 = 0xFF;
+            state->unk_58 = 0x40;
+            state->unk_59 = 0;
             gfx_start_color_fade(obj, hit_flash);
-            *(float *)(state + 0x20) = *(float *)(state + 0x20) - hit_damage;
+            state->unk_20 = state->unk_20 - hit_damage;
         }
         gfx_update_color_fade(obj, hit_flash);
-        obj->hit_slot = 0xFF;
+        obj->hit_slot = MOBY_NO_HIT;
         return;
     }
 }
@@ -537,7 +580,6 @@ void math_cubic_spline_point(float *out, float *start, float *end, float *before
 
 typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; void *owner; } DamoselSoundAnchor;
 extern char g_sound_state[];
-extern char g_hero_position[];
 extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
@@ -550,7 +592,7 @@ extern void cam_mode_noop(void *);
 /* A destructible object that takes damage from most hits, flashes, and explodes when its health runs out. Hits from a Protopet or a fireball are ignored. */
 void destructible_object_update(Moby *object)
 {
-    char *state = object->pvars;
+    DestructibleObjectVars *state = object->pvars;
     char *hit;
     Moby *owner;
     int excluded;
@@ -558,17 +600,17 @@ void destructible_object_update(Moby *object)
     float direction[4];
     switch (object->state) {
     case 0:
-        *(int *)(state + 0x100) = -1;
-        object->flags |= 0x1000;
-        state[0x48] = FloatToInt(15.0f);
-        state[0x4a] = FloatToInt(6.0f);
+        state->voice_index = -1;
+        object->flags |= MOBY_IS_TARGET;
+        ((char *)state)[0x48] = FloatToInt(15.0f);
+        ((char *)state)[0x4a] = FloatToInt(6.0f);
         moby_set_state(object, 1, -1);
         break;
     case 1:
         if (flag_set_first_pending(object)) {
-            if (*(int *)(state + 0x100) != -1 && ((DamoselSoundAnchor *)(g_sound_state + *(int *)(state + 0x100) * 112))->owner == object && ((DamoselSoundAnchor *)(g_sound_state + *(int *)(state + 0x100) * 112))->active)
-                snd_stop_voice(*(int *)(state + 0x100));
-            *(int *)(state + 0x100) = -1;
+            if (state->voice_index != -1 && ((DamoselSoundAnchor *)(g_sound_state + state->voice_index * 112))->owner == object && ((DamoselSoundAnchor *)(g_sound_state + state->voice_index * 112))->active)
+                snd_stop_voice(state->voice_index);
+            state->voice_index = -1;
         }
         hit = moby_get_hit(object, 0x10000, 0);
         if (!hit) goto intact;
@@ -578,13 +620,13 @@ void destructible_object_update(Moby *object)
         if (excluded) break;
         zero = 0.0f;
         damage = moby_update_aim_target_strength(object, hit);
-        object->hit_slot = 255;
-        *(float *)(state + 0x20) -= damage;
-        if (*(float *)(state + 0x20) <= zero) {
+        object->hit_slot = MOBY_NO_HIT;
+        state->unk_20 -= damage;
+        if (state->unk_20 <= zero) {
             SpawnExplosionEffects(object, object->position, 0, zero, zero, 10, 3, 9,
                          4.0f, 2.0f, 9.0f, zero, -1, 15.0f, 1, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, object);
-            FastVecSub(direction, object->position, (float *)g_hero_position);
+            FastVecSub(direction, object->position, g_hero.motion.pos);
             vec_transform_and_set_height(object, direction, direction, 0, zero);
             vec_scale_to_length((char *)direction, (char *)direction, 0.10000001f);
             part_spawn_masked_debris(object, 0x1fff, direction, 3.0f, 6.0f, 3.0f, 6.0f, 255);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     char pad[0x60];
     int flags;
@@ -17,7 +18,6 @@ extern u8 g_npc_talk_flag MACRO_ADDR, g_unlocked_item_flags MACRO_ADDR;
 extern DobboInput g_request_flag_table NOT_SDA;
 extern DobboProgress g_game_flag_table NOT_SDA;
 extern char g_moby_group_flags[] NOT_SDA;
-extern char g_hero_state[] NOT_SDA;
 extern char g_request_l09_queue[] NOT_SDA;
 extern int g_game_l09_mode MACRO_ADDR, g_frame_l09_counter MACRO_ADDR;
 extern int g_dobbo_setting_flags[] MACRO_ADDR;
@@ -41,17 +41,14 @@ extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
 extern void anim_start_blended(char *, int, int, int), vec_build_spherical_offset(void *, float, float, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern void moby_update_eased_node(char *, void *, int, float, float);
-#define HERO_POS (D_00189E20 + 0x80)
-#define HERO_ROT (D_00189E20 + 0x90)
-#define HERO_AIM (D_00189E20 + 0xE0)
 #define U8(p, o) (*(u8 *)((p) + (o)))
 #define U16(p, o) (*(u16 *)((p) + (o)))
 #define S16(p, o) (*(s16 *)((p) + (o)))
 #define I32(p, o) (*(int *)((p) + (o)))
 #define F32(p, o) (*(float *)((p) + (o)))
 static inline float yaw_to_hero(char *obj) {
-    char *hero = g_hero_state;
-    return fast_arc_tan(F32(hero, 0xE0) - F32(obj, 0x10), F32(hero, 0xE4) - F32(obj, 0x14));
+    Hero *hero = &g_hero;
+    return fast_arc_tan(hero->motion.body_center[0] - F32(obj, 0x10), hero->motion.body_center[1] - F32(obj, 0x14));
 }
 static inline void update_joint(char *obj, char *joint, int index, float speed, float rate) {
     moby_update_eased_node(obj, joint, index, speed, rate);
@@ -82,14 +79,14 @@ void talking_npc_update_us2(char *obj) {
             moby_set_state(obj, 1, -1);
         }
         if (U8(obj, 0x20) == 3) {
-            if (!IsPointInCuboid(HERO_POS, I32(data, 0x118)) || !g_game_flag_table.unlocked) {
+            if (!IsPointInCuboid(&g_hero.motion, I32(data, 0x118)) || !g_game_flag_table.unlocked) {
                 g_talking_npc_greeted = 1;
             }
         }
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(HERO_POS, I32(data, 0x118))) {
+        if (IsPointInCuboid(&g_hero.motion, I32(data, 0x118))) {
             if (req_push_queue(g_request_l09_queue, 99)) {
                 level_apply_index_for_key(obj);
                 req_launch_queued(g_request_l09_queue);
@@ -114,7 +111,7 @@ void talking_npc_update_us2(char *obj) {
         }
         break;
     case 3:
-        if (IsPointInCuboid(HERO_POS, I32(data, 0x118))) {
+        if (IsPointInCuboid(&g_hero.motion, I32(data, 0x118))) {
             if (g_game_flag_table.completed) {
                 if (req_push_queue(g_request_l09_queue, 103)) {
                     req_push_queue(g_request_l09_queue, 11);
@@ -141,7 +138,7 @@ void talking_npc_update_us2(char *obj) {
             U16(obj, 0x34) |= 1;
         }
         if (!game_is_either_mode_two()) {
-            level_capture_checkpoint_state(HERO_POS, HERO_ROT);
+            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             g_dobbo_setting_flags[2] = 0;
             U8(obj, 0x31) = 1;
             U16(obj, 0x34) &= 0xFFFE;
@@ -162,7 +159,7 @@ void talking_npc_update_us2(char *obj) {
             if (U8(obj, 0xB0) != 255 && !(U8(g_moby_group_flags, U8(obj, 0xB0) + (g_current_map_index << 4)) & 0x80)) {
                 moby_mark_table_entry_flagged(U8(obj, 0xB0));
             }
-            level_capture_checkpoint_state(HERO_POS, HERO_ROT);
+            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             MemcardSave(0, -1);
             U8(obj, 0x31) = 1;
             U16(obj, 0x34) &= 0xFFFE;
@@ -171,7 +168,7 @@ void talking_npc_update_us2(char *obj) {
         }
         break;
     case 6:
-        if (IsPointInCuboid(HERO_POS, I32(data, 0x118)) && g_frame_l09_counter < 10 && g_game_flag_table.unlocked
+        if (IsPointInCuboid(&g_hero.motion, I32(data, 0x118)) && g_frame_l09_counter < 10 && g_game_flag_table.unlocked
             && !g_talking_npc_greeted) {
             if (req_push_queue(g_request_l09_queue, 102)) {
                 req_launch_queued(g_request_l09_queue);
@@ -192,7 +189,7 @@ void talking_npc_update_us2(char *obj) {
             U16(obj, 0x34) &= 0xFFFE;
             g_dobbo_setting_flags[2] = 0;
             moby_set_state(obj, 8, -1);
-            level_capture_checkpoint_state(HERO_POS, HERO_ROT);
+            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             MemcardSave(0, -1);
             DeleteMoby(obj);
             return;
@@ -214,7 +211,7 @@ void talking_npc_update_us2(char *obj) {
     speed = 0.02f;
     active = 0;
     if (U8(obj, 0x43) == 1) {
-        player = HERO_POS;
+        player = &g_hero.motion;
         active = 1;
         if (vec_distance_xy(obj + 0x10, player) < 8.0f
             && FastDiffRots(F32(obj, 0xF8), yaw_to_hero(obj)) < 1.57079649f) {
@@ -225,7 +222,7 @@ void talking_npc_update_us2(char *obj) {
             }
         } else if (S16(data, 0x110)) {
             S16(data, 0x110) = 0;
-            qcopy(data + 0x100, HERO_AIM);
+            qcopy(data + 0x100, g_hero.motion.body_center);
         }
         if (FastDecTimer(data + 0x112)) {
             S16(data, 0x112) = FloatToInt(math_random_float_range(180.0f, 300.0f));
@@ -235,7 +232,7 @@ void talking_npc_update_us2(char *obj) {
             FastVecAdd(data + 0x100, data + 0x100, obj + 0x10);
         }
         if (S16(data, 0x110)) {
-            qcopy(target, HERO_AIM);
+            qcopy(target, g_hero.motion.body_center);
             speed = 0.04f;
         } else {
             qcopy(target, data + 0x100);

@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselShotVars {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ f32 unk_1C;
+} DamoselShotVars;
 
 /* func_L23_00422668 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy) for the grouped `lq`/`sq` of its else branch, and
@@ -34,7 +41,6 @@ typedef struct {
     u8 pad1C[0x14];
 } L23Hit;
 
-extern u8 *g_hero_moby;
 
 extern s32 CollLine(void *, void *, s32, void *, s32);
 
@@ -50,7 +56,7 @@ extern void part_start_random_scale_effect(void *, s32, s32);
 /* Checks if a shot has hit something. On a hit it damages the target, plays a sound and
    spark, then moves the shot to its next state. */
 void shot_update_hit_check(Moby *moby, void *origin) {
-    u8 *payload = moby->pvars;
+    DamoselShotVars *payload = moby->pvars;
     L23Vec dir;
     L23Hit hit;
     u8 *hitMoby;
@@ -64,11 +70,11 @@ void shot_update_hit_check(Moby *moby, void *origin) {
             return;
         }
         vec_scale_to_length(dir.v, (float *)payload, 1.0f);
-        make_hit_descriptor(*(float *)(payload + 0x1C), &hit, moby, 0x8B0003, &dir);
+        make_hit_descriptor(payload->unk_1C, &hit, moby, 0x8B0003, &dir);
         hit.b18 = 5;
         hit.b19 = 3;
         hit.h1A = (u16)moby->oclass;
-        if (g_last_ray_hit.f18 == g_hero_moby) {
+        if (g_last_ray_hit.f18 == g_hero.moby) {
             QueueMobyImpact(g_last_ray_hit.f18, &hit);
             actuator_play_pattern(0x2B);
         }

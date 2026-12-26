@@ -3,6 +3,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawSegmentedBeamVars {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ f32 alpha;
+    /* 0x28 */ f32 unk_28;
+} DrawSegmentedBeamVars;
+
 /* func_L07_003F4CC0 (DrawSegmentedBeam) reads its parameters through $gp and
    needs -g, so it has a -G8 -g unit of its own (config/cflags.txt).
    D_L07_001B0EC8[], D_L07_001B0EBC[], D_L07_001B0EAC[] and D_L07_001B0ED4[] are
@@ -35,7 +42,6 @@ extern f32 g_beam_width_pair[] __attribute__((sda));
 extern f32 g_beam_l07_uv_u_table[] SDATA(D_L07_001B0EE0);
 extern f32 g_beam_l07_uv_v_table[] __attribute__((sda));
 
-#define F(p, o) (*(f32 *)((p) + (o)))
 
 /* Draws the glowing beam between its two end points: a flat strip along it plus a string of sprites that spin and fade with the beam's strength. */
 void DrawSegmentedBeam(Moby *moby)
@@ -49,7 +55,7 @@ void DrawSegmentedBeam(Moby *moby)
         u8 rest[32];
     } draw;
     f32 current[4], step[4];
-    u8 *vars = moby->pvars;
+    DrawSegmentedBeamVars *vars = moby->pvars;
     s32 i, color;
     f32 length, count, alpha, rotation, width;
     f32 uvOffset;
@@ -64,7 +70,7 @@ void DrawSegmentedBeam(Moby *moby)
     base[3] = 1;
     gfx_init_quad_packet_state(&draw, g_beam_texture_param, 1, 128);
     uvOffset = 0.0f;
-    color = FastTweenColor(g_beam_l07_core_color & 0xffffff, g_beam_l07_core_color, F(vars, 0x24));
+    color = FastTweenColor(g_beam_l07_core_color & 0xffffff, g_beam_l07_core_color, vars->alpha);
     {
         s32 i;
 
@@ -87,7 +93,7 @@ void DrawSegmentedBeam(Moby *moby)
         }
     }
     draw_world_quad(&draw, delta, 0);
-    color = FastTweenColor(g_beam_color_pair[0] & 0xffffff, g_beam_color_pair[0], F(vars, 0x24));
+    color = FastTweenColor(g_beam_color_pair[0] & 0xffffff, g_beam_color_pair[0], vars->alpha);
     {
         s32 i;
 
@@ -102,14 +108,14 @@ void DrawSegmentedBeam(Moby *moby)
     }
     draw_world_quad(&draw, delta, 0);
     length = FastVecLength(delta) / g_beam_segment_length;
-    rotation = F(vars, 0x28);
+    rotation = vars->unk_28;
     if (moby->state == 0) {
         alpha = 1;
-        count = (length * F(vars, 0x24)) * 2.0f;
+        count = (length * vars->alpha) * 2.0f;
         if (count > length + 1)
             count = length + 1;
     } else {
-        alpha = F(vars, 0x24) * F(vars, 0x24);
+        alpha = vars->alpha * vars->alpha;
         count = length + 1;
     }
     qcopy(current, base);

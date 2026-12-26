@@ -5,6 +5,45 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct FlyingL07L00EnemyUpdateVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0x2];
+    /* 0x26 */ s16 unk_26;
+    /* 0x28 */ u8 pad_28[0x8];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ u8 pad_34[0x1FC];
+    /* 0x230 */ f32 unk_230;
+    /* 0x234 */ f32 unk_234;
+    /* 0x238 */ f32 unk_238;
+    /* 0x23C */ u8 pad_23C[0x4];
+    /* 0x240 */ void *target;
+    /* 0x244 */ u8 pad_244[0x14];
+    /* 0x258 */ s32 unk_258;
+    /* 0x25C */ s32 unk_25C;
+    /* 0x260 */ u8 pad_260[0x10];
+    /* 0x270 */ s16 unk_270;
+    /* 0x272 */ u8 pad_272[0x4];
+    /* 0x276 */ s16 unk_276;
+    /* 0x278 */ u8 pad_278[0xC];
+    /* 0x284 */ f32 unk_284;
+    /* 0x288 */ s32 unk_288;
+    /* 0x28C */ u8 pad_28C[0x8];
+    /* 0x294 */ s32 unk_294;
+    /* 0x298 */ f32 unk_298;
+    /* 0x29C */ u8 pad_29C[0x4];
+    /* 0x2A0 */ s32 unk_2A0;
+    /* 0x2A4 */ u8 pad_2A4[0x8];
+    /* 0x2AC */ void *child;
+    /* 0x2B0 */ s32 unk_2B0;
+    /* 0x2B4 */ u8 pad_2B4[0x8];
+    /* 0x2BC */ s32 unk_2BC;
+    /* 0x2C0 */ s32 sound;
+    /* 0x2C4 */ u8 pad_2C4[0xBC];
+    /* 0x380 */ f32 unk_380[4];
+} FlyingL07L00EnemyUpdateVars;
+
 typedef int Quadword __attribute__((mode(TI)));
 
 extern int g_game_l00_mode MACRO_ADDR;
@@ -57,7 +96,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
 {
     float point[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    char *vars = moby->pvars;
+    FlyingL07L00EnemyUpdateVars *vars = moby->pvars;
 
     if (robot_init_check_health_pal(moby) != 0) {
         DeleteMoby(moby);
@@ -65,78 +104,78 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
     }
 
     if (g_game_l00_mode == 2) {
-        moby->flags |= 0x41;
-        moby->flags &= ~0x1000;
+        moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+        moby->flags &= ~MOBY_IS_TARGET;
         moby->collision = 0;
         return;
     }
 
-    moby->flags &= ~0x41;
-    moby->flags |= 0x1000;
-    moby->collision = *(int *)(moby->pclass + 0x10);
+    moby->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+    moby->flags |= MOBY_IS_TARGET;
+    moby->collision = moby->pclass->collision;
 
     switch (moby->behavior) {
     case 0:
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
-        if (*(int *)(vars + 0x258) == 1 && *(int *)(vars + 0x294) != 0
-            && math_fabs(moby->position[2] - *(float *)(vars + 0x238)) < 2.0f && g_game_l00_mode != 2) {
+        if (vars->unk_258 == 1 && vars->unk_294 != 0
+            && math_fabs(moby->position[2] - vars->unk_238) < 2.0f && g_game_l00_mode != 2) {
             moby_set_state(moby, 0xB, 4);
             if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, 3);
-            if (*(int *)(vars + 0x288) != -1) {
+            if (vars->unk_288 != -1) {
                 moby_set_state(moby, 0xA, 1);
                 if (moby->next_seq != 0x1A)
                     anim_start_blended_pal(moby, 0x1A, 0, 3);
             }
-        } else if (*(s16 *)(vars + 0x276) != 0) {
+        } else if (vars->unk_276 != 0) {
             moby_set_state(moby, 9, 3);
-            *(s16 *)(vars + 0x276) = 0;
-            if (*(s16 *)(vars + 0x270) < 250)
-                *(s16 *)(vars + 0x270) = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
+            vars->unk_276 = 0;
+            if (vars->unk_270 < 250)
+                vars->unk_270 = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
         }
         break;
     case 2: {
         char *effect_slot;
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
-        if (*(int *)(vars + 0x258) == 1 && *(int *)(vars + 0x294) != 0 && *(int *)(vars + 0x2B0) == 0) {
+        if (vars->unk_258 == 1 && vars->unk_294 != 0 && vars->unk_2B0 == 0) {
             moby_set_state(moby, 5, -1);
             if (moby->next_seq != 0x19)
                 anim_start_blended_pal(moby, 0x19, 0, 3);
-            *(int *)(vars + 0x2B0) = 1;
-        } else if (*(s16 *)(vars + 0x276) != 0 && *(int *)(vars + 0x294) != 0 && *(int *)(vars + 0x2B0) == 0) {
-            *(s16 *)(vars + 0x276) = 0;
+            vars->unk_2B0 = 1;
+        } else if (vars->unk_276 != 0 && vars->unk_294 != 0 && vars->unk_2B0 == 0) {
+            vars->unk_276 = 0;
             moby_set_state(moby, 5, -1);
             if (moby->next_seq != 0x19)
                 anim_start_blended_pal(moby, 0x19, 0, 3);
-            *(int *)(vars + 0x2B0) = 1;
+            vars->unk_2B0 = 1;
         }
-        effect_slot = moby_get_hit(*(char **)(vars + 0x2AC), 0x10000, 0);
-        if (effect_slot != 0 && *(s16 *)(vars + 0x26) <= 0) {
-            *(float *)(vars + 0x20) -= *(float *)(effect_slot + 0x2C);
-            *(u8 *)(*(char **)(vars + 0x2AC) + 0xA8) = 0xFF;
-            *(s16 *)(vars + 0x26) = 0xC;
-            if (*(int *)(vars + 0x2B0) == 0) {
+        effect_slot = moby_get_hit(vars->child, 0x10000, 0);
+        if (effect_slot != 0 && vars->unk_26 <= 0) {
+            vars->unk_20 -= *(float *)(effect_slot + 0x2C);
+            *(u8 *)(((char *)vars->child) + 0xA8) = 0xFF;
+            vars->unk_26 = 0xC;
+            if (vars->unk_2B0 == 0) {
                 moby_set_state(moby, 5, -1);
                 if (moby->next_seq != 0x19)
                     anim_start_blended_pal(moby, 0x19, 0, 3);
-                *(int *)(vars + 0x2B0) = 1;
+                vars->unk_2B0 = 1;
             }
-            if (*(float *)(vars + 0x20) <= 0.0f)
+            if (vars->unk_20 <= 0.0f)
                 moby_set_state(moby, 0xF, 5);
         }
-        qcopy(*(char **)(vars + 0x2AC) + 0x10, moby->position);
+        qcopy(((char *)vars->child) + 0x10, moby->position);
         break;
     }
     case 3:
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
-        if ((*(int *)(vars + 0x258) == 1 || *(int *)(vars + 0x25C) == 1) && *(int *)(vars + 0x294) != 0) {
+        if ((vars->unk_258 == 1 || vars->unk_25C == 1) && vars->unk_294 != 0) {
             moby_set_state(moby, 0xB, 4);
             if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, 3);
-        } else if (*(s16 *)(vars + 0x270) == 0) {
+        } else if (vars->unk_270 == 0) {
             moby_set_state(moby, 2, 0);
             if (moby->next_seq != 3)
                 anim_start_blended_pal(moby, 3, 0, 8);
@@ -145,34 +184,34 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
     case 4:
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
-        if (*(int *)(vars + 0x258) != 1 && *(int *)(vars + 0x25C) != 1) {
+        if (vars->unk_258 != 1 && vars->unk_25C != 1) {
             if (moby->state != 5) if (moby->state != 4) {
                 moby_set_state(moby, 9, 3);
                 if (moby->next_seq != 6)
                     anim_start_blended_pal(moby, 6, 0, 8);
-                *(s16 *)(vars + 0x270) = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+                vars->unk_270 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
             }
         }
         break;
     case 5: {
-        int flags = moby_dispatch_action_by_kind(moby, vars + 0x60);
-        int index = *(int *)(vars + 0x2C0);
+        int flags = moby_dispatch_action_by_kind(moby, (char *)vars + 0x60);
+        int index = vars->sound;
         if (index != -1) {
             u8 *slot = g_sound_state + index * 0x70;
             if (*(char **)(slot + 0x88) == moby && slot[0x74] != 0)
                 snd_stop_voice(index);
         }
-        *(int *)(vars + 0x2C0) = -1;
-        if ((flags & 1) || *(float *)(vars + 0x20) <= 0.0f) {
+        vars->sound = -1;
+        if ((flags & 1) || vars->unk_20 <= 0.0f) {
             char *child;
             PlayMobySound(0xC, 0, moby);
-            child = *(char **)(vars + 0x2AC);
+            child = vars->child;
             if (child != 0 && *(s16 *)(child + 0xAA) == 0xAB7)
                 DeleteMoby(child);
             *(Quadword *)point = 0;
             point[2] = 0.75f;
-            moby->flags |= 0x41;
-            moby->flags &= ~0x1000;
+            moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+            moby->flags &= ~MOBY_IS_TARGET;
             moby->collision = 0;
             matrix_mul_vec3(point, point, moby->rot_rows);
             FastVecAdd(point, point, moby->position);
@@ -183,7 +222,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
             return;
         }
         if (flags & 2) {
-            if (*(int *)(vars + 0x258) == 1 || *(int *)(vars + 0x25C) == 1) {
+            if (vars->unk_258 == 1 || vars->unk_25C == 1) {
                 moby_set_state(moby, 0xC, 4);
                 if (moby->next_seq != 0x1C)
                     anim_start_blended_pal(moby, 0x1C, 0, 8);
@@ -191,7 +230,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
                 moby_set_state(moby, 9, 3);
                 if (moby->next_seq != 6)
                     anim_start_blended_pal(moby, 6, 0, 8);
-                *(s16 *)(vars + 0x270) = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
+                vars->unk_270 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
             }
         }
         break;
@@ -200,39 +239,39 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
 
     switch (moby->state) {
     case 1:
-        if (*(int *)(vars + 0x2BC) == 0)
+        if (vars->unk_2BC == 0)
             moby_step_at_own_position_pal(moby);
         break;
     case 3:
-        moby_scale_owner_words_by_angles(moby, vars + 0x2A4, vars + 0x2A8, 0.06981318f, 0.062831864f, 0.015707966f);
+        moby_scale_owner_words_by_angles(moby, (char *)vars + 0x2A4, (char *)vars + 0x2A8, 0.06981318f, 0.062831864f, 0.015707966f);
         break;
     case 5: {
-        u8 *slot = g_sound_state + *(int *)(vars + 0x2C0) * 0x70;
+        u8 *slot = g_sound_state + vars->sound * 0x70;
         float height;
         float moby_y;
-        *(int *)(vars + 0x2A0) += 1;
+        vars->unk_2A0 += 1;
         if (*(char **)(slot + 0x88) != moby || slot[0x74] == 0)
-            *(int *)(vars + 0x2C0) = PlayMobySound(0xD, 4, moby);
-        moby_turn_toward_position(moby, *(char **)(vars + 0x240), vars + 0x28C, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal(&moby->rot[1], 0.0f, vars + 0x290, 0.020000001f, 0.0f, 0.080000006f);
-        math_spring_float_to_goal(moby->rot, 0.0f, vars + 0x290, 0.020000001f, 0.0f, 0.080000006f);
+            vars->sound = PlayMobySound(0xD, 4, moby);
+        moby_turn_toward_position(moby, vars->target, (char *)vars + 0x28C, 0.001f, 0.01f, 0.1f);
+        math_spring_float_to_goal(&moby->rot[1], 0.0f, (char *)vars + 0x290, 0.020000001f, 0.0f, 0.080000006f);
+        math_spring_float_to_goal(moby->rot, 0.0f, (char *)vars + 0x290, 0.020000001f, 0.0f, 0.080000006f);
         height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         moby_y = moby->position[2];
         if (moby_y - height > 0.05f) {
             moby->position[2] = moby_y - height * 0.00025f;
         } else {
-            int index = *(int *)(vars + 0x2C0);
+            int index = vars->sound;
             if (index != -1) {
                 u8 *other = g_sound_state + index * 0x70;
                 if (*(char **)(other + 0x88) == moby && other[0x74] != 0)
                     snd_stop_voice(index);
             }
-            *(int *)(vars + 0x2C0) = -1;
+            vars->sound = -1;
             moby_set_state(moby, 8, -1);
             if (moby->next_seq != 0xE)
                 anim_start_blended_pal(moby, 0xE, 0, 2);
         }
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_state(moby, 4, -1);
             if (moby->next_seq != 0x1A)
                 anim_start_blended_pal(moby, 0x1A, 0, 0xC);
@@ -242,40 +281,40 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
     case 4: {
         float height;
         float above;
-        *(int *)(vars + 0x2A0) += 1;
-        moby_turn_toward_position(moby, *(char **)(vars + 0x240), vars + 0x28C, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal(&moby->rot[1], 0.0f, vars + 0x290, 0.020000001f, 0.0f, 0.080000006f);
-        math_spring_float_to_goal(moby->rot, 0.0f, vars + 0x290, 0.020000001f, 0.0f, 0.080000006f);
+        vars->unk_2A0 += 1;
+        moby_turn_toward_position(moby, vars->target, (char *)vars + 0x28C, 0.001f, 0.01f, 0.1f);
+        math_spring_float_to_goal(&moby->rot[1], 0.0f, (char *)vars + 0x290, 0.020000001f, 0.0f, 0.080000006f);
+        math_spring_float_to_goal(moby->rot, 0.0f, (char *)vars + 0x290, 0.020000001f, 0.0f, 0.080000006f);
         height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         above = moby->position[2] - height;
         height -= 3.0f;
         if (above > 0.05f) {
-            math_step_value_toward_target(&moby->position[2], vars + 0x280, height, 0.020000001f, 0.19600002f, 0.20000002f);
+            math_step_value_toward_target(&moby->position[2], (char *)vars + 0x280, height, 0.020000001f, 0.19600002f, 0.20000002f);
         } else {
             int index;
             char *child;
-            STUB_printf(g_str_flying_enemy_debug, *(int *)(vars + 0x2A0));
-            index = *(int *)(vars + 0x2C0);
+            STUB_printf(g_str_flying_enemy_debug, vars->unk_2A0);
+            index = vars->sound;
             if (index != -1) {
                 u8 *slot = g_sound_state + index * 0x70;
                 if (*(char **)(slot + 0x88) == moby && slot[0x74] != 0)
                     snd_stop_voice(index);
             }
-            *(int *)(vars + 0x2C0) = -1;
+            vars->sound = -1;
             moby_set_state(moby, 8, -1);
             if (moby->next_seq != 0xE)
                 anim_start_blended_pal(moby, 0xE, 0, 2);
-            moby->collision = *(int *)(moby->pclass + 0x10);
-            child = *(char **)(vars + 0x2AC);
+            moby->collision = moby->pclass->collision;
+            child = vars->child;
             if (*(s16 *)(child + 0xAA) == 0xAB7)
                 DeleteMoby(child);
-            *(float *)(vars + 0x30) = 0.5f;
-            moby->flags |= 0x1000;
+            vars->unk_30 = 0.5f;
+            moby->flags |= MOBY_IS_TARGET;
         }
         break;
     }
     case 6:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_state(moby, 7, -1);
             if (moby->next_seq != 0xD)
                 anim_start_blended_pal(moby, 0xD, 0, 0xC);
@@ -284,14 +323,14 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
     case 7: {
         float height;
         float above;
-        math_spring_float_to_goal(&moby->rot[1], 0.0f, vars + 0x290, 0.020000001f, 0.0f, 0.080000006f);
+        math_spring_float_to_goal(&moby->rot[1], 0.0f, (char *)vars + 0x290, 0.020000001f, 0.0f, 0.080000006f);
         euler_rotation_basis(moby->rot_rows, moby->rot);
-        moby_turn_toward_position(moby, *(char **)(vars + 0x240), vars + 0x28C, 0.001f, 0.01f, 0.1f);
+        moby_turn_toward_position(moby, vars->target, (char *)vars + 0x28C, 0.001f, 0.01f, 0.1f);
         height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         above = moby->position[2] - height;
         height -= 3.0f;
         if (above > 0.05f) {
-            math_step_value_toward_target(&moby->position[2], vars + 0x280, height, 0.030000001f, 0.19600002f, 0.3f);
+            math_step_value_toward_target(&moby->position[2], (char *)vars + 0x280, height, 0.030000001f, 0.19600002f, 0.3f);
         } else {
             moby_set_state(moby, 8, -1);
             if (moby->next_seq != 0xE)
@@ -300,7 +339,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         break;
     }
     case 8:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_state(moby, 0xC, 4);
             if (moby->next_seq != 0x1C)
                 anim_start_blended_pal(moby, 0x1C, 0, 0xC);
@@ -308,13 +347,13 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         }
         break;
     case 10:
-        qcopy(point, vars + 0x380);
+        qcopy(point, vars->unk_380);
         point[2] -= 3.0f;
         FastVecSub(delta, point, moby->position);
         moby->rot[2] = fast_arc_tan(delta[0], delta[1]);
         moby->rot[1] = fast_arc_tan(vec_length_xy(delta), delta[2]);
         euler_rotation_basis(moby->rot_rows, moby->rot);
-        vec_spring_to_target(moby->position, point, vars + 0x280, 0.020000001f, 0.0f, 0.40000004f);
+        vec_spring_to_target(moby->position, point, (char *)vars + 0x280, 0.020000001f, 0.0f, 0.40000004f);
         if (fast_vec_dist(moby->position, point) < 0.4f) {
             if (moby->next_seq != 0xD)
                 anim_start_blended_pal(moby, 0xD, 0, 8);
@@ -323,7 +362,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         break;
     case 11:
         moby_step_at_own_position_pal(moby);
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_controller_speed_limits(moby, 0.0016000001f, 0.040000003f, 0.0016755164f, 0.12566373f);
             moby_set_state(moby, 0xC, -1);
             if (moby->next_seq != 0x1C)
@@ -332,34 +371,34 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         break;
     case 12:
         moby_set_controller_speed_limits(moby, 0.0016000001f, 0.040000003f, 0.0016755164f, 0.12566373f);
-        if (vec_distance_xy(moby->position, *(char **)(vars + 0x240) + 0x10) < 2.8f
+        if (vec_distance_xy(moby->position, ((char *)vars->target) + 0x10) < 2.8f
             && FastDiffRots(moby->rot[2],
-                             fast_arc_tan(*(float *)(vars + 0x230) - moby->position[0],
-                                           *(float *)(vars + 0x234) - moby->position[1])) < 0.38397247f) {
-        } else if (vec_distance_xy(moby->position, *(char **)(vars + 0x240) + 0x10) > 2.8f) {
-            moby_turn_toward_target_and_step_pal(moby, vars + 0x230, *(float *)(vars + 0x284));
+                             fast_arc_tan(vars->unk_230 - moby->position[0],
+                                           vars->unk_234 - moby->position[1])) < 0.38397247f) {
+        } else if (vec_distance_xy(moby->position, ((char *)vars->target) + 0x10) > 2.8f) {
+            moby_turn_toward_target_and_step_pal(moby, &vars->unk_230, vars->unk_284);
         } else {
-            char *target = *(char **)(vars + 0x240);
+            char *target = vars->target;
             moby_step_controller_pal(moby, moby->position,
                           fast_arc_tan(*(float *)(target + 0x10) - moby->position[0],
                                         *(float *)(target + 0x14) - moby->position[1]));
         }
         if (moby->seq == 0x1C)
-            part_spawn_joint_hit_effects_pal(*(float *)(vars + 0x298), moby, g_default_vector, 4);
+            part_spawn_joint_hit_effects_pal(vars->unk_298, moby, g_default_vector, 4);
         break;
     case 13: {
         char *target;
         if (moby->seq == 0xF)
             gfx_add_draw_callback_third(robot_draw_joint_flash, moby);
-        target = *(char **)(vars + 0x240);
+        target = vars->target;
         moby_step_controller_pal(moby, moby->position,
                       fast_arc_tan(*(float *)(target + 0x10) - moby->position[0],
                                     *(float *)(target + 0x14) - moby->position[1]));
         break;
     }
     case 14:
-        if (moby->anim_flags & 2) {
-            if (vec_distance_xy(moby->position, *(char **)(vars + 0x240) + 0x10) > 4.0f) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
+            if (vec_distance_xy(moby->position, ((char *)vars->target) + 0x10) > 4.0f) {
                 moby_set_controller_speed_limits(moby, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
                 moby_set_state(moby, 0xC, -1);
                 if (moby->next_seq != 0x1C)

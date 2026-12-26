@@ -2,6 +2,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyFadeVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 timer;
+} MobyFadeVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad bits; float f[4]; } Vector;
 
@@ -56,7 +62,7 @@ extern int FloatToInt(float);
 void moby_fade_colour_by_countdown(Moby *object)
 {
     Vector colour;
-    char *pvars = object->pvars;
+    MobyFadeVars *pvars = object->pvars;
     float fraction;
     unsigned int red, green, blue, alpha_green;
     colour.bits = 0;
@@ -64,8 +70,8 @@ void moby_fade_colour_by_countdown(Moby *object)
     colour.f[1] = 128.0f;
     colour.f[2] = 128.0f;
     colour.f[3] = 255.0f;
-    fast_dec_word_timer((int *)(pvars + 0x10));
-    fraction = IntToFloat(*(int *)(pvars + 0x10));
+    fast_dec_word_timer((int *)&pvars->timer);
+    fraction = IntToFloat(pvars->timer);
     fraction /= IntToFloat(30);
     red = FloatToInt((colour.f[0] - 255.0f) * fraction + 255.0f);
     green = FloatToInt((colour.f[1] - 64.0f) * fraction + 64.0f);

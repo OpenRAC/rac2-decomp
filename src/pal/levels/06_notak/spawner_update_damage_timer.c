@@ -26,7 +26,7 @@ void spawner_update_damage_timer_pal(Moby *obj, char *state)
             gfx_start_color_fade(obj, state + 0x50);
         }
     }
-    obj->hit_slot = 0xFF;
+    obj->hit_slot = MOBY_NO_HIT;
     gfx_update_color_fade(obj, state + 0x50);
 }
 

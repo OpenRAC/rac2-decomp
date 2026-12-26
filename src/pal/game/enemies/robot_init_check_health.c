@@ -2,6 +2,7 @@
 /* func_PAL_00322DA0, the PAL copy of func_003216E8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002AC728 becomes func_PAL_002AD288; rename func_002A6C58 becomes func_PAL_002A7650; expr 0.004166667f becomes 0.006f; expr 0.06666667f becomes 0.080000006f; expr 0.008333334f becomes 0.012f; expr 0.13333334f becomes 0.16000001f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/robot.h"
 
 /* Camera position used by the facing-vector helpers. */
 /* func_0031F210 is in 0031F210-ribbon.c. */
@@ -37,130 +38,126 @@ extern char g_camera_eye_state[];
 extern int g_moby_group_count MACRO_ADDR;
 extern short *g_moby_group_lists[];
 extern char *g_moby_pool_start MACRO_ADDR;
-#define F(p,o) (*(float *)((p)+(o)))
-#define I(p,o) (*(int *)((p)+(o)))
-#define U(p,o) (*(unsigned char *)((p)+(o)))
-#define H(p,o) (*(unsigned short *)((p)+(o)))
 /* Sets up the robot enemy on its first frame, then each frame checks hits and damage. Returns 1 when the enemy should be removed (PAL: 50 Hz timings). */
-int robot_init_check_health_pal(char *object)
+int robot_init_check_health_pal(Moby *object)
 {
     float matrix[16];
-    char *data = *(char **)(object + 0x68);
+    HoveringRobotVars *data = object->pvars;
     int status, special;
     char *child;
     short *list;
     Moby *other;
-    if (!U(object,0x20)) {
-        F(object,0x2c) *= 1.1f;
-        U(object,0x7e) |= 1;
-        *(char **)(data+0x18)=data+0x110;
-        F(data,0x284) *= 0.017453294f;
-        U(data,0x48)=FloatToInt(20.0f);
-        U(data,0x4a)=FloatToInt(16.0f);
-        if(math_random_int_below(2)==1) H(object,0x34)|=0x8000;
-        F(data,0x90)=0.5f;
-        F(data,0x94)=0.5f;
-        F(data,0x114)=0.5f;
-        U(data,0x70)=15;
-        I(data,0xa8)=5;
-        U(data,0x71)=19;
-        U(data,0x72)=21;
-        U(data,0x76)=23;
-        U(data,0x77)=24;
-        F(data,0x7c)=0.120000005f;
-        F(data,0x80)=0.080000006f;
-        F(data,0x84)=0.006f;
-        F(data,0x88)=0.012f;
-        F(data,0x8c)=0.006f;
-        F(data,0x9c)=0.4f;
-        *(char *)(data+0xcc)=-1;*(char *)(data+0xcd)=-1;*(char *)(data+0xce)=-1;*(char *)(data+0xcf)=-1;*(char *)(data+0xd2)=-1;*(char *)(data+0xd3)=-1;
-        I(data,0x2c0)=-1;
-        F(data,0x110)=0.8f;
-        F(data,0x118)=0.4f;
-        F(data,0x11c)=0.4f;
-        F(data,0x120)=1.134464144706726f;
-        F(data,0x140)=0.52359885f;
-        F(data,0x13c)=0.008f;
-        *(char **)(data+0x158)=data+0x3d0;
-        *(char **)(data+0x15c)=data+0x450;
+    if (!object->state) {
+        object->scale *= 1.1f;
+        object->unk_7E |= 1;
+        data->blocks.move=&data->move;
+        data->approach_angle *= 0.017453294f;
+        data->info.look_range=FloatToInt(20.0f);
+        data->info.look_height=FloatToInt(16.0f);
+        if(math_random_int_below(2)==1) object->flags|=0x8000;
+        data->reaction.radius=0.5f;
+        data->reaction.height=0.5f;
+        data->move.clearance=0.5f;
+        data->reaction.state=15;
+        data->reaction.behavior=5;
+        data->reaction.small_anim=19;
+        data->reaction.big_anim=21;
+        data->reaction.death_anim=23;
+        data->reaction.tumble_anim=24;
+        data->reaction.speed=0.120000005f;
+        data->reaction.rise_speed=0.080000006f;
+        data->reaction.gravity=0.006f;
+        data->reaction.fall_gravity=0.012f;
+        data->reaction.drag=0.006f;
+        data->reaction.bounce=0.4f;
+        data->reaction.small_top_time=-1;data->reaction.small_land_time=-1;data->reaction.big_top_time=-1;data->reaction.big_land_time=-1;data->reaction.death_top_time=-1;data->reaction.death_land_time=-1;
+        data->fall_sound=-1;
+        data->move.radius=0.8f;
+        data->move.max_step_up=0.4f;
+        data->move.max_step_down=0.4f;
+        data->move.max_slope=1.134464144706726f;
+        data->move.walk_angle=0.52359885f;
+        data->move.gravity=0.008f;
+        data->move.body_turns[0]=&data->left_turn;
+        data->move.body_turns[1]=&data->right_turn;
         moby_set_controller_speed_limits(object,0.0064000003f,0.16000001f,0.0016755164f,0.12566373f);
-        qcopy(data+0x200,object+0x10);
-        U(data,0x2e)=1;
-        I(data,0x280)=0;
-        F(data,0x210)=1.0f;
-        F(data,0x21c)=5.0f;
-        F(data,0x220)=10.0f;
-        F(data,0x298)=(float)U(data,0x34);
-        U(data,0x28)=3;
-        moby_transform_joint_to_world(object,0,data+0x380);
-        F(data,0x388)+=20.0f;
-        moby_transform_joint_to_world(object,0,data+0x390);
-        if(CollLine(data+0x390,data+0x380,0,object,0)) qcopy(data+0x380,g_coll_hit_position);
-        if(!I(data,0x27c) && I(data,0x288)==-1) {
-            F(object,0x18)=coll_probe_ground_height_below(object+0x10,0,0.5f);
+        qcopy(data->wander.home,object->position);
+        data->info.morph=1;
+        data->fall_velocity=0;
+        data->wander.height=1.0f;
+        data->wander.home_radius=5.0f;
+        data->wander.hero_radius=10.0f;
+        data->flame_damage=(float)data->info.damage;
+        data->info.weight=3;
+        moby_transform_joint_to_world(object,0,data->drop_position);
+        data->drop_position[2]+=20.0f;
+        moby_transform_joint_to_world(object,0,data->glow_position);
+        if(CollLine(data->glow_position,data->drop_position,0,object,0)) qcopy(data->drop_position,g_coll_hit_position);
+        if(!data->starts_high && data->drop_point==-1) {
+            object->position[2]=coll_probe_ground_height_below(object->position,0,0.5f);
             moby_set_state((unsigned char *)object,1,0);
-            if(U(object,0x43)) anim_start_blended_pal(object,0,0,0);
+            if(object->next_seq) anim_start_blended_pal(object,0,0,0);
         } else {
             moby_set_state((unsigned char *)object,3,2);
-            if(U(object,0x43)!=11) anim_start_blended_pal(object,11,0,0);
-            I(object,0x98)=0;F(data,0x30)=2.5f;
+            if(object->next_seq!=11) anim_start_blended_pal(object,11,0,0);
+            object->collision=0;data->info.aim_height=2.5f;
             child=CreateMoby(0xab7);
-            *(char **)(data+0x2ac)=child;
+            data->hit_box=child;
             if(!child) return 1;
-            U(child,0x30)=U(object,0x30);
-            H(*(char **)(data+0x2ac),0x32)=H(object,0x32);
-            U(*(char **)(data+0x2ac),0x31)=1;
-            *(long long *)(*(char **)(data+0x2ac)+0x38)=*(long long *)(object+0x38);
-            H(*(char **)(data+0x2ac),0x34)|=0x41;
-            qcopy_nc(*(char **)(data+0x2ac)+0x10,object+0x10);
-            func_002A0F48(*(char **)(data+0x2ac));
+            *(unsigned char *)(child + 0x30)=object->update_dist;
+            data->hit_box->draw_dist=(unsigned short)object->draw_dist;
+            data->hit_box->in_view=1;
+            *(long long *)&data->hit_box->light=*(long long *)&object->light;
+            data->hit_box->flags|=0x41;
+            qcopy_nc(data->hit_box->position,object->position);
+            func_002A0F48(data->hit_box);
         }
-        if(I(data,0x288)!=-1) {
+        if(data->drop_point!=-1) {
             moby_set_state((unsigned char *)object,2,0);
-            qcopy(data+0x380,g_vec_record_table+(I(data,0x288)<<7)+0x30);
-            U(object,0x30)=0x80;
+            qcopy(data->drop_position,g_vec_record_table+(data->drop_point<<7)+0x30);
+            object->update_dist=0x80;
         }
     }
-    if(U(object,0x31) && fast_vec_dist(object+0x10,g_camera_eye_state)<24.0f) {
-        moby_update_ground_check(object);U(object,0x6f)=22;
+    if(object->in_view && fast_vec_dist(object->position,g_camera_eye_state)<24.0f) {
+        moby_update_ground_check(object);object->shadow_range=22;
     }
-    moby_transform_joint_to_world(object,0,data+0x390);
-    moby_transform_joint_to_world(object,1,data+0x3a0);
-    moby_transform_joint_to_world(object,2,data+0x3b0);
+    moby_transform_joint_to_world(object,0,data->glow_position);
+    moby_transform_joint_to_world(object,1,data->glow_position[1]);
+    moby_transform_joint_to_world(object,2,data->glow_position[2]);
     moby_transform_joint_point(object,3,matrix);
-    vec_clear_128(data+0x3c0);
-    I(data,0x3c8)=0;F(data,0x3c0)=0.25f;
-    transform_vector(data+0x3c0,data+0x3c0,matrix);
-    FastVecAdd((float *)(data+0x3c0),(float *)(data+0x3c0),matrix+12);
+    vec_clear_128(data->eye_position);
+    data->eye_position[2]=0;data->eye_position[0]=0.25f;
+    transform_vector(data->eye_position,data->eye_position,matrix);
+    FastVecAdd(data->eye_position,data->eye_position,matrix+12);
     special=0;
-    if(U(data,0x2e)==2) special=1;
-    status=moby_apply_damage_to_object_pal(object,data+0x60,0);
+    if(data->info.morph==2) special=1;
+    status=moby_apply_damage_to_object_pal(object,&data->reaction,0);
     if(status || special) {
-        F(data,0x30)=0.5f;
-        if(status==5) {I(data,0xf0)=0;F(data,0xf4)=1.0053098f;}
+        data->info.aim_height=0.5f;
+        if(status==5) {data->reaction.spin[0]=0;data->reaction.spin[1]=1.0053098f;}
         group_alert_peers_type_a(object);
-        if((status==4 || status==5 || special) && g_moby_group_count>=U(object,0x21) && moby_count_group_not_in_state(U(object,0x21),-1)>=2) {
-            list=g_moby_group_lists[U(object,0x21)];
+        if((status==4 || status==5 || special) && g_moby_group_count>=object->group && moby_count_group_not_in_state(object->group,-1)>=2) {
+            list=g_moby_group_lists[object->group];
             for (;;) {
                 other=(char *)(g_moby_pool_start+((*list & 0x7fff)<<8));
                 if (other->oclass==0xb0a) {
-                    char *d=other->pvars;
-                    if (!I(d,0x294)) {I(d,0x294)=1;break;}
+                    HoveringRobotVars *d=other->pvars;
+                    if (!d->may_fight) {d->may_fight=1;break;}
                 } else if (other->oclass==0xb0b) {
-                    char *d=other->pvars;
-                    if (!I(d,0x294)) {
-                        I(d,0x294)=1;
-                        if (!I(data,0x29c)) break;
+                    HoveringRobotVars *d=other->pvars;
+                    if (!d->may_fight) {
+                        d->may_fight=1;
+                        if (!data->calls_all) break;
                     }
                 }
                 if (*list++ < 0) break;
             }
         }
     }
-    I(data,0x258)=weapon_select_aim_target(object,I(data,0x250),F(data,0x268),10.0f,0,0);
-        I(data,0x25c)=weapon_select_aim_target(object,I(data,0x254),F(data,0x26c),10.0f,0,0);
-        if(F(object,0x18)<90.0f) {
-            part_spawn_explosion_with_sparks_pal(object,object+0x10,-1,0.5f,13.0f);
+    data->target_near=weapon_select_aim_target(object,data->near_area,data->near_range,10.0f,0,0);
+        data->target_far=weapon_select_aim_target(object,data->far_area,data->far_range,10.0f,0,0);
+        if(object->position[2]<90.0f) {
+            part_spawn_explosion_with_sparks_pal(object,object->position,-1,0.5f,13.0f);
             SetDeathBits_pal(object,0,3);return 1;
         }
     if(special) {robot_destroy_child_cleanup(object);return 1;}

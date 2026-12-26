@@ -2,6 +2,28 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusEntityHandleVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x62];
+    /* 0x88 */ s16 unk_88;
+    /* 0x8A */ u8 pad_8A[0x190];
+    /* 0x21A */ u16 lives_left;
+    /* 0x21C */ u8 pad_21C[0x44];
+    /* 0x260 */ s32 platform;
+    /* 0x264 */ s32 slot;
+} SiberiusEntityHandleVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusEntitySpawn2Vars {
+    /* 0x00 */ u8 pad_00[0x260];
+    /* 0x260 */ void *unk_260;
+} SiberiusEntitySpawn2Vars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 extern void SetDeathBits_pal(void *, int, int);
 extern void snd_stop_voice(int);
@@ -15,12 +37,11 @@ extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, floa
 extern void moby_set_state(u8 *, int, int);
 extern void DeleteMoby(void *);
 extern u8 g_sound_state[];
-extern u8 g_hero_position[];
 extern float g_death_explosion_scale __attribute__((sda));
 
 /* Handles a group member being killed: stops its sound, spawns an explosion and debris, and either respawns it or removes it (PAL: 50 Hz timings). */
 void entity_handle_death_or_respawn_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    SiberiusEntityHandleVars *vars = moby->pvars;
     int slot;
     u8 *sound_slot;
     u8 *moby_pos;
@@ -30,41 +51,41 @@ void entity_handle_death_or_respawn_pal(Moby *moby) {
     f32 parent_point[4] __attribute__((aligned(16)));
     int count;
 
-    if (vars[0x2E] != 2) {
+    if (((u8 *)vars)[0x2E] != 2) {
         SetDeathBits_pal(moby, 0, 1);
     }
-    slot = *(s32 *)(vars + 0x264);
+    slot = vars->slot;
     if (slot != -1) {
         sound_slot = g_sound_state + slot * 0x70;
         if (*(u8 **)(sound_slot + 0x88) == moby && sound_slot[0x74] != 0) {
             snd_stop_voice(slot);
         }
     }
-    *(s32 *)(vars + 0x264) = -1;
+    vars->slot = -1;
     PlayMobySound(0, 0, moby);
     moby_pos = moby->position;
     explosion_pos.q = 0;
     explosion_pos.f[2] = 0.5f;
     FastVecAdd(&explosion_pos, &explosion_pos, moby_pos);
-    SpawnExplosion_pal(&explosion_pos, 0, 0, 0, 0, 0x14, 0x2D, 1, g_death_explosion_scale, 20.0f, 1, 0, 0, *(s32 *)(vars + 0x260));
-    FastVecSub(push_vel, moby_pos, g_hero_position);
+    SpawnExplosion_pal(&explosion_pos, 0, 0, 0, 0, 0x14, 0x2D, 1, g_death_explosion_scale, 20.0f, 1, 0, 0, vars->platform);
+    FastVecSub(push_vel, moby_pos, g_hero.motion.pos);
     push_vel[2] = 0.0f;
     vec_set_length_xy(push_vel, push_vel, 0.080000006f);
-    parent = *(u8 **)(vars + 0x260);
+    parent = (u8 *)vars->platform;
     if (parent != 0) {
         moby_transform_point_by_attachment(moby, parent, moby_pos, parent_point);
         FastVecAdd(push_vel, push_vel, parent_point);
     }
     part_spawn_masked_debris_pal(moby, 3, push_vel, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
-    count = *(u16 *)(vars + 0x21A) - 1;
-    *(u16 *)(vars + 0x21A) = count;
+    count = vars->lives_left - 1;
+    vars->lives_left = count;
     if ((s16)count != -1) {
-        *(s16 *)(vars + 0x88) = 0;
+        vars->unk_88 = 0;
         moby->collision = 0;
-        moby->flags = (moby->flags | 0x41) & 0xEFFF;
+        moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby_set_state(moby, 8, 4);
-        vars[0x2E] = 1;
-        *(f32 *)(vars + 0x20) = *(s16 *)(vars + 0x24);
+        ((u8 *)vars)[0x2E] = 1;
+        vars->unk_20 = vars->unk_24;
     } else {
         DeleteMoby(moby);
     }
@@ -91,12 +112,12 @@ void entity_spawn_particle_pair_pal(Moby *moby)
     float angles[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
-    char *vars = moby->pvars;
+    SiberiusEntitySpawn2Vars *vars = moby->pvars;
     int side;
 
     qzero_nc(angles);
-    if (*(void **)(vars + 0x260)) {
-        moby_transform_point_and_rotation_by_parent(moby, *(void **)(vars + 0x260), moby->position, angles, carry_delta, angles);
+    if (vars->unk_260) {
+        moby_transform_point_and_rotation_by_parent(moby, vars->unk_260, moby->position, angles, carry_delta, angles);
         FastVecSub(carry_delta, carry_delta, moby->position);
     } else {
         qzero_nc(carry_delta);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/banner.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 extern s32 g_frame_l18_counter __attribute__((sda));
@@ -33,7 +34,7 @@ extern void math_update_wrapped_angle_offset(u8 *, f32 *, f32 *, f32, f32, f32);
    rise and the two path samples from it, and queues the three updaters; finally hands the
    state's two coordinates to the shared mover. */
 void banner_update_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    BannerVars *vars = moby->pvars;
     f32 phase;
     f32 rise;
     s32 color_a;
@@ -44,8 +45,8 @@ void banner_update_pal(Moby *moby) {
     f32 to_camera[4];
 
     if (moby->state == 0) {
-        *(f32 *)(vars + 0x150) = math_random_angle();
-        *(TI128 *)(vars + 0x140) = *(TI128 *)moby->position;
+        vars->phase = math_random_angle();
+        *(TI128 *)((u8 *)vars + 0x140) = *(TI128 *)moby->position;
         ribbon_init_emitters_pal(moby);
         moby_set_state(moby, 1, -1);
     }
@@ -59,19 +60,19 @@ void banner_update_pal(Moby *moby) {
         rise = FastCos(phase);
         banner_x = g_banner_x;
         banner_y = g_banner_y;
-        *(f32 *)(vars + 0x158) = rise * 0.5f + 0.5f;
+        vars->unk_158 = rise * 0.5f + 0.5f;
         color_a = PulseColor(banner_x, banner_y, phase);
         color_b = PulseColor(g_banner_pulse_color_a, g_banner_pulse_color_b, phase);
         FastVecSub(to_camera, g_camera_l18_position, moby->position);
         vec_scale_to_length(to_camera, to_camera, 1.0f);
         rise = math_fabs(FastVecDot(to_camera, moby->rot_rows));
         rise = rise * rise;
-        *(f32 *)(vars + 0x15C) = rise;
+        vars->rise = rise;
         moby->glow_color = math_lerp_int_fraction(color_b, color_a, rise);
         banner_pick_table_vectors_pal(moby);
         gfx_add_draw_callback_first(ribbon_draw_with_bursts, moby);
         gfx_add_draw_callback_first(probe_place_at_height, moby);
         gfx_add_draw_callback_first(part_emit_fade_burst, moby);
     }
-    math_update_wrapped_angle_offset(moby, (f32 *)(vars + 0x150), (f32 *)(vars + 0x154), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.0003490659f, *(f32 *)(vars + 0x148));
+    math_update_wrapped_angle_offset(moby, &vars->phase, (f32 *)((u8 *)vars + 0x154), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.0003490659f, vars->base_height);
 }

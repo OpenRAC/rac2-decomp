@@ -59,7 +59,7 @@ void spark_pod_update_pal(Moby *moby) {
             g_hovering_object_count = g_hovering_object_count - 1;
             moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, colors, &size_b, &size_a, 0xB, 0, 1, 5, 0xFFFF, 0xFF, 0);

@@ -1,6 +1,34 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyComputeVars {
+    /* 0x00 */ u8 pad_00[0x100];
+    /* 0x100 */ f32 radius;
+    /* 0x104 */ u8 pad_104[0xEC];
+    /* 0x1F0 */ f32 unk_1F0[4];
+    /* 0x200 */ u8 pad_200[0x118];
+    /* 0x318 */ s32 path;
+    /* 0x31C */ u8 pad_31C[0x18];
+    /* 0x334 */ s32 unk_334;
+    /* 0x338 */ u8 pad_338[0x8];
+    /* 0x340 */ f32 unk_340[4];
+} MobyComputeVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PortalVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x8];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 pad_18[0x6];
+    /* 0x1E */ s16 unk_1E;
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ f32 unk_30[4];
+} PortalVars;
 
 extern void gfx_l00_draw_billboard_quad(void *, void *, float, float);
 
@@ -159,37 +187,37 @@ extern char *g_matrix_l02_record_table;
    copies the +0x340 vector to the stack and hands it to the level's nine-place routine. */
 int moby_compute_aligned_direction(Moby *object, char *output)
 {
-    char *pvars = object->pvars;
+    MobyComputeVars *pvars = object->pvars;
     TI128 scratch, axis, side_offset, opposite_offset, from_pivot;
     int result;
 
-    if (*(int *)(pvars + 0x334) == -1) {
-        FastVecSub((float *)&scratch, (float *)(pvars + 0x1F0), (float *)(pvars + 0x340));
+    if (pvars->unk_334 == -1) {
+        FastVecSub((float *)&scratch, pvars->unk_1F0, pvars->unk_340);
         set_vector_unit_z(&axis);
         FastVecCross(&side_offset, &scratch, &axis);
         vec_scale_to_length((char *)&side_offset, (char *)&side_offset, 1.5f);
         FastVecScale(&opposite_offset, &side_offset, -1.0f);
-        FastVecSub((float *)&from_pivot, object->position, (float *)(pvars + 0x340));
+        FastVecSub((float *)&from_pivot, object->position, pvars->unk_340);
         if (FastVecDot(&from_pivot, &side_offset) < 0.0f) {
-            FastVecAdd(output, &side_offset, pvars + 0x340);
+            FastVecAdd(output, &side_offset, pvars->unk_340);
             result = 1;
         } else {
-            FastVecAdd(output, &opposite_offset, pvars + 0x340);
+            FastVecAdd(output, &opposite_offset, pvars->unk_340);
             result = 0;
         }
     } else {
-        FastVecSub((float *)&scratch, (float *)(pvars + 0x1F0),
-                      (float *)(g_matrix_l02_record_table + (*(int *)(pvars + 0x334) << 7) + 0x30));
+        FastVecSub((float *)&scratch, pvars->unk_1F0,
+                      (float *)(g_matrix_l02_record_table + (pvars->unk_334 << 7) + 0x30));
         result = 1;
         vec_set_length_xy((char *)&scratch, (char *)&scratch,
-                      FastVecLength(g_matrix_l02_record_table + (*(int *)(pvars + 0x334) << 7)));
-        FastVecAdd(output, &scratch, g_matrix_l02_record_table + (*(int *)(pvars + 0x334) << 7) + 0x30);
+                      FastVecLength(g_matrix_l02_record_table + (pvars->unk_334 << 7)));
+        FastVecAdd(output, &scratch, g_matrix_l02_record_table + (pvars->unk_334 << 7) + 0x30);
         FastVecSub((float *)&axis, output, object->position);
         if (!(0.0f <= FastVecDot(&axis, object->rot_rows[1])))
             result = 0;
     }
-    scratch = *(TI128 *)(pvars + 0x340);
-    path_clamp_move_to_area(&scratch, output, output, *(int *)(pvars + 0x318), *(float *)(pvars + 0x100));
+    scratch = *(TI128 *)pvars->unk_340;
+    path_clamp_move_to_area(&scratch, output, output, pvars->path, pvars->radius);
     return result;
 }
 
@@ -199,19 +227,6 @@ extern char *g_moby_l02_pool __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern unsigned char g_game_flag_table[];
-struct PortalPlayer {
-    char pad0[0x80];
-    float pos[4];
-    char pad90[0x182];
-    short state;
-    char pad214[0x128];
-    char *portal;
-    int active;
-    char pad344[0x21ac];
-    unsigned char flag;
-};
-extern struct PortalPlayer g_hero_state;
-extern unsigned char g_hero_position[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern unsigned int g_pad_held_flags __attribute__((nosda));
 extern unsigned char g_message_queue[];
@@ -233,7 +248,7 @@ extern void moby_mark_flag_and_append_to_list(int);
 
 /* Update for a portal moby. On the first frame it sets up its look and level link; later it sends the hero to the linked level when they step into it. */
 void portal_update(Moby *obj) {
-    char *vars = obj->pvars;
+    PortalVars *vars = obj->pvars;
     float delta[4];
     int dest_level;
 
@@ -244,18 +259,18 @@ void portal_update(Moby *obj) {
         moby_set_state(obj, 1, -1);
         obj->update_dist = 255;
         if (g_current_map_index[0] == 26) obj->draw_dist = 255;
-        qcopy(vars + 0x20, obj->position);
-        qcopy(vars + 0x30, obj->rot);
+        qcopy(vars->unk_20, obj->position);
+        qcopy(vars->unk_30, obj->rot);
         level_row = g_current_map_index[0] << 4;
-        *(short *)(vars + 0x1e) = g_moby_group_flags[obj->mission + level_row] >> 7;
+        vars->unk_1E = g_moby_group_flags[obj->mission + level_row] >> 7;
         if (g_moby_group_flags[obj->mission + level_row] & 0x80) {
-            if (*(int *)(vars + 4)) moby_set_flag_bit(g_moby_l02_pool + (*(int *)(vars + 4) << 8), 1);
+            if (vars->unk_04) moby_set_flag_bit(g_moby_l02_pool + (vars->unk_04 << 8), 1);
         }
         if (g_current_map_index[0] == 2 && g_game_flag_table[0x71] == 26) {
             state_set_flag_one();
             g_game_flag_table[0x71] = 1;
-            part_start_record_effect_by_index(*(int *)(vars + 0x14), *(int *)(vars + 0x10));
-            level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
+            part_start_record_effect_by_index(vars->unk_14, vars->unk_10);
+            level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
             if (g_map_visited_flags[4] && !g_game_flag_table[0xa5]) {
                 g_game_flag_table[0xa5] = 1;
                 snd_play_indexed(4);
@@ -263,13 +278,13 @@ void portal_update(Moby *obj) {
         }
     }
     case 1:
-        if (g_hero_state.portal == obj && g_hero_state.active) {
-            FastVecSub(delta, g_hero_state.pos, obj->position);
+        if (g_hero.ground_moby == obj && g_hero.grounded_frames) {
+            FastVecSub(delta, (&g_hero.motion), obj->position);
             vec_transform_by_object_or_given(obj, delta, delta, 0);
             if (delta[2] < -0.6f) {
                 int currentLevel;
                 currentLevel = g_current_map_index[0];
-                g_hero_state.state = 2;
+                g_hero.jump_lock_timer = 2;
                 dest_level = 2;
                 if (currentLevel == 26) {
                     TryClaimNotice(8, 0x27b1, 1);
@@ -278,7 +293,7 @@ void portal_update(Moby *obj) {
                     dest_level = 26;
                 }
                 if (g_pad_held_flags & 0x10) {
-                    level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
+                    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
                     data_set_small_value_and_refresh(dest_level, 1);
                     if (dest_level == 26) g_game_flag_table[1] = 1;
                 }
@@ -291,7 +306,7 @@ void portal_update(Moby *obj) {
                 req_push_queue(g_message_queue, 0xa8);
                 req_launch_queued(g_message_queue);
                 game_set_stored_value_pair(moby_call_helper_two_one, obj);
-                g_hero_state.flag = 0;
+                g_hero.vent_updraft = 0;
                 moby_mark_flag_and_append_to_list(4);
                 moby_set_state(obj, 3, -1);
             }

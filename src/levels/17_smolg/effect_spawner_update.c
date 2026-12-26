@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -96,9 +97,6 @@ void hit_l17_burst_update(s32 moby)
 extern char *g_moby_l17_pool __attribute__((sda));
 
 typedef int Quad __attribute__((mode(TI)));
-#define I(p,o) (*(int *)((u8 *)(p)+(o)))
-#define H(p,o) (*(short *)((u8 *)(p)+(o)))
-#define F(p,o) (*(float *)((u8 *)(p)+(o)))
 
 /* The 0x30-byte record func_L04_0033CB88 fills with its defaults. */
 typedef struct {
@@ -192,7 +190,6 @@ extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
 extern u8 g_tether_origin_pos[];
 extern char g_str_returned_null[]; /* "returned null\n" */
-extern u8 *g_hero_moby NOT_SDA;
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void MoveCtl_Init(void *);
 extern int math_random_int_range(int, int);
@@ -206,7 +203,7 @@ extern int weapon_select_aim_target(void *, int, int, int, float, float);
 extern void STUB_printf(void *, ...);
 
 /* Sets the state record up on the first update (the tuning block in field order), then
-   handles damage and keeps a target, falling back to D_0018C0B0 when the record has none. */
+   handles damage and keeps a target, falling back to g_hero_moby when the record has none. */
 /* Sets up a Smolgian creature the first time it updates (speeds, turn rates, timers),
    then checks for hits and picks the target it will chase. */
 void grulch_init_state_check_hits(Moby *obj)
@@ -219,15 +216,15 @@ void grulch_init_state_check_hits(Moby *obj)
     obj->alpha = 128;
     if (obj->state == 0) {
         float ground = coll_probe_ground_height_below(obj->position, 0, 0.5f);
-        float radius = F(obj->pclass, 0x24);
+        float radius = *(float *)((u8 *)obj->pclass + 0x24);
 
-        F(obj, 0x18) = ground;
-        F(obj, 0x2C) = radius;
+        obj->position[2] = ground;
+        obj->scale = radius;
         qzero_nc(obj->rot);
         if (vars->i428 != -1) {
-            F(obj, 0x18) = F((u8 *)g_moby_l17_pool + vars->i428 * 256, 0x18) + 1.4f;
-            H(obj, 0x34) |= 0x41;
-            I(obj, 0x98) = 0;
+            obj->position[2] = *(float *)((u8 *)((u8 *)g_moby_l17_pool + vars->i428 * 256) + 0x18) + 1.4f;
+            obj->flags |= 0x41;
+            obj->collision = 0;
         }
         vars->i420 = 0;
         vars->i424 = 0;
@@ -268,7 +265,7 @@ void grulch_init_state_check_hits(Moby *obj)
         vars->h400 = math_random_int_range(120, 700);
         vars->i41C = 0;
         hero_copy_field_to_moby(obj);
-        vars->f340 = F(obj, 0x2C);
+        vars->f340 = obj->scale;
         vars->f330 = vars->f30;
         vars->b28 = 0;
         vars->i418 = 0;
@@ -300,28 +297,12 @@ void grulch_init_state_check_hits(Moby *obj)
     target = vars->target;
     if (!target) {
         STUB_printf(g_str_returned_null);
-        target = g_hero_moby;
+        target = g_hero.moby;
     }
     vars->p408 = target;
 }
 
 
-/* The player block at D_00189E20, as far as the two updates below use it. */
-typedef struct {
-    u8 pad000[0x80];
-    f32 pos[4];                 /* 0x80: the point IsPointInCuboid tests */
-    u8 pad090[0x162];
-    u16 status;                 /* 0x1F2 */
-    u8 pad1F4[0x148];
-    u8 *target;                 /* 0x33C: compared with the updating object */
-    u8 pad340[0xE];
-    s16 state;                  /* 0x34E */
-    u8 pad350[0x268];
-    f32 speed;                  /* 0x5B8 */
-    u8 pad5BC[0x1CD8];
-    s32 mode;                   /* 0x2294 */
-} L17Player;
-extern L17Player g_hero_state;
 
 /* The level's save record: one collected flag per object id from 0x464. */
 typedef struct { u8 pad[0x464]; u8 collected[0]; } L17SaveState;
@@ -380,12 +361,12 @@ void target_pad_update(Moby *obj)
     switch (obj->state) {
     case 0:
         if (flag_set_first_pending(obj))
-            obj->flags |= 0x10;
+            obj->flags |= MOBY_GLOWS;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
         flag_set_first_pending(obj);
-        if (g_hero_state.target == obj) {
+        if (g_hero.ground_moby == obj) {
             if (pad_vars->group != -1) {
                 id = (u16)obj->uid;
                 if (!g_level_l17_save_state.collected[(s16)id]) {
@@ -413,16 +394,16 @@ void target_pad_update(Moby *obj)
             }
             ForceClaimNotice(12, 0x27F7, 1);
             obj->glow_color = (0x80 << 24) | (shade << 8);
-            g_hero_state.status = 2;
+            g_hero.levitator_timer = 2;
             if (pad_vars->speed != 0)
-                g_hero_state.speed = pad_vars->speed;
+                g_hero.levitator_next_power = pad_vars->speed;
         } else
             obj->glow_color = (0x80 << 24) | shade;
         break;
     }
-    if (pad_vars->cuboid >= 0 && IsPointInCuboid(g_hero_state.pos, pad_vars->cuboid)
-        && g_hero_state.mode == 0x82)
-        hero_l13_set_move_state(6, 1);
+    if (pad_vars->cuboid >= 0 && IsPointInCuboid(&g_hero.motion, pad_vars->cuboid)
+        && g_hero.state.current == HERO_STATE_LEVITATOR)
+        hero_l13_set_move_state(HERO_STATE_FALL, 1);
 }
 
 /* func_L17_00420E08's state record. */
@@ -483,7 +464,7 @@ void switch_l17_update(Moby *obj)
 
             obj->glow_color = ((shade << 16) | green) | shade;
         }
-        if ((g_hero_state.target == obj && !g_hero_state.state)
+        if ((g_hero.ground_moby == obj && !g_hero.air_frames)
             || (vars->trigger && (g_moby_group_flags[obj->mission + g_current_map_index * 16] & 0x80))) {
             obj->state = 2;
             obj->unk_BC = 1;

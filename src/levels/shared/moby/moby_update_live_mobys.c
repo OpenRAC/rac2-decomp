@@ -37,10 +37,10 @@ void moby_update_live_mobys(void)
     object = g_moby_l00_list_head;
     while (object != 0) {
         if ((signed char)object->state >= 0) {
-            if ((object->flags & 0x40) == 0)
+            if ((object->flags & MOBY_NO_ANIM) == 0)
                 func_002A05A8(object);
             call_hook(object->update, object);
-            if ((object->flags & 4) == 0)
+            if ((object->flags & MOBY_NO_BOUNDS) == 0)
                 func_002A0F48(object);
         }
         object = object->next;

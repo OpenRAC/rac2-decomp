@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 extern s32 math_random_int_below(s32 arg0);
 extern s32 arena_get_fighter_count(s32 arg0);
@@ -18,7 +19,6 @@ extern s32 g_enemy_damage_accum[];
 extern f32 fast_arc_tan(f32 a0, f32 a1);
 extern s32 FloatToInt(f32 a0);
 extern u32 g_joba_child_offset_step __attribute__((sda));
-extern u8 g_hero_state[];
 
 /* Runs the object's timer down, keeps the shared step counter in step with it, and retires
    the object when the timed effect is over. */
@@ -53,7 +53,7 @@ void joba_enemy_apply_damage_pal(u8 *moby) {
             }
         }
     }
-    enemy->hit_slot = 0xFF;
+    enemy->hit_slot = MOBY_NO_HIT;
     part_spawn_damage_debris(enemy, vars + 0x50, vars + 0x20);
     if (enemy->state >= 2 && *(u8 *)(vars + 0x2E) == 2) {
         *(s32 *)(vars + 0x20) = 0;

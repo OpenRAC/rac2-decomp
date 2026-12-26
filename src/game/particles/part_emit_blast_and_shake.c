@@ -2,6 +2,7 @@
 #include "structs/particle.h"
 #include "names.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
 
@@ -23,7 +24,6 @@ typedef struct {
 #define SMOKE_TEXTURE_OFFSET 0xD4 /* entry 53 of the texture tables */
 
 extern CameraView g_active_camera;
-extern char g_hero_state_block[]; /* a vector that points up (assumed) */
 extern char g_part_tex_l00_by_type[];
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
@@ -158,7 +158,7 @@ void part_emit_blast_and_shake(Moby *moby)
             Particle *particle;
             FadingPuff *puff;
 
-            FastVecScale(velocity, g_hero_state_block, -(math_random_float_range(g_blast_back_speed_min, g_blast_back_speed_max) * PER_FRAME));
+            FastVecScale(velocity, g_hero.gravity_dir, -(math_random_float_range(g_blast_back_speed_min, g_blast_back_speed_max) * PER_FRAME));
             life = math_random_int_range(g_blast_kind_alt_min, g_blast_kind_alt_max);
             spin = FloatToInt(math_random_signed_float_range(1, 2));
             size = math_random_float_range(g_blast_energy_min, g_blast_energy_max) * PARTICLE_SIZE_ONE;

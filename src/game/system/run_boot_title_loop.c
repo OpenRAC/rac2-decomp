@@ -20,12 +20,13 @@
  *   - D_001B1840 and D_001A7200 are scalars: a fixed scalar does not conflict with a varying
  *     struct reference, so the table index chains and the T1 tick accumulation schedule as
  *     retail; the archive offsets are read as members for the same reason.
- *   - `sound = &D_001A63A8` after the D_00189E20 store: sched1 then forms that address before
+ *   - `sound = &D_001A63A8` after the g_hero store: sched1 then forms that address before
  *     D_00238C80's, so reload rebuilds the two %hi values in $v1 and $a0 as retail does, while
  *     the stores keep their order (D_001A8BBC = 20 before D_001B16A8 = 20 puts the constant's
  *     last use on D_001B16A8).
  */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct { char *data; int words[3]; } LoaderResource;
 typedef struct { int code, count, data, size; } LoaderBank;
@@ -47,7 +48,6 @@ typedef struct {
 
 typedef struct { char pad[0x1A0]; unsigned int pressed; } LoaderPad;
 typedef struct { char pad[0x2C]; int count; } LoaderTables;
-typedef struct { char pad[0x24CC]; int enabled; } LoaderGame;
 typedef struct { char pad[7]; char flag; } LoaderSound;
 typedef struct { int active; short *sequence; } LoaderMovie;
 typedef struct { char pad[10]; unsigned char index; } LoaderSelection;
@@ -59,7 +59,6 @@ extern LoaderDisc g_copy_setup_data;
 extern BootMemcard g_memcard_state[];
 extern LoaderPad g_pad_state;
 extern LoaderTables g_subtitle_state;
-extern LoaderGame g_hero_state;
 extern LoaderSound g_music_state;
 extern LoaderMovie g_loader_movie;
 extern LoaderSelection g_item_slot_to_record;
@@ -251,7 +250,7 @@ void RunBootTitleLoop(void)
     ShowSplashImage(archive->offsets[0x58 / 4] + (int)archive);
     {
         LoaderSound *sound;
-        g_hero_state.enabled = 1;
+        g_hero.health.hp = 1;
         sound = &g_music_state;
         g_global_bank_count[0] = 20;
         g_loader_constant_flag[0] = 20;

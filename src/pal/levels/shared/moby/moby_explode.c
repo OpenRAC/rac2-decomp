@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern int PlayMobySound(int index, int a1, char *a2);
 extern u8 g_music_stream_state[];
 extern int math_random_int_below(int a0);
-extern u8 g_hero_state[];
 extern void DeleteMoby(void *);
 extern void *moby_get_hit(void *a0, int a1, int a2);
 extern int math_random_int_below(int a0);

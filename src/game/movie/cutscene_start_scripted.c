@@ -1,6 +1,11 @@
 #include "common.h"
+#include "structs/hero.h"
 extern unsigned int g_request_flag_table[];
-extern char g_cutscene_state[], g_cutscene_scratch_d[] MACRO_ADDR, g_cutscene_scratch_a[] MACRO_ADDR, g_cutscene_scratch_state[], g_cutscene_scratch_b[] MACRO_ADDR, g_cutscene_scratch_c[] MACRO_ADDR;
+extern char g_cutscene_scratch_d[] MACRO_ADDR;
+extern char g_cutscene_scratch_a[] MACRO_ADDR;
+extern char g_cutscene_scratch_state[];
+extern char g_cutscene_scratch_b[] MACRO_ADDR;
+extern char g_cutscene_scratch_c[] MACRO_ADDR;
 extern int g_current_game_mode MACRO_ADDR, g_cutscene_active_flag MACRO_ADDR, g_cutscene_letterbox_progress MACRO_ADDR;
 extern float g_screen_fade MACRO_ADDR, g_cutscene_camera_scale MACRO_ADDR, g_cutscene_camera_blend MACRO_ADDR;
 extern int g_screen_flash_alpha __attribute__((sda));
@@ -39,7 +44,7 @@ void cutscene_start_scripted(unsigned int id) {
  if (id < 0xB1) *(unsigned int *)((id >> 2) * 4 + (int)g_request_flag_table) |= 1 << (id & 31);
  index = cutscene_map_id_to_index(id);
  if (index < 0) return;
- FastMemSet(g_cutscene_state,0,0x230);
+ FastMemSet(((char *)&g_hero + 0x1200),0,0x230);
  FastMemSet(&g_scene_playback_state,0,0x1D0);
  FastMemSet(g_cutscene_scratch_d,0,0x40);
  FastMemSet(g_cutscene_scratch_a,0,0x40);

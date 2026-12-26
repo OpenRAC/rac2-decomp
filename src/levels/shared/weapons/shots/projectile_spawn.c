@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_L09_003AE8C8 needs -g (its divisions keep their two-nop hazard pairs). */
 
@@ -19,7 +20,6 @@ typedef struct {
     int a, b;
 } ProjectileState;
 
-extern char g_hero_state_block[];
 extern float g_projectile_spawn_factor __attribute__((sda));
 extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -43,13 +43,13 @@ char *projectile_l09_spawn(void *pos, char *owner, float damage, float range, fl
         ProjectileState *vars = moby->pvars;
 
         moby->update_dist = 255;
-        moby->flags = 256;
+        moby->flags = MOBY_OWN_MATRIX;
         moby->state = 0;
         qcopy(&vars->direction, dir);
         qcopy(moby->position, pos);
         vars->range = range;
         qcopy(moby->rot_rows, &vars->direction);
-        FastVecCross(moby->rot_rows[1], moby->rot_rows, g_hero_state_block);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], -1.0f);
         FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
         length = FastVecLength(dir);
@@ -63,7 +63,7 @@ char *projectile_l09_spawn(void *pos, char *owner, float damage, float range, fl
         vars->b = b;
         vars->inverseTicks = 1.0f / length;
         vars->hit_force = hit_force;
-        moby->scale = *(float *)(moby->pclass + 0x24) * scale_factor;
+        moby->scale = moby->pclass->scale * scale_factor;
         moby->state = 0;
         vars->explosion_scale = explosion_scale;
         projectile_init_direction(moby);

@@ -1,14 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-/* The shared state record supplies the active player and current mode. */
-typedef struct {
-    char reserved00[0x1830];
-    char *player;
-    char reserved1834[0xA60];
-    int mode;
-} L04DispatchGlobals;
-extern L04DispatchGlobals g_hero_state;
+/* The private data of the object, as far as this file uses it. */
+typedef struct GroupedObjectVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ s32 group_index;
+    /* 0x1C */ u8 pad_1C[0xC];
+    /* 0x28 */ f32 unk_28;
+} GroupedObjectVars;
 
 /* Eight group counts and ten signed slot indices, addressed through $gp. */
 extern int g_grouped_object_slot_counts[8] __attribute__((sda));
@@ -27,20 +29,20 @@ extern void water_add_splash_entry(void *, float);
 /* Runs the shared per-frame code for an object that belongs to a group, calling a different routine for each of its states. */
 void grouped_object_update_by_state(Moby *moby)
 {
-    char *vars;
-    L04DispatchGlobals *globals = &g_hero_state;
-    char *player = globals->player;
+    GroupedObjectVars *vars;
+    Hero *globals = &g_hero;
+    char *player = globals->ship_moby;
     if (player && *(short *)(player + 0xAA) == 0x45 &&
         (unsigned char)player[0x20] != 0xFE && (unsigned char)player[0x20] != 0xFD &&
-        globals->mode == 0x31) return;
+        globals->state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (vars) {
-        int groupIndex = *(int *)(vars + 0x18);
+        int groupIndex = vars->group_index;
         int slotCount = 1;
         if (groupIndex != -1) slotCount = g_grouped_object_slot_counts[groupIndex];
         {
             int callArgs[13];
-            slotCount += *(int *)(vars + 0x10);
+            slotCount += vars->unk_10;
             callArgs[0] = 10;
             callArgs[1] = slotCount;
             callArgs[8] = (int)&g_grouped_object_out_value_a;
@@ -57,7 +59,7 @@ void grouped_object_update_by_state(Moby *moby)
             switch ((unsigned char)(s8)moby->state) {
             case 0:
                 water_init_object(callArgs);
-                water_add_splash_entry(moby, *(float *)(vars + 0x28));
+                water_add_splash_entry(moby, vars->unk_28);
                 /* Fall through. */
             case 1:
                 water_update_controller(callArgs);

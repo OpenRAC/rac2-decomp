@@ -21,7 +21,7 @@ void fade_in_spark_update_pal(Moby *obj) {
     case 1:
         if (func_326C70(obj, 0x04010000, 0) != 0 && *(int *)vars == 0)
             func_3248E0(obj, 2, -1);
-        obj->hit_slot = 0xFF;
+        obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         func_333240(obj, &g_fade_in_spark_param_a, &g_fade_in_spark_param_b, &g_fade_in_spark_param_c, 0xFFFF, 0, -1, 0,

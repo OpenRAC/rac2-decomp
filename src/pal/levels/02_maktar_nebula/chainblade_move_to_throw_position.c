@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/chainblade.h"
 extern float g_chainblade_ground_height;
 typedef int Vector __attribute__((mode(TI)));
 extern float fast_vec_dist(void *, void *);
@@ -19,14 +20,14 @@ int chainblade_move_to_throw_position_pal(Moby *self) {
     float position[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float *pos = position;
-    char *state = self->pvars;
+    ChainbladeVars *state = self->pvars;
     float angle = 1.15f;
     float distance;
     float height;
     float sine;
     float cosine;
     *(Vector *)position = *(Vector *)self->position;
-    distance = fast_vec_dist(position, *(char **)(state + 0x30C) + 0x10);
+    distance = fast_vec_dist(position, ((char *)state->unk_30C) + 0x10);
     sine = FastCos(angle);
     cosine = FastSin(angle);
     height = g_chainblade_ground_height + distance * sine / cosine;
@@ -35,21 +36,21 @@ int chainblade_move_to_throw_position_pal(Moby *self) {
         return 0;
     if (pos[2] < g_chainblade_ground_height + 0.5f) {
         float scale = 4.7f / (pos[2] - g_chainblade_ground_height + 4.2f);
-        FastVecSub(delta, self->position, *(char **)(state + 0x30C) + 0x10);
+        FastVecSub(delta, self->position, ((char *)state->unk_30C) + 0x10);
         delta[2] = 0.0f;
         FastVecScale(delta, delta, scale);
         FastVecAdd(&position, &position, delta);
-        math_step_value_toward_target(self->position, state + 0x1B0, pos[0], 0.036000002f, 0.036000002f, 3.0000002f);
-        math_step_value_toward_target(&self->position[1], state + 0x1B4, pos[1], 0.036000002f, 0.036000002f, 3.0000002f);
-        math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(*(char **)(state + 0x30C) + 0x10) - self->position[0],
-                         *(float *)(*(char **)(state + 0x30C) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, state + 0x1C4, 0);
+        math_step_value_toward_target(self->position, (char *)state + 0x1B0, pos[0], 0.036000002f, 0.036000002f, 3.0000002f);
+        math_step_value_toward_target(&self->position[1], (char *)state + 0x1B4, pos[1], 0.036000002f, 0.036000002f, 3.0000002f);
+        math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->unk_30C) + 0x10) - self->position[0],
+                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, (char *)state + 0x1C4, 0);
     } else {
-        math_step_value_toward_target(&self->position[2], state + 0x1B8, pos[2], 0.036000002f, 0.036000002f, 3.0000002f);
-        math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(*(char **)(state + 0x30C) + 0x10) - self->position[0],
-                         *(float *)(*(char **)(state + 0x30C) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, state + 0x1C4, 0);
+        math_step_value_toward_target(&self->position[2], &state->unk_1B8, pos[2], 0.036000002f, 0.036000002f, 3.0000002f);
+        math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->unk_30C) + 0x10) - self->position[0],
+                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, (char *)state + 0x1C4, 0);
     }
     if (fast_vec_dist(self->position, &position) < 0.0001f) {
-        *(int *)(state + 0x1B8) = 0;
+        state->unk_1B8 = 0;
         return 2;
     }
     return 1;

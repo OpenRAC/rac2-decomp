@@ -16,7 +16,7 @@ void trail_follow_update(Moby *moby)
         *(u8 **)(vars + 8) = vars + 0x50;
         *(u8 **)vars = vars + 0x20;
         moby->state = 1;
-        moby->flags |= 0x20;
+        moby->flags |= MOBY_HAS_BLOCKS;
     }
     FastVecSub(movement, moby->position, vars + 0x90);
     mat_combine_and_store(vars + 0x50, movement, moby->rot, moby->rot);

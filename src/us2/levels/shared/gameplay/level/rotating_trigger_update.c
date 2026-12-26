@@ -1,9 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RotatingTriggerVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ u8 pad_08[0x4];
+    /* 0x0C */ s32 group_id;
+} RotatingTriggerVars;
+
 typedef struct { float v[4]; } TriggerPoint __attribute__((aligned(16)));
 typedef u8 TriggerActor[0x100];
 extern TriggerActor *g_moby_l18_table __attribute__((sda));
-extern u8 g_hero_state[], g_hero_position[], g_moby_nibble_table[], g_moby_group_flags[];
+extern u8 g_moby_nibble_table[];
+extern u8 g_moby_group_flags[];
 typedef struct { u8 p[0x464]; u8 x[1]; } Hist;
 extern u8 g_trigger_l18_flags[];
 extern int g_current_map_index;
@@ -18,23 +29,23 @@ extern int snd_play_from_class_bank(int, int, void *, int);
 void rotating_trigger_update_us2(Moby *object)
 {
     TriggerPoint point;
-    u8 *state = object->pvars;
+    RotatingTriggerVars *state = object->pvars;
     int touched, value;
     float distance;
     unsigned short id;
-    u8 *counter; u8 *hero0;
+    u8 *counter; Hero *hero0;
     if (!state) return;
-    *(float *)(state + 4) = FastAddRotations(*(float *)(state + 4), 0.10471977293491364f);
+    state->unk_04 = FastAddRotations(state->unk_04, 0.10471977293491364f);
     if (object->state == 0) {
         moby_transform_joint_to_world(object, 0, &point);
         touched = 0;
-        distance = vec_distance_xy(g_hero_state + 0x80, &point);
-        state[8] = 0;
-        hero0 = g_hero_state;
-        if (*(u8 **)(hero0 + 0x33C) == object && *(int *)(hero0 + 0x340) &&
-            distance < (object->scale * 0.5f) / *(float *)(object->pclass + 0x24)) {
+        distance = vec_distance_xy(g_hero.motion.pos, &point);
+        ((u8 *)state)[8] = 0;
+        hero0 = &g_hero;
+        if (hero0->ground_moby == object && hero0->grounded_frames &&
+            distance < (object->scale * 0.5f) / *(float *)(((u8 *)object->pclass) + 0x24)) {
             touched = 1;
-            if (!state[0x10]) {
+            if (!((u8 *)state)[0x10]) {
                 unsigned short id2 = (u16)object->uid;
                 if (id2 & 1) {
                     u8 *h = &g_moby_nibble_table[((short)id2 >> 1) + (g_current_map_index << 10)];
@@ -44,47 +55,47 @@ void rotating_trigger_update_us2(Moby *object)
                     if ((*h & 7) != 7) (*h)++;
                 }
             }
-            if (state[0x12]) moby_mark_table_entry_flagged(object->mission);
+            if (((u8 *)state)[0x12]) moby_mark_table_entry_flagged(object->mission);
         }
-        if (object->mission != 255 && !state[0x11]) {
+        if (object->mission != MISSION_NONE && !((u8 *)state)[0x11]) {
             id = (u16)object->uid;
             if (((Hist *)g_trigger_l18_flags)->x[(short)id]) goto activate;
             { int n = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
             if (id & 1) { if ((n >> 4) & 7) goto activate; }
             else if (n & 7) goto activate; }
         }
-        if ((state[0x13] && (g_moby_group_flags[object->mission + (g_current_map_index << 4)] & 0x80)) || touched) {
+        if ((((u8 *)state)[0x13] && (g_moby_group_flags[object->mission + (g_current_map_index << 4)] & 0x80)) || touched) {
 activate:
             object->state = 1;
             object->unk_BC = 1;
             if (*(int *)state != -1) moby_set_flag_bit(g_moby_l18_table[*(int *)state], 1);
-            if (state[9]) hero_detach_from_object(0);
-            if (*(int *)(state + 0xC) != -1) {
-                if (state[0xB]) moby_set_group_enabled(*(int *)(state + 0xC), state[0xB]);
-                if (state[0xA] != 255) moby_set_byte_on_group(*(int *)(state + 0xC), state[0xA]);
+            if (((u8 *)state)[9]) hero_detach_from_object(0);
+            if (state->group_id != -1) {
+                if (((u8 *)state)[0xB]) moby_set_group_enabled(state->group_id, ((u8 *)state)[0xB]);
+                if (((u8 *)state)[0xA] != 255) moby_set_byte_on_group(state->group_id, ((u8 *)state)[0xA]);
             }
-            if (state[0x12] && touched) {
-                if (g_hero_state[0x22B4]) {
-                    u8 saved = g_hero_state[0x22B4];
-                    u8 *hero = *(u8 **)(g_hero_state + 0xC18);
-                    u8 *previous = *(u8 **)(g_hero_state + 0x2290);
-                    g_hero_state[0x22B4] = 0;
-                    *(u8 **)(g_hero_state + 0x2290) = hero;
+            if (((u8 *)state)[0x12] && touched) {
+                if ((char)g_hero.vehicle_mode) {
+                    u8 saved = (char)g_hero.vehicle_mode;
+                    u8 *hero = g_hero.own_moby;
+                    u8 *previous = g_hero.moby;
+                    g_hero.vehicle_mode = HERO_AS_RATCHET;
+                    g_hero.moby = hero;
                     level_capture_checkpoint_state(hero + 0x10, hero + 0xF0);
-                    g_hero_state[0x22B4] = saved;
-                    *(u8 **)(g_hero_state + 0x2290) = previous;
-                } else level_capture_checkpoint_state(g_hero_state + 0x80, g_hero_state + 0x90);
+                    g_hero.vehicle_mode = saved;
+                    g_hero.moby = previous;
+                } else level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
             }
         }
-        value = FloatToInt((FastSin(*(float *)(state + 4)) * 4.0f - 3.0f) * 128.0f);
+        value = FloatToInt((FastSin(state->unk_04) * 4.0f - 3.0f) * 128.0f);
         if (value > 128) value = 128;
         else if (value < 32) value = 32;
         { u32 color = ((u32)value << 8) | 0x80000000U;
         object->glow_color = (((u32)value << 16) | color) | value; }
     } else {
-        if (!state[8]) {
+        if (!((u8 *)state)[8]) {
             snd_play_from_class_bank(0, 0, object, 0x8A1);
-            state[8] = 1;
+            ((u8 *)state)[8] = 1;
         }
         object->glow_color = 0x80208010;
     }

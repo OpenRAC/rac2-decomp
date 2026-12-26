@@ -1,13 +1,12 @@
 #include "names.h"
-/* func_L00_003A3F30: firing effect and input-controlled cooldown. Hero fields go through the
+/* func_L00_003A3F30: firing effect and input-controlled cooldown. HeroView fields go through the
  * union view. Its own unit for -g: the line label before the cooldown division gives retail's
  * pre-div.s nop. */
 #include "common.h"
 #include "structs/moby.h"
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; char *ptr[0x980]; } Hero;
-#define H ((Hero *)D_00189E20)
-#define PAD ((Hero *)D_00138180)
-extern u8 g_hero_state[];
+#include "structs/hero.h"
+typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; char *ptr[0x980]; } HeroView;
+#define PAD ((HeroView *)D_00138180)
 extern u8 g_pad_state[];
 extern float g_seeker_gun_speed_scale __attribute__((sda));
 extern float g_weapon_effect_scale NOT_SDA;
@@ -36,14 +35,14 @@ void seeker_gun_update(Moby *moby)
     if (moby->state == 0)
         moby->state = 1;
     if (moby->seq == moby->next_seq &&
-        (moby->anim_flags & 2))
+        (moby->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
-    ReleaseDeadOrExpiredSlots(H->ptr[0x2290 / 4]);
-    moby->scale = *(float *)(moby->pclass + 0x24) * g_seeker_gun_speed_scale;
+    ReleaseDeadOrExpiredSlots(g_hero.moby);
+    moby->scale = moby->pclass->scale * g_seeker_gun_speed_scale;
     g_weapon_effect_scale = 0.1f;
-    if (H->i[0x2294 / 4] == 1)
-        hero_l00_set_move_state(29, 1);
-    if (H->i[0x2294 / 4] == 29) {
+    if (g_hero.state.current == HERO_STATE_LOOK)
+        hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
         if (*cooldown > 0.0f && get_ammo(-1))
             color = 0x600000FF;
@@ -51,16 +50,16 @@ void seeker_gun_update(Moby *moby)
             color = 0x600FFF0F;
         hud_add_moby_marker(moby, color, 0, 0x27, -1, 4, 2.0f, 0.0f, 90.0f);
     }
-    if (H->ptr[0x1450 / 4])
-        H->ptr[0xBF8 / 4] = H->ptr[0x1450 / 4];
+    if (g_hero.lock_target)
+        g_hero.unk_BF8 = g_hero.lock_target;
     ready = 1;
-    if (H->i[0x2294 / 4] == 29) {
-        if (fast_dec_word_timer(&H->i[0x2534 / 4]) == 0)
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (fast_dec_word_timer(&g_hero.weapon_cooldown) == 0)
             ready = 0;
     } else
-        H->i[0x2534 / 4] = 40;
-    if (fast_dec_float_timer(cooldown) && !H->b[0x22BC] &&
-        (PAD->u[0x1A0 / 4] & H->u[0x1230 / 4]) && H->i[0x1240 / 4] > 22 && ready) {
+        g_hero.weapon_cooldown = 40;
+    if (fast_dec_float_timer(cooldown) && !g_hero.item_use_locked &&
+        (PAD->u[0x1A0 / 4] & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames > 22 && ready) {
         if (weapon_spend_ammo(-1, 1)) {
             char *effect;
             g_seeker_gun_fire_held = 1;
@@ -70,7 +69,7 @@ void seeker_gun_update(Moby *moby)
             effect = hero_fire_effect_from_facing(position, moby);
             if (effect)
                 *(char **)(effect + 0xB8) = moby;
-        } else if ((PAD->u[0x1A4 / 4] & H->u[0x1230 / 4]) || g_seeker_gun_fire_held == 1) {
+        } else if ((PAD->u[0x1A4 / 4] & g_hero.items[0].button_mask) || g_seeker_gun_fire_held == 1) {
             PlayMobySound(0, 0, moby);
             g_seeker_gun_fire_held = 0;
         }

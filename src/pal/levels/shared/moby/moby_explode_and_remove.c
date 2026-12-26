@@ -2,13 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Copy128 __attribute__((mode(TI)));
 typedef union { Copy128 q; float f[4]; } Vector16;
 extern void mat_get_euler_angles(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern char g_hero_position[];
 extern int g_tether_lock_active __attribute__((sda));
 extern void SetDeathBits_pal(char *, int, int);
 extern int PlayMobySound(int, int, char *);
@@ -37,7 +37,7 @@ void moby_l02_explode_and_remove_pal(Moby *object)
     matrix_mul_vec3(&position, &offset, object->rot_rows);
     FastVecAdd(&position, &position, origin);
     SpawnExplosion_pal(origin, 0, 0, 0, 0, 10, 20, 0, 0.333f, 20.0f, 1, 0, 0, 0);
-    FastVecSub(&impulse, origin, g_hero_position);
+    FastVecSub(&impulse, origin, g_hero.motion.pos);
     vec_transform_and_set_height(object, &impulse, &impulse, 0.0f, 0);
     vec_scale_to_length(&impulse, &impulse, 0.120000005f);
     if (g_tether_lock_active)

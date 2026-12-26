@@ -24,6 +24,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/hero.h"
 #ifndef NULL
 #define NULL 0
 #endif

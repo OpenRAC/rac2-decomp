@@ -1,11 +1,11 @@
 #include "names.h"
 /* func_PAL_002C7598, the PAL copy of func_002C6868: the same C, where wrap (control- becomes scale - 1.0f) (({e}) * 1.2f); rename func_00282D30_12 becomes func_00282D30; rename func_00282CC0_17 becomes func_00282CC0; rename func_00283CE0_2 becomes func_00283CE0. */
 #include "common.h"
+#include "structs/hero.h"
 extern float math_random_signed_float_range(float, float);
 /* Copy the xyz components and clear the fourth word. Adapted from RAC1. */
 
 extern int coll_process_hit(float, void *, int, int, int);
-extern char g_hero_position[];
 
 extern int FastTweenColor(int,int,float);
 extern int CollLine(void *, void *, int, void *, void *);
@@ -144,7 +144,6 @@ extern int FloatToInt(float);
    64 frames; it frees itself when the count runs out. */
 /* func_002C2A88 uses the quadword-copy profile in 002C2A88-qcopy.c. */
 
-extern char g_hero_position[];
 /* rac1-decomp src/overlays/shared/alpha_fade_particle_updates.c: func_002C2FD8 */
 /* spawns particle type 0x3B from a position, colour index and flags */
 extern void FastVecAdd(char *, char *, char *);

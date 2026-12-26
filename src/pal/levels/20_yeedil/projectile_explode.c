@@ -1,7 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 
-
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilTurretDeathVars {
+    /* 0x00 */ u8 pad_00[0x1B8];
+    /* 0x1B8 */ s32 voice_index;
+} YeedilTurretDeathVars;
 
 extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, int a6,
                           int a7, float f12, float f13, int s1, int s2, int s3,
@@ -43,7 +47,7 @@ void turret_death_burst_pal(Moby *moby) {
         TI128 q;
         float f[4];
     } v;
-    char *state;
+    YeedilTurretDeathVars *state;
 
     v.q = 0;
     v.f[2] = 0.3f;
@@ -52,9 +56,9 @@ void turret_death_burst_pal(Moby *moby) {
     SpawnExplosion(&v, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 0.666f, 20.0f, 1, 0,
                   0, 0);
     state = moby->pvars;
-    if (*(int *)(state + 0x1B8) != -1) {
-        snd_stop_voice(*(int *)(state + 0x1B8));
-        *(int *)(state + 0x1B8) = -1;
+    if (state->voice_index != -1) {
+        snd_stop_voice(state->voice_index);
+        state->voice_index = -1;
     }
 }
 

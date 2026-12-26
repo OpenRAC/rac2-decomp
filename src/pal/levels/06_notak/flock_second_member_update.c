@@ -132,11 +132,11 @@ void flock_second_member_update_pal(char *object)
         *(float *)(object + 0x2c) -= *(float *)(object + 0x2c) * 0.060000002f;
         successor = state->successor;
         if (successor != 0 && state->handoff != 0)
-            successor->scale += (*(float *)(successor->pclass + 0x24) - successor->scale) * 0.060000002f;
+            successor->scale += (successor->pclass->scale - successor->scale) * 0.060000002f;
         if (*(float *)(object + 0x2c) < *(float *)(*(char **)(object + 0x24) + 0x24) * 0.060000002f) {
             *(float *)(object + 0x2c) = 0.0001f;
             successor = state->successor;
-            if (successor == 0 || successor->state == 0xfe || successor->state == 0xfd || state->handoff == 0 || successor->scale >= *(float *)(successor->pclass + 0x24) - 0.01f)
+            if (successor == 0 || successor->state == 0xfe || successor->state == 0xfd || state->handoff == 0 || successor->scale >= successor->pclass->scale - 0.01f)
                 flock_release_second_member(object, (char *)state);
         }
         break;

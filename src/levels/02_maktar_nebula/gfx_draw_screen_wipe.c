@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarGfxDraw2Vars {
+    /* 0x00 */ u8 pad_00[0x124];
+    /* 0x124 */ u16 unk_124;
+} MaktarGfxDraw2Vars;
 
 extern u16 g_screen_wipe_height_step __attribute__((sda));
 extern s32 g_screen_wipe_band_color_start __attribute__((sda));
@@ -26,7 +31,7 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned lo
    a line label, so the division is a statement of its own. */
 /* Draws a screen-wipe transition that fades the screen and slides a band down it. */
 void gfx_draw_screen_wipe(Moby *actor) {
-    char *state = actor->pvars;
+    MaktarGfxDraw2Vars *state = actor->pvars;
     s32 color;
     float ratio;
     float height;
@@ -38,8 +43,8 @@ void gfx_draw_screen_wipe(Moby *actor) {
     short *screen;
 
     color = g_screen_wipe_band_color_start;
-    *(u16 *)(state + 0x124) -= g_screen_wipe_height_step;
-    ratio = IntToFloat(*(u16 *)(state + 0x124));
+    state->unk_124 -= g_screen_wipe_height_step;
+    ratio = IntToFloat(state->unk_124);
     height = (float)g_screen_adjust_offsets[0xA9];
     ratio = ratio / height;
     ratio = ratio * ratio;
@@ -54,7 +59,7 @@ void gfx_draw_screen_wipe(Moby *actor) {
         AppendScreenRectPacket(0, 0, g_screen_adjust_offsets[0xA8], g_screen_adjust_offsets[0xA9], color, 0);
     VU1_addGSregister(0x42, 0x8000000044LL);
     screen = g_screen_adjust_offsets;
-    AppendScreenRectPacket(0, 0, screen[0xA8], *(s16 *)(state + 0x124), g_screen_wipe_fill_color, 0);
+    AppendScreenRectPacket(0, 0, screen[0xA8], (s16)state->unk_124, g_screen_wipe_fill_color, 0);
     spriteId = GetEffectTextureDescriptor(0x10);
     color = g_screen_wipe_band_color_end;
     {
@@ -64,7 +69,7 @@ void gfx_draw_screen_wipe(Moby *actor) {
         color |= (s32)(ratio * scale) << 24;
     }
     VU1_addGSregister(0x42, 0x8000000048LL);
-    wipeHeight = *(s16 *)(state + 0x124);
+    wipeHeight = (s16)state->unk_124;
     bandHeight = screen[0xA9] - wipeHeight;
     if (g_screen_wipe_max_band_height < bandHeight)
         bandHeight = g_screen_wipe_max_band_height;

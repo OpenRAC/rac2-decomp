@@ -1,5 +1,32 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SurfaceGridVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2C];
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ u8 pad_38[0x8];
+    /* 0x40 */ s32 surface;
+    /* 0x44 */ s32 cuboid;
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ u32 unk_4C;
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ s32 unk_58;
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ f32 unk_60;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ s32 unk_68;
+    /* 0x6C */ f32 unk_6C;
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ u8 pad_74[0x1C];
+    /* 0x90 */ s32 unk_90;
+    /* 0x94 */ s32 unk_94;
+    /* 0x98 */ s32 unk_98;
+} SurfaceGridVars;
 
 #define RAC2_T_V4_F213135AA
 #define RAC2_T_WORKER_F9E2CD219
@@ -171,14 +198,6 @@ extern int fast_dec_word_timer(void *p);
 
 extern void gfx_draw_twin_beam_strips_2(void *p);
 
-typedef struct {
-    u8 pad00[0x80]; float position[4];
-    u8 pad90[0x288]; float previousHeight;
-    u8 pad31C[0x1514]; char *field1830;
-    u8 pad1834[0xA5C]; char *field2290; int state;
-    u8 pad2298[0x1C]; u8 field22B4;
-} SurfacePlayer;
-extern SurfacePlayer g_hero_state;
 extern char g_default_effect_vector[] __attribute__((sda));
 typedef struct {
     u8 pad000[0x140]; float position[4];
@@ -397,48 +416,48 @@ int pickup_start_fly_if_idle(Moby *moby, char *target)
 /* Resolve the player onto the surface grid and blend their height into it. */
 void surface_grid_update(Moby *moby)
 {
-    char *vars=moby->pvars;
+    SurfaceGridVars *vars=moby->pvars;
     float center, ceiling, blend;
     int index;
-    if (*(int *)(vars+0x98)==-1) {
-        if (FindSurfaceGridCell(moby,g_hero_state.position,(int *)(vars+0x90),(int *)(vars+0x94))) {
-            *(int *)(vars+0x98)=0;
+    if (vars->unk_98==-1) {
+        if (FindSurfaceGridCell(moby,(&g_hero.motion),(int *)&vars->unk_90,(int *)&vars->unk_94)) {
+            vars->unk_98=0;
             moby_set_state((u8 *)moby,5,-1);
         }
     }
-    if (*(int *)(vars+0x98)>=0) {
-        center=*(float *)(vars+0x70)+*(float *)(vars+4);
-        ceiling=center+*(float *)(vars+0x34)+1.0f;
-        if (g_active_camera.position[2]<=ceiling && center-*(float *)(vars+0x34)-1.0f<=g_active_camera.position[2])
+    if (vars->unk_98>=0) {
+        center=vars->unk_70+vars->unk_04;
+        ceiling=center+vars->unk_34+1.0f;
+        if (g_active_camera.position[2]<=ceiling && center-vars->unk_34-1.0f<=g_active_camera.position[2])
             g_active_camera.heightOffset=ceiling-g_active_camera.position[2];
-        { SurfacePlayer *player = &g_hero_state;
-        if (player->state!=0x38 && player->state!=0x79 &&
-            (player->state!=0x39 || *(int *)(*(char **)(player->field2290+0x24)+0x1f0)) &&
-            player->state!=0x7a) {
-            if (player->state==0x31) {
-                SpawnExplosionEffects(player->field1830, g_default_effect_vector, 0, 0.0f, 0.0f, 10, 3, 16,
+        { Hero *player = &g_hero;
+        if (player->state.current!=HERO_STATE_BURN_JUMP && player->state.current!=HERO_STATE_BURN_DEATH &&
+            (player->state.current!=HERO_STATE_DYING || *(int *)(((char *)player->moby->pclass)+0x1f0)) &&
+            player->state.current!=HERO_STATE_CLANK_BURN_DEATH) {
+            if (player->state.current==HERO_STATE_RIDE) {
+                SpawnExplosionEffects(player->ship_moby, g_default_effect_vector, 0, 0.0f, 0.0f, 10, 3, 16,
                     4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x00810001);
                 ref_00302DA0_00(0x88,0,0.0f);
-                player->field1830=0;
+                player->ship_moby=0;
                 ref_00302DA0_01(0,1);
                 ref_00302DA0_02();
-                player->previousHeight=player->position[2];
+                player->ground_z=player->motion.pos[2];
             }
-            if (player->field22B4)
+            if (player->vehicle_mode)
                 ref_00302DA0_01(0x7a,1);
-            else if (*(int *)(*(char **)(player->field2290+0x24)+0x1f0))
+            else if (*(int *)(((char *)player->moby->pclass)+0x1f0))
                 ref_00302DA0_01(0x79,1);
             else ref_00302DA0_01(0x39,1);
         }
         }
-        if (g_hero_state.state==0x31 && *(int *)(vars+0x98)>5)
+        if (g_hero.state.current==HERO_STATE_RIDE && vars->unk_98>5)
             ref_00302DA0_03();
-        blend=(float)*(int *)(vars+0x98)*0.05f;
+        blend=(float)vars->unk_98*0.05f;
         if (blend>1.0f) blend=1.0f;
-        index=*(int *)(vars+0x40)*64+*(int *)(vars+0x94)*8+*(int *)(vars+0x90);
-        g_hero_state.position[2]=math_lerp_float(g_hero_state.position[2],
-            g_surface_grid_height_points[index].z-(float)*(int *)(vars+0x98)*0.016666668f,blend);
-        ++*(int *)(vars+0x98);
+        index=vars->surface*64+vars->unk_94*8+vars->unk_90;
+        g_hero.motion.pos[2]=math_lerp_float(g_hero.motion.pos[2],
+            g_surface_grid_height_points[index].z-(float)vars->unk_98*0.016666668f,blend);
+        ++vars->unk_98;
     }
 }
 
@@ -463,7 +482,6 @@ typedef struct {
     u64 l88;
 } Pkt;
 
-extern char g_hero_position[];
 extern int IsPointInCuboid(void *, int);
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void surface_grid_fill_vertex(void *, void *, int, int, int);
@@ -472,10 +490,10 @@ extern void draw_world_quad(void *, void *, int);
 /* Draws the 7 by 7 grid of squares that make up a water-like surface. */
 void surface_grid_draw(Moby *moby)
 {
-    u8 *vars = moby->pvars;
-    int cuboid = *(int *)(vars + 0x44);
+    SurfaceGridVars *vars = moby->pvars;
+    int cuboid = vars->cuboid;
 
-    if (cuboid != -1 && IsPointInCuboid(g_hero_position, cuboid) != 0 && (*(u32 *)(vars + 0x4C) & 4) == 0) {
+    if (cuboid != -1 && IsPointInCuboid(&g_hero.motion, cuboid) != 0 && (vars->unk_4C & 4) == 0) {
         Pkt packet;
         int i = 0;
         int j;
@@ -492,7 +510,7 @@ void surface_grid_draw(Moby *moby)
         packet.w64 = 0;
         packet.f68 = 1.0f;
         packet.f6c = 1.0f;
-        packet.l78 = GetEffectTextureDescriptor(*(int *)(vars + 0x48) + 0x3F);
+        packet.l78 = GetEffectTextureDescriptor(vars->unk_48 + 0x3F);
         packet.l80 = 0xFF9000000260ULL;
         packet.l88 = 0x8000000088ULL;
         packet.l70 = 0;
@@ -514,7 +532,7 @@ void surface_grid_draw(Moby *moby)
 /* Regenerate the 8 by 8 mesh from four surface control points. */
 void surface_grid_build_control(Moby *moby)
 {
-    char *state=moby->pvars;
+    SurfaceGridVars *state=moby->pvars;
     unsigned short *entry;
     Moby *control;
     SurfaceControlSettings *settings;
@@ -523,7 +541,7 @@ void surface_grid_build_control(Moby *moby)
     int column, row, surface;
     if (moby_count_group_not_in_state((u8)(s8)moby->group,-1)==5) {
         entry=g_moby_group_lists[(u8)(s8)moby->group];
-        while ((u8)(s8)moby->group!=255 && (u8)(s8)moby->group<=g_moby_group_count && entry && ((entry && (short)entry[-1]>=0) || entry==g_moby_group_lists[(u8)(s8)moby->group])) {
+        while ((u8)(s8)moby->group!=MOBY_NO_GROUP && (u8)(s8)moby->group<=g_moby_group_count && entry && ((entry && (short)entry[-1]>=0) || entry==g_moby_group_lists[(u8)(s8)moby->group])) {
             control=g_moby_pool_start+(*entry&0x7fff)*256;
             if (!control) break;
             if (control->oclass==0x1130 /* moby class 4400 */) {
@@ -531,33 +549,33 @@ void surface_grid_build_control(Moby *moby)
                 if (settings->selector>3) settings->selector=0;
                 ((SurfaceGridControl *)state)->x[settings->selector]=control->position[0];
                 ((SurfaceGridControl *)state)->y[settings->selector]=control->position[1];
-                if (!settings->selector) *(float *)(state+0x70)=control->position[2];
+                if (!settings->selector) state->unk_70=control->position[2];
             }
             entry++;
         }
     } else {
-        *(int *)(state+0x50)=0; *(int *)(state+0x60)=0;
-        *(int *)(state+0x54)=0; *(int *)(state+0x64)=0;
-        *(int *)(state+0x58)=0; *(int *)(state+0x68)=0;
-        *(int *)(state+0x5c)=0; *(int *)(state+0x6c)=0;
-        *(int *)(state+0x70)=0;
+        state->unk_50=0; state->unk_60=0;
+        state->unk_54=0; state->unk_64=0;
+        state->unk_58=0; state->unk_68=0;
+        state->unk_5C=0; state->unk_6C=0;
+        state->unk_70=0;
     }
-    surface=*(int *)(state+0x40);
+    surface=state->surface;
     for (row=0; row<8; ++row) {
         for (column=0; column<8; ++column) {
-            first.f[0]=*(float *)(state+0x54)-*(float *)(state+0x50);
-            first.f[1]=*(float *)(state+0x64)-*(float *)(state+0x60);
+            first.f[0]=*(float *)&state->unk_54-state->unk_50;
+            first.f[1]=*(float *)&state->unk_64-state->unk_60;
             first.f[2]=0; first.f[3]=1.0f;
-            second.f[0]=*(float *)(state+0x58)-*(float *)(state+0x5c);
-            second.f[1]=*(float *)(state+0x68)-*(float *)(state+0x6c);
+            second.f[0]=*(float *)&state->unk_58-state->unk_5C;
+            second.f[1]=*(float *)&state->unk_68-state->unk_6C;
             second.f[2]=0; second.f[3]=1.0f;
             columnWeight=(float)column*0.14285715f;
             FastVecScale(&first,&first,columnWeight);
             FastVecScale(&second,&second,columnWeight);
-            left.f[0]=*(float *)(state+0x50); left.f[1]=*(float *)(state+0x60);
+            left.f[0]=state->unk_50; left.f[1]=state->unk_60;
             left.f[2]=0; left.f[3]=1.0f;
             FastVecAdd(&left,&left,&first);
-            right.f[0]=*(float *)(state+0x5c); right.f[1]=*(float *)(state+0x6c);
+            right.f[0]=state->unk_5C; right.f[1]=state->unk_6C;
             right.f[2]=0; right.f[3]=1.0f;
             FastVecAdd(&right,&right,&second);
             FastVecSub(&right,&right,&left);
@@ -565,7 +583,7 @@ void surface_grid_build_control(Moby *moby)
             FastVecAdd(&left,&left,&right);
             g_surface_grid_built_points[surface*64+row*8+column].x=left.f[0];
             g_surface_grid_built_points[surface*64+row*8+column].y=left.f[1];
-            g_surface_grid_built_points[surface*64+row*8+column].z=*(float *)(state+0x70);
+            g_surface_grid_built_points[surface*64+row*8+column].z=state->unk_70;
         }
     }
 }

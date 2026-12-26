@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FuseVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+} FuseVars;
+
 extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength(void *, void *);
 extern float ApproachValue(float *, float, float);
@@ -11,18 +18,18 @@ extern void anim_start_immediate(void *, int, int);
 /* Counts the object's fuse down. When it runs out the object explodes with a sound and effect and resets. */
 void fuse_tick_explode(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    FuseVars *vars = moby->pvars;
     float position[4] __attribute__((aligned(16)));
     float zero = 0.0f;
     float step = moby_update_aim_target_strength(moby, moby_get_hit(moby, 0x10000, 0));
     u16 flags;
-    ApproachValue((float *)(vars + 0x20), zero, step);
-    if (*(float *)(vars + 0x20) <= zero) {
+    ApproachValue(&vars->unk_20, zero, step);
+    if (vars->unk_20 <= zero) {
         SetDeathBits(moby, 0, 3);
         PlayMobySound(1, 0, (char *)moby);
         moby_set_state(moby, 1, -1);
         flags = moby->flags;
-        moby->hit_slot = 255;
+        moby->hit_slot = MOBY_NO_HIT;
         flags |= 0x41;
         moby->collision = 0;
         flags &= 0xEFFF;

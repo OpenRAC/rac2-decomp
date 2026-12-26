@@ -4,11 +4,10 @@
 
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct { f32 f[4]; } __attribute__((aligned(16))) V4;
 typedef struct { s32 f00; u8 p04[8]; s32 f0C; V4 v10; } N;
 typedef struct { u8 p00[0x10]; V4 v10; u8 p20[0x48]; N *f68; u8 p6C[0x54]; V4 vC0; } X;
-typedef struct { u8 p0[0x150]; V4 v150; u8 p160[0x2294-0x160]; s32 i2294; } TrailHero;
-extern TrailHero g_hero_state;
 extern s32 g_game_time __attribute__((sda));
 extern f32 math_random_angle(void), FastCos(f32), FastSin(f32);
 extern f32 math_random_float_range(f32, f32);
@@ -42,9 +41,9 @@ void beam_spawn_trail_particles_pal(X *beam) {
     spark_vel.f[2] = 0.0f;
     spark_vel.f[2] = -math_random_float_range(0.01f, 0.03f);
     matrix_mul_vec3(&spark_vel, &spark_vel, &beam->vC0);
-    FastVecAdd(&spark_vel, &spark_vel, &g_hero_state.v150);
+    FastVecAdd(&spark_vel, &spark_vel, (V4 *)g_hero.motion.platform_carry);
     qcopy(&origin, &beam->v10);
-    if (g_hero_state.i2294 == 0x7B) {
+    if (g_hero.state.current == HERO_STATE_CHARGE_BOOTS) {
         if (g_game_time % 3 == 0) {
             part_spawn_trailing_spark(&origin, &spark_vel, 0x4F007FFF, 0x1FFFFFFF, 8, 1, 10000.0f);
         }
@@ -75,13 +74,13 @@ void beam_spawn_trail_particles_pal(X *beam) {
     spark_vel.f[1] = 0.0f;
     matrix_mul_vec3(&spark_vel, &spark_vel, &beam->vC0);
     spark_vel.f[2] = 0.025f;
-    FastVecAdd(&spark_vel, &spark_vel, &g_hero_state.v150);
-    if (g_hero_state.i2294 == 8) {
+    FastVecAdd(&spark_vel, &spark_vel, (V4 *)g_hero.motion.platform_carry);
+    if (g_hero.state.current == HERO_STATE_PACK_GLIDE) {
         tint = 0xA0A0A0;
         size_scale = 1.0165f;
         spark_vel.f[2] -= 0.10000001f;
     }
-    if (g_hero_state.i2294 == 0x7B) {
+    if (g_hero.state.current == HERO_STATE_CHARGE_BOOTS) {
         tint = 0xA0A0A0;
         size_scale = 1.037f;
         spark_vel.f[2] -= 0.060000002f;
@@ -91,10 +90,10 @@ void beam_spawn_trail_particles_pal(X *beam) {
     if (trail->f0C) {
         step_len = fast_vec_dist(&trail->v10, &origin) * 0.16667f;
         FastVecSub(&delta, &trail->v10, &origin);
-        move_state = g_hero_state.i2294;
+        move_state = g_hero.state.current;
         step_count = 4;
-        if (move_state == 8) step_count = 2;
-        if (move_state == 0x7B) step_count = 1;
+        if (move_state == HERO_STATE_PACK_GLIDE) step_count = 2;
+        if (move_state == HERO_STATE_CHARGE_BOOTS) step_count = 1;
         for (i = 1; i < step_count; i++) {
             vec_scale_to_length(&step_pos, &delta, step_len * (f32)i);
             FastVecAdd(&step_pos, &origin, &step_pos);

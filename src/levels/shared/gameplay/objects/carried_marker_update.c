@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 
-extern char g_hero_state[];
 extern char *g_carried_marker_cam_slot __attribute__((sda));
 extern float g_carried_marker_radius __attribute__((sda));
 extern float g_carried_marker_override_x __attribute__((sda));
@@ -45,16 +46,16 @@ void carried_marker_update(char *obj) {
     default:
         return;
     }
-    if (FLD(g_hero_state, int, 0x2294) == 0x31 && (held_object = FLD(g_hero_state, char *, 0x1830)) != 0) {
+    if (g_hero.state.current == HERO_STATE_RIDE && (held_object = g_hero.ship_moby) != 0) {
         vec_build_spherical_offset(marker_offset, g_carried_marker_radius, FLD(held_object, float, 0xF8), -FLD(held_object, float, 0xF4) * 0.5f);
-        FastVecAdd(marker_pos, marker_offset, FLD(g_hero_state, char *, 0x1830) + 0x10);
+        FastVecAdd(marker_pos, marker_offset, g_hero.ship_moby->position);
         if (g_carried_marker_cam_slot == 0) {
             g_carried_marker_cam_slot = cam_alloc_override_slot(5);
             if (g_carried_marker_cam_slot == 0) {
                 return;
             }
         }
-        if (FLD(FLD(g_hero_state, char *, 0x1830), s16, 0xAA) == MOBY_CLASS_GLIDER) {
+        if (FLD((char *)g_hero.ship_moby, s16, 0xAA) == MOBY_CLASS_GLIDER) {
             FLD(g_carried_marker_cam_slot, float, 0) = g_carried_marker_override_x;
             FLD(g_carried_marker_cam_slot, float, 0xC) = -1.0f;
             FLD(g_carried_marker_cam_slot, float, 8) = -1.0f;

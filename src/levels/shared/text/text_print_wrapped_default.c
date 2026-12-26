@@ -314,7 +314,7 @@ void moby_reset_action_state(Moby *moby)
         return;
     func_L05_0037B838(moby);
     moby->draw_dist = 0;
-    moby->flags = moby->flags | 3;
+    moby->flags = moby->flags | (MOBY_HIDDEN | MOBY_NO_UPDATE);
     moby->update_dist = 0;
     moby->collision = 0;
     *(int *)(state + 0x110) = 0;

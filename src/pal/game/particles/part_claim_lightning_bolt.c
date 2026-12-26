@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -30,7 +31,6 @@ typedef struct RecordView {
     unsigned char tail_AC[4];
 } RecordView;
 extern RecordView g_lightning_bolts[];
-extern char g_hero_target_point[];
 extern float math_random_float_range(float low, float high);
 extern float math_random_signed_float_range(float low, float high);
 extern void vec_clear_128(void *p);
@@ -48,7 +48,7 @@ void part_claim_lightning_bolt_pal(char *owner, char *src, int timer)
         if (slot->w_9C != 0)
             continue;
         slot->w_9C = (int)owner;
-        *(Rac2TI128 *)((char *)slot + 0x20) = *(Rac2TI128 *)g_hero_target_point;
+        *(Rac2TI128 *)((char *)slot + 0x20) = *(Rac2TI128 *)g_hero.motion.body_center;
         *(Rac2TI128 *)((char *)slot + 0x40) = *(Rac2TI128 *)src;
         slot->f_50 = math_random_float_range(-3.14159274f, 3.14159274f);
         slot->f_54 = math_random_float_range(-3.14159274f, 3.14159274f);

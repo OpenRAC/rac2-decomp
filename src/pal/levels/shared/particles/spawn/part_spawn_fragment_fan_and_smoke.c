@@ -1,8 +1,7 @@
 /* func_PAL_L00_003A7A68, the PAL copy of func_L00_003A4480: the same C, where expr 0.016666668f becomes 0.020000001f; scale D_L00_001AF63C; rename func_002C16C0 becomes func_PAL_002C23B8. */
 #include "common.h"
+#include "structs/hero.h"
 typedef int HeroQ __attribute__((mode(TI)));
-typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
-extern Hero g_hero_state;
 typedef int VectorBits __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -45,7 +44,7 @@ void part_spawn_fragment_fan_and_smoke_pal(char *moby)
     matrix_mul_vec3(base, base, moby + 0xC0);
     FastVecAdd(origin, moby + 0x10, base);
     *(unsigned char *)(moby + 0xBC) = 5;
-    math_apply_axis_rotation_to_quat(base, &g_hero_state.f[460], &g_hero_state.f[464], 0.34906590f);
+    math_apply_axis_rotation_to_quat(base, g_hero.basis, g_hero.basis[1], 0.34906590f);
     qcopy(direction, base);
     for (count = 0; count < 20; count++) {
         char *fragment;
@@ -67,16 +66,16 @@ void part_spawn_fragment_fan_and_smoke_pal(char *moby)
             *(int *)(fragment + 0xC) = 0x307F7F7F;
         }
         if (math_fabs(angle) > 0.00001f) {
-            math_build_axis_angle_quat(rotation, &g_hero_state.f[460], angle);
+            math_build_axis_angle_quat(rotation, g_hero.basis, angle);
             vec_rotate_by_quaternion(direction, base, rotation);
         }
     }
     angle = 0.0f;
-    math_apply_axis_rotation_to_quat(base, &g_hero_state.f[460], &g_hero_state.f[464], g_fragment_fan_angle * 0.017453294f);
+    math_apply_axis_rotation_to_quat(base, g_hero.basis, g_hero.basis[1], g_fragment_fan_angle * 0.017453294f);
     qcopy(direction, base);
     qzero_nc(drift);
-    if (g_hero_state.i[208])
-        FastVecScale(drift, &g_hero_state.f[68], 1.7f);
+    if (g_hero.grounded_frames)
+        FastVecScale(drift, g_hero.motion.displacement, 1.7f);
     for (count = 0; count < 20; count++) {
         unsigned int color;
         int spin;
@@ -95,7 +94,7 @@ void part_spawn_fragment_fan_and_smoke_pal(char *moby)
         part_spawn_cloud_pal(jitter, velocity, color, g_fragment_cloud_alpha, g_fragment_cloud_color, spin,
                       size, g_fragment_spawn_param_a, g_fragment_spawn_param_b, 0.0f, 0.0f);
         if (math_fabs(angle) > 0.00001f) {
-            math_build_axis_angle_quat(rotation, &g_hero_state.f[460], angle);
+            math_build_axis_angle_quat(rotation, g_hero.basis, angle);
             vec_rotate_by_quaternion(direction, base, rotation);
         }
     }

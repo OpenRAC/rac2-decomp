@@ -1,8 +1,13 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef struct { char pad[12]; int active; char gap[4]; unsigned char links[8]; } PathSearchNode;
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawMobyLinkQuadsVars {
+    /* 0x00 */ u8 pad_00[0x4A];
+    /* 0x4A */ s16 unk_4A;
+} DrawMobyLinkQuadsVars;
 
 extern void func_00282CF0_9(char *local, char *first, char *second);
 
@@ -79,7 +84,6 @@ extern float math_random_angle(void);
 extern float math_random_signed_float_range(float, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void func_002A0F48(void *);
-extern char *g_hero_moby;
 extern int CollLine(void *, void *, int, void *, int);
 extern void reflect_vector(void *, void *, void *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float,
@@ -121,7 +125,7 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
         moby->rot[2] = math_random_angle();
         moby->rot[1] = math_random_angle();
         moby->rot[0] = math_random_angle();
-        moby->scale = *(float *)(moby->pclass + 0x24) * 0.5f;
+        moby->scale = moby->pclass->scale * 0.5f;
         qcopy(moby->position, position);
         vec_scale_to_length(vars, velocity, speed);
         qcopy(&vars->backup, vars);
@@ -144,9 +148,9 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
 
         *(ProjectileQuad *)step = 0;
         step[2] = 0.1333333333f;
-        *(ProjectileQuad *)near = *(ProjectileQuad *)(g_hero_moby + 0x10);
+        *(ProjectileQuad *)near = *(ProjectileQuad *)g_hero.moby->position;
         near[2] = *(float *)((char *)position + 8);
-        if (CollLine(near, position, 0, g_hero_moby, 0)) {
+        if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = ref_L00_003A98E8_0.moby;
             if (hit == 0
                 || (*(short *)(hit + 0xAA) != 0xC87 && *(short *)(hit + 0xAA) != 0xECC)) {
@@ -287,12 +291,12 @@ void DrawMobyLinkQuads(Moby *moby)
 {
     MobyLinkQuad q;
     LinkQuadVector left, right, diff, pos, tmp;
-    char *vars = moby->pvars;
+    DrawMobyLinkQuadsVars *vars = moby->pvars;
     Moby *other;
     int n, i;
 
     n = 0;
-    while (n < 9 && (other = g_moby_link_lists[*(short *)(vars + 0x4A)][n++]) != 0) {
+    while (n < 9 && (other = g_moby_link_lists[vars->unk_4A][n++]) != 0) {
         if (other->state == 6 && other != moby && other
             && other->oclass == moby->oclass) {
             *(TI128_ADA30 *)pos = *(TI128_ADA30 *)moby->position;
@@ -357,7 +361,6 @@ typedef struct {
     ArcVector unknown30;
     ArcVector normal;
 } ArcCollision;
-extern ArcHero g_hero_state;
 extern int g_game_l00_mode MACRO_ADDR;
 extern ArcCollision g_collision_result;
 extern float g_camera_l00_position[];
@@ -384,24 +387,24 @@ int PredictMineImpact(char *motion, char *object, int mode)
     ArcVector previous;
     ArcVector probe;
     int timer;
-    ArcHero *hero = &g_hero_state;
+    Hero *hero = &g_hero;
     int i;
     char *vars;
 
-    if (hero->state == 0x6F)
+    if (((ArcHero *)hero)->state == 0x6F)
         return 0;
     if (g_game_l00_mode != 0)
         return 0;
     qcopy(previous, object + 0x10);
     if (*(unsigned char *)(object + 0x20) == 1) {
-        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(hero->facingX, hero->facingY))) * 0.859039f;
-        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(hero->facingX, hero->facingY))) * 0.859039f;
+        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(((ArcHero *)hero)->facingX, ((ArcHero *)hero)->facingY))) * 0.859039f;
+        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(((ArcHero *)hero)->facingX, ((ArcHero *)hero)->facingY))) * 0.859039f;
         *(int *)&position[2] = 0;
-        FastVecAdd(position, position, hero->pos);
+        FastVecAdd(position, position, ((ArcHero *)hero)->pos);
         position[2] = position[2] + 0.49082f;
         qcopy(velocity, motion);
-        if (hero->ground != 0 && moby_get_private_value_2(hero->ground) != 0 && mode != 0) {
-            FastVecAdd(velocity, velocity, hero->displacement);
+        if (((ArcHero *)hero)->ground != 0 && moby_get_private_value_2(((ArcHero *)hero)->ground) != 0 && mode != 0) {
+            FastVecAdd(velocity, velocity, ((ArcHero *)hero)->displacement);
         }
         timer = 120;
     } else {
@@ -418,8 +421,8 @@ int PredictMineImpact(char *motion, char *object, int mode)
         }
     }
     {
-        ArcHero *player = &g_hero_state;
-        Moby *moby = player->moby;
+        Hero *player = &g_hero;
+        Moby *moby = ((ArcHero *)player)->moby;
 
         *(ArcQuad *)probe = *(ArcQuad *)moby->position;
         probe[2] = position[2];

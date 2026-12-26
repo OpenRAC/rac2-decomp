@@ -1,26 +1,12 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
 /* Select one of three measured pointer slots for the requested kind. */
-extern void *g_hero_moby;
 
-extern void *g_attachment_owner_b;
 
-extern void *g_attachment_owner_a;
 
-typedef unsigned char u8;
-typedef short s16;
-typedef int s32;
-typedef float f32;
 
-/* Player state fields used when adjusting health. */
-typedef struct {
-    u8 pad00[0x22B4];
-    u8 mode;
-    u8 pad01[0x24CC - 0x22B5];
-    s32 health;
-} PlayerHealthState;
-extern PlayerHealthState g_hero_state;
 /* The scaling index is a signed halfword at player-stats offset 0x18. */
 extern s32 g_player_stats[] __attribute__((sda));
 /* Five damage multipliers copied into a local lookup table. */
@@ -54,8 +40,8 @@ void AdjustPlayerHealth(int amount)
     if (amount == 0)
         return;
     damage = amount;
-    mode = g_hero_state.mode;
-    if (mode == 0 && amount > 0) {
+    mode = g_hero.vehicle_mode;
+    if (mode == HERO_AS_RATCHET && amount > 0) {
         level = *(s16 *)((u8 *)g_player_stats + 0x18);
         level = level < 5 ? level : 4;
         level = level > -1 ? level : 0;
@@ -63,9 +49,9 @@ void AdjustPlayerHealth(int amount)
         damage = FloatToInt(IntToFloat(amount) * scale.scale[level] + 0.5f);
         damage = damage > mode ? damage : 1;
     }
-    g_hero_state.health -= damage;
-    if (g_hero_state.health < 0)
-        g_hero_state.health = 0;
+    g_hero.health.hp -= damage;
+    if (g_hero.health.hp < 0)
+        g_hero.health.hp = 0;
     module_l00_call_handler_with_arg_4(360);
 }
 
@@ -73,11 +59,11 @@ void AdjustPlayerHealth(int amount)
 void *attachment_get_owner_by_kind(int kind)
 {
     if (kind == 0 || kind == 2 || kind == 3 || kind == 4 || kind == 5)
-        return g_hero_moby;
+        return g_hero.moby;
     if (kind == 1)
-        return g_attachment_owner_b;
+        return g_hero.items[3].moby2;
     if (kind == 6)
-        return g_attachment_owner_a;
+        return g_hero.items[0].moby;
     return 0;
 }
 

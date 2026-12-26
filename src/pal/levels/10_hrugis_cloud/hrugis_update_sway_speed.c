@@ -2,6 +2,14 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct HrugisUpdateSwaySpeedVars {
+    /* 0x00 */ u8 pad_00[0x2CC];
+    /* 0x2CC */ f32 unk_2CC;
+    /* 0x2D0 */ f32 unk_2D0;
+} HrugisUpdateSwaySpeedVars;
+
 extern u8 *moby_get_motion_data(u8 *);
 extern f32 FastSin(f32);
 extern f32 FastCos(f32);
@@ -35,24 +43,24 @@ extern u8 func_L10_00423780(void);
 
 /* Raises the boss sway speeds in state 1 and lowers them in state 2, within limits (PAL copy of hrugis_update_sway_speed). */
 void hrugis_update_sway_speed_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    HrugisUpdateSwaySpeedVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 1:
-        *(f32 *)(vars + 0x2CC) = *(f32 *)(vars + 0x2CC) + 5.5850545e-05f;
-        *(f32 *)(vars + 0x2D0) = *(f32 *)(vars + 0x2D0) + 5.5850545e-05f;
-        if (*(f32 *)(vars + 0x2CC) > 0.027925273f)
-            *(f32 *)(vars + 0x2CC) = 0.027925273f;
-        if (*(f32 *)(vars + 0x2D0) > 0.013962637f)
-            *(f32 *)(vars + 0x2D0) = 0.013962637f;
+        vars->unk_2CC = vars->unk_2CC + 5.5850545e-05f;
+        vars->unk_2D0 = vars->unk_2D0 + 5.5850545e-05f;
+        if (vars->unk_2CC > 0.027925273f)
+            vars->unk_2CC = 0.027925273f;
+        if (vars->unk_2D0 > 0.013962637f)
+            vars->unk_2D0 = 0.013962637f;
         break;
     case 2:
-        *(f32 *)(vars + 0x2CC) = *(f32 *)(vars + 0x2CC) - 8.377582e-05f;
-        *(f32 *)(vars + 0x2D0) = *(f32 *)(vars + 0x2D0) - 8.377582e-05f;
-        if (*(f32 *)(vars + 0x2CC) < 0.0f)
-            *(f32 *)(vars + 0x2CC) = 0.0f;
-        if (*(f32 *)(vars + 0x2D0) < 0.0f)
-            *(f32 *)(vars + 0x2D0) = 0.0f;
+        vars->unk_2CC = vars->unk_2CC - 8.377582e-05f;
+        vars->unk_2D0 = vars->unk_2D0 - 8.377582e-05f;
+        if (vars->unk_2CC < 0.0f)
+            vars->unk_2CC = 0.0f;
+        if (vars->unk_2D0 < 0.0f)
+            vars->unk_2D0 = 0.0f;
         break;
     }
 }

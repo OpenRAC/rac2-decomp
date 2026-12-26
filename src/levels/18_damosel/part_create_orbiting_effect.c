@@ -1,6 +1,56 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselRobotVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x6A];
+    /* 0x90 */ f32 unk_90;
+    /* 0x94 */ f32 unk_94;
+    /* 0x98 */ u8 pad_98[0x4];
+    /* 0x9C */ f32 unk_9C;
+    /* 0xA0 */ u8 pad_A0[0x8];
+    /* 0xA8 */ s32 unk_A8;
+    /* 0xAC */ u8 pad_AC[0x64];
+    /* 0x110 */ f32 unk_110;
+    /* 0x114 */ f32 unk_114;
+    /* 0x118 */ f32 unk_118;
+    /* 0x11C */ f32 unk_11C;
+    /* 0x120 */ f32 unk_120;
+    /* 0x124 */ u8 pad_124[0x18];
+    /* 0x13C */ f32 unk_13C;
+    /* 0x140 */ u8 pad_140[0x4];
+    /* 0x144 */ f32 unk_144;
+    /* 0x148 */ u8 pad_148[0x4];
+    /* 0x14C */ s32 unk_14C;
+    /* 0x150 */ u8 pad_150[0x8];
+    /* 0x158 */ void *unk_158;
+    /* 0x15C */ void *unk_15C;
+    /* 0x160 */ u8 pad_160[0x5B8];
+    /* 0x718 */ s32 unk_718;
+    /* 0x71C */ s32 unk_71C;
+    /* 0x720 */ f32 turn_speed;
+    /* 0x724 */ u8 pad_724[0x8];
+    /* 0x72C */ f32 unk_72C;
+    /* 0x730 */ s32 unk_730;
+    /* 0x734 */ u8 pad_734[0x30];
+    /* 0x764 */ s16 unk_764;
+    /* 0x766 */ u8 pad_766[0x6];
+    /* 0x76C */ s16 unk_76C;
+} DamoselRobotVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TwoVars {
+    /* 0x00 */ u32 cuboid_index_00;
+    /* 0x04 */ u32 cuboid_index_04;
+    /* 0x08 */ u32 unk_08;
+    /* 0x0C */ u16 unk_0C;
+    /* 0x0E */ u16 timer;
+} TwoVars;
 
 extern s32 FastDecTimer(s16 *timer);
 extern s32 subtitle_request_voice_line(s32 key, s32 selection);
@@ -11,8 +61,6 @@ extern void value_set_entry_by_index(s32 first, s32 second);
 extern u16 g_two_step_trigger_flag;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern u8 g_hero_position[];
-extern u8 g_hero_state[];
 extern u32 g_two_step_trigger_step[] __attribute__((sda));
 
 typedef int u128 __attribute__((mode(TI)));
@@ -103,42 +151,42 @@ void part_update_orbiting_effect(char *effect)
 
 /* Watches the hero in two steps, first for one action and then for another, and then triggers an event with a sound. */
 void two_step_hero_trigger_update(Moby *moby) {
-    u8 *vars;
+    TwoVars *vars;
     u32 step;
     u8 state_byte;
 
     vars = moby->pvars;
     if (moby->state == 0) {
         moby->update_dist = 0xFF;
-        *(u16 *)(vars + 0xE) = 0x28;
-        *(u16 *)(vars + 0xC) = 0;
+        vars->timer = 0x28;
+        vars->unk_0C = 0;
         moby->state = 1;
     }
     if (g_two_step_trigger_flag != 0)
         goto after;
     if (g_map_overlay_flag[0] != 0) {
-        if (FastDecTimer((s16 *)(vars + 0xE)) != 0)
+        if (FastDecTimer((s16 *)&vars->timer) != 0)
             subtitle_request_voice_line(0xA27, 0x7E);
     }
 after:
     state_byte = moby->state;
     if (state_byte != 1)
         goto end;
-    step = *(u32 *)(vars + 0x8);
+    step = vars->unk_08;
     switch (step) {
     case 0: {
-        u8 *hero = g_hero_position;
-        if (IsPointInCuboid(hero, *(u32 *)(vars + 0)) != 0) {
+        u8 *hero = &g_hero.motion;
+        if (IsPointInCuboid(hero, vars->cuboid_index_00) != 0) {
             if (*(u32 *)(hero + 0x221C) == 15)
-                *(u32 *)(vars + 8) = state_byte;
+                vars->unk_08 = state_byte;
         }
         break;
     }
     case 1: {
-        u8 *hero = g_hero_state;
+        u8 *hero = &g_hero;
         if (*(u32 *)(hero + 0x2294) == 0x3E) {
-            *(u32 *)(vars + 8) = 0;
-        } else if (IsPointInCuboid(hero + 0x80, *(u32 *)(vars + 4)) != 0) {
+            vars->unk_08 = 0;
+        } else if (IsPointInCuboid(hero + 0x80, vars->cuboid_index_04) != 0) {
             if (g_item_enabled_flags[7] == 0) {
                 g_item_enabled_flags[7] = step;
                 snd_play_from_global_bank(1, 0, 0);
@@ -180,44 +228,44 @@ extern void moby_set_state(u8 *, int, int);
 
 /* Sets up the robot enemy: its speeds, turning and bounce values, a random spin direction and its starting behaviour. */
 void robot_init(Moby *object) {
-    u8 *vars = object->pvars;
+    DamoselRobotVars *vars = object->pvars;
     float turn_degrees, turn_speed;
 
-    vars[0x70] = 9;
-    *(int *)(vars + 0xA8) = 4;
-    *(float *)(vars + 0x90) = 0.8f;
-    *(float *)(vars + 0x94) = 0.9f;
-    *(float *)(vars + 0x9C) = 0.4f;
-    if (*(short *)(vars + 0x24) == 0) {
-        *(short *)(vars + 0x24) = 16;
-        *(float *)(vars + 0x20) = 16;
+    ((u8 *)vars)[0x70] = 9;
+    vars->unk_A8 = 4;
+    vars->unk_90 = 0.8f;
+    vars->unk_94 = 0.9f;
+    vars->unk_9C = 0.4f;
+    if (vars->unk_24 == 0) {
+        vars->unk_24 = 16;
+        vars->unk_20 = 16;
     }
-    vars[0x28] = 3;
-    *(float *)(vars + 0x144) = 0.25f;
-    *(float *)(vars + 0x110) = 0.8f;
-    *(float *)(vars + 0x13C) = 0.0055555556900799274f;
-    *(float *)(vars + 0x114) = 0.5f;
-    *(float *)(vars + 0x118) = 0.5f;
-    *(float *)(vars + 0x11C) = 2.0f;
-    *(float *)(vars + 0x120) = 1.5707964897155762f;
+    ((u8 *)vars)[0x28] = 3;
+    vars->unk_144 = 0.25f;
+    vars->unk_110 = 0.8f;
+    vars->unk_13C = 0.0055555556900799274f;
+    vars->unk_114 = 0.5f;
+    vars->unk_118 = 0.5f;
+    vars->unk_11C = 2.0f;
+    vars->unk_120 = 1.5707964897155762f;
     moby_set_controller_speed_limits(object, 0.0033333334140479565f, 0.10000000894069672f,
                   0.0034906589426100254f, 0.20943954586982727f);
-    *(u8 **)(vars + 0x158) = vars + 0x680;
-    *(u8 **)(vars + 0x15C) = vars + 0x600;
+    vars->unk_158 = (u8 *)vars + 0x680;
+    vars->unk_15C = (u8 *)vars + 0x600;
     turn_degrees = math_random_float_range(5.0f, 20.0f);
     if (math_random_int_below(2) != 0)
         turn_speed = turn_degrees * -0.01745329424738884f;
     else
         turn_speed = turn_degrees * 0.01745329424738884f;
-    *(float *)(vars + 0x720) = turn_speed;
-    *(int *)(vars + 0x14C) = *(int *)(vars + 0x718);
-    if (*(int *)(vars + 0x71C) != -1)
-        *(int *)(vars + 0x730) = path_build_route_nodes(object,
-            *(int *)(vars + 0x71C), vars + 0x200, 0x20);
-    *(short *)(vars + 0x76C) = math_random_int_below(2);
-    *(float *)(vars + 0x72C) = math_random_float_range(5.0f, 7.0f);
+    vars->turn_speed = turn_speed;
+    vars->unk_14C = vars->unk_718;
+    if (vars->unk_71C != -1)
+        vars->unk_730 = path_build_route_nodes(object,
+            vars->unk_71C, (u8 *)vars + 0x200, 0x20);
+    vars->unk_76C = math_random_int_below(2);
+    vars->unk_72C = math_random_float_range(5.0f, 7.0f);
     object->parts_left |= 1 << math_random_int_below(6);
-    switch (*(short *)(vars + 0x764)) {
+    switch (vars->unk_764) {
     case 1:
         protopet_reset_to_start_anim(object);
         break;
@@ -230,7 +278,7 @@ void robot_init(Moby *object) {
 /* Handles hits on the robot enemy: damages or ignores the thing it touched, destroys it if it falls too low, and draws its shadow. */
 void robot_handle_hits(Moby *moby)
 {
-    char *vars = moby->pvars;
+    DamoselRobotVars *vars = moby->pvars;
     char *hit_info = moby_get_hit(moby, 0x10000, 1);
     int old_anim;
     float world_pos[4] __attribute__((aligned(16)));
@@ -244,7 +292,7 @@ void robot_handle_hits(Moby *moby)
         } else if (hit_class == MOBY_CLASS_EXTERMIBOT_LEGS || hit_class == 0xF9E /* moby class 3998 */) *(float *)(hit_info + 0x2C) = 0;
     }
     old_anim = moby->prev_state;
-    moby_apply_damage_to_object(moby, vars + 0x60, 0);
+    moby_apply_damage_to_object(moby, (char *)vars + 0x60, 0);
     if (moby->state == 9 &&
         (moby->prev_state == 9 || moby->prev_state == 4 || moby->prev_state == 3))
         moby->prev_state = old_anim;
@@ -254,9 +302,9 @@ void robot_handle_hits(Moby *moby)
         return;
     }
     *(u128 *)offset = 0;
-    offset[2] = *(float *)(vars + 0x114) + *(float *)(vars + 0x110);
+    offset[2] = vars->unk_114 + vars->unk_110;
     *(u128 *)offset_temp = *(u128 *)offset;
     FastVecAdd(world_pos, moby->position, offset_temp);
-    coll_sweep_from_object(moby, world_pos, *(float *)(vars + 0x110) + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
+    coll_sweep_from_object(moby, world_pos, vars->unk_110 + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
     if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
 }

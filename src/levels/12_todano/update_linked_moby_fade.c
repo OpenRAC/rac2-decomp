@@ -1,4 +1,15 @@
 #include "common.h"
+#include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateLinkedMobyFadeVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ u8 pad_08[0x4];
+    /* 0x0C */ s16 unk_0C;
+    /* 0x0E */ s16 unk_0E;
+    /* 0x10 */ s32 sound;
+} UpdateLinkedMobyFadeVars;
 
 extern s32 flag_is_third_pending_set(void);
 extern void snd_stop_voice(s32);
@@ -39,15 +50,15 @@ extern s32 g_frame_l12_counter MACRO_ADDR;
 
 /* Shows a looping effect until the object it is linked to has been used up, then fades itself
    out and removes itself. */
-void UpdateLinkedMobyFade(u8 *object) {
-    u8 *state = *(u8 **)(object + 0x68);
+void UpdateLinkedMobyFade(Moby *object) {
+    UpdateLinkedMobyFadeVars *state = object->pvars;
     s32 delta;
     u16 index;
     s32 bits;
     TodanoObjectFlags *record;
 
     if (flag_is_third_pending_set()) goto kill;
-    index = *(u16 *)(object + 0xB2);
+    index = (u16)object->uid;
     record = &g_object_flags;
     if (record->flags[(s16)index]) goto kill;
     bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];
@@ -63,26 +74,26 @@ kill: {
         u8 *effect;
 
         g_level_event_flag_b[0] = 1;
-        INCREMENT_OBJECT_COUNTER(object);
-        id = *(s32 *)(state + 0x10);
+        INCREMENT_OBJECT_COUNTER((u8 *)object);
+        id = state->sound;
         if (id != -1) {
             effect = g_sound_state + id * 0x70;
             if (*(u8 **)(effect + 0x88) == object && effect[0x74])
                 snd_stop_voice(id);
         }
-        *(s32 *)(state + 0x10) = -1;
+        state->sound = -1;
         DeleteMoby(object);
         return;
     }
 
 dispatch:
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
-        object[0x20] = 1;
-        object[0x23] = 20;
-        *(u16 *)(object + 0x34) |= 0xA08;
-        *(s16 *)(state + 0xE) = -1;
-        *(f32 *)(state + 4) = 1.0f;
+        object->state = 1;
+        object->alpha = 20;
+        object->flags |= 0xA08;
+        state->unk_0E = -1;
+        state->unk_04 = 1.0f;
         set_moby_color(object, 0x80, 0x80, 0x80);
         break;
     case 1: {
@@ -90,9 +101,9 @@ dispatch:
         u16 index;
         s32 bits;
 
-        effect = g_sound_state + *(s32 *)(state + 0x10) * 0x70;
+        effect = g_sound_state + state->sound * 0x70;
         if (*(u8 **)(effect + 0x88) != object || !effect[0x74])
-            *(s32 *)(state + 0x10) = PlayMobySound(0, 4, object);
+            state->sound = PlayMobySound(0, 4, object);
         {
             s32 id = *(s32 *)state;
             u8 *linked;
@@ -110,9 +121,9 @@ dispatch:
                     goto update;
                 }
 activate: {
-                    *(f32 *)(state + 4) = 1.0f;
-                    object[0x20] = 2;
-                    INCREMENT_OBJECT_COUNTER(object);
+                    state->unk_04 = 1.0f;
+                    object->state = 2;
+                    INCREMENT_OBJECT_COUNTER((u8 *)object);
                 }
             }
         }
@@ -121,40 +132,40 @@ update:
         break;
     }
     case 2:
-        *(f32 *)(state + 4) -= g_guard_state_decrement;
-        if (*(f32 *)(state + 4) < 0.0f)
-            object[0x20] = 3;
+        state->unk_04 -= g_guard_state_decrement;
+        if (state->unk_04 < 0.0f)
+            object->state = 3;
         else
-            object[0x23] = FloatToInt(*(f32 *)(state + 4) * 20.0f);
+            object->alpha = FloatToInt(state->unk_04 * 20.0f);
         break;
     case 3: {
         s32 id;
         u8 *effect;
 
-        id = *(s32 *)(state + 0x10);
+        id = state->sound;
         if (id != -1) {
             effect = g_sound_state + id * 0x70;
             if (*(u8 **)(effect + 0x88) == object && effect[0x74])
                 snd_stop_voice(id);
         }
-        *(s32 *)(state + 0x10) = -1;
-        if (*(s16 *)(state + 0xE) != -1) {
-            gfx_free_point_light(*(s16 *)(state + 0xE));
-            *(s16 *)(state + 0xE) = -1;
+        state->sound = -1;
+        if (state->unk_0E != -1) {
+            gfx_free_point_light(state->unk_0E);
+            state->unk_0E = -1;
         }
         DeleteMoby(object);
         return;
     }
     }
     delta = 0xC0;
-    *(s16 *)(state + 0xC) += 0xC0;
-    if (*(s16 *)(state + 0xC) > 0x1000) {
-        *(s16 *)(state + 0xC) -= 0x1000;
+    state->unk_0C += 0xC0;
+    if (state->unk_0C > 0x1000) {
+        state->unk_0C -= 0x1000;
         delta = -0xF40;
-    } else if (*(s16 *)(state + 0xC) < 0) {
-        *(s16 *)(state + 0xC) += 0x1000;
+    } else if (state->unk_0C < 0) {
+        state->unk_0C += 0x1000;
         delta = 0x10C0;
     }
     if (!(g_frame_l12_counter << g_guard_alarm_bit_shift))
-        offset_moby_class_point_pairs(*(void **)(object + 0x24), delta, 0);
+        offset_moby_class_point_pairs(object->pclass, delta, 0);
 }

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int Q __attribute__((mode(TI)));
 typedef union { Q q; float f[4]; } V;
 #define I(p, o) (*(s32 *)((p) + (o)))
@@ -20,8 +21,6 @@ typedef struct { char pad[0x30]; s32 lo; s32 hi; } PriceTable;
 extern PriceTable g_vendor_l17_price_table;
 extern s32 g_vendor_price_low NOT_SDA, g_vendor_price_high NOT_SDA;
 #define PRICE_LT(m) (D_L17_001A7C8F ? (m) < D_L17_0028C584 : (m) < D_L17_0028C580)
-typedef struct { char pad[0x80]; char obj[0x60]; V pos; } HeroRecord;
-extern HeroRecord g_hero_state;
 extern void moby_reset_matching_effects(s32);
 extern void moby_set_state(s32, s32, s32);
 extern void moby_reset_vars_defaults(s32);
@@ -60,7 +59,7 @@ void UpdateBoltPurchaseMoby_us2(s32 obj) {
     moby_reset_matching_effects(obj);
     switch (B(obj, 0x20)) {
     case 0:
-        if (g_joint_destroy_flag) goto destroy;
+        if (D_001A7BDA) goto destroy;
         if (g_object_state_flags_g & 0x200) {
             s32 bolts = g_player_bolts;
             if (PRICE_LT(bolts)) moby_set_state(obj, 3, -1);
@@ -71,7 +70,7 @@ void UpdateBoltPurchaseMoby_us2(s32 obj) {
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero_state.obj, I(data, 0x120)) && req_push_queue(g_request_l17_queue, 0x89)) {
+        if (IsPointInCuboid((&g_hero.motion), I(data, 0x120)) && req_push_queue(g_request_l17_queue, 0x89)) {
             level_apply_index_for_key(obj);
             req_launch_queued(g_request_l17_queue);
             moby_set_state(obj, 2, -1);
@@ -143,7 +142,7 @@ void UpdateBoltPurchaseMoby_us2(s32 obj) {
             BUSY = 0;
             B(obj, 0x31) = 1;
             H(obj, 0x34) &= 0xfffe;
-            if (!g_joint_destroy_flag) {
+            if (!D_001A7BDA) {
                 {
                     s32 bolts = g_player_bolts;
                     g_player_bolts = bolts - (g_price_use_high_flag ? g_vendor_price_high : g_vendor_price_low);
@@ -172,14 +171,14 @@ destroy:
     active = 0;
     if (!B(obj, 0x43)) {
         active = 1;
-        if (vec_distance_xy(obj + 0x10, g_hero_state.obj) < 8.f
-            && FastDiffRots(F(obj, 0xf8), fast_arc_tan(g_hero_state.pos.f[0] - F(obj, 0x10),
-                                                         g_hero_state.pos.f[1] - F(obj, 0x14))) < 1.5707964897155762f) {
-            if (FastVecLength(g_hero_state.obj + 0x90) > .01f) I(data, 0x114) = 120;
+        if (vec_distance_xy(obj + 0x10, (&g_hero.motion)) < 8.f
+            && FastDiffRots(F(obj, 0xf8), fast_arc_tan(g_hero.motion.body_center[0] - F(obj, 0x10),
+                                                         g_hero.motion.body_center[1] - F(obj, 0x14))) < 1.5707964897155762f) {
+            if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) I(data, 0x114) = 120;
             else fast_dec_word_timer(data + 0x114);
         } else if (I(data, 0x114)) {
             I(data, 0x114) = 0;
-            qcopy((void *)(data + 0x100), &g_hero_state.pos);
+            qcopy((void *)(data + 0x100), (V *)g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(data + 0x118)) {
             I(data, 0x118) = FloatToInt(math_random_float_range(180.f, 300.f));
@@ -189,7 +188,7 @@ destroy:
             FastVecAdd(data + 0x100, data + 0x100, obj + 0x10);
         }
         if (I(data, 0x114)) {
-            qcopy(&target, &g_hero_state.pos);
+            qcopy(&target, (V *)g_hero.motion.body_center);
             speed = .04f;
         } else {
             qcopy(&target, (void *)(data + 0x100));

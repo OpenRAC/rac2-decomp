@@ -1,12 +1,12 @@
 #include "names.h"
 /* func_PAL_002FEC30, the PAL copy of func_002FDBD8: the same C. */
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_PAL_002FEC30 (from 002FC8D0.c): two textured quads at ORIGIN, turned to face
    DIRECTION and spun in opposite senses, drawn with textures 17 and 18.  Its own
    -G8 unit, as for func_002FD828 and func_002FDF40. */
 
-extern int g_hero_current_state NOT_SDA;
 extern int ref_L00_002FDBD8_00;
 extern int g_billboard_pair_spin_ticks[] __attribute__((sda));
 extern int g_billboard_pair_default_colors[2] __attribute__((sda));
@@ -36,9 +36,9 @@ void part_draw_spinning_billboard_pair_pal(float *origin, float *direction, floa
     float angles[4];
     float spin[4];
     int n, i, odd;
-    if ((unsigned int)(g_hero_current_state - 23) < 2 || g_hero_current_state == 27 ||
-        g_hero_current_state == 25 || g_hero_current_state == 26 || g_hero_current_state == 111 ||
-        g_hero_current_state == 98 || ref_L00_002FDBD8_00 == 2) return;
+    if ((unsigned int)(g_hero.state.current - 23) < 2 || g_hero.state.current == HERO_STATE_LEDGE_JUMP ||
+        g_hero.state.current == HERO_STATE_LEDGE_SHIMMY_POSITIVE_YAW || g_hero.state.current == HERO_STATE_LEDGE_SHIMMY_NEGATIVE_YAW || g_hero.state.current == HERO_STATE_STAND_STILL ||
+        g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || ref_L00_002FDBD8_00 == 2) return;
     n = 0;
     do {
         odd = n & 1;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int HeroHistoryVector __attribute__((mode(TI)));
 typedef struct {
     char pad[0x1454];
@@ -35,8 +36,6 @@ typedef struct {
     char pad3[0xc];
     int buttons;
 } InputState;
-extern HeroFrame g_hero_state;
-extern char g_hero_state_block_2[];
 extern InputState g_pad_state;
 extern int FastDecTimer(void *);
 extern int hero_get_movement_mode_pal(void);
@@ -56,14 +55,14 @@ void UpdateHeroInputAndHistory_pal(void)
     HeroFrame *p;
     int bits;
 
-    qcopy(g_hero_state_block_2, g_hero_state_block_2 - 0x1fb0);
+    qcopy(((char *)&g_hero + 0x2030), ((char *)&g_hero + 0x2030) - 0x1fb0);
     if (g_pad_state.flags & 3) {
-        if (((TimerState *)(g_hero_state_block_2 - 0x2030))->timer <= 0)
-            ((TimerState *)(g_hero_state_block_2 - 0x2030))->timer = 1;
+        if (((TimerState *)(((char *)&g_hero + 0x2030) - 0x2030))->timer <= 0)
+            ((TimerState *)(((char *)&g_hero + 0x2030) - 0x2030))->timer = 1;
     } else {
-        FastDecTimer(g_hero_state_block_2 - 0xbdc);
+        FastDecTimer(((char *)&g_hero + 0x2030) - 0xbdc);
     }
-    p = &g_hero_state;
+    p = ((HeroFrame *)&g_hero);
     if (p->state == 16)
         p->timer = 0;
     {

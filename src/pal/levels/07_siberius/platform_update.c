@@ -2,6 +2,16 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusPlatformVars {
+    /* 0x00 */ u8 pad_00[0x88];
+    /* 0x88 */ f32 unk_88;
+    /* 0x8C */ u8 pad_8C[0x50];
+    /* 0xDC */ s32 unk_DC;
+    /* 0xE0 */ s32 unk_E0;
+} SiberiusPlatformVars;
+
 extern void moby_set_state(u8 *, int, int);
 extern float g_platform_scale_factor __attribute__((sda));
 extern float g_platform_motion_param __attribute__((sda));
@@ -21,20 +31,20 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 void platform_update_pal(Moby *moby)
 {
     float old_position[4], old_rotation[4], delta[4];
-    u8 *vars = moby->pvars;
+    SiberiusPlatformVars *vars = moby->pvars;
     float phase;
     qcopy(old_position, moby->position);
     qcopy(old_rotation, moby->rot);
-    moby->scale = *(float *)(moby->pclass + 0x24) * g_platform_scale_factor;
+    moby->scale = moby->pclass->scale * g_platform_scale_factor;
     switch (moby->state) {
     case 0:
-        moby->flags |= 0x1000;
-        *(float *)(vars + 0x88) = 9.0f;
-        *(int *)(vars + 0xDC) |= 1;
+        moby->flags |= MOBY_IS_TARGET;
+        vars->unk_88 = 9.0f;
+        vars->unk_DC |= 1;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        pushable_moby_update_pal(moby, g_platform_motion_param, vars + 0x50, g_platform_height_tolerance, g_platform_motion_param_b, *(int *)(vars + 0xE0));
+        pushable_moby_update_pal(moby, g_platform_motion_param, (u8 *)vars + 0x50, g_platform_height_tolerance, g_platform_motion_param_b, vars->unk_E0);
         lift_keep_height_pal(moby);
         break;
     }
@@ -46,5 +56,5 @@ void platform_update_pal(Moby *moby)
         moby->glow_color = PulseColor(g_platform_wave_param_a, g_platform_wave_param_b, phase - 3.1415927f);
     }
     FastVecSub(delta, moby->position, old_position);
-    mat_combine_and_store(vars + 0xA0, delta, old_rotation, moby->rot);
+    mat_combine_and_store((u8 *)vars + 0xA0, delta, old_rotation, moby->rot);
 }

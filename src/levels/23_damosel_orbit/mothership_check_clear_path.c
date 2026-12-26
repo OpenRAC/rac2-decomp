@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/mothership.h"
 
 /* func_L23_00418BC8 is a unit of its own: it reads $gp data and needs the opt-in quadword-copy
    profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt).
@@ -19,19 +20,19 @@ extern int CollLine(char *, char *, int, int, int);
 
 /* Walks from one point to another over the planet surface in small steps and says whether nothing blocks the way. */
 int mothership_check_clear_path(Moby *obj, TI128 *startPos, TI128 *endPos) {
-    char *state = obj->pvars;
+    MothershipVars *state = obj->pvars;
     TI128 points[6];
     int found;
 
     if (fast_vec_dist((float *)startPos, (float *)endPos) > 70.0f)
         return 0;
     points[0] = *endPos;
-    mothership_project_point_onto_surface((char *)&points[0], *(float *)(state + 0x54) + *(float *)(state + 0x50));
+    mothership_project_point_onto_surface((char *)&points[0], state->unk_54 + state->unk_50);
     FastVecSub((float *)&points[1], (float *)&points[0], (float *)startPos);
     vec_scale_to_length((float *)&points[1], (float *)&points[1], g_clear_path_check_length);
     points[4] = *startPos;
     points[2] = *startPos;
-    mothership_project_point_onto_surface((char *)&points[2], *(float *)(state + 0x54) + *(float *)(state + 0x50));
+    mothership_project_point_onto_surface((char *)&points[2], state->unk_54 + state->unk_50);
     found = 0;
     do {
         float d = fast_vec_dist((float *)&points[4], (float *)&points[0]);
@@ -42,10 +43,10 @@ int mothership_check_clear_path(Moby *obj, TI128 *startPos, TI128 *endPos) {
             vec_scale_to_length((float *)&points[5], (float *)&points[1], d);
             found = 1;
             FastVecAdd((float *)&points[3], (float *)&points[4], (float *)&points[5]);
-            mothership_project_point_onto_surface((char *)&points[3], *(float *)(state + 0x54) + *(float *)(state + 0x50));
+            mothership_project_point_onto_surface((char *)&points[3], state->unk_54 + state->unk_50);
         } else {
             FastVecAdd((float *)&points[3], (float *)&points[4], (float *)&points[1]);
-            mothership_project_point_onto_surface((char *)&points[3], *(float *)(state + 0x54) + *(float *)(state + 0x50));
+            mothership_project_point_onto_surface((char *)&points[3], state->unk_54 + state->unk_50);
         }
         if (CollLine((char *)&points[2], (char *)&points[3], 0x12, 0, 0) != 0)
             return 0;

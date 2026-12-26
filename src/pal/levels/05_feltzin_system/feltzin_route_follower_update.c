@@ -3,6 +3,19 @@
    2000000 becomes 1666667 and both random 180..240 delays are scaled by 5/6 for 50 Hz. */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FeltzinRouteFollowerUpdateVars {
+    /* 0x00 */ u8 pad_00[0x1B0];
+    /* 0x1B0 */ s32 unk_1B0;
+    /* 0x1B4 */ s32 unk_1B4;
+    /* 0x1B8 */ s32 unk_1B8;
+    /* 0x1BC */ s32 unk_1BC;
+    /* 0x1C0 */ s32 sound_1C0;
+    /* 0x1C4 */ s32 sound_1C4;
+    /* 0x1C8 */ s32 timer;
+} FeltzinRouteFollowerUpdateVars;
+
 typedef union { int q __attribute__((mode(TI))); float f[4]; } Vector;
 extern void *state_get_stored_pointer_value(void);
 extern void moby_init_spawned_effect_pal(void *);
@@ -34,7 +47,7 @@ typedef struct { u8 pad[0x11C]; int mode; } Movement;
 void feltzin_route_follower_update_pal(Moby *actor)
 {
     Vector direction, facing;
-    u8 *vars = actor->pvars;
+    FeltzinRouteFollowerUpdateVars *vars = actor->pvars;
     u8 *movement;
     char *path;
     int one, mode;
@@ -43,7 +56,7 @@ void feltzin_route_follower_update_pal(Moby *actor)
         if (state_get_stored_pointer_value() == 0)
             return;
         moby_init_spawned_effect_pal(actor);
-        if (*(int *)(vars + 0x1B4) != 0)
+        if (vars->unk_1B4 != 0)
             level_append_object((int)actor, (int)moby_reset_counters_and_flag, 0, 0);
         g_route_l05_flag = 0;
         return;
@@ -54,21 +67,21 @@ void feltzin_route_follower_update_pal(Moby *actor)
     path = g_gate_l05_path_table[g_gate_l05_path_index];
     one = 1;
     follower_set_state(actor, 11);
-    if (*(int *)(vars + 0x1B8) == 0) {
-        *(int *)(vars + 0x1B8) = one;
-        *(int *)(vars + 0x1BC) = one;
+    if (vars->unk_1B8 == 0) {
+        vars->unk_1B8 = one;
+        vars->unk_1BC = one;
         qcopy(actor->position, path + 0x10);
-        *(int *)(vars + 0x1BC) = 2;
+        vars->unk_1BC = 2;
         follower_set_push_vector(actor, path + 0x20);
         FastVecSub(movement + 0x90, movement + 0x60, actor->position);
         vec_scale_to_length(movement + 0x90, movement + 0x90, 1.0f);
         *(int *)(movement + 0x130) = 1666667;
     } else if (follower_has_reached_target(actor) != 0) {
-        int next = *(int *)(vars + 0x1BC);
+        int next = vars->unk_1BC;
         if (next >= *(int *)path)
             g_route_l05_flag = one;
         else {
-            *(int *)(vars + 0x1BC) = next + 1;
+            vars->unk_1BC = next + 1;
             follower_set_push_vector(actor, path + (next * 16 + 16));
             *(int *)(movement + 0x130) = 1666667;
         }
@@ -79,10 +92,10 @@ void feltzin_route_follower_update_pal(Moby *actor)
     }
     mode = *(int *)(movement + 0x110);
     if (mode == 1) {
-        if (*(int *)(vars + 0x1B0) != -1) {
+        if (vars->unk_1B0 != -1) {
             u8 *other;
             ((Movement *)movement)->mode = mode;
-            other = (u8 *)g_feltzin_target_mobys + (*(int *)(vars + 0x1B0) << 8);
+            other = (u8 *)g_feltzin_target_mobys + (vars->unk_1B0 << 8);
             *(u8 **)(movement + 0x120) = other;
             if (fast_vec_dist(other + 0x10, actor->position) < 15.0f) {
                 float alignment;
@@ -91,21 +104,21 @@ void feltzin_route_follower_update_pal(Moby *actor)
                 vec_scale_to_length(&facing, *(u8 **)(movement + 0x120) + 0xC0, 1.0f);
                 alignment = FastVecDot(&facing, &direction);
                 if (alignment > 0.4f) {
-                    if (fast_dec_word_timer(vars + 0x1C8) != 0) {
-                        *(int *)(vars + 0x1C4) = snd_play_from_class_bank(14, 0, actor, 0xFBF);
-                        *(int *)(vars + 0x1C8) = ((s32)FloatToInt(math_random_float_range(180.0f, 240.0f)) * 5 + 2) / 6;
+                    if (fast_dec_word_timer((u8 *)vars + 0x1C8) != 0) {
+                        vars->sound_1C4 = snd_play_from_class_bank(14, 0, actor, 0xFBF);
+                        vars->timer = ((s32)FloatToInt(math_random_float_range(180.0f, 240.0f)) * 5 + 2) / 6;
                     }
-                } else if (alignment < -0.4f && fast_dec_word_timer(vars + 0x1C8) != 0) {
+                } else if (alignment < -0.4f && fast_dec_word_timer((u8 *)vars + 0x1C8) != 0) {
                     snd_play_from_class_bank(11, 0, actor, 0xFBF);
-                    *(int *)(vars + 0x1C8) = ((s32)FloatToInt(math_random_float_range(180.0f, 240.0f)) * 5 + 2) / 6;
+                    vars->timer = ((s32)FloatToInt(math_random_float_range(180.0f, 240.0f)) * 5 + 2) / 6;
                 }
             }
         }
         moby_spawn_tail_marks_pal(actor);
     }
     {
-        u8 *sound = g_sound_state + *(int *)(vars + 0x1C0) * 0x70;
+        u8 *sound = g_sound_state + vars->sound_1C0 * 0x70;
         if (*(u8 **)(sound + 0x88) != actor || sound[0x74] == 0)
-            *(int *)(vars + 0x1C0) = snd_play_from_class_bank(0, 6, actor, 0xF82);
+            vars->sound_1C0 = snd_play_from_class_bank(0, 6, actor, 0xF82);
     }
 }

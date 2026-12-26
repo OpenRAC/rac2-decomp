@@ -2,6 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/swamp_monster.h"
 extern void DeleteMoby(void *a0);
 extern u32 g_hit_l01_result[];
 extern u32 g_pHeroMoby[];
@@ -23,7 +25,6 @@ extern s32 math_closest_point_on_polygon_edge(void *a0, void *a1, void *a2, s32 
 extern s32 FloatToInt(f32 a0);
 extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
 extern u16 *g_group_list_table[];
-extern u8 g_hero_position[];
 extern void *moby_get_hit(void *, s32, s32);
 extern f32 moby_update_aim_target_strength_pal(void *, void *);
 extern u8 *moby_get_private_value_0(u8 *);
@@ -44,7 +45,7 @@ extern void hud_start_overlay(s32, s32, f32);
    copy of the 0.2 limit holds one ulp more than 0.2f. */
 void swamp_monster_apply_damage_pal(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    SwampMonsterVars *vars = moby->pvars;
     u8 *owned_effect;
     u8 *target_effect;
     Moby *entity;
@@ -55,18 +56,18 @@ void swamp_monster_apply_damage_pal(Moby *moby)
     s32 effect_value;
     u16 cls;
 
-    if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < *(f32 *)(vars + 0x20)) {
+    if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < vars->unk_20) {
         owned_effect = moby_get_hit(moby, 0x10000, 0);
         target_effect = owned_effect;
-        if (*(short *)(vars + 0x26) >= 1)
+        if (vars->unk_26 >= 1)
             target_effect = 0;
         strength = moby_update_aim_target_strength_pal(moby, target_effect);
         if (target_effect != 0 && 0.0f < strength) {
-            if (moby->group != 0xFF && *(s32 *)(vars + 0xA0) != -1) {
+            if (moby->group != MOBY_NO_GROUP && vars->unk_A0 != -1) {
                 cls = *(u16 *)(*(u8 **)(target_effect + 0x20) + 0xAA);
                 effect_value = (cls == 0xCE4 || cls == 0xCE5) ? 50 : 0;
                 for (group_entry = g_group_list_table[moby->group];
-                     moby->group != 0xFF && moby->group <= g_swamp_monster_thresholds[0] && group_entry != 0 &&
+                     moby->group != MOBY_NO_GROUP && moby->group <= g_swamp_monster_thresholds[0] && group_entry != 0 &&
                      ((group_entry != 0 && (short)group_entry[-1] >= 0) || group_entry == g_group_list_table[moby->group]);
                      group_entry++) {
                     entity = D_L01_001B255C_sda[0] + ((*group_entry & 0x7FFF) << 8);
@@ -76,49 +77,49 @@ void swamp_monster_apply_damage_pal(Moby *moby)
                     if (record != 0) {
                         *(u16 *)(record + 6) = effect_value;
                         *(f32 *)record = *(f32 *)record - strength;
-                        record[0x17] = vars[0x37];
-                        *(s32 *)(record + 0x18) = *(s32 *)(vars + 0x38);
-                        *(u16 *)(record + 0x1C) = *(u16 *)(vars + 0x3C);
+                        record[0x17] = ((u8 *)vars)[0x37];
+                        *(s32 *)(record + 0x18) = vars->unk_38;
+                        *(u16 *)(record + 0x1C) = vars->unk_3C;
                     }
-                    entity->hit_slot = 0xFF;
+                    entity->hit_slot = MOBY_NO_HIT;
                 }
             } else {
-                *(f32 *)(vars + 0x20) = *(f32 *)(vars + 0x20) - strength;
+                vars->unk_20 = vars->unk_20 - strength;
             }
         }
-        moby->hit_slot = 0xFF;
-        if (*(f32 *)(vars + 0x20) < 0.0f) {
-            if (*(s32 *)(vars + 0xCC) != -1)
-                DeleteMoby(D_L01_001B255C_sda[0] + (*(s32 *)(vars + 0xCC) << 8));
-            *(s32 *)(vars + 0xCC) = -1;
+        moby->hit_slot = MOBY_NO_HIT;
+        if (vars->unk_20 < 0.0f) {
+            if (vars->unk_CC != -1)
+                DeleteMoby(D_L01_001B255C_sda[0] + (vars->unk_CC << 8));
+            vars->unk_CC = -1;
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 10);
-            *(f32 *)(vars + 0x20) = 0.0f;
+            vars->unk_20 = 0.0f;
             moby_set_state(moby, 0, 6);
-            moby->flags = moby->flags & 0xEFFF;
+            moby->flags = moby->flags & ~MOBY_IS_TARGET;
         } else {
             if (1.0f <= strength) {
-                *(s32 *)(vars + 0xBC) = 0xC8;
+                vars->unk_BC = 0xC8;
                 if (moby->next_seq != 4)
                     anim_start_blended_pal(moby, 4, 0, 3);
-                moby->flags = moby->flags & 0xEFFF;
+                moby->flags = moby->flags & ~MOBY_IS_TARGET;
                 moby_set_state(moby, 0, 6);
             }
             if (0.1f < strength) {
-                FastVecSub(vars + 0x90, moby->position, g_hero_position);
+                FastVecSub((u8 *)vars + 0x90, moby->position, g_hero.motion.pos);
                 push_speed = (strength + strength + 3.0f) * 0.020000001f;
                 if (0.24000001f < push_speed)
                     push_speed = 0.24000001f;
-                vec_scale_to_length(vars + 0x90, vars + 0x90, push_speed);
-                *(s32 *)(vars + 0x98) = 0;
+                vec_scale_to_length((u8 *)vars + 0x90, (u8 *)vars + 0x90, push_speed);
+                vars->unk_98 = 0;
             }
         }
     } else {
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
     }
     swamp_monster_sync_linked_parts_health(moby);
     if (moby->behavior >= 5 && moby->behavior <= 6)
-        hud_start_overlay(1, 0, *(f32 *)(vars + 0x20) / IntToFloat(*(short *)(vars + 0x24)));
+        hud_start_overlay(1, 0, vars->unk_20 / IntToFloat(vars->unk_24));
 }
 
 

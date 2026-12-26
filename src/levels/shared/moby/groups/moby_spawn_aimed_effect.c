@@ -40,7 +40,7 @@ char *moby_spawn_aimed_effect(char *object, char *direction, char *position, flo
             part_spawn_sized(spawned, -1, 0xF0208080, 0x60, 0.1f, 0.01f);
         func_002A0F48(spawned);
         spawned->in_view = 0;
-        spawned->flags |= 1;
+        spawned->flags |= MOBY_HIDDEN;
     }
     return spawned;
 }

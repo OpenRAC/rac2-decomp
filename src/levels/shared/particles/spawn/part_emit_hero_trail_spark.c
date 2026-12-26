@@ -1,54 +1,39 @@
 #include "structs/particle.h"
+#include "structs/hero.h"
 #include "names.h"
 #include "structs/particles/water_drop.h"
 #include "vector_math.h"
 
-/* The parts of the hero that this file reads. */
-typedef struct {
-    u8 unk_00[0x80];
-    /* 0x0080 */ f32 x;
-    /* 0x0084 */ f32 y;
-    u8 unk_88[0x88];
-    /* 0x0110 */ f32 velocity_x;
-    /* 0x0114 */ f32 velocity_y;
-    u8 unk_118[0x218];
-    /* 0x0330 */ f32 water_z; /* the surface of the water the hero is in */
-    u8 unk_334[0x712];
-    /* 0x0A46 */ s16 drop_timer;
-    u8 unk_A48[0x1A7C];
-    /* 0x24C4 */ f32 unk_24C4;
-} HeroState;
 
-extern char g_hero_state[];
 extern Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
 
 /* Now and then throws up a drop of water near the hero, which moves with the hero. It is done after more than wait
    frames; the next wait is up to max_head_start frames shorter. */
 void part_emit_hero_trail_spark(int max_head_start, int wait)
 {
-    HeroState *hero = (HeroState *)g_hero_state;
+    Hero *hero = &g_hero;
     float position[4];
     float velocity[4];
     float angle;
     float speed;
     int frames;
 
-    hero->drop_timer++;
-    if (wait < hero->drop_timer) {
-        position[0] = hero->x + math_random_float_range(-0.15f, 0.15f) + hero->velocity_x * 8.0f;
-        position[1] = hero->y + math_random_float_range(-0.15f, 0.15f) + hero->velocity_y * 8.0f;
-        position[2] = hero->water_z + 0.1f;
+    (hero->spray_count)++;
+    if (wait < hero->spray_count) {
+        position[0] = hero->motion.pos[0] + math_random_float_range(-0.15f, 0.15f) + hero->motion.displacement[0] * 8.0f;
+        position[1] = hero->motion.pos[1] + math_random_float_range(-0.15f, 0.15f) + hero->motion.displacement[1] * 8.0f;
+        position[2] = hero->water_surface_z + 0.1f;
         angle = math_random_angle();
         speed = math_random_float_range(0.0f, 3.0f * (1.0f / 60.0f));
-        velocity[0] = FastCos(angle) * speed + hero->velocity_x * 0.75f;
-        velocity[1] = FastSin(angle) * speed + hero->velocity_y * 0.75f;
+        velocity[0] = FastCos(angle) * speed + hero->motion.displacement[0] * 0.75f;
+        velocity[1] = FastSin(angle) * speed + hero->motion.displacement[1] * 0.75f;
         velocity[2] = math_random_float_range(3.0f * (1.0f / 60.0f), 6.5f * (1.0f / 60.0f));
         frames = math_random_int_range(90, 120);
-        if (hero->unk_24C4 < 0.25f) {
+        if (hero->water_depth < 0.25f) {
             part_spawn_water_drop(position, velocity, DROP_RINGS_ON_HERO_WATER, frames);
         } else {
             part_spawn_water_drop(position, velocity, DROP_RINGS_ON_WATER, frames);
         }
-        ((HeroState *)g_hero_state)->drop_timer = math_random_int_below(max_head_start);
+        g_hero.spray_count = math_random_int_below(max_head_start);
     }
 }

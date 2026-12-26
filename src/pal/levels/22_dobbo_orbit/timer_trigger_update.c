@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern s32 ref_L22_00415A48_00(s32 *a, void *b);
 extern s32 ref_L22_00415A48_01(s32 a, s32 b);
 extern struct { s32 w0; s32 w1; s32 w2; } g_timer_hud_words;

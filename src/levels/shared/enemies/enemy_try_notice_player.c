@@ -1,5 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct EnemyTryVars {
+    /* 0x00 */ u8 pad_00[0x392];
+    /* 0x392 */ u16 unk_392;
+    /* 0x394 */ u8 pad_394[0x2];
+    /* 0x396 */ s16 unk_396;
+    /* 0x398 */ u8 pad_398[0x30];
+    /* 0x3C8 */ f32 unk_3C8;
+    /* 0x3CC */ f32 unk_3CC;
+    /* 0x3D0 */ u8 pad_3D0[0x8];
+    /* 0x3D8 */ f32 unk_3D8;
+    /* 0x3DC */ f32 unk_3DC;
+} EnemyTryVars;
+
 extern int g_hero_frozen_flag;
 typedef struct { u8 pad[0x1E0]; s16 guard; u8 pad2[0x20B2]; int mode; } Player;
 extern Player g_player_l18_state;
@@ -15,15 +30,15 @@ extern void func_00335668(void *, int, int);
 extern void func_002C27F0(void *, int);
 /* Checks whether the player is close enough for the enemy to notice. If so, it starts the alert move and returns 1. */
 int enemy_try_notice_player(Moby *moby) {
-    u8 *state = moby->pvars;
+    EnemyTryVars *state = moby->pvars;
     float range;
     if (g_hero_frozen_flag || g_player_l18_state.guard || g_player_l18_state.mode == 0x6F) return 0;
     range = g_shot_range_receiver;
     switch (moby->oclass) {
     case 0xEC0 /* moby class 3776 */:
-        if (func_00308AD0(moby->position, state + 0x220) < g_enemy_notice_distance && !*(s16 *)(state + 0x396) && !g_hero_frozen_flag && g_player_l18_state.mode != 0x6F) {
-            func_003476C8(moby, *(float *)(state + 0x3CC) * 0.00027777778f, *(float *)(state + 0x3C8) * 0.016666668f, *(float *)(state + 0x3DC) * 0.0000048481374f, *(float *)(state + 0x3D8) * 0.00029088824f);
-            *(u16 *)(state + 0x392) = g_enemy_timer_reset_value;
+        if (func_00308AD0(moby->position, (u8 *)state + 0x220) < g_enemy_notice_distance && !state->unk_396 && !g_hero_frozen_flag && g_player_l18_state.mode != 0x6F) {
+            func_003476C8(moby, state->unk_3CC * 0.00027777778f, state->unk_3C8 * 0.016666668f, state->unk_3DC * 0.0000048481374f, state->unk_3D8 * 0.00029088824f);
+            state->unk_392 = g_enemy_timer_reset_value;
             moby_start_or_forward_anim(moby, 10, 0, 10.0f);
             func_00335668(moby, 6, -1);
             return 1;
@@ -32,7 +47,7 @@ int enemy_try_notice_player(Moby *moby) {
     case 0xED4 /* moby class 3796 */:
         range = g_shot_range_default;
     case MOBY_CLASS_RECEIVER_BOT:
-        if (func_00308AD0(moby->position, state + 0x220) < range && !*(s16 *)(state + 0x396) && !g_hero_frozen_flag && g_player_l18_state.mode != 0x6F) {
+        if (func_00308AD0(moby->position, (u8 *)state + 0x220) < range && !state->unk_396 && !g_hero_frozen_flag && g_player_l18_state.mode != 0x6F) {
             moby_start_or_forward_anim(moby, 10, 0, 10.0f);
             func_00335668(moby, 6, -1);
             return 1;

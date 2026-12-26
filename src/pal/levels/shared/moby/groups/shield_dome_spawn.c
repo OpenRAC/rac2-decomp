@@ -1,6 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ShieldDomeVars {
+    /* 0x00 */ u8 pad_00[0x274];
+    /* 0x274 */ s16 unk_274;
+    /* 0x276 */ u8 pad_276[0xE];
+    /* 0x284 */ f32 unk_284;
+} ShieldDomeVars;
+
 typedef int L04_FBD80Quad __attribute__((mode(TI)));
 typedef struct {
     float jitter[28];
@@ -24,7 +32,7 @@ unsigned char *shield_dome_spawn_pal(Moby *entity, L04_FBD80Quad *position)
 {
     float pos[4] __attribute__((aligned(16)));
     Moby *object;
-    unsigned char *state;
+    ShieldDomeVars *state;
     L04_FBD80Vars *vars;
     int result;
     long word;
@@ -47,8 +55,8 @@ unsigned char *shield_dome_spawn_pal(Moby *entity, L04_FBD80Quad *position)
         *(L04_FBD80Quad *)object->position = *(L04_FBD80Quad *)pos;
         object->position[2] += 0.2f;
         *(L04_FBD80Quad *)object->rot = *(L04_FBD80Quad *)entity->rot;
-        if (*(short *)(state + 0x274) != 0)
-            object->rot[1] = *(float *)(state + 0x284);
+        if (state->unk_274 != 0)
+            object->rot[1] = state->unk_284;
         vars->owner = entity;
         vars->scale = 0.6f;
         vars->timer = 0;

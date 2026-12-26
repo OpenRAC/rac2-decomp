@@ -1,6 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct FindLastGroupMemberInRangeVars {
+    /* 0x00 */ u8 pad_00[0x21C];
+    /* 0x21C */ s32 unk_21C;
+    /* 0x220 */ u8 pad_220[0x1C];
+    /* 0x23C */ s32 unk_23C;
+    /* 0x240 */ s32 unk_240;
+} FindLastGroupMemberInRangeVars;
+
 extern char *g_group_l20_id_lists[];
 extern int g_group_count;
 extern char *g_group_l20_member_table;
@@ -13,7 +22,7 @@ extern float vec_distance_xy(void *, void *);
    list table is reached through a %hi/%lo pair. */
 /* Looks through the groups linked to the given object and returns the last enabled member that is close to this enemy, or 0 if none is. */
 char *FindLastGroupMemberInRange(Moby *moby, Moby *owner) {
-    char *state = moby->pvars;
+    FindLastGroupMemberInRangeVars *state = moby->pvars;
     /* Retail's frame has 0x20 bytes of locals for this list; only two slots are used. */
     int group_ids[8];
     int list_count = 0;
@@ -24,13 +33,13 @@ char *FindLastGroupMemberInRange(Moby *moby, Moby *owner) {
     switch (owner->oclass) {
     case MOBY_CLASS_MEGACORP_TROOPER_LEGS:
         list_count = 2;
-        group_ids[0] = *(int *)(state + 0x21C);
-        group_ids[1] = *(int *)(state + 0x240);
+        group_ids[0] = state->unk_21C;
+        group_ids[1] = state->unk_240;
         break;
     case 0x119E /* moby class 4510 */:
     case 0x12EF /* moby class 4847 */:
         list_count = 1;
-        group_ids[0] = *(int *)(state + 0x23C);
+        group_ids[0] = state->unk_23C;
         break;
     }
     range = 1025.0f;

@@ -4,9 +4,8 @@
  * follow_camera_setup; the state layout here follows RAC2's measured offsets.
  */
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int CameraQuad __attribute__((mode(TI)));
-extern unsigned char g_hero_state[];
-extern CameraQuad g_hero_state_block;
 extern int g_camera_setup_state_a SDATA(D_L00_001B1580), g_camera_setup_state_b SDATA(D_L00_001B1584);
 extern unsigned short g_camera_default_angle_short SDATA(D_L00_001B1514), g_camera_default_frame_count SDATA(D_L00_001B1518);
 extern float g_camera_default_view_x SDATA(D_L00_001B14A0), g_camera_default_view_y SDATA(D_L00_001B14A4);
@@ -81,7 +80,7 @@ void follow_camera_setup(CameraOwner *owner)
     PlaneState *plane;
     TrackerState *tracker;
     float distance;
-    unsigned char *initialPosition = g_hero_state + 0x80;
+    unsigned char *initialPosition = &g_hero.motion;
     unsigned char *hero;
     g_camera_setup_state_a = 0;
     g_camera_setup_state_b = 0;
@@ -190,8 +189,8 @@ void follow_camera_setup(CameraOwner *owner)
     *(CameraQuad *)(movement->previous) = *(CameraQuad *)movement;
     *(CameraQuad *)root = *(CameraQuad *)(owner->pos);
     *(CameraQuad *)(tracker->previous) = *(CameraQuad *)(owner->pos);
-    distance = FastVecDot(movement, &g_hero_state_block);
-    FastVecScale(&projected, &g_hero_state_block, distance);
+    distance = FastVecDot(movement, ((CameraQuad *)g_hero.gravity_dir));
+    FastVecScale(&projected, ((CameraQuad *)g_hero.gravity_dir), distance);
     FastVecSub(&difference, movement, &projected);
     distance = movement->f2C - FastVecLength(&difference);
     tracker->f30 = distance;

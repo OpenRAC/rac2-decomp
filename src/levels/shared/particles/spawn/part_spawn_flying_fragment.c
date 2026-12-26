@@ -9,14 +9,6 @@ typedef union {
     float f[4];
 } Vec4;
 
-/* The start of the class data that Moby.pclass points to. */
-typedef struct {
-    u8 unk_00[0x24];
-    /* 0x24 */ f32 scale;
-    u8 unk_28[8];
-    /* 0x30 */ f32 bsphere[4]; /* in 1/1024 units (assumed) */
-} MobyClass;
-
 /* Moby.pvars of a fragment. */
 typedef struct {
     /* 0x00 */ f32 velocity[4];
@@ -41,10 +33,10 @@ Moby *part_spawn_flying_fragment(Moby *source, int oclass, TI128 *position, void
     float scale, angle, speed;
 
     if (moby) {
-        scale = source->scale / ((MobyClass *)source->pclass)->scale;
-        moby->scale = ((MobyClass *)moby->pclass)->scale * scale;
+        scale = source->scale / source->pclass->scale;
+        moby->scale = moby->pclass->scale * scale;
         moby->in_view = 1;
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         vars = moby->pvars;
         moby->light = source->light;
         moby->state = 1;
@@ -84,7 +76,7 @@ Moby *part_spawn_flying_fragment(Moby *source, int oclass, TI128 *position, void
             qcopy(vars->spin, spin);
         }
         if ((FastVecLength(bsphere) == 0.0f) && (((float *)bsphere)[3] == 0.0f)) {
-            qcopy(&value, ((MobyClass *)moby->pclass)->bsphere);
+            qcopy(&value, moby->pclass->bsphere);
             {
                 float bsphere_scale = moby->scale * (1.0f / 1024.0f);
 

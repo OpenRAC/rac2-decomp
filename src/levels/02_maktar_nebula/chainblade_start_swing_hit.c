@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/chainblade.h"
 
 /* func_L02_003D5118 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -24,7 +25,7 @@ extern int coll_sweep_from_object(char *, char *, int, float, float, float, int,
 
 /* Starts a blade swing hit along a joint towards the hero, stronger the closer the hero is. */
 void chainblade_start_swing_hit(Moby *self, int joint) {
-    char *state = self->pvars;
+    ChainbladeVars *state = self->pvars;
     float origin[4];
     float tip[4];
     float matrix[16];
@@ -39,7 +40,7 @@ void chainblade_start_swing_hit(Moby *self, int joint) {
     *(TI128 *)swing = *(TI128 *)matrix;
     vec_scale_to_length((char *)swing, (char *)swing, 5.3f);
     FastVecAdd(tip, origin, swing);
-    coll_project_point_on_segment((char *)closest, (char *)origin, (char *)tip, *(char **)(state + 0x30C) + 0x10);
+    coll_project_point_on_segment((char *)closest, (char *)origin, (char *)tip, ((char *)state->unk_30C) + 0x10);
     FastVecSub(toClosest, origin, closest);
     FastVecSub(toTip, origin, tip);
     closeness = FastVecLength(toClosest);
@@ -51,5 +52,5 @@ void chainblade_start_swing_hit(Moby *self, int joint) {
         closeness = 1.0f;
     }
     coll_sweep_from_object(self, (char *)closest, 0x10001, closeness * 0.2f + 0.3f,
-                  (float)*(unsigned char *)(state + 0x34), 1.0f, 0, 1, 0);
+                  (float)state->unk_34, 1.0f, 0, 1, 0);
 }

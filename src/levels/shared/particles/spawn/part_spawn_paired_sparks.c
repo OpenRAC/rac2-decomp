@@ -11,19 +11,7 @@ typedef union {
     float f[4];
 } Vec;
 
-/* The part of a moby's class that this file reads. */
-typedef struct {
-    u8 unk_00[0x0F];
-    /* 0x0F */ u8 unk_0F; /* not 0: its mobys get flag 0x400 */
-    /* 0x10 */ s32 collision; /* the start of Moby.collision */
-    u8 unk_14[0x10];
-    /* 0x24 */ f32 scale;
-    u8 unk_28[0x18];
-    /* 0x40 */ s32 unk_40; /* not 0: its mobys get flag 0x10 */
-    /* 0x44 */ u16 flags; /* the start of Moby.flags */
-} MobyClass;
-
-#define MOBY_CLASS_OF(moby) ((MobyClass *)(moby)->pclass)
+#define MOBY_CLASS_OF(moby) ((moby)->pclass)
 
 /* The keys of a path, all the same distance apart. */
 typedef struct {
@@ -200,11 +188,11 @@ Moby *SpawnChildMoby(Moby *parent, Vec *position)
         child->seq = 0;
         child->next_seq = 0;
         ref_L04_003EDD40_01(child);
-        if (MOBY_CLASS_OF(child)->unk_40) {
-            child->flags |= 0x10;
+        if (MOBY_CLASS_OF(child)->glow_color) {
+            child->flags |= MOBY_GLOWS;
         }
-        if (MOBY_CLASS_OF(child)->unk_0F) {
-            child->flags |= 0x400;
+        if (MOBY_CLASS_OF(child)->has_shadow) {
+            child->flags |= MOBY_HAS_SHADOW;
         }
         child->occlusion = 0x7F80;
         child->bounds_frame = 0xFF;
@@ -994,7 +982,7 @@ void racer_reset_for_race(Moby *racer)
     vars->side_timer = FloatToInt(math_random_float_range(3.0f, 6.0f) * 60.0f);
     vars->unk_170 = 0;
     racer->collision = MOBY_CLASS_OF(racer)->collision;
-    racer->flags = (racer->flags & 0xFFBE) | 0x1400; /* without 0x41: hidden (assumed) */
+    racer->flags = (racer->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1400; /* without 0x41: hidden (assumed) */
     if (!vars->rider) {
         vars->rider = moby_spawn_at_parent_pose(racer, MOBY_CLASS_ENEMY_HOVERBIKE_RACER, 0.25f);
         if (!vars->rider) {
@@ -1004,7 +992,7 @@ void racer_reset_for_race(Moby *racer)
     {
         Moby *rider = vars->rider;
 
-        rider->flags &= 0xFFBE;
+        rider->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     }
     *(Quadword *)vars->rider->position = *(Quadword *)racer->position;
     *(Quadword *)vars->rider->rot = *(Quadword *)racer->rot;

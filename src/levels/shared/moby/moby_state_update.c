@@ -76,7 +76,7 @@ void moby_state_update(Moby *object)
         if (g_moby_group_flags[object->mission+g_current_map_index*16]&0x80) goto remove;
         object->update_dist=255;
         object->draw_dist=0x113;
-        object->flags|=0x4000;
+        object->flags|=MOBY_TAKES_HITS;
         qcopy_nc(state->origin,object->position);
         speed=g_moby_pulse_speed_a*0.00029088825f;
         state->amount=0.0f;
@@ -114,11 +114,11 @@ void moby_state_update(Moby *object)
         if (amount>=1.0f) {
             if (moby_get_hit(object,0x10000,0)) {
                 PlayMobySound(0,0,(char *)object);
-                object->hit_slot=255;
+                object->hit_slot=MOBY_NO_HIT;
                 moby_set_state(object,2,-1);
                 g_state_update_id=65535;
             }
-        } else object->hit_slot=255;
+        } else object->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
         timer=object->state_time;
@@ -147,7 +147,7 @@ void moby_state_update(Moby *object)
             state->timer=180;
             state->flags=0;
             I(object,0x98)=0;
-            object->flags=(object->flags|0x41)&0xEFFF;
+            object->flags=(object->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
             count=moby_count_group_not_in_state(object->group,-1)-1;
             if (count!=0) {
                 char *format=g_str_moby_format;
@@ -175,7 +175,7 @@ remove:
         break;
     case 5:
         if (fast_dec_word_timer(&state->timer)) {
-            if (object->mission!=255) moby_mark_table_entry_flagged(object->mission);
+            if (object->mission!=MISSION_NONE) moby_mark_table_entry_flagged(object->mission);
             DeleteMoby(object);
             return;
         }

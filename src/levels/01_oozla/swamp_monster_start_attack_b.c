@@ -1,6 +1,21 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DebrisPieceVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 height;
+    /* 0x0C */ u8 pad_0C[0xC];
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x14];
+    /* 0x30 */ s32 timer;
+    /* 0x34 */ u8 pad_34[0x4];
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ f32 unk_40;
+    /* 0x44 */ f32 unk_44;
+} DebrisPieceVars;
+
 extern int func_001163B0(void);
 
 extern int math_random_int_range(int, int);
@@ -160,7 +175,7 @@ extern char g_coll_line_hit_point[];
 /* Updates a falling debris piece. It drifts, tilts, bounces off walls, fades out near the end of its life and is then removed. */
 void debris_l01_piece_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    DebrisPieceVars *vars = moby->pvars;
     float pos[4] __attribute__((aligned(16)));
     float saved_height, drift_scale, tilt;
 
@@ -170,38 +185,38 @@ void debris_l01_piece_update(Moby *moby)
         DeleteMoby(moby);
         return;
     case 1:
-        if (fast_dec_word_timer(vars + 0x30)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             moby->state = 2;
-            *(int *)(vars + 0x30) = FloatToInt(10.0f);
+            vars->timer = FloatToInt(10.0f);
             moby->flags |= 0x2000;
             return;
         }
         break;
     case 2:
-        if (fast_dec_word_timer(vars + 0x30)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             DeleteMoby(moby);
             return;
         }
         /* Fade while the removal timer runs. */
-        moby->alpha = FloatToInt((float)*(int *)(vars + 0x30) * 12.8f);
+        moby->alpha = FloatToInt((float)vars->timer * 12.8f);
         break;
     }
-    *(float *)(vars + 0x40) = FastAddRotations(*(float *)(vars + 0x40), 0.034906592f);
+    vars->unk_40 = FastAddRotations(vars->unk_40, 0.034906592f);
     moby->rot[2] = FastAddRotations(moby->rot[2],
-                                           *(float *)(vars + 0x18) * FastSin(*(float *)(vars + 0x40)));
-    moby->rot[0] += (*(float *)(vars + 0x44) - moby->rot[0]) * 0.02f;
+                                           vars->unk_18 * FastSin(vars->unk_40));
+    moby->rot[0] += (vars->unk_44 - moby->rot[0]) * 0.02f;
     if (moby->state != 2) {
-        tilt = FastCos(*(float *)(vars + 0x40)) * 0.17453295f;
+        tilt = FastCos(vars->unk_40) * 0.17453295f;
         drift_scale = g_debris_drift_scale;
         moby->rot[1] = tilt;
-        saved_height = *(float *)(vars + 8);
-        *(float *)(vars + 8) = 0.0f;
+        saved_height = vars->height;
+        vars->height = 0.0f;
         FastVecScale(vars, vars, drift_scale);
-        *(float *)(vars + 8) = saved_height;
+        vars->height = saved_height;
         FastVecAdd(moby->position, moby->position, vars);
-        *(float *)(vars + 8) -= *(float *)(vars + 0x38);
-        if (*(float *)(vars + 8) < *(float *)(vars + 0x3C))
-            *(float *)(vars + 8) = *(float *)(vars + 0x3C);
+        vars->height -= vars->unk_38;
+        if (vars->height < vars->unk_3C)
+            vars->height = vars->unk_3C;
     } else {
         moby->rot[1] += (0.17453295f - moby->rot[1]) * 0.1f;
     }
@@ -209,12 +224,12 @@ void debris_l01_piece_update(Moby *moby)
     if (CollLine(pos, moby->position, 2, moby, 0)) {
         qcopy(moby->position, g_coll_line_hit_point);
         /* qzero(state + 8): retail passes a misaligned pointer here (original bug; sq ignores the low four address bits). Allowed by owner ruling (2026-11-09). */
-        qzero(vars + 8);
-        *(int *)(vars + 0x38) = 0;
-        qzero(vars + 0x10);
+        qzero(&vars->height);
+        vars->unk_38 = 0;
+        qzero((char *)vars + 0x10);
         if (moby->state != 2) {
             moby->state = 2;
-            *(int *)(vars + 0x30) = FloatToInt(10.0f);
+            vars->timer = FloatToInt(10.0f);
             moby->flags |= 0x2000;
         }
     }

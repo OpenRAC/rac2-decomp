@@ -1,6 +1,7 @@
 #include "structs/particle.h"
 #include "names.h"
 #include "structs/camera_view.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
 #define ANGLE_60 1.0471977f /* 60 degrees */
@@ -10,7 +11,6 @@
 
 /* One record. KEPT: an array, because the compiler writes the size of a plain one into its output. */
 extern CameraPosition g_camera_l00_state[];
-extern char g_camera_position[]; /* the middle of a round world (assumed) */
 extern int g_hero_locked_flag; /* set on a round world (assumed) */
 extern float g_spark_l00_speed_min_3 __attribute__((sda));
 extern float g_spark_l00_speed_max_3 __attribute__((sda));
@@ -47,7 +47,7 @@ void part_emit_spark_particle_pairs(char *position, int count, int mode)
         axis[2] = 1.0f;
         axis[3] = 1.0f;
     } else {
-        FastVecSub(offset, position, g_camera_position);
+        FastVecSub(offset, position, g_hero.motion.gravity_point);
         vec_scale_to_length(axis, offset, 1.0f);
         FastVecScale(offset, axis, FastVecDot(axis, direction));
         FastVecSub(direction, direction, offset);

@@ -2,25 +2,27 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PortalVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x8];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 pad_18[0x6];
+    /* 0x1E */ s16 unk_1E;
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ f32 unk_30[4];
+} PortalVars;
+
 extern unsigned char g_game_flag_table[0x100];
 extern void FastVecSub(void *, void *, void *);
 extern char *g_moby_l02_pool __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern unsigned char g_game_flag_table[];
-struct PortalPlayer {
-    char pad0[0x80];
-    float pos[4];
-    char pad90[0x182];
-    short state;
-    char pad214[0x128];
-    char *portal;
-    int active;
-    char pad344[0x21ac];
-    unsigned char flag;
-};
-extern struct PortalPlayer g_hero_state;
-extern unsigned char g_hero_position[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern unsigned int g_pad_held_flags __attribute__((nosda));
 extern unsigned char g_message_queue[];
@@ -42,7 +44,7 @@ extern void moby_mark_flag_and_append_to_list(int);
 
 /* Updates a portal: opens it, lets the hero enter it and travel to the next place. */
 void portal_update_pal(Moby *obj) {
-    char *vars = obj->pvars;
+    PortalVars *vars = obj->pvars;
     float local_pos[4];
     int dest;
 
@@ -53,18 +55,18 @@ void portal_update_pal(Moby *obj) {
         moby_set_state(obj, 1, -1);
         obj->update_dist = 255;
         if (g_current_map_index[0] == 26) obj->draw_dist = 255;
-        qcopy(vars + 0x20, obj->position);
-        qcopy(vars + 0x30, obj->rot);
+        qcopy(vars->unk_20, obj->position);
+        qcopy(vars->unk_30, obj->rot);
         zone = g_current_map_index[0] << 4;
-        *(short *)(vars + 0x1e) = g_moby_group_flags[obj->mission + zone] >> 7;
+        vars->unk_1E = g_moby_group_flags[obj->mission + zone] >> 7;
         if (g_moby_group_flags[obj->mission + zone] & 0x80) {
-            if (*(int *)(vars + 4)) moby_set_flag_bit(g_moby_l02_pool + (*(int *)(vars + 4) << 8), 1);
+            if (vars->unk_04) moby_set_flag_bit(g_moby_l02_pool + (vars->unk_04 << 8), 1);
         }
         if (g_current_map_index[0] == 2 && g_game_flag_table[0x71] == 26) {
             state_set_flag_one();
             g_game_flag_table[0x71] = 1;
-            part_start_record_effect_by_index_pal(*(int *)(vars + 0x14), *(int *)(vars + 0x10));
-            level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
+            part_start_record_effect_by_index_pal(vars->unk_14, vars->unk_10);
+            level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
             if (g_map_visited_flags[4] && !g_game_flag_table[0xa5]) {
                 g_game_flag_table[0xa5] = 1;
                 snd_play_indexed_pal(4);
@@ -72,13 +74,13 @@ void portal_update_pal(Moby *obj) {
         }
     }
     case 1:
-        if (g_hero_state.portal == obj && g_hero_state.active) {
-            FastVecSub(local_pos, g_hero_state.pos, obj->position);
+        if (g_hero.ground_moby == obj && g_hero.grounded_frames) {
+            FastVecSub(local_pos, (&g_hero.motion), obj->position);
             vec_transform_by_object_or_given(obj, local_pos, local_pos, 0);
             if (local_pos[2] < -0.6f) {
                 int map_index;
                 map_index = g_current_map_index[0];
-                g_hero_state.state = 2;
+                g_hero.jump_lock_timer = 2;
                 dest = 2;
                 if (map_index == 26) {
                     TryClaimNotice(8, 0x1303, 1);
@@ -87,7 +89,7 @@ void portal_update_pal(Moby *obj) {
                     dest = 26;
                 }
                 if (g_pad_held_flags & 0x10) {
-                    level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
+                    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
                     data_set_small_value_and_refresh(dest, 1);
                     if (dest == 26) g_game_flag_table[1] = 1;
                 }
@@ -100,7 +102,7 @@ void portal_update_pal(Moby *obj) {
                 req_push_queue(g_message_queue, 0xa8);
                 req_launch_queued(g_message_queue);
                 game_set_stored_value_pair(moby_call_helper_two_one, obj);
-                g_hero_state.flag = 0;
+                g_hero.vent_updraft = 0;
                 moby_mark_flag_and_append_to_list(4);
                 moby_set_state(obj, 3, -1);
             }

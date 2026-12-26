@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "structs/hero.h"
 #include "names.h"
 #include "structs/particles/floating_dust.h"
 #include "vector_math.h"
@@ -9,11 +10,10 @@ typedef struct {
     f32 position[4];
     u8 unk_90[0xE0];
     f32 speed; /* 0x170 (assumed) */
-} HeroMotion;
+} HeroMotionView;
 
 extern int g_game_time __attribute__((sda));
 extern char g_active_camera[];
-extern char g_hero_position[];
 
 extern void vec_transform_or_copy(void *out, void *vector);
 
@@ -24,7 +24,7 @@ void part_update_floating_dust(Particle *particle)
     FloatingDust *dust;
     float *position = particle->position;
     char *hero_position;
-    HeroMotion *hero;
+    HeroMotionView *hero;
     float push[4];
     float push_origin[4];
     float amount;
@@ -36,9 +36,9 @@ void part_update_floating_dust(Particle *particle)
     dust->velocity[2] -= dust->gravity;
     FastVecAdd(position, position, dust->velocity);
 
-    hero_position = g_hero_position;
+    hero_position = &g_hero.motion;
     if (fast_vec_dist(position, hero_position) < 1.05f) {
-        hero = (HeroMotion *)(hero_position - 0x80);
+        hero = (HeroMotionView *)(hero_position - 0x80);
         if (hero->speed != 0) {
             qcopy(push_origin, hero_position);
             FastVecSub(push, position, push_origin);

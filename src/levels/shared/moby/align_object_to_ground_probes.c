@@ -2,6 +2,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct AlignObjectToGroundProbesVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+} AlignObjectToGroundProbesVars;
+
 /* func_L00_003DE950 needs -g (the division keeps its line label, retail's nop
    pair) on top of the -G8 small data, so it has a unit of its own. */
 
@@ -47,7 +53,7 @@ void AlignObjectToGroundProbes(Moby *object)
     float (*probes)[4] = g_ground_probe_offsets;
     float edges[8][4];
     float offset[4], center[4], normal[4];
-    char *state = object->pvars;
+    AlignObjectToGroundProbesVars *state = object->pvars;
     GroundProbeOrder order = g_ground_probe_order;
     float scratch_a[4], scratch_b[4], scratch_c[4], axis[4], matrix[12];
     float target[4];
@@ -71,7 +77,7 @@ void AlignObjectToGroundProbes(Moby *object)
             hit = 1;
             if (weapon_get_group(GetCollHitMaterial())) {
                 object->state = 9;
-                *(int *)(state + 0x20) = 10;
+                state->unk_20 = 10;
                 continue;
             }
             FastVecScale(scratch_b, g_hero_l00_velocity, 0.0009765625f);

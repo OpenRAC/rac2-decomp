@@ -3,6 +3,7 @@
    B(state,0x40C)==2?0x1000:0 instead of 0 as the second argument of the call, and that callee is
    this release's own func_US2_002A7AA8 (v1.01 func_002A6C58, 1856 -> 1880 bytes). */
 #include "common.h"
+#include "structs/hero.h"
 #define B(p,o) (*(u8 *)((u8 *)(p)+(o)))
 #define H(p,o) (*(u16 *)((u8 *)(p)+(o)))
 #define S(p,o) (*(s16 *)((u8 *)(p)+(o)))
@@ -41,8 +42,6 @@ typedef struct {
     int animation;
 } GroundMoby;
 extern u8 *g_path_list_table[];
-extern u8 g_hero_position[];
-extern int g_hero_current_state[];
 extern void part_spawn_sparks_around(void *),part_spawn_yellow_spark_burst(void *,void *);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void SetDeathBits_us2(void *,int,int);
@@ -229,7 +228,7 @@ void tabora_chase_enemy_update_us2(u8 *object)
         if(math_random_int_below(7))break;
         if(!I(state,0x48C)) {
             result=SelectNearestListedMoby(object,state+0x210,(float)S(object,0x32),(float)S(state,0x40E),I(state,0x41C),I(state,0x424),I(state,0x420),-1);
-            if(result==2 || g_hero_current_state[0]==49) {
+            if(result==2 || g_hero.state.current==HERO_STATE_RIDE) {
                 I(state,0x254)=2;
                 if(!math_random_int_below(4)) {
                     if(B(object,0x43)!=6)anim_start_blended(object,6,0,math_random_int_range(3,6));
@@ -280,7 +279,7 @@ void tabora_chase_enemy_update_us2(u8 *object)
                     goto update_timers;
                 }
             }
-            if(I(state,0x48C)>0) {qcopy_nc(state+0x210,g_hero_position);qcopy_nc(state+0x230,g_hero_position);F(state,0x238)+=0.4f;}
+            if(I(state,0x48C)>0) {qcopy_nc(state+0x210,g_hero.motion.pos);qcopy_nc(state+0x230,g_hero.motion.pos);F(state,0x238)+=0.4f;}
             break;
         case 1:
             moby_step_at_own_position(object);

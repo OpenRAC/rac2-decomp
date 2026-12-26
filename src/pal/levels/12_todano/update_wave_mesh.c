@@ -2,13 +2,13 @@
 /* func_PAL_L12_00425F20, the PAL copy of func_L12_00420B78: the same C, where wrap data[5] (({e}) * 8.0f); lit 8.0f becomes 9.6f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern float g_quad_random_min __attribute__((sda));
 extern float g_quad_random_max __attribute__((sda));
 extern int g_water_wave_state_id;
 extern float g_water_wave_position[4] __attribute__((aligned(16), sda));
 extern int g_frame_l12_counter[] __attribute__((sda));
-extern u8 g_hero_position[];
 
 /* 294 vertices, in strips of 21. */
 extern float g_barrier_vertex_table[][4];
@@ -60,13 +60,13 @@ void UpdateWaveMesh_pal(Moby *object)
         }
         break;
     case 1:
-        if (coll_point_inside_region(g_hero_position, *(int *)(data + 6)))
+        if (coll_point_inside_region(&g_hero.motion, *(int *)(data + 6)))
             return;
         gfx_add_draw_callback_first(DrawScrollingTwoPassQuadMesh, object);
         g_water_wave_state_id = 1;
-        qcopy(g_water_wave_position, g_hero_position);
+        qcopy(g_water_wave_position, g_hero.motion.pos);
         g_water_wave_position[3] = 48.0f;
-        *(short *)(g_hero_position + 0x17e) = 5;
+        g_hero.dive_lockout = 5;
         angle = (float)(g_frame_l12_counter[0] % 360) * 0.017444444820284843f - 3.140000104904175f;
         g_water_wave_position[2] = FastSin(angle) * 0.25f + 59.5f;
         data[4] += ((data[5]) * 1.2f);
@@ -135,7 +135,7 @@ void UpdateWaveMesh_pal(Moby *object)
         data[5] = math_random_float_range(g_quad_random_min, g_quad_random_max);
         break;
     case 2:
-        if (vec_distance_xy(object->position, g_hero_position) < 64.0f)
+        if (vec_distance_xy(object->position, g_hero.motion.pos) < 64.0f)
             gfx_add_draw_callback_third(DrawScrollingTwoPassQuadMesh, object);
         break;
     }

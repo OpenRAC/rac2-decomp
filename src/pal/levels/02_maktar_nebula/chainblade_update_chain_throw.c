@@ -5,6 +5,7 @@
    1.4000001f and 1.5000001f becomes 1.8000001f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/chainblade.h"
 
 typedef int Vector __attribute__((mode(TI)));
 /* The trajectory table has at least the five observed entries; full extent unknown. */
@@ -41,7 +42,7 @@ int chainblade_update_chain_throw_pal(Moby *self, int joint) {
     float matrix[16] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
-    char *state = self->pvars;
+    ChainbladeVars *state = self->pvars;
     char **slots;
     float travel;
     float outbound;
@@ -64,10 +65,10 @@ int chainblade_update_chain_throw_pal(Moby *self, int joint) {
     travel -= 5.3f;
     outbound = travel * 0.7142857f;
     inbound = travel * 0.5555555f;
-    for (i = 0, slots = (char **)(state + 0x2A0), trajectory_offset = 0; i < 5; i++, slots++, trajectory_offset += sizeof(float)) {
+    for (i = 0, slots = (char **)&state->unk_2A0, trajectory_offset = 0; i < 5; i++, slots++, trajectory_offset += sizeof(float)) {
         if (*slots) {
             moby_copy_joint_transform_to_object(self, *slots, joint, joint != 1 ? 0 : 6);
-            time = (float)*(short *)(state + 0x31E);
+            time = (float)state->elapsed;
             if (time < (outbound * 5.0f + 2.0f) * 0.16666667f) {
                 phase = (time - (outbound * 5.0f + 2.0f) * ((4.0f - (float)i) * 0.16666667f) * 0.25f) * 1.4000001f;
                 if (phase < 0.0f) phase = 0.0f;
@@ -81,25 +82,25 @@ int chainblade_update_chain_throw_pal(Moby *self, int joint) {
             vec_scale_to_length(delta, direction, phase + *(float *)((char *)g_chainblade_throw_trajectory + trajectory_offset));
             FastVecAdd(*slots + 0x10, origin, delta);
             func_002A10E8(*slots);
-            if (*(char **)(state + 0x300)) chainblade_free_effect_trail(*(char **)(state + 0x300));
+            if (state->child) chainblade_free_effect_trail(state->child);
             vec_scale_to_length(offset, rotation + 8, g_chainblade_chain_offset_b);
-            FastVecAdd(origin, *(char **)(state + 0x2A0) + 0x10, offset);
-            qcopy(end, *(char **)(state + 0x2B0) + 0x10);
+            FastVecAdd(origin, ((char *)state->unk_2A0) + 0x10, offset);
+            qcopy(end, ((char *)state->unk_2B0) + 0x10);
             vec_scale_to_length(offset, rotation + 4, g_chainblade_chain_offset_a);
             FastVecAdd(origin, origin, offset);
-            *(char **)(state + 0x300) = chainblade_spawn_effect_trail(origin, end, 0.2f);
+            state->child = chainblade_spawn_effect_trail(origin, end, 0.2f);
         }
     }
-    timer = ++*(short *)(state + 0x31E);
+    timer = ++state->elapsed;
     rounded = FloatToInt(outbound);
     if (timer > FloatToInt(inbound) + rounded + 7) return 2;
-    elapsed = *(short *)(state + 0x31E);
+    elapsed = state->elapsed;
     if (elapsed > FloatToInt(outbound) + 6) return 1;
-    elapsed = *(short *)(state + 0x31E);
-    if (elapsed > FloatToInt(outbound) + 1 && *(short *)(state + 0x320) == 0) {
+    elapsed = state->elapsed;
+    if (elapsed > FloatToInt(outbound) + 1 && state->unk_320 == 0) {
         SpawnExplosion_pal(impact, 0.5f, 20.0f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0);
-        coll_sweep_from_object(self, impact, 0x10001, 0, 1, 0, 0.5f, (float)*(unsigned char *)(state + 0x35), 1.0f);
-        *(short *)(state + 0x320) = 1;
+        coll_sweep_from_object(self, impact, 0x10001, 0, 1, 0, 0.5f, (float)state->unk_35, 1.0f);
+        state->unk_320 = 1;
     }
     return 0;
 }

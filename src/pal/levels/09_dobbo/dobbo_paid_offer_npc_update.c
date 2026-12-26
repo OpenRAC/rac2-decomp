@@ -1,12 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_dobbo_setting_flag_a[];
 extern u8 g_dobbo_setting_flag_b[];
 typedef struct { char pad[0x5c]; int state; int flags; } DobboPlayerFlags;
 extern DobboPlayerFlags g_request_flag_table;
-extern char g_hero_position[];
 extern u8 g_moby_group_flags[];
 extern int g_pad_held_flags;
 extern char g_str_dobbo_setting_a[], g_str_dobbo_setting_b[], g_str_dobbo_setting_c[], g_str_dobbo_setting_d[], g_str_dobbo_setting_e[], g_str_dobbo_setting_f[], g_str_dobbo_setting_g[], g_str_dobbo_setting_h[];
@@ -88,7 +88,7 @@ void dobbo_paid_offer_npc_update_pal(u8 *obj)
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero_position, *(int *)vars)) {
+        if (IsPointInCuboid(&g_hero.motion, *(int *)vars)) {
             STUB_printf(g_str_dobbo_setting_f);
             if (req_push_queue(g_request_l09_queue, 0x5f)) {
                 level_apply_index_for_key(obj);
@@ -124,7 +124,7 @@ void dobbo_paid_offer_npc_update_pal(u8 *obj)
         break;
     case 4:
         obj[0x30] = 0xff;
-        if (IsPointInCuboid(g_hero_position, *(int *)vars)) {
+        if (IsPointInCuboid(&g_hero.motion, *(int *)vars)) {
             STUB_printf(g_str_dobbo_setting_g);
             if (req_push_queue(g_request_l09_queue, 0x60)) {
                 req_launch_queued(g_request_l09_queue);
@@ -230,7 +230,7 @@ void dobbo_paid_offer_npc_update_pal(u8 *obj)
         if (obj[0xb0] != 0xff) {
             if (!(g_moby_group_flags[obj[0xb0] + (g_current_map_index << 4)] & 0x80))
                 moby_mark_table_entry_flagged(obj[0xb0]);
-            level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
+            level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
         } else
             MemcardSave(0, -1);
         break;

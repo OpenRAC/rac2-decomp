@@ -1,5 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PairGameVars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ s32 unk_60;
+    /* 0x64 */ s32 unk_64;
+} PairGameVars;
+
 typedef unsigned int TI128 __attribute__((mode(TI)));
 typedef union {TI128 q;float v[4];} Vector;
 
@@ -29,8 +37,6 @@ extern void euler_rotation_basis(float *,float *),matrix_from_basis_rows(void *,
 extern void pair_game_wrap_coordinates(float *,float *),pair_game_apply_centre_pull(float,float,float,float *,float *),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float);
 extern void part_spawn_two_colored_sparkles(unsigned char *,void *);
 extern int coll_sweep_from_object(void *,float *,float,int,float,float,int,int,int);
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define U(p,o) (*(unsigned short *)((char *)(p)+(o)))
 /* Runs the two-ship minigame object and its shots. It starts the game, updates the scene, and moves each shot until it hits the middle or times out. */
 void pair_game_update(Moby *object)
 {
@@ -38,7 +44,7 @@ void pair_game_update(Moby *object)
     /* 00283698 reads three source rows and writes all four destination rows. */
     float inverse[4][4];
     Vector velocity,spawn,offset;
-    char *context=object->pvars;
+    PairGameVars *context=object->pvars;
     int mode;
     switch(object->state) { case 0: {
         if(!g_game_l00_mode) {request_begin_slot(7,1,(int)object,2,0);return;}
@@ -47,8 +53,8 @@ void pair_game_update(Moby *object)
             euler_rotation_basis(g_camera_l00_position.basis,point.v);
             moby_set_state(object,1,-1);return;
         }
-        { unsigned timer=U(object,0x96),old=timer++;
-          U(object,0x96)=timer; if(old<6)return; }
+        { unsigned timer=*(unsigned short *)((u8 *)object + 0x96),old=timer++;
+          *(unsigned short *)((u8 *)object + 0x96)=timer; if(old<6)return; }
         DeleteMoby(object);return;
     break; } case 1: {
         g_cinematic_phase_flag=1;
@@ -57,13 +63,13 @@ void pair_game_update(Moby *object)
         part_spawn_camera_sparkles(object);
         pair_game_spawn_background_particles(object);
         gfx_add_draw_callback_first(pair_game_draw_scores,object);
-        if(I(context,0x60) && I(context,0x64)++>=91) {
+        if(context->unk_60 && context->unk_64++>=91) {
             ApproachValue(&g_hero_scalar_transition_value,1.0f,0.06666667f);
             mode=mode_gp;
             if(g_hero_scalar_transition_value>=1.0f) {
                 pair_game_destroy_objects((NODE *)object);
                 InitializePairedObjects(object);
-                I(context,0x64)=0; I(context,0x60)=0;
+                context->unk_64=0; context->unk_60=0;
                 mode=g_game_l00_mode;
             }
         } else {
@@ -98,8 +104,8 @@ void pair_game_update(Moby *object)
             coll_sweep_from_object(object->parent,spawn.v,0.1f,0x10000,1.0f,1.0f,0,1,0);
             FastVecSub(&spawn,object->position,&offset);
             coll_sweep_from_object(object->parent,spawn.v,0.1f,0x10000,1.0f,1.0f,0,1,0);
-            if(g_game_l00_mode==7) {int limit=g_pair_game_timer_limit; unsigned timer=U(object,0x96),old=timer++;
-              U(object,0x96)=timer; if((int)old<=limit)return;}
+            if(g_game_l00_mode==7) {int limit=g_pair_game_timer_limit; unsigned timer=*(unsigned short *)((u8 *)object + 0x96),old=timer++;
+              *(unsigned short *)((u8 *)object + 0x96)=timer; if((int)old<=limit)return;}
         }
     }
     break; default: return; }

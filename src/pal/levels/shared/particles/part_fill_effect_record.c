@@ -2,8 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef u64 TI128 __attribute__((mode(TI)));
-extern u8 *g_hero_moby;
 extern f32 g_saved_hold_float;
 extern u64 GetEffectTextureDescriptor(int);
 extern u8 g_font_print_data[];
@@ -16,7 +16,6 @@ extern u8 *g_moby_array __attribute__((sda));
 extern u32 g_moby_l08_group_lists[];
 extern f32 fast_arc_tan(f32, f32);
 extern f32 vec_length_xy(void *);
-extern u8 *g_hero_moby;
 
 /* Fills a sound/effect record with the owner object, its position and two speeds. Returns -1 if the owner has no usable data. */
 s32 part_fill_effect_record_pal(Moby *owner, s32 value_a, s32 value_b, u8 *out, f32 speed_a, f32 speed_b) {

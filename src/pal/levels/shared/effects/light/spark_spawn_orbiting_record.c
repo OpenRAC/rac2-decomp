@@ -3,6 +3,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkSpawn2Vars {
+    /* 0x00 */ u8 pad_00[0x54];
+    /* 0x54 */ s32 unk_54;
+} SparkSpawn2Vars;
+
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 typedef struct { float x, y, z; int unused; float position[4]; } EffectLightRecord;
@@ -51,7 +57,7 @@ void spark_spawn_orbiting_record_pal(Moby *self, char *target, int count)
     char *pool = (char *)g_spark_slot_records;
     char *position = self->position;
     char *target_position = target + 0x10;
-    char *data = self->pvars;
+    SparkSpawn2Vars *data = self->pvars;
     char *record;
     char *info;
     float v[4];
@@ -63,7 +69,7 @@ void spark_spawn_orbiting_record_pal(Moby *self, char *target, int count)
             float max_scale, min_scale;
             float max_dist, min_dist;
             *(char **)(record + 0x8C) = self;
-            (*(int *)(data + 0x54))++;
+            (data->unk_54)++;
             qcopy(record + 0x20, position);
             min_angle = -3.14159274101257324219f;
             max_angle = 3.14159274101257324219f;

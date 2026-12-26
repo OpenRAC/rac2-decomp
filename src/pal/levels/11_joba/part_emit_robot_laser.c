@@ -2,6 +2,13 @@
 /* func_PAL_L11_0044C6C0, the PAL copy of func_L11_00446C78: the same C, where expr 0.016666668f becomes 0.020000001f; wrap func_002A7820(D_L11_001B1918[0], D_L11_001B1918[1]) (((. */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaPartEmitVars {
+    /* 0x00 */ u8 pad_00[0x1D0];
+    /* 0x1D0 */ s32 unk_1D0;
+} JobaPartEmitVars;
+
 extern u8 *g_moby_l11_table[] __attribute__((sda));
 extern float math_random_float_range(float, float);
 extern s32 math_random_int_below(s32);
@@ -32,8 +39,8 @@ extern void *part_spawn_hero_relative(void *, void *, s32, float, s32, s32, s32)
 void part_emit_robot_laser_pal(Moby *object)
 {
     float position[4], velocity[4];
-    char *state = object->pvars;
-    float *p = (float *)(state + 0xB0);
+    JobaPartEmitVars *state = object->pvars;
+    float *p = (float *)((char *)state + 0xB0);
     int i, j;
     float angle, radius, scale;
     int color, kind;
@@ -51,14 +58,14 @@ void part_emit_robot_laser_pal(Moby *object)
     for (i = 0; i < g_robot_laser_particle_count; i++) {
         qzero_nc(velocity);
         velocity[2] = math_random_float_range(g_robot_laser_param_table[0], g_robot_laser_param_table[1]) * (0.020000001f);
-        matrix_mul_vec3(velocity, velocity, g_moby_l11_table[0] + (*(int *)(state + 0x1D0) << 8) + 0xC0);
+        matrix_mul_vec3(velocity, velocity, g_moby_l11_table[0] + (state->unk_1D0 << 8) + 0xC0);
         angle = math_random_angle();
         radius = math_random_float_range(g_robot_laser_radius_min, g_robot_laser_radius_max[0]);
         position[0] = FastCos(angle) * radius;
         position[1] = FastSin(angle) * radius;
         position[2] = 0;
-        matrix_mul_vec3(position, position, g_moby_l11_table[0] + (*(int *)(state + 0x1D0) << 8) + 0xC0);
-        FastVecAdd(position, position, g_moby_l11_table[0] + (*(int *)(state + 0x1D0) << 8) + 0x10);
+        matrix_mul_vec3(position, position, g_moby_l11_table[0] + (state->unk_1D0 << 8) + 0xC0);
+        FastVecAdd(position, position, g_moby_l11_table[0] + (state->unk_1D0 << 8) + 0x10);
         FastVecAdd(position, position, g_robot_laser_offset);
         color = (((int)(math_random_int_range(g_robot_laser_color_range[0], g_robot_laser_color_range[1])) * 5 + 2) / 6);
         scale = math_random_float_range(g_robot_laser_scale_min, g_robot_laser_param_table[3]);

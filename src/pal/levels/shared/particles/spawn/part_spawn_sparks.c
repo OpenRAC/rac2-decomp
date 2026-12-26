@@ -1,10 +1,10 @@
 #include "names.h"
 /* func_PAL_L00_003EE450, the PAL copy of func_L00_003EA188: the same C, where the lifetime 60 becomes 50, 1/60 becomes 0.020000001f and the brightness is scaled by 1.44. */
 #include "common.h"
+#include "structs/hero.h"
 
 /* The unsized macro-address view preserves the absolute flag load at -G8. */
 extern float g_camera_l00_position[4];
-extern float g_camera_position[4];
 extern int g_hero_locked_flag[] MACRO_ADDR;
 extern float g_spark_l00_speed_min_2 __attribute__((sda));
 extern float g_spark_l00_speed_max_2 __attribute__((sda));
@@ -36,7 +36,7 @@ void part_spawn_sparks_pal(void *position, int count, float brightness)
         axis[1] = 0.0f;
         axis[3] = axis[2] = 1.0f;
     } else {
-        FastVecSub(projected, position, g_camera_position);
+        FastVecSub(projected, position, (g_hero.motion.gravity_point));
         vec_scale_to_length(axis, projected, 1.0f);
         FastVecScale(projected, axis, FastVecDot(axis, lateral));
         FastVecSub(lateral, lateral, projected);

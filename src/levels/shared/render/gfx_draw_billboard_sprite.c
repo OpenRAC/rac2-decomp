@@ -7,6 +7,7 @@
  * standard of 12 November 2026; forced on for every USA v1.01 unit it changes 5 functions.
  */
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int B781AimQuad __attribute__((mode(TI)));
 typedef union { B781AimQuad bits; float f[4]; } Corner;
 extern void FastVecSub(void *,void *,void *), vec_scale_to_length(void *,void *,float);
@@ -18,7 +19,7 @@ extern float FastCos(float), FastSin(float);
 extern void transform_vector(void *, void *, void *);
 extern void VU1_addGSregister(int, unsigned long long);
 extern void draw_world_quad(void *, int, int);
-extern char g_camera_l04_position[], g_hero_state_block[];
+extern char g_camera_l04_position[];
 /* Draws a flat glowing sprite that faces the camera at a position. It can be turned by an angle and squashed. */
 void gfx_l04_draw_billboard_sprite(B781AimQuad *position, int texture, int color, int flags, float scale, float size, float angle, float skew)
 {
@@ -54,7 +55,7 @@ void gfx_l04_draw_billboard_sprite(B781AimQuad *position, int texture, int color
     qcopy(transform[3], position);
     FastVecSub(transform[0], g_camera_l04_position, transform[3]);
     vec_scale_to_length(transform[0], transform[0], 1.0f);
-    FastVecCross(transform[1], transform[0], g_hero_state_block);
+    FastVecCross(transform[1], transform[0], g_hero.gravity_dir);
     vec_scale_to_length(transform[1], transform[1], 1.0f);
     FastVecCross(transform[2], transform[1], transform[0]);
     FastVecScale(scratch.angles, transform[0], size);

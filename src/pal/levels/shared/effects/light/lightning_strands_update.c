@@ -1,6 +1,7 @@
 /* func_PAL_L00_0040FF58, the PAL copy of func_L00_0040B398: the same C, where scale D_L00_001B2D50[g]. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* Allocates a record and tags it released-empty; returns it, or zero when the allocation failed. */
 typedef struct {
@@ -35,17 +36,6 @@ typedef struct ScaleRecord {
 } ScaleRecord;
 extern ScaleRecord g_weapon_l00_table[];
 
-typedef struct PlayerState {
-    /* 0x0000 */ char pad0000[0x750];
-    /* 0x0750 */ Vector up;
-    /* 0x0760 */ Vector forward;
-    /* 0x0770 */ char pad0770[0x1b20];
-    /* 0x2290 */ char *object;
-    /* 0x2294 */ int mode;
-    /* 0x2298 */ char pad2298[0x254];
-    /* 0x24EC */ short orientation;
-} PlayerState;
-extern PlayerState g_hero_state;
 
 extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
     /* camera position */
@@ -56,7 +46,6 @@ extern void math_l00_interpolate_cubic_vector(void *, void *, void *, void *, vo
 extern short g_strand_timers[] __attribute__((sda));
 extern short g_strand_alphas[] __attribute__((sda));
 extern short g_strand_periods[] __attribute__((sda));
-extern float g_hero_aim_vector[4];
 extern float g_lightning_strand_step_length __attribute__((sda));
 extern float g_lightning_strand_jitter __attribute__((sda));
 extern Vector g_lightning_strand_points[][10];
@@ -76,14 +65,14 @@ void lightning_strands_update_pal(Moby *object)
             point[0] += math_random_float_range(-0.5f, 0.5f);
             point[1] += math_random_float_range(-0.5f, 0.5f);
             point[2] += math_random_float_range(-0.5f, 0.5f);
-            FastVecSub(delta, point, g_hero_aim_vector);
+            FastVecSub(delta, point, (g_hero.glow_pos[3]));
             vec_scale_to_length(delta, delta, g_lightning_strand_step_length);
             FastVecAdd(delta, point, delta);
             for (i = 0; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9)
                     t = 1.0f;
-                math_l00_interpolate_cubic_vector(out, g_hero_aim_vector, point, state + 0x40, delta, t);
+                math_l00_interpolate_cubic_vector(out, (g_hero.glow_pos[3]), point, state + 0x40, delta, t);
                 qcopy(g_lightning_strand_points[strand][i], out);
             }
         } else {
@@ -93,7 +82,7 @@ void lightning_strands_update_pal(Moby *object)
                 diffs[j][1] += math_random_signed_float_range(0.0f, 0.05f);
                 diffs[j][2] += math_random_signed_float_range(0.0f, 0.05f);
             }
-            qcopy(g_lightning_strand_points[strand][0], g_hero_aim_vector);
+            qcopy(g_lightning_strand_points[strand][0], (g_hero.glow_pos[3]));
             for (k = 1; k < 10; k++)
                 FastVecAdd(g_lightning_strand_points[strand][k], (&((Vector *)g_lightning_strand_points)[strand * 10 + k])[-1], diffs[k]);
         }

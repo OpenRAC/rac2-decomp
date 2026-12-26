@@ -1,5 +1,41 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ConsoleVars {
+    /* 0x00 */ u8 pad_00[0x100];
+    /* 0x100 */ s32 unk_100;
+    /* 0x104 */ u8 pad_104[0x2];
+    /* 0x106 */ u16 unk_106;
+} ConsoleVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct EndakoObjectStoreVars {
+    /* 0x00 */ u8 pad_00[0xA0];
+    /* 0xA0 */ s32 mode;
+} EndakoObjectStoreVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AttachedEffectVars {
+    /* 0x00 */ u8 pad_00[0x5C];
+    /* 0x5C */ s32 unk_5C;
+} AttachedEffectVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BreakOnVars {
+    /* 0x00 */ u8 pad_00[0x5C];
+    /* 0x5C */ s32 unk_5C;
+} BreakOnVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct EndakoObjectRestoreVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ u8 pad_20[0xC];
+    /* 0x2C */ s32 unk_2C;
+} EndakoObjectRestoreVars;
 
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void func_324168(s32 a0, s32 a1);
@@ -18,13 +54,11 @@ extern char g_sound_l03_slot_table[];
 extern s32  func_312898(s32 a0, s32 a1, void *a2);
 extern void func_2EEFE0(char *a0, char *a1, void *a2);
 extern u8  *g_moby_record_base;
-extern f32  g_hero_state_object_view;
 extern u8   g_clank_scene_done_flag;
 extern void func_2BEE78(char *a0, char *a1, s32 a2, s32 a3);
 extern void func_2B8300(s32 a0, s32 a1, char *a2);
 extern void func_43B870(s32 a0);
 extern void func_32F140(s32 a0, s32 a1);
-extern char g_hero_state_record[];
 extern u8   g_remote_view_done_flag;
 extern u8   g_barlow_hint_inside_flag;
 extern u8   g_unused_byte_c;
@@ -38,33 +72,7 @@ extern void func_359FD0(char *a0, char *a1);
 extern void func_30D710(s32 a0, s32 a1);
 typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct {
-    /* 0x00 */ char pad0[0x10];
-    /* 0x10 */ char position[0x10];
-    /* 0x20 */ unsigned char state;
-    /* 0x21 */ char pad21[0xB];
-    /* 0x2C */ float scale;
-    /* 0x30 */ unsigned char alpha;
-    /* 0x31 */ char pad31;
-    /* 0x32 */ unsigned short alpha2;
-    /* 0x34 */ char pad34[0x34];
-    /* 0x68 */ void *vars;
-    /* 0x6C */ char pad6C[0x4C];
-    /* 0xB8 */ int owner;
-} L03SpawnObject;
 
-typedef struct {
-    /* 0x00 */ char a[0x10];
-    /* 0x10 */ char b[0x10];
-    /* 0x20 */ char pad20[0x44];
-    /* 0x64 */ float v[3];
-    /* 0x70 */ int kind;
-    /* 0x74 */ char pad74;
-    /* 0x75 */ unsigned char c;
-    /* 0x76 */ unsigned char d;
-    /* 0x77 */ unsigned char e;
-    /* 0x78 */ unsigned char e2;
-} L03SpawnState;
 
 
 
@@ -82,10 +90,10 @@ typedef struct {
 /* Starts the console's remote view: clears its counters and moves it to state 2. */
 void console_start_remote_view(Moby *moby)
 {
-    char *vars = moby->pvars;
+    ConsoleVars *vars = moby->pvars;
 
-    *(u16 *)(vars + 0x106) = 0;
-    *(s32 *)(vars + 0x100) = 0;
+    vars->unk_106 = 0;
+    vars->unk_100 = 0;
     moby->flags |= 0x400;
     moby_set_state(moby, 2, -1);
     moby->ray_collision = 0;
@@ -94,9 +102,9 @@ void console_start_remote_view(Moby *moby)
 /* Marks the console as finished with its remote view. */
 void console_end_remote_view(Moby *moby)
 {
-    char *vars = moby->pvars;
+    ConsoleVars *vars = moby->pvars;
 
-    *(u16 *)(vars + 0x106) = 1;
+    vars->unk_106 = 1;
     moby->ray_collision = 1;
 }
 
@@ -114,11 +122,11 @@ void console_end_remote_view(Moby *moby)
 void object_store_mode_release(Moby *moby, s32 mode)
 {
     char buf[0x10];
-    char *vars = moby->pvars;
+    EndakoObjectStoreVars *vars = moby->pvars;
 
-    *(s32 *)(vars + 0xA0) = mode;
+    vars->mode = mode;
     func_312898(mode, 2, buf);
-    func_2EEFE0(vars + 0x90, moby->position, buf);
+    func_2EEFE0((char *)vars + 0x90, moby->position, buf);
     func_31B920(moby, 2, -1);
 }
 
@@ -180,16 +188,16 @@ s32 actor_is_in_states_two_to_four(Moby *moby)
 /* Sets up an object on its first frame and then keeps updating its attached effect. */
 void attached_effect_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    AttachedEffectVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
-        *(s32 *)(vars + 0x5C) |= 1;
-        func_32C010(moby, vars + 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        vars->unk_5C |= 1;
+        func_32C010(moby, (char *)vars + 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        func_32C328(moby, vars + 0x60, 0);
+        func_32C328(moby, (char *)vars + 0x60, 0);
         break;
     }
 }
@@ -199,11 +207,11 @@ void attached_effect_update(Moby *moby)
 /* Waits until the object is hit or triggered, then runs its break routine and releases it. */
 void break_on_hit_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    BreakOnVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
-        *(s32 *)(vars + 0x5C) |= 8;
+        vars->unk_5C |= 8;
         moby_set_state(moby, 1, -1);
         break;
     case 1: {
@@ -234,14 +242,14 @@ void break_on_hit_update(Moby *moby)
 /* Ends a scripted scene: restores the linked object so it shows and can be hit again. */
 void object_restore_linked_after_scene(Moby *moby)
 {
-    char *vars = moby->pvars;
+    EndakoObjectRestoreVars *vars = moby->pvars;
 
-    func_324168(*(s32 *)(vars + 0x18), *(s32 *)(vars + 0x1C));
+    func_324168(vars->unk_18, vars->unk_1C);
     func_30D710(0, -1);
-    *(u16 *)(*(s32 *)(vars + 0x2C) + 0x34) |= 0x41;
-    *(u16 *)(*(s32 *)(vars + 0x2C) + 0x34) &= ~0x1000;
-    *(s32 *)(*(s32 *)(vars + 0x2C) + 0x98) = 0;
-    *(u16 *)(*(s32 *)(vars + 0x2C) + 0x96) = 0;
+    *(u16 *)(vars->unk_2C + 0x34) |= 0x41;
+    *(u16 *)(vars->unk_2C + 0x34) &= ~0x1000;
+    *(s32 *)(vars->unk_2C + 0x98) = 0;
+    *(u16 *)(vars->unk_2C + 0x96) = 0;
 }
 
 /* func_L03_003D2018 is defined in L03_003D2018.c. */
@@ -253,12 +261,12 @@ void console_remote_view_cleanup(char *moby)
 {
     Moby *self = moby;
     char *vars = self->pvars;
-    char *hero;
+    Hero *hero;
     void *linked;
 
     func_2B8510(0);
-    hero = g_hero_state_record;
-    *(u16 *)(hero + 0x24FC) = 0;
+    hero = &g_hero;
+    hero->pack_disabled = 0;
     func_313378(self->mission);
     g_remote_view_done_flag = 1;
     /* Resident bytes shared by all programs, written at their constant addresses
@@ -277,7 +285,7 @@ void console_remote_view_cleanup(char *moby)
     func_311758(D_L03_001B2A1C_tbl[0] + (*(s32 *)vars << 8));
     self->glow_color = 0x80468CDC;
     func_32F140(*(s32 *)(vars + 0x24), -1);
-    func_359FD0(hero + 0x80, hero + 0x90);
+    func_359FD0(&hero->motion, hero->motion.rot);
     func_30D710(0, -1);
 }
 

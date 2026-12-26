@@ -2,8 +2,33 @@
 /* func_PAL_L04_00412AA0, the PAL copy of func_L04_0040E460: the same C, where rename func_L04_0040C0C0 becomes func_PAL_L04_00410678. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-extern char g_hero_position[];
+/* The private data of the object, as far as this file uses it. */
+typedef struct RacerVars {
+    /* 0x00 */ u8 pad_00[0x254];
+    /* 0x254 */ s32 group_254;
+    /* 0x258 */ u8 pad_258[0x4];
+    /* 0x25C */ s32 group_25C;
+    /* 0x260 */ u8 pad_260[0x18];
+    /* 0x278 */ s32 timer_278;
+    /* 0x27C */ f32 unk_27C;
+    /* 0x280 */ u8 pad_280[0xC];
+    /* 0x28C */ f32 view_angle;
+    /* 0x290 */ f32 unk_290[4];
+    /* 0x2A0 */ u8 pad_2A0[0x98];
+    /* 0x338 */ s32 timer_338;
+    /* 0x33C */ s32 unk_33C;
+    /* 0x340 */ u8 pad_340[0x184];
+    /* 0x4C4 */ void *unk_4C4;
+    /* 0x4C8 */ u8 pad_4C8[0x178];
+    /* 0x640 */ s32 unk_640;
+    /* 0x644 */ u8 pad_644[0xC];
+    /* 0x650 */ s32 unk_650;
+    /* 0x654 */ u8 pad_654[0xC0];
+    /* 0x714 */ s32 sound;
+} RacerVars;
+
 extern signed char *g_moby_l04_pool __attribute__((sda));
 extern void racer_release_sound_handles(int, unsigned char *);
 extern void FastVecScale(void *, void *, float);
@@ -135,7 +160,7 @@ void racer_update_boost_pal(Moby *moby)
     int red, green, blue;
     int period = 42;
     int alpha = 128;
-    unsigned char *vars = moby->pvars;
+    RacerVars *vars = moby->pvars;
     unsigned char *state;
     int *data;
     float wave, active, angle, sine, radius;
@@ -150,78 +175,78 @@ void racer_update_boost_pal(Moby *moby)
     green = FloatToInt(wave * 64.0f) + 208;
     blue = FloatToInt(wave * 24.0f) + 60;
     if (green > 255) green = 255;
-    if (*(int *)(vars + 0x278)) {
-        ApproachValue(vars + 0x27c, 0.20000002f, 0.008f);
-        ApproachValue(vars + 0x28c, 97.0f, 0.96631575f);
-        if (*(int *)(vars + 0x278)) fast_dec_word_timer(vars + 0x278);
-        moby_update_transform_history_followers(vars + 0x4e0, 1);
-        state = vars + 0x4e0;
+    if (vars->timer_278) {
+        ApproachValue(&vars->unk_27C, 0.20000002f, 0.008f);
+        ApproachValue(&vars->view_angle, 97.0f, 0.96631575f);
+        if (vars->timer_278) fast_dec_word_timer(&vars->timer_278);
+        moby_update_transform_history_followers((unsigned char *)vars + 0x4e0, 1);
+        state = (unsigned char *)vars + 0x4e0;
     } else {
-        if ((moby->state == 3 || (g_pad_pressed_flags & 10)) && *(int *)(vars + 0x338) < 25 && *(int *)(vars + 0x33c) > 0) {
-            *(int *)(vars + 0x338) = 200;
-            --*(int *)(vars + 0x33c);
+        if ((moby->state == 3 || (g_pad_pressed_flags & 10)) && vars->timer_338 < 25 && vars->unk_33C > 0) {
+            vars->timer_338 = 200;
+            --vars->unk_33C;
             if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0x474);
-            if (!snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x714))) {
-                if (moby->state != 3) *(int *)(vars + 0x714) = PlayMobySound(15, 4, moby);
+            if (!snd_is_voice_playing_for_owner(moby, vars->sound)) {
+                if (moby->state != 3) vars->sound = PlayMobySound(15, 4, moby);
                 else {
-                    *(int *)(vars + 0x714) = PlayMobySound(24, 5, moby);
-                    snd_set_slot_field(*(int *)(vars + 0x714), 0x400);
+                    vars->sound = PlayMobySound(24, 5, moby);
+                    snd_set_slot_field(vars->sound, 0x400);
                 }
             }
-            if (*(unsigned char **)(vars + 0x4c4)) {
-                unsigned char *child = *(unsigned char **)(vars + 0x4c4);
+            if (vars->unk_4C4) {
+                unsigned char *child = vars->unk_4C4;
                 unsigned char *child_state = *(unsigned char **)(child + 0x68);
-                if (*(float *)(vars + 0x27c) <= 0.020000001f) *(int *)(child_state + 0x1c0) = 0;
+                if (vars->unk_27C <= 0.020000001f) *(int *)(child_state + 0x1c0) = 0;
             }
-            if (!*(int *)(vars + 0x640)) {
-                level_init_pending_slot(moby, vars + 0x4e0);
-                CallL00_00322AC0(vars + 0x4e0, -0.7f, 64, 1);
-                CallL00_00322AC0(vars + 0x4e0, -0.7f, 48, 2);
-                CallL00_00322AC0(vars + 0x4e0, -0.7f, 32, 3);
-                CallL00_00322AC0(vars + 0x4e0, -0.7f, 16, 4);
-                *(int *)(vars + 0x640) = 1;
+            if (!vars->unk_640) {
+                level_init_pending_slot(moby, (unsigned char *)vars + 0x4e0);
+                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 64, 1);
+                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 48, 2);
+                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 32, 3);
+                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 16, 4);
+                vars->unk_640 = 1;
             }
         }
-        state = vars + 0x4e0;
-        if (fast_dec_word_timer(vars + 0x338)) {
+        state = (unsigned char *)vars + 0x4e0;
+        if (fast_dec_word_timer(&vars->timer_338)) {
             active = 0.0f;
             level_release_slot_list(state);
-            *(int *)(vars + 0x640) = 0;
+            vars->unk_640 = 0;
         } else {
             active = 1.0f;
             moby_update_transform_history_followers(state, 1);
         }
-        ApproachValue(vars + 0x27c, active * 0.120000005f, 0.002f);
-        if (*(float *)(vars + 0x27c) < 0.0f) *(float *)(vars + 0x27c) = 0.0f;
-        if (active > 0.5f) ApproachValue(vars + 0x28c, 97.0f, 0.96631575f);
-        else ApproachValue(vars + 0x28c, 80.0f, 0.2439867f);
+        ApproachValue(&vars->unk_27C, active * 0.120000005f, 0.002f);
+        if (vars->unk_27C < 0.0f) vars->unk_27C = 0.0f;
+        if (active > 0.5f) ApproachValue(&vars->view_angle, 97.0f, 0.96631575f);
+        else ApproachValue(&vars->view_angle, 80.0f, 0.2439867f);
     }
     if (moby->state != 3) {
-        float view_angle = *(float *)(vars + 0x28c);
+        float view_angle = vars->view_angle;
         view_angle *= 0.008726647f;
         sine = FastSin(view_angle);
         sine /= FastCos(view_angle);
         g_projection_scale_float = sine;
         UpdateViewContext();
     }
-    if (*(int *)(vars + 0x25c) != -1) {
-        GetFirstMobyInGroup(&item, *(int *)(vars + 0x25c), 0, 0);
+    if (vars->group_25C != -1) {
+        GetFirstMobyInGroup(&item, vars->group_25C, 0, 0);
         if (item) do {
             if (item->oclass == 0xa99) {
                 data = item->pvars;
                 FastVecSub(delta, item->position, moby->position);
-                if (*data == 0 && *(int *)(vars + 0x33c) < 3 && func_L00_002EE290(delta) < 1.0f) {
-                    ++*(int *)(vars + 0x33c);
+                if (*data == 0 && vars->unk_33C < 3 && func_L00_002EE290(delta) < 1.0f) {
+                    ++vars->unk_33C;
                     if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0xa99);
-                    part_l04_spawn_burst_pal((L04Quad *)item->position, (L04Quad *)(vars + 0x290), 8, 0);
+                    part_l04_spawn_burst_pal((L04Quad *)item->position, (L04Quad *)vars->unk_290, 8, 0);
                     *data = 250;
                 }
             }
             GetNextMobyInGroup(&item, item, 0, 0);
         } while (item);
     }
-    if (*(int *)(vars + 0x254) != -1) {
-        GetFirstMobyInGroup(&other, *(int *)(vars + 0x254), 0, 0);
+    if (vars->group_254 != -1) {
+        GetFirstMobyInGroup(&other, vars->group_254, 0, 0);
         if (other) {
             /* One four-term OR would be rebalanced by fold, so the terms join in steps. */
             unsigned int high = (alpha << 24) | (blue << 16);
@@ -231,39 +256,39 @@ void racer_update_boost_pal(Moby *moby)
                 if (other->oclass == 0x474) radius = 1.25f;
                 else if (other->oclass == 0xcef) radius = 3.75f;
                 else goto next;
-                other->flags |= 16;
+                other->flags |= MOBY_GLOWS;
                 other->glow_color = color;
                 if (!fast_dec_byte_timer(&other->unk_BC)) goto next;
-                FastVecSub(delta, other->position, g_hero_position);
+                FastVecSub(delta, other->position, g_hero.motion.pos);
                 if (FastVecDot(delta, delta) > 20.0f) goto next;
                 set_identity_matrix(rotation);
                 matrix_from_basis_rows(rotation, other->rot_rows);
                 transform_vector(delta, delta, rotation);
                 if (!(math_fabs(delta[0]) < 2.8f) || !(math_fabs(delta[1]) < radius) || !(math_fabs(delta[2]) < 1.5f)) goto next;
                 data = other->pvars;
-                *(int *)(vars + 0x278) += *data;
-                if (!snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x714))) {
-                    if (moby->state != 3) *(int *)(vars + 0x714) = PlayMobySound(15, 4, moby);
+                vars->timer_278 += *data;
+                if (!snd_is_voice_playing_for_owner(moby, vars->sound)) {
+                    if (moby->state != 3) vars->sound = PlayMobySound(15, 4, moby);
                     else {
-                        *(int *)(vars + 0x714) = PlayMobySound(24, 5, moby);
-                        snd_set_slot_field(*(int *)(vars + 0x714), 0x400);
+                        vars->sound = PlayMobySound(24, 5, moby);
+                        snd_set_slot_field(vars->sound, 0x400);
                     }
                 }
                 if (moby->state != 3) PlayMobySound(12, 0, moby);
-                *(int *)(vars + 0x650) = *data;
+                vars->unk_650 = *data;
                 other->unk_BC = 50;
-                if (*(unsigned char **)(vars + 0x4c4)) {
-                    unsigned char *child = *(unsigned char **)(vars + 0x4c4);
+                if (vars->unk_4C4) {
+                    unsigned char *child = vars->unk_4C4;
                     unsigned char *child_state = *(unsigned char **)(child + 0x68);
-                    if (*(float *)(vars + 0x27c) <= 0.020000001f) *(int *)(child_state + 0x1c0) = 0;
+                    if (vars->unk_27C <= 0.020000001f) *(int *)(child_state + 0x1c0) = 0;
                 }
-                if (!*(int *)(vars + 0x640)) {
-                    level_init_pending_slot(moby, vars + 0x4e0);
-                    CallL00_00322AC0(vars + 0x4e0, -0.7f, 64, 1);
-                    CallL00_00322AC0(vars + 0x4e0, -0.7f, 48, 2);
-                    CallL00_00322AC0(vars + 0x4e0, -0.7f, 32, 3);
-                    CallL00_00322AC0(vars + 0x4e0, -0.7f, 16, 4);
-                    *(int *)(vars + 0x640) = 1;
+                if (!vars->unk_640) {
+                    level_init_pending_slot(moby, (unsigned char *)vars + 0x4e0);
+                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 64, 1);
+                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 48, 2);
+                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 32, 3);
+                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 16, 4);
+                    vars->unk_640 = 1;
                 }
 next:
                 GetNextMobyInGroup(&other, other, 0, 0);

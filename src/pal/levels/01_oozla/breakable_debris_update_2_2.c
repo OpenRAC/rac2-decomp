@@ -8,6 +8,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BreakableL01DebrisUpdate2Vars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 timer;
+} BreakableL01DebrisUpdate2Vars;
+
 typedef union { int q __attribute__((mode(TI))); float f[4]; } DebrisVector;
 
 extern s32 g_oozla_intro_timer SDATA(D_L01_001AEC38);
@@ -45,7 +51,7 @@ typedef struct { char pad0[0x31]; u8 active; u16 pad32; u16 flags; char pad36[0x
 void breakable_l01_debris_update_2_pal(Moby *moby)
 {
     DebrisVector velocity, jitter, position;
-    char *vars = moby->pvars;
+    BreakableL01DebrisUpdate2Vars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -57,7 +63,7 @@ void breakable_l01_debris_update_2_pal(Moby *moby)
             g_oozla_intro_timer = D_L01_001AEC38_1 - 1;
             moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         if (moby->in_view != 0 && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f
@@ -93,10 +99,10 @@ void breakable_l01_debris_update_2_pal(Moby *moby)
             retiring->target = 0;
             count = D_L01_001B3468_1;
             retiring->flags = flags | 1;
-            *(int *)(vars + 8) = 0x64;
+            vars->timer = 0x64;
             D_L01_001B3468_1 = count + 1;
         }
-        if (fast_dec_word_timer(vars + 8) != 0) {
+        if (fast_dec_word_timer((char *)vars + 8) != 0) {
             g_breakable_count = g_breakable_count - 1;
             DeleteMoby(moby);
         }

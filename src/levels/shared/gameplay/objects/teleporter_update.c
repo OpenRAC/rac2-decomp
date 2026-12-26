@@ -1,23 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 extern void moby_increment_saved_switch_counter(char *), moby_hide_with_linked_parts(char *);
 extern void moby_set_state_in_list(int,int);
 extern struct { char pad[0x464]; unsigned char disabled[0]; } g_level_save_state_backup;
-extern char g_hero_position[];
-typedef struct {
- char pad0[0x33C];
- char *linked;
- char pad340[0xE];
- short control;
- char pad350[0x1F40];
- char *model;
- int busy;
- char pad2298[0x1C];
- unsigned char mode;
-} CarryHero;
-extern CarryHero g_hero_state;
 extern unsigned char g_moby_group_flags[];
 extern u8 g_player_stats[] __attribute__((sda));
 extern int CarryLevelIndex SDATA(D_001A79F0);
@@ -74,18 +62,18 @@ completed:
  }
 flags_checked:
  done=!!done;
- if (vars->event!=-1 && !done && IsPointInCuboid(g_hero_position,vars->event)) {
+ if (vars->event!=-1 && !done && IsPointInCuboid(&g_hero.motion,vars->event)) {
   done=1; moby_increment_saved_switch_counter(moby); moby_show_with_linked_parts(moby);
   if (moby->state==5) moby_set_state(moby,1,-1);
  }
  if (vars->x3C) {
   if (!g_player_stats[0xA]) {
-   moby->flags|=0x41;
+   moby->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
    moby->collision=0;
    return;
   }
-  moby->collision=*(int *)(moby->pclass+0x10);
-  moby->flags&=0xFFBE;
+  moby->collision=moby->pclass->collision;
+  moby->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
  }
  if (moby->state_time<0x7FFD) ++moby->state_time;
  switch (moby->state) {
@@ -98,7 +86,7 @@ flags_checked:
    *p=CreateMoby(0x13B /* moby class 315 */);
    if(*p) {
     *(u16 *)(*p+0x32)=0x40; *(u8 *)(*p+0x31)=1;
-    *(u64 *)(*p+0x38)=*(u64 *)(g_hero_state.model+0x38);
+    *(u64 *)(*p+0x38)=g_hero.moby->light;
     *(u16 *)(*p+0x34)=moby->flags;
     qcopy_nc(*p+0x10, moby->position);
     qcopy_nc(*p+0xF0, moby->rot);
@@ -115,14 +103,14 @@ flags_checked:
 }
  }
  case 6:
-  if(moby->group!=255) moby_set_state_in_list(moby->group,1);
+  if(moby->group!=MOBY_NO_GROUP) moby_set_state_in_list(moby->group,1);
   moby_set_state(moby,1,-1);
   
  case 1:
   if(vars->unlock>=0 && !(g_moby_group_flags[vars->unlock+(CarryLevelIndex<<4)]&0x80)) break;
-  if(vars->target==-1 || g_hero_state.mode==2 || g_hero_state.linked!=moby || g_hero_state.control) break;
+  if(vars->target==-1 || g_hero.vehicle_mode==HERO_AS_GIANT_CLANK || g_hero.ground_moby!=moby || g_hero.air_frames) break;
   if(vars->x50) {
-   vars->x50=!g_hero_state.busy;
+   vars->x50=!g_hero.state.current;
    g_teleporter_timer=4; g_teleporter_mode=2;
   } else level_apply_table_entry(moby);
   if(!(g_pad_held_flags&0x10)) break;

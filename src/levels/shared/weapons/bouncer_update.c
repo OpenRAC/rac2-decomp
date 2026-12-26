@@ -1,24 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
-typedef struct {
-    char pad0000[0xBF8];
-    char *f0BF8;
-    char pad0BFC[0x1230 - 0xBFC];
-    u32 buttons;
-    char pad1234[0xC];
-    int resource;
-    char pad1244[0x1450 - 0x1244];
-    char *target;
-    char pad1454[0x2294 - 0x1454];
-    int level;
-    char pad2298[0x22B8 - 0x2298];
-    u8 f22B8;
-    char pad22B9[3];
-    u8 busy;
-    char pad22BD[0x2534 - 0x22BD];
-    int cooldown;
-} AimHero;
-extern AimHero g_hero_state;
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BouncerVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 owner[4];
+    /* 0x20 */ f32 was_running;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 handle;
+    /* 0x2C */ s32 timer;
+} BouncerVars;
+
 typedef struct { char pad000[0x1A0]; u32 held; u32 pressed; } AimPad;
 extern AimPad g_pad_state;
 extern u8 g_hoverbomb_weapon_index;
@@ -72,7 +65,7 @@ void bouncer_update(Moby *object) {
     float origin[4];
     float aim[4];
     AimEntry *entry;
-    char *state = object->pvars;
+    BouncerVars *state = object->pvars;
     char *target;
     s32 target_data;
     int allowed;
@@ -81,36 +74,36 @@ void bouncer_update(Moby *object) {
 
     if (object->state == 0) {
         object->state = 1;
-        *(int *)(state + 0x28) = -1;
-        *(float *)(state + 0x20) = 0.0f;
-        *(int *)(state + 0x2C) = 0;
+        state->handle = -1;
+        state->was_running = 0.0f;
+        state->timer = 0;
         g_bouncer_timer = 20;
     }
-    if (g_hero_state.level == 1) hero_l00_set_move_state(29, 1);
-    if (object->seq == object->next_seq && (object->anim_flags & 2)) anim_start_blended_with_flags(object, 1, 0, 2, 0);
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED)) anim_start_blended_with_flags(object, 1, 0, 2, 0);
     moby_compute_offset_point(object, (char *)origin);
     target = 0;
-    if (g_hero_state.target != 0 && (u8)g_hero_state.target[0x20] != 0xFE && (u8)g_hero_state.target[0x20] != 0xFD) {
-        target_data = moby_get_private_value_0((u8 *)g_hero_state.target);
-        if (target_data != 0 && *(float *)target_data > 0.0f) target = g_hero_state.target;
+    if (g_hero.lock_target != 0 && (u8)(((char *)g_hero.lock_target))[0x20] != 0xFE && (u8)(((char *)g_hero.lock_target))[0x20] != 0xFD) {
+        target_data = moby_get_private_value_0((u8 *)g_hero.lock_target);
+        if (target_data != 0 && *(float *)target_data > 0.0f) target = g_hero.lock_target;
     }
     allowed = 1;
-    if (g_hero_state.level == 29) {
-        if (!fast_dec_word_timer(&g_hero_state.cooldown)) allowed = 0;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) allowed = 0;
     }
-    else g_hero_state.cooldown = 40;
+    else g_hero.weapon_cooldown = 40;
     CalculateAimedLaunchVelocity(1.6f, 10.0f, 0.25f, 0.004055555909872055f, aim, origin, target, 0);
-    *(int *)(state + 0x24) = coll_trace_projectile_to_impact(0.004055555909872055f, origin, aim, state, state + 0x10, object, 0, 0);
-    was_running = *(float *)(state + 0x20) > 0.0f;
-    fast_dec_float_timer((float *)(state + 0x20));
-    if (was_running && *(float *)(state + 0x20) <= 0.0f && get_ammo(-1)) PlayMobySound(3, 0, object);
-    if (*(int *)(state + 0x2C) != 0 && fast_dec_word_timer((int *)(state + 0x2C))) cancel_hero_item_animation();
-    if ((g_pad_state.pressed & g_hero_state.buttons) && !get_ammo(-1)) {
+    state->unk_24 = coll_trace_projectile_to_impact(0.004055555909872055f, origin, aim, state, state->owner, object, 0, 0);
+    was_running = state->was_running > 0.0f;
+    fast_dec_float_timer(&state->was_running);
+    if (was_running && state->was_running <= 0.0f && get_ammo(-1)) PlayMobySound(3, 0, object);
+    if (state->timer != 0 && fast_dec_word_timer((int *)&state->timer)) cancel_hero_item_animation();
+    if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1)) {
         PlayMobySound(1, 0, object);
         g_bouncer_timer = 20;
     }
-    if (g_game_l00_mode == 0 && *(float *)(state + 0x20) == 0.0f && g_hero_state.busy == 0 &&
-        (u8)object->seq <= 1 && (g_pad_state.held & g_hero_state.buttons) && g_hero_state.resource >= 23 && allowed) {
+    if (g_game_l00_mode == 0 && state->was_running == 0.0f && g_hero.item_use_locked == 0 &&
+        (u8)object->seq <= 1 && (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23 && allowed) {
         if (get_ammo(-1)) {
             PlayMobySound(0, 0, object);
             weapon_spend_ammo(-1, 1);
@@ -118,18 +111,18 @@ void bouncer_update(Moby *object) {
             anim_start_blended_with_flags(object, 2, 0, 2, 0);
             bouncer_spawn_debris((int)object, (int)origin, (int)aim);
             start_equipped_item_animation();
-            *(int *)(state + 0x2C) = 16;
-            *(int *)(state + 0x28) = actuator_play_waves(&g_bouncer_rumble_waves);
+            state->timer = 16;
+            state->handle = actuator_play_waves(&g_bouncer_rumble_waves);
         }
-        if (!(g_pad_state.held & g_hero_state.buttons) || !get_ammo(-1) || g_hero_state.f22B8 == 0) {
-            handle = *(int *)(state + 0x28);
+        if (!(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1) || g_hero.item_anim_active == 0) {
+            handle = state->handle;
             if (handle >= 0) {
                 actuator_end_looping_waves(handle);
-                *(int *)(state + 0x28) = -1;
+                state->handle = -1;
             }
         }
         entry = g_weapon_l00_table + g_bouncer_weapon_index[0];
-        *(float *)(state + 0x20) = 1.0f / entry->rate;
+        state->was_running = 1.0f / entry->rate;
     }
     ref_L00_003FDE48_00(moby_draw_attached_effect, object);
 }

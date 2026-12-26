@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/miniturret.h"
 typedef float V4_F305058[4] __attribute__((aligned(16)));
 extern u8 g_item_slot_to_record[];
 extern char g_weapon_table[];
@@ -21,7 +22,7 @@ extern s32 PlayMobySound(s32, s32, char *);
 void miniturret_fire_shot_pal(Moby *moby)
 {
     V4_F305058 up_dir, target_pos, shot_velocity, muzzle_pos, target_motion;
-    char *vars = moby->pvars;
+    MiniturretVars *vars = moby->pvars;
     char *target_info;
     char *target;
     float speed;
@@ -29,11 +30,11 @@ void miniturret_fire_shot_pal(Moby *moby)
 
     moby_transform_joint_to_world(moby, 1, muzzle_pos);
     moby_get_facing_direction(moby->position, up_dir);
-    if (*(float *)(vars + 0x5C) == 0.0f) {
-        if (*(s32 *)(vars + 0x50) != 0) {
-            if (*(char **)(vars + 0x68) != 0) {
-                target_info = moby_get_private_value_0(*(char **)(vars + 0x68));
-                target = *(char **)(vars + 0x68);
+    if (vars->timer_5C == 0.0f) {
+        if (vars->unk_50 != 0) {
+            if (vars->target != 0) {
+                target_info = moby_get_private_value_0(vars->target);
+                target = vars->target;
                 qcopy(target_pos, target + 0x10);
                 if (target_info != 0) {
                     FastVecScale(target_motion, target + 0xE0, *(float *)(target_info + 0x10));
@@ -46,12 +47,12 @@ void miniturret_fire_shot_pal(Moby *moby)
                 vec_add_transformed_or_copy(shot_velocity, shot_velocity, muzzle_pos);
                 part_add_trail_entry_pal(moby, shot_velocity);
                 PlayMobySound(0, 0, moby);
-                *(s32 *)(vars + 0x40) = ((s32)(g_miniturret_shot_param) * 5 + 2) / 6;
-                *(s32 *)(vars + 0x44) = 5;
-                if (--*(s32 *)(vars + 0x60) <= 0)
+                vars->timer_40 = ((s32)(g_miniturret_shot_param) * 5 + 2) / 6;
+                vars->unk_44 = 5;
+                if (--vars->unk_60 <= 0)
                     moby->state = 8;
                 weapon_def = ENTRY();
-                *(float *)(vars + 0x5C) = 1.0f / *(float *)(weapon_def + 0x54);
+                vars->timer_5C = 1.0f / *(float *)(weapon_def + 0x54);
             }
         }
     }

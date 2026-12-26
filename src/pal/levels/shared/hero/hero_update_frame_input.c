@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern s32 g_hero_frozen_flag MACRO_ADDR;
-extern u8 g_hero_state[];
 typedef struct {
     u8 reserved000[0x80];
     float position[4];
@@ -56,13 +56,13 @@ void hero_update_frame_input_pal(void)
         hero_reset_speeds_and_vectors();
         return;
     }
-    snapshot = g_hero_state + 0x2030;
+    snapshot = (char *)&g_hero + 0x2030;
     qcopy(snapshot, snapshot - 0x1FB0);
     if (g_pad_state.held & 3) {
         u8 *hero = snapshot - 0x2030;
         if (*(s16 *)(hero + 0x1454) < 1) *(s16 *)(hero + 0x1454) = 1;
     } else FastDecTimer(snapshot - 0xBDC);
-    base = g_hero_state;
+    base = &g_hero;
     if (*(s32 *)(base + 0x2294) == 16) *(s16 *)(base + 0x1454) = 0;
     base[0x22C3] = hero_get_movement_mode_pal();
     *(float *)(base + 0x1FB0) = g_pad_state.horizontal;
@@ -121,24 +121,24 @@ void ClipHeroVelocityAtWall_pal(s32 force)
     float start[4], end[4], lower_start[4], lower_end[4];
     float height, reach, angle, dot;
     s32 material;
-    if (cam_get_view_space_vector_length(g_hero_state + 0xF0) < 0.002f) return;
+    if (cam_get_view_space_vector_length((char *)&g_hero + 0xF0) < 0.002f) return;
     /* Each block forms its own hero pointer; retail keeps only the %hi part across calls. */
     {
-        u8 *hero = g_hero_state;
+        Hero *hero = &g_hero;
         height = 0.37f;
         reach = 0.5f;
-        if ((u32)(*(s32 *)(hero + 0x229C) - 17) < 2) {
+        if ((u32)(hero->state.control_mode - 17) < 2) {
             height = 0.0f;
             reach = 0.7f;
-        } else if (hero[0x22B4] == 4) height = 0.35f;
+        } else if (hero->vehicle_mode == 4) height = 0.35f;
     }
     hero_build_relative_point(start, 0.0f, 0.0f, height, 1);
     hero_build_relative_point(lower_start, 0.0f, 0.0f, height * 0.3f, 1);
-    if (force || vec_length_xy(g_hero_state + 0xF0) < 0.01f) {
-        vec_scale_to_length(end, g_hero_state, reach);
-        vec_scale_to_length(lower_end, g_hero_state, reach * 1.4f);
+    if (force || vec_length_xy((char *)&g_hero + 0xF0) < 0.01f) {
+        vec_scale_to_length(end, &g_hero, reach);
+        vec_scale_to_length(lower_end, &g_hero, reach * 1.4f);
     } else {
-        cam_set_view_space_height(end, g_hero_state + 0xF0, 0.0f);
+        cam_set_view_space_height(end, g_hero.motion.velocity, 0.0f);
         vec_scale_to_length(end, end, reach);
         FastVecScale(lower_end, end, 1.4f);
     }
@@ -146,23 +146,23 @@ void ClipHeroVelocityAtWall_pal(s32 force)
     material = -1;
     FastVecAdd(lower_end, lower_end, lower_start);
     {
-        u8 *hero = g_hero_state;
-        if (CollLine(lower_start, lower_end, 2, *(u8 **)(hero + 0x2290), 0) && g_hero_ground_hit.count > 0) material = GetCollHitMaterial();
+        Hero *hero = &g_hero;
+        if (CollLine(lower_start, lower_end, 2, hero->moby, 0) && g_hero_ground_hit.count > 0) material = GetCollHitMaterial();
     }
     angle = 0.0f;
     {
-        u8 *hero = g_hero_state;
-        if (CollLine(start, end, 2, *(u8 **)(hero + 0x2290), 0) && g_hero_ground_hit.count > 0) angle = cam_get_view_space_angle(g_hero_ground_hit.normal);
+        Hero *hero = &g_hero;
+        if (CollLine(start, end, 2, hero->moby, 0) && g_hero_ground_hit.count > 0) angle = cam_get_view_space_angle(g_hero_ground_hit.normal);
     }
     if (angle >= 0.8726647f || material == 8 || material == 12) {
-        u8 *hero = g_hero_state;
-        *(s32 *)(hero + 0x270) = g_hero_ground_hit.object;
+        Hero *hero = &g_hero;
+        *(s32 *)&hero->moby_ahead = g_hero_ground_hit.object;
         cam_set_view_space_height(g_hero_ground_hit.normal, g_hero_ground_hit.normal, 0.0f);
         vec_scale_to_length(g_hero_ground_hit.normal, g_hero_ground_hit.normal, 1.0f);
-        dot = FastVecDot(g_hero_ground_hit.normal, hero + 0xF0);
+        dot = FastVecDot(g_hero_ground_hit.normal, hero->motion.velocity);
         if (dot < 0.0f) {
             FastVecScale(g_hero_ground_hit.normal, g_hero_ground_hit.normal, -dot);
-            FastVecAdd(hero + 0xF0, hero + 0xF0, g_hero_ground_hit.normal);
+            FastVecAdd(hero->motion.velocity, hero->motion.velocity, g_hero_ground_hit.normal);
         }
     }
 }

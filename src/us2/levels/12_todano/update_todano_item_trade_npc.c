@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern void moby_update_eased_node(void *,void *,int,float,float);
 extern void FastVecSub(void *,void *,void *);
 extern float vec_length_xy(void *);
@@ -38,15 +39,6 @@ extern u32 g_object_state_flags_f, g_pad_held_flags;
 extern int g_partner_mode_words[] __attribute__((sda));
 extern int g_glow_resize_flags[] __attribute__((sda));
 extern u8 g_requirement_queue[];
-typedef struct HeroUpdateView {
-    u8 pad[0x80];
-    float pos[4];
-    u8 pad90[0x50];
-    float target[4];
-    u8 padF0[0x20];
-    float velocity[4];
-} HeroUpdateView;
-extern HeroUpdateView g_hero_state;
 extern void moby_reset_matching_effects(u8 *);
 extern void func_002A0F48(u8 *);
 extern void moby_set_state(void *, s32, s32);
@@ -211,13 +203,13 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
     active = 0;
     if (self->next_seq == 0 || self->next_seq == 2) {
         active = 1;
-        if (vec_distance_xy(self->position,g_hero_state.pos) < 8.0f &&
-            FastDiffRots(self->rot[2],fast_arc_tan(g_hero_state.target[0]-self->position[0],g_hero_state.target[1]-self->position[1])) < 1.5707964897155762f) {
-                if (FastVecLength(g_hero_state.velocity) > 0.01f) vars->timer114 = 120;
+        if (vec_distance_xy(self->position,(&g_hero.motion)) < 8.0f &&
+            FastDiffRots(self->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-self->position[0],g_hero.motion.body_center[1]-self->position[1])) < 1.5707964897155762f) {
+                if (FastVecLength((g_hero.motion.displacement)) > 0.01f) vars->timer114 = 120;
                 else fast_dec_word_timer(&vars->timer114);
         } else if (vars->timer114) {
             vars->timer114 = 0;
-            qcopy(vars->direction,g_hero_state.target);
+            qcopy(vars->direction,(g_hero.motion.body_center));
         }
         if (fast_dec_word_timer(&vars->timer118)) {
             float randomTurn;
@@ -228,7 +220,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
             FastVecAdd(vars->direction,vars->direction,self->position);
         }
         if (vars->timer114) {
-            qcopy(target,g_hero_state.target);
+            qcopy(target,(g_hero.motion.body_center));
             rate = 0.04f;
         } else qcopy(target,vars->direction);
     }

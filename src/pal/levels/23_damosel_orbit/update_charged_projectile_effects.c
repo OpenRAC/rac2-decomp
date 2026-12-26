@@ -1,6 +1,7 @@
 /* func_PAL_L23_00428A98, the PAL copy of func_L23_004236B8: the same C, where rename func_L22_003398B8 becomes func_PAL_L22_0033BBB0; rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_002BCB00 becomes func_PAL_002BD790; rename func_L08_0034A078 becomes func_PAL_L08_0034C4A8; lit 1.0f becomes 1.2f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef union { unsigned int q __attribute__((mode(TI))); struct { float x,y,z,w; } f; } V413;
 typedef struct {
     V413 velocity;
@@ -14,8 +15,6 @@ typedef struct {
     V413 direction;
 } State413;
 typedef struct { float inner, outer; char pad[8]; V413 position; } Light413;
-typedef struct { char pad[0x98]; float angle; char gap[0x21F4]; int owner; char gap2[0x20]; unsigned char mode; } Player413;
-extern Player413 g_hero_state;
 extern int g_hero_charged_shot_moby __attribute__((sda)), g_enemy_charged_shot_moby __attribute__((sda));
 extern int g_hero_charge_sound_handle __attribute__((sda)), g_enemy_charge_sound_handle __attribute__((sda));
 extern float g_effect_factor_default __attribute__((sda)), g_effect_factor_alt __attribute__((sda));
@@ -59,12 +58,12 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
     int i, j, hit, color;
     float radius, spread, fade, factor;
     char *particle, *particle_data;
-    if ((int)projectile->parent == g_hero_state.owner) handle=&g_hero_charged_shot_moby;
+    if ((int)projectile->parent == (int)g_hero.moby) handle=&g_hero_charged_shot_moby;
     state = projectile->pvars;
     switch (projectile->state) {
     case 0: {
         float charge;
-        if (state->triggered && (g_hero_state.mode==2 || !state->kind)) {
+        if (state->triggered && (g_hero.vehicle_mode==HERO_AS_GIANT_CLANK || !state->kind)) {
             if (!state->charge && handle==&g_enemy_charged_shot_moby) {
                 g_screen_effect[0].enabled=1;
                 g_screen_effect[0].color=0xFFFF00;
@@ -136,8 +135,8 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
                 g_enemy_charge_sound_handle=snd_start_in_slot(21,0,0);
             }
             if (!g_hero_special_mode) {
-                state->velocity.f.x=FastCos(g_hero_state.angle)*0.8000001f;
-                state->velocity.f.y=FastSin(g_hero_state.angle)*0.8000001f;
+                state->velocity.f.x=FastCos(g_hero.motion.rot[2])*0.8000001f;
+                state->velocity.f.y=FastSin(g_hero.motion.rot[2])*0.8000001f;
                 state->velocity.f.z=0;
                 projectile->state=1;
                 state->age=0;
@@ -180,8 +179,8 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
                 state->light=-1;
             }
         }
-        if (state->age>=43 || g_hero_state.mode!=2) {
-            if ((int)projectile->parent==g_hero_state.owner) {
+        if (state->age>=43 || g_hero.vehicle_mode!=HERO_AS_GIANT_CLANK) {
+            if ((int)projectile->parent==(int)g_hero.moby) {
                 if(g_hero_charge_sound_handle!=-1) {snd_stop_voice(g_hero_charge_sound_handle);g_hero_charge_sound_handle=-1;}
             } else if(g_enemy_charge_sound_handle!=-1) {snd_stop_voice(g_enemy_charge_sound_handle);g_enemy_charge_sound_handle=-1;}
             DeleteMoby(*handle);
@@ -192,7 +191,7 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
             if (projectile->position[0]<2 || projectile->position[0]>1021 ||
                 projectile->position[1]<2 || projectile->position[1]>1021 ||
                 projectile->position[2]<2 || projectile->position[2]>1021) {
-                if ((int)projectile->parent==g_hero_state.owner) {
+                if ((int)projectile->parent==(int)g_hero.moby) {
                     if(g_hero_charge_sound_handle!=-1) {snd_stop_voice(g_hero_charge_sound_handle);g_hero_charge_sound_handle=-1;}
                 } else if(g_enemy_charge_sound_handle!=-1) {snd_stop_voice(g_enemy_charge_sound_handle);g_enemy_charge_sound_handle=-1;}
                 DeleteMoby(*handle);

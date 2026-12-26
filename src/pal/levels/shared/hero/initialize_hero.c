@@ -1,6 +1,7 @@
 /* func_PAL_L00_002A4788, the PAL copy of func_L00_002A4928: the same C, where func_L00_002D5EB8
    becomes func_PAL_L00_002D6408; 180 becomes 150; 300 becomes 250. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
@@ -28,7 +29,7 @@ typedef union {
     float f[0x950];
     Moby *m[0x950];
     Quad q[0x254];
-} HeroState;
+} HeroStateView;
 typedef struct { Vector pos, rot; } Placement;
 typedef struct {
     char pad0;
@@ -43,7 +44,6 @@ typedef struct {
     char padA0[0x10];
 } Record;
 
-extern char g_hero_state[];
 extern int g_current_map_index_word[] __attribute__((sda));
 extern int g_menu_choice_table[] __attribute__((sda));
 extern int g_player_stats[] __attribute__((sda));
@@ -77,37 +77,37 @@ void InitializeHero_pal(void)
     int i;
 
     for (i = 0; i < 7; i++)
-        saved[i] = ((HeroState *)g_hero_state)->i[0x1248 / 4 + i * 0x14];
-    FastMemSet(g_hero_state, 0, 0x2540);
+        saved[i] = ((HeroStateView *)&g_hero)->i[0x1248 / 4 + i * 0x14];
+    FastMemSet(&g_hero, 0, 0x2540);
     for (i = 0; i < 7; i++)
-        saved[i] = ((HeroState *)g_hero_state)->i[0x1248 / 4 + i * 0x14];
+        saved[i] = ((HeroStateView *)&g_hero)->i[0x1248 / 4 + i * 0x14];
 
     for (i = 0; &g_moby_array_base[0][i] < g_moby_array_end_sentinel[0]; i++) {
         actor = &g_moby_array_base[0][i];
         if (actor->oclass == 0) {
-            (((HeroState *)g_hero_state)->m[0x2290 / 4]) = actor;
+            ((Moby *)g_hero.moby) = actor;
             euler_rotation_basis(&actor->basis, &actor->axis);
-            vec_scale_to_length(&far, &(((HeroState *)g_hero_state)->m[0x2290 / 4])->fwd, -3.0f);
-            vec_scale_to_length(&near, &(((HeroState *)g_hero_state)->m[0x2290 / 4])->fwd, 1.0f);
-            FastVecAdd(&near, &near, &((HeroState *)g_hero_state)->q[8]);
-            FastVecAdd(&far, &far, &((HeroState *)g_hero_state)->q[8]);
-            if (CollLine(&near, &far, 2, (((HeroState *)g_hero_state)->m[0x2290 / 4]), 0) != 0)
-                qcopy(&((HeroState *)g_hero_state)->q[8], &g_hero_l00_position);
-            (((HeroState *)g_hero_state)->m[0x2290 / 4])->flags |= 2;
-            ((HeroState *)g_hero_state)->m[0xC18 / 4] = (((HeroState *)g_hero_state)->m[0x2290 / 4]);
-            ((HeroState *)g_hero_state)->f[0x98 / 4] = (((HeroState *)g_hero_state)->m[0x2290 / 4])->axis.f[2];
-            qcopy(&((HeroState *)g_hero_state)->q[8], &(((HeroState *)g_hero_state)->m[0x2290 / 4])->pos);
+            vec_scale_to_length(&far, &((Moby *)g_hero.moby)->fwd, -3.0f);
+            vec_scale_to_length(&near, &((Moby *)g_hero.moby)->fwd, 1.0f);
+            FastVecAdd(&near, &near, g_hero.motion.pos);
+            FastVecAdd(&far, &far, g_hero.motion.pos);
+            if (CollLine(&near, &far, 2, ((Moby *)g_hero.moby), 0) != 0)
+                qcopy(g_hero.motion.pos, &g_hero_l00_position);
+            ((Moby *)g_hero.moby)->flags |= 2;
+            g_hero.own_moby = ((Moby *)g_hero.moby);
+            g_hero.motion.rot[2] = ((Moby *)g_hero.moby)->axis.f[2];
+            qcopy(g_hero.motion.pos, &((Moby *)g_hero.moby)->pos);
             hero_l00_update_ground_contact();
             update_hero_moby();
             anim_start_object_at_frame(0, 0);
-            qcopy(&((Placement *)g_hero_placement)->pos, &((HeroState *)g_hero_state)->q[8]);
-            qcopy(&((Placement *)g_hero_placement)->rot, &((HeroState *)g_hero_state)->q[9]);
+            qcopy(&((Placement *)g_hero_placement)->pos, g_hero.motion.pos);
+            qcopy(&((Placement *)g_hero_placement)->rot, g_hero.motion.rot);
             break;
         }
     }
     if (g_current_map_index_word[0] == 1 || g_current_map_index_word[0] == 8)
-        (((HeroState *)g_hero_state)->m[0x2290 / 4])->unk_7E |= 1;
-    (((HeroState *)g_hero_state)->m[0x2290 / 4])->unk_62 = 0xFF;
+        ((Moby *)g_hero.moby)->unk_7E |= 1;
+    ((Moby *)g_hero.moby)->unk_62 = 0xFF;
     if (g_menu_choice_table[0] == 0)
         g_menu_choice_table[0] = 30;
 
@@ -121,21 +121,21 @@ void InitializeHero_pal(void)
         vec_clear_128(&g_hero_item_attach_records[i].pos_vel);
     }
     for (i = 0; i < 9; i++)
-        ((HeroState *)g_hero_state)->i[0x242C / 4 + i] = -1;
-    ((HeroState *)g_hero_state)->f[0x24A4 / 4] = 2.125f;
-    ((HeroState *)g_hero_state)->f[0x24A8 / 4] = 1.25f;
+        ((HeroStateView *)&g_hero)->i[0x242C / 4 + i] = -1;
+    g_hero.reach_distance = 2.125f;
+    g_hero.reach_height = 1.25f;
     if (g_player_stats[0] == 0)
         hero_update_collection_progress_pal();
-    ((HeroState *)g_hero_state)->i[0x24D0 / 4] = 4;
-    ((HeroState *)g_hero_state)->i[0x24CC / 4] = g_player_stats[0];
-    ((HeroState *)g_hero_state)->h[0x24D4 / 2] = ((HeroState *)g_hero_state)->h[0x24CC / 2];
-    ((HeroState *)g_hero_state)->i[0x11A0 / 4] = math_random_int_range(150, 250);
-    ((HeroState *)g_hero_state)->f[0x11A4 / 4] = 0.007f;
-    ((HeroState *)g_hero_state)->f[0x11A8 / 4] = 0.3f;
-    ((HeroState *)g_hero_state)->f[0xEB0 / 4] = 0.97f;
+    g_hero.health.vehicle_mode_hp = 4;
+    g_hero.health.hp = g_player_stats[0];
+    g_hero.health.saved_hp = *(unsigned short *)&g_hero.health.hp;
+    g_hero.idle_look_timer = math_random_int_range(150, 250);
+    g_hero.idle_look_ease_rate = 0.007f;
+    g_hero.idle_look_damping = 0.3f;
+    g_hero.height_probe_pitch = 0.97f;
     if (g_hero_locked_flag[0] != 0)
-        qcopy(&((HeroState *)g_hero_state)->q[0xB0 / 16], g_camera_offset_vector);
-    ((HeroState *)g_hero_state)->i[0x18D4 / 4] = 0;
+        qcopy(g_hero.motion.gravity_point, g_camera_offset_vector);
+    g_hero.beam_hit = 0;
     if (g_barlow_hint_inside_flag[0] == 0)
-        ((HeroState *)g_hero_state)->h[0x24FC / 2] = 1;
+        g_hero.pack_disabled = 1;
 }

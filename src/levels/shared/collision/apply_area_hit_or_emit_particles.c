@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-extern unsigned char g_hero_state[];
+#include "structs/hero.h"
 
 typedef int HitWord128 __attribute__((mode(TI)));
 typedef union { HitWord128 word; float values[4]; } HitVector;
@@ -62,7 +62,7 @@ void ApplyAreaHitOrEmitParticles(Moby *object, HitVector *source)
         scratch.u.request.enabled = 3;
         scratch.u.request.kind = 2;
         scratch.u.request.classId = (u16)object->oclass;
-        count = coll_process_hit(&scratch.position, 1, *(char **)(g_hero_state + 0x2290), &scratch.u.request, 2.0f);
+        count = coll_process_hit(&scratch.position, 1, g_hero.moby, &scratch.u.request, 2.0f);
         for (i = 0; i < count; i++)
             weapon_start_health_drain(g_area_hit_targets[i], 0x42, (int)object->parent);
     } else {

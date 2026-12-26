@@ -1,5 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarActorVars {
+    /* 0x00 */ u8 pad_00[0xC0];
+    /* 0xC0 */ void *unk_C0;
+    /* 0xC4 */ u8 pad_C4[0xC];
+    /* 0xD0 */ void *unk_D0;
+} MaktarActorVars;
 
 extern s32 g_group_max_index[] __attribute__((sda));
 extern f32 g_cutscene_camera_time __attribute__((sda));
@@ -15,9 +24,7 @@ extern int arena_get_challenge_save_index(int);
 extern int arena_start_announcer_message(char *, int);
 extern s32 g_frame_l02_counter;
 extern s32 math_random_int_range(s32, s32);
-extern s32 g_request_enabled_flag __attribute__((nosda));
 extern s32 arena_start_announcer_message(char *, s32);
-extern s32 g_hero_current_state __attribute__((nosda));
 extern u8 g_game_flag_table[];
 extern u8 g_item_slot_to_record[];
 extern s32 PadPressedWithin(s32, s32, s32 *);
@@ -52,34 +59,34 @@ typedef struct {
    through cross-jumping after reload, which is why z keeps its own register ($f2). The stores
    are struct fields so the sda loads are not ordered behind them. */
 void actor_update_helper_offsets_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    MaktarActorVars *vars = moby->pvars;
 
     if (moby->state == 8) {
-        Vec3 *cam_slot = *(Vec3 **)(vars + 0xC0);
+        Vec3 *cam_slot = vars->unk_C0;
 
         if (cam_slot == 0) {
-            *(Vec3 **)(vars + 0xC0) = cam_alloc_override_slot_pal(5);
+            vars->unk_C0 = cam_alloc_override_slot_pal(5);
         } else {
-            u8 *target_moby = *(u8 **)(vars + 0xD0);
+            u8 *target_moby = vars->unk_D0;
 
             if (target_moby != 0) {
                 if (*(s16 *)(target_moby + 0xAA) == MOBY_CLASS_CHAINBLADE) {
                     cam_slot->x = g_helper_offset_b_x;
-                    (*(Vec3 **)(vars + 0xC0))->y = g_helper_offset_b_y;
-                    (*(Vec3 **)(vars + 0xC0))->z = g_helper_offset_b_z;
+                    (((Vec3 *)vars->unk_C0))->y = g_helper_offset_b_y;
+                    (((Vec3 *)vars->unk_C0))->z = g_helper_offset_b_z;
                 } else if (*(s16 *)(target_moby + 0xAA) == MOBY_CLASS_B2_BRAWLER_LEGS) {
                     cam_slot->x = g_helper_offset_c_x;
-                    (*(Vec3 **)(vars + 0xC0))->y = g_helper_offset_c_y;
-                    (*(Vec3 **)(vars + 0xC0))->z = g_helper_offset_c_z;
+                    (((Vec3 *)vars->unk_C0))->y = g_helper_offset_c_y;
+                    (((Vec3 *)vars->unk_C0))->z = g_helper_offset_c_z;
                 }
             } else {
                 cam_slot->x = g_helper_offset_a_x;
-                (*(Vec3 **)(vars + 0xC0))->y = g_helper_offset_a_y;
-                (*(Vec3 **)(vars + 0xC0))->z = g_helper_offset_a_z;
+                (((Vec3 *)vars->unk_C0))->y = g_helper_offset_a_y;
+                (((Vec3 *)vars->unk_C0))->z = g_helper_offset_a_z;
             }
         }
     } else {
-        cam_end_override(*(Vec3 **)(vars + 0xC0));
-        *(Vec3 **)(vars + 0xC0) = 0;
+        cam_end_override(vars->unk_C0);
+        vars->unk_C0 = 0;
     }
 }

@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern void matrix_from_basis_rows(void *dst, void *src);
 extern void FastVecSub(void *dst, void *a, void *b);
 extern void vec_transform_by_object_or_given(char *a, char *b, char *c, char *d);
@@ -15,10 +16,9 @@ extern s32 hero_l00_set_move_state_pal(int a0, int a1);
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool MACRO_ADDR;
 extern int g_group_link_limit __attribute__((sda));
-struct Projection { char pad[0x38]; float height; char tail[0x44]; };
-extern struct Projection *g_platform_projection_table MACRO_ADDR;
-extern char g_hero_state[];
-struct OwnerPrefix { char reserved00[0x60]; int tableIndex, groupIndex; };
+typedef struct Projection { char pad[0x38]; float height; char tail[0x44]; } Projection;
+extern Projection *g_platform_projection_table MACRO_ADDR;
+typedef struct OwnerPrefix { char reserved00[0x60]; int tableIndex, groupIndex; } OwnerPrefix;
 
 /* Launch volume of a platform: throws every entity of its group that stands inside the box to the platform height, and does the same for the hero. */
 void UpdateLaunchVolume_pal(Moby *self) {
@@ -26,11 +26,11 @@ void UpdateLaunchVolume_pal(Moby *self) {
     float off[4] __attribute__((aligned(16)));
     float tmp[4] __attribute__((aligned(16)));
     float vec[4] __attribute__((aligned(16)));
-    struct OwnerPrefix *state = self->pvars;
+    OwnerPrefix *state = self->pvars;
     unsigned short *list;
     unsigned char *rider;
-    char *hero;
-    char *hero2;
+    Hero *hero;
+    Hero *hero2;
     int inside;
     float target_height;
     float rise;
@@ -62,25 +62,25 @@ void UpdateLaunchVolume_pal(Moby *self) {
             }
         }
     }
-    hero = g_hero_state;
-    if ((*(char **)(hero + 0x33C) == self && *(int *)(hero + 0x340) != 0) ||
-        *(float *)(hero + 0x31C) < 0.5f) {
-        FastVecSub(off, g_hero_state + 0x80, self->position);
+    hero = &g_hero;
+    if ((hero->ground_moby == self && hero->grounded_frames != 0) ||
+        hero->ground_distance < 0.5f) {
+        FastVecSub(off, g_hero.motion.pos, self->position);
         vec_transform_by_object_or_given(self, (char *)off, (char *)off, (char *)mtx);
         off[3] = 1.0f;
         off[0] = off[0] + 2.0f;
         inside = math_fabs(off[0]) < 1.0f && math_fabs(off[1]) < 1.0f;
         if (inside) {
             transform_vector(tmp, off, &g_platform_projection_table[state->tableIndex]);
-            hero2 = g_hero_state;
+            hero2 = &g_hero;
             target_height = g_platform_projection_table[state->tableIndex].height + 1.5f;
-            rise = target_height - *(float *)(hero2 + 0x88);
+            rise = target_height - hero2->motion.pos[2];
             rise *= 2.0f; duration = square_root(rise / 0.008f);
             fall = (target_height - tmp[2]) * 2.0f; duration += square_root(fall / 0.008f);
-            FastVecSub(vec, tmp, hero2 + 0x80); FastVecScale(vec, vec, 1.0f / duration);
+            FastVecSub(vec, tmp, hero2->motion.pos); FastVecScale(vec, vec, 1.0f / duration);
             vec[2] = square_root(rise * 0.008f);
             hero_l00_set_move_state_pal(0x44, 1);
-            qcopy(hero2 + 0xF0, vec);
+            qcopy(hero2->motion.velocity, vec);
         }
     }
 }

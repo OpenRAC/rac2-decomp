@@ -1,19 +1,11 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* Prefix views; the owning storage keeps its unknown extent. */
 typedef struct LeanMoby {
     char pad[0x2C];
     float scale;
 } LeanMoby;
-typedef struct LeanHero {
-    char pad000[0x1A8];
-    float yaw_error;
-    char pad1AC[0x1314 - 0x1AC];
-    LeanMoby *item;
-    char pad1318[0x2294 - 0x1318];
-    int mode;
-} LeanHero;
-extern char g_hero_state[];
 
 /* The pose fields updated by this function. */
 typedef struct Record {
@@ -40,23 +32,23 @@ extern float math_fabs(float f);
 void UpdateHeroLeanAndSwayParameters(void)
 {
     LeanMoby *live;
-    LeanHero *st = (LeanHero *)g_hero_state;
+    Hero *st = &g_hero;
     float x;
     float y;
     float share;
     float len;
     float scale;
 
-    if (st->item == 0)
+    if (st->items[3].moby2 == 0)
         return;
     if (g_unlocked_item_flags[3] != 0)
         g_hero_l00_float_param[0] = g_glow_scale;
-    live = st->item;
+    live = st->items[3].moby2;
     scale = 1024.0f / live->scale;
-    if (st->mode != 2)
+    if (st->state.current != HERO_STATE_RUN)
         return;
 
-    x = st->yaw_error;
+    x = st->motion.yaw_error;
     y = 0.02f;
     ((Record *)g_hero_item_attach_records)->f_D04 = y;
     ((Record *)g_hero_item_attach_records)->f_D08 = 0.35f;

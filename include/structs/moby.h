@@ -9,6 +9,39 @@
  * CreateMoby; many differ from RAC1 (docs/research/shared-with-rac1.md). A field that no RAC2
  * function has confirmed keeps its offset as its name.
  */
+/*
+ * What the mobys of one class share: its model, its animations and what a new moby starts with. rac1-decomp's names;
+ * the offsets are those that RAC2's code reads.
+ */
+typedef struct MobyClass {
+    /* 0x00 */ void *pieces; /* of the near model, then those of the far one */
+    /* 0x04 */ u8 near_count; /* pieces of the model from near by */
+    /* 0x05 */ u8 far_count;
+    /* 0x06 */ u8 metal_part_count;
+    /* 0x07 */ u8 pad_07;
+    /* 0x08 */ u8 joint_count;
+    /* 0x09 */ u8 far_joint_count;
+    /* 0x0A */ u8 pad_0A[2];
+    /* 0x0C */ u8 seq_count;
+    /* 0x0D */ u8 sound_count;
+    /* 0x0E */ u8 lod_dist;
+    /* 0x0F */ u8 has_shadow;
+    /* 0x10 */ u32 collision; /* goes to Moby.collision */
+    /* 0x14 */ u8 pad_14[8];
+    /* 0x1C */ void *retarget_table;
+    /* 0x20 */ void *gifs;
+    /* 0x24 */ f32 scale; /* goes to Moby.scale */
+    /* 0x28 */ void *sounds;
+    /* 0x2C */ void **callbacks;
+    /* 0x30 */ f32 bsphere[4]; /* in 1/1024 units (assumed) */
+    /* 0x40 */ s32 glow_color;
+    /* 0x44 */ u16 flags; /* goes to Moby.flags */
+    /* 0x46 */ s16 type; /* MOBY_TYPE_* */
+    /* 0x48 */ void *seqs[1]; /* animations, by Moby.seq */
+} MobyClass;
+
+#define MOBY_TYPE_CREATURE 5 /* MobyClass.type of what lives and fights */
+
 typedef struct Moby {
     /* 0x00 */ f32 bsphere[4];
     /* 0x10 */ f32 position[4];
@@ -16,7 +49,7 @@ typedef struct Moby {
     /* 0x21 */ u8 group; /* 0xFF: none */
     /* 0x22 */ u8 class_slot;
     /* 0x23 */ u8 alpha; /* 0x80 by default */
-    /* 0x24 */ void *pclass;
+    /* 0x24 */ MobyClass *pclass;
     /* 0x28 */ struct Moby *next; /* the next one of its class or group */
     /* 0x2C */ f32 scale;
     /* 0x30 */ u8 update_dist; /* how far away it is updated, 0xFF: always (rac1-decomp's meaning, assumed) */
@@ -87,7 +120,22 @@ typedef char MobySizeCheck[(sizeof(Moby) == 0x100) ? 1 : -1];
 #define MOBY_FREE 0xFE /* CreateMoby may use the slot again */
 
 #define MOBY_NO_HIT 0xFF /* Moby.hit_slot when nothing hit it */
+#define MOBY_NO_GROUP 0xFF /* Moby.group when it is in no group */
+#define MISSION_NONE 0xFF /* Moby.mission when it belongs to none */
 #define MOBY_ANIM_ENDED 2 /* Moby.anim_flags: the animation is over (assumed) */
+
+/* Moby.flags. Those marked (rac1) have rac1-decomp's meaning, which is assumed here. */
+#define MOBY_HIDDEN 1 /* not drawn */
+#define MOBY_NO_UPDATE 2 /* (rac1) */
+#define MOBY_NO_BOUNDS 4 /* its matrix and bounds are not worked out again each frame (rac1) */
+#define MOBY_GLOWS 0x10 /* glow_color */
+#define MOBY_HAS_BLOCKS 0x20 /* pvars starts with a MobyBlocks (structs/moby_blocks.h) */
+#define MOBY_NO_ANIM 0x40 /* its animation does not go on (rac1) */
+#define MOBY_OWN_MATRIX 0x100 /* its code sets rot_rows; rot is not used */
+#define MOBY_HAS_SHADOW 0x400 /* (rac1) */
+#define MOBY_IS_TARGET 0x1000 /* weapons can aim at it (rac1) */
+#define MOBY_TAKES_HITS 0x4000 /* a collision query with a HitInfo gives it the hit (rac1) */
+#define MOBY_MIRRORED 0x8000 /* the y axis of its model points the other way (rac1) */
 
 /* Makes a moby of a class (MOBY_CLASS_*), or returns 0 when no slot is free. */
 extern Moby *CreateMoby(int oclass);

@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "names.h"
 #include "vector_math.h"
 
@@ -154,7 +155,6 @@ extern int g_light_distance_param __attribute__((section(".sdata")));
 extern int g_light_scale_second __attribute__((section(".sdata")));
 extern int D_18C0A0; /* 0x2280 in the hero's record; its meaning is not known */
 extern int g_hero_ledge_move_flag;
-extern int g_tether_fin_counter;
 extern Moby *func_0029EFD0_1(int oclass); /* CreateMoby. KEPT: retail's linker name. */
 extern void SetBackgroundColor(int red, int green, int blue);
 extern void cam_pick_state_from_hero_turn(int value);
@@ -229,7 +229,7 @@ void tether_release(Moby *moby_arg, Tether *tether_arg)
     /* KEPT: a plain word: as a field of the struct it is read before the store above. */
     cam_pick_state_from_hero_turn(*(s32 *)((char *)tether + 0x14));
     tether->camera_value = 0;
-    hero_l00_set_move_state(0, 1);
+    hero_l00_set_move_state(HERO_STATE_IDLE, 1);
     level_restore_lighting(moby, 1);
     level_clear_second_table_entry();
     table_clear_entry_flag(tether->table_entry);
@@ -245,15 +245,8 @@ typedef struct {
     /* 0x0C */ f32 size; /* it also sets how fast the piece turns */
 } FinVars;
 
-/* The part of the moby's class that this file reads. */
-typedef struct {
-    u8 unk_00[0x24];
-    /* 0x24 */ f32 scale;
-} MobyClass;
-
 #define FIN_PHASE_ONE 0x1000
 #define FIN_PHASE_STEP 0xC0
-#define MOBY_FLAGS_HIDDEN 0x41 /* Moby.flags; bit 0 hides it (assumed) */
 
 /* KEPT: the linker names of retail for these helpers. What each one is comes from its use here (assumed). */
 extern void func_310440(void *moby); /* DeleteMoby */
@@ -278,16 +271,16 @@ void tether_fin_piece_update(Moby *moby)
         return;
     }
     if (owner != 0) {
-        if ((moby->flags & 1) != (owner->flags & 1)) {
-            u16 flags = moby->flags & 0xFFFE;
+        if ((moby->flags & MOBY_HIDDEN) != (owner->flags & 1)) {
+            u16 flags = moby->flags & ~MOBY_HIDDEN;
 
             moby->flags = flags;
             flags |= vars->owner->flags & 1;
             moby->flags = flags;
         }
     }
-    if (g_tether_fin_counter < 25) {
-        moby->flags |= MOBY_FLAGS_HIDDEN;
+    if (g_hero.items[0].ready_frames < 25) {
+        moby->flags |= (MOBY_HIDDEN | MOBY_NO_ANIM);
     }
     {
         int phase = vars->phase;
@@ -304,7 +297,7 @@ void tether_fin_piece_update(Moby *moby)
         }
         func_310838(moby->pclass, 0, delta);
     }
-    moby->scale = ((MobyClass *)moby->pclass)->scale * vars->size * func_31A7C0(0.5f, 1.0f);
+    moby->scale = moby->pclass->scale * vars->size * func_31A7C0(0.5f, 1.0f);
     moby->rot[1] = func_2EF0F8(moby->rot[1], func_31F1C8(vars->size));
     func_312D18(moby);
 }
@@ -353,21 +346,6 @@ enum GloveState {
     GLOVE_RECOVERS = 3
 };
 
-/* The part of the hero's record that this file reads. */
-typedef struct {
-    u8 unk_0000[0x760];
-    /* 0x0760 */ f32 aim_axis[4];
-    u8 unk_0770[0xAC0];
-    /* 0x1230 */ u32 fire_buttons;
-    u8 unk_1234[0xC];
-    /* 0x1240 */ s32 state_frames; /* how long it is in this state (assumed) */
-    u8 unk_1244[0x1050];
-    /* 0x2294 */ s32 state;
-    u8 unk_2298[0x24];
-    /* 0x22BC */ u8 is_busy; /* (assumed) */
-    u8 unk_22BD[0x277];
-    /* 0x2534 */ s32 throw_delay; /* in frames (assumed) */
-} HeroState;
 
 typedef struct {
     float values[3];
@@ -385,7 +363,6 @@ typedef struct {
 #define ANGLE_22_5 0.3926991f /* 22.5 degrees */
 #define ANGLE_45 0.7853982f /* 45 degrees */
 
-extern HeroState g_hero_state;
 extern PadState g_pad_state;
 extern unsigned int g_pad_pressed_flags;
 extern QuerySettings g_fin_query_settings;
@@ -424,19 +401,19 @@ void UpdateAimedProjectileLauncher(Moby *moby)
 
     moby_transform_joint_to_world(moby, 0, position);
     settings = g_fin_query_settings;
-    target = SelectBestTargetInCone(moby->position, g_hero_state.aim_axis, &found_count, 0, 0, 0, ANGLE_22_5, ANGLE_45,
+    target = SelectBestTargetInCone(moby->position, (g_hero.facing), &found_count, 0, 0, 0, ANGLE_22_5, ANGLE_45,
                                     11.1f, 0.0f, 0.0f, 0, &settings);
-    CalculateAimedLaunchVelocity(velocity, position, target, 1.5f, g_hero_state.state == THROW_STATE ? 11.0f : 10.0f,
+    CalculateAimedLaunchVelocity(velocity, position, target, 1.5f, g_hero.state.current == THROW_STATE ? 11.0f : 10.0f,
                                  0.16666667f, THROW_GRAVITY, 0);
     is_ready = 1;
     vars->has_target = coll_trace_projectile_to_impact(position, velocity, vars->target_point, vars->target_normal,
                                                        moby, 0, 0, THROW_GRAVITY);
-    if (g_hero_state.state == THROW_STATE) {
-        if (!fast_dec_word_timer(&g_hero_state.throw_delay)) {
+    if (g_hero.state.current == THROW_STATE) {
+        if (!fast_dec_word_timer((s32 *)&g_hero.weapon_cooldown)) {
             is_ready = 0;
         }
     } else {
-        g_hero_state.throw_delay = 40;
+        g_hero.weapon_cooldown = 40;
     }
     switch (moby->state) {
     case GLOVE_STARTS:
@@ -444,8 +421,8 @@ void UpdateAimedProjectileLauncher(Moby *moby)
         vars->has_target = 0;
         /* fall through */
     case GLOVE_WAITS:
-        if (((g_pad_state.held & g_hero_state.fire_buttons) == 0) || g_hero_state.is_busy
-            || (g_hero_state.state_frames < 23) || !is_ready) {
+        if (((g_pad_state.held & g_hero.items[0].button_mask) == 0) || g_hero.item_use_locked
+            || (g_hero.items[0].ready_frames < 23) || !is_ready) {
             break;
         }
         if (weapon_spend_ammo(-1, 1)) {
@@ -454,7 +431,7 @@ void UpdateAimedProjectileLauncher(Moby *moby)
             vars->timer = 20;
             break;
         }
-        if (g_pad_state.pressed & g_hero_state.fire_buttons) {
+        if (g_pad_state.pressed & g_hero.items[0].button_mask) {
             PlayMobySound(2, 0, moby);
         }
         break;
@@ -495,17 +472,17 @@ void UpdateProjectileLauncher(Moby *moby)
     int is_ready;
 
     moby_transform_joint_to_world(moby, 0, position);
-    CalculateAimedLaunchVelocity(velocity, position, 0, 1.5f, g_hero_state.state == THROW_STATE ? 11.0f : 5.0f,
+    CalculateAimedLaunchVelocity(velocity, position, 0, 1.5f, g_hero.state.current == THROW_STATE ? 11.0f : 5.0f,
                                  0.16666667f, THROW_GRAVITY, 0);
     is_ready = 1;
     vars->has_target = coll_trace_projectile_to_impact(position, velocity, vars->target_point, vars->target_normal,
                                                        moby, 0, 0, THROW_GRAVITY);
-    if (g_hero_state.state == THROW_STATE) {
-        if (!fast_dec_word_timer(&g_hero_state.throw_delay)) {
+    if (g_hero.state.current == THROW_STATE) {
+        if (!fast_dec_word_timer((s32 *)&g_hero.weapon_cooldown)) {
             is_ready = 0;
         }
     } else {
-        g_hero_state.throw_delay = 40;
+        g_hero.weapon_cooldown = 40;
     }
     switch (moby->state) {
     case GLOVE_STARTS:
@@ -513,8 +490,8 @@ void UpdateProjectileLauncher(Moby *moby)
         vars->has_target = 0;
         /* fall through */
     case GLOVE_WAITS:
-        if (((g_pad_pressed_flags & g_hero_state.fire_buttons) == 0) || g_hero_state.is_busy
-            || (g_hero_state.state_frames < 9) || !is_ready) {
+        if (((g_pad_pressed_flags & g_hero.items[0].button_mask) == 0) || g_hero.item_use_locked
+            || (g_hero.items[0].ready_frames < 9) || !is_ready) {
             break;
         }
         if (weapon_spend_ammo(-1, 1)) {

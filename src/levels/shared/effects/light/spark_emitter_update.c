@@ -1,6 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkEmitterVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x108];
+    /* 0x124 */ s32 timer;
+} SparkEmitterVars;
+
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 
@@ -39,11 +47,11 @@ void spark_emitter_update(Moby *self)
     f32 origin[4] __attribute__((aligned(16)));
     f32 dir0[4] __attribute__((aligned(16)));
     f32 dir1[4] __attribute__((aligned(16)));
-    u8 *state = self->pvars;
+    SparkEmitterVars *state = self->pvars;
 
-    if (fast_dec_word_timer(state + 0x124) == 0)
+    if (fast_dec_word_timer(&state->timer) == 0)
         return;
-    if (*(s32 *)(state + 0x18) != 0) {
+    if (state->unk_18 != 0) {
         qcopy(origin, self->position);
     } else {
         matrix_mul_vec3(origin, g_spark_origin_vector, self->rot_rows);
@@ -56,6 +64,6 @@ void spark_emitter_update(Moby *self)
     g_spark_dir_a[1] = -g_spark_dir_a[1];
     g_spark_dir_b[1] = -g_spark_dir_b[1];
     part_spawn_spark_burst_line(origin, dir0, dir1, 12, 0, 0, 0, 15.0f);
-    *(s32 *)(state + 0x124) = math_random_int_range(range.lo, range.hi);
+    state->timer = math_random_int_range(range.lo, range.hi);
     snd_play_from_class_bank(4, 0, (char *)self, 0x896);
 }

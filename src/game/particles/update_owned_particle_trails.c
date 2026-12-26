@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "names.h"
 
 typedef int VectorBits __attribute__((mode(TI)));
@@ -24,14 +25,6 @@ typedef struct {
     /* 0x64 */ s32 trail_count; /* how many are on their way */
 } OwnerVars;
 
-/* The part of a moby class that this file reads. */
-typedef struct {
-    u8 unk_00[0x46];
-    /* 0x46 */ s16 type;
-} MobyClass;
-
-#define MOBY_IS_TARGET 0x1000 /* Moby.flags: weapons can aim at it (rac1-decomp's meaning, assumed) */
-#define MOBY_TYPE_CREATURE 5 /* what lives and fights (rac1-decomp's meaning, assumed) */
 
 /* What a hit carries. make_hit_descriptor fills most of it. */
 typedef struct {
@@ -57,17 +50,12 @@ typedef struct {
     /* 0x20 */ Vector position;
 } CollisionResult;
 
-typedef struct {
-    u8 unk_00[0x2290];
-    /* 0x2290 */ Moby *moby;
-} HeroState;
 
 #define WEAPON_ID 0x29 /* the weapon of these shots; its name is not known */
 
 extern CollisionResult ref_003054E8_00; /* linker name of g_collision_hit (assumed) */
 extern WeaponRecord ref_003054E8_02[]; /* linker name of g_weapon_table (assumed) */
 extern u8 g_item_slot_to_record[];
-extern HeroState g_hero_state;
 extern int fast_dec_float_timer(float *timer); /* counts a frame off a float timer; true when it has run out (assumed) */
 extern int CollLine(void *from, void *to, int flags, void *skip, void *hit);
 extern void vec_scale_to_length(void *out, void *vector, float length);
@@ -115,8 +103,8 @@ void UpdateOwnedParticleTrails(Moby *owner)
         collision = &ref_003054E8_00;
         hit = collision->moby;
         if (hit) {
-            if (((hit->flags & MOBY_IS_TARGET) || (((MobyClass *)hit->pclass)->type == MOBY_TYPE_CREATURE))
-                && (hit != g_hero_state.moby) && (hit->oclass != MOBY_CLASS_MINITURRET)) {
+            if (((hit->flags & MOBY_IS_TARGET) || (hit->pclass->type == MOBY_TYPE_CREATURE))
+                && (hit != g_hero.moby) && (hit->oclass != MOBY_CLASS_MINITURRET)) {
                 WeaponRecord *weapon;
 
                 vec_scale_to_length(&push, &trail->velocity, 1.0f);

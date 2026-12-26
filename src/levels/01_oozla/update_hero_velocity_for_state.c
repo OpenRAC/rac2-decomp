@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int DriveVector __attribute__((mode(TI)));
 typedef struct PlayerDriveView {
@@ -30,13 +31,6 @@ typedef struct PlayerDriveView {
     unsigned char pad22A0[0x22C3 - 0x22A0]; unsigned char axisMode;
     unsigned char pad22C4[0x24B8 - 0x22C4]; float animationSpeed;
 } PlayerDriveView;
-extern PlayerDriveView g_hero_state;
-/* Resident subview at the velocity vector; targetSpeed is 0xC4 bytes later. */
-typedef struct DriveVelocityView {
-    DriveVector velocity;
-    unsigned char pad10[0xC4 - 0x10]; float targetSpeed;
-} DriveVelocityView;
-extern DriveVelocityView g_drive_velocity_view;
 extern int g_hero_input_lock MACRO_ADDR;
 extern float g_hero_l01_speed_threshold MACRO_ADDR;
 /* The settings prefix ends at the observed direction vector. */
@@ -68,124 +62,124 @@ void UpdateHeroVelocityForState(void)
     union { DriveVector q; float f[4]; } local;
     float smoothed;
     float oldHeading;
-    int state = g_hero_state.state;
+    int state = g_hero.state.current;
 
     if (state == 10) {
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy(&g_hero_state.pendingResult, &g_hero_state.pending);
-        g_hero_state.targetSpeed = g_hero_state.planarDistance;
+        qcopy((DriveVector *)g_hero.motion.momentum, (DriveVector *)g_hero.move_impulse);
+        g_hero.ground_speed = g_hero.motion.flat_speed;
     } else if (state == 16) {
         float speed;
-        PlayerDriveView *hero = &g_hero_state;
-        if (g_hero_state.frame > 54) {
-            ApproachValue((float *)(&g_hero_state.recoveryRate), 0.0069444445f, 0.0019444445f);
+        Hero *hero = &g_hero;
+        if (g_hero.state_timer > 54) {
+            ApproachValue((float *)(&g_hero.jump_gravity), 0.0069444445f, 0.0019444445f);
         }
-        if (g_hero_state.frame <= 54) speed = g_hero_state.recoverySpeed;
+        if (g_hero.state_timer <= 54) speed = g_hero.long_jump_speed;
         else speed = 0.058333337f;
-        hero->speed = speed;
+        hero->target_speed = speed;
         hero_approach_speed(0.012222223f, 0.0125f);
-        cam_set_view_space_vector_length(&g_drive_velocity_view.velocity, &g_drive_velocity_view.velocity, 0.0f);
-        cam_offset_point_by_side_direction((DriveVector *)(&g_drive_velocity_view.velocity), (DriveVector *)(&g_drive_velocity_view.velocity), g_drive_velocity_view.targetSpeed);
+        cam_set_view_space_vector_length((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, 0.0f);
+        cam_offset_point_by_side_direction((DriveVector *)((DriveVector *)g_hero.motion.velocity), (DriveVector *)((DriveVector *)g_hero.motion.velocity), g_hero.ground_speed);
     } else if (state == 27) {
-        if (g_hero_state.frame > 40) {
+        if (g_hero.state_timer > 40) {
             hero_steer_heading(0, 0.04f, 0.2f, 0.250163913f);
             hero_approach_velocity(0.0055555557f);
         }
-        if (13.0f <= g_hero_state.plane && g_hero_state.plane <= 30.0f) {
-            if (27.0f < g_hero_state.plane)
-                ApproachValue((float *)(&g_hero_state.lateralSpeed), 0.0f, 0.0022222223f);
-            else ApproachValue((float *)(&g_hero_state.lateralSpeed), 0.033333335f, 0.0022222223f);
+        if (13.0f <= g_hero.anim_frame && g_hero.anim_frame <= 30.0f) {
+            if (27.0f < g_hero.anim_frame)
+                ApproachValue((float *)(&g_hero.ledge_jump_speed), 0.0f, 0.0022222223f);
+            else ApproachValue((float *)(&g_hero.ledge_jump_speed), 0.033333335f, 0.0022222223f);
         }
-        local.f[0] = g_hero_state.lateralSpeed;
+        local.f[0] = g_hero.ledge_jump_speed;
         local.f[1] = 0.0f;
-        local.f[2] = FastVecDot(&g_hero_state.velocity, &g_hero_state.basis);
-        matrix_mul_vec3(&g_hero_state.velocity, &local, &g_hero_state);
+        local.f[2] = FastVecDot((DriveVector *)g_hero.motion.velocity, &g_hero.rot_matrix[8]);
+        matrix_mul_vec3((DriveVector *)g_hero.motion.velocity, &local, ((PlayerDriveView *)&g_hero));
     } else if (state == 11) {
-        g_hero_state.heading = g_hero_state.targetHeading;
-        qcopy(&g_hero_state.direction, &g_hero_state.targetDirection);
+        g_hero.motion.move_yaw = g_hero.takeoff_yaw;
+        qcopy((DriveVector *)g_hero.motion.move_dir, (DriveVector *)g_hero.takeoff_forward);
         hero_steer_heading(0, 0.04f, 0.2f, 0.11635530f);
-        if (g_hero_state.transition != 3) g_hero_state.targetSpeed = g_hero_state.inputSpeed;
-        else g_hero_state.targetSpeed = 0.0f;
-        if (g_hero_state.useCurrentSpeed != 0) {
-            float rate = g_hero_state.animationSpeed * 0.083333336f;
+        if (g_hero.high_jump_dir != 3) g_hero.ground_speed = g_hero.air_target_speed;
+        else g_hero.ground_speed = 0.0f;
+        if (g_hero.high_jump_strafes != 0) {
+            float rate = g_hero.stick_magnitude * 0.083333336f;
             if (rate < 0.033333335f) rate = 0.033333335f;
-            ApproachValue((float *)(&g_hero_state.strafeSpeed), rate, 0.010277778f);
-            g_hero_state.targetSpeed = g_hero_state.planarDistance;
+            ApproachValue((float *)(&g_hero.high_jump_drift_speed), rate, 0.010277778f);
+            g_hero.ground_speed = g_hero.motion.flat_speed;
         } else {
-            if (g_hero_state.allowAction != 0 && g_hero_state.actionFrame <= 11)
-                ApproachValue((float *)(&g_hero_state.strafeSpeed), 0.0f, 0.0022222223f);
-            else ApproachValue((float *)(&g_hero_state.strafeSpeed), 0.07f, 0.0022222223f);
+            if (g_hero.past_jump_apex != 0 && g_hero.past_apex_frames <= 11)
+                ApproachValue((float *)(&g_hero.high_jump_drift_speed), 0.0f, 0.0022222223f);
+            else ApproachValue((float *)(&g_hero.high_jump_drift_speed), 0.07f, 0.0022222223f);
         }
-        if (g_hero_state.axisMode == 0) {
-            ((float *)&g_hero_state.velocity)[0] = FastCos(g_hero_state.inputHeading);
-            ((float *)&g_hero_state.velocity)[0] *= g_hero_state.strafeSpeed;
-            ((float *)&g_hero_state.velocity)[1] = FastSin(g_hero_state.inputHeading);
-            ((float *)&g_hero_state.velocity)[1] *= g_hero_state.strafeSpeed;
+        if (g_hero.gravity_mode == HERO_GRAVITY_WORLD_DOWN) {
+            ((float *)(DriveVector *)g_hero.motion.velocity)[0] = FastCos(g_hero.high_jump_drift_yaw);
+            ((float *)(DriveVector *)g_hero.motion.velocity)[0] *= g_hero.high_jump_drift_speed;
+            ((float *)(DriveVector *)g_hero.motion.velocity)[1] = FastSin(g_hero.high_jump_drift_yaw);
+            ((float *)(DriveVector *)g_hero.motion.velocity)[1] *= g_hero.high_jump_drift_speed;
         } else {
-            cam_set_view_space_vector_length(&local, &g_hero_state.localDirection, g_hero_state.strafeSpeed);
+            cam_set_view_space_vector_length(&local, (DriveVector *)g_hero.high_jump_dir_vec, g_hero.high_jump_drift_speed);
             cam_set_view_space_height(&local.q, &local.q, 0.0f);
-            cam_set_view_space_vector_length(&g_hero_state.velocity, &g_hero_state.velocity, 0.0f);
-            FastVecAdd(&g_hero_state.velocity, &g_hero_state.velocity, &local);
+            cam_set_view_space_vector_length((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, 0.0f);
+            FastVecAdd((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, &local);
         }
-        if (g_hero_state.axisMode == 0 && g_hero_state.useCurrentSpeed == 0) {
-            float angle = FastDiffRots(g_hero_state.targetHeading, g_hero_state.inputHeading);
+        if (g_hero.gravity_mode == HERO_GRAVITY_WORLD_DOWN && g_hero.high_jump_strafes == 0) {
+            float angle = FastDiffRots(g_hero.takeoff_yaw, g_hero.high_jump_drift_yaw);
             float cosine = FastSin(angle);
-            float amount = g_hero_state.inputSpeed * cosine;
-            float component = FastCos(g_hero_state.targetHeading);
-            ((float *)&g_hero_state.velocity)[0] += component * amount;
-            component = FastSin(g_hero_state.targetHeading);
-            ((float *)&g_hero_state.velocity)[1] += component * amount;
+            float amount = g_hero.air_target_speed * cosine;
+            float component = FastCos(g_hero.takeoff_yaw);
+            ((float *)(DriveVector *)g_hero.motion.velocity)[0] += component * amount;
+            component = FastSin(g_hero.takeoff_yaw);
+            ((float *)(DriveVector *)g_hero.motion.velocity)[1] += component * amount;
         }
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy(&g_hero_state.pendingResult, &g_hero_state.pending);
+        qcopy((DriveVector *)g_hero.motion.momentum, (DriveVector *)g_hero.move_impulse);
     } else if (state == 17) {
-        g_hero_state.heading = ((float *)&g_hero_state.jumpDirection)[3];
-        qcopy(&g_hero_state.direction, &g_hero_state.jumpDirection);
-        if (g_hero_state.frame > 9) hero_steer_heading(-1, 0.042f, 0.2f, 0.19780402f);
-        if (g_hero_state.frame > 8) {
-            if (g_hero_state.request == 0) {
-                ((float *)&g_hero_state.velocity)[0] = FastCos(g_hero_state.heading);
-                ((float *)&g_hero_state.velocity)[0] *= 0.08166667f;
-                ((float *)&g_hero_state.velocity)[1] = FastSin(g_hero_state.heading);
-                ((float *)&g_hero_state.velocity)[1] *= 0.08166667f;
+        g_hero.motion.move_yaw = ((float *)(DriveVector *)g_hero.wall_jump_plane)[3];
+        qcopy((DriveVector *)g_hero.motion.move_dir, (DriveVector *)g_hero.wall_jump_plane);
+        if (g_hero.state_timer > 9) hero_steer_heading(-1, 0.042f, 0.2f, 0.19780402f);
+        if (g_hero.state_timer > 8) {
+            if (g_hero.magnet_mode == 0) {
+                ((float *)(DriveVector *)g_hero.motion.velocity)[0] = FastCos(g_hero.motion.move_yaw);
+                ((float *)(DriveVector *)g_hero.motion.velocity)[0] *= 0.08166667f;
+                ((float *)(DriveVector *)g_hero.motion.velocity)[1] = FastSin(g_hero.motion.move_yaw);
+                ((float *)(DriveVector *)g_hero.motion.velocity)[1] *= 0.08166667f;
             } else {
-                cam_set_view_space_vector_length(&g_hero_state.velocity, &g_hero_state.velocity, 0.0f);
-                vec_scale_to_length(&local, &g_hero_state.direction, 0.08166667f);
-                FastVecAdd(&g_hero_state.velocity, &g_hero_state.velocity, &local);
+                cam_set_view_space_vector_length((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, 0.0f);
+                vec_scale_to_length(&local, (DriveVector *)g_hero.motion.move_dir, 0.08166667f);
+                FastVecAdd((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, &local);
             }
         }
-        g_hero_state.targetSpeed = g_hero_state.planarDistance;
+        g_hero.ground_speed = g_hero.motion.flat_speed;
     } else if (state == 129 && g_hero_input_lock == 0) {
-        hero_steer_heading(0, 0.04f, 0.2f, g_hero_state.acceleration);
-        g_hero_state.targetSpeed = 0.0f;
+        hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
+        g_hero.ground_speed = 0.0f;
     } else {
-        oldHeading = g_hero_state.heading;
-        qcopy(&local, &g_hero_state.direction);
-        if (g_hero_state.overrideDirection != 0) {
-            g_hero_state.heading = g_camera_l01_state.heading;
-            qcopy(&g_hero_state.direction, &g_camera_l01_state.direction);
+        oldHeading = g_hero.motion.move_yaw;
+        qcopy(&local, (DriveVector *)g_hero.motion.move_dir);
+        if (g_hero.locked_on != 0) {
+            g_hero.motion.move_yaw = g_camera_l01_state.heading;
+            qcopy((DriveVector *)g_hero.motion.move_dir, &g_camera_l01_state.direction);
         }
-        hero_steer_heading(0, 0.04f, 0.2f, g_hero_state.acceleration);
-        if (g_hero_state.overrideDirection != 0) {
-            g_hero_state.savedHeading = oldHeading;
-            qcopy(&g_hero_state.savedDirection, &local);
-            g_hero_state.heading = oldHeading;
-            qcopy(&g_hero_state.direction, &g_hero_state.savedDirection);
+        hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
+        if (g_hero.locked_on != 0) {
+            g_hero.lock_yaw = oldHeading;
+            qcopy((DriveVector *)g_hero.items[6].lock_dir, &local);
+            g_hero.motion.move_yaw = oldHeading;
+            qcopy((DriveVector *)g_hero.motion.move_dir, (DriveVector *)g_hero.items[6].lock_dir);
         }
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy(&g_hero_state.pendingResult, &g_hero_state.pending);
+        qcopy((DriveVector *)g_hero.motion.momentum, (DriveVector *)g_hero.move_impulse);
         {
             float damping = 0.0055555557f;
-            if (g_hero_state.speed < g_hero_l01_speed_threshold * 0.00333333365f) {
-                if (g_hero_state.mode == 2) {
-                    float rate = g_hero_state.pendingDamping;
-                    smoothed = cam_get_view_space_vector_length((char *)&g_hero_state.velocity);
+            if (g_hero.target_speed < g_hero_l01_speed_threshold * 0.00333333365f) {
+                if (g_hero.state.control_mode == HERO_MODE_FALL) {
+                    float rate = g_hero.stickless_decel;
+                    smoothed = cam_get_view_space_vector_length((char *)(DriveVector *)g_hero.motion.velocity);
                     ApproachValue(&smoothed, 0.0f, rate);
-                    cam_set_view_space_vector_length(&g_hero_state.velocity, &g_hero_state.velocity, smoothed);
+                    cam_set_view_space_vector_length((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, smoothed);
                     return;
                 }
-                if (g_hero_state.contact != 0) damping = 0.00305555575f;
-                else if (g_hero_state.special != 0) damping = 0.00055555557f;
+                if (g_hero.on_no_walk_moby != 0) damping = 0.00305555575f;
+                else if (g_hero.jump_blocked_ahead != 0) damping = 0.00055555557f;
                 else damping = 0.0022222223f;
             }
             hero_approach_velocity(damping);

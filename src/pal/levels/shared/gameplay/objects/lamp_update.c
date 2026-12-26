@@ -31,7 +31,7 @@ void lamp_update_pal(Moby *object)
         moby_set_state(object,1,-1); break;
     case 1:
         if(moby_get_hit(object,0x4010000,0) && !work[0])moby_set_state(object,2,-1);
-        object->hit_slot=255; break;
+        object->hit_slot=MOBY_NO_HIT; break;
     case 2:
         part_explode_object_into_pieces_pal(object,g_lamp_piece_vectors,g_lamp_piece_params_b,g_lamp_piece_params_c,65535,0,g_lamp_piece_color,0,65535,255,0);
         zero.bits=0; vec_local_offset_to_world((char *)object,(char *)&zero,velocity.f[0],velocity.f[1],velocity.f[2]);

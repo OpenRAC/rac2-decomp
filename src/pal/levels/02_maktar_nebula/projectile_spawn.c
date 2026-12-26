@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L02_00426700, the PAL copy of func_L02_004216F0: the same C, where scale func_00283CF0(D_L02_001B1FA4 / step). */
 
@@ -16,7 +17,6 @@ extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern void moby_rebuild_frame_from_transform(u8 *);
 extern int PlayMobySound(int, int, void *);
-extern char g_hero_state_block[];
 extern float g_projectile_start_value __attribute__((sda));
 extern float g_projectile_l02_speed __attribute__((sda));
 extern float g_projectile_range __attribute__((sda));
@@ -37,7 +37,7 @@ u8 *projectile_l02_spawn_pal(u8 *position, int target_id, u8 *direction, float d
         vec_scale_to_length(vars + 0x40, direction, step);
         *(TI128 *)projectile->position = *(TI128 *)position;
         *(TI128 *)projectile->rot_rows = *(TI128 *)(vars + 0x40);
-        FastVecCross(projectile->rot_rows[1], projectile->rot_rows, g_hero_state_block);
+        FastVecCross(projectile->rot_rows[1], projectile->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(projectile->rot_rows[1], projectile->rot_rows[1], -1.0f);
         FastVecCross(projectile->rot_rows[2], projectile->rot_rows[1], projectile->rot_rows);
         step = g_projectile_l02_speed * 0.020000001f;

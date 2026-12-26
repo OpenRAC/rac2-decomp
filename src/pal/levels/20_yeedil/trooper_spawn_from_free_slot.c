@@ -15,7 +15,7 @@ extern YeedilObject *g_group_l20_member_table;
 extern struct {
     char reserved00[0x80];
     float position[4];
-} D_00189E20;
+} g_hero;
 extern int trooper_init_spawned_pal(void *, const void *, void *);
 extern float fast_arc_tan(float, float);
 
@@ -70,8 +70,8 @@ end:
 
         qzero(&buf);
 
-        ((float *)&buf)[2] = fast_arc_tan(g_hero_state.position[0] - pos[0],
-                                           g_hero_state.position[1] - pos[1]);
+        ((float *)&buf)[2] = fast_arc_tan(g_hero.position[0] - pos[0],
+                                           g_hero.position[1] - pos[1]);
         if (trooper_init_spawned_pal(found, pos, &buf) == 0) {
             found = 0;
         }

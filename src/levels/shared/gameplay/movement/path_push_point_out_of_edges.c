@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
@@ -8,7 +9,6 @@ extern void vec_scale_to_length(void *, const void *, float);
 /* The EE keeps integer and FP argument order in independent register banks. */
 extern void scale_vector_radius(float, void *, const void *) __asm__("func_00282F20");
 extern void FastVecAdd(void *, const void *, const void *);
-extern const Vector g_hero_state_block;
 extern const Path *g_launch_path_table[];
 extern float FastVecDot(const void *, const void *);
 extern void FastVecCross(void *, const void *, const void *);
@@ -26,21 +26,21 @@ int path_push_point_out_of_edges(int pathIndex, const Vector *point, Vector *out
     const Vector *start;
     qcopy(&position, point);
     path = g_launch_path_table[pathIndex];
-    height = FastVecDot(&position, &g_hero_state_block);
+    height = FastVecDot(&position, ((Vector *)g_hero.gravity_dir));
     for (i = 0; i < path->count - 1; ++i) {
         if (path->points[i].f[3] == 0.0f && path->points[i + 1].f[3] == 0.0f)
             continue;
         start = &path->points[i];
         FastVecSub(&relative, &position, start);
         FastVecSub(&segment, &path->points[i + 1], start);
-        along = FastVecDot(&relative, &g_hero_state_block);
-        vec_scale_to_length(&planePart, &g_hero_state_block, along);
+        along = FastVecDot(&relative, ((Vector *)g_hero.gravity_dir));
+        vec_scale_to_length(&planePart, ((Vector *)g_hero.gravity_dir), along);
         FastVecSub(&relative, &relative, &planePart);
-        vec_scale_to_length(&planePart, &g_hero_state_block, FastVecDot(&segment, &g_hero_state_block));
+        vec_scale_to_length(&planePart, ((Vector *)g_hero.gravity_dir), FastVecDot(&segment, ((Vector *)g_hero.gravity_dir)));
         FastVecSub(&segment, &segment, &planePart);
         vec_scale_to_length(&unit, &segment, 1.0f);
         FastVecCross(&cross, &relative, &unit);
-        side = math_fabs(FastVecDot(&cross, &g_hero_state_block));
+        side = math_fabs(FastVecDot(&cross, ((Vector *)g_hero.gravity_dir)));
         if (!(side > radius)) {
             length = FastVecLength(&segment);
             along = FastVecDot(&relative, &unit);
@@ -61,8 +61,8 @@ int path_push_point_out_of_edges(int pathIndex, const Vector *point, Vector *out
         }
     }
     if (hit) {
-        height -= FastVecDot(&position, &g_hero_state_block);
-        vec_scale_to_length(&segment, &g_hero_state_block, height);
+        height -= FastVecDot(&position, ((Vector *)g_hero.gravity_dir));
+        vec_scale_to_length(&segment, ((Vector *)g_hero.gravity_dir), height);
         FastVecAdd(out, &position, &segment);
     }
     return hit;

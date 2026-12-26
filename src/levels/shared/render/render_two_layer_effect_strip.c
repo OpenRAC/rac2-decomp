@@ -1,5 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RenderTwoLayerEffectStripVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s16 unk_18;
+    /* 0x1A */ s16 unk_1A;
+    /* 0x1C */ u8 pad_1C[0x4];
+    /* 0x20 */ s16 unk_20;
+    /* 0x22 */ s16 unk_22;
+    /* 0x24 */ f32 unk_24;
+} RenderTwoLayerEffectStripVars;
+
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) StripVector;
 typedef struct {
     StripVector vertices[4];
@@ -35,7 +48,6 @@ extern float g_vaporizer_strip_offset_scale __attribute__((sda));
 extern float g_vaporizer_chain_phase __attribute__((sda));
 extern int g_vaporizer_strip_inner_texture __attribute__((sda));
 extern int g_vaporizer_strip_outer_texture __attribute__((sda));
-extern int g_hero_current_state __attribute__((nosda));
 extern StripVector g_camera_l00_position __attribute__((nosda));
 
 /* Draws inner and outer strips along the effect's 0x30-byte point records.
@@ -44,16 +56,16 @@ extern StripVector g_camera_l00_position __attribute__((nosda));
    outer strip. Endpoint colors fade with the state and interpolate along it. */
 void RenderTwoLayerEffectStrip(Moby *object)
 {
-    char *state = object->pvars;
+    RenderTwoLayerEffectStripVars *state = object->pvars;
     StripPacket inner, outer;
     StripVector normal, offset, view, direction;
     char *base, *point;
     int i;
     unsigned int innerA, innerB, outerA, outerB;
     float fade, step, strip_ratio, zero, scroll;
-    if (*(short *)(state + 0x20) <= 1 || *(short *)(state + 0x22) == 0)
+    if (state->unk_20 <= 1 || state->unk_22 == 0)
         return;
-    base = *(char **)(level_get_slot_body(MOBY_CLASS_VAPORIZER, *(short *)(state + 0x1A)) + *(short *)(state + 0x18) * 4);
+    base = *(char **)(level_get_slot_body(MOBY_CLASS_VAPORIZER, state->unk_1A) + state->unk_18 * 4);
     gfx_init_quad_packet_state((QuadPacket *)&inner, g_vaporizer_strip_inner_texture, 1, 0x80);
     scroll = g_vaporizer_chain_phase;
     inner.tex.uv[0] = 0.0f;
@@ -74,8 +86,8 @@ void RenderTwoLayerEffectStrip(Moby *object)
     outer.tex.uv[0] = outer.tex.uv[2] = g_vaporizer_chain_phase;
     outer.tex.uv[5] = zero;
     outer.tex.uv[4] = outer.tex.uv[6] = g_vaporizer_chain_phase + 1.0f;
-    fade = (float)*(short *)(state + 0x22) * *(float *)(state + 0x24);
-    if (g_hero_current_state == 0x1D)
+    fade = (float)state->unk_22 * state->unk_24;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
         fade *= 0.5f;
     innerA = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_inner_color_a.bytes[3]) * fade) << 24 | (D_L00_001B0958_word & 0xFFFFFF);
     innerB = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_inner_color_b.bytes[3]) * fade) << 24 | (D_L00_001B0960_word & 0xFFFFFF);
@@ -92,8 +104,8 @@ void RenderTwoLayerEffectStrip(Moby *object)
     FastVecScale(&offset, &offset, g_vaporizer_strip_offset_scale);
     FastVecAdd(&outer.vertices[0], base, &offset);
     FastVecSub(&outer.vertices[1], base, &offset);
-    step = 1.0f / IntToFloat(*(short *)(state + 0x20));
-    for (i = 1; i < *(short *)(state + 0x20); i++) {
+    step = 1.0f / IntToFloat(state->unk_20);
+    for (i = 1; i < state->unk_20; i++) {
         point = base + i * 0x30;
         FastVecSub(&view, point, &g_camera_l00_position);
         FastVecSub(&direction, point, base + (i * 0x30 - 0x30));

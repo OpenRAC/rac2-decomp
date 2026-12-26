@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct OozlaPartSpawn6Vars {
+    /* 0x00 */ u8 pad_00[0x378];
+    /* 0x378 */ s32 unk_378;
+} OozlaPartSpawn6Vars;
+
 typedef int OozlaQuad __attribute__((mode(TI)));
 extern int g_oozla_intro_stage;
 extern float level_get_water_height_pal(void);
@@ -22,10 +29,10 @@ void part_spawn_water_splash_effects_pal(Moby *moby, int bubbles, int drops, int
 {
     float velocity[4], position[4];
     float height, angle, radius, size;
-    char *state = moby->pvars;
+    OozlaPartSpawn6Vars *state = moby->pvars;
     void *effect;
     int i, j, type, lifetime;
-    if (g_oozla_intro_stage - *(int *)(state + 0x378) < 11)
+    if (g_oozla_intro_stage - state->unk_378 < 11)
         return;
     height = level_get_water_height_pal();
     if (splash) {
@@ -64,5 +71,5 @@ void part_spawn_water_splash_effects_pal(Moby *moby, int bubbles, int drops, int
         part_spawn_water_drop_pal(position, velocity, type, lifetime);
       } while (j != 0);
     }
-    *(int *)(state + 0x378) = g_oozla_intro_stage;
+    state->unk_378 = g_oozla_intro_stage;
 }

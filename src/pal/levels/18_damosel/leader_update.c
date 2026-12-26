@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern void DeleteMoby(void *);
 extern int snd_is_voice_playing_for_owner(u8 *, int);
 extern int PlayMobySound(int, int, u8 *);
@@ -23,7 +24,6 @@ extern void part_spawn_masked_debris(u8 *, int, void *, int, float, float, float
 extern void anim_start_blended(u8 *, int, int, int);
 extern void moby_set_state(u8 *, int, int);
 extern int IsPointInCuboid(u8 *, int);
-extern u8 g_hero_position[];
 extern float moby_get_anim_value(u8 *);
 extern int flag_set_first_pending(u8 *);
 extern int *g_path_l18_table[];
@@ -127,7 +127,7 @@ void leader_update_pal(u8 *moby) {
         break;
     }
     case 1:
-        if (vars->trigger != -1 && IsPointInCuboid(g_hero_position, vars->trigger))
+        if (vars->trigger != -1 && IsPointInCuboid(&g_hero.motion, vars->trigger))
             leader_start_moving(moby);
         break;
     case 2: {

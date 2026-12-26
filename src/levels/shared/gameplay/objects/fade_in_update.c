@@ -25,7 +25,7 @@ void fade_in_update(Moby *a0) {
     case 1:
         if (func_326C70(a0, 0x04010000, 0) != 0 && *(int *)s1 == 0)
             func_3248E0(a0, 2, -1);
-        a0->hit_slot = 0xFF;
+        a0->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         func_333240(a0, &g_fade_in_param_a, &g_fade_in_param_b, &g_fade_in_param_c, 0xFFFF, 0, -1, 0,
@@ -46,7 +46,7 @@ void fade_in_spark_update(Moby *a0) {
     case 1:
         if (func_326C70(a0, 0x04010000, 0) != 0 && *(int *)s1 == 0)
             func_3248E0(a0, 2, -1);
-        a0->hit_slot = 0xFF;
+        a0->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         func_333240(a0, &g_fade_in_spark_param_a, &g_fade_in_spark_param_b, &g_fade_in_spark_param_c, 0xFFFF, 0, -1, 0,

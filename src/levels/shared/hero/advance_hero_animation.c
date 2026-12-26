@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct {
     u8 pad0[0x10]; u8 count; u8 sound; u8 triggers; u8 pad1[9]; s32 frames[1];
@@ -10,24 +11,6 @@ typedef struct {
     u8 pad2[0x58-0x48]; u8 *current; s32 next;
     u8 pad3[0x6C-0x60]; u8 sound, voice, triggers;
 } AnimObject;
-extern u8 g_hero_state[];
-typedef struct {
-    u8 pad0[0xC20];
-    float speed;
-    float rate;
-    s32 flags;
-    s32 changing;
-    s32 curve;
-    s32 step;
-    float frame;
-    float delta;
-    s32 queued;
-    s32 queuedFrame;
-    s32 request;
-    u8 pad1[0x2290 - 0xC4C];
-    u8 *object;
-} HeroAnimation24E8;
-#define HA ((HeroAnimation24E8 *)D_00189E20)
 
 extern u8 g_sound_state[];
 extern u8 g_hero_current_anim_buffer[];
@@ -49,7 +32,7 @@ extern float moby_get_anim_value(char *);
    records the animation frame delta. */
 void AdvanceHeroAnimation(void)
 {
-    u8 *base;
+    Hero *base;
     AnimObject *obj;
     AnimEntry *entry;
     u8 *sound;
@@ -64,21 +47,21 @@ void AdvanceHeroAnimation(void)
     float time;
     float prior;
 
-    base = g_hero_state;
-    obj = *(AnimObject **)(base + 0x2290);
+    base = &g_hero;
+    obj = base->moby;
     hero_clear_anim_flags();
-    HA->flags &= ~3;
+    g_hero.anim_flags &= ~3;
     oldFrame = obj->frame;
     oldTime = obj->time;
     same = obj->seq == obj->nextSeq;
     if (obj->seq == obj->nextSeq) {
-        obj->time = oldTime + HA->speed * HA->rate;
-    } else if (HA->curve >= 0) {
-        frame = HA->step;
-        obj->time = g_hero_action_curve_table[HA->curve][frame];
-        HA->step = frame + 1;
+        obj->time = oldTime + g_hero.anim_speed * g_hero.anim_frame_rate;
+    } else if (g_hero.anim_blend_curve >= 0) {
+        frame = g_hero.anim_blend_step;
+        obj->time = g_hero_action_curve_table[g_hero.anim_blend_curve][frame];
+        g_hero.anim_blend_step = frame + 1;
     } else {
-        obj->time = oldTime + HA->rate;
+        obj->time = oldTime + g_hero.anim_frame_rate;
     }
     if (obj->time > 0.99f && obj->time < 1.01f)
         obj->time = 1.0f;
@@ -92,38 +75,38 @@ void AdvanceHeroAnimation(void)
                 obj->seq = obj->nextSeq;
                 obj->triggers = obj->model->seqs[obj->seq]->triggers;
             }
-            HA->curve = -1;
-            HA->flags |= 1;
+            g_hero.anim_blend_curve = -1;
+            g_hero.anim_flags |= 1;
             obj->current = buffer;
             obj->frame = obj->nextFrame;
             mem_copy_aligned(buffer, buffer + 0x600, 0x600);
             obj->nextFrame++;
-            if (HA->request) {
-                HA->request = 0;
-                HA->rate = 1.0f / 0.0f; /* Retail uses a pooled positive infinity. */
+            if (g_hero.queued_frame_request) {
+                g_hero.queued_frame_request = 0;
+                g_hero.anim_frame_rate = 1.0f / 0.0f; /* Retail uses a pooled positive infinity. */
                 /* Convert the cleared request, retaining the shared floating zero. */
-                obj->time = HA->request;
-                obj->nextFrame = *(u8 *)(g_hero_state + 0xC44);
+                obj->time = g_hero.queued_frame_request;
+                obj->nextFrame = *(u8 *)&g_hero.queued_anim_frame;
                 obj->next = anim_copy_entry_data((char *)obj, obj->nextSeq, obj->nextFrame, (s32)(buffer + 0x600));
                 hero_clear_queued_anim();
                 anim_sync_second_to_main();
-            } else if (HA->queued != -1 && HA->queuedFrame < obj->nextFrame) {
-                HA->rate = 0.33333334f;
+            } else if (g_hero.anim_loop_frame != -1 && g_hero.queued_anim_frame < obj->nextFrame) {
+                g_hero.anim_frame_rate = 0.33333334f;
                 obj->time = 0.0f;
-                obj->nextFrame = *(u8 *)(g_hero_state + 0xC40);
+                obj->nextFrame = *(u8 *)&g_hero.anim_loop_frame;
                 obj->next = anim_copy_entry_data((char *)obj, obj->nextSeq, obj->nextFrame, (s32)(buffer + 0x600));
                 anim_sync_second_to_main();
             } else {
                 entry = obj->model->seqs[obj->nextSeq];
                 if ((u32)obj->nextFrame >= (u32)entry->count) {
                     obj->nextFrame = 0;
-                    HA->flags |= 2;
+                    g_hero.anim_flags |= 2;
                 }
                 obj->next = anim_copy_entry_data((char *)obj, obj->nextSeq, obj->nextFrame, (s32)g_hero_next_anim_buffer);
                 obj->time -= 1.0f;
-                obj->time /= HA->rate;
-                HA->rate = *(float *)obj->current;
-                obj->time *= HA->rate;
+                obj->time /= g_hero.anim_frame_rate;
+                g_hero.anim_frame_rate = *(float *)obj->current;
+                obj->time *= g_hero.anim_frame_rate;
             }
         } while (obj->time >= 1.0f);
     }
@@ -159,10 +142,10 @@ void AdvanceHeroAnimation(void)
     }
     hero_update_linked_object_clock();
     hero_sync_linked_object_clock();
-    prior = HA->frame;
+    prior = g_hero.anim_frame;
     time = moby_get_anim_value((char *)obj);
-    HA->frame = time;
-    if (time >= prior) HA->delta = time - prior;
-    else HA->delta = delta;
-    HA->changing = obj->seq != obj->nextSeq;
+    g_hero.anim_frame = time;
+    if (time >= prior) g_hero.anim_frame_delta = time - prior;
+    else g_hero.anim_frame_delta = delta;
+    g_hero.anim_changing = obj->seq != obj->nextSeq;
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/wave_line_draw.h"
 
 /* func_L00_00413358 and func_L00_00413918 read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
@@ -42,7 +43,7 @@ void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int
     Frame frame;
     Vec first, second;
     Frame segment;
-    char *state = object->pvars;
+    WaveLineDrawVars *state = object->pvars;
     int i;
     float progress, width;
 
@@ -54,7 +55,7 @@ void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int
     outer.tag0 = 0;
     inner.texture = GetEffectTextureDescriptor(0xe);
     inner.color[0] = inner.color[1] = inner.color[2] = inner.color[3] =
-        (*(unsigned *)(state + 0x24) & 0xffffff) | ((unsigned)alpha2 << 24);
+        (state->unk_24 & 0xffffff) | ((unsigned)alpha2 << 24);
     inner.tag3 = outer.tag3;
     inner.tag2 = outer.tag2;
     inner.tag0 = outer.tag0;
@@ -66,13 +67,13 @@ void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int
     inner.uv[2][1] = 0;
     inner.uv[3][0] = 0;
     inner.uv[3][1] = 1;
-    outer.uv[0][0] = *(float *)(state + 0x14);
+    outer.uv[0][0] = state->scroll;
     outer.uv[0][1] = 0;
-    outer.uv[1][0] = *(float *)(state + 0x14);
+    outer.uv[1][0] = state->scroll;
     outer.uv[1][1] = 1;
-    outer.uv[2][0] = *(float *)(state + 0x14) + 1;
+    outer.uv[2][0] = state->scroll + 1;
     outer.uv[2][1] = 0;
-    outer.uv[3][0] = *(float *)(state + 0x14) + 1;
+    outer.uv[3][0] = state->scroll + 1;
     outer.uv[3][1] = 1;
     size.q = 0;
     size.f[3] = 1;
@@ -81,7 +82,7 @@ void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int
     size2.f[3] = 1;
     size2.f[2] = g_wave_ribbon_width_start * g_wave_ribbon_outline_scale;
 
-    FastVecSub(&dir, state + 0x30, object->position);
+    FastVecSub(&dir, state->unk_30, object->position);
     vec_scale_to_length(&dir, &dir, 1);
     qcopy(&frame.row[0], &dir);
     FastVecCross(&frame.row[1], &frame.row[0], object->rot_rows[2]);
@@ -137,7 +138,7 @@ void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int
             color = outer.color[0];
             outer.color[0] = outer.color[1] = 0xffffff;
             color2 = inner.color[0];
-            inner.color[0] = inner.color[1] = *(unsigned *)(state + 0x24) & 0xffffff;
+            inner.color[0] = inner.color[1] = state->unk_24 & 0xffffff;
             draw_world_quad(&outer, 0, 0);
             draw_world_quad(&inner, 0, 0);
             outer.color[0] = outer.color[1] = outer.color[2] = outer.color[3] = color;
@@ -149,7 +150,7 @@ void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int
             color = outer.color[2];
             outer.color[2] = outer.color[3] = 0xffffff;
             color2 = inner.color[2];
-            inner.color[2] = inner.color[3] = *(unsigned *)(state + 0x24) & 0xffffff;
+            inner.color[2] = inner.color[3] = state->unk_24 & 0xffffff;
             draw_world_quad(&outer, 0, 0);
             draw_world_quad(&inner, 0, 0);
             outer.color[0] = outer.color[1] = outer.color[2] = outer.color[3] = color;
@@ -168,13 +169,13 @@ void wave_line_draw_ribbon(Moby *object, Vec *points, int alpha, int alpha2, int
         width = cubic_hermite_scalar(-1, 0, 1, 0, progress);
         size.f[2] = g_wave_ribbon_width_start + (g_wave_line_width_max - g_wave_ribbon_width_start) * width;
         size2.f[2] = size.f[2] * g_wave_ribbon_outline_scale;
-        outer.uv[0][0] = *(float *)(state + 0x14);
+        outer.uv[0][0] = state->scroll;
         outer.uv[0][1] = 0;
-        outer.uv[1][0] = *(float *)(state + 0x14);
+        outer.uv[1][0] = state->scroll;
         outer.uv[1][1] = 1;
-        outer.uv[2][0] = *(float *)(state + 0x14) + 1;
+        outer.uv[2][0] = state->scroll + 1;
         outer.uv[2][1] = 0;
-        outer.uv[3][0] = *(float *)(state + 0x14) + 1;
+        outer.uv[3][0] = state->scroll + 1;
         outer.uv[3][1] = 1;
     }
 }

@@ -54,8 +54,6 @@ extern void SetCamera5Mode(int, int);
 extern void cam_set_mode_state(int);
 extern int fast_bsphere_check(void *, float);
 
-#define F(p, o) (*(float *)((char *)(p) + (o)))
-#define B(p, o) (*(unsigned char *)((char *)(p) + (o)))
 
 /* Camera trigger area: while the hero is inside it and its conditions are clear, it overrides the camera (or points it at a target), and gives the camera back when the hero leaves. */
 void trigger_area_effect_update_pal(Moby *moby)
@@ -79,7 +77,7 @@ void trigger_area_effect_update_pal(Moby *moby)
     if (vars->conditions[3] != -1 && moby_count_group_not_in_state(vars->conditions[3], -1))
         clear = 0;
 
-    if (B(moby, 0x20)) {
+    if (moby->state) {
         if (vars->pool && (!active || clear)) {
             cam_end_override(vars->pool);
             vars->pool = 0;
@@ -118,8 +116,8 @@ void trigger_area_effect_update_pal(Moby *moby)
 
             *(Quad *)(pos) = *(Quad *)(g_hero_position);
             pos[2] += 1.25f;
-            rot[2] = fast_arc_tan(pos[0] - F(camera, 0x10), pos[1] - F(camera, 0x14));
-            rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - F(camera, 0x18));
+            rot[2] = fast_arc_tan(pos[0] - *(float *)((u8 *)camera + 0x10), pos[1] - *(float *)((u8 *)camera + 0x14));
+            rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - *(float *)((u8 *)camera + 0x18));
             rot[0] = 0;
             SetCamera5Pose(g_camera_l01_position, g_camera_l01_position + 0x10, 3, 100, 0);
             object_copy_vector_to_selected(camera + 0x10);
@@ -135,8 +133,8 @@ void trigger_area_effect_update_pal(Moby *moby)
             camera = g_path_l01_table[vars->target];
             *(Quad *)(pos) = *(Quad *)(g_hero_position);
             pos[2] += 1.25f;
-            rot[2] = fast_arc_tan(pos[0] - F(camera, 0x10), pos[1] - F(camera, 0x14));
-            rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - F(camera, 0x18));
+            rot[2] = fast_arc_tan(pos[0] - *(float *)((u8 *)camera + 0x10), pos[1] - *(float *)((u8 *)camera + 0x14));
+            rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - *(float *)((u8 *)camera + 0x18));
             rot[0] = 0;
             object_copy_vector_to_selected(camera + 0x10);
             cam_set_state_rotation(rot);
@@ -176,7 +174,7 @@ void trigger_area_effect_update_pal(Moby *moby)
         vars->pool = 0;
         vars->state = 0;
         vars->b47 = 0;
-        B(moby, 0x20) = 1;
-        B(moby, 0x30) = 255;
+        moby->state = 1;
+        moby->update_dist = 255;
     }
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* Small data reached through $gp: only one instruction at -G8. */
 extern int g_barlow_water_color_r __attribute__((sda));
@@ -12,7 +13,6 @@ extern void set_moby_color(void *, int, int, int);
 extern void gfx_add_draw_callback_first(void *, void *);
 
 extern int g_tether_l04_hit_result __attribute__((nosda));
-extern int g_hero_moby __attribute__((nosda));
 extern char g_effect_default_params[1];
 extern int g_barlow_hit_countdown __attribute__((sda));
 
@@ -55,14 +55,14 @@ void barlow_hit_countdown_update(char *mobyArg)
 
     coll_sweep_from_object(moby, position, 0x10001, 5, 1.0f, 1.0f, 1.0f, 1, 0);
     if (coll_test_point(position, 1, 1.0f, moby) != 0) {
-        if (g_tether_l04_hit_result != 0 && g_tether_l04_hit_result == g_hero_moby) {
+        if (g_tether_l04_hit_result != 0 && g_tether_l04_hit_result == (int)g_hero.moby) {
             if (g_barlow_hit_countdown <= 0) {
                 g_barlow_hit_countdown = 0x3C;
             }
         }
     }
     if (g_barlow_hit_countdown > 0) {
-        part_spawn_sparks_around_moby(g_hero_moby, g_effect_default_params, 0xFFFF);
+        part_spawn_sparks_around_moby((int)g_hero.moby, g_effect_default_params, 0xFFFF);
         fast_dec_word_timer(&g_barlow_hit_countdown);
     }
 }

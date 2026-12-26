@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern u16 *g_group_ptr_table[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
@@ -48,7 +49,7 @@ void yeti_group_spawner_update(u8 *moby)
     switch (moby[0x20]) {
     case 0: {
         u16 *p;
-        u8 *other_moby;
+        Moby *other_moby;
         u8 *other_vars;
         f32 ground_height;
 
@@ -61,8 +62,8 @@ void yeti_group_spawner_update(u8 *moby)
             other_moby = g_moby_l19_array[0] + ((*p & 0x7FFF) << 8);
             if (other_moby == 0)
                 break;
-            if (*(s16 *)(other_moby + 0xAA) == MOBY_CLASS_YETI) {
-                other_vars = *(u8 **)(other_moby + 0x68);
+            if (other_moby->oclass == MOBY_CLASS_YETI) {
+                other_vars = other_moby->pvars;
                 *(f32 *)(other_vars + 0x22C) = *(f32 *)(state + 0x128) + 10.0f;
                 *(s32 *)(other_vars + 0x26C) = 1;
                 *(s32 *)(other_vars + 0x274) = 1;
@@ -72,7 +73,7 @@ void yeti_group_spawner_update(u8 *moby)
         break;
     }
     case 1: {
-        u8 *other_moby;
+        Moby *other_moby;
         f32 burst_vec[4];
         s32 gone;
 
@@ -82,7 +83,7 @@ void yeti_group_spawner_update(u8 *moby)
             gone = 1;
         } else {
             other_moby = g_moby_l19_array[0] + (GROUP(0x138) << 8);
-            if (other_moby == 0 || other_moby[0x20] == 0xFE || other_moby[0x20] == 0xFD)
+            if (other_moby == 0 || other_moby->state == MOBY_FREE || other_moby->state == MOBY_DELETED)
                 gone = 1;
         }
         if (GROUP(0x64) == 1 && gone) {
@@ -97,7 +98,7 @@ void yeti_group_spawner_update(u8 *moby)
     }
     case 3: {
         u16 *p;
-        u8 *other_moby;
+        Moby *other_moby;
         u8 *other_vars;
         s32 found = 0;
 
@@ -105,15 +106,15 @@ void yeti_group_spawner_update(u8 *moby)
             other_moby = g_moby_l19_array[0] + ((*p & 0x7FFF) << 8);
             if (other_moby == 0)
                 break;
-            if (*(s16 *)(other_moby + 0xAA) == MOBY_CLASS_YETI) {
-                other_vars = *(u8 **)(other_moby + 0x68);
+            if (other_moby->oclass == MOBY_CLASS_YETI) {
+                other_vars = other_moby->pvars;
                 if (*(s32 *)(other_vars + 0x26C) == 1) {
-                    qcopy(other_moby + 0x10, moby + 0x10);
+                    qcopy(other_moby->position, moby + 0x10);
                     qcopy(other_vars + 0x210, moby + 0x10);
-                    *(f32 *)(other_moby + 0x18) = coll_probe_ground_height_below(other_moby + 0x10, 0, 1.0f);
+                    other_moby->position[2] = coll_probe_ground_height_below(other_moby->position, 0, 1.0f);
                     found = 1;
                     *(s32 *)(other_vars + 0x26C) = 0;
-                    *(u16 *)(other_moby + 0x34) &= 0xFF7F;
+                    other_moby->flags &= 0xFF7F;
                     break;
                 }
             }
@@ -128,7 +129,7 @@ void yeti_group_spawner_update(u8 *moby)
     }
     case 2: {
         u16 *p;
-        u8 *other_moby;
+        Moby *other_moby;
         u8 *other_vars;
         s32 idle_count;
 
@@ -139,11 +140,11 @@ void yeti_group_spawner_update(u8 *moby)
                 other_moby = g_moby_l19_array[0] + ((*p & 0x7FFF) << 8);
                 if (other_moby == 0)
                     break;
-                if (*(s16 *)(other_moby + 0xAA) == MOBY_CLASS_YETI) {
-                    other_vars = *(u8 **)(other_moby + 0x68);
+                if (other_moby->oclass == MOBY_CLASS_YETI) {
+                    other_vars = other_moby->pvars;
                     if (*(s32 *)(other_vars + 0x26C) == 0) {
-                        if (other_moby[0x20] != 0xFE) {
-                            if (other_moby[0x20] != 0xFD)
+                        if (other_moby->state != MOBY_FREE) {
+                            if (other_moby->state != MOBY_DELETED)
                                 idle_count++;
                         }
                     }

@@ -534,7 +534,7 @@ void QueueMobyImpact(Moby *moby, L_A8E20Req *request)
     s32 flags = 0;
     L_A8E20Entry *entry;
 
-    if (moby->hit_slot != 0xFF) {
+    if (moby->hit_slot != MOBY_NO_HIT) {
         L_A8E20Entry *oldEntry = &g_impact_queue[moby->hit_slot];
 
         if (oldEntry->owner == moby) {

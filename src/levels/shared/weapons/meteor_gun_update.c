@@ -1,22 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef struct {
-    char pad_000[0xBF8];
-    int heldWeapon;
-    char pad_BFC[0x1230 - 0xBFC];
-    int buttonMask;
-    char pad_1234[0x1240 - 0x1234];
-    int frameCount;
-    char pad_1244[0x1450 - 0x1244];
-    int selectedWeapon;
-    char pad_1454[0x2294 - 0x1454];
-    int mode;
-    char pad_2298[0x22BC - 0x2298];
-    unsigned char locked;
-    char pad_22BD[0x2534 - 0x22BD];
-    int cooldown;
-} HeroState;
 
 typedef struct {
     char pad[0x1A0];
@@ -34,7 +19,6 @@ typedef struct {
     char rest[0x88];
 } Entry;
 
-extern HeroState g_hero_state;
 extern InputState g_pad_state;
 extern Selection g_item_slot_to_record;
 extern Entry g_weapon_l00_table[];
@@ -61,17 +45,17 @@ void meteor_gun_update(Moby *self)
     int ready = 1;
     char *shot;
 
-    if (g_hero_state.mode == 0x1D) {
-        if (!fast_dec_word_timer(&g_hero_state.cooldown))
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown))
             ready = 0;
     } else {
-        g_hero_state.cooldown = 40;
+        g_hero.weapon_cooldown = 40;
     }
     if (self->seq == self->next_seq &&
-        (self->anim_flags & 2))
+        (self->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(self, 1, 0, 2, 0);
-    if (g_hero_state.selectedWeapon)
-        g_hero_state.heldWeapon = g_hero_state.selectedWeapon;
+    if ((int)g_hero.lock_target)
+        *(int *)&g_hero.unk_BF8 = (int)g_hero.lock_target;
 
     switch (self->state) {
     case 0:
@@ -82,9 +66,9 @@ void meteor_gun_update(Moby *self)
         *(int *)(vars + 8) = level_get_slot_body(self->oclass, *(int *)(vars + 4));
         /* Fall through. */
     case 1:
-        if (fast_dec_float_timer(vars) && ready && g_hero_state.frameCount >= 23 &&
-            (g_pad_state.pressed & g_hero_state.buttonMask) &&
-            !g_hero_state.locked && weapon_spend_ammo(-1, 1)) {
+        if (fast_dec_float_timer(vars) && ready && g_hero.items[0].ready_frames >= 23 &&
+            (g_pad_state.pressed & g_hero.items[0].button_mask) &&
+            !g_hero.item_use_locked && weapon_spend_ammo(-1, 1)) {
             vec_clear_128(v);
             v[1] = -1.0f;
             matrix_mul_vec3(v, v, self->rot_rows);
@@ -101,8 +85,8 @@ void meteor_gun_update(Moby *self)
                 Entry *entry = &g_weapon_l00_table[selected];
                 *(float *)vars = 1.0f / entry->rate;
             }
-        } else if ((g_pad_state.released & g_hero_state.buttonMask) &&
-                   !get_ammo(-1) && !g_hero_state.locked) {
+        } else if ((g_pad_state.released & g_hero.items[0].button_mask) &&
+                   !get_ammo(-1) && !g_hero.item_use_locked) {
             PlayMobySound(2, 0, self);
         }
     }

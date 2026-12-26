@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* Weapon-definition fields used by the ammo pickup (0xE0 bytes per entry). */
 typedef struct {
@@ -55,18 +56,6 @@ typedef struct {
     float basis[4];
 } PickupObject;
 
-/* Hero state fields used while collecting and flying the pickup into the hero. */
-typedef struct {
-    char pad00[0x80];
-    float pos[4];
-    char pad90[0x2232];
-    unsigned char flag22c2;
-    char pad22c3[0x1E1];
-    float pickupRadius;
-    float pickupHeight;
-    char pad24ac[0x20];
-    int active;
-} PickupHero;
 
 extern unsigned char g_item_slot_to_record[];
 extern char g_weapon_table[];
@@ -74,12 +63,9 @@ extern int g_item_ammo_counts[];
 extern int g_game_time;
 extern int g_pickup_time;
 extern int g_ground_check_inhibit;
-extern char g_hero_state[];
-extern PickupObject *g_hero_moby NOT_SDA;
 
 /* The weapon definition of pickup-table slot i, and the hero state. */
 #define WEAPON(i) ((PickupWeapon *)(D_00239BA0 + D_00139568[i] * sizeof(PickupWeapon)))
-#define HERO ((PickupHero *)D_00189E20)
 
 extern void vec_store_helper(void *);
 extern void vec_clear_128(void *);
@@ -144,14 +130,14 @@ void UpdateWeaponAmmoPickup(PickupObject *object)
         allow = 1;
         if (data->f5C || changed) {
             if (fast_dec_word_timer(&data->f7C)) {
-                if (math_fabs(object->pos[2] - HERO->pos[2]) > HERO->pickupHeight ||
-                    vec_distance_xy(object->pos, HERO->pos) > HERO->pickupRadius)
+                if (math_fabs(object->pos[2] - g_hero.motion.pos[2]) > g_hero.reach_height ||
+                    vec_distance_xy(object->pos, g_hero.motion.pos) > g_hero.reach_distance)
                     allow = 0;
             }
         } else {
             allow = 0;
-            if (math_fabs(object->pos[2] - HERO->pos[2]) < HERO->pickupHeight &&
-                vec_distance_xy(object->pos, HERO->pos) < HERO->pickupRadius)
+            if (math_fabs(object->pos[2] - g_hero.motion.pos[2]) < g_hero.reach_height &&
+                vec_distance_xy(object->pos, g_hero.motion.pos) < g_hero.reach_distance)
                 data->f7C = 3;
         }
         if (g_item_ammo_counts[data->weapon] >= WEAPON(data->weapon)->capacity)
@@ -162,11 +148,11 @@ void UpdateWeaponAmmoPickup(PickupObject *object)
         } else if (object->pos[2] < data->groundZ - 2.0f) {
             goto permit;
         }
-        if (HERO->flag22c2) {
+        if (g_hero.quick_drops) {
         permit:
             allow = 1;
         }
-        if (!HERO->active)
+        if (!g_hero.health.hp)
             allow = 0;
         if (allow) {
             item = data->weapon;
@@ -190,7 +176,7 @@ void UpdateWeaponAmmoPickup(PickupObject *object)
         break;
     case 2:
         /* The hero's basis vectors lie at fixed offsets around its position. */
-        heroPos = g_hero_state + 0x80;
+        heroPos = &g_hero.motion;
         FastVecSub(old, object->pos, heroPos);
         matrix_mul_vec3(old, old, heroPos - 0x40);
         target = 8.0f;
@@ -225,7 +211,7 @@ void UpdateWeaponAmmoPickup(PickupObject *object)
         break;
     }
 
-    if (object->state == 1 && spheres_intersect(object, g_hero_moby)) {
+    if (object->state == 1 && spheres_intersect(object, g_hero.moby)) {
         if (object->alpha > 36)
             object->alpha -= 4;
         else

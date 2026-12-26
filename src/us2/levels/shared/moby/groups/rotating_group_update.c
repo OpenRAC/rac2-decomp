@@ -1,8 +1,9 @@
 /* func_US2_L16_003C404C, the USA v2.00 copy of func_L16_003C2C08: the same C, where strings
- * 0x2F3A/0x2F3B become 0x2DD0/0x2DD1, case 5 also tests D_0018C2EC, and two callees take v2.00's
+ * 0x2F3A/0x2F3B become 0x2DD0/0x2DD1, case 5 also tests *(int *)g_hero.health.hp, and two callees take v2.00's
  * names. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef struct {
     int table_index; u8 pad04[12]; float origin[4];
     float angle, angular_speed; int counter, timer; u8 pad30[16];
@@ -14,7 +15,6 @@ extern u8 g_moby_group_flags[];
 extern u8 g_sound_state[];
 extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
-extern int g_request_enabled_flag __attribute__((nosda));
 extern int g_hero_l16_block_flag MACRO_ADDR;
 extern u8 *g_moby_instance_table __attribute__((sda));
 extern float g_moby_l16_push_scale __attribute__((sda));
@@ -78,7 +78,7 @@ void rotating_group_update_us2(Moby *object)
         if (g_moby_group_flags[object->mission+g_current_map_index*16]&0x80) goto remove;
         object->update_dist=255;
         object->draw_dist=0x113;
-        object->flags|=0x4000;
+        object->flags|=MOBY_TAKES_HITS;
         qcopy_nc(state->origin,object->position);
         speed=g_moby_pulse_speed_a*0.00029088825f;
         state->amount=0.0f;
@@ -116,11 +116,11 @@ void rotating_group_update_us2(Moby *object)
         if (amount>=1.0f) {
             if (moby_get_hit(object,0x10000,0)) {
                 PlayMobySound(0,0,(char *)object);
-                object->hit_slot=255;
+                object->hit_slot=MOBY_NO_HIT;
                 moby_set_state(object,2,-1);
                 g_state_update_id=65535;
             }
-        } else object->hit_slot=255;
+        } else object->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
         timer=object->state_time;
@@ -149,7 +149,7 @@ void rotating_group_update_us2(Moby *object)
             state->timer=180;
             state->flags=0;
             I(object,0x98)=0;
-            object->flags=(object->flags|0x41)&0xEFFF;
+            object->flags=(object->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
             count=moby_count_group_not_in_state(object->group,-1)-1;
             if (count!=0) {
                 char *format=g_str_moby_format;
@@ -177,7 +177,7 @@ remove:
         break;
     case 5:
         if (fast_dec_word_timer(&state->timer)) {
-            if (object->mission!=255 && g_request_enabled_flag!=0) moby_mark_table_entry_flagged(object->mission);
+            if (object->mission!=MISSION_NONE && g_hero.health.hp!=0) moby_mark_table_entry_flagged(object->mission);
             DeleteMoby(object);
             return;
         }

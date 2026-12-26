@@ -2,6 +2,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobySlideVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ void *unk_30;
+    /* 0x34 */ u8 pad_34[0x18];
+    /* 0x4C */ f32 unk_4C;
+} MobySlideVars;
+
 extern float IntToFloat(int);
 /* Partial view of the shared screen/render state. */
 typedef struct {
@@ -97,11 +107,11 @@ extern f32 func_002AA2E8_2(float *p, float a, float b);
 extern void func_00282F20_16(void *a, void *b, float f);
 
 /* Measured partial layouts; original type and game roles are unknown. */
-struct SlotValueRecord {
+typedef struct SlotValueRecord {
     int v[10];
-};
+} SlotValueRecord;
 
-extern struct SlotValueRecord g_slot_l04_value_table[];
+extern SlotValueRecord g_slot_l04_value_table[];
 
 extern char Fd8e166aa_D_001B7F80[];
 
@@ -277,29 +287,29 @@ void moby_slide_along_hit_points(Moby *moby)
     float lever[4] __attribute__((aligned(16)));
     float torque[4] __attribute__((aligned(16)));
     float spin_matrix[3][4] __attribute__((aligned(16)));
-    unsigned char *pvars = moby->pvars;
+    MobySlideVars *pvars = moby->pvars;
     float *rotation;
 
-    if (pvars[0x5C] >= 2) {
-        lerp_vector(contact_local, (float *)(*(char **)(pvars + 0x30) + pvars[0x59] * 16), (float *)(*(char **)(pvars + 0x30) + pvars[0x5A] * 16), 0.5f);
-        FastVecSub(edge_axis, (float *)(*(char **)(pvars + 0x30) + pvars[0x59] * 16), (float *)(*(char **)(pvars + 0x30) + pvars[0x5A] * 16));
+    if (((unsigned char *)pvars)[0x5C] >= 2) {
+        lerp_vector(contact_local, (float *)(((char *)pvars->unk_30) + ((unsigned char *)pvars)[0x59] * 16), (float *)(((char *)pvars->unk_30) + ((unsigned char *)pvars)[0x5A] * 16), 0.5f);
+        FastVecSub(edge_axis, (float *)(((char *)pvars->unk_30) + ((unsigned char *)pvars)[0x59] * 16), (float *)(((char *)pvars->unk_30) + ((unsigned char *)pvars)[0x5A] * 16));
         matrix_mul_vec3(edge_axis, edge_axis, moby->rot_rows);
         rotation = moby->rot_rows;
     } else {
-        qcopy(contact_local, *(char **)(pvars + 0x30) + pvars[0x59] * 16);
+        qcopy(contact_local, ((char *)pvars->unk_30) + ((unsigned char *)pvars)[0x59] * 16);
         rotation = moby->rot_rows;
     }
     matrix_mul_vec3(contact_before, contact_local, rotation);
     gravity_get_up_direction(moby->position, down_dir, 1);
-    FastVecSub(lever, contact_local, (float *)(pvars + 0x20));
+    FastVecSub(lever, contact_local, pvars->unk_20);
     matrix_mul_vec3(lever, lever, rotation);
     vec_scale_to_length(lever, lever, 1.0f);
     FastVecCross(torque, lever, down_dir);
-    vec_scale_to_length(torque, torque, *(float *)(pvars + 0x4C));
-    coll_clamp_movement_vector(moby, (float *)(pvars + 0x10), torque);
-    if (pvars[0x5C] >= 2)
-        vec_scale_by_direction(moby, (float *)(pvars + 0x10), edge_axis);
-    quaternion_to_rotation_basis((float *)(pvars + 0x10), spin_matrix[0]);
+    vec_scale_to_length(torque, torque, pvars->unk_4C);
+    coll_clamp_movement_vector(moby, pvars->unk_10, torque);
+    if (((unsigned char *)pvars)[0x5C] >= 2)
+        vec_scale_by_direction(moby, pvars->unk_10, edge_axis);
+    quaternion_to_rotation_basis(pvars->unk_10, spin_matrix[0]);
     multiply_matrix3x3(rotation, spin_matrix[0], rotation);
     matrix_mul_vec3(contact_after, contact_local, rotation);
     FastVecSub(drift, contact_after, contact_before);
@@ -424,7 +434,7 @@ int vec_shorten_by_dot(void *vec, void *other, void *compare, float scale, float
 /* Copies up to a limit of stored points into a list of vectors, converting them to real numbers and scaling them. Returns how many were copied. */
 int coll_convert_packed_points_to_vectors(Moby *object, float *output, int limit)
 {
-    char *data = *(char **)(object->pclass + 0x10);
+    char *data = (char *)object->pclass->collision;
     char *entry, *base;
     float scale;
     int count, remaining;

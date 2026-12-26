@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-extern char g_hero_state[];
+#include "structs/hero.h"
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern int FloatToInt(float);
 extern float FastSin(float);
@@ -19,13 +19,14 @@ extern float FastAddRotations(float, float);
 void levitator_l11_pad_update_us2(Moby *moby)
 {
     char *vars = moby->pvars;
-    char *hero, *other_hero;
+    Hero *hero;
+    Hero *other_hero;
     int camera_entry, cuboid_index, glow_alpha;
     float turn_rate, pulse;
 
     switch (moby->state) {
     case 0:
-        moby->flags |= 0x10;
+        moby->flags |= MOBY_GLOWS;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -36,21 +37,21 @@ void levitator_l11_pad_update_us2(Moby *moby)
                 *(int *)vars = -1;
             }
         }
-        hero = g_hero_state;
-        if (*(char **)(hero + 0x33C) == moby && *(int *)(hero + 0x340) != 0) {
+        hero = &g_hero;
+        if (hero->ground_moby == moby && hero->grounded_frames != 0) {
             if (g_unlocked_item_flags[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x1349, 1);
-                *(short *)(hero + 0x1F2) = 0xA;
+                hero->levitator_timer = 0xA;
                 turn_rate = *(float *)(vars + 0xC);
                 if (turn_rate != 0.0f)
-                    *(float *)(hero + 0x5B8) = turn_rate;
+                    hero->levitator_next_power = turn_rate;
             }
         } else {
-            other_hero = g_hero_state;
-            if (*(int *)(other_hero + 0x2294) == 0x82) {
+            other_hero = &g_hero;
+            if (other_hero->state.current == HERO_STATE_LEVITATOR) {
                 cuboid_index = *(int *)(vars + 8);
-                if (cuboid_index >= 0 && IsPointInCuboid(other_hero + 0x80, cuboid_index) != 0)
-                    hero_l11_set_move_state_us2(6, 1);
+                if (cuboid_index >= 0 && IsPointInCuboid(&other_hero->motion, cuboid_index) != 0)
+                    hero_l11_set_move_state_us2(HERO_STATE_FALL, 1);
             }
         }
         break;

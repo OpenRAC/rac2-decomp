@@ -2,6 +2,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyProbeUs2Vars {
+    /* 0x00 */ u8 pad_00[0x58];
+    /* 0x58 */ f32 radius;
+    /* 0x5C */ u8 pad_5C[0x4];
+    /* 0x60 */ s32 unk_60;
+} MobyProbeUs2Vars;
+
 /* func_US2_L00_004027F8, the level copy of func_US2_00330F90: the same C. Like
    that copy of func_00330150 it has no 24-byte copy of D_001B09B0, and it reads
    two small-data constants $gp-relative, so it needs -G8. */
@@ -53,7 +61,7 @@ void moby_probe_surface_and_move_us2(Moby *object)
 {
     float base[4], sum[4], axis[4], first[4], rotated[4], temporary[4], inverse[4];
     float endpoint[4], opposite[4], normal[4], correction[4];
-    char *state = object->pvars;
+    MobyProbeUs2Vars *state = object->pvars;
     int negative, hits, i, hit, last, type, surface;
     float angle, sine, cosine;
     float speed, threshold, radius, zero, lift, drop;
@@ -62,7 +70,7 @@ void moby_probe_surface_and_move_us2(Moby *object)
     Moby *other;
     char *info;
 
-    speed = math_fabs(*(float *)(state + 0x58));
+    speed = math_fabs(state->radius);
     threshold = 0.0001f;
     if (speed < threshold) return;
     {
@@ -71,7 +79,7 @@ void moby_probe_surface_and_move_us2(Moby *object)
 
         negative = 1;
         self = moby;
-        radius = *(float *)(state + 0x58);
+        radius = state->radius;
         zero = 0.0f;
         if (!(radius <= zero)) negative = 0;
         vec_clear_128(sum);
@@ -128,7 +136,7 @@ void moby_probe_surface_and_move_us2(Moby *object)
                     surface = 5;
                     if (type == surface) {
                         self->state = 9;
-                        *(int *)(state + 0x60) = 10;
+                        state->unk_60 = 10;
                     }
                 }
             }

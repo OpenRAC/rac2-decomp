@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     char pad00[0x20];
     unsigned char *obj;
@@ -11,7 +12,6 @@ typedef struct {
     Mark e[6];
     int count;
 } Marks;
-extern int g_hero_current_state;
 extern int g_reticle_screen_params[] __attribute__((sda));
 extern Marks g_hud_reticle_marks;
 extern void DrawTargetReticle_pal(void);
@@ -25,7 +25,7 @@ void hud_draw_reticle_and_markers_pal(void) {
     Mark *m;
     int i;
 
-    if (g_hero_current_state == 111) {
+    if (g_hero.state.current == HERO_STATE_STAND_STILL) {
         g_hud_reticle_marks.count = 0;
         return;
     }

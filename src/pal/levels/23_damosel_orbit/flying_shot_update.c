@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI16 __attribute__((mode(TI)));
 extern void moby_set_state(void *, s32, s32);
@@ -12,12 +13,6 @@ typedef struct {
     u16 id;
     u8 pad1C[0x14];
 } L23Probe;
-typedef struct {
-    u8 pad0[0x80];
-    u8 camera[0x10];
-    u8 pad90[0x2290 - 0x90];
-    u8 *player;
-} L23Game;
 typedef struct {
     u8 pad0[0x18];
     u8 *hit;
@@ -33,7 +28,6 @@ typedef struct {
     u8 pad28[8];
     float vel[4];
 } L23Flight;
-extern L23Game g_hero_state_base;
 extern L23RayHit g_last_ray_hit;
 extern float g_player_target_point[4] __attribute__((sda));
 extern float g_flying_shot_vel_max_a __attribute__((sda));
@@ -87,7 +81,7 @@ void flying_l23_shot_update_pal(Moby *moby) {
             hit_desc_1.id = (u16)moby->oclass;
             if (CollLine(moby->position, target, 0, moby, 0) != 0) {
                 float dist = fast_vec_dist(g_player_target_point, g_last_ray_hit.point);
-                u8 *player = g_hero_state_base.player;
+                u8 *player = g_hero.moby;
                 s32 is_player = g_last_ray_hit.hit == player;
 
                 if (is_player || dist < g_flying_shot_hit_distance) {
@@ -95,7 +89,7 @@ void flying_l23_shot_update_pal(Moby *moby) {
                     s32 radius;
 
                     FastVecScale(vec_a, player + 0xE0, 3.5f);
-                    FastVecAdd(vec_a, vec_a, g_hero_state_base.camera);
+                    FastVecAdd(vec_a, vec_a, (&g_hero.motion));
                     SpawnExplosion(vec_a, 1, 5, 5, 5, 0x19, 0x4B, 0, 1.5f, 20.0f, 0, 1, 0, 0);
                     radius = (s32)vars->radius;
                     origin = *(TI16 *)moby->position;

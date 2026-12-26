@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -44,21 +45,7 @@ typedef struct {
     Vec4f rot;
 } GoldBoltMoby;
 
-typedef struct {
-    u8 pad0[0x80];
-    Vec4f pos;
-    Vec4f rot;
-    u8 padA0[0xC28 - 0xA0];
-    s32 anim_flags;
-    u8 padC2C[0x22B4 - 0xC2C];
-    u8 vehicle_mode;
-    u8 pad22B5[0x22BF - 0x22B5];
-    u8 unk22BF;
-    u8 pad22C0[0x24CC - 0x22C0];
-    s32 hp;
-} GoldBoltHero;
 
-extern GoldBoltHero g_hero_state;
 extern u8 g_hero_override_flag MACRO_ADDR;
 extern u8 g_state_flag_c MACRO_ADDR;
 extern f32 g_bobbing_scale_factor __attribute__((sda));
@@ -113,7 +100,7 @@ extern s32 MemcardSave(s32, s32);
  * Adapted from RAC1's gold_bolt_update (GPL-3.0). */
 void GoldBoltUpdate(GoldBoltMoby *moby) {
     GoldBoltVars *vars = moby->pvars;
-    GoldBoltHero *hero;
+    Hero *hero;
     Vec4f at, look, at2, look2;
     s32 i;
 
@@ -147,16 +134,16 @@ void GoldBoltUpdate(GoldBoltMoby *moby) {
         if (!math_random_int_below(g_random_effect_chance)) {
             part_spawn_sparkle_drift(moby);
         }
-        if (!(vec_distance_xy(&moby->pos, &g_hero_state.pos) < 3.0f)) {
+        if (!(vec_distance_xy(&moby->pos, (Vec4f *)g_hero.motion.pos) < 3.0f)) {
             break;
         }
-        if (!(math_fabs(moby->pos.z - g_hero_state.pos.z) < 2.0f)) {
+        if (!(math_fabs(moby->pos.z - g_hero.motion.pos[2]) < 2.0f)) {
             break;
         }
-        if (g_hero_state.hp == 0) {
+        if (g_hero.health.hp == 0) {
             break;
         }
-        if (g_hero_state.vehicle_mode != 3 && g_hero_state.vehicle_mode != 0) {
+        if (g_hero.vehicle_mode != 3 && g_hero.vehicle_mode != HERO_AS_RATCHET) {
             break;
         }
         if (vars->unkC != 0) {
@@ -175,7 +162,7 @@ void GoldBoltUpdate(GoldBoltMoby *moby) {
         vec_clear_128(&look);
         look.z = FastAddRotations(vars->home.w, 3.141593f);
         FadeToBlack(10);
-        if (g_hero_state.vehicle_mode == 3) {
+        if (g_hero.vehicle_mode == 3) {
             hero_reset_for_area_start(0);
         }
         hero_reset_position_and_direction(&at, &look, 0x6F, 0);
@@ -192,8 +179,8 @@ void GoldBoltUpdate(GoldBoltMoby *moby) {
         SetCamera5Pose(&at2, &look2, 1, 0, 0);
         object_copy_vector_to_selected(&at2);
         cam_set_state_rotation(&look2);
-        qcopy(&moby->pos, &g_hero_state.pos);
-        qcopy(&moby->rot, &g_hero_state.rot);
+        qcopy(&moby->pos, (Vec4f *)g_hero.motion.pos);
+        qcopy(&moby->rot, (Vec4f *)g_hero.motion.rot);
         if (moby->prev_seq != 1) {
             anim_start_blended(moby, 1, 0, 0);
         }
@@ -201,7 +188,7 @@ void GoldBoltUpdate(GoldBoltMoby *moby) {
         if (g_state_flag_c) {
             moby->flags |= 0x8000;
         }
-        g_hero_state.unk22BF = 1;
+        g_hero.hide_item = 1;
         g_camera_lock_flag = 1;
         moby->state = 2;
         vars->timer = 60;
@@ -209,8 +196,8 @@ void GoldBoltUpdate(GoldBoltMoby *moby) {
     case 2:
         g_cutscene_trigger_state.busy = 1;
         gold_bolt_cam_update(moby);
-        qcopy(&moby->pos, &g_hero_state.pos);
-        qcopy(&moby->rot, &g_hero_state.rot);
+        qcopy(&moby->pos, (Vec4f *)g_hero.motion.pos);
+        qcopy(&moby->rot, (Vec4f *)g_hero.motion.rot);
         if (moby->seq == 1) {
             bobbing_l01_moby_update_2(moby);
             if (!math_random_int_below(10)) {
@@ -227,7 +214,7 @@ void GoldBoltUpdate(GoldBoltMoby *moby) {
                 }
             }
         }
-        hero = &g_hero_state;
+        hero = &g_hero;
         if (hero->anim_flags & 2) {
             set_hero_animation(0, 0, 30.0f);
         }
@@ -238,7 +225,7 @@ void GoldBoltUpdate(GoldBoltMoby *moby) {
         value_set_entry_by_index(0x129A, -1);
         help_unlock_entry(50);
         D_L01_001B1FA8_gp = 0;
-        hero_reset_position_and_direction(&hero->pos, &hero->rot, 0, 0);
+        hero_reset_position_and_direction((Vec4f *)&hero->motion, (Vec4f *)hero->motion.rot, 0, 0);
         cam_set_mode_state(0);
         MemcardSave(0, -1);
         DeleteMoby(moby);

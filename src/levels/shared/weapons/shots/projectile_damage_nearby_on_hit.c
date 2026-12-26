@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
 
@@ -7,7 +8,6 @@ extern void vec_scale_to_length(void *, void *, float);
 
 extern int StartAttachedEffect(int, int, int);
 
-extern int g_hero_moby;
 
 extern unsigned char g_item_slot_to_record[];
 
@@ -57,7 +57,7 @@ void projectile_damage_nearby_on_hit(Moby *moby, char *vars, char *position)
     s.kind = 3;
     s.kind2 = 2;
     s.id = (u16)moby->oclass;
-    count = coll_process_hit(6.0f, (int)position, 1, g_hero_moby, (int)&s);
+    count = coll_process_hit(6.0f, (int)position, 1, (int)g_hero.moby, (int)&s);
     if (((Entry *)(g_weapon_l00_table + g_item_slot_to_record[0x19] * 224))->flag != 0) {
         p = g_area_hit_targets;
         for (i = 0; i < count; i++)

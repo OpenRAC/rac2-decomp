@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct {
     float x, y, z, w;
 } Vec4f;
-extern struct { char pad[128]; Vec4f position; } g_hero_state;
 typedef struct {
     char pad[0x10];
     Vec4f position;
@@ -61,7 +61,7 @@ int path_move_moby_turn_speed(Object9E60 *obj, void *buf, float distance)
         } else {
             float y = obj->position.y;
             float x = obj->position.x;
-            angle = func_002EAB28(g_hero_state.position.x - x, g_hero_state.position.y - y);
+            angle = func_002EAB28(g_hero.motion.pos[0] - x, g_hero.motion.pos[1] - y);
             math_approach_target_with_direction_mode(&object->rot[2], func_002EB478(angle, 1.5707964897155762f), state->field64, state->field68, state->field6C, (char *)&state->field104, 0);
         }
         speed = FastVecLength((char *)state->velocity);

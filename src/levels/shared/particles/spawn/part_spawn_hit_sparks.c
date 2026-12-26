@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "structs/hero.h"
 #include "names.h"
 #include "vector_math.h"
 
@@ -19,7 +20,6 @@ typedef struct {
 } ItemSlots;
 
 extern char g_camera_l00_position[];
-extern char g_camera_position[]; /* the middle of a round world (assumed) */
 extern Weapon g_weapon_l00_table[];
 extern ItemSlots g_item_slot_to_record;
 extern int g_hero_locked_flag MACRO_ADDR; /* set on a round world (assumed) */
@@ -57,7 +57,7 @@ void part_l00_spawn_hit_sparks(float *position, int count, int mode)
         axis[2] = 1.0f;
         axis[3] = 1.0f;
     } else {
-        FastVecSub(offset, position, g_camera_position);
+        FastVecSub(offset, position, g_hero.motion.gravity_point);
         vec_scale_to_length(axis, offset, 1.0f);
         FastVecScale(offset, axis, FastVecDot(axis, to_camera));
         FastVecSub(to_camera, to_camera, offset);

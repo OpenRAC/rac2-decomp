@@ -2,6 +2,7 @@
 /* func_PAL_L01_003DF4D8, the PAL copy of func_L01_003DAE58: the same C at 50 Hz, with its frame counts,
    rates and accelerations rescaled and the random wait in state 3 scaled by 5/6. */
 #include "common.h"
+#include "structs/hero.h"
 
 extern void muckdweller_update_targeting(void *);
 extern void muckdweller_init_pal(void *);
@@ -41,7 +42,6 @@ extern f32 weapon_compute_shot_launch_speed(void *, void *, void *, f32, f32);
 extern void MobySpringTurn(void *, f32, f32, f32, f32, void *);
 extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, s32);
 extern int coll_test_hit_at_bone(void *, s32, s32, s32, s32, s32, f32, f32, f32);
-extern u8 g_hero_state[];
 extern u8 g_monster_vector_template[] MACRO_ADDR;
 
 /* A 16-bit struct stays in HImode, so a local copy loads with lhu and tests with sll. */
@@ -228,7 +228,7 @@ void muckdweller_update_pal(u8 *moby)
         case 4:
             moby_move_keeping_transform_alt_pal(moby, state + 0x2B0);
             if (moby[0x60] & 2) {
-                if (!I(state, 0x404) || vec_distance_xy(moby + 0x10, g_hero_state + 0x80) > 7) {
+                if (!I(state, 0x404) || vec_distance_xy(moby + 0x10, g_hero.motion.pos) > 7) {
                     H(state, 0x3D8) = 50;
                     if (moby[0x43] != (func_001163B0() & 1) + 4)
                         anim_start_blended_pal(moby, (func_001163B0() & 1) | 4, 0, 12);

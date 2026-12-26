@@ -58,7 +58,7 @@ void path_hand_state_to_nearest(Moby *moby)
         bestEntity = 0;
         bestDistance = 100000.0f;
         for (entry = g_moby_l12_group_lists[moby->group];
-             moby->group != 0xFF && moby->group <= g_moby_l12_group_count && entry != 0 &&
+             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_l12_group_count && entry != 0 &&
              ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_l12_group_lists[moby->group]);
              entry++) {
             entity = D_L12_001B2E9C_base[0] + ((*entry & 0x7FFF) << 8);

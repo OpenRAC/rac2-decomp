@@ -37,7 +37,7 @@ void hit_l12_burst_update(Moby *self)
             moby_set_state(self, 2, -1);
             PlayMobySound(0, 0, (s32)self);
         }
-        self->hit_slot = 0xFF;
+        self->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces(self, g_burst_piece_params_c, g_burst_piece_params_b, g_burst_piece_params_a, 0xFFFF, 0,
@@ -150,8 +150,8 @@ void timed_explosion_debris_update(Moby *self)
                 obj = CreateMoby(0x12E2);
             if (obj != 0) {
                 qcopy(obj->position, vec);
-                obj->scale = *(f32 *)(obj->pclass + 0x24) *
-                                       (self->scale / *(f32 *)(self->pclass + 0x24));
+                obj->scale = obj->pclass->scale *
+                                       (self->scale / *(f32 *)(((u8 *)self->pclass) + 0x24));
                 mem_copy_aligned(obj->rot_rows, self->rot_rows, 0x18);
                 part_explode_object_into_pieces(obj, g_explosion_piece_offsets, g_explosion_piece_table_b, g_explosion_piece_table_c, 0xFF, -1,
                                   g_explosion_piece_effect, 0xF, 0xFF, 0xFF, 0);

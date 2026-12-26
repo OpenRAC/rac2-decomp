@@ -23,8 +23,8 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/hero.h"
 
-extern s8 g_hero_position[];
 extern s32 ref_L09_00406BF8_00(s8 *, s32);
 extern void ref_L09_00406BF8_01(s32, s32);
 
@@ -36,7 +36,7 @@ s32 dobbo_check_hero_trigger(s32 trigger_id, s32 slot) {
     result_code = 0;
     triggered = 0;
     if (trigger_id != -1) {
-        if (ref_L09_00406BF8_00(g_hero_position, trigger_id) != 0) {
+        if (ref_L09_00406BF8_00(&g_hero.motion, trigger_id) != 0) {
             result_code = triggered;
             triggered = 1;
         } else {

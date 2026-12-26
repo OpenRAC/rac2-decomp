@@ -1,23 +1,8 @@
 #include "names.h"
 /* func_PAL_L22_003A4910, the PAL copy of func_L22_003A15D0: the same C, where rename func_L22_003A6230 becomes func_PAL_L22_003A95C8; rename func_0029B758 becomes func_PAL_0029C0F0; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L00_002AF7D0 becomes func_PAL_L00_002AF6C0; rename func_L22_002C9898 becomes func_PAL_L22_002C99C8; expr 0.06666667f becomes 0.080000006f; expr 0.083333336f becomes 0.120000005f; expr 0.016666668f becomes 0.024f; expr 0.041666668f becomes 0.060000002f. */
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
-typedef struct Hero {
-    char pad000[0x80];
-    Quadword position;
-    Quadword rotation;
-    char pad0A0[0x140];
-    short mode;
-    char pad1E2[0x168E];
-    int field1870;
-    int health;
-    int field1878;
-    int field187C;
-    char pad1880[0xA10];
-    void *field2290;
-    int field2294;
-} Hero;
-extern Hero g_hero_state;
 typedef struct Input { char pad000[0x1A4]; int buttons; } Input;
 extern Input g_pad_state;
 typedef struct Sub_15D0 {
@@ -251,9 +236,9 @@ health_done:
             base=g_ship_slot_array_start;
         } while(base+i*256<g_ship_slot_array_end);
         vec.q=0; vec.f[0]=0.00161f; vec.f[1]=0.29459f; vec.f[2]=1.57105f;
-        qcopy(&g_hero_state.rotation,&vec); qcopy(&g_hero_state.position,(char *)found+0x10);
-        g_hero_state.health=vars->f324;
-        FastVecSub(&vec,(char *)obj+0x10,(char *)&g_hero_state.rotation+0x20);
+        qcopy((Quadword *)g_hero.motion.rot,&vec); qcopy((Quadword *)g_hero.motion.pos,(char *)found+0x10);
+        g_hero.vehicle_hud_time=vars->f324;
+        FastVecSub(&vec,(char *)obj+0x10,(char *)(Quadword *)((char *)&g_hero + 0x90)+0x20);
         g_planet_radius=FastVecLength(&vec);
         obj->f34|=0x100;
         random_roll=math_random_int_below(25);
@@ -321,18 +306,18 @@ health_done:
     obj->f2C=obj->f24->f24*g_space_ship_part_scale_b;
     if(g_space_ship_timer) {
         if(++g_space_ship_timer>32000) g_space_ship_timer=1;
-        g_hero_state.mode=8;
+        g_hero.move_lock_timer=8;
         if(obj->f95!=1) {
             vars->f350=0; vars->f3E4=vars->f3E8=0.0f; moby_set_state(obj,1,1);
         }
         if(g_pad_state.buttons&0x50) {
-            g_space_ship_timer=0; moby_set_state(obj,5,0); g_pad_state.buttons=0; g_hero_state.mode=17;
+            g_space_ship_timer=0; moby_set_state(obj,5,0); g_pad_state.buttons=0; g_hero.move_lock_timer=17;
         } else if(g_space_ship_timer<30) {
-            g_hero_state.field2294=0; cancel_hero_item_animation_pal();
-            release_moby_animation_slot(g_hero_state.field2290,&g_hero_state.field1870);
-            g_hero_state.field187C=0; hero_l22_set_move_state_pal(0,1);
+            g_hero.state.current=HERO_STATE_IDLE; cancel_hero_item_animation_pal();
+            release_moby_animation_slot(g_hero.moby,(int *)&g_hero.vehicle_hp);
+            g_hero.unk_187C=0; hero_l22_set_move_state_pal(HERO_STATE_IDLE,1);
         }
-    } else if(g_hero_state.health<=0 && obj->f95!=1) {
+    } else if(g_hero.vehicle_hud_time<=0 && obj->f95!=1) {
         vars->f350=0; vars->f3E4=vars->f3E8=0.0f;
         moby_set_state(obj,2,1); vars->f384=25;
     }

@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern int fast_dec_float_timer(void *);
 extern int g_frame_l00_counter __attribute__((sda));
 extern float g_homing_param __attribute__((sda));
@@ -11,7 +12,6 @@ extern float g_homing_speed __attribute__((sda));
 extern float g_homing_target_height_offset __attribute__((sda));
 extern int g_game_l00_mode[] MACRO_ADDR;
 extern char g_cam_follow_matrix[];
-extern char g_hero_position[];
 extern char g_weapon_l00_table[][224];
 typedef struct { char pad[0x1F]; unsigned char selected; } Selection;
 extern Selection g_item_slot_to_record;
@@ -70,7 +70,7 @@ void synthenoid_fire_homing_shot_pal(Moby *self, State *state)
         state->target = obj;
         if (self->next_seq != 2)
             anim_start_blended_pal(self, 2, 0, 4);
-        FastVecSub(v, self->position, g_hero_position);
+        FastVecSub(v, self->position, g_hero.motion.pos);
         dot = FastVecDot(v, self->rot_rows[2]);
         if (g_game_l00_mode[0] != 2 && self->seq == self->next_seq &&
             self->seq == 2 && dot > 1.1f) {

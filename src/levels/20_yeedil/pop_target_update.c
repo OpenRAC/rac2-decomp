@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* This unit is built with -G8: the body reaches level globals through $gp. */
 
 
 extern int g_hero_vehicle_mode;
 
-extern char *g_target_moby __attribute__((nosda));
 
 extern float g_pop_target_param_a __attribute__((sda));
 
@@ -72,7 +72,7 @@ void pop_target_update(Moby *moby) {
         pushable_moby_update(moby, state->x50, 0.0f, 0.5f, 0.6f, state->xA0);
         break;
     }
-    if (g_target_moby == moby) {
+    if (g_hero.lock_moby == moby) {
         state->xAC = 1;
     }
     if (((g_frame_l20_counter & 0xF) == (((int)moby >> 8) & 0xF)

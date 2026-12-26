@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/receiver_bot.h"
 extern u8 *g_moby_l18_table MACRO_ADDR;
 extern int g_moby_l18_table_base __attribute__((sda));
-typedef union { u8 b[0x100]; s16 h[0x80]; int i[0x40]; float f[0x40]; } Obj;
 extern u16 g_enemy_timer_reset_value __attribute__((sda));
 extern u16 g_receiver_wander_timer __attribute__((sda));
 extern void vec_scale_to_length(void *, void *, float);
@@ -23,91 +23,91 @@ extern void SetDeathBits(void *, int, int);
 void receiver_bot_move_toward_target(Moby *moby) {
     float scaled_vec[4] __attribute__((aligned(16)));
     float aim_vec[4] __attribute__((aligned(16)));
-    u8 *vars = moby->pvars;
+    ReceiverBotVars *vars = moby->pvars;
     float saved_limit, saved_rate;
-    int helper_index = *(int *)(vars + 0x3B4);
+    int helper_index = vars->carrier_slot;
     if (helper_index != -1) {
-        u8 *helper = (u8 *)((helper_index << 8) + g_moby_l18_table_base);
-        if (((Obj *)helper)->h[0xAA/2] == 0x114D /* moby class 4429 */ && ((Obj *)helper)->b[0x20] != 0xFE && ((Obj *)helper)->b[0x20] != 0xFD)
-            ((Obj *)helper)->i[0x98/4] = 0;
+        Moby *helper = ((helper_index << 8) + g_moby_l18_table_base);
+        if (helper->oclass == 0x114D /* moby class 4429 */ && helper->state != MOBY_FREE && helper->state != MOBY_DELETED)
+            helper->collision = 0;
     }
-    if (moby->behavior == 13) {
-        vec_scale_to_length(scaled_vec, g_moby_l18_table + (*(int *)(vars+0x3B4)<<8) + 0xC0, 5.0f);
-        add_vectors(aim_vec, scaled_vec, g_moby_l18_table + (*(int *)(vars+0x3B4)<<8) + 0x10);
+    if (moby->behavior == RECEIVER_BOT_STEPS_OUT) {
+        vec_scale_to_length(scaled_vec, g_moby_l18_table + (vars->carrier_slot<<8) + 0xC0, 5.0f);
+        add_vectors(aim_vec, scaled_vec, g_moby_l18_table + (vars->carrier_slot<<8) + 0x10);
         scaled_vec[2] = moby->position[2];
-        *(float *)(vars+0x128) *= 10.0f;
-        *(float *)(vars+0x120) *= 10.0f;
-        saved_limit = *(float *)(vars+0x110);
-        saved_rate = *(float *)(vars+0x10C);
-        *(float *)(vars+0x110) = 3.1415927f;
-        *(float *)(vars+0x10C) = 0.5f;
+        vars->move.max_speed *= 10.0f;
+        vars->move.accel *= 10.0f;
+        saved_limit = vars->move.max_slope;
+        saved_rate = vars->move.max_step_down;
+        vars->move.max_slope = 3.1415927f;
+        vars->move.max_step_down = 0.5f;
         moby_l01_turn_toward_target(moby,scaled_vec);
-        *(float *)(vars+0x128) *= 0.1f;
-        *(float *)(vars+0x120) *= 0.1f;
-        *(float *)(vars+0x110) = saved_limit;
-        *(float *)(vars+0x10C) = saved_rate;
+        vars->move.max_speed *= 0.1f;
+        vars->move.accel *= 0.1f;
+        vars->move.max_slope = saved_limit;
+        vars->move.max_step_down = saved_rate;
         goto restore;
     } else {
-        if (*(int *)(vars+0x38C) != -1) {
-            if (ref_L18_00428AE8_01(moby, *(int *)(vars+0x38C))) {
+        if (vars->path != -1) {
+            if (ref_L18_00428AE8_01(moby, vars->path)) {
                 switch (moby->behavior) {
-                case 5:
-                    if (vars[0x399] & 2) vars[0x399] = 0;
-                    moby_set_path(moby, *(int *)(vars+0x374), -1);
-                    *(u16 *)(vars+0x392) = g_enemy_timer_reset_value;
+                case RECEIVER_BOT_COMES:
+                    if (vars->wake_flags & 2) vars->wake_flags = 0;
+                    moby_set_path(moby, vars->fight_path, -1);
+                    vars->state_timer = g_enemy_timer_reset_value;
                     moby_start_or_forward_anim(moby,2,0,10.0f);
-                    moby_set_state(moby,4,6);
+                    moby_set_state(moby,RECEIVER_BOT_MOVES,RECEIVER_BOT_FIGHTS);
                     break;
-                case 6:
+                case RECEIVER_BOT_FIGHTS:
                     if (moby_toggle_anim_helper(moby)) {
-                        *(u16 *)(vars+0x392) = g_enemy_timer_reset_value;
+                        vars->state_timer = g_enemy_timer_reset_value;
                         moby_start_or_forward_anim(moby,2,0,10.0f);
-                        moby_set_state(moby,4,6);
+                        moby_set_state(moby,RECEIVER_BOT_MOVES,RECEIVER_BOT_FIGHTS);
                     }
                     if (moby->oclass != 0xEC0 /* moby class 3776 */) enemy_try_notice_player(moby);
                     break;
-                case 2:
+                case RECEIVER_BOT_SLEEPS:
                     moby_toggle_anim_helper(moby);
-                    if (moby->anim_flags & 2) {
+                    if (moby->anim_flags & MOBY_ANIM_ENDED) {
                         moby_start_or_forward_anim(moby,func_001163B0() & 1,0,10.0f);
-                        moby_set_state(moby,2,-1);
+                        moby_set_state(moby,RECEIVER_BOT_STANDS,-1);
                     }
                     break;
                 }
             }
                 if (moby->oclass == 0xEC0 /* moby class 3776 */ && (unsigned)(moby->behavior-5) < 2) {
-                    if (vec_distance_xy(moby->position, *(u8 **)(vars+0x230)+0x10) < *(float *)(vars+0x3A0)) {
-                        *(int *)(vars+0x38C) = -1;
-                        moby_set_state(moby,4,6);
+                    if (vec_distance_xy(moby->position, vars->aim.moby->position) < vars->stop_distance) {
+                        vars->path = -1;
+                        moby_set_state(moby,RECEIVER_BOT_MOVES,RECEIVER_BOT_FIGHTS);
                     }
                 }
                 goto restore;
 
-        } else if (moby->behavior == 6) {
-            if (moby->state == moby->behavior) moby_l01_turn_toward_target(moby,vars+0x220);
+        } else if (moby->behavior == RECEIVER_BOT_FIGHTS) {
+            if (moby->state == moby->behavior) moby_l01_turn_toward_target(moby,&vars->aim);
             else {
-                moby_turn_toward_target_and_step(moby,vars+0x220,0.0f);
+                moby_turn_toward_target_and_step(moby,vars->aim.position,0.0f);
                 enemy_try_notice_player(moby);
             }
         } else {
 wander:
-            enemy_update_wander_heading(moby,vars+0x1F0,vars+0x100);
-            if (*(s16 *)(vars+0x392) == 0) {
-                *(u16 *)(vars+0x392) = g_receiver_wander_timer;
+            enemy_update_wander_heading(moby,&vars->wander,&vars->move);
+            if (vars->state_timer == 0) {
+                vars->state_timer = g_receiver_wander_timer;
                 moby_start_or_forward_anim(moby,func_001163B0() & 1,0,10.0f);
-                moby_set_state(moby,2,-1);
+                moby_set_state(moby,RECEIVER_BOT_STANDS,-1);
             }
         }
-        if (moby->position[2] < *(float *)(vars+0x90)) {
+        if (moby->position[2] < vars->reaction.min_height) {
             SetDeathBits(moby,0,3);
-            moby_set_state(moby,12,10);
+            moby_set_state(moby,RECEIVER_BOT_EXPLODES,RECEIVER_BOT_ENDS);
         }
 restore:
-        { int helper_index2 = *(int *)(vars+0x3B4);
+        { int helper_index2 = vars->carrier_slot;
         if (helper_index2 != -1) {
-            u8 *helper = (u8 *)((helper_index2 << 8) + g_moby_l18_table_base);
-            if (((Obj *)helper)->h[0xAA/2] == 0x114D /* moby class 4429 */ && ((Obj *)helper)->b[0x20] != 0xFE && ((Obj *)helper)->b[0x20] != 0xFD)
-                ((Obj *)helper)->i[0x98/4] = *(int *)(((Obj *)helper)->i[0x24/4]+0x10);
+            Moby *helper = ((helper_index2 << 8) + g_moby_l18_table_base);
+            if (helper->oclass == 0x114D /* moby class 4429 */ && helper->state != MOBY_FREE && helper->state != MOBY_DELETED)
+                helper->collision = *(int *)((int)((u8 *)helper->pclass)+0x10);
         } }
     }
 }

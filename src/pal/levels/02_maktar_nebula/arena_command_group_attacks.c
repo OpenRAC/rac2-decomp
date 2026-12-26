@@ -1,21 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarNebulaArenaCommandVars {
+    /* 0x00 */ u8 pad_00[0x120];
+    /* 0x120 */ s16 unk_120;
+    /* 0x122 */ s16 unk_122;
+} MaktarNebulaArenaCommandVars;
 
 /* func_PAL_L02_00401980, the PAL copy of func_L02_003FD228: the same C. */
 
-/* Four bytes: cc1 then emits the address as a single `la`, which gas expands to an adjacent
-   lui/addiu pair (an array of unknown size is split by cc1 itself). */
-typedef struct {
-    char pad0[0x80];
-    char pos[8];
-    float f88;
-    char pad1[0x2236];
-    unsigned char b22C2;
-    char pad2[0x22D];
-    unsigned char b24F0;
-} Hero;
 
-extern Hero g_hero_state;
 
 /* Watches the hero block's height (+0x88) against 420.0 and the copy of it the actor kept at
    +0x98. Crossing it downwards clears the byte at +0x24F0 and the global flag; crossing it upwards
@@ -43,7 +39,7 @@ extern s32 moby_is_state_one_cleared_vars(char *);
 extern s32 math_random_int_below(s32);
 extern void teleporter_bind_captured_object(char *, char *, f32, f32);
 
-#define GROUP(off) (*(s32 *)(state + (off)))
+#define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
 #define FOR_EACH_ID(p, off) \
     if (GROUP(off) == 0xFF) \
@@ -102,9 +98,9 @@ extern void teleporter_bind_captured_object(char *, char *, f32, f32);
    still fight and hands them out one at a time to idle attackers, until the challenge record's
    limit of attackers is reached (PAL copy). */
 void arena_command_group_attacks_pal(Moby *moby) {
-    char *state = moby->pvars;
-    char *rec = *(char **)(g_arena_challenge_table_2[*(s16 *)(state + 0x120)] + 4)
-                + *(s16 *)(state + 0x122) * 0x14;
+    MaktarNebulaArenaCommandVars *state = moby->pvars;
+    char *rec = *(char **)(g_arena_challenge_table_2[state->unk_120] + 4)
+                + state->unk_122 * 0x14;
     char *buf[16];
     u16 *p;
     char *e;
@@ -118,7 +114,7 @@ void arena_command_group_attacks_pal(Moby *moby) {
    table record's limit (byte +0x12 less one: the counter is then stepped). The entity group the
    object names (+0x44) is walked: the first entity for which func_L02_003FD000 and
    func_L02_003D77B8 both return non-zero goes into the slot; if the slot is still empty, the
-   first one with func_L02_003D77B8 non-zero that is more than 30.0 away from D_00189EA0. */
+   first one with func_L02_003D77B8 non-zero that is more than 30.0 away from g_hero_position. */
 extern unsigned char g_game_flag_table[0x100];
 
 /* D_001A7A0C, written as the second word of an 8-byte object: cc1 then counts the store as two
@@ -142,7 +138,7 @@ extern int arena_start_announcer_message(char *, int);
 extern s32 arena_start_announcer_message(char *, s32);
 
 /* Picks the message to ask for after the entity the object is attending to (state word 0xD0),
-   for its kinds 0x9F8 and 0xA44: while D_0018C2EC is not positive, one of two at random (0x10 or
+   for its kinds 0x9F8 and 0xA44: while g_request_enabled_flag is not positive, one of two at random (0x10 or
    0x11, 0x16 or 0x17), dropped when the state's flag for it is set; then 0x12 (0x18) when the
    entity's float at +0x20 is below its half-word at +0x24 scaled by D_L02_001B1534, unless the
    state's half-word at 0x1F4 (0x200) is set, and 0x13 (0x19) when that float is not above zero,
@@ -157,7 +153,7 @@ typedef struct {
 extern Record g_material_l02_table[];
 
 extern s32 arena_get_challenge_save_index(s32);
-/* Calls func_L00_002C42E0(0x6F, 1) unless D_0018C0B4 already is 0x6F.  When the input test
+/* Calls func_L00_002C42E0(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
    func_L00_0032EF10(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at D_L02_001B1190 that is usable: the flag
    of D_001395B8 at the index func_L02_003F9B70 gives for the entry's word at +8 is set, entries from

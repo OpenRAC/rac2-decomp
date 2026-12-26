@@ -42,9 +42,8 @@ void hero_update_subsystems_pal(void) {
 }
 
 #include "common.h"
-extern char g_hero_state[];
+#include "structs/hero.h"
 extern int g_hero_l01_control_mode MACRO_ADDR;
-extern char g_hero_position[];
 extern void hero_update_subsystems_pal(void);
 extern void AdvanceHeroAnimation_pal(void);
 extern void UpdateHeroInputAndHistory_pal(void);

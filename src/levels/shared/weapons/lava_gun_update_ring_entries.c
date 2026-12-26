@@ -3,6 +3,7 @@
    helper, and now and then fires a second helper on it. */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/lava_gun.h"
 
 extern char *g_lava_gun_ring_entries __attribute__((sda));
 extern int func_001163B0(void);
@@ -14,9 +15,9 @@ extern void part_spawn_white_flash(void *entry, void *next, int zero, float scal
    near the tail of the live ones. */
 void lava_gun_update_ring_entries(Moby *moby)
 {
-    char *vars = moby->pvars;
-    int ring_head = *(int *)(vars + 0x48);
-    int ring_count = *(int *)(vars + 0x44);
+    LavaGunVars *vars = moby->pvars;
+    int ring_head = vars->ring_head;
+    int ring_count = vars->ring_count;
     int head_plus_two;
     int entry_index;
     int random;

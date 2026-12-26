@@ -1,6 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "include_asm.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BlastVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x10];
+    /* 0x24 */ s32 unk_24;
+} BlastVars;
 
 extern int g_vram_zbuffer_address;
 
@@ -21,12 +30,12 @@ extern void FastMemZero16(char *buf, int size);
 /* Draws a white screen flash over the whole screen, using the blast's current brightness. */
 void blast_draw_screen_flash(Moby *object)
 {
-    char *s1;
+    BlastVars *s1;
 
     s1 = object->pvars;
-    if (*(int *)(s1 + 0x24) != 0) {
+    if (s1->unk_24 != 0) {
         VU1_addGSregister(0x4E, (((long long)(g_vram_zbuffer_address >> 13) | 0x1000000) | (1LL << 32)));
-        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (*(int *)(s1 + 0x24) << 24) | 0xFFFFFF);
+        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (s1->unk_24 << 24) | 0xFFFFFF);
         VU1_addGSregister(0x4E, (g_vram_zbuffer_restore_address >> 13) | 0x1000000);
     }
 }
@@ -73,7 +82,7 @@ void blast_draw_ring_mesh_large(Moby *object)
     float uv[4][2];
     unsigned long long registers[4];
     QuadVector matrix[4];
-    char *state = object->pvars;
+    BlastVars *state = object->pvars;
     int quad, corner;
     float *first_u, *first_v;
 
@@ -87,10 +96,10 @@ void blast_draw_ring_mesh_large(Moby *object)
     vec_clear_128(matrix[0]);
     vec_clear_128(matrix[1]);
     vec_clear_128(matrix[2]);
-    matrix[0][0] = *(float *)(state + 0x10) * 2.0f;
-    matrix[1][1] = *(float *)(state + 0x10) * 2.0f;
-    matrix[2][2] = *(float *)(state + 0x10) * 0.25f;
-    colors[0] = colors[1] = colors[2] = colors[3] = g_blast_ring_color + (*(int *)(state + 0x24) << 24);
+    matrix[0][0] = state->unk_10 * 2.0f;
+    matrix[1][1] = state->unk_10 * 2.0f;
+    matrix[2][2] = state->unk_10 * 0.25f;
+    colors[0] = colors[1] = colors[2] = colors[3] = g_blast_ring_color + (state->unk_24 << 24);
     ref_L00_003E5710_00(object->position, matrix[3], 1);
     first_u = &uv[0][0];
     first_v = &uv[0][1];
@@ -129,7 +138,7 @@ void blast_draw_ring_mesh_small(Moby *object)
     float uv[4][2];
     unsigned long long registers[4];
     QuadVector matrix[4];
-    char *state = object->pvars;
+    BlastVars *state = object->pvars;
     int quad, corner;
     char *position;
     float *first_u, *first_v;
@@ -144,10 +153,10 @@ void blast_draw_ring_mesh_small(Moby *object)
     vec_clear_128(matrix[0]);
     vec_clear_128(matrix[1]);
     vec_clear_128(matrix[2]);
-    matrix[0][0] = *(float *)(state + 0x10) * 1.0f;
-    matrix[1][1] = *(float *)(state + 0x10) * 1.0f;
-    matrix[2][2] = *(float *)(state + 0x10) * 0.125f;
-    colors[0] = colors[1] = colors[2] = colors[3] = g_blast_ring_color + (*(int *)(state + 0x24) << 24);
+    matrix[0][0] = state->unk_10 * 1.0f;
+    matrix[1][1] = state->unk_10 * 1.0f;
+    matrix[2][2] = state->unk_10 * 0.125f;
+    colors[0] = colors[1] = colors[2] = colors[3] = g_blast_ring_color + (state->unk_24 << 24);
     ref_L00_003E5978_00(object->position, matrix[3], 1);
     first_u = &uv[0][0];
     first_v = &uv[0][1];
@@ -182,8 +191,6 @@ typedef float BlastVector[4] __attribute__((aligned(16)));
 typedef struct { char prefix[0x74]; float damage; char tail[0x68]; } Weapon4BF0;
 extern Weapon4BF0 g_weapon_l00_table[] __attribute__((nosda));
 extern unsigned char g_item_slot_to_record[];
-typedef struct { char pad[0x2290]; char *target; } Hero4BF0;
-extern Hero4BF0 g_hero_state;
 typedef struct { char pad[0x160]; float amount; int unused, timer, state; } Camera4BF0;
 extern Camera4BF0 g_camera_l00_state;
 extern char *g_blast_effect_records __attribute__((sda));
@@ -276,7 +283,7 @@ void mini_nuke_blast_update(Moby *object)
         scale*=8.0f;
         count=coll_process_hit(object->position,0,object,0,scale+0.001f);
         for(i=0;i<count;i++) {
-            if((moby_get_private_value_0(g_area_hit_targets[i]) || (*(unsigned short *)(g_area_hit_targets[i]+0x34)&0x4000)) && g_area_hit_targets[i]!=g_hero_state.target && *(short *)(g_area_hit_targets[i]+0xAA)!=MOBY_CLASS_MINI_NUKE) {
+            if((moby_get_private_value_0(g_area_hit_targets[i]) || (*(unsigned short *)(g_area_hit_targets[i]+0x34)&0x4000)) && g_area_hit_targets[i]!=g_hero.moby && *(short *)(g_area_hit_targets[i]+0xAA)!=MOBY_CLASS_MINI_NUKE) {
                 FastVecSub(direction,g_area_hit_targets[i]+0x10,object->position);
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);

@@ -1,52 +1,7 @@
 #ifndef STRUCTS_THREE_PART_TURRET_H
 #define STRUCTS_THREE_PART_TURRET_H
 
-#include "structs/moby.h"
-
-/* How it takes a hit (moby_apply_damage_to_object and moby_dispatch_action_by_kind). */
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ u8 state; /* the one a hit puts it in */
-    /* 0x11 */ u8 unk_11; /* 0x11, 0x12, 0x16 and 0x17: animations (assumed) */
-    /* 0x12 */ u8 unk_12;
-    /* 0x13 */ u8 unk_13[3];
-    /* 0x16 */ u8 unk_16;
-    /* 0x17 */ u8 unk_17;
-    /* 0x18 */ u8 unk_18[4];
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ u8 unk_38[4];
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ u8 unk_40[8];
-    /* 0x48 */ s32 behavior; /* the one that goes with state */
-    /* 0x4C */ u8 unk_4C[0x20];
-    /* 0x6C */ s8 unk_6C[4];
-    /* 0x70 */ s16 attacker; /* number of the moby that hit it, -1: none */
-    /* 0x72 */ s8 unk_72;
-    /* 0x73 */ s8 unk_73;
-    /* 0x74 */ u8 unk_74[0x1C];
-    /* 0x90 */ s32 unk_90;
-    /* 0x94 */ f32 unk_94;
-    /* 0x98 */ u8 unk_98[0x18];
-} HitReaction;
-
-/* How it walks. */
-typedef struct {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10; /* 65 degrees */
-    /* 0x14 */ u8 unk_14[0x18];
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30; /* 30 degrees */
-    /* 0x34 */ u8 unk_34[0xBC];
-} WalkSettings;
+#include "structs/moby_blocks.h"
 
 /*
  * The own data of the enemy that three_part_turret_update runs: it hovers on three spinning rotors, drops to the ground
@@ -54,13 +9,13 @@ typedef struct {
  */
 typedef struct {
     /* 0x000 */ u8 unk_000[0x18];
-    /* 0x018 */ WalkSettings *walk; /* its own, below */
+    /* 0x018 */ MoveController *walk; /* its own, below */
     /* 0x01C */ u8 unk_01C[0xC];
     /* 0x028 */ u8 center_joint; /* the joint shots aim at (assumed) */
     /* 0x029 */ u8 unk_029[0x27];
-    /* 0x050 */ u8 color_fade[0x10];
+    /* 0x050 */ ColorFade color_fade;
     /* 0x060 */ HitReaction reaction;
-    /* 0x110 */ WalkSettings walk_settings;
+    /* 0x110 */ MoveController walk_settings;
     /* 0x200 */ f32 unk_200[4]; /* where it was placed */
     /* 0x210 */ f32 unk_210;
     /* 0x214 */ u8 unk_214[8];

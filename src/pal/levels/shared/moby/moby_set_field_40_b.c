@@ -1,5 +1,6 @@
 /* func_PAL_L00_00431AA0, the PAL copy of func_L00_0042C4B8: the same C. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int InitQuad __attribute__((mode(TI)));
 typedef struct { u8 pad[0xB0]; float scale; } PathView;
@@ -27,15 +28,7 @@ extern char g_cam_object_table_c[] SDA_OBJ;
 
 extern char g_cam_object_table_d[] SDA_OBJ;
 
-typedef struct SmallConditional52Global {
-    unsigned char unknown_00[0x2290];
-    char *ptr_2290;
-    int mode_2294;
-    unsigned char unknown_2298[0x208];
-    int identity_24a0;
-} SmallConditional52Global;
 
-extern SmallConditional52Global g_hero_state_spawn_base;
 
 /* runs a fixed sequence of seven callees on one object handle, passing the address of two stack floats to the third callee and then their values to the fourth */
 /* selects one of three scale factors from a flag byte in a fixed global table, builds two 16-byte stack values through two callees, then applies two transforms rooted at object+48 against two fixed global tables */

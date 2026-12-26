@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_PAL_L00_003C7B10, the PAL copy of func_L00_003C3D90: the same C, where the timer reload and the
    ratio's divisor, the particle id, the lock timer and the ribbon timer take the 50 Hz scale
@@ -8,15 +9,12 @@
    Its own unit for -G8, -g (the nop pair before the ratio's div.s) and -frac2-mult-add-no-flatten (the
    ribbon point givs); flags in config/cflags.txt. */
 extern int g_game_l00_mode;
-extern char g_hero_position[];
 extern char g_sound_state[];
 extern unsigned char g_item_slot_to_record[];
 typedef struct { char pad0[4]; unsigned char active; char pad5[0x6b]; float strength; char pad74[0x6c]; } WeaponEntry;
 extern WeaponEntry g_weapon_l00_table[];
 typedef struct { char pad[0xb4]; int changed; } ChangedState;
 extern ChangedState g_help_entry_state;
-typedef struct { char pad0[0x80]; float position[4]; char pad90[0x11b0]; int upgrades; char pad1244[0x104c]; char *moby; char pad2294[0x28]; unsigned char busy; } HeroState;
-extern HeroState g_hero_state_shot_view;
 extern char g_camera_l00_position[];
 typedef struct { float v[4]; } __attribute__((aligned(16))) EffectVector;
 extern EffectVector g_tesla_barrier_points[][10];
@@ -110,7 +108,7 @@ void tesla_barrier_update_pal(Moby *self)
     float value,ratio,sign;
     int i,j,k,slot;
     if(g_game_l00_mode) return;
-    qcopy(&self->x,g_hero_position);
+    qcopy(&self->x,g_hero.motion.pos);
     fade_tick_timer();
     if(!g_game_l00_mode) {
         if(!snd_is_voice_playing_for_owner(self,ctx->sound))
@@ -147,9 +145,9 @@ void tesla_barrier_update_pal(Moby *self)
     if(self->oclass==0xa5c) ctx->colour=FastTweenColor(ratio,g_tesla_barrier_color_a,g_tesla_barrier_color_b);
     else ctx->colour=FastTweenColor(ratio,g_tesla_barrier_alt_color_a,g_tesla_barrier_alt_color_b);
     FastDecTimer(&ctx->timer);
-    FastVecScale(offset,g_hero_state_shot_view.moby+0xe0,0.75f);
-    FastVecAdd(&self->x,g_hero_state_shot_view.position,offset);
-    moby_transform_joint_to_world(g_hero_state_shot_view.moby,10,origin);
+    FastVecScale(offset,((char *)g_hero.moby)+0xe0,0.75f);
+    FastVecAdd(&self->x,(&g_hero.motion),offset);
+    moby_transform_joint_to_world(g_hero.moby,10,origin);
     for(i=0;i<8;i++) {
         if(!g_tesla_barrier_effects[i]) {
             Particle *effect;
@@ -193,7 +191,7 @@ void tesla_barrier_update_pal(Moby *self)
     }
     }
     if(fast_dec_float_timer(&ctx->cooldown)) {
-        int count=coll_process_hit(&self->x,1,g_hero_state_shot_view.moby,0,g_glow_sphere_scale*0.3f);
+        int count=coll_process_hit(&self->x,1,g_hero.moby,0,g_glow_sphere_scale*0.3f);
         if(count) {
             HitPacket packet;
             float scaled[4],output[4];
@@ -227,8 +225,8 @@ void tesla_barrier_update_pal(Moby *self)
             }
         }
     }
-    if(!g_game_l00_mode && slot && self->oclass==0x1192 && !ctx->lock && !g_hero_state_shot_view.busy && g_hero_state_shot_view.upgrades>=19) {
-        int hits=coll_process_hit(&self->x,1,g_hero_state_shot_view.moby,0,g_tesla_hit_damage);
+    if(!g_game_l00_mode && slot && self->oclass==0x1192 && !ctx->lock && !g_hero.item_use_locked && g_hero.items[0].ready_frames>=19) {
+        int hits=coll_process_hit(&self->x,1,g_hero.moby,0,g_tesla_hit_damage);
         if(hits) for(j=0;j<hits;j++) {
             float *health=0;
             int freeSlot;

@@ -1,5 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawFiveLayerScrollingRibbonsVars {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x4];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ f32 unk_74;
+    /* 0x78 */ s32 unk_78;
+    /* 0x7C */ s32 unk_7C;
+} DrawFiveLayerScrollingRibbonsVars;
+
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -24,21 +36,21 @@ void DrawFiveLayerScrollingRibbons(Moby *moby)
     Quad quad;
     float origin[4], step[4], center[4], width[4], offset[4];
     float scratch;
-    char *vars = moby->pvars;
+    DrawFiveLayerScrollingRibbonsVars *vars = moby->pvars;
     float phase, scroll_v, t, doubleScale, scale;
     float stepScale = 2.0f;
     float increment;
-    quad.texture = GetEffectTextureDescriptor(*(int *)(vars + 0x78) + 63);
+    quad.texture = GetEffectTextureDescriptor(vars->unk_78 + 63);
     quad.state = 0xFF9000000260UL;
     quad.primitive = 0x8000000044UL;
     quad.reserved = 0;
-    scale = moby->scale / *(float *)(moby->pclass + 0x24);
-    *(float *)(vars + 0x74) -= (*(float *)(vars + 0x68) * 0.016666668f) / stepScale;
+    scale = moby->scale / moby->pclass->scale;
+    vars->unk_74 -= (vars->unk_68 * 0.016666668f) / stepScale;
     qzero_nc(origin);
-    if (*(int *)(vars + 0x7C) == 1) vec_scale_to_length(origin, moby->rot_rows, scale * -10.0f);
+    if (vars->unk_7C == 1) vec_scale_to_length(origin, moby->rot_rows, scale * -10.0f);
     FastVecAdd(origin, origin, moby->position);
     t = scale + scale;
-    vec_scale_to_length(step, moby->rot_rows, stepScale * (float)*(int *)(vars + 0x7C));
+    vec_scale_to_length(step, moby->rot_rows, stepScale * (float)vars->unk_7C);
     vec_scale_to_length(width, moby->rot_rows[1], scale * -2.0f);
     vec_scale_to_length(offset, moby->rot_rows[1], t * 0.8f);
     doubleScale = t;
@@ -52,13 +64,13 @@ void DrawFiveLayerScrollingRibbons(Moby *moby)
                 origin[2] += 0.02f;
                 qcopy(center, origin);
                 quad.color[2] = quad.color[3] = gfx_pack_color_floats(0.25f, 1.0f, 0.5f, 0.0f);
-                phase = SplitFloatFraction(&scratch, *(float *)(vars + 0x74));
+                phase = SplitFloatFraction(&scratch, vars->unk_74);
                 scroll_v = phase;
                 break;
             case 1:
                 qcopy(center, origin);
                 quad.color[2] = quad.color[3] = gfx_pack_color_floats(0.25f, 0.5f, 1.0f, 0.0f);
-                scroll_v = SplitFloatFraction(&scratch, *(float *)(vars + 0x74) + 0.5f);
+                scroll_v = SplitFloatFraction(&scratch, vars->unk_74 + 0.5f);
                 break;
             case 2:
                 origin[2] += 0.02f;
@@ -67,11 +79,11 @@ void DrawFiveLayerScrollingRibbons(Moby *moby)
                 vec_scale_to_length(width, width, doubleScale * 0.2f);
                 stepScale *= 0.4f;
                 increment *= 0.4f;
-                vec_scale_to_length(step, moby->rot_rows, stepScale * (float)*(int *)(vars + 0x7C));
-                scroll_v = SplitFloatFraction(&scratch, *(float *)(vars + 0x74) * 3.0f);
+                vec_scale_to_length(step, moby->rot_rows, stepScale * (float)vars->unk_7C);
+                scroll_v = SplitFloatFraction(&scratch, vars->unk_74 * 3.0f);
                 break;
             case 3:
-                scroll_v = SplitFloatFraction(&scratch, *(float *)(vars + 0x74) * 3.5f);
+                scroll_v = SplitFloatFraction(&scratch, vars->unk_74 * 3.5f);
                 quad.color[2] = quad.color[3] = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.0f);
                 FastVecAdd(center, origin, offset);
                 break;
@@ -91,7 +103,7 @@ void DrawFiveLayerScrollingRibbons(Moby *moby)
                 phase = math_ease_out_quad(FastSin(t * 3.1415927f));
                 quad.color[0] = quad.color[1] = quad.color[2];
                 {
-                    int alpha = FloatToInt(phase * (*(float *)(vars + 0x70) * 102.4f));
+                    int alpha = FloatToInt(phase * (vars->unk_70 * 102.4f));
                     quad.color[2] = quad.color[3] = (quad.color[0] & 0xFFFFFF) | (alpha << 24);
                 }
                 qcopy(quad.pos[0], quad.pos[2]);

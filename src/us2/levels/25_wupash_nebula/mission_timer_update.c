@@ -11,6 +11,20 @@
    in retail too (its backward branch and padding). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MissionTimerVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ u8 pad_28[0x4];
+    /* 0x2C */ s32 timer_2C;
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 timer_34;
+    /* 0x38 */ s32 unk_38;
+} MissionTimerVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 
 typedef struct MissionContext {
@@ -41,7 +55,6 @@ extern int g_hud_icon_a __attribute__((sda)), g_hud_icon_b __attribute__((sda));
 extern int g_hud_icon_c __attribute__((sda)), g_mission_timer_active __attribute__((sda));
 extern int g_mission_transition_start __attribute__((sda)), g_mission_transition_end __attribute__((sda));
 extern int g_mission_family_mobys_removed __attribute__((sda));
-extern char *g_hero_moby __attribute__((nosda));
 
 extern int g_mission_timer_reset_value MACRO_ADDR, g_mission_timer_limit MACRO_ADDR;
 extern int g_mission_entity_base MACRO_ADDR;
@@ -64,9 +77,6 @@ extern void entry_init_all_registered(void);
 extern void data_set_small_value_and_refresh(int,int);
 extern void effect_remove_family_mobys(void);
 extern int cam_is_mode_active(void);
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
-#define H(p,o) (*(unsigned short *)((char *)(p)+(o)))
 
 extern void level_offer_entries_ptr(u8 *);
 extern void level_offer_entries_float(u8 *, f32);
@@ -97,7 +107,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* Updates the mission object: sets up the level, runs the timer and moves on when the mission is done. */
 void mission_timer_update_us2(Moby *obj)
 {
-    char *state = obj->pvars;
+    MissionTimerVars *state = obj->pvars;
     float a[4] __attribute__((aligned(16)));
     float b[4] __attribute__((aligned(16)));
     float c[4] __attribute__((aligned(16)));
@@ -105,7 +115,7 @@ void mission_timer_update_us2(Moby *obj)
     int delay;
     int active = 1;
     MissionContext *ctx;
-    switch (B(obj,0x20)) {
+    switch (obj->state) {
     case 0:
         ctx = &g_hud_l25_state;
         
@@ -114,24 +124,24 @@ void mission_timer_update_us2(Moby *obj)
         g_mission_moby=obj;
         g_hud_icon_a=0; g_hud_icon_b=0;
         g_hud_icon_c=0; g_mission_timer_active=0;
-        H(obj,0x32)=0x1ff; B(obj,0x30)=0xff; B(obj,0x20)=1;
-        I(state,0x2c)=150; I(state,0x30)=300;
-        I(state,0x38)=180; I(state,0x34)=720; I(state,0x24)=0;
+        *(unsigned short *)((u8 *)obj + 0x32)=0x1ff; obj->update_dist=0xff; obj->state=1;
+        state->timer_2C=150; state->unk_30=300;
+        state->unk_38=180; state->timer_34=720; state->unk_24=0;
         ctx->health=*(float **)state;
         ctx->enabled=1;
         g_mission_timer_reset_value=540;
         ctx->owner=obj;
-        if (g_hero_moby) H(g_hero_moby,0x34)|=0x41;
+        if (g_hero.moby) g_hero.moby->flags|=0x41;
     case 1:
         
         if (!g_subtitle_history.dialogue) subtitle_request_voice_line_us2(0xa16,0x6d);
         
-        if (fast_dec_word_timer(state+0x34)) g_hud_l25_state.timer_visible=0;
+        if (fast_dec_word_timer(&state->timer_34)) g_hud_l25_state.timer_visible=0;
         else g_hud_l25_state.timer_visible=1;
         active = 1;
         level_select_random_object();
         level_store_pair_with_increment(label_y(obj, -2.3e+02f, g_hud_screen_scale, 0.5f, 1),2);
-        qcopy(obj->position,(void *)((I(state,0x20)<<8) + g_mission_entity_base + 0x10));
+        qcopy(obj->position,(void *)((state->unk_20<<8) + g_mission_entity_base + 0x10));
         if (g_pad_held_flags&0x10) snd_play_from_class_bank(0,0,obj,0xeee);
         if (g_hud_l25_resource_base && !g_mission_timer_active) {
             level_store_value_pair_us2(0,DrawWupashCombatHud);
@@ -143,11 +153,11 @@ void mission_timer_update_us2(Moby *obj)
         if (g_hud_l25_state.paused || g_mission_timer_limit<6) break;
         if (g_hud_l25_state.completed<=0) {
             g_hud_l25_state.timer_visible=1;
-            if (!fast_dec_word_timer(state+0x2c)) break;
-            I(state,0x2c)=540;
+            if (!fast_dec_word_timer(&state->timer_2C)) break;
+            state->timer_2C=540;
             ship_start_transition(&g_mission_transition_start,&g_mission_transition_end,240);
             *(Quad *)a=0; *(Quad *)b=0;
-            B(obj,0x20)=3;
+            obj->state=3;
             a[0]=359.0f; a[1]=440.0f; a[2]=524.0f;
             b[0]=403.0f; b[1]=456.0f; b[2]=524.0f;
             level_offer_entries_ptr((u8 *)1);
@@ -157,7 +167,7 @@ void mission_timer_update_us2(Moby *obj)
             d[0]=420.93f; d[1]=413.79f; d[2]=534.54f;
             ship_point_camera_at_target(c,d);
         } else {
-            if (fast_dec_word_timer(state+0x2c)) {
+            if (fast_dec_word_timer(&state->timer_2C)) {
                 entry_init_all_registered(); level_store_value_pair_us2(0,0);
                 g_mission_active_flag=1; data_set_small_value_and_refresh(2,1);
             } else {
@@ -176,7 +186,7 @@ void mission_timer_update_us2(Moby *obj)
         if (!cam_is_mode_active()) {
             g_hud_l25_state.timer_visible=0;
             g_hud_l25_state.completed++;
-            B(obj,0x20)=active;
+            obj->state=active;
         }
         break;
     }

@@ -1,8 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 extern char g_camera_move_state[], g_hero_l00_position[], g_collision_position[];
 extern int g_current_map_index;
-extern char *g_hero_moby NOT_SDA;
 extern float g_cam_eye_spring_stiffness __attribute__((sda)), g_cam_eye_spring_damping __attribute__((sda));
 extern float g_cam_eye_turn_spring_stiffness __attribute__((sda)), g_cam_eye_turn_spring_damping __attribute__((sda));
 extern void FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
@@ -74,7 +74,7 @@ void cam_follow_move_eye(char *camera_moby)
     FastVecAdd(camera_moby+48,pivot,rates+16);
     qcopy(unpushed_position,camera_moby+48);
     pushed=0;
-    if(g_current_map_index==13 && F(g_hero_moby,24)<120.0f) {
+    if(g_current_map_index==13 && F((char *)g_hero.moby,24)<120.0f) {
         int j=0;
         while(j<3) {
             if(coll_test_point(camera_moby+48,54,0,0.3f)) {

@@ -1,6 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct TribesmanVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0x258];
+    /* 0x27C */ f32 brake;
+    /* 0x280 */ void *unk_280;
+    /* 0x284 */ u8 pad_284[0x29C];
+    /* 0x520 */ s32 node_index;
+    /* 0x524 */ u8 pad_524[0x14];
+    /* 0x538 */ f32 unk_538;
+    /* 0x53C */ s32 unk_53C;
+} TribesmanVars;
 
 extern void FastVecSub(f32 *, f32 *, f32 *);
 extern f32 FastVecLength(f32 *);
@@ -18,7 +31,7 @@ extern int ComputeRegionRouteHeading(char *, int, f32 *, char *, int, char *, ch
    reports whether the state changed. */
 int tribesman_turn_toward_point(Moby *object, char *point, f32 value, f32 rate, f32 limit, f32 extra)
 {
-    char *vars = object->pvars;
+    TribesmanVars *vars = object->pvars;
     f32 toTarget[4];
     f32 scaled[4];
     f32 nextPos[4];
@@ -33,40 +46,40 @@ int tribesman_turn_toward_point(Moby *object, char *point, f32 value, f32 rate, 
     distance = FastVecLength(toTarget);
     stepRate = rate * 0.0008333333535119891f;
     if (limit < distance) {
-        int nodeIndex = *(int *)(vars + 0x520);
+        int nodeIndex = vars->node_index;
 
         targetAngle = 0.0f;
-        ComputeRegionRouteHeading(object->position, (int)point, &targetAngle, vars + 0x320, nodeIndex, vars + 0x530,
-                          vars + 0x534, extra, 0.4f);
+        ComputeRegionRouteHeading(object->position, (int)point, &targetAngle, (char *)vars + 0x320, nodeIndex, (char *)vars + 0x530,
+                          (char *)vars + 0x534, extra, 0.4f);
         math_approach_target_with_direction_mode(&object->rot[2], targetAngle, 0.006981317885220051f,
-                      0.0034906589426100254f, 0.20943954586982727f, vars + 0x27C, 0);
+                      0.0034906589426100254f, 0.20943954586982727f, &vars->brake, 0);
         if (FastDiffRots(object->rot[2], targetAngle) < 0.52359885f) {
-            math_step_value_toward_target(&speedOut, vars + 0x538, distance, stepRate, stepRate, rate * 0.01666666753590107f);
+            math_step_value_toward_target(&speedOut, &vars->unk_538, distance, stepRate, stepRate, rate * 0.01666666753590107f);
         } else {
-            *(f32 *)(vars + 0x538) = 0.0f;
+            vars->unk_538 = 0.0f;
         }
     } else {
         math_approach_target_with_direction_mode(&object->rot[2], value, 0.006981317885220051f, 0.2f,
-                      0.20943954586982727f, vars + 0x27C, 0);
-        ApproachValue((f32 *)(vars + 0x538), 0.0f, stepRate);
-        if (*(f32 *)(vars + 0x538) == 0.0f) {
+                      0.20943954586982727f, &vars->brake, 0);
+        ApproachValue(&vars->unk_538, 0.0f, stepRate);
+        if (vars->unk_538 == 0.0f) {
             if (FastDiffRots(object->rot[2], value) < 0.0872664749622345f) {
-                *(f32 *)(vars + 0x27C) = 0.0f;
+                vars->brake = 0.0f;
                 result = 1;
             }
         }
     }
-    vec_scale_to_length(scaled, object->rot_rows, *(f32 *)(vars + 0x538));
+    vec_scale_to_length(scaled, object->rot_rows, vars->unk_538);
     FastVecAdd(nextPos, scaled, object->position);
     if (moby_move_over_ground(object, object->position, (char *)nextPos, 0.75f, 0.75f, 0.4f,
                      0.52359885f, 0) == 0) {
-        *(int *)(vars + 0x53C) = *(int *)(vars + 0x53C) + 1;
+        vars->unk_53C = vars->unk_53C + 1;
     }
     /* The counter at +0x53C wraps at 0x1E, and the object then reports the change. */
-    if (*(int *)(vars + 0x53C) < 0x1E) {
+    if (vars->unk_53C < 0x1E) {
         goto done;
     }
-    *(int *)(vars + 0x53C) = 0;
+    vars->unk_53C = 0;
     result = 1;
 done:
     return result;
@@ -138,11 +151,11 @@ extern char *func_0032F000(char *cursor, int a1, int a2);
 /* ticks the object's clock down by the rate the linked node states */
 int tribesman_tick_linked_clock(Moby *object)
 {
-    char *vars = object->pvars;
-    char *node = func_0032F000(*(char **)(vars + 0x280), 0x10000, 0);
+    TribesmanVars *vars = object->pvars;
+    char *node = func_0032F000(vars->unk_280, 0x10000, 0);
 
     if (node != 0) {
-        *(float *)(vars + 0x20) = *(float *)(vars + 0x20) - *(float *)(node + 0x2C);
+        vars->unk_20 = vars->unk_20 - *(float *)(node + 0x2C);
         return 1;
     }
     return 0;

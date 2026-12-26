@@ -8,10 +8,9 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; f32 f[0x980]; u8 *ptr[0x980]; } Hero;
 
-extern char g_hero_state[];
 extern s32 g_oozla_intro_stage;
 extern u8 *g_moby_l01_table;
 extern u8 *g_swamp_patrol_positions;
@@ -175,7 +174,7 @@ void swamp_monster_arm_update_pal(Moby *moby)
             if (func_00312B68(linked_moby_0, 0x10001, 0) != 0)
                 start_attack = 1;
             if (start_attack) {
-                moby->flags &= 0xEFFF;
+                moby->flags &= ~MOBY_IS_TARGET;
                 *(s32 *)(vars + 0xBC) = 0;
                 func_00310418(moby, 1, -1);
             }
@@ -193,14 +192,14 @@ void swamp_monster_arm_update_pal(Moby *moby)
                     anim_start_blended_pal(moby, 6, 0, 7);
             }
             func_00355828(0, 0, linked_moby_2, 0xB1A);
-            moby->flags &= 0xEFFF;
+            moby->flags &= ~MOBY_IS_TARGET;
             func_00310418(moby, 2, 1);
             break;
         case 2:
             splash_wait_a = func_003104E8(4);
             if (splash_wait_a == 0)
                 swamp_monster_spawn_splash_pal(moby, 3, 10, 1);
-            if (!(moby->anim_flags & 2))
+            if (!(moby->anim_flags & MOBY_ANIM_ENDED))
                 break;
             linked_moby_3 = g_moby_l01_table + (*(s32 *)(vars + 0xB4) << 8);
             linked_moby_3[0x95] = 1;
@@ -208,7 +207,7 @@ void swamp_monster_arm_update_pal(Moby *moby)
                 goto done;
             if (*(f32 *)(vars + 0xD4) > 0.0f)
                 moby->position[2] = *(f32 *)(vars + 0xD4);
-            moby->flags &= 0xEFFF;
+            moby->flags &= ~MOBY_IS_TARGET;
             *(s32 *)(vars + 0xBC) = 33;
             if (moby->next_seq != 0)
                 anim_start_blended_pal(moby, 0, 0, 1);
@@ -222,13 +221,13 @@ void swamp_monster_arm_update_pal(Moby *moby)
         splash_wait_b = func_003104E8(5);
         if (splash_wait_b == 0)
             swamp_monster_spawn_splash_pal(moby, 3, 10, 1);
-        if ((moby->seq == 6 || moby->seq == 10) && (moby->anim_flags & 2)) {
+        if ((moby->seq == 6 || moby->seq == 10) && (moby->anim_flags & MOBY_ANIM_ENDED)) {
             if (*(f32 *)(vars + 0xD4) > 0.0f)
                 moby->position[2] = *(f32 *)(vars + 0xD4);
             if (moby->next_seq != 0)
                 anim_start_blended_pal(moby, 0, 0, 0);
             moby->anim_speed = 0.0f;
-            moby->flags &= 0xEFFF;
+            moby->flags &= ~MOBY_IS_TARGET;
             func_00310418(moby, 0, 4);
         }
         break;
@@ -236,8 +235,8 @@ void swamp_monster_arm_update_pal(Moby *moby)
         splash_wait_c = func_003104E8(5);
         if (splash_wait_c == 0)
             swamp_monster_spawn_splash_pal(moby, 3, 10, 1);
-        if (moby->anim_flags & 2) {
-            moby->flags |= 0x1000;
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
+            moby->flags |= MOBY_IS_TARGET;
             *(s32 *)(vars + 0xC0) = 200;
             if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, func_00310528(10, 15));
@@ -271,9 +270,9 @@ void swamp_monster_arm_update_pal(Moby *moby)
             qcopy(vars + 0x90, vars + 0x80);
             target_pos = vars + 0x90;
         }
-        hero_target_a = ((Hero *)g_hero_state)->ptr[0x2290 / 4];
+        hero_target_a = g_hero.moby;
         if (*(u8 **)(vars + 0x70) == hero_target_a) {
-            func_002E34E0(vec_a, &((Hero *)g_hero_state)->b[0x110], g_swamp_arm_hero_offset_scale);
+            func_002E34E0(vec_a, g_hero.motion.displacement, g_swamp_arm_hero_offset_scale);
             func_002E3470(vec_a, vec_a, *(u8 **)(vars + 0x70) + 0x10);
         } else {
             qcopy(vec_a, *(u8 **)(vars + 0x70) + 0x10);
@@ -291,14 +290,14 @@ void swamp_monster_arm_update_pal(Moby *moby)
         moby->rot[2] = new_yaw_a;
         face_angle = func_002E3B10(vec_a[0] - moby->position[0], vec_a[1] - moby->position[1]);
         func_00310D28(moby, vars + 0xCC, face_angle, 0.0033510327f, 0.1f, 0.16755164f);
-        if (moby->anim_flags & 2)
+        if (moby->anim_flags & MOBY_ANIM_ENDED)
             moby->anim_speed = func_00310580(0.8f, 1.2f);
-        if (g_hero_l01_control_mode != 2 && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x6F && *(s32 *)(vars + 0xC4) == 0 &&
-            (moby->group == 0xFF || **(s32 **)(vars + 0xD8) <= 0) && func_002E3650(moby_pos, vars + 0x60) < 35.0f &&
+        if (g_hero_l01_control_mode != 2 && g_hero.state.current != HERO_STATE_STAND_STILL && *(s32 *)(vars + 0xC4) == 0 &&
+            (moby->group == MOBY_NO_GROUP || **(s32 **)(vars + 0xD8) <= 0) && func_002E3650(moby_pos, vars + 0x60) < 35.0f &&
             (face_angle = func_002E3B10(vec_a[0] - moby->position[0], vec_a[1] - moby->position[1]),
              func_002E4548(moby->rot[2], face_angle) < 0.034906588f)) {
             vars[0xDC] = 1;
-            if (moby->group != 0xFF)
+            if (moby->group != MOBY_NO_GROUP)
                 **(s32 **)(vars + 0xD8) += 1;
             if (moby->next_seq != 2)
                 anim_start_blended_pal(moby, 2, 0, func_00310528(7, 12));
@@ -307,7 +306,7 @@ void swamp_monster_arm_update_pal(Moby *moby)
         } else if (*(s32 *)(vars + 0xC0) == 0) {
             if (moby->next_seq != 6)
                 anim_start_blended_pal(moby, 6, 0, 0x14);
-            moby->flags &= 0xEFFF;
+            moby->flags &= ~MOBY_IS_TARGET;
             func_00310418(moby, 0, 2);
         }
         turn_dir_b = 0.09599312f;
@@ -353,16 +352,16 @@ void swamp_monster_arm_update_pal(Moby *moby)
         level = func_002D9308(moby->mission);
         g_swamp_arm_anim_frame_limit = g_swamp_arm_frame_limit_table[level - 1];
         if (arm_dist < (f32)g_swamp_arm_anim_frame_limit &&
-            (arm_dist < 20.0f || (((Hero *)g_hero_state)->i[0x340 / 4] != 0 && ((Hero *)g_hero_state)->h[0x34E / 2] == 0 &&
-                           ((Hero *)g_hero_state)->i[0x229C / 4] != 4))) {
+            (arm_dist < 20.0f || (g_hero.grounded_frames != 0 && g_hero.air_frames == 0 &&
+                           g_hero.state.control_mode != HERO_MODE_JUMP))) {
             turn_dir_c = 0.09599312f;
             if (vars[0xDD] != 0)
                 turn_dir_c = -0.09599312f;
             new_yaw_c = func_002E4460(moby->rot[2], turn_dir_c);
             moby->rot[2] = new_yaw_c;
-            hero_target_b = ((Hero *)g_hero_state)->ptr[0x2290 / 4];
+            hero_target_b = g_hero.moby;
             if (*(u8 **)(vars + 0x70) == hero_target_b) {
-                func_002E34E0(vec_b, &((Hero *)g_hero_state)->b[0x110], 55.0f - arm_dist);
+                func_002E34E0(vec_b, g_hero.motion.displacement, 55.0f - arm_dist);
                 func_002E3470(vec_b, vec_b, *(u8 **)(vars + 0x70) + 0x10);
             } else {
                 qcopy(vec_b, *(u8 **)(vars + 0x70) + 0x10);
@@ -419,7 +418,7 @@ void swamp_monster_arm_update_pal(Moby *moby)
                     particle[3] = 0x48;
             }
         }
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             swamp_monster_release_attack_slot(moby);
             *(s32 *)(vars + 0xC4) = 150;
             if (moby->next_seq != 1)
@@ -430,7 +429,7 @@ void swamp_monster_arm_update_pal(Moby *moby)
         }
         break;
     case 7:
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         moby_pos_c = moby->position;
         func_002E3470(vec_a, moby_pos_c, vars + 0xA0);
         path_a = g_path_l01_table[*(s32 *)(vars + 0xB8)];
@@ -449,7 +448,7 @@ void swamp_monster_arm_update_pal(Moby *moby)
             drag_speed = 0.0f;
         }
         func_002E3738((vars + 0xA0), (vars + 0xA0), drag_speed);
-        if (!(moby->anim_flags & 2))
+        if (!(moby->anim_flags & MOBY_ANIM_ENDED))
             break;
         qzero_nc((vars + 0xA0));
         if (*(f32 *)(vars + 0x20) <= 0.0f) {
@@ -460,7 +459,7 @@ void swamp_monster_arm_update_pal(Moby *moby)
                 func_00310418(moby, 0, 9);
             }
         } else {
-            moby->flags |= 0x1000;
+            moby->flags |= MOBY_IS_TARGET;
             *(s32 *)(vars + 0xC0) = 200;
             *(s32 *)(vars + 0xC4) = 0;
             if (moby->next_seq != 1)
@@ -474,7 +473,7 @@ void swamp_monster_arm_update_pal(Moby *moby)
         splash_wait_d = func_003104E8(4);
         if (splash_wait_d == 0)
             swamp_monster_spawn_splash_pal(moby, 3, 10, 1);
-        if (!(moby->anim_flags & 2))
+        if (!(moby->anim_flags & MOBY_ANIM_ENDED))
             break;
     case 9:
         SetDeathBits_pal(moby, 0x200, 3);

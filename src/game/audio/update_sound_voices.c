@@ -13,6 +13,7 @@
  *   (offset + voice_base) + base + 1; indexing the history directly gives (offset + 1) first.
  */
 #include "common.h"
+#include "structs/hero.h"
 typedef union { float f[4]; } Vec4 __attribute__((aligned(16)));
 
 typedef struct {
@@ -78,14 +79,12 @@ typedef struct {
 } VoiceRuntimeState_DD68;
 
 extern VoiceRuntimeState_DD68 g_sound_state;
-extern f32 g_water_height[];
 extern s32 g_underwater_flag[] NOT_SDA;
 extern u8 g_camera_l00_position[];
 
 extern s32 g_current_game_mode MACRO_ADDR;
 extern s32 g_menu_panel_active MACRO_ADDR;
 extern s32 g_game_time MACRO_ADDR;
-extern char g_hero_velocity[];
 extern short g_transition_mode;
 extern int g_sound_fade_mode MACRO_ADDR;
 
@@ -160,7 +159,7 @@ s32 UpdateSoundVoices(void) {
     underwater = g_underwater_flag[0];
     water_height = 0.0f;
     if (underwater != 0) {
-        water_height = g_water_height[0];
+        water_height = g_hero.water_surface_z;
     }
     snd_Pump();
 
@@ -184,7 +183,7 @@ s32 UpdateSoundVoices(void) {
     g_sound_state.listener_history_position = history_index;
     qcopy(&g_sound_state.listener_history[history_index], g_camera_l00_position);
 
-    listener_speed = FastVecLength(g_hero_velocity);
+    listener_speed = FastVecLength(g_hero.motion.platform_carry);
     listener_sample_count = 0;
     divisor = 18;
     current_index = g_sound_state.listener_history_position;

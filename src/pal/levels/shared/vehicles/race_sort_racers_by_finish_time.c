@@ -1,6 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct RaceSortRacersByFinishTimeVars {
+    /* 0x00 */ u8 pad_00[0x1A8];
+    /* 0x1A8 */ s32 unk_1A8;
+    /* 0x1AC */ u8 pad_1AC[0x174];
+    /* 0x320 */ s32 unk_320;
+    /* 0x324 */ u8 pad_324[0x78];
+    /* 0x39C */ void *unk_39C;
+    /* 0x3A0 */ void *unk_3A0;
+} RaceSortRacersByFinishTimeVars;
+
 extern u8 *g_moby_l04_pool;
 extern u8 *g_route_path_table[];
 extern int g_current_lap[] __attribute__((sda));
@@ -12,13 +23,14 @@ extern int FloatToInt(float);
    the next racer in the ordered list. */
 void race_sort_racers_by_finish_time_pal(Moby *object) {
     u8 *list[24], **out;
-    u8 *state = object->pvars, *obj, *p, *route;
-    int *slot = (int *)(state + 0x1E4);
+    RaceSortRacersByFinishTimeVars *state = object->pvars;
+    u8 *obj, *p, *route;
+    int *slot = (int *)((u8 *)state + 0x1E4);
     int i, j, n = 1, a, b, k;
     float length, distance;
 
     out = list + 1;
-    *(u8 **)(state + 0x39C) = object;
+    state->unk_39C = object;
     list[0] = object;
     for (k = 19; k >= 0; k--, slot++) {
         if (*slot != -1) {
@@ -27,7 +39,7 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
             *out++ = obj;
             n++;
             if (*(int *)(p + 0x1A0) == 0) {
-                route = g_route_path_table[*(int *)(state + 0x1A8)];
+                route = g_route_path_table[state->unk_1A8];
                 length = (float)*(int *)route * *(float *)(route + 0x1C);
                 distance = length - *(float *)(p + 0x11C) +
                            length * (float)(g_current_lap[0] - *(int *)(p + 0x160));
@@ -72,16 +84,16 @@ void race_sort_racers_by_finish_time_pal(Moby *object) {
             }
         }
     }
-    *(u8 **)(state + 0x39C) = list[0];
+    state->unk_39C = list[0];
     for (i = 0; i < n; i++) {
         u8 *obj, *p;
         obj = list[i];
         if (*(s16 *)(obj + 0xAA) == 0xBBC) {
-            *(int *)(state + 0x320) = i + 1;
+            state->unk_320 = i + 1;
             if (i == n - 1) {
-                *(u8 **)(state + 0x3A0) = 0;
+                state->unk_3A0 = 0;
             } else {
-                *(u8 **)(state + 0x3A0) = list[i + 1];
+                state->unk_3A0 = list[i + 1];
             }
         } else if (*(s16 *)(obj + 0xAA) == 0xB2D) /* moby class 2861: enemy hoverbike */ {
             p = *(u8 **)(obj + 0x68);

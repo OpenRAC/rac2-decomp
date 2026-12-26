@@ -1,6 +1,14 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ExpandingEffectVars {
+    /* 0x00 */ u8 pad_00[0x3C];
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ f32 unk_40;
+} ExpandingEffectVars;
 
 /* The two small-data words below are reached through $gp in ordinary flow, not
    in a delay slot, so this unit has to be the -G8 sibling of L05_00428350.c. */
@@ -104,26 +112,26 @@ int cam_is_mode_active(void)
    slot and drops the live count. */
 void expanding_effect_update(Moby *object)
 {
-    char *state = object->pvars;
+    ExpandingEffectVars *state = object->pvars;
 
     if (!object->state) {
-        g_expanding_effect_scales[*(int *)(state + 0x3C)] = 0.01f;
-        g_expanding_effect_alphas[*(int *)(state + 0x3C)] = 0x80;
+        g_expanding_effect_scales[state->unk_3C] = 0.01f;
+        g_expanding_effect_alphas[state->unk_3C] = 0x80;
         object->state = 1;
         if (fast_vec_dist(object->position, g_camera_l05_position) > 200.0f)
-            *(float *)(state + 0x40) = 4.0f;
+            state->unk_40 = 4.0f;
         else if (fast_vec_dist(object->position, g_camera_l05_position) > 100.0f)
-            *(float *)(state + 0x40) = 2.0f;
+            state->unk_40 = 2.0f;
         else if (fast_vec_dist(object->position, g_camera_l05_position) > 25.0f)
-            *(float *)(state + 0x40) = 1.0f;
+            state->unk_40 = 1.0f;
         else if (fast_vec_dist(object->position, g_camera_l05_position) > 0.0f)
-            *(float *)(state + 0x40) = 0.5f;
+            state->unk_40 = 0.5f;
     }
     if (!FastDecTimer(state)) {
-        FastDecTimer(state + 4);
+        FastDecTimer((char *)state + 4);
         gfx_add_draw_callback_second(DrawExpandingBillboardEffect, object);
     } else {
-        g_blast_slot_used[*(int *)(state + 0x3C)] = 0;
+        g_blast_slot_used[state->unk_3C] = 0;
         g_limited_blast_count -= 1.0f;
         DeleteMoby(object);
     }
@@ -202,7 +210,6 @@ typedef struct ListMoby {
 } ListMoby;
 extern u8 g_level_progress_flags[] MACRO_ADDR;
 extern int g_current_map_index_word;
-extern char *g_hero_moby NOT_SDA;
 extern float g_collectible_spin_x __attribute__((sda));
 extern float g_collectible_spin_y __attribute__((sda));
 extern float g_collectible_spin_z __attribute__((sda));
@@ -227,7 +234,7 @@ char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
         float x, y, z, random_angle;
 
         vars = moby->pvars;
-        moby->light = *(long *)(g_hero_moby + 0x38);
+        moby->light = g_hero.moby->light;
         qcopy(moby->position, position);
         moby->draw_dist = 0x40;
         moby->update_dist = 0x40;

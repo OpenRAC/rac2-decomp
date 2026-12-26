@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern char g_active_camera[];
-extern char g_camera_state_block[];
 extern unsigned char g_cheat_flags[] __attribute__((sda));
 extern void cam_update_scalar_transition(void);
 extern void cam_update_second_scalar_transition(void);
@@ -45,9 +45,9 @@ void cam_update_state_pal(void) {
     }
     if (stub_empty_21()) {
         p = g_active_camera + 0x140;
-        qcopy(p, g_camera_state_block);
-        qcopy(p + 0x230, g_camera_state_block + 0x10);
-        FastVecCross(p + 0x240, p + 0x230, g_camera_state_block - 0x14B0);
+        qcopy(p, ((char *)&g_hero + 0x14D0));
+        qcopy(p + 0x230, ((char *)&g_hero + 0x14D0) + 0x10);
+        FastVecCross(p + 0x240, p + 0x230, ((char *)&g_hero + 0x14D0) - 0x14B0);
         vec_scale_to_length(p + 0x240, p + 0x240, 1.0f);
         FastVecCross(p + 0x250, p + 0x240, p + 0x230);
         vec_scale_to_length(p + 0x250, p + 0x250, 1.0f);

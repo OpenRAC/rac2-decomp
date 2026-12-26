@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /*
  * Counterpart of RAC1's draw_pokitaru_ocean (homing_missile_and_water_sheet.c): a fading edge
@@ -24,8 +25,6 @@ typedef struct {
     u32 zero[8];
     u64 state[4];
 } SurfacePacket;
-typedef struct { char prefix[0x2294]; int state; } WaterHero;
-extern WaterHero g_hero_state;
 extern int g_hero_l01_lock_flag __attribute__((section(".sdata")));
 typedef struct { unsigned char prefix[0x228]; float scale0, scale1; } RenderScales;
 extern RenderScales g_render_scales;
@@ -68,7 +67,7 @@ void DrawWaterSheet(Moby *object)
     int color, lower_color, upper_color;
     saved0 = g_render_scales.scale0;
     saved1 = g_render_scales.scale1;
-    if (g_hero_state.state != 28 && g_hero_l01_lock_flag == 0) {
+    if (g_hero.state.current != HERO_STATE_VISIBOMB && g_hero_l01_lock_flag == 0) {
         g_render_scales.scale0 = 255.0f;
         g_render_scales.scale1 = 249.9f;
     }
@@ -131,7 +130,7 @@ void DrawWaterSheet(Moby *object)
     packet.state[3] = 0x8000000044ULL;
     packet.state[0] = 0;
     if (settings->threshold < g_camera_l01_state.pos[2] - settings->altitude &&
-        g_hero_state.state != 28 && g_hero_l01_lock_flag == 0) {
+        g_hero.state.current != HERO_STATE_VISIBOMB && g_hero_l01_lock_flag == 0) {
         packet.zero[0] = 0;
         packet.zero[1] = 0;
         packet.zero[2] = 0;

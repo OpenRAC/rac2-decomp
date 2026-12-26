@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 /* The moby fields func_L00_003B8E58 reads. */
 typedef struct {
@@ -23,18 +24,7 @@ typedef struct {
 } TargetVars;
 
 /* The hero fields func_L00_003B8E58 reads. */
-typedef struct {
-    u8 pad0000[0x340];
-    int f340;                   /* 0x340 */
-    u8 pad0344[0x34E - 0x344];
-    short f34E;                 /* 0x34E */
-    u8 pad0350[0x1230 - 0x350];
-    u32 buttonMask;             /* 0x1230: tested against controller 1's held buttons */
-    u8 pad1234[0x1450 - 0x1234];
-    Moby *target;               /* 0x1450: the current target */
-} Hero;
 
-extern Hero g_hero_state;
 extern u32 g_pad_pressed_flags[];        /* controller 1's held buttons (D_00138180 + 0x1A0) */
 extern float *moby_get_private_value_0(Moby *moby);
 extern char *SelectBestTargetInCone(void *origin, void *direction, int *count, Moby **candidates, int capacity,
@@ -271,18 +261,18 @@ Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *prefer
     TargetVars *fallbackVars;
     int j;
 
-    current = g_hero_state.target;
+    current = g_hero.lock_target;
     if (current && current->state != 0xFE && current->state != 0xFD) {
         info = moby_get_private_value_0(current);
         if (info && *info > 0.0f)
-            return g_hero_state.target;
+            return g_hero.lock_target;
     }
 
     SelectBestTargetInCone(origin, direction, &count, candidates, 20, 0, 0, 0,
                   angle0, angle1, range, angle2, angle3);
 
     /* The preferred moby first. */
-    if (g_hero_state.f340 && !g_hero_state.f34E && (g_pad_pressed_flags[0] & g_hero_state.buttonMask)
+    if (g_hero.grounded_frames && !g_hero.air_frames && (g_pad_pressed_flags[0] &g_hero.items[0].button_mask)
         && preferred && preferred->state != 0xFE && preferred->state != 0xFD) {
         for (i = 0; i < count; ++i) {
             candidate = candidates[i];

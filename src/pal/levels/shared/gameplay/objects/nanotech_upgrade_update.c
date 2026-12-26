@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct NanotechL03UpgradeUpdateVars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ f32 unk_50[4];
+} NanotechL03UpgradeUpdateVars;
 
 /* The current level: read through $gp only from a branch delay slot, absolute elsewhere. */
 extern s32 g_current_map_index __attribute__((section(".sdata")));
@@ -9,7 +15,6 @@ extern s32 g_current_map_index __attribute__((section(".sdata")));
    `lui`/`addiu` pair stays together, as in retail. */
 extern u8 g_collection_progress_flags[] __attribute__((sda));
 
-extern char g_hero_position[];
 
 extern u8 g_nanotech_upgrade_flag __attribute__((nosda));
 
@@ -61,7 +66,7 @@ extern void gfx_draw_glow_ring_sprites_pal(u8 *);
    state 1 spins its four angles and throws four particles each frame until the player (or that
    entity on level 5) comes near, state 2 marks its slot done and removes it. */
 void nanotech_l03_upgrade_update_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    NanotechL03UpgradeUpdateVars *vars = moby->pvars;
     f32 matrix[12];
     f32 drift[4];
     f32 pos[4];
@@ -79,7 +84,7 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
     case 0:
         moby->state = 1;
         moby->unk_BC = 0;
-        moby->scale = *(f32 *)(moby->pclass + 0x24) * 1.1f;
+        moby->scale = moby->pclass->scale * 1.1f;
         if (g_collection_progress_flags[*(s32 *)vars] == 1) {
             DeleteMoby(moby);
             return;
@@ -101,7 +106,7 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
            rest); with this unit's -fno-gcse the copy after the first call gives both. */
         pos_ptr = moby->position;
         moby->rot[2] = FastAddRotations(moby->rot[2], 0.03f);
-        distance = fast_vec_dist(g_hero_position, pos_ptr);
+        distance = fast_vec_dist(g_hero.motion.pos, pos_ptr);
         pos_ptr2 = pos_ptr;
         if (distance < 1.5f)
             moby->state = 2;
@@ -110,11 +115,11 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
                 moby->state = 2;
         }
         origin = pos_ptr2;
-        *(f32 *)(vars + 0x50) = FastAddRotations(*(f32 *)(vars + 0x50), g_nanotech_spin_rate * 0.0003490659f);
-        *(f32 *)(vars + 0x54) = FastAddRotations(*(f32 *)(vars + 0x54), g_nanotech_spin_rates[0] * 0.0003490659f);
-        *(f32 *)(vars + 0x58) = FastAddRotations(*(f32 *)(vars + 0x58), g_nanotech_spin_rates[1] * 0.0003490659f);
-        *(f32 *)(vars + 0x5C) = FastAddRotations(*(f32 *)(vars + 0x5C), g_nanotech_spin_rates[2] * 0.0003490659f);
-        euler_rotation_basis(matrix, vars + 0x50);
+        vars->unk_50[0] = FastAddRotations(vars->unk_50[0], g_nanotech_spin_rate * 0.0003490659f);
+        vars->unk_50[1] = FastAddRotations(vars->unk_50[1], g_nanotech_spin_rates[0] * 0.0003490659f);
+        vars->unk_50[2] = FastAddRotations(vars->unk_50[2], g_nanotech_spin_rates[1] * 0.0003490659f);
+        vars->unk_50[3] = FastAddRotations(vars->unk_50[3], g_nanotech_spin_rates[2] * 0.0003490659f);
+        euler_rotation_basis(matrix, vars->unk_50);
         offsets = (f32 (*)[4])&g_nanotech_offset_matrix;
         for (i = 0; i < 4; i++) {
             lifetime = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
@@ -126,8 +131,8 @@ void nanotech_l03_upgrade_update_pal(Moby *moby) {
             part_spawn_fading_drift(pos, drift, ((s32)(g_nanotech_particle_size) * 5 + 2) / 6, 0x804020, lifetime, 0, 0x6F,
                           math_random_float_range(0.07f, 0.12f) * 210000.0f, 42000.0f, 0.0f, 6);
         }
-        moby->rot[0] = FastCos(*(f32 *)(vars + 0x5C)) * g_nanotech_bob_scale;
-        moby->rot[1] = FastSin(*(f32 *)(vars + 0x5C)) * g_nanotech_bob_scale;
+        moby->rot[0] = FastCos(vars->unk_50[3]) * g_nanotech_bob_scale;
+        moby->rot[1] = FastSin(vars->unk_50[3]) * g_nanotech_bob_scale;
         gfx_draw_glow_ring_sprites_pal(moby);
         return;
     case 2:

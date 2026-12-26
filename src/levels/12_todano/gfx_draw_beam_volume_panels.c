@@ -1,6 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct TodanoGfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 phase;
+    /* 0x08 */ u8 pad_08[0x2C];
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ u8 pad_3C[0x4];
+    /* 0x40 */ f32 width;
+    /* 0x44 */ f32 height;
+} TodanoGfxDrawVars;
+
 typedef int BF88Quad __attribute__((mode(TI)));
 typedef union { BF88Quad q; float f[4]; } __attribute__((aligned(16))) BF88Vector;
 typedef struct {
@@ -33,7 +45,7 @@ void gfx_draw_beam_volume_panels(Moby *self)
 {
     BF88Packet packet;
     BF88Vector matrix[4], rotation[4], angle, offset;
-    u8 *vars = self->pvars;
+    TodanoGfxDrawVars *vars = self->pvars;
     float width, height, thickness;
     float halfWidth;
     float h, y, phase, nextPhase, step, halfHeight;
@@ -41,8 +53,8 @@ void gfx_draw_beam_volume_panels(Moby *self)
 
     angle.q = 0;
     angle.f[1] = 1.5707964897155762f;
-    height = *(float *)(vars + 0x44);
-    width = *(float *)(vars + 0x40);
+    height = vars->height;
+    width = vars->width;
     euler_to_matrix(rotation, &angle);
     ({
         BF88Vector corner;
@@ -76,8 +88,8 @@ void gfx_draw_beam_volume_panels(Moby *self)
     for (h = 0.0f; h <= height - 0.1f; h += 0.5f) {
         for (j = 0; j < 4; j++) {
             if (j >= 2) {
-                if (h <= 2.5f) packet.point[j].f[1] = *(float *)(vars + 0x34);
-                else if (h <= 4.5f) packet.point[j].f[1] = *(float *)(vars + 0x38);
+                if (h <= 2.5f) packet.point[j].f[1] = vars->unk_34;
+                else if (h <= 4.5f) packet.point[j].f[1] = vars->unk_38;
                 else packet.point[j].f[1] = width;
             }
             packet.point[j].f[2] += 0.5f;
@@ -96,8 +108,8 @@ void gfx_draw_beam_volume_panels(Moby *self)
         if (packet.point[k].f[2] <= 0.0f) thickness = -thickness;
         packet.point[k].f[2] = thickness;
     }
-    y = *(float *)(vars + 0x34);
-    phase = *(float *)(vars + 4);
+    y = vars->unk_34;
+    phase = vars->phase;
     step = 0.5f / width;
     halfWidth = width * 0.5f;
     halfHeight = height * 0.5f;
@@ -134,7 +146,7 @@ void gfx_draw_beam_volume_panels(Moby *self)
         phase = nextPhase;
         if (nextPhase > 0.0f) phase = nextPhase - 1.0f;
     }
-    for (y = *(float *)(vars + 0x38); y > *(float *)(vars + 0x34); y -= 0.5f) {
+    for (y = vars->unk_38; y > vars->unk_34; y -= 0.5f) {
         nextPhase = phase + step;
         { int j; for (j = 0; j < 4; j++) {
             packet.point[j].f[1] = y;

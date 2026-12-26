@@ -1,9 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateReturningWaypointMoverVars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ s32 unk_60;
+    /* 0x64 */ f32 unk_64;
+    /* 0x68 */ u8 pad_68[0x4];
+    /* 0x6C */ s32 sound;
+    /* 0x70 */ u8 pad_70[0x10];
+    /* 0x80 */ f32 unk_80[4];
+} UpdateReturningWaypointMoverVars;
 
 extern char g_sound_state[];
-typedef struct { char pad[0x33c]; char *object; int active; } Player10608;
-extern Player10608 g_hero_state;
 extern char g_str_object_debug_state[];
 extern char *g_dobbo_point_table;
 extern int g_collision_hit_object NOT_SDA;
@@ -21,10 +31,6 @@ extern int coll_test_point(void *, int, void *, float);
 extern void parts_turn_to_target_angles(void *);
 extern void part_spawn_below_object(void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
-#define WORD(p,o) (*(int *)((char *)(p)+(o)))
-#define FLOAT(p,o) (*(float *)((char *)(p)+(o)))
-#define BYTE(p,o) (*(u8 *)((char *)(p)+(o)))
-#define HALF(p,o) (*(short *)((char *)(p)+(o)))
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { char pad[0x74]; u8 active; char gap[0x13]; char *owner; } SoundSlot;
 #define SLOT(i) (D_00188660 + (i)*0x70)
@@ -38,83 +44,83 @@ void UpdateReturningWaypointMover(Moby *object)
     float old_rotation[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     char *slot;
-    char *state = object->pvars;
+    UpdateReturningWaypointMoverVars *state = object->pvars;
     qcopy(old_position, object->position);
     qcopy(old_rotation, object->rot);
-    switch (BYTE(object,0x20)) {
+    switch (*(u8 *)((u8 *)object + 0x20)) {
     case 0:
-        *(Quad *)(state+0x80) = *(Quad *)object->position;
-        FLOAT(state,0x64) *= 0.0166666675f;
-        FLOAT(object,0x2c) *= 1.75f;
-        if (WORD(state,0x60) == -1)
-            STUB_printf(g_str_object_debug_state, HALF(object,0xaa), HALF(object,0xb2));
-        WORD(state,0x6c) = -1;
+        *(Quad *)state->unk_80 = *(Quad *)object->position;
+        state->unk_64 *= 0.0166666675f;
+        *(float *)((u8 *)object + 0x2c) *= 1.75f;
+        if (state->unk_60 == -1)
+            STUB_printf(g_str_object_debug_state, *(short *)((u8 *)object + 0xaa), *(short *)((u8 *)object + 0xb2));
+        state->sound = -1;
         moby_set_state(object,1,-1);
         break;
     case 1:
         if (flag_set_first_pending(object)) {
-            if (WORD(state,0x6c) != -1) {
-                slot = SLOT(WORD(state,0x6c));
-                if (*(char **)(slot+0x88) == object && BYTE(slot,0x74))
-                    snd_stop_voice(WORD(state,0x6c));
+            if (state->sound != -1) {
+                slot = SLOT(state->sound);
+                if (*(char **)(slot+0x88) == object && *(u8 *)((u8 *)slot + 0x74))
+                    snd_stop_voice(state->sound);
             }
-            WORD(state,0x6c) = -1;
+            state->sound = -1;
         }
-        slot = SLOT(WORD(state,0x6c));
-        if (*(char **)(slot+0x88) != object || !BYTE(slot,0x74))
-            WORD(state,0x6c) = PlayMobySound(1,4,object);
-        if (WORD(state,0x60) != -1 && g_hero_state.object==object && g_hero_state.active)
+        slot = SLOT(state->sound);
+        if (*(char **)(slot+0x88) != object || !*(u8 *)((u8 *)slot + 0x74))
+            state->sound = PlayMobySound(1,4,object);
+        if (state->unk_60 != -1 && g_hero.ground_moby==object && g_hero.grounded_frames)
             moby_set_state(object,2,-1);
         break;
     case 2:
         if (flag_set_first_pending(object)) {
-            if (WORD(state,0x6c) != -1) {
-                slot = SLOT(WORD(state,0x6c));
-                if (*(char **)(slot+0x88) == object && BYTE(slot,0x74))
-                    snd_stop_voice(WORD(state,0x6c));
+            if (state->sound != -1) {
+                slot = SLOT(state->sound);
+                if (*(char **)(slot+0x88) == object && *(u8 *)((u8 *)slot + 0x74))
+                    snd_stop_voice(state->sound);
             }
-            WORD(state,0x6c) = -1;
+            state->sound = -1;
         }
-        slot = SLOT(WORD(state,0x6c));
-        if (*(char **)(slot+0x88) != object || !BYTE(slot,0x74))
-            WORD(state,0x6c) = PlayMobySound(0,4,object);
-        FastVecSub(delta,g_dobbo_point_table+WORD(state,0x60)*0x80+0x30,object->position);
-        vec_scale_to_length(delta,delta,FLOAT(state,0x64));
+        slot = SLOT(state->sound);
+        if (*(char **)(slot+0x88) != object || !*(u8 *)((u8 *)slot + 0x74))
+            state->sound = PlayMobySound(0,4,object);
+        FastVecSub(delta,g_dobbo_point_table+state->unk_60*0x80+0x30,object->position);
+        vec_scale_to_length(delta,delta,state->unk_64);
         FastVecAdd(object->position,object->position,delta);
-        if (fast_vec_dist(object->position,g_dobbo_point_table+WORD(state,0x60)*0x80+0x30)<=0.88f)
+        if (fast_vec_dist(object->position,g_dobbo_point_table+state->unk_60*0x80+0x30)<=0.88f)
             moby_set_state(object,3,-1);
         break;
     case 3:
         if (flag_set_first_pending(object)) {
-            if (WORD(state,0x6c) != -1) {
-                slot = SLOT(WORD(state,0x6c));
-                if (*(char **)(slot+0x88) == object && BYTE(slot,0x74))
-                    snd_stop_voice(WORD(state,0x6c));
+            if (state->sound != -1) {
+                slot = SLOT(state->sound);
+                if (*(char **)(slot+0x88) == object && *(u8 *)((u8 *)slot + 0x74))
+                    snd_stop_voice(state->sound);
             }
-            WORD(state,0x6c) = -1;
+            state->sound = -1;
         }
-        slot = SLOT(WORD(state,0x6c));
-        if (*(char **)(slot+0x88) != object || !BYTE(slot,0x74))
-            WORD(state,0x6c) = PlayMobySound(1,4,object);
-        if (g_hero_state.object!=object)
+        slot = SLOT(state->sound);
+        if (*(char **)(slot+0x88) != object || !*(u8 *)((u8 *)slot + 0x74))
+            state->sound = PlayMobySound(1,4,object);
+        if (g_hero.ground_moby!=object)
             moby_set_state(object,4,-1);
         break;
     case 4: {
         if (flag_set_first_pending(object)) {
-            if (WORD(state,0x6c) != -1) {
-                if (SOUND_SLOT(WORD(state,0x6c))->owner == object && SOUND_SLOT(WORD(state,0x6c))->active)
-                    snd_stop_voice(WORD(state,0x6c));
+            if (state->sound != -1) {
+                if (SOUND_SLOT(state->sound)->owner == object && SOUND_SLOT(state->sound)->active)
+                    snd_stop_voice(state->sound);
             }
-            WORD(state,0x6c) = -1;
+            state->sound = -1;
         }
         if (coll_test_point(object->position,0x10,object,g_hit_test_radius) && g_collision_hit_object)
             break;
-        if (SOUND_SLOT(WORD(state,0x6c))->owner != object || !SOUND_SLOT(WORD(state,0x6c))->active)
-            WORD(state,0x6c) = PlayMobySound(0,4,object);
-        FastVecSub(delta,state+0x80,object->position);
-        vec_scale_to_length(delta,delta,FLOAT(state,0x64));
+        if (SOUND_SLOT(state->sound)->owner != object || !SOUND_SLOT(state->sound)->active)
+            state->sound = PlayMobySound(0,4,object);
+        FastVecSub(delta,state->unk_80,object->position);
+        vec_scale_to_length(delta,delta,state->unk_64);
         FastVecAdd(object->position,object->position,delta);
-        if (fast_vec_dist(object->position,state+0x80)<=0.88f)
+        if (fast_vec_dist(object->position,state->unk_80)<=0.88f)
             moby_set_state(object,1,-1);
         break;
     }
@@ -122,5 +128,5 @@ void UpdateReturningWaypointMover(Moby *object)
     parts_turn_to_target_angles(object);
     part_spawn_below_object(object);
     FastVecSub(delta,object->position,old_position);
-    mat_combine_and_store(state+0x20,delta,old_rotation,object->rot);
+    mat_combine_and_store((char *)state+0x20,delta,old_rotation,object->rot);
 }

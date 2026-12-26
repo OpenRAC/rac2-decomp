@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct OozlaPartSpawn2Vars {
+    /* 0x00 */ u8 pad_00[0x224];
+    /* 0x224 */ f32 unk_224;
+} OozlaPartSpawn2Vars;
 
 extern int coll_test_point_against_shapes(void *, int, int, int, int);
 extern int func_001163B0(void);
@@ -18,10 +25,6 @@ typedef struct Buffer {
     int z;
 } Buffer;
 
-typedef struct ObjectView {
-    char pad[0x10];
-    TI128 f10;
-} ObjectView;
 
 typedef struct OwnedData {
     char pad0[0x250];
@@ -71,7 +74,6 @@ extern void FastVecSub(void *, void *, void *);
 
 extern void vec_scale_to_length(void *, void *, float);
 
-extern char g_hero_position[];
 
 extern void moby_choose_wander_destination(void *);
 
@@ -97,7 +99,7 @@ void moby_pick_random_home_target(char *moby)
     FastVecAdd(target_pos, target_pos, vars + 0x1D0);
     *(float *)(vars + 0x1E8) = *(float *)(vars + 0x1E8) + 1.7f;
     if (*(int *)(vars + 0x23C) != 0) {
-        FastVecSub(&offset, target_pos, g_hero_position);
+        FastVecSub(&offset, target_pos, g_hero.motion.pos);
         offset.z = 0;
         vec_scale_to_length(&offset, &offset, 8.0f);
         FastVecAdd(target_pos, target_pos, &offset);
@@ -123,7 +125,7 @@ void part_spawn_water_splash_particles(Moby *moby)
 {
     float position[4];
     float angle, radius, first, second;
-    char *state;
+    OozlaPartSpawn2Vars *state;
     int life, i;
 
     state = moby->pvars;
@@ -137,7 +139,7 @@ void part_spawn_water_splash_particles(Moby *moby)
         position[1] = FastSin(angle) * radius;
         position[2] = 0.0f;
         FastVecAdd(position, position, moby->position);
-        position[2] = *(float *)(state + 0x224) + 0.025f;
+        position[2] = state->unk_224 + 0.025f;
         part_l01_spawn_glow(position, 0x38002028, 0x2020, first, second, life);
     }
 }
@@ -209,11 +211,11 @@ void moby_choose_wander_destination(void *object)
             *(float *)(vars + 0x1E0) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
             *(float *)(vars + 0x1E4) = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
             *(int *)(vars + 0x1E8) = 0;
-            FastVecAdd(vars + 0x1E0, vars + 0x1E0, g_hero_position);
+            FastVecAdd(vars + 0x1E0, vars + 0x1E0, g_hero.motion.pos);
             *(float *)(vars + 0x1E8) += 1.7f;
             math_closest_point_on_polygon_edge(vars + 0x1E0, vars + 0x1E0, g_path_l01_table[index] + 0x10, *(int *)g_path_l01_table[index]);
         }
-        if ((*(int *)(vars + 0x23C) && vec_distance_xy(vars + 0x1E0, g_hero_position) < 3.0f) || vec_distance_xy(vars + 0x1E0, moby->position) < 0.5f) {
+        if ((*(int *)(vars + 0x23C) && vec_distance_xy(vars + 0x1E0, g_hero.motion.pos) < 3.0f) || vec_distance_xy(vars + 0x1E0, moby->position) < 0.5f) {
             offset = math_random_float_range(3.0f, 5.0f);
             coordinate = *(float *)(vars + 0x1E0);
             *(float *)(vars + 0x1E0) = (func_001163B0() & 1) ? coordinate - offset : coordinate + offset;

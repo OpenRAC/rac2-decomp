@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_US2_L11_00399764, the v2.00 copy of func_L11_003983F0: the same two triggers, but the first
    no longer tests D_L11_001AED04 and D_L11_001AED00. The hero's fields 0x2294 and 0x24CC clear or set
@@ -13,14 +14,7 @@ extern int snd_play_from_global_bank(int a0, unsigned int a1, void *a2);
 
 extern void value_set_entry_by_index(int a0, int a1);
 
-typedef struct {
-    char pad0[0x2294];
-    int w2294;
-    char pad2298[0x24CC - 0x2298];
-    int w24CC;
-} Hero;
 
-extern Hero g_hero_state;
 
 extern u8 *g_moby_l11_table MACRO_ADDR;
 
@@ -56,11 +50,11 @@ void level_update_progress_flags_us2(u8 *moby) {
         }
         return;
     }
-    if (g_hero_state.w2294 == 0x74 || g_hero_state.w24CC <= 0) {
+    if (g_hero.state.current == HERO_STATE_FATAL_FALL || g_hero.health.hp <= 0) {
         g_level_event_state = 0;
         g_active_rider_count = 0;
     }
-    if (g_arena_progress_level >= 6 && g_hero_state.w2294 == 0 && g_hero_state.w24CC <= 0) {
+    if (g_arena_progress_level >= 6 && g_hero.state.current == HERO_STATE_IDLE && g_hero.health.hp <= 0) {
         g_level_event_state = 1;
     }
     if (g_level_cutscene_gate_flag != 0 && g_item_enabled_flags[0x12] == 0) {

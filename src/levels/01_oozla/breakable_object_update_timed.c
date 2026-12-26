@@ -37,7 +37,7 @@ void breakable_object_update_timed(char *moby_arg)
             g_oozla_intro_timer = counter_abs - 1;
             moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         return;
     case 2:
         FastVecScale((char *)offset, moby->rot_rows[1], -0.10000001f);

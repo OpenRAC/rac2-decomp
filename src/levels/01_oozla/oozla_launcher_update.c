@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 
 typedef unsigned int Quad __attribute__((mode(TI)));
@@ -23,7 +24,6 @@ extern unsigned char *g_moby_l01_table __attribute__((sda));
 extern unsigned char *g_swamp_patrol_positions __attribute__((sda));
 extern char g_str_launcher_debug_format[], g_str_launcher_debug_format_alt[];
 extern int g_launcher_command_table[];
-extern unsigned char g_hero_position[];
 typedef struct { int delay, startId, endId, unused; int first[2], second[2]; int p20, p24, timer, duration; short selection, mode; PoolRecord64 *pool; int event, command; } LaunchState;
 #define FIELD(o) (*(int *)(data + (o)))
 #define HALF(o) (*(short *)(data + (o)))
@@ -95,7 +95,7 @@ void oozla_launcher_update(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     }
-    if (moby->state == 2 && FIELD(0x38) != -1 && IsPointInCuboid(g_hero_position, FIELD(0x38))) {
+    if (moby->state == 2 && FIELD(0x38) != -1 && IsPointInCuboid(&g_hero.motion, FIELD(0x38))) {
         if (POOL == 0) {
             POOL = cam_alloc_override_slot(5);
             qzero((unsigned char *)POOL + 0x20);

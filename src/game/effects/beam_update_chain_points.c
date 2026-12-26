@@ -1,5 +1,6 @@
 /* func_0030CCD0: beam chain update, the small cousin of the F4 family's chain loop. */
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
 typedef struct {
@@ -16,8 +17,6 @@ typedef struct { char pad[0x68]; BeamState *vars; } Actor;
 extern int g_current_map_index;
 extern int g_game_l00_mode;
 extern BeamState g_beam_state_primary[], g_beam_state_secondary[];
-typedef union { u8 b[0x2600]; s32 i[0x980]; void *ptr[0x980]; } Hero;
-extern char g_hero_state[];
 extern float g_chain_beam_length_scale __attribute__((sda));
 extern float g_chain_wave_phase_step __attribute__((sda)), g_chain_amp_start __attribute__((sda)), g_chain_amp_end __attribute__((sda));
 extern float g_chain_wave_phase __attribute__((sda)), g_chain_wave_phase_speed __attribute__((sda)), g_chain_swirl_phase __attribute__((sda));
@@ -87,7 +86,7 @@ void beam_update_chain_points(Actor *actor)
     g_chain_wave2_phase = FastAddRotations(g_chain_wave2_phase, g_chain_wave2_phase_speed);
     hero_target = 0;
     if (beam->target == 0)
-        hero_target = ((Hero *)g_hero_state)->ptr[0x5C0 / 4];
+        hero_target = g_hero.lock_moby;
     if (hero_target != 0) {
         if (beam->target == 0)
             beam->target = hero_target;
@@ -108,7 +107,7 @@ void beam_update_chain_points(Actor *actor)
     FastVecSub(&dir, &beam->end, beam);
     vec_scale_to_length(&dir, &dir, 1.0f);
     if (beam->target != 0) {
-        FastVecCross(&side, &dir, g_hero_state + 0x2C0);
+        FastVecCross(&side, &dir, g_hero.gravity_dir);
         math_apply_axis_rotation_to_quat(&dir, &dir, &side, 0.17453295f);
     }
     FastVecScale(&last, &dir, len);
@@ -181,8 +180,8 @@ void beam_update_chain_points(Actor *actor)
         float pitch = math_random_signed_float_range(0.52359885f, 1.0471977f);
         float yaw = math_random_float_range(-0.52359885f, 1.0471977f);
         FastVecScale(&tip, &dir, g_chain_tip_scale);
-        math_apply_axis_rotation_to_quat(&tip, &tip, g_hero_state + 0x740, yaw);
-        math_apply_axis_rotation_to_quat(&tip, &tip, g_hero_state + 0x750, pitch);
+        math_apply_axis_rotation_to_quat(&tip, &tip, g_hero.basis[1], yaw);
+        math_apply_axis_rotation_to_quat(&tip, &tip, g_hero.basis[2], pitch);
     }
     spin = math_random_int_range(1, 8);
     if (math_random_int_below(2))

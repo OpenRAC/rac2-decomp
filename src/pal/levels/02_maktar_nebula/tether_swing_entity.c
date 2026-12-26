@@ -1,9 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TetherSwingVars {
+    /* 0x00 */ u8 pad_00[0x44];
+    /* 0x44 */ f32 radius;
+} TetherSwingVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
-extern char g_hero_state[];
 extern float g_tether_swing_tilts[2];
 extern float g_tether_swing_velocity_limit __attribute__((sda));
 extern float fast_arc_tan(float, float);
@@ -22,7 +28,7 @@ extern float FastVecDot(void *, void *);
    new one. When the new point and the flat vector from the actor to the entity make a positive
    product, the point is replaced by the velocity and the result is 1. */
 int tether_swing_entity_pal(Moby *moby) {
-    char *state = moby->pvars;
+    TetherSwingVars *state = moby->pvars;
     Moby *entity = g_moby_l02_pool[0] + (*(int *)state << 8);
     float tilt;
     float heading;
@@ -31,20 +37,20 @@ int tether_swing_entity_pal(Moby *moby) {
     float v2[4];
     char *point;
     unsigned char *entity_pos;
-    char *hero;
+    Hero *hero;
 
     if (entity->oclass == 0x9C8)
         tilt = g_tether_swing_tilts[1];
     else
         tilt = g_tether_swing_tilts[0];
     heading = moby->rot[2];
-    hero = g_hero_state;
+    hero = &g_hero;
     if (FastDiffRots(moby->rot[2],
-                      fast_arc_tan(*(float *)(hero + 0x80) - moby->position[0],
-                                    *(float *)(hero + 0x84) - moby->position[1])) < 1.5707964f)
+                      fast_arc_tan(hero->motion.pos[0] - moby->position[0],
+                                    hero->motion.pos[1] - moby->position[1])) < 1.5707964f)
         heading = FastAddRotations(heading, 3.1415927f);
-    point = state + 0x10;
-    vec_build_spherical_offset(v0, *(float *)(state + 0x44), heading, tilt * 0.01745329424738884f);
+    point = (char *)state + 0x10;
+    vec_build_spherical_offset(v0, state->radius, heading, tilt * 0.01745329424738884f);
     entity_pos = entity->position;
     FastVecSub(v1, v0, point);
     vec_clamp_length(v1, g_tether_swing_velocity_limit * 0.00040000002f);

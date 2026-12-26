@@ -2,16 +2,48 @@
 #include "structs/moby.h"
 #include "include_asm.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyResetVars {
+    /* 0x00 */ u8 pad_00[0x1B8];
+    /* 0x1B8 */ s32 unk_1B8;
+    /* 0x1BC */ s32 unk_1BC;
+} MobyResetVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateFeltzinProjectileVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ void *unk_04;
+    /* 0x08 */ u8 pad_08[0x8];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ u8 pad_20[0x4];
+    /* 0x24 */ u32 color;
+    /* 0x28 */ u8 pad_28[0x8];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ u8 pad_34[0x4];
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ f32 unk_40;
+} UpdateFeltzinProjectileVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateProjectileVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ void *unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ u8 pad_28[0x4];
+    /* 0x2C */ s32 unk_2C;
+} UpdateProjectileVars;
+
 extern int g_route_l05_flag __attribute__((sda));
 
 /* Resets the object's counters and a global flag to zero. */
 void moby_reset_counters_and_flag(Moby *moby)
 {
-    char *pvars = moby->pvars;
+    MobyResetVars *pvars = moby->pvars;
 
     g_route_l05_flag = 0;
-    *(int *)(pvars + 0x1BC) = 0;
-    *(int *)(pvars + 0x1B8) = 0;
+    pvars->unk_1BC = 0;
+    pvars->unk_1B8 = 0;
 }
 
 extern void vec_clear_128(void *target);
@@ -288,12 +320,12 @@ void UpdateFeltzinProjectile(Moby *moby)
     Vector previous_position;
     Impact impact __attribute__((aligned(16)));
     Vector point, delta, closest;
-    u8 *pvars = moby->pvars;
+    UpdateFeltzinProjectileVars *pvars = moby->pvars;
     int hit_count, i;
 
     qcopy(&previous_position, moby->position);
     stub_l05_empty(moby);
-    FastVecAdd(moby->position, moby->position, pvars + 0x10);
+    FastVecAdd(moby->position, moby->position, pvars->unk_10);
     if (fast_dec_word_timer(pvars) != 0) {
         DeleteMoby(moby);
         return;
@@ -301,42 +333,42 @@ void UpdateFeltzinProjectile(Moby *moby)
     if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
         moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
         moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
-        if (*(int *)(pvars + 0x38) == 0) {
+        if (pvars->unk_38 == 0) {
             DeleteMoby(moby);
             return;
         }
     }
-    if (*(int *)(pvars + 0x38) != 0) {
+    if (pvars->unk_38 != 0) {
         if (vec_distance_xy(moby->position, g_camera_l05_state + 0x140) < 2.0f) {
             DeleteMoby(moby);
             return;
         }
     }
-    if (*(int *)(pvars + 0x38) != 0)
+    if (pvars->unk_38 != 0)
         goto finish;
     impact.attacker = moby;
     impact.flags = 0x110000;
-    if (*(int *)(pvars + 0x30) != 0)
+    if (pvars->unk_30 != 0)
         impact.damage = 3.0f;
     else
         impact.damage = 1.0f;
     impact.enabled = 1;
-    qcopy(impact.direction, pvars + 0x10);
+    qcopy(impact.direction, pvars->unk_10);
     vec_scale_to_length(impact.direction, impact.direction, 1.0f);
     impact.kind = 1;
     impact.mode = 1;
     impact.direction[3] = 5627.9248046875f;
     impact.object_class = (u16)moby->oclass;
     /* The last Impact word is read by the receiver but not initialized by retail. */
-    *(float *)(pvars + 0x3C) += *(float *)(pvars + 0x40);
-    if (CollLine(&previous_position, moby->position, 0, *(void **)(pvars + 4), &impact) != 0 &&
+    pvars->unk_3C += pvars->unk_40;
+    if (CollLine(&previous_position, moby->position, 0, pvars->unk_04, &impact) != 0 &&
         GetCollHitMaterial() != 6) {
         snd_play_from_class_bank(7, 0, (char *)moby, 0xFBF);
-        part_spawn_sprite_pair_burst(g_projectile_target_pos, 20, *(u32 *)(pvars + 0x24), moby);
+        part_spawn_sprite_pair_burst(g_projectile_target_pos, 20, pvars->color, moby);
         DeleteMoby(moby);
         return;
     }
-    if (*(s16 *)(*(u8 **)(pvars + 4) + 0xAA) != 0xFBF) {
+    if (*(s16 *)(((u8 *)pvars->unk_04) + 0xAA) != 0xFBF) {
         coll_project_point_on_segment(&point, &previous_position, moby->position, g_camera_l05_state + 0x140);
         if (fast_vec_dist(&point, g_camera_l05_state + 0x140) < g_equipment_trigger_radius) {
             snd_play_from_class_bank(7, 0, (char *)moby, 0xFBF);
@@ -346,7 +378,7 @@ void UpdateFeltzinProjectile(Moby *moby)
                 *(int *)(camera + 0x168) = 30;
                 *(float *)(camera + 0x160) = 0.05f;
             }
-            part_spawn_sprite_pair_burst(&point, 20, *(u32 *)(pvars + 0x24), moby);
+            part_spawn_sprite_pair_burst(&point, 20, pvars->color, moby);
             DeleteMoby(moby);
             return;
         }
@@ -357,14 +389,14 @@ destroy:
     }
     lerp_vector(&point, &previous_position, moby->position, 0.5f);
     FastVecSub(&delta, moby->position, &previous_position);
-    hit_count = coll_process_hit(&point, 1, *(void **)(pvars + 4), 0, FastVecLength(&delta));
+    hit_count = coll_process_hit(&point, 1, pvars->unk_04, 0, FastVecLength(&delta));
     if (hit_count != 0) {
         for (i = 0; i < hit_count; i++) {
             coll_project_point_on_segment(&closest, &previous_position, moby->position, g_nearby_l05_mobys[i] + 0x10);
             FastVecSub(&delta, g_nearby_l05_mobys[i] + 0x10, &closest);
-            if (FastVecLength(&delta) < *(float *)(pvars + 0x3C)) {
+            if (FastVecLength(&delta) < pvars->unk_3C) {
                 snd_play_from_class_bank(7, 0, (char *)moby, 0xFBF);
-                part_spawn_sprite_pair_burst(&closest, 20, *(u32 *)(pvars + 0x24), moby);
+                part_spawn_sprite_pair_burst(&closest, 20, pvars->color, moby);
                 QueueMobyImpact(g_nearby_l05_mobys[i], &impact);
                 goto destroy;
             }
@@ -391,10 +423,10 @@ extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 typedef struct { char pad[0x18]; char *hit; int count; int point[4]; } Collision;
 
 /* End of a shot's flight: the optional burst, then the object is removed. */
-static __inline__ void ShotEndFlight(char *object, char *state)
+static __inline__ void ShotEndFlight(char *object, UpdateProjectileVars *state)
 {
-    if (*(int *)(state + 0x2C)) {
-        if (*(int *)(state + 0x24))
+    if (state->unk_2C) {
+        if (state->unk_24)
             part_spawn_shockwave_burst(object + 0x10, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
         space_explosion_allocate_slot(object + 0x10, 0, 0);
     }
@@ -410,7 +442,7 @@ static __inline__ void ShotEndFlight(char *object, char *state)
 void UpdateProjectile(Moby *moby)
 {
     float previous_position[4], trail_position[4], trail_step[4], trail_velocity[4];
-    char *pvars = moby->pvars;
+    UpdateProjectileVars *pvars = moby->pvars;
     int hit;
     int i;
     char *particle;
@@ -423,9 +455,9 @@ void UpdateProjectile(Moby *moby)
     qcopy(previous_position, moby->position);
     FastVecAdd(moby->position, moby->position, pvars);
     moby->scale += 0.07f;
-    if (moby->scale > *(float *)(moby->pclass + 0x24))
-        moby->scale = *(float *)(moby->pclass + 0x24);
-    if (fast_dec_word_timer(pvars + 0x18)) {
+    if (moby->scale > *(float *)(((u8 *)moby->pclass) + 0x24))
+        moby->scale = moby->pclass->scale;
+    if (fast_dec_word_timer((char *)pvars + 0x18)) {
         DeleteMoby(moby);
         return;
     }
@@ -437,14 +469,14 @@ void UpdateProjectile(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if (fast_dec_word_timer(pvars + 0x28)) {
+    if (fast_dec_word_timer((char *)pvars + 0x28)) {
         hit = 0;
-        radius = *(int *)(pvars + 0x24) ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal;
-        if (coll_test_point(moby->position, 16, *(void **)(pvars + 0x20), radius)) {
+        radius = pvars->unk_24 ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal;
+        if (coll_test_point(moby->position, 16, pvars->unk_20, radius)) {
             hit = 1;
             qcopy(moby->position, g_projectile_pos_scratch);
         }
-        if (hit || CollLine(previous_position, moby->position, 16, *(void **)(pvars + 0x20), 0)) {
+        if (hit || CollLine(previous_position, moby->position, 16, pvars->unk_20, 0)) {
             collision = (Collision *)g_collision_l05_result;
             if (collision->hit) {
                 snd_play_from_class_bank(7, 0, moby, 0xFBF);
@@ -460,13 +492,13 @@ void UpdateProjectile(Moby *moby)
     if (GetCollHitMaterial() != 6) {
         hit = 0;
         radius = 1.0f;
-        if (*(int *)(pvars + 0x24))
+        if (pvars->unk_24)
             radius = 1.5f;
-        if (coll_test_point(moby->position, 16, *(void **)(pvars + 0x20), radius)) {
+        if (coll_test_point(moby->position, 16, pvars->unk_20, radius)) {
             hit = 1;
             qcopy(moby->position, g_projectile_pos_scratch);
         }
-        if (hit || CollLine(previous_position, moby->position, 16, *(void **)(pvars + 0x20), 0)) {
+        if (hit || CollLine(previous_position, moby->position, 16, pvars->unk_20, 0)) {
             snd_play_from_class_bank(7, 0, moby, 0xFBF);
             qcopy(moby->position, &((Collision *)g_collision_l05_result)->point);
             projectile_apply_impact_sparks(moby, pvars, moby->position);
@@ -482,7 +514,7 @@ void UpdateProjectile(Moby *moby)
         value = math_random_angle();
         angle = math_random_angle();
         vec_build_spherical_offset(trail_velocity, 0.012500001f, value, angle);
-        if (*(int *)(pvars + 0x24)) {
+        if (pvars->unk_24) {
             particle = part_spawn_trailing_spark(trail_position, trail_velocity, 0x4FFF0040, 0x1FFF0040, 10, 1, 30000.0f);
             if (particle)
                 particle[2] = g_part_tex_l05_by_type[97][7];

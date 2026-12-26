@@ -1,12 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef union {
     char b[0x400];
     int i[0x100];
     char *ptr[0x100];
 } Player;
-extern Player g_hero_state;
 extern void *memset(void *, int, int);
 extern float math_fabs(float);
 extern void FastVecSub(void *, void *, void *);
@@ -39,16 +39,16 @@ void hovering_object_update_motion_pal(char *moby)
     memset(input_vec, 0, 12);
     speed_scale = 1.0f;
     active = 0;
-    if (g_hero_state.ptr[0x33c / 4] == moby && g_hero_state.i[0x340 / 4]) {
+    if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
         active = 1;
-        if (g_hero_state.i[0x340 / 4] == 1) {
+        if (g_hero.grounded_frames == 1) {
             speed_scale = g_hover_motion_scale;
             *(int *)(state + 0x1d0) = 0;
             *(int *)(state + 0x1d4) = 0;
             *(int *)(state + 0x1d8) = 0;
         }
         matrix_from_basis_rows(basis_matrix, moby + 0xc0);
-        FastVecSub(hero_delta, g_hero_state.b + 0x80, moby + 0x10);
+        FastVecSub(hero_delta, ((Player *)&g_hero)->b + 0x80, moby + 0x10);
         matrix_mul_vec3(hero_delta, hero_delta, basis_matrix);
         input_vec[0] += -hero_delta[1] * 0.333f;
         input_vec[1] += hero_delta[0] * 1.5f;

@@ -5,6 +5,7 @@
  * The state->health store after i188 sets local-alloc so that 0.4 takes $f7 and 1.5708 $f3,
  * with sw 0x88 before swc1 0x60 as in retail. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 
@@ -112,16 +113,6 @@ struct L23Boss {
 };
 
 typedef struct {
-    char pad0[0x1E0];
-    short f1E0;
-    char pad1E2[0x1870 - 0x1E2];
-    char f1870[0xC];
-    int f187C;
-    char pad1880[0x2290 - 0x1880];
-    void *f2290;
-    int f2294;
-} L23Game;
-typedef struct {
     char pad0[0x1A4];
     unsigned int f1A4;
 } L23Pad;
@@ -178,7 +169,6 @@ extern L23Moby *g_mothership_beam_end_handles[8][3];
 extern Quad g_mothership_barrier_points[8][3];
 extern L23Moby *g_mothership_crowd_mobys[];
 extern unsigned char g_path_end_masks[0xFE0];
-extern unsigned char g_hero_state[];
 extern unsigned char g_pad_state[];
 extern int fast_dec_word_timer(int *);
 extern void func_001163A0(unsigned int);
@@ -283,7 +273,7 @@ void mothership_update_pal(L23Moby *moby) {
                     g_mothership_crowd_mobys[crowd_index++] = entity;
                 } else if (class_id == 0x27D) {
                     qcopy(&v[0], &entity->pos);
-                    qcopy(g_hero_state + 0x80, &entity->pos);
+                    qcopy(g_hero.motion.pos, &entity->pos);
                 } else if (class_id == 0xF7E) {
                     vars->parts[part_index++] = entity;
                 } else if (class_id == 0x120F) {
@@ -303,7 +293,7 @@ void mothership_update_pal(L23Moby *moby) {
                 }
         }
         }
-        FastVecSub(&v[0], &v[0], g_hero_state + 0xB0);
+        FastVecSub(&v[0], &v[0], g_hero.motion.gravity_point);
         g_mothership_surface_radius = FastVecLength(&v[0]);
         v[1] = 0;
         ((float *)&v[1])[0] = 500.0f;
@@ -403,24 +393,24 @@ void mothership_update_pal(L23Moby *moby) {
     if (vars->m610) vars->m610->scale = vars->m610->cls->scale * g_mothership_scale_factor;
     if (vars->m614) vars->m614->scale = vars->m614->cls->scale * g_mothership_scale_factor;
     if (g_boss_part_age_counter) {
-        L23Game *game = (L23Game *)g_hero_state;
+        Hero *game = &g_hero;
         L23Pad *pad = (L23Pad *)g_pad_state;
         g_boss_part_age_counter++;
-        game->f1E0 = 8;
+        game->move_lock_timer = 8;
         vars->h390 = 0;
         if (pad->f1A4 & 0x50) {
             g_boss_part_age_counter = 0;
             moby_set_state(moby, 1, 0);
-            game->f1E0 = 17;
+            game->move_lock_timer = 17;
             pad->f1A4 = 0;
             g_boss_hud_timer = (((int)(g_mothership_init_value_a) * 5 + 2) / 6);
             level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x106b), -1);
         } else if (g_boss_part_age_counter < 30) {
-            game->f2294 = 0;
+            game->state.current = HERO_STATE_IDLE;
             cancel_hero_item_animation_pal();
-            release_moby_animation_slot(game->f2290, game->f1870);
-            game->f187C = 0;
-            hero_l22_set_move_state_pal(0, 1);
+            release_moby_animation_slot(game->moby, (&game->vehicle_hp));
+            game->unk_187C = 0;
+            hero_l22_set_move_state_pal(HERO_STATE_IDLE, 1);
         }
     }
     gravity_get_up_direction(&moby->pos, vars->m410, 0);

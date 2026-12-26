@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/armed_enemy.h"
 /* The animation flag byte belongs to the incoming actor. All six measured
  * reads use this one field view, including the two snapshots taken before the
  * distance comparison even on its abandon path. This is a partial view, never
@@ -13,8 +15,6 @@ typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
 typedef struct { float x, y, z, w; } Position;
 typedef struct { char pad[0x10]; Position position; } ActorPosition;
-typedef struct { char pad[0x80]; Vector position; } PlayerPosition;
-extern char g_hero_state[] NOT_SDA;
 extern int g_armed_enemy_attack_counter __attribute__((sda));
 extern void armed_enemy_update_pal(char *), armed_enemy_return_to_idle_pal(char *), moby_start_anim_fast_pal(char *), moby_start_anim_slow_pal(char *), armed_enemy_finish_frame(char *), armed_enemy_update_attack_variant(char *);
 extern void armed_enemy_pick_point_near_target(char *, float *), armed_enemy_release_held_object_pal(char *, Quad *), enemy_release_effect_record(char *), moby_set_anim_type_three_pal(void *, int, int);
@@ -39,7 +39,8 @@ extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 /* Matches func_L02_003D0408 with PAL addresses, symbols, and 50Hz constants. */
 void armed_enemy_update_combat_pal(Moby *self) {
     Vector target, scratch;
-    char *state, *owner, *point;
+    ArmedEnemyVars *state;
+    char *owner, *point;
     char *target_object;
     float heading, distance, turn, time, saved, target_x, target_y, self_x, self_y;
     unsigned long flags;
@@ -52,26 +53,26 @@ void armed_enemy_update_combat_pal(Moby *self) {
     flags = 0;
     state_byte = (u8)(s8)self->state;
     if (state_byte == 1 || state_byte == 0xFE || state_byte == 0xFD) return;
-    if (!*(short *)(state + 0x2F6)) {
-        *(char **)(state + 0x2E0) = 0;
+    if (!state->unk_2F6) {
+        state->partner = 0;
         if ((u8)(s8)self->behavior != 2 && (u8)(s8)self->behavior != 7 && (u8)(s8)self->behavior != 1) armed_enemy_return_to_idle_pal(self);
     }
-    target_object = *(char **)(state + 0x2E0);
+    target_object = state->partner;
     if (target_object) {
         target.quad = *(Quad *)(target_object + 0x10);
         self_x = ((ActorPosition *)self)->position.x;
         self_y = ((ActorPosition *)self)->position.y;
-        target_x = ((ActorPosition *)*(char **)(state + 0x2E0))->position.x;
-        target_y = ((ActorPosition *)*(char **)(state + 0x2E0))->position.y;
+        target_x = ((ActorPosition *)((char *)state->partner))->position.x;
+        target_y = ((ActorPosition *)((char *)state->partner))->position.y;
         target_x -= self_x;
         target_y -= self_y;
         heading = fast_arc_tan(target_x, target_y);
     } else {
-        target.quad = *(Quad *)(g_hero_state + 0x80);
+        target.quad = *(Quad *)&g_hero.motion;
         self_x = ((ActorPosition *)self)->position.x;
         self_y = ((ActorPosition *)self)->position.y;
-        target_x = ((PlayerPosition *)g_hero_state)->position.f[0];
-        target_y = ((PlayerPosition *)g_hero_state)->position.f[1];
+        target_x = g_hero.motion.pos[0];
+        target_y = g_hero.motion.pos[1];
         target_x -= self_x;
         target_y -= self_y;
         heading = fast_arc_tan(target_x, target_y);
@@ -91,8 +92,8 @@ void armed_enemy_update_combat_pal(Moby *self) {
             }
             self->state_time = math_random_int_below(83);
         }
-        if (*(short *)(state + 0x2F6)) moby_start_anim_fast_pal(self);
-        point = state + 0x2D0;
+        if (state->unk_2F6) moby_start_anim_fast_pal(self);
+        point = state->unk_2D0;
         if (!self->unk_BC) {
             if (vec_distance_xy(self->position, point) < 0.5f) { self->unk_BC = 1; break; }
         }
@@ -105,7 +106,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
         if (!AimAtGroupEntityInConeL02_pal(self)) {
             switch ((u8)(s8)self->seq) {
             case 2: moby_l01_turn_toward_target_pal(self, (char *)&target); break;
-            case 3: moby_turn_toward_target_and_step_pal(self, target.f, *(float *)(state + 0x2E8)); break;
+            case 3: moby_turn_toward_target_and_step_pal(self, target.f, state->unk_2E8); break;
             }
         }
         break;
@@ -121,18 +122,18 @@ void armed_enemy_update_combat_pal(Moby *self) {
         break;
     case 6: moby_step_at_own_position_factor_pal((u8 *)self, heading); break;
     case 7:
-        flags = moby_dispatch_action_by_kind(self, state + 0x50);
-        if (*(float *)(state + 0x20) <= 1 && *(char **)(state + 0x2E4)) {
-            scratch.quad = *(Quad *)(*(char **)(state + 0x2E4) + 0x10); armed_enemy_release_held_object_pal(self, &scratch.quad);
+        flags = moby_dispatch_action_by_kind(self, &state->unk_50);
+        if (state->unk_20 <= 1 && state->child) {
+            scratch.quad = *(Quad *)(((char *)state->child) + 0x10); armed_enemy_release_held_object_pal(self, &scratch.quad);
         }
-        if (*(float *)(state + 0x20) <= 0 && !*(u8 *)(state + 0x291)) {
-            FastMemSet(state + 0x290, 0, 64); AttachManipulator((u8 *)self, 3, (u8 *)(state + 0x290));
-            *(float *)(state + 0x2B8) = 0.0001f; *(float *)(state + 0x2B4) = 0.0001f; *(float *)(state + 0x2B0) = 0.0001f; state[0x292] = 1;
+        if (state->unk_20 <= 0 && !state->unk_291) {
+            FastMemSet((char *)state + 0x290, 0, 64); AttachManipulator((u8 *)self, 3, (u8 *)((char *)state + 0x290));
+            state->unk_2B8 = 0.0001f; state->unk_2B4 = 0.0001f; state->unk_2B0 = 0.0001f; state->unk_292 = 1;
             vec_random_direction(scratch.f, 0.020000001416f, 0.060000002384f);
             part_spawn_masked_debris_pal(self, 0x20, scratch.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         }
         if (!(flags & 1UL)) {
-            if (!(*(float *)(state + 0x20) <= 0 && self->state_time > 50)) break;
+            if (!(state->unk_20 <= 0 && self->state_time > 50)) break;
         }
         self->collision = 0; moby_set_anim_type_three_pal(self, 0, -1); part_queue_moby_for_glow(self, 0, enemy_release_effect_record);
         break;
@@ -140,26 +141,26 @@ void armed_enemy_update_combat_pal(Moby *self) {
     switch ((u8)(s8)self->state) {
     case 3:
         if (flag_set_first_pending((u8 *)self)) {
-            self->unk_BC = 0; if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0); *(int *)(state + 0x13C) = -1;
+            self->unk_BC = 0; if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0); state->unk_13C = -1;
         }
-        if (!self->unk_BC && (int)self->state_time > (int)*(short *)(state + 0x2FC)) {
+        if (!self->unk_BC && (int)self->state_time > (int)state->delay) {
             if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, 8); self->unk_BC = 1;
         } else if ((u8)(s8)self->unk_BC == 1) {
             owner = self->parent;
             if (coll_point_inside_record_volume(self->position, arena_get_state_word(owner))) {
-                moby_set_state((u8 *)self, 4, 2); *(int *)(state + 0x13C) = cam_hook_return_minus_one(self->parent);
+                moby_set_state((u8 *)self, 4, 2); state->unk_13C = cam_hook_return_minus_one(self->parent);
             }
             point = arena_get_camera_point(self->parent); moby_l01_turn_toward_target_pal(self, point);
         }
         break;
     case 7:
-        if (distance < 4 || self->state_time > 375 || *(int *)(state + 0x180) > 25) moby_start_anim_fast_pal(self);
+        if (distance < 4 || self->state_time > 375 || state->unk_180 > 25) moby_start_anim_fast_pal(self);
         break;
     case 6:
         if (distance > 14) {
             moby_set_controller_speed_limits((u8 *)self, 0.00800000038f, 0.1240000054f, 0.0050265491f, 0.50265491f);
             moby_set_state((u8 *)self, 7, 3); if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, 8);
-        } else if (distance < 4 || *(int *)(state + 0x180) > 25) moby_start_anim_slow_pal(self);
+        } else if (distance < 4 || state->unk_180 > 25) moby_start_anim_slow_pal(self);
         break;
     case 10:
         time = moby_get_anim_value(self); turn = vec_normalized_direction_dot(self, (char *)&target);
@@ -177,16 +178,16 @@ face_target:
         if (vec_normalized_direction_dot(self, (char *)&target) > -0.01f) {
             moby_set_state((u8 *)self, 10, -1); if ((u8)(s8)self->next_seq != 6) anim_start_blended_pal(self, 6, 0, 8); moby_step_at_own_position_pal(self);
         } else if (moby_get_anim_value(self) > 5) {
-            saved = *(float *)(state + 0x130); *(float *)(state + 0x130) = 0.01745329424738884f;
-            moby_step_at_own_position_factor_pal((u8 *)self, heading); *(float *)(state + 0x130) = saved;
+            saved = state->unk_130; state->unk_130 = 0.01745329424738884f;
+            moby_step_at_own_position_factor_pal((u8 *)self, heading); state->unk_130 = saved;
         }
         break;
     case 9:
         if (vec_normalized_direction_dot(self, (char *)&target) < 0.01f) {
             moby_set_state((u8 *)self, 10, -1); if ((u8)(s8)self->next_seq != 6) anim_start_blended_pal(self, 6, 0, 8); moby_step_at_own_position_pal(self);
         } else if (moby_get_anim_value(self) > 5) {
-            saved = *(float *)(state + 0x130); *(float *)(state + 0x130) = 0.01745329424738884f;
-            moby_step_at_own_position_factor_pal((u8 *)self, heading); *(float *)(state + 0x130) = saved;
+            saved = state->unk_130; state->unk_130 = 0.01745329424738884f;
+            moby_step_at_own_position_factor_pal((u8 *)self, heading); state->unk_130 = saved;
         }
         break;
     case 11:
@@ -215,8 +216,8 @@ face_target:
         break;
     case 15: case 18:
         if (((ActorAnimationFlags *)self)->animation_flags & 2) {
-            *(short *)(state + 0x2F8) = 0;
-            if (*(char **)(g_hero_state + 0x249C) == self) {
+            state->unk_2F8 = 0;
+            if (g_hero.damage_source_moby == self) {
                 moby_set_state((u8 *)self, 12, 5); if ((u8)(s8)self->next_seq != 7) anim_start_blended_pal(self, 7, 0, 8);
             } else armed_enemy_return_to_idle_pal(self);
         }

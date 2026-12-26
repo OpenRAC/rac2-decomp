@@ -2,6 +2,7 @@
 /* Family F7: one body per level (L02, L05, L06, L10, L11, L12, L13, L15, L18, L22, L23), the
    same opcodes in each. Built with -malign-loops=2 (config/cflags.txt): see the print below. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct {
     int msg;          /* 0x0 */
@@ -31,13 +32,6 @@ extern int game_is_either_mode_two(void);
 extern void hero_reset_position_and_direction(void *, void *, int, int);
 
 extern unsigned int g_request_flag_table[];
-typedef struct {
-    char pad0[0x80]; char body[0x2294 - 0x80];
-    int mode; char pad2298[0x24CC - 0x2298];
-    int health;
-} HeroView;
-extern HeroView g_hero_state;
-extern char g_hero_position[];
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
@@ -84,13 +78,13 @@ void trigger_l02_zone_update_us2(Thing *moby)
             moby_set_state(moby, 1, -1);
             break;
         }
-        if (g_hero_state.mode == 0x1C)
+        if (g_hero.state.current == HERO_STATE_VISIBOMB)
             break;
-        if (g_hero_state.health <= 0)
+        if (g_hero.health.hp <= 0)
             break;
         if (g_arena_state_words != 0)
             break;
-        if (vars->msg != -1 && IsPointInCuboid(g_hero_state.body, vars->msg) == 0)
+        if (vars->msg != -1 && IsPointInCuboid((&g_hero.motion), vars->msg) == 0)
             break;
         fail = 1;
         missing = 1;
@@ -184,7 +178,7 @@ void trigger_l02_zone_update_us2(Thing *moby)
                 char *o = g_matrix_l02_record_table + (vars->link << 7);
                 level_capture_checkpoint_state(o + 0x30, o + 0x70);
             } else
-                level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
+                level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);

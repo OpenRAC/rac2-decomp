@@ -1,6 +1,14 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw10Vars {
+    /* 0x00 */ u8 pad_00[0xC0];
+    /* 0xC0 */ f32 unk_C0;
+    /* 0xC4 */ u32 unk_C4;
+} GfxDraw10Vars;
+
 typedef int VectorBits __attribute__((mode(TI)));
 typedef struct { float vertex[4][4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } GlowQuad;
 extern float g_camera_l18_position[4];
@@ -22,14 +30,14 @@ void gfx_draw_glow_quad(Moby *object)
 {
     float basis[4][4], up[4], offset[4];
     GlowQuad packet;
-    u8 *state = object->pvars;
+    GfxDraw10Vars *state = object->pvars;
     float *source;
     float *vertex;
     s32 i;
     *(VectorBits *)up = 0;
     up[2] = 1.0f;
     up[3] = 1.0f;
-    *(VectorBits *)basis[3] = *(VectorBits *)(state + 0x90);
+    *(VectorBits *)basis[3] = *(VectorBits *)((u8 *)state + 0x90);
     FastVecSub(basis[0], g_camera_l18_position, basis[3]);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
     FastVecCross(basis[1], basis[0], up);
@@ -51,10 +59,10 @@ void gfx_draw_glow_quad(Moby *object)
     packet.uv[5] = 0;
     packet.uv[6] = 1;
     packet.uv[7] = 1.0f;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = *(u32 *)(state + 0xC4);
+    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = state->unk_C4;
     source = g_quad_l18_corner_table[0];
     for (i = 3, vertex = packet.vertex[0]; i >= 0; i--) {
-        FastVecScale(vertex, source, *(float *)(state + 0xC0));
+        FastVecScale(vertex, source, state->unk_C0);
         source += 4;
         transform_vector(vertex, vertex, basis);
         vertex += 4;

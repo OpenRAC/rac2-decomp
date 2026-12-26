@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern void DeleteMoby(void *a0);
 extern u32 g_hit_l01_result[];
 extern u32 g_pHeroMoby[];
@@ -38,7 +39,6 @@ extern s32 math_closest_point_on_polygon_edge(void *a0, void *a1, void *a2, s32 
 extern s32 FloatToInt(f32 a0);
 extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
 extern u16 *g_group_list_table[];
-extern u8 g_hero_position[];
 extern f32 moby_update_aim_target_strength(void *, void *);
 extern u8 *moby_get_private_value_0(u8 *);
 extern f32 IntToFloat(s32);
@@ -47,7 +47,7 @@ extern f32 IntToFloat(s32);
 
 /* Three states on the byte at +0x20: 0 raises the moby by 0.75 and sets its scale to 1.5 times
    the class value (or frees it while D_001A7B1C is set); 1 turns it (+0xF8) and, once the point
-   D_00189EA0 lies in the cuboid its vars name at +4, queues movie 0x26 (QueueMovie) and enters
+   g_hero.motion.pos lies in the cuboid its vars name at +4, queues movie 0x26 (QueueMovie) and enters
    state 2; 2 bumps the counter at +0x96, waits for func_002F5D10, then runs the level calls for
    the entry its vars name at +8, flags the object named at +0xC once, steps the subtitle history
    timer of entry 16 (TryQueueSubtitleSelection 0x9B9 after 180 frames) and frees the moby.
@@ -64,12 +64,12 @@ void cutscene_trigger_update_us2(Moby *moby)
             break;
         }
         moby->position[2] += 0.75f;
-        moby->scale = *(float *)(moby->pclass + 0x24) * 1.5f;
+        moby->scale = moby->pclass->scale * 1.5f;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2], 0.078539826f);
-        if (IsPointInCuboid(g_hero_position, *(int *)(p + 4))) {
+        if (IsPointInCuboid(&g_hero.motion, *(int *)(p + 4))) {
             p = g_cutscene_vars;
             if (req_push_queue(p, 0x26)) {
                 req_launch_queued(p);
@@ -84,7 +84,7 @@ void cutscene_trigger_update_us2(Moby *moby)
         (moby->state_time)++;
         if (mode == 2) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (game_is_either_mode_two())
             break;

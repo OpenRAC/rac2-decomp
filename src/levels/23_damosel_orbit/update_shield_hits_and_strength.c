@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int TI16 __attribute__((mode(TI)));
 
 /* The critical-edge profile preserves the shield pointer at both hit-path entries. */
@@ -26,7 +27,6 @@ extern float g_boss_gun_vec_scale_b __attribute__((sda));
 /* The section address model preserves retail's absolute scalar load through $at. */
 extern float g_mothership_hit_damage_floor MACRO_ADDR;
 
-extern int g_hero_moby NOT_SDA;
 
 /* the hit-delay timer */
 extern int g_boss_fight_timer;
@@ -39,17 +39,7 @@ typedef struct {
 
 extern CameraView g_hero_l23_state_block;
 
-/* the player block */
-typedef struct {
-    char pad[0x1870];
-    char f1870[0xC];
-    int f187C;
-    char pad2[0x2290 - 0x1880];
-    int f2290;
-    int f2294;
-} Player;
 
-extern Player g_hero_state;
 
 extern void boss_pick_strongest_generator(void);
 
@@ -109,11 +99,11 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
         FastVecAdd(tmp, tmp, moby->position);
         qcopy(&g_boss_effect_position, tmp);
         hit = moby_get_hit(moby, 0x30000, 0);
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         FastDecTimer(st + 0x26);
         if (hit != 0) {
             if (*(short *)(st + 0x26) != 0 || *(int *)(st + 0x604) != 0
-                || (*(int *)(hit + 0x20) == g_hero_moby && g_charged_l23_blast_timer < 0)) {
+                || (*(int *)(hit + 0x20) == (int)g_hero.moby && g_charged_l23_blast_timer < 0)) {
                 hit = 0;
                 if (*(int *)(st + 0x604) != 0 && *(unsigned short *)(st + 0x26) == 0)
                     boss_start_fight_once();
@@ -146,11 +136,11 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
                 *(short *)(st + 0x26) = 20;
                 if (*(float *)(st + 0x20) <= 0.0f) {
                     moby_set_state(moby, 4, 0);
-                    g_hero_state.f2294 = 0;
+                    g_hero.state.current = HERO_STATE_IDLE;
                     cancel_hero_item_animation();
-                    release_moby_animation_slot(g_hero_state.f2290, g_hero_state.f1870);
-                    g_hero_state.f187C = 0;
-                    hero_l22_set_move_state(0, 1);
+                    release_moby_animation_slot((int)g_hero.moby, &g_hero.vehicle_hp);
+                    g_hero.unk_187C = 0;
+                    hero_l22_set_move_state(HERO_STATE_IDLE, 1);
                     return;
                 }
             }

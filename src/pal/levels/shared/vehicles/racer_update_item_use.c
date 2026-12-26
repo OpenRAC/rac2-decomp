@@ -27,7 +27,7 @@
 typedef unsigned int AttackQuad __attribute__((mode(TI)));
 typedef struct { int v[5]; } AttackChoices;
 extern AttackChoices g_attack_choices;
-extern struct { unsigned char pad[0x80]; float position[4]; unsigned char pad90[0x2290-0x90]; unsigned char *hero; } g_hero_state;
+extern struct { unsigned char pad[0x80]; float position[4]; unsigned char pad90[0x2290-0x90]; unsigned char *hero; } g_hero;
 typedef struct {
  unsigned char pad0[0x260]; int trigger_list;
  unsigned char pad264[0x10]; short elevated;
@@ -77,12 +77,12 @@ void racer_update_item_use_pal(unsigned char *moby)
  unsigned char *target; float pitch,yaw,aim_pitch,aim_yaw,extra; AttackState *vars=*(AttackState **)(moby+0x68); unsigned char *item_box_vars; int count,i,state,choice;
  choices=g_attack_choices;
  FastVecScale(probe,vars->offset,3);
- FastVecAdd(probe,probe,((unsigned char *)&g_hero_state + 0xe0));
- count=coll_process_hit(probe,0.7f,0,g_hero_state.hero,0);
+ FastVecAdd(probe,probe,((unsigned char *)&g_hero + 0xe0));
+ count=coll_process_hit(probe,0.7f,0,g_hero.hero,0);
  if(count) {
   FastVecScale(delta,vars->offset,7);
   for(i=0;i<count;i++) if(moby_is_in_special_class_range(g_special_moby_list[i]) || H(g_special_moby_list[i],0xaa)==0x85)
-   moby_queue_hit(g_special_moby_list[i],g_hero_state.hero,0x10000,g_hero_state.position,delta,1);
+   moby_queue_hit(g_special_moby_list[i],g_hero.hero,0x10000,g_hero.position,delta,1);
  }
  racer_update_boost_pal(moby);
  if((g_race_challenge_table[g_current_race_index].flags&1) && vars->trigger_list!=-1) {

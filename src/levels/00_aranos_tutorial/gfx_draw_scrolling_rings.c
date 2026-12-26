@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosGfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x200];
+    /* 0x200 */ f32 unk_200;
+} AranosGfxDrawVars;
+
 typedef unsigned int VecBits __attribute__((mode(TI)));
 typedef union { VecBits bits; float f[4]; } LocalVec;
 extern void FastVecAdd(void *,void *,void *);
@@ -13,7 +20,7 @@ extern void DrawTwoLayerPolylineRibbon(void *,int,int,int,int,int,float,float,fl
 /* Draws two rings of glowing points around the object that scroll slowly. */
 void gfx_draw_scrolling_rings(Moby *obj) {
     struct { LocalVec initial, axis, offset; VecBits ring[32]; } frame;
-    char *ctx=obj->pvars;
+    AranosGfxDrawVars *ctx=obj->pvars;
     char *point=ctx;
     float angle=0.0f, step;
     int n=8;
@@ -34,9 +41,9 @@ void gfx_draw_scrolling_rings(Moby *obj) {
         *(float *)(point+12)=0.6f;
         point+=16;
     } while(--n>=0);
-    *(float *)(ctx+0x200)+=-0.1f;
-    if(*(float *)(ctx+0x200)<=-7.0f) *(float *)(ctx+0x200)+=7.0f;
-    DrawTwoLayerPolylineRibbon(ctx,0x2B,0x2B,9,0x10400000,0x10400000,0.3f,0.6f,*(float *)(ctx+0x200));
+    ctx->unk_200+=-0.1f;
+    if(ctx->unk_200<=-7.0f) ctx->unk_200+=7.0f;
+    DrawTwoLayerPolylineRibbon(ctx,0x2B,0x2B,9,0x10400000,0x10400000,0.3f,0.6f,ctx->unk_200);
     i=0;
     point=(char *)frame.ring;
     frame.offset.f[0]=FastCos(obj->rot[2]+3.141593f)*0.65f;
@@ -50,5 +57,5 @@ void gfx_draw_scrolling_rings(Moby *obj) {
         point+=16; input+=16;
     }
     }
-    DrawTwoLayerPolylineRibbon(frame.ring,0x2B,0x2B,9,0x2200000,0x2200000,0.3f,0.6f,*(float *)(ctx+0x200));
+    DrawTwoLayerPolylineRibbon(frame.ring,0x2B,0x2B,9,0x2200000,0x2200000,0.3f,0.6f,ctx->unk_200);
 }

@@ -2,10 +2,9 @@
 /* func_PAL_L08_003D1540, the PAL copy of func_L08_003CD708: the same C, where the smoothing
  * rates are scaled by 1.44 and the limits by 1.2 for 50 Hz, and the angle constants change. */
 #include "common.h"
+#include "structs/hero.h"
 typedef struct { unsigned char pad[0x108]; float x,y,z,base_x,base_y,base_z; unsigned char gap[0x80]; int flags; } SteeringInputs;
 extern SteeringInputs g_pad_state;
-typedef struct { unsigned char pad[0x1FB4]; float bank; unsigned char gap[0x24B8-0x1FB8]; float tick_scale; } SteeringHero;
-extern SteeringHero g_hero_state;
 extern int g_vehicle_steering_flag __attribute__((sda)),g_vehicle_active_flag __attribute__((sda));
 extern float g_vehicle_bank_limit_a __attribute__((sda));
 extern float g_vehicle_bank_limit_b __attribute__((sda));
@@ -54,7 +53,7 @@ void vehicle_update_steering_pal(SteeringObject *object,char *state,float input_
     float limit=g_vehicle_steer_limit_a;
     float bound,value,step;
     float magnitude;
-    SteeringHero *hero;
+    Hero *hero;
     if (object->mode==8) {
         limit=g_vehicle_steer_limit_c;
         if (I(state,0x50)==0) bias=-2.0f;
@@ -93,11 +92,11 @@ void vehicle_update_steering_pal(SteeringObject *object,char *state,float input_
         if (F(state,0x14)>bound) F(state,0x14)=bound;
         else if (F(state,0x14)<-bound) F(state,0x14)=-bound;
     } else {
-        hero=&g_hero_state;
-        magnitude=math_fabs(hero->bank);
+        hero=&g_hero;
+        magnitude=math_fabs(hero->stick_y);
         if (magnitude<math_fabs(F(state,0x60)))
-            ApproachValue((float *)(state+0x60),-hero->bank,g_vehicle_bank_approach_rate*1.44f);
-        else F(state,0x60)=-hero->bank;
+            ApproachValue((float *)(state+0x60),-hero->stick_y,g_vehicle_bank_approach_rate*1.44f);
+        else F(state,0x60)=-hero->stick_y;
         step=(F(state,0x60)*0.01745329424738884f)*g_vehicle_turn_step_scale;
         if (math_fabs(F(state,0x60))>0.2f) {
             value=fast_subtract_rotations(step,F(state,0x14));
@@ -105,7 +104,7 @@ void vehicle_update_steering_pal(SteeringObject *object,char *state,float input_
             if (value>bound) value=bound;
             else if (value<-bound) value=-bound;
             ApproachValue((float *)(state+0x44),value,
-                         g_vehicle_tick_turn_scale*(g_hero_state.tick_scale*6.981318e-06f));
+                         g_vehicle_tick_turn_scale*(g_hero.stick_magnitude*6.981318e-06f));
             F(state,0x14)=FastAddRotations(F(state,0x14),F(state,0x44));
         } else {
             math_approach_with_velocity((float *)(state+0x14),0.0f,(float *)(state+0x44),

@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawSegmentedBeamsVars {
+    /* 0x00 */ u8 pad_00[0x8C];
+    /* 0x8C */ f32 unk_8C;
+} DrawSegmentedBeamsVars;
+
 typedef int Vector128 __attribute__((mode(TI)));
 
 typedef struct { unsigned char pad[0x70]; long f70,f78,f80,f88; } QuadPacket;
@@ -39,7 +45,7 @@ static __inline__ void BeamFadeEnds(BeamPacket *packet,unsigned int rgb,const in
 void DrawSegmentedBeams(Moby *object)
 {
     BeamWorkspace local;
-    char *state=object->pvars;
+    DrawSegmentedBeamsVars *state=object->pvars;
     unsigned int faded,rgb,endColor;
     float alpha;
     unsigned int alphaByte,sourceColor;
@@ -74,7 +80,7 @@ void DrawSegmentedBeams(Moby *object)
             int index=segment;
             BeamFadeEnds(&local.packet,rgb,&segment);
             for(i=0;i<4;i++) {
-                local.packet.view.uv[i][0]=g_beam_l18_uv_table[i][0]+*(float *)(state+0x8c);
+                local.packet.view.uv[i][0]=g_beam_l18_uv_table[i][0]+state->unk_8C;
                 local.packet.view.uv[i][1]=g_beam_uv_v_coords[i*2];
             }
             FastVecSub(&local.scratch,&local.start,&local.firstSide);
@@ -117,7 +123,7 @@ void DrawSegmentedBeams(Moby *object)
         }
         }
     }
-    *(float *)(state+0x8c)+=g_beam_uv_scroll_step;
-    if(*(float *)(state+0x8c)>1.0f) *(float *)(state+0x8c)-=2.0f;
-    if(*(float *)(state+0x8c)<-1.0f) *(float *)(state+0x8c)+=2.0f;
+    state->unk_8C+=g_beam_uv_scroll_step;
+    if(state->unk_8C>1.0f) state->unk_8C-=2.0f;
+    if(state->unk_8C<-1.0f) state->unk_8C+=2.0f;
 }

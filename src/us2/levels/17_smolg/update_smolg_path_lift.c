@@ -56,7 +56,7 @@ typedef struct {
     u8 pad75[0x88 - 0x75];
     Moby *owner;                 
 } SoundVoice;
-extern Hero g_hero_state;
+extern Hero g_hero;
 extern SoundRecord g_sound_state[];
 extern LiftPath *g_path_l17_table[];
 extern int g_pad_held_flags[];
@@ -103,7 +103,7 @@ void UpdateSmolgPathLift_us2(Moby *moby)
     case 0:
         /* Waiting at one end. */
         vars->sound = -1;
-        if (g_hero_state.ground_moby == moby && g_hero_state.grounded_frames) {
+        if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
             if (vars->needs_trigger && !flag_is_third_pending_set(moby))
                 goto finish;
             TryClaimNotice(8, 0x12EC, 1);
@@ -125,10 +125,10 @@ void UpdateSmolgPathLift_us2(Moby *moby)
                 break;
             }
         }
-        if (moby->position.f[2] + 10.0f < g_hero_state.moby->position.f[2] && vars->at_last) {
+        if (moby->position.f[2] + 10.0f < g_hero.moby->position.f[2] && vars->at_last) {
             qcopy(&moby->position, &path->points[0]);
             vars->at_last = 0;
-        } else if (g_hero_state.moby->position.f[2] < moby->position.f[2] - 10.0f && !vars->at_last) {
+        } else if (g_hero.moby->position.f[2] < moby->position.f[2] - 10.0f && !vars->at_last) {
             qcopy(&moby->position, &path->points[path->count - 1]);
             vars->at_last = 1;
             moby->position.f[2] += 0.2f;
@@ -164,8 +164,8 @@ void UpdateSmolgPathLift_us2(Moby *moby)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
         if (hero_is_on_moby(moby)) {
-            g_hero_state.f212 = 4;
-            g_hero_state.f214 = 4;
+            g_hero.f212 = 4;
+            g_hero.f214 = 4;
             platform_attach_path_to_lift(moby);
             if (!vars->has_record) {
                 float *record = cam_alloc_override_slot(5);
@@ -232,8 +232,8 @@ void UpdateSmolgPathLift_us2(Moby *moby)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
         if (hero_is_on_moby(moby)) {
-            g_hero_state.f212 = 4;
-            g_hero_state.f214 = 4;
+            g_hero.f212 = 4;
+            g_hero.f214 = 4;
             platform_attach_path_to_lift(moby);
             if (!vars->has_record) {
                 float *record = cam_alloc_override_slot(5);

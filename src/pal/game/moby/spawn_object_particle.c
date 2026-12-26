@@ -2,6 +2,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpawnObjectParticleVars {
+    /* 0x00 */ u8 pad_00[0x4C];
+    /* 0x4C */ s32 unk_4C;
+    /* 0x50 */ s32 unk_50;
+} SpawnObjectParticleVars;
+
 /* One of the 300 0x50-byte particles at D_0022C9A0 (see func_00329328). */
 typedef struct {
     float pos[4];
@@ -33,7 +40,7 @@ void SpawnObjectParticle_pal(Moby *self, float size, float *pos)
 {
     float offset[4];
     Particle290 *base = g_object_particles;
-    char *state = self->pvars;
+    SpawnObjectParticleVars *state = self->pvars;
     Particle290 *p;
     Particle290 *record;
     int i, grey;
@@ -46,13 +53,13 @@ void SpawnObjectParticle_pal(Moby *self, float size, float *pos)
         record = p;
         grey = math_random_int_range(96, 128);
         p->color2 = p->color = grey + ((grey << 7) & 0xFF00) + ((grey << 14) & 0xFF0000);
-        p->kind = *(int *)(state + 0x50) % 2 + 1;
+        p->kind = state->unk_50 % 2 + 1;
         p->life = p->duration = (((int)(math_random_int_range(50, 60)) * 5 + 2) / 6);
         p->size = size;
         p->spin = math_random_signed_float_range(180.0f, 720.0f) * 0.0003490659f;
         p->angle = math_random_angle();
         p->owner = self;
-        ++*(int *)(state + 0x4C);
+        ++state->unk_4C;
         if (pos[3] == -1.0f) {
             vec_clear_128(offset);
             offset[3] = 1.0f;
@@ -67,7 +74,7 @@ void SpawnObjectParticle_pal(Moby *self, float size, float *pos)
         p->pos[2] += math_random_float_range(-0.015f, 0.015f);
         vec_clear_128(p->velocity);
         p->velocity[2] = math_random_float_range(0.01f, 0.015f);
-        ++*(int *)(state + 0x50);
+        ++state->unk_50;
         break;
     }
 }

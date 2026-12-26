@@ -1,6 +1,28 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct Moby5Vars {
+    /* 0x00 */ u8 pad_00[0x37C];
+    /* 0x37C */ s32 unk_37C;
+} Moby5Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct OrbitVars {
+    /* 0x00 */ u8 pad_00[0x128];
+    /* 0x128 */ f32 unk_128;
+    /* 0x12C */ u8 pad_12C[0x8];
+    /* 0x134 */ f32 unk_134;
+    /* 0x138 */ f32 unk_138;
+    /* 0x13C */ u8 pad_13C[0x210];
+    /* 0x34C */ s16 unk_34C;
+    /* 0x34E */ s16 unk_34E;
+    /* 0x350 */ u8 pad_350[0x9C];
+    /* 0x3EC */ s32 unk_3EC;
+    /* 0x3F0 */ u8 pad_3F0[0x50];
+    /* 0x440 */ void *child;
+} OrbitVars;
+
 /* Small-data file: these bodies reach their globals through $gp / the
  * one-instruction model, so they only reproduce at -G8. */
 
@@ -16,13 +38,13 @@ extern void ref_L22_003A3C70_00(void *, int, int, int);
    counts down the timer at pvars +0x37C and runs two further helpers, one of them on pvars
    +0x464. */
 void moby_update_timed(Moby *moby) {
-    char *pvars = moby->pvars;
+    Moby5Vars *pvars = moby->pvars;
     unsigned short *age;
-    ref_L22_003A1E50_00(moby, pvars + 0x50);
+    ref_L22_003A1E50_00(moby, (char *)pvars + 0x50);
     age = (unsigned short *)&moby->state_time;
     if (*age <= 0xFFFE) (*age)++;
-    if (*(int *)(pvars + 0x37C) != 0) *(int *)(pvars + 0x37C) = *(int *)(pvars + 0x37C) - 1;
-    ref_L22_003A1E50_01(pvars + 0x464);
+    if (pvars->unk_37C != 0) pvars->unk_37C = pvars->unk_37C - 1;
+    ref_L22_003A1E50_01((char *)pvars + 0x464);
     ref_L22_003A1E50_01(g_flying_enemy_spawn_blocked);
 }
 
@@ -86,7 +108,7 @@ extern void ref_L22_003A45F0_01(void *, int, int, int);               /* func_00
    child. The child always receives the ship's playback speed. */
 void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int flags, float default_anim_speed) {
     Moby *obj = moby;
-    char *pvars = moby->pvars;
+    OrbitVars *pvars = moby->pvars;
     char *child;
     float anim_speed;
     float max_accel;
@@ -97,8 +119,8 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
     float g1;
 
     if (flags & 1) {
-        if (*(short *)(pvars + 0x34E) == 0) {
-            *(int *)(pvars + 0x3EC) = obj->next_seq;
+        if (pvars->unk_34E == 0) {
+            pvars->unk_3EC = obj->next_seq;
             if (anim_id == 11) {
                 max_accel = g_orbit_param_c * 0.00027777778f;
                 max_speed = g_orbit_param_d * 0.016666668f;
@@ -106,7 +128,7 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
                 max_turn_speed = g_orbit_param_f * 0.00029088825f;
                 ref_L22_003A45F0_00(obj, max_accel, max_speed, max_turn_accel, max_turn_speed);
                 obj->anim_speed = 1.5f;
-                *(float *)(pvars + 0x138) = 0.5f;
+                pvars->unk_138 = 0.5f;
             } else {
                 max_accel = g_orbit_param_a * 0.00027777778f;
                 max_speed = g_orbit_param_b * 0.016666668f;
@@ -114,30 +136,30 @@ void orbit_update(Moby *moby, int anim_id, int anim_frame, int blend_frames, int
                 max_turn_speed = g_orbit_param_f * 0.00029088825f;
                 ref_L22_003A45F0_00(obj, max_accel, max_speed, max_turn_accel, max_turn_speed);
                 obj->anim_speed = 1.3f;
-                *(float *)(pvars + 0x138) = 0.33333334f;
+                pvars->unk_138 = 0.33333334f;
             }
 
-            g0 = *(float *)(pvars + 0x128);
-            g1 = *(float *)(pvars + 0x134);
+            g0 = pvars->unk_128;
+            g1 = pvars->unk_134;
             g0 = g0 + g0;
             g1 = g1 * 8.0f;
-            *(float *)(pvars + 0x128) = g0;
-            *(float *)(pvars + 0x134) = g1;
+            pvars->unk_128 = g0;
+            pvars->unk_134 = g1;
             if (obj->next_seq != anim_id) {
                 ref_L22_003A45F0_01(obj, anim_id, anim_frame, blend_frames);
             }
         }
     }
-    if (*(short *)(pvars + 0x34C) != 0) {
+    if (pvars->unk_34C != 0) {
         return;
     }
     if (obj->next_seq < 11 || obj->next_seq > 12) {
         obj->anim_speed = default_anim_speed;
     }
     anim_speed = obj->anim_speed;
-    *(float *)(*(char **)(pvars + 0x440) + 0x48) = anim_speed;
+    *(float *)(((char *)pvars->child) + 0x48) = anim_speed;
     if (flags & 2) {
-        child = *(char **)(pvars + 0x440);
+        child = pvars->child;
         if (child != 0) {
             ref_L22_003A45F0_01(child, anim_id, anim_frame, blend_frames);
         }

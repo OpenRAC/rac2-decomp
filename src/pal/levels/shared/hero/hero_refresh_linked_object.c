@@ -1,9 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern float g_hero_linked_object_values __attribute__((sda));
 extern char g_hero_linked_object_params[];
-extern char g_hero_velocity[];
 extern int g_control_mode_option;
 extern float g_cam_rotation_param;
 extern int g_hero_locked_flag;
@@ -24,7 +24,7 @@ extern void weapon_reset_view_state_pal(char *);
 void hero_refresh_linked_object_pal(char *object)
 {
     char local[16];
-    char *hero = g_hero_velocity;
+    char *hero = g_hero.motion.platform_carry;
     char *self = object;
     char *parameters = g_hero_linked_object_params;
     float value = (&g_hero_linked_object_values)[g_control_mode_option];

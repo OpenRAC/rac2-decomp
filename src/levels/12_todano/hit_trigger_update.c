@@ -28,7 +28,7 @@ void hit_trigger_update(Moby *a0) {
             func_3248E0(a0, 2, -1);
             func_00364DF8(0, 0, a0);
         }
-        a0->hit_slot = 0xFF;
+        a0->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         func_333240(a0, &g_hit_trigger_param_c, &g_hit_trigger_param_b, &g_hit_trigger_param_a, 0xFFFF, 0, g_hit_trigger_value, 0,

@@ -23,14 +23,16 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/robot.h"
 
-struct Vec3 { f32 x; f32 y; f32 z; };
-struct Vec4 { f32 x; f32 y; f32 z; f32 w; };
+typedef struct Vec3 { f32 x; f32 y; f32 z; } Vec3;
+typedef struct Vec4 { f32 x; f32 y; f32 z; f32 w; } Vec4;
 
 extern void *cam_moby_create(void *, s32, s16, s32, void *, void *, void *, s32, f32, f32);
-extern void FastVecAdd(struct Vec3 *, struct Vec3 *, struct Vec4 *);
-extern void vec_scale_to_length(struct Vec4 *, void *, f32);
-extern void matrix_mul_vec3(struct Vec3 *, struct Vec3 *, void *);
+extern void FastVecAdd(Vec3 *, Vec3 *, Vec4 *);
+extern void vec_scale_to_length(Vec4 *, void *, f32);
+extern void matrix_mul_vec3(Vec3 *, Vec3 *, void *);
 extern f32 FastCos(f32);
 extern f32 FastSin(f32);
 extern f32 math_random_float_range(f32, f32);
@@ -40,9 +42,9 @@ extern s32 g_ground_check_inhibit;
 
 /* Throws out eight pieces of debris in random directions when the robot enemy is destroyed. */
 void robot_spawn_death_debris(void *moby) {
-    struct Vec4 direction;
-    struct Vec3 velocity;
-    void *vars;
+    Vec4 direction;
+    Vec3 velocity;
+    HoveringRobotVars *vars;
     void *piece;
     f32 angle;
     f32 speed;
@@ -51,7 +53,7 @@ void robot_spawn_death_debris(void *moby) {
     s32 i;
 
     vars = (*(void **)((s8 *)(moby) + (0x68)));
-    vec_scale_to_length(&direction, (s8 *)vars + 0xE0, 0.05000000447034836f);
+    vec_scale_to_length(&direction, vars->reaction.velocity, 0.05000000447034836f);
     for (i = 0; i < 0xF; i++) {
         if (!(((0x7F8 >> i) ^ 1) & 1)) {
             angle = math_random_angle();

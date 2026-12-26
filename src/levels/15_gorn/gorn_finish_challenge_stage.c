@@ -1,5 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ChallengeStageVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ u8 pad_24[0x2C];
+    /* 0x50 */ s32 timer_50;
+    /* 0x54 */ u8 pad_54[0x18];
+    /* 0x6C */ s32 timer_6C;
+} ChallengeStageVars;
+
 extern char *g_moby_base;
 extern char g_sound_state[];
 
@@ -29,8 +40,8 @@ extern int request_begin_slot(int,int,int,int,int);
 /* Ends a Gorn challenge stage: stops its sound, pays the reward, shows the reward panel and then picks the next menu entry. */
 void gorn_finish_challenge_stage(Moby *moby, int stage_num)
 {
-    char *vars = moby->pvars;
-    char *target_moby = g_moby_base + (*(int *)(vars + 0x20) << 8);
+    ChallengeStageVars *vars = moby->pvars;
+    char *target_moby = g_moby_base + (vars->unk_20 << 8);
     GornData *data = *(GornData **)(target_moby + 0x68);
     int sound_id = data->id;
     if (sound_id != -1) {
@@ -42,7 +53,7 @@ void gorn_finish_challenge_stage(Moby *moby, int stage_num)
     if (g_challenge_mode == 2) {
         return;
     }
-    if (!fast_dec_word_timer(vars + 0x6C)) {
+    if (!fast_dec_word_timer(&vars->timer_6C)) {
         return;
     }
     if (g_challenge_menu_data && !g_gorn_stage_finished_flag) {
@@ -62,13 +73,13 @@ void gorn_finish_challenge_stage(Moby *moby, int stage_num)
         MemcardSave(0, -1);
     }
     hero_set_state_value_c(1);
-    if (!fast_dec_word_timer(vars + 0x50)) {
+    if (!fast_dec_word_timer(&vars->timer_50)) {
         if (g_pad_held_flags & 0x40) {
             g_gorn_stage_finished_flag = 0;
-            *(int *)(vars + 0x50) = 5400;
+            vars->timer_50 = 5400;
             FadeToBlack(30);
             hero_set_state_value_c(0);
-            *(int *)(vars + 0x6C) = 120;
+            vars->timer_6C = 120;
             if (g_challenge_completed_a[0]) {
                 if (D_L15_001B1520_4[1] && D_L15_001B1520_4[2]) {
                     g_gorn_selected_challenge = 3;
@@ -86,6 +97,6 @@ void gorn_finish_challenge_stage(Moby *moby, int stage_num)
             request_begin_slot(3, 1, 4, 0, 0);
         }
     } else {
-        *(int *)(vars + 0x50) = 5400;
+        vars->timer_50 = 5400;
     }
 }

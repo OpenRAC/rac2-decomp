@@ -1,11 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 extern char g_brawler_target_position[] SDATA(D_L02_001B03F0);
 extern char *g_moby_l02_pool;
-typedef struct { char pad[0x80]; float x, y; } HeroPosition;
-extern HeroPosition g_hero_state;
 extern char *CreateMoby(int);
 extern void func_002A0F48(void *);
 extern void moby_transform_joint_point(void *, int, void *);
@@ -52,8 +51,8 @@ void ReinitializeActorAndChild_pal(char *actor, int alternate) {
     }
     moby_transform_joint_point(actor, 0, transform);
     qcopy(CHILD + 0x10, &transform[3]);
-    *(float *)(actor + 0xF8) = fast_arc_tan(g_hero_state.x - *(float *)(actor + 0x10), g_hero_state.y - *(float *)(actor + 0x14));
-    ((ActorFlags *)CHILD)->heading = fast_arc_tan(g_hero_state.x - *(float *)(actor + 0x10), g_hero_state.y - *(float *)(actor + 0x14));
+    *(float *)(actor + 0xF8) = fast_arc_tan(g_hero.motion.pos[0] - *(float *)(actor + 0x10), g_hero.motion.pos[1] - *(float *)(actor + 0x14));
+    ((ActorFlags *)CHILD)->heading = fast_arc_tan(g_hero.motion.pos[0] - *(float *)(actor + 0x10), g_hero.motion.pos[1] - *(float *)(actor + 0x14));
     func_PAL_002A0F68(CHILD);
     func_002A0F48(CHILD);
     func_002A10E8(CHILD);

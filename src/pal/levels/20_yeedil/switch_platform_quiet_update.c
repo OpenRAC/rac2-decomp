@@ -2,6 +2,17 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilSwitchPlatformVars {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ u8 pad_04[0x4];
+    /* 0x08 */ f32 acceleration;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ s32 unk_14;
+} YeedilSwitchPlatformVars;
+
 extern void moby_set_state(int, int, int);
 extern int flag_set_first_pending(char *);
 extern int flag_is_third_pending_set(char *);
@@ -18,7 +29,7 @@ extern unsigned char g_moby_group_flags[];
 /* Updates a platform that rises when a switch is pressed, like the one above but silent. (PAL) */
 void switch_platform_quiet_update_pal(Moby *moby) {
     static void * volatile tab[] = { &&c0, &&c1, &&c2, &&c3, &&c4 };
-    char *state;
+    YeedilSwitchPlatformVars *state;
     unsigned char sel;
 
     sel = moby->state;
@@ -28,7 +39,7 @@ void switch_platform_quiet_update_pal(Moby *moby) {
     }
     goto *jtbl_002B5980[sel];
 c0:
-    *(float *)(state + 0x10) = moby->position[0];
+    state->unk_10 = moby->position[0];
     moby_set_state(moby, 1, -1);
     goto out;
 c1:
@@ -39,12 +50,12 @@ c1:
     goto out;
 c2:
     if (flag_set_first_pending(moby) != 0) {
-        *(int *)(state + 0x14) = 0;
+        state->unk_14 = 0;
     }
-    math_step_value_toward_target(moby->position, state + 0x14,
-                  *(float *)(state + 0x10) - *(float *)(state + 0x0),
-                  *(float *)(state + 0x8), *(float *)(state + 0x8),
-                  *(float *)(state + 0xC));
+    math_step_value_toward_target(moby->position, &state->unk_14,
+                  state->unk_10 - state->unk_00,
+                  state->acceleration, state->acceleration,
+                  state->unk_0C);
     goto out;
 c3:
     if (flag_is_third_pending_set(moby) == 0) {
@@ -54,11 +65,11 @@ c3:
     goto out;
 c4:
     if (flag_set_first_pending(moby) != 0) {
-        *(int *)(state + 0x14) = 0;
+        state->unk_14 = 0;
     }
-    math_step_value_toward_target(moby->position, state + 0x14, *(float *)(state + 0x10),
-                  *(float *)(state + 0x8), *(float *)(state + 0x8),
-                  *(float *)(state + 0xC));
+    math_step_value_toward_target(moby->position, &state->unk_14, state->unk_10,
+                  state->acceleration, state->acceleration,
+                  state->unk_0C);
     goto out;
 end:
 out:

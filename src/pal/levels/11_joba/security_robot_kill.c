@@ -3,6 +3,24 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaSecurityRobotVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ u8 pad_24[0x28D];
+    /* 0x2B1 */ u8 unk_2B1;
+    /* 0x2B2 */ u8 unk_2B2;
+    /* 0x2B3 */ u8 pad_2B3[0x1D];
+    /* 0x2D0 */ f32 unk_2D0;
+    /* 0x2D4 */ f32 unk_2D4;
+    /* 0x2D8 */ f32 unk_2D8;
+    /* 0x2DC */ u8 pad_2DC[0x74];
+    /* 0x350 */ s32 unk_350;
+    /* 0x354 */ s32 unk_354;
+    /* 0x358 */ u8 pad_358[0xE];
+    /* 0x366 */ s16 unk_366;
+} JobaSecurityRobotVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern void arena_add_waiting_fighter(s32 a0, int a1);
@@ -22,33 +40,33 @@ void security_robot_deactivate(char *a0);
    manager, resets the 0x2B0 rig and leaves the object in its dead state. */
 void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
 {
-    char *state = object->pvars;
+    JobaSecurityRobotVars *state = object->pvars;
     char *rig;
     TI128 vector;
     float rig_scale;
 
-    *(s32 *)(state + 0x20) = 0;
-    if (*(s16 *)(state + 0x366) == 1)
+    state->unk_20 = 0;
+    if (state->unk_366 == 1)
         arena_add_waiting_fighter((s32)object->parent, 0xD98);
-    *(s16 *)(state + 0x366) = 0;
-    *(s32 *)(state + 0x350) = 0;
-    if (*(s32 *)(state + 0x354) != 0) {
-        vector = *(TI128 *)((char *)(long)*(s32 *)(state + 0x354) + 0x10);
+    state->unk_366 = 0;
+    state->unk_350 = 0;
+    if (state->unk_354 != 0) {
+        vector = *(TI128 *)((char *)(long)state->unk_354 + 0x10);
         security_robot_destroy_held_item_pal(object, &vector);
     }
-    if (*(u8 *)(state + 0x2B1) == 0) {
-        rig = state + 0x2B0;
+    if (state->unk_2B1 == 0) {
+        rig = (char *)state + 0x2B0;
         FastMemSet(rig, 0, 0x40);
         AttachManipulator(object, 3, rig);
         rig_scale = 1.0e-4f;
-        *(u8 *)(state + 0x2B2) = 1;
-        *(f32 *)(state + 0x2D8) = rig_scale;
-        *(f32 *)(state + 0x2D4) = rig_scale;
-        *(f32 *)(state + 0x2D0) = rig_scale;
+        state->unk_2B2 = 1;
+        state->unk_2D8 = rig_scale;
+        state->unk_2D4 = rig_scale;
+        state->unk_2D0 = rig_scale;
         vec_random_direction((char *)&vector, 0.020000001f, 0.060000002f);
         part_spawn_masked_debris_pal(object, 0x20, (char *)&vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
-    object->flags &= ~0x1000;
+    object->flags &= ~MOBY_IS_TARGET;
     object->collision = 0;
     if (skip_anim == 0)
         moby_set_anim_type_three_pal(object, 0, -1);

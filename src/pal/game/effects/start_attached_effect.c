@@ -63,8 +63,8 @@ int StartAttachedEffect_pal(Moby *self, int index, int arg)
     if (!(g_movie_seen_flags[kind] & 8)) return result;
     alternate = 0;
     if (EffectAlternate(kind) || EffectThird(kind)) alternate = 1;
-    if (*(short *)(self->pclass + 0x46) != 5) return 1;
-    if (!(self->flags & 0x1000)) return 1;
+    if (self->pclass->type != MOBY_TYPE_CREATURE) return 1;
+    if (!(self->flags & MOBY_IS_TARGET)) return 1;
     if ((signed char)self->state < 0) return 1;
     if (!self->collision) return 1;
     health = moby_get_private_value_0(self);

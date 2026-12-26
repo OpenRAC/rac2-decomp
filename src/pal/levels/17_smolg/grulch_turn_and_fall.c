@@ -2,10 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/grulch.h"
 typedef int Quad __attribute__((mode(TI)));
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
 extern float g_grulch_frame_scalar __attribute__((sda));
 typedef struct { char pad[0x18]; void *object; } Contact;
 extern Contact g_collision_l17_result;
@@ -24,43 +22,43 @@ extern int moby_transform_point_and_rotation_by_parent(void *,void *,void *,void
 void grulch_turn_and_fall_pal(Moby *obj) {
     float rot_out[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
-    char *state=obj->pvars;
+    GrulchVars *state=obj->pvars;
     char *target;
     float ground, angle, frame;
     int frames;
-    if(B(obj,0x20)==4 && B(obj,0x42)==9) {
-        target=*(char **)(state+0x408);
-        angle=fast_arc_tan(F(target,0x10)-F(obj,0x10),F(target,0x14)-F(obj,0x14));
-        angle=FastAddRotations(angle,F(state,0x414));
-        MobySpringTurn(obj,state+0x410,angle,0.05f,0.3f,0.12566373f);
+    if(obj->state==4 && obj->seq==9) {
+        target=state->target_408;
+        angle=fast_arc_tan(*(float *)((u8 *)target + 0x10)-obj->position[0],*(float *)((u8 *)target + 0x14)-obj->position[1]);
+        angle=FastAddRotations(angle,state->angle);
+        MobySpringTurn(obj,(char *)state+0x410,angle,0.05f,0.3f,0.12566373f);
         frames=FloatToInt(g_grulch_frame_scalar*1024.0f);
         frame=g_grulch_frame_scalar;
-        I(state,0x140)=frames;
-        F(state,0x144)=frame;
-        coll_probe_ahead_of_moby_pal(obj,state+0x140);
-        if(I(state,0x444)!=-1) path_push_point_away(I(state,0x444),obj->position,obj->position,g_grulch_frame_scalar);
-    } else if(B(obj,0x20)==5) {
-        target=*(char **)(state+0x408);
-        angle=fast_arc_tan(F(target,0x10)-F(obj,0x10),F(target,0x14)-F(obj,0x14));
-        angle=FastAddRotations(angle,F(state,0x414));
-        MobySpringTurn(obj,state+0x410,angle,0.05f,0.3f,0.12566373f);
+        state->frames=frames;
+        state->frame=frame;
+        coll_probe_ahead_of_moby_pal(obj,&state->frames);
+        if(state->unk_444!=-1) path_push_point_away(state->unk_444,obj->position,obj->position,g_grulch_frame_scalar);
+    } else if(obj->state==5) {
+        target=state->target_408;
+        angle=fast_arc_tan(*(float *)((u8 *)target + 0x10)-obj->position[0],*(float *)((u8 *)target + 0x14)-obj->position[1]);
+        angle=FastAddRotations(angle,state->angle);
+        MobySpringTurn(obj,(char *)state+0x410,angle,0.05f,0.3f,0.12566373f);
     }
-    if(I(state,0x420)) {
+    if(state->unk_420) {
         *(Quad *)rot_out=0;
-        moby_transform_point_and_rotation_by_parent(obj,*(void **)(state+0x420),obj->position,obj->rot,obj->position,rot_out);
-        F(obj,0xf8)=rot_out[2];
+        moby_transform_point_and_rotation_by_parent(obj,(void *)state->unk_420,obj->position,obj->rot,obj->position,rot_out);
+        obj->rot[2]=rot_out[2];
     }
-    F(state,0x424)+=0.008f;
-    F(obj,0x18)-=F(state,0x424)-2.0f;
+    state->unk_424+=0.008f;
+    obj->position[2]-=state->unk_424-2.0f;
     ground=coll_probe_ground_height_below(obj->position,0,0.5f);
-    F(obj,0x18)-=2.0f;
-    if(F(obj,0x18)<ground) {
-        if(g_collision_l17_result.object && moby_get_private_value_2(g_collision_l17_result.object)) I(state,0x420)=(int)g_collision_l17_result.object;
-        else if(I(state,0x420)) I(state,0x420)=0;
-        F(obj,0x18)=ground; F(state,0x424)=0;
-        if(I(state,0x420)) {
+    obj->position[2]-=2.0f;
+    if(obj->position[2]<ground) {
+        if(g_collision_l17_result.object && moby_get_private_value_2(g_collision_l17_result.object)) state->unk_420=(int)g_collision_l17_result.object;
+        else if(state->unk_420) state->unk_420=0;
+        obj->position[2]=ground; state->unk_424=0;
+        if(state->unk_420) {
             *(Quad *)rot=*(Quad *)obj->rot; *(Quad *)rot_out=*(Quad *)(g_rotation_template_quad);
-            mat_build_axis_angle_rotation(rot_out,rot,F(obj,0xf8));
+            mat_build_axis_angle_rotation(rot_out,rot,obj->rot[2]);
         }
     }
 }

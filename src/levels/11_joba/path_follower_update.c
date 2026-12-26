@@ -16,7 +16,7 @@ void path_l11_follower_update(u8 *moby_arg) {
     switch (moby->state) {
     case 0:
         if (*(s32 *)vars == -1) {
-            moby->flags |= 2;
+            moby->flags |= MOBY_NO_UPDATE;
             break;
         }
         moby->update_dist = 255;

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 
 extern u8 g_music_stream_state[];
-extern u8 g_hero_state[];
 extern void moby_explode(u8 *a0, int a1, int a2);
 
 /* Runs the explosion routine for the object and makes it fully visible. */

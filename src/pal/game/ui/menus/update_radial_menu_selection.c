@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_0028D738, the PAL copy of func_0028CCE0: the same C, where rename func_002A9588 becomes func_PAL_002A9FA0. */
 #include "common.h"
+#include "structs/hero.h"
 
 extern void menu_set_state_word_three(void);
 extern float square_root(float);
@@ -11,8 +12,6 @@ extern void menu_advance_state_in_mode_seven(void);
 extern int hud_close_element_by_key(int);
 typedef struct { char pad0[0x148]; float x, y; char pad150[0x70]; int held, pressed, released, mode; } RadialInput;
 extern RadialInput g_pad_state;
-typedef struct { char pad0[0x24E4]; int choice; } RadialState;
-extern RadialState g_hero_state;
 extern short g_weapon_wheel_slot_state, g_weapon_wheel_slot_six, g_weapon_wheel_slot_five, g_weapon_wheel_slot_seven;
 extern int g_radial_slot_count __attribute__((sda));
 extern int g_radial_menu_page_index;
@@ -85,18 +84,18 @@ reset_selection:
     if (!(g_pad_state.held & 0x10)) {
         if (g_pad_state.released & 0x10) {
             int current = selector->selected;
-            if (current == -1) g_hero_state.choice = 0;
-            else g_hero_state.choice = g_radial_menu_pages[g_radial_menu_page_index][current * 7 + 6];
+            if (current == -1) g_hero.antenna_flash_request = 0;
+            else g_hero.antenna_flash_request = g_radial_menu_pages[g_radial_menu_page_index][current * 7 + 6];
         }
         if (g_weapon_wheel_enabled) menu_advance_state_in_mode_seven();
         if (*fade) --*fade;
     } else if (*fade < 8) ++*fade;
-    if (g_hero_state.choice == 6 && !g_weapon_wheel_slot_six)
-        g_hero_state.choice = 0;
-    if (g_hero_state.choice == 7 && !g_weapon_wheel_slot_seven)
-        g_hero_state.choice = 0;
-    if (g_hero_state.choice == 5 && !g_weapon_wheel_slot_five)
-        g_hero_state.choice = 0;
+    if (g_hero.antenna_flash_request == 6 && !g_weapon_wheel_slot_six)
+        g_hero.antenna_flash_request = 0;
+    if (g_hero.antenna_flash_request == 7 && !g_weapon_wheel_slot_seven)
+        g_hero.antenna_flash_request = 0;
+    if (g_hero.antenna_flash_request == 5 && !g_weapon_wheel_slot_five)
+        g_hero.antenna_flash_request = 0;
     if (!*fade) {
         g_weapon_wheel_selected = selector->selected;
         g_weapon_wheel_state = selector->state;

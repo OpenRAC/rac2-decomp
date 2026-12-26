@@ -39,6 +39,7 @@ void burst_on_hit_update_pal(char *moby)
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern int cam_moby_update(char *);
 extern void moby_set_state(char *, int, int);
 extern void DeleteMoby(char *);
@@ -67,7 +68,6 @@ void flying_fragment_update_pal(Moby *moby)
 
 typedef unsigned int NotakQuad __attribute__((mode(TI)));
 extern char g_sound_state[];
-extern char g_hero_position[];
 /* Keep this absolute address as one assembler macro under -G0. */
 extern char g_effect_vector[] __attribute__((sda));
 extern int func_0035CBA0(char *, int, int);
@@ -118,7 +118,7 @@ void particle_l06_emitter_update_pal(Moby *moby)
         *(int *)(vars + 8) = -1;
         break;
     case 1:
-        if (vec_distance_xy(moby->position, g_hero_position) < 32.0f) {
+        if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
             part_emit_facing_pal(moby);
         }
         if (fast_dec_word_timer(vars + 4)) {

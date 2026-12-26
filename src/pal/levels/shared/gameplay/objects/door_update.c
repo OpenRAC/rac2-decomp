@@ -32,7 +32,7 @@ extern float g_flare_wave_speed __attribute__((sda));
 extern float g_flare_wave_amplitude __attribute__((sda));
 extern float g_flare_z_offset __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
-extern u8 g_moby_group_flags[], g_hero_state[];
+extern u8 g_moby_group_flags[], g_hero[];
 extern int g_current_map_index;
 extern void FastMemSet(void *destination, int value, int size);
 extern unsigned long GetEffectTextureDescriptor(int texture);
@@ -151,10 +151,10 @@ void door_update_pal(Moby *object)
     half = (data->upper - data->lower) * 0.5f;
     phase = FastCos(fast_subtract_rotations(data->phase, 3.1415927410125732f));
     object->position[2] = data->lower + (phase * half + half);
-    if (g_hero_state[0x22b4] == 4 ||
-        (*(int *)(g_hero_state + 0x229c) != 20 && *(int *)(g_hero_state + 0x229c) != 25 &&
-         *(int *)(g_hero_state + 0x2294) != 0x39 && *(int *)(g_hero_state + 0x2294) != 0x78 &&
-         *(int *)(g_hero_state + 0x2294) != 0x79))
+    if (g_hero[0x22b4] == 4 ||
+        (*(int *)(g_hero + 0x229c) != 20 && *(int *)(g_hero + 0x229c) != 25 &&
+         *(int *)(g_hero + 0x2294) != 0x39 && *(int *)(g_hero + 0x2294) != 0x78 &&
+         *(int *)(g_hero + 0x2294) != 0x79))
         data->phase = FastAddRotations(data->phase, data->rate);
     data->rate = rate;
     if (g_frame_l08_counter != g_flare_last_frame) {
@@ -175,7 +175,7 @@ void door_update_pal(Moby *object)
         g_flare_quad_count = 0;
     }
     qcopy(position, object->position);
-    position[3] = (object->scale * 11.319999694824219f) / *(float *)(object->pclass + 0x24);
+    position[3] = (object->scale * 11.319999694824219f) / object->pclass->scale;
     if (fast_bsphere_check(position, (float)object->draw_dist) != -1) {
         gfx_add_draw_callback_first(DrawLayeredDoorQuads, object);
         g_flare_last_moby = object;

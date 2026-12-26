@@ -1,6 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DobboTargetMarkerVars {
+    /* 0x00 */ u8 pad_00[0x330];
+    /* 0x330 */ f32 unk_330[4];
+    /* 0x340 */ u8 pad_340[0xE2];
+    /* 0x422 */ s16 unk_422;
+    /* 0x424 */ u8 pad_424[0x10];
+    /* 0x434 */ f32 unk_434;
+    /* 0x438 */ f32 radius;
+} DobboTargetMarkerVars;
+
 typedef struct { float u, v; } UV;
 typedef struct {
     float vertices[4][4];
@@ -27,10 +38,10 @@ void target_marker_draw(Moby *object)
     float position[4];
     OverlayPacket packet;
     float direction[4], adjusted[4];
-    unsigned char *state = object->pvars;
+    DobboTargetMarkerVars *state = object->pvars;
     float distance, radius, remaining;
     int i;
-    qcopy(position, state + 0x330);
+    qcopy(position, state->unk_330);
     position[2] += 0.01f;
     position[3] = 1.0f;
     packet.texture = GetEffectTextureDescriptor(11);
@@ -42,7 +53,7 @@ void target_marker_draw(Moby *object)
     FastVecSub(direction, g_camera_l09_position, position);
     distance = FastVecLength(direction);
     if (distance > 0.0f) {
-        radius = *(float *)(state + 0x438);
+        radius = state->radius;
         remaining = distance - 2.0f;
         if (remaining < radius) {
             radius = remaining;
@@ -60,23 +71,23 @@ void target_marker_draw(Moby *object)
     packet.uv[2].v = 0.0f;
     packet.uv[3].u = 0.0f;
     packet.uv[3].v = 0.0f;
-    if (*(s16 *)(state + 0x422) != 0) {
+    if (state->unk_422 != 0) {
         packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = 0x7F40407F;
     } else {
         packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = 0x40507F7F;
     }
     for (i = 0; i < 4; i++) {
-        FastVecScale(packet.vertices[i], D_L09_001B1240_gp[i], *(float *)(state + 0x434));
+        FastVecScale(packet.vertices[i], D_L09_001B1240_gp[i], state->unk_434);
         FastVecAdd(packet.vertices[i], packet.vertices[i], position);
     }
     draw_world_quad(&packet, 0, 0);
-    if (state[0x42B] != 0) {
+    if (((unsigned char *)state)[0x42B] != 0) {
         packet.texture = GetEffectTextureDescriptor(32);
         for (i = 0; i < 4; i++) {
             FastVecScale(packet.vertices[i], D_L09_001B1240_gp[i], 1.0f);
             FastVecAdd(packet.vertices[i], packet.vertices[i], position);
         }
         draw_world_quad(&packet, 0, 0);
-        state[0x42B] = 0;
+        ((unsigned char *)state)[0x42B] = 0;
     }
 }

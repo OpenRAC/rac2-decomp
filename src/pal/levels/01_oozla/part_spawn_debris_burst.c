@@ -3,6 +3,14 @@
  * constants rescaled and the particle lifetimes passed through the 5/6 scale. */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PartSpawnDebrisBurstVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} PartSpawnDebrisBurstVars;
+
 extern s32 g_debris_sprite_a __attribute__((sda));
 extern s32 g_debris_sprite_b __attribute__((sda));
 extern f32 g_debris_color_a_base __attribute__((sda));
@@ -40,7 +48,7 @@ void part_spawn_debris_burst_pal(Moby *moby) {
     f32 vel[4] __attribute__((aligned(16)));
     f32 accel[4] __attribute__((aligned(16)));
     f32 pos[4] __attribute__((aligned(16)));
-    u8 *state = moby->pvars;
+    PartSpawnDebrisBurstVars *state = moby->pvars;
     f32 yaw, pitch, speed, angle;
     s32 i, life_a, life_b, life_c;
     u8 *particle;
@@ -48,8 +56,8 @@ void part_spawn_debris_burst_pal(Moby *moby) {
     f32 *dest;
     vel[3]=g_debris_vel_w;
     accel[3]=g_debris_accel_w;
-    yaw=fast_arc_tan(*(f32 *)state,*(f32 *)(state+4));
-    pitch=-fast_arc_tan(vec_length_xy(state),*(f32 *)(state+8));
+    yaw=fast_arc_tan(*(f32 *)state,state->unk_04);
+    pitch=-fast_arc_tan(vec_length_xy(state),state->unk_08);
     for(i=0;i<g_debris_count_a;i++) {
         dest=pos;
         position=moby->position;

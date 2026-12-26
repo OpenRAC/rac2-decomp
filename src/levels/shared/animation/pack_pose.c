@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef unsigned long PackedVector;
 typedef struct {
@@ -7,7 +8,6 @@ typedef struct {
     PackedVector initial;
     PackedVector entries[0];
 } PackedTransformPacket;
-extern unsigned char *g_hero_moby;
 extern void func_L00_00316F60(unsigned char *);
 extern PackedVector pack_vector_s16(const void *, float);
 
@@ -20,7 +20,7 @@ void PackPose(int *indices, PackedTransformPacket *out, unsigned char *baseline,
     PackedVector *entry;
     PackedVector value;
     int count, scales, positions, i, ordinal, firstBytes;
-    if (!object) object = g_hero_moby;
+    if (!object) object = g_hero.moby;
     entry = (PackedVector *)(out + 1);
     func_L00_00316F60(object);
     out->initial = 0x7FFF000000000000UL;

@@ -26,6 +26,18 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ChargeShotVars {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ u8 pad_04[0x4];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x1C];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x4];
+    /* 0x34 */ s32 mode;
+} ChargeShotVars;
+
 extern s32 ref_L00_00410430_00(s32, s32);
 extern s32 ref_L00_00410430_01(s32, s32, void *);
 extern void *ref_L00_00410430_02(void *, s32, s32, void *, f32, f32, f32, f32);
@@ -35,12 +47,12 @@ extern volatile s32 ref_L00_00410430_05;
 
 /* Starts an effect on the object. Mode 0 creates a new one; other modes set up counters and start it differently. */
 void charge_shot_start_effect(Moby *moby, s32 param, s32 mode) {
-    u8 *state = moby->pvars;
+    ChargeShotVars *state = moby->pvars;
     void *spawned;
     s32 index;
     if (mode == 0) {
         ref_L00_00410430_01(5, 0, moby);
-        spawned = ref_L00_00410430_02(moby, param, *(s32 *)(state + 0), ref_L00_00410430_04 - 0x70E0, *(f32 *)(state + 8), 2.0f, 5.0f, 0.6f);
+        spawned = ref_L00_00410430_02(moby, param, state->unk_00, ref_L00_00410430_04 - 0x70E0, state->unk_08, 2.0f, 5.0f, 0.6f);
         if (spawned != 0) {
             ref_L00_00410430_00(-1, 1);
             ref_L00_00410430_05 = 1;
@@ -48,9 +60,9 @@ void charge_shot_start_effect(Moby *moby, s32 param, s32 mode) {
         }
     } else {
         index = mode - 1;
-        *(s32 *)(state + 0x34) = mode;
-        *(s32 *)(state + 0x28) = index;
-        *(s32 *)(state + 0x2C) = index;
+        state->mode = mode;
+        state->unk_28 = index;
+        state->unk_2C = index;
         ref_L00_00410430_01(5, 0, moby);
         ref_L00_00410430_03(moby, param);
     }

@@ -3,6 +3,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GornMobyApplyVars {
+    /* 0x00 */ void *health;
+    /* 0x04 */ u8 pad_04[0xC];
+    /* 0x10 */ void *attached_part;
+} GornMobyApplyVars;
+
 /* Small-data unit: the bodies whose state lives at $gp-relative offsets. */
 
 extern int g_challenge_menu_choice __attribute__((sda));
@@ -49,15 +56,15 @@ int moby_l15_apply_hit_damage(Moby *obj, int flag)
     char *attached_part;
     float *health_ptr;
     char *hit_info;
-    char *vars;
+    GornMobyApplyVars *vars;
     short class_id;
     int ret = 0;
 
     hit_info = moby_get_hit(obj, 0x230000, 0);
-    obj->hit_slot = 0xFF;
+    obj->hit_slot = MOBY_NO_HIT;
     vars = obj->pvars;
-    attached_part = *(char **)(vars + 0x10);
-    health_ptr = *(float **)(vars + 0x0);
+    attached_part = vars->attached_part;
+    health_ptr = vars->health;
     if (attached_part != 0) {
         gfx_update_color_fade(obj, attached_part);
     }

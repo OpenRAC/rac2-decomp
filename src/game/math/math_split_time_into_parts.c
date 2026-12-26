@@ -41,7 +41,7 @@ int math_split_time_into_parts(int value, int *outHours, int *outMinutes, int *o
 
 /* Returns the object-specific data pointer of an object, or nothing if it has none. */
 char *moby_get_motion_data(Moby *a0) {
- if((a0->flags&0x20)==0) return 0;
+ if((a0->flags&MOBY_HAS_BLOCKS)==0) return 0;
  return (((s32 *)a0->pvars))[5];
 }
 

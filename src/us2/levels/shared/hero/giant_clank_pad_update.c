@@ -2,6 +2,7 @@
 /* func_US2_L09_004116E0, the USA v2.00 copy of func_L09_00410200: the same C. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* The spawn ranges of the dust puffs, read through $gp. */
 extern int g_dust_life_min __attribute__((sda));
@@ -26,16 +27,7 @@ extern int g_current_map_index __attribute__((section(".sdata")));
 extern int g_dobbo_setting_flags[] __attribute__((sda));
 extern int g_pad_held_flags __attribute__((nosda));
 extern char g_sound_state[];
-typedef struct {
-    char pad0[0x33C];
-    u8 *standing;
-    char pad340[0x34E - 0x340];
-    short busy;
-    char pad350[0x22B4 - 0x350];
-    u8 help;
-} Player10200;
 
-extern Player10200 g_hero_state;
 extern u8 g_game_flag_table[];
 extern char g_request_l09_queue[];
 
@@ -102,14 +94,14 @@ void giant_clank_pad_update_us2(Moby *moby)
         sound_slot = g_sound_state + vars[2] * 0x70;
         if (*(u8 **)(sound_slot + 0x88) != moby || *(u8 *)(sound_slot + 0x74) == 0)
             vars[2] = PlayMobySound(0, 4, moby);
-        if (g_hero_state.standing != moby || g_hero_state.busy != 0)
+        if (g_hero.ground_moby != moby || g_hero.air_frames != 0)
             break;
-        if (g_hero_state.help == 0) {
+        if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
             if (g_current_map_index == 9)
                 TryClaimNotice(4, 0x1318, 1);
             else if (g_current_map_index == 18)
                 TryClaimNotice(4, 0x133f, 1);
-        } else if (g_hero_state.help == 2) {
+        } else if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
             TryClaimNotice(4, 0x1306, 1);
         }
         if (!(g_pad_held_flags & 0x10) || g_input_block_flag != 4)
@@ -143,7 +135,7 @@ void giant_clank_pad_update_us2(Moby *moby)
         g_dobbo_setting_flags[2] = 0;
         moby->in_view = 1;
         map_index = g_current_map_index;
-        moby->flags &= ~1;
+        moby->flags &= ~MOBY_HIDDEN;
         if (map_index == 9) {
             g_game_flag_table[0x1D] = 1;
             g_game_flag_table[0x2D] = 1;

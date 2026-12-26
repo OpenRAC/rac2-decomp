@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_L23_00427CE8 is a unit of its own: it reads $gp data (-G8) and needs the opt-in
    quadword-copy profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier,
@@ -27,13 +28,6 @@ typedef struct {
     u8 pad1C[0x14];
 } L23Probe;
 
-/* the game block at 0x189E20: the camera vector at +0x80 and the player object at +0x2290 */
-typedef struct {
-    u8 pad0[0x80];
-    u8 camera[0x10];
-    u8 pad90[0x2290 - 0x90];
-    u8 *player;
-} L23Game;
 
 /* the last ray hit: the object struck at +0x18 and the point at +0x20 */
 typedef struct {
@@ -54,7 +48,6 @@ typedef struct {
     float vel[4];
 } L23Flight;
 
-extern L23Game g_hero_state_base;
 
 extern L23RayHit g_last_ray_hit;
 
@@ -139,7 +132,7 @@ void flying_l23_shot_update(Moby *moby) {
             rayProbe.id = (u16)moby->oclass;
             if (CollLine(moby->position, target, 0, moby, 0) != 0) {
                 float dist = fast_vec_dist(g_player_target_point, g_last_ray_hit.point);
-                u8 *player = g_hero_state_base.player;
+                u8 *player = g_hero.moby;
                 s32 isPlayer = g_last_ray_hit.hit == player;
 
                 if (isPlayer || dist < g_flying_shot_hit_distance) {
@@ -147,7 +140,7 @@ void flying_l23_shot_update(Moby *moby) {
                     s32 radius;
 
                     FastVecScale(vecA, player + 0xE0, 3.5f);
-                    FastVecAdd(vecA, vecA, g_hero_state_base.camera);
+                    FastVecAdd(vecA, vecA, (&g_hero.motion));
                     SpawnExplosion(vecA, 1, 5, 5, 5, 0x19, 0x4B, 0, 1.5f, 20.0f, 0, 1, 0, 0);
                     radius = (s32)vars->radius;
                     posCopy = *(TI16 *)moby->position;

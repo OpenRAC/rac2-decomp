@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* One of the three 0xA0-byte effect slots of D_0022AA10, filled by func_00316400. */
 typedef struct {
@@ -65,7 +66,6 @@ typedef struct {
 
 
 
-extern unsigned char g_swingshot_peer_flag;
 extern int D_L00_002A27F0[];
 extern void anim_start_blended(void *, int, int, int);
 extern void DeleteMoby(void *);
@@ -85,19 +85,19 @@ void swingshot_hook_update(Moby *hook)
     if (hook_vars == 0)
         return;
     swingshot = *(unsigned char **)hook_vars;
-    if (swingshot == 0 || swingshot->oclass != MOBY_CLASS_SWINGSHOT || swingshot->state == 0xFE ||
-        swingshot->state == 0xFD || *(unsigned char **)(swingshot->pvars + 0x14) != hook)
+    if (swingshot == 0 || swingshot->oclass != MOBY_CLASS_SWINGSHOT || swingshot->state == MOBY_FREE ||
+        swingshot->state == MOBY_DELETED || *(unsigned char **)(swingshot->pvars + 0x14) != hook)
         goto destroy;
-    if ((swingshot->flags & 1) || g_swingshot_peer_flag != 0)
-        hook->flags |= 0x41;
+    if ((swingshot->flags & MOBY_HIDDEN) || g_hero.hide_item != 0)
+        hook->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     else
-        hook->flags &= 0xFFBE;
+        hook->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     state = hook->state;
     if ((unsigned int)state < 8)
         goto *D_L00_002A27F0[state];
     goto activate_one;
 c0:
-    if (hook->anim_flags & 2) {
+    if (hook->anim_flags & MOBY_ANIM_ENDED) {
         if (hook->next_seq != 1)
             anim_start_blended(hook, 1, 0, 10);
         hook->state = 1;
@@ -118,13 +118,13 @@ c1:
     }
     goto finish;
 c2:
-    if (!(hook->anim_flags & 2))
+    if (!(hook->anim_flags & MOBY_ANIM_ENDED))
         goto finish;
 destroy:
     DeleteMoby(hook);
     return;
 c3:
-    if (hook->anim_flags & 2) {
+    if (hook->anim_flags & MOBY_ANIM_ENDED) {
         if (hook->next_seq != 4)
             anim_start_blended(hook, 4, 0, 10);
         hook->state = 4;
@@ -138,7 +138,7 @@ c4:
     }
     goto finish;
 c5:
-    if (hook->anim_flags & 2)
+    if (hook->anim_flags & MOBY_ANIM_ENDED)
         hook->anim_speed = 0.0f;
     if ((unsigned int)((*(unsigned char **)hook_vars)[0x20] - 6) < 2) {
         hook->anim_speed = 1.0f;
@@ -148,7 +148,7 @@ c5:
     }
     goto finish;
 c7:
-    if (!(hook->anim_flags & 2))
+    if (!(hook->anim_flags & MOBY_ANIM_ENDED))
         goto finish;
 activate_one:
     if (hook->next_seq != 1)

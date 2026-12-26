@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L01_004221D8, the PAL copy of func_L01_0041C970: the same C, with 50 Hz timestep and angle constants. */
 #include "common.h"
+#include "structs/hero.h"
 
 extern s32 moby_is_in_selected_zone(void *);
 extern f32 level_get_water_height_pal(void);
@@ -16,13 +17,6 @@ extern s32 FastTweenColor(u32,u32,f32);
 extern f32 FastVecDot(void *,void *);
 extern f32 math_approach_with_velocity(void *,f32,void *,f32,f32,f32,s32);
 extern void mat_transform_offset_two_matrices(void *,void *,void *,void *,void *);
-typedef struct {
- u8 pad0[0x80]; f32 position[4];
- u8 pad90[0x33C-0x90]; void *platform;
- u8 pad340[0xE]; s16 flag34E;
- u8 pad350[0x229C-0x350]; s32 mode;
-} UpdateHero;
-extern UpdateHero g_hero_state NOT_SDA;
 typedef int UpdateQuad __attribute__((mode(TI)));
 extern f32 g_muckdweller_ease_offset __attribute__((sda));
 extern f32 g_muckdweller_back_speed __attribute__((sda));
@@ -106,10 +100,10 @@ void UpdateOozlaTiltingLift_pal(Object *moby) {
  case 1:
   height1=level_get_water_height_pal();
   trigger=0;
-  if(g_hero_state.mode==25 && vars->field68<0.0f &&
-     g_hero_state.position[2]>moby->position[2]-0.2f &&
+  if(g_hero.state.control_mode==HERO_MODE_QUICKSAND && vars->field68<0.0f &&
+     g_hero.motion.pos[2]>moby->position[2]-0.2f &&
      moby->position[2]<height1+0.1f) trigger=1;
-  if((g_hero_state.platform==moby && !g_hero_state.flag34E) || trigger) {
+  if((g_hero.ground_moby==moby && !g_hero.air_frames) || trigger) {
    if(trigger) moby->collisionFlags=0;
    else moby->collisionFlags=moby->classData->flags;
    x=math_ease_out_quad((vars->field6C-vars->field64)/g_muckdweller_ease_offset);
@@ -133,8 +127,8 @@ void UpdateOozlaTiltingLift_pal(Object *moby) {
    moby->color=FastTweenColor(0xFFEEFC0E,0xF03B4004,FastSin(vars->fieldAC)*0.5f+0.5f);
   }
   height2=level_get_water_height_pal();
-  if(!g_hero_state.flag34E && g_hero_state.platform==moby) {
-   FastVecSub(local,g_hero_state.position,moby->position);
+  if(!g_hero.air_frames && g_hero.ground_moby==moby) {
+   FastVecSub(local,(&g_hero.motion),moby->position);
    x=FastVecDot(local,moby->matrix);
    y=-g_muckdweller_tilt_gain * FastVecDot(local,moby->matrix+4);
    scaled_x=g_muckdweller_side_gain*x;
@@ -142,7 +136,7 @@ void UpdateOozlaTiltingLift_pal(Object *moby) {
    *(UpdateQuad *)current_position=*(UpdateQuad *)(moby->position);
    math_approach_with_velocity((u8 *)vars+0x80,y,(u8 *)vars+0x90,g_muckdweller_approach_accel_a*1.44f,g_muckdweller_approach_accel_b*1.44f,g_muckdweller_approach_accel_c*1.2f,0);
    math_approach_with_velocity((u8 *)vars+0x84,scaled_x,(u8 *)vars+0x94,g_muckdweller_approach_accel_a*1.44f,g_muckdweller_approach_accel_b*1.44f,g_muckdweller_approach_accel_c*1.2f,0);
-   mat_transform_offset_two_matrices(g_hero_state.position,out,moby->position,old_tilt,(u8 *)vars+0x80);
+   mat_transform_offset_two_matrices((&g_hero.motion),out,moby->position,old_tilt,(u8 *)vars+0x80);
   } else {
    math_approach_with_velocity((u8 *)vars+0x80,0.0f,(u8 *)vars+0x90,g_muckdweller_settle_accel_a*1.44f,g_muckdweller_settle_accel_b*1.44f,g_muckdweller_settle_accel_c*1.2f,0);
    math_approach_with_velocity((u8 *)vars+0x84,0.0f,(u8 *)vars+0x94,g_muckdweller_settle_accel_a*1.44f,g_muckdweller_settle_accel_b*1.44f,g_muckdweller_settle_accel_c*1.2f,0);

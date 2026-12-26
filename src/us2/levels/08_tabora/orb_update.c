@@ -1,10 +1,10 @@
 /* func_US2_L08_003CDBA0, the USA v2.00 copy of func_L08_003CC750: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 #include "common.h"
+#include "structs/hero.h"
 #define F(p,T,o) (*(T *)((char *)(p)+(o)))
-typedef struct { char pad[0x2294]; int mode; int unused; int action; } Globals;
-extern Globals g_hero_state;
 typedef struct { char pad0[0x24]; char *descriptor; char pad1[4]; float scale; } ObjectView;
-extern char g_hero_position[], g_moby_group_flags[], g_moby_nibble_table[];
+extern char g_moby_group_flags[];
+extern char g_moby_nibble_table[];
 extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
 extern int g_current_map_index;
@@ -35,7 +35,7 @@ void orb_update_us2(char *object) {
         if (F(object,u8,0x43)) anim_start_blended(object,0,0,0);
         break;
     case 1:
-        if (vec_distance_xy(object+0x10,g_hero_position) < g_orb_pickup_distance) {
+        if (vec_distance_xy(object+0x10,g_hero.motion.pos) < g_orb_pickup_distance) {
             F(state,float,0) = g_orb_reset_value;
             if (F(object,u8,0x43) != 1) anim_start_blended(object,1,0,0x14);
             F(object,float,0x48) = F(state,float,0) + F(state,float,0);
@@ -46,12 +46,12 @@ void orb_update_us2(char *object) {
     case 2:
         F(state,float,0) += (1.0f - F(state,float,0)) * g_orb_ease_rate;
         F(object,float,0x48) = F(state,float,0) + F(state,float,0);
-        FastVecSub(vector,g_hero_position,object+0x10);
+        FastVecSub(vector,g_hero.motion.pos,object+0x10);
         vector[2] += 0.6f;
         distance = vec_length_xy(vector);
         threshold = 0.12f;
         if (F(object,u16,0x96) < 180) {
-            if (F(g_hero_position,int,0x2214) != 0x31)
+            if (F(&g_hero.motion,int,0x2214) != 0x31)
                 speed = g_orb_fly_speed_near * (F(state,float,0) * 0.016666668f);
             else {
                 speed = g_orb_fly_speed_far * (F(state,float,0) * 0.016666668f);
@@ -63,8 +63,8 @@ void orb_update_us2(char *object) {
         if (((ObjectView *)object)->scale > 0.1f || distance < threshold || distance < speed)
             ((ObjectView *)object)->scale -= g_orb_shrink_rate * F(((ObjectView *)object)->descriptor,float,0x24);
         if ((distance < speed && ((ObjectView *)object)->scale < F(((ObjectView *)object)->descriptor,float,0x24)*0.01f) ||
-            g_hero_state.action == 0x14 || g_hero_state.action == 0x19 ||
-            g_hero_state.mode == 0x39 || g_hero_state.mode == 0x6F) {
+            g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
+            g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             snd_play_from_class_bank(3,0,object,0x96A);
             g_orb_counter++;
             if (F(state,char *,4)) {

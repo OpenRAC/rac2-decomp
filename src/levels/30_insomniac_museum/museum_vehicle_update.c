@@ -1,22 +1,13 @@
 /* Museum vehicle update: collision damage, activation, driving and respawn. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define P(p,o) (*(char **)((char *)(p)+(o)))
 #define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
 #define H(p,o) (*(unsigned short *)((char *)(p)+(o)))
 typedef struct { char pad[10]; unsigned short offset; char pad2[4]; } PaletteRow;
-typedef struct {
- char pad0[0x80]; unsigned int position[4], rotation[4];
- char padA0[0xD0-0xA0]; unsigned int copyD0[4],copyE0[4];
- char padF0[0x33C-0xF0]; char *ground; int groundFlag;
- char pad344[0x1830-0x344]; char *vehicle; short vehicleId;
- char pad1836[6]; float health, maxHealth; int pad1844, healthPercent;
- char pad184C[0x1FB0-0x184C]; int cameraX; float cameraY;
- char pad1FB8[0x2290-0x1FB8]; char *hero; int state; int pad2298,mode;
- char pad22A0[0x24CC-0x22A0]; int heroHealth;
-} VehicleHeroState;
-extern VehicleHeroState g_hero_state;
 extern struct { char pad[0x1A0]; int held, pressed; } g_pad_state;
 extern int g_pad_held_flags;
 extern int g_museum_effect_mode __attribute__((sda));
@@ -50,7 +41,6 @@ extern int TryClaimNotice(int,int,int), math_random_int_below(int), flag_set_fir
 extern int hero_l00_set_move_state(int,int);
 extern void UpdateHoverVehicleMotion(char *,int), set_hero_animation(int,int,float), moby_mark_in_range(char *);
 extern void moby_set_state(char *,int,int), moby_update_ground_check(char *), gfx_add_draw_callback_third(void (*)(char *),void *);
-extern void moby_transform_joint_to_world(char *,int,void *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void moby_scale_owner_words_by_angles(char *,void *,void *,float,float,float);
 extern void *memcpy(void *,const void *,unsigned int);
@@ -97,7 +87,7 @@ void MuseumVehicleUpdate(MuseumVehicle *moby) {
                 B(vars,0x87)=0xD2;B(vars,0x88)=0xD2;B(vars,0x89)=0xD2;
                 gfx_start_color_fade(moby,&vars->flash);
                 vars->health-=F(hit_slot,0x2C);
-                g_hero_state.health=vars->health;
+                g_hero.ship_hp=vars->health;
                 if (vars->health<=0.0f) moby->state=5;
                 vars->lastHit=P(hit_slot,0x20);
                 vars->hitTimer=g_vehicle_hit_timer_reset;
@@ -108,7 +98,7 @@ void MuseumVehicleUpdate(MuseumVehicle *moby) {
     gfx_update_color_fade(moby,&vars->flash);
 
     moby->radius=F(moby->classData,0x24)*g_vehicle_damage_scale;
-    if (g_hero_state.vehicle==moby) g_hero_state.healthPercent=(int)(g_hero_state.health/g_vehicle_max_health*200.0f);
+    if (g_hero.ship_moby==moby) g_hero.ship_hp_percent=(int)(g_hero.ship_hp/g_vehicle_max_health*200.0f);
     activate=0;
     /* States: 0 set up, 1 parked, 3 ridden, 4 player leaving, 5 destroyed (respawns at the saved
        spot). */
@@ -121,25 +111,25 @@ void MuseumVehicleUpdate(MuseumVehicle *moby) {
         if (!palette_loaded) memcpy(g_palette_copy,class_palette,0x400);
         g_gauge_palette_loaded=1;
         qcopy(&vars->spawn,moby->position); qzero_nc(vars);
-        g_hero_state.maxHealth=g_hero_state.health=vars->health=initial_health();
+        g_hero.ship_hp_max=g_hero.ship_hp=vars->health=initial_health();
         moby->state=1;
         vars->power.bits=0;vars->count=0;
         break; }
     case 1:
         if (vec_length_xy(vars)>0.004166667f) UpdateHoverVehicleMotion(moby,0);
-        if (g_hero_state.state==28 || g_hero_state.state==22 || g_hero_state.state==57 || g_hero_state.state==111 ||
-            g_hero_state.mode==2 || g_hero_state.mode==4 || g_hero_state.mode==3 || g_hero_state.mode>=13 ||
-            g_hero_state.mode==7 || g_hero_state.mode==10 || g_hero_state.mode==16 || g_hero_state.mode==5 || g_hero_state.state==98 ||
-            g_hero_state.heroHealth<=0 || g_museum_effect_mode || !g_hero_state.groundFlag) break;
-        if (g_hero_state.ground && (*(short *)(g_hero_state.ground+0xAA)==0x13E || *(short *)(g_hero_state.ground+0xAA)==0x46F)) break;
-        if (func_002A0558(moby,g_hero_state.hero)<g_vehicle_near_distance && g_hero_state.state!=49) {
+        if (g_hero.state.current==HERO_STATE_VISIBOMB || g_hero.state.current==HERO_STATE_HURT || g_hero.state.current==HERO_STATE_DYING || g_hero.state.current==HERO_STATE_STAND_STILL ||
+            g_hero.state.control_mode==HERO_MODE_FALL || g_hero.state.control_mode==HERO_MODE_JUMP || g_hero.state.control_mode==HERO_MODE_LEDGE || g_hero.state.control_mode>=13 ||
+            g_hero.state.control_mode==HERO_MODE_HURT || g_hero.state.control_mode==HERO_MODE_PUSHBACK || g_hero.state.control_mode==HERO_MODE_SLIDE || g_hero.state.control_mode==HERO_MODE_GLIDE || g_hero.state.current==HERO_STATE_APPROACH_TARGET_POSE ||
+            g_hero.health.hp<=0 || g_museum_effect_mode || !g_hero.grounded_frames) break;
+        if (g_hero.ground_moby && (g_hero.ground_moby->oclass==0x13E || g_hero.ground_moby->oclass==0x46F)) break;
+        if (func_002A0558(moby,g_hero.moby)<g_vehicle_near_distance && g_hero.state.current!=HERO_STATE_RIDE) {
             int claimed=TryClaimNotice(7,0x2798,1)!=0;
             if (g_pad_state.pressed&16) activate=claimed;
         }
         if (activate) {
-            hero_l00_set_move_state(49,0);set_hero_animation(g_vehicle_animation_id,0,15.0f);
-            qcopy(g_hero_state.rotation,moby->rotation);qcopy(g_hero_state.position,moby->position);
-            g_hero_state.vehicle=moby;moby->state=3;moby->flags=0;I(g_hero_state.hero,0x9C)=-1;
+            hero_l00_set_move_state(HERO_STATE_RIDE,0);set_hero_animation(g_vehicle_animation_id,0,15.0f);
+            qcopy(g_hero.motion.rot,moby->rotation);qcopy(g_hero.motion.pos,moby->position);
+            g_hero.ship_moby=moby;moby->state=3;moby->flags=0;I((char *)g_hero.moby,0x9C)=-1;
         }
         break;
     case 3:
@@ -150,26 +140,26 @@ void MuseumVehicleUpdate(MuseumVehicle *moby) {
         if (g_vehicle_prev_animation_id!=g_vehicle_animation_id && g_vehicle_animation_id!=-1) set_hero_animation(g_vehicle_animation_id,0,15.0f);
         UpdateHoverVehicleMotion(moby,1);
         if (vars->power.throttle>1.0f) vars->power.throttle=1.0f; else if (vars->power.throttle<0.0f) vars->power.throttle=0.0f;
-        if (g_hero_state.vehicle==moby) {
+        if (g_hero.ship_moby==moby) {
             if (g_pad_state.pressed&16) moby_set_state(moby,4,-1);
-            qcopy(g_hero_state.copyD0,g_hero_state.copyE0);
+            qcopy(g_hero.motion.near_ground_point,g_hero.motion.body_center);
         }
         break;
     case 4:
         if (flag_set_first_pending(moby)) {
-            g_hero_state.cameraX=0;g_hero_state.cameraY=-1.0f;hero_l00_set_move_state(11,1);
-            g_hero_state.vehicle=0;g_hero_state.vehicleId=-1;
+            g_hero.stick_x=0;g_hero.stick_y=-1.0f;hero_l00_set_move_state(HERO_STATE_HIGH_JUMP,1);
+            g_hero.ship_moby=0;g_hero.ship_class=-1;
         }
-        moby->flags=0;I(g_hero_state.hero,0x9C)=0;UpdateHoverVehicleMotion(moby,0);
+        moby->flags=0;I((char *)g_hero.moby,0x9C)=0;UpdateHoverVehicleMotion(moby,0);
         { unsigned int timer=moby->timer; unsigned int old_timer=timer++; moby->timer=timer;
         if (old_timer>=31) {moby->flags=I(moby->classData,0x10);moby->state=1;} }
         break;
     case 6: break;
     case 5:
-        moby->flags=I(moby->classData,0x10);I(g_hero_state.hero,0x9C)=0;
-        hero_l00_set_move_state(0,1);moby_transform_joint_to_world(moby,0,explosion_pos);
+        moby->flags=I(moby->classData,0x10);I((char *)g_hero.moby,0x9C)=0;
+        hero_l00_set_move_state(HERO_STATE_IDLE,1);moby_transform_joint_to_world(moby,0,explosion_pos);
         SpawnExplosionEffects(moby,vars,explosion_pos,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);
-        qcopy(moby->position,&vars->spawn);g_hero_state.vehicleId=-1;g_hero_state.vehicle=0;moby->state=0;
+        qcopy(moby->position,&vars->spawn);g_hero.ship_class=-1;g_hero.ship_moby=0;moby->state=0;
         break;
     }
     bob_step=vars->power.throttle;
@@ -183,7 +173,7 @@ void MuseumVehicleUpdate(MuseumVehicle *moby) {
     moby->position[2]+=vars->bob*vars->power.throttle;
     moby_scale_owner_words_by_angles(moby,&vars->yawRate,&vars->pitchRate,tilt_amplitude*0.017453294f,tilt_x_rate*(vars->power.throttle*deg_per_sec_to_rad_per_frame),tilt_y_rate*(vars->power.throttle*deg_per_sec_to_rad_per_frame));
     moby->rotation[2]=vars->roll;moby->rotation[0]=FastAddRotations(moby->rotation[0],vars->pitch);moby->rotation[1]=FastAddRotations(moby->rotation[1],vars->yaw);
-    if (moby->state==3) {moby_transform_joint_to_world(moby,(int)g_vehicle_joint_index,g_hero_state.position);{char *hero_bytes=(char *)&g_hero_state;F(hero_bytes,0x88)+=g_vehicle_hero_height_offset;}qcopy(g_hero_state.rotation,moby->rotation);
+    if (moby->state==3) {moby_transform_joint_to_world(moby,(int)g_vehicle_joint_index,&g_hero.motion);{Hero *hero_bytes = &g_hero;hero_bytes->motion.pos[2]+=g_vehicle_hero_height_offset;}qcopy(g_hero.motion.rot,moby->rotation);
         gfx_add_draw_callback_third(DrawMuseumStatusGauge,moby);
     }
     if (moby->visible && fast_vec_dist(moby->position,g_camera_l30_position)<64.0f) {moby_update_ground_check(moby);moby->delay=60;}

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/clank_scene.h"
 
 extern u8 *g_moby_record_base[] __attribute__((sda));
 extern f32  FastAddRotations(f32 moby, f32 a1);
@@ -7,7 +9,6 @@ extern void hero_reset_position_and_direction(char *moby, char *a1, s32 a2, s32 
 extern void SetHeroMode(s32 moby, s32 a1, char *a2);
 extern void cam_reset_entry(s32 moby);
 extern void script_queue_keyed_request(s32 moby, s32 a1);
-extern char g_hero_state[];
 extern u8   g_clank_scene_done_flag;
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -16,14 +17,14 @@ typedef int TI128 __attribute__((mode(TI)));
    and rotated by pi/3, and the resident block's float is turned the other way. */
 void clank_scene_finish(Moby *moby)
 {
-    char *vars = moby->pvars;
+    ClankSceneVars *vars = moby->pvars;
     Moby *entry = g_moby_record_base[0] + *(s32 *)vars * 0x100;
     u16 flags = entry->flags;
     char *record_ptr = entry->rot;
     s32 class_data = (s32)entry->pclass;
     TI128 copy;
     f32 *z_value;
-    char *base;
+    Hero *base;
 
     flags = (flags & 0xFFBE) | 0x1000;
     entry->flags = flags;
@@ -33,9 +34,9 @@ void clank_scene_finish(Moby *moby)
     *z_value = FastAddRotations(*z_value, -1.0471977f);
     hero_reset_position_and_direction(entry->position, (char *)&copy, 0, 1);
     SetHeroMode(1, 0x3F, entry);
-    base = g_hero_state;
-    *(f32 *)(base + 0x98) = FastAddRotations(*(f32 *)(base + 0x98), 1.0471977f);
-    cam_reset_entry(*(s32 *)(vars + 0x28));
-    script_queue_keyed_request(*(s32 *)(vars + 0x20), -1);
+    base = &g_hero;
+    base->motion.rot[2] = FastAddRotations(base->motion.rot[2], 1.0471977f);
+    cam_reset_entry(vars->unk_28);
+    script_queue_keyed_request(vars->request_key, -1);
     g_clank_scene_done_flag = 1;
 }

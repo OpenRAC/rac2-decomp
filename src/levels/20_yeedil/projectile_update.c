@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilObjectFillVars {
+    /* 0x00 */ u8 pad_00[0x84];
+    /* 0x84 */ void *unk_84;
+} YeedilObjectFillVars;
+
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers,
    and the copy as the scheduling barrier the retail's inline-asm macro was. */
 typedef int TI128 __attribute__((mode(TI)));
@@ -51,13 +57,13 @@ void projectile_l20_update(Moby *moby) {
 
 /* Fills in the settings block of this object and copies one position vector into it. */
 void object_fill_settings_block(Moby *moby) {
-    char *state = moby->pvars;
+    YeedilObjectFillVars *state = moby->pvars;
 
-    *(f32 *)(*(char **)(state + 0x84) + 0x0) = 8.0f;
-    *(f32 *)(*(char **)(state + 0x84) + 0x4) = 2.5f;
-    *(u8 *)(*(char **)(state + 0x84) + 0x18) = 1;
-    *(u16 *)(*(char **)(state + 0x84) + 0x1A) = 0;
-    *(u8 *)(*(char **)(state + 0x84) + 0x1E) = 1;
-    *(u8 *)(*(char **)(state + 0x84) + 0x1F) = 0;
-    *(TI128 *)(*(char **)(state + 0x84) + 0x20) = *(TI128 *)(state + 0x60);
+    *(f32 *)(((char *)state->unk_84) + 0x0) = 8.0f;
+    *(f32 *)(((char *)state->unk_84) + 0x4) = 2.5f;
+    *(u8 *)(((char *)state->unk_84) + 0x18) = 1;
+    *(u16 *)(((char *)state->unk_84) + 0x1A) = 0;
+    *(u8 *)(((char *)state->unk_84) + 0x1E) = 1;
+    *(u8 *)(((char *)state->unk_84) + 0x1F) = 0;
+    *(TI128 *)(((char *)state->unk_84) + 0x20) = *(TI128 *)((char *)state + 0x60);
 }

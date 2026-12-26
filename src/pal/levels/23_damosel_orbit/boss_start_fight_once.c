@@ -1,13 +1,11 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
-typedef unsigned char u8;
-typedef int s32;
 extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern u8 *D_L23_001B1484_2;
 extern s32 g_enemy_charged_shot_moby __attribute__((sda));
 extern s32 g_hero_charged_shot_moby __attribute__((sda));
-extern s32 g_hero_moby __attribute__((nosda));
 extern s32 g_counter_effect_active __attribute__((sda));
 extern s32 mothership_is_held(void);
 extern s32 mothership_is_blast_timer_running(void);

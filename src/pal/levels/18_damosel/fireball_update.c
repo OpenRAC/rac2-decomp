@@ -5,9 +5,8 @@
    func_002BDCE8 becomes func_PAL_002BE9A8, func_L18_00437BA8 becomes func_PAL_L18_0043CE90 and
    func_002ABBB8 becomes func_PAL_002AC718. */
 #include "common.h"
-#define H(p,o) (*(short *)((u8 *)(p)+(o)))
-#define U(p,o) (*(u16 *)((u8 *)(p)+(o)))
-#define P(p,o) (*(u8 **)((u8 *)(p)+(o)))
+#include "structs/moby.h"
+#include "structs/hero.h"
 extern int flag_set_first_pending(void *);
 extern int PlayMobySound(int,int,void *);
 extern void FastVecAdd(char *,char *,char *);
@@ -38,8 +37,6 @@ extern float FastAddRotations(float,float);
 typedef int TI128 __attribute__((mode(TI)));
 extern TI128 g_default_quad MACRO_ADDR;
 extern u8 g_hero_ground_hit[];
-extern u8 g_hero_state[];
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u8 *p[0x980]; TI128 q[0x260]; } HeroView;
 typedef union { u8 b[0x100]; s16 h[0x80]; u16 u[0x80]; s32 i[0x40]; float f[0x40]; u8 *p[0x40]; TI128 q[0x10]; } ObjectView;
 #define OBJ ((ObjectView *)obj)
 #define STATE ((ObjectView *)st)
@@ -63,7 +60,7 @@ extern float g_fireball_radius __attribute__((sda));
 extern int g_fireball_ring_spark_count __attribute__((sda));
 static inline int same_group(u8 *st) {
     int valid=0;
-    if(((CollisionView *)g_hero_ground_hit)->p[6] && STATE->p[0x9]) valid=H(((CollisionView *)g_hero_ground_hit)->p[6],0xaa)==H(STATE->p[0x9],0xaa);
+    if(((CollisionView *)g_hero_ground_hit)->p[6] && STATE->p[0x9]) valid=*(short *)((u8 *)(((CollisionView *)g_hero_ground_hit)->p[6]) + 0xaa)==*(short *)((u8 *)(STATE->p[0x9]) + 0xaa);
     return valid;
 }
 static inline float clamp_speed(float speed, float low, float high) {
@@ -76,7 +73,8 @@ void fireball_update_pal(u8 *obj) {
     float delta[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
     float temp[4] __attribute__((aligned(16)));
-    u8 *st=OBJ->p[0x1a], *p, *other;
+    u8 *st=OBJ->p[0x1a], *p;
+    Moby *other;
     u8 **targets;
     int i, hit_count, mode=obj[0x20], amount, r,g,b;
     float color_scale, radius, minimum;
@@ -169,11 +167,11 @@ bounce_done:
         targets=g_nearby_hit_targets;
         remaining=hit_count;
         do {
-            u8 *other=*targets;
+            Moby *other=*targets;
             int valid=0;
-            if(other==((HeroView *)g_hero_state)->p[0x2290/4]) {qcopy(delta,&((HeroView *)g_hero_state)->q[8]); if(((HeroView *)g_hero_state)->i[0x340/4]) valid=1;}
-            else {qcopy(delta,other+0x10); if(U(other,0x34)&0x20) {u8 *owner=P(P(other,0x68),0x18);if(owner) {if(H(owner,0xc0)) valid=1;}}}
-            if(valid) moby_queue_hit(other,obj,0x10001,other+0x10,&g_default_quad,STATE->f[0xc]);
+            if(other==g_hero.moby) {qcopy(delta,g_hero.motion.pos); if(g_hero.grounded_frames) valid=1;}
+            else {qcopy(delta,other->position); if(other->flags&0x20) {u8 *owner=*(u8 **)((u8 *)((u8 *)other->pvars) + 0x18);if(owner) {if(*(short *)((u8 *)owner + 0xc0)) valid=1;}}}
+            if(valid) moby_queue_hit(other,obj,0x10001,other->position,&g_default_quad,STATE->f[0xc]);
             targets++;
         } while(--remaining);
         }

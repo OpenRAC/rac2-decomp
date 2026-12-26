@@ -1,7 +1,7 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
-extern char g_hero_state[];
 
 extern void FastVecScale(char *dst, char *src, float k);
 
@@ -26,8 +26,8 @@ typedef int V4_5098 __attribute__((mode(TI)));
 /* Checks that a probe point ahead of the hero has about the same height as the hero. If so it starts a move and stores the point. */
 void hero_try_start_probe_move(void)
 {
-    char *heroBase = g_hero_state;
-    char *matrixPtr = heroBase + 0x80;
+    Hero *heroBase = &g_hero;
+    char *matrixPtr = &heroBase->motion;
     V4_5098 probe;
     float heightDiff;
 
@@ -35,9 +35,9 @@ void hero_try_start_probe_move(void)
     FastVecAdd(&probe, &probe, matrixPtr);
     *(float *)((char *)&probe + 8) = *(float *)((char *)&probe + 8) + 0.5f;
     *(float *)((char *)&probe + 8) = coll_probe_ground_height_below((char *)&probe, 0, 0.5f);
-    heightDiff = math_fabs(*(float *)(heroBase + 0x88) - *(float *)((char *)&probe + 8));
+    heightDiff = math_fabs(heroBase->motion.pos[2] - *(float *)((char *)&probe + 8));
     if (0.3f < heightDiff)
         return;
-    hero_start_target_state(matrixPtr, 1, *(float *)(heroBase + 0x98));
+    hero_start_target_state(matrixPtr, 1, heroBase->motion.rot[2]);
     *(V4_5098 *)matrixPtr = probe;
 }

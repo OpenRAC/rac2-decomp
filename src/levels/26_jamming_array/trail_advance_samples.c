@@ -1,6 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JammingTrailAdvanceVars {
+    /* 0x00 */ u8 pad_00[0x190];
+    /* 0x190 */ s32 unk_190;
+    /* 0x194 */ s32 unk_194;
+    /* 0x198 */ f32 phase;
+    /* 0x19C */ s32 unk_19C;
+} JammingTrailAdvanceVars;
+
 /* func_L26_003D4930 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
@@ -30,14 +39,14 @@ extern void part_submit_group_trail_effects(u8 *a0);
    When the state's stamp (+0x19C) differs from the frame word, every entity of the object's group
    is stamped and the object is registered with func_L26_003D4AE8 first. */
 void trail_advance_samples(Moby *moby) {
-    u8 *trail = moby->pvars;
+    JammingTrailAdvanceVars *trail = moby->pvars;
     u16 *member_id;
     u8 *member;
     float phase;
 
-    if (*(int *)(trail + 0x19C) != g_frame_l26_counter) {
+    if (trail->unk_19C != g_frame_l26_counter) {
         for (member_id = g_trail_group_id_lists[moby->group];
-             moby->group != 0xFF && moby->group <= g_trail_group_count && member_id != 0 &&
+             moby->group != MOBY_NO_GROUP && moby->group <= g_trail_group_count && member_id != 0 &&
              ((member_id != 0 && (short)member_id[-1] >= 0) || member_id == g_trail_group_id_lists[moby->group]);
              member_id++) {
             member = D_L26_001B1C1C_1[0] + ((*member_id & 0x7FFF) << 8);
@@ -48,13 +57,13 @@ void trail_advance_samples(Moby *moby) {
         gfx_add_draw_callback_first((void *)part_submit_group_trail_effects, moby);
     }
     phase = (float)(g_frame_l26_counter % 8) * 0.125f;
-    *(float *)(trail + 0x198) = phase;
+    trail->phase = phase;
     if (phase == 0.0f) {
-        *(int *)(trail + 0x194) = (*(int *)(trail + 0x194) + 1) % 8;
-        if (*(int *)(trail + 0x190) < 8)
-            *(int *)(trail + 0x190) = *(int *)(trail + 0x190) + 1;
+        trail->unk_194 = (trail->unk_194 + 1) % 8;
+        if (trail->unk_190 < 8)
+            trail->unk_190 = trail->unk_190 + 1;
     }
     mat_get_euler_angles(moby->rot_rows, moby->rot);
-    mat_build_rotation_from_angles(trail + 0x100 + *(int *)(trail + 0x194) * 16, moby->rot);
-    *(TI128 *)(trail + 0x80 + *(int *)(trail + 0x194) * 16) = *(TI128 *)moby->position;
+    mat_build_rotation_from_angles((u8 *)trail + 0x100 + trail->unk_194 * 16, moby->rot);
+    *(TI128 *)((u8 *)trail + 0x80 + trail->unk_194 * 16) = *(TI128 *)moby->position;
 }

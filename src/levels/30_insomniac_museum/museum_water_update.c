@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/museum_info.h"
 
-typedef struct { unsigned short id, kind; void *callback; unsigned short value, pad; } InitEntry30;
-typedef struct { unsigned short id, pad, value; char rest[6]; } SourceEntry30;
 /* Reloaded at each search step in retail. */
 extern struct { char pad[0x230]; int selected; } g_menu_l30_state;
 
@@ -61,7 +61,6 @@ extern float math_l30_lerp_float(float, float, float);
 extern void RaiseMuseumHeightFieldDome(int, int, float, float);
 extern void DrawMuseumWaterGrid(void *);
 
-extern char g_hero_state[];
 extern char *g_museum_entries __attribute__((sda));
 extern void anim_start_blended(void *, int, int, int);
 extern void cam_reset_entry(int);
@@ -149,13 +148,13 @@ void museum_random_look_update(Moby *object) {
 
 /* Updates a museum info stand (moby class 2263). When the player stands at it, it shows a message and lets the player press a button to use it. */
 void museum_info_stand_update(Moby *object) {
-    char *hero;
-    char *state = object->pvars;
+    Hero *hero;
+    MuseumInfoVars *state = object->pvars;
     int id;
 
     switch (object->state) {
     case 0:
-        if (*(int *)(state + 4) != 0) {
+        if (state->unk_04 != 0) {
             object->state = 1;
             if (object->next_seq != 0)
                 anim_start_blended(object, 0, 0, 5);
@@ -172,14 +171,14 @@ void museum_info_stand_update(Moby *object) {
             object->state = 5;
             if (object->next_seq != 2)
                 anim_start_blended(object, 2, 0, 5);
-            if (*(int *)(state + 0xC) != -1)
-                cam_reset_entry(*(int *)(state + 0xC));
+            if (state->unk_0C != -1)
+                cam_reset_entry(state->unk_0C);
         }
         break;
     case 3:
         id = -1;
         if (g_current_map_index != 0x15 && g_current_map_index != 0x1E) {
-            switch (*(int *)(state + 8)) {
+            switch (state->unk_08) {
             case 0:
                 id = 0x279C;
                 break;
@@ -190,26 +189,26 @@ void museum_info_stand_update(Moby *object) {
         } else {
             id = 0x27ED;
         }
-        hero = g_hero_state;
-        if (*(char **)(hero + 0x33C) == object && *(int *)(hero + 0x340) != 0) {
+        hero = &g_hero;
+        if (hero->ground_moby == object && hero->grounded_frames != 0) {
             TryClaimNotice(8, id, 1);
             if (g_pad_state.f1A4 & 0x10) {
                 char *entry = g_museum_entries + (*(int *)state << 8);
 
                 museum_info_stand_advance_state(entry);
                 hero_reset_position_and_direction(entry + 0x10, entry + 0xF0, 0x6F, 1);
-                *(unsigned char *)(hero + 0x22B5) = 1;
+                hero->hide_hero = 1;
             }
         }
         break;
     case 4:
         break;
     case 5: {
-        char *hero_block = g_hero_state;
+        Hero *hero_block = &g_hero;
 
-        if (*(int *)(hero_block + 0x2294) == 0x6F) {
-            *(unsigned char *)(hero_block + 0x22B5) = 0;
-            hero_reset_position_and_direction(hero_block + 0x80, hero_block + 0x90, 0, 0);
+        if (hero_block->state.current == HERO_STATE_STAND_STILL) {
+            hero_block->hide_hero = 0;
+            hero_reset_position_and_direction(&hero_block->motion, hero_block->motion.rot, 0, 0);
         }
         object->state = 3;
         break;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct { float x, y, z, w; } RingVertex;
 typedef struct { RingVertex vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } RingPacket __attribute__((aligned(16)));
@@ -9,7 +10,6 @@ extern unsigned int g_ring_l13_vertex_color __attribute__((sda));
 extern float g_ring_uv_table[4][2] __attribute__((sda));
 extern float g_ring_l13_uv_v_table[] __attribute__((sda));
 extern float g_ring_vertex_z __attribute__((sda));
-extern unsigned char g_grab_flag[];
 extern void copy_matrix_rotation(void *, void *);
 extern unsigned long long GetEffectTextureDescriptor(int);
 extern float FastCos(float);
@@ -60,8 +60,8 @@ void DrawMobyRadiusRing(void *opaque) {
             if (fade > maximum) fade = maximum;
             else if (fade < 0.0f) fade = 0.0f;
             thickness = fade + 0.1f;
-            if (radius < 0.65f) g_grab_flag[0] = 1;
-            else g_grab_flag[0] = 0;
+            if (radius < 0.65f) g_hero.hide_hero = 1;
+            else g_hero.hide_hero = 0;
         }
     }
     for (i = 0; i < 32; i = next) {

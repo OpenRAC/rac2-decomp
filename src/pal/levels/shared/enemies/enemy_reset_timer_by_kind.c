@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct EnemyResetTimerByKindVars {
+    /* 0x00 */ u8 pad_00[0x392];
+    /* 0x392 */ u16 unk_392;
+} EnemyResetTimerByKindVars;
+
 /* func_PAL_L18_0042D330, the PAL copy of func_L18_004286D0: the same C, with the halfword control
    scaled to 50 Hz. */
 extern void STUB_printf(void *);
@@ -11,10 +17,10 @@ extern u8 g_str_debug_stub[];
 
 /* Resets the enemy timer for its kind: the first kind gets the timer reset value, the others do nothing (PAL: 50 Hz scale). */
 void enemy_reset_timer_by_kind_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    EnemyResetTimerByKindVars *vars = moby->pvars;
     switch (moby->oclass) {
         case 0xEC0: /* moby class 3776 */
-            *(u16 *)(vars + 0x392) = (g_enemy_timer_reset_value * 5 + 2) / 6;
+            vars->unk_392 = (g_enemy_timer_reset_value * 5 + 2) / 6;
             break;
         case 0xED4: /* moby class 3796 */
             break;

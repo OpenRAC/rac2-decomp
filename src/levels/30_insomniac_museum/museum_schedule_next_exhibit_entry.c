@@ -25,13 +25,23 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MuseumScheduleVars {
+    /* 0x00 */ u8 pad_00[0xF8];
+    /* 0xF8 */ s32 unk_F8;
+    /* 0xFC */ u8 pad_FC[0x28];
+    /* 0x124 */ s32 unk_124;
+    /* 0x128 */ u8 pad_128[0x1C];
+    /* 0x144 */ s32 slot;
+} MuseumScheduleVars;
+
 extern s32 g_museum_played_exhibit_kinds __attribute__((sda));
 extern s32 g_museum_exhibit_slot_kinds[];
 extern s8 g_music_state[];
 
 /* Picks the next time value for the chosen entry and stores it in the game state; returns 1 if it did, 0 if not. */
 s32 museum_schedule_next_exhibit_entry(Moby *moby) {
-    s8 *vars;
+    MuseumScheduleVars *vars;
     Moby *game_state;
     s8 *state;
     s32 kind;
@@ -43,7 +53,7 @@ s32 museum_schedule_next_exhibit_entry(Moby *moby) {
 
     game_state = g_music_state;
     vars = moby->pvars;
-    slot = *(s32 *)(vars + 0x144);
+    slot = vars->slot;
     kind = g_museum_exhibit_slot_kinds[slot];
     if ((s32)game_state->pvars == 0) {
         pending = (s32)game_state->pclass;
@@ -51,17 +61,17 @@ s32 museum_schedule_next_exhibit_entry(Moby *moby) {
             if (kind != 6) {
                 if ((((s32) g_museum_played_exhibit_kinds >> kind) ^ 1) & 1) {
                     first_offset = kind * 4;
-                    value = *(s32 *)(vars + first_offset + 0xE0);
+                    value = *(s32 *)((s8 *)vars + first_offset + 0xE0);
                     g_museum_played_exhibit_kinds |= 1 << kind;
                 } else {
                     first_offset = kind * 4;
                     second_offset = kind * 4;
-                    value = *(s32 *)(vars + second_offset + 0x10C);
+                    value = *(s32 *)((s8 *)vars + second_offset + 0x10C);
                 }
             } else if (slot == 1) {
-                value = *(s32 *)(vars + 0xF8);
+                value = vars->unk_F8;
             } else {
-                value = *(s32 *)(vars + 0x124);
+                value = vars->unk_124;
             }
             state = g_music_state;
             *(s32 *)(state + 0x24) = (value & 0x3FFF) + 0xBB8;

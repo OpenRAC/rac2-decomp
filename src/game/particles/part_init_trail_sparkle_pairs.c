@@ -23,6 +23,7 @@
  */
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 #ifndef NULL
 #define NULL 0
@@ -30,14 +31,8 @@
 
 #define SPARKLE_PAIR_COUNT 50
 
-/* The part of the hero that this file reads. */
-typedef struct {
-    u8 unk_00[0x2290];
-    /* 0x2290 */ Moby *moby;
-} HeroState;
 
 extern f32 g_trail_sparkle_points[][4];
-extern HeroState g_hero_state;
 extern f32 g_trail_sparkle_size __attribute__((sda));
 extern f32 g_trail_sparkle_red_size __attribute__((sda));
 extern Particle *part_spawn_ground_effect(void *position, s32 timer, s32 color, s32 spin_mode, s32 spin_step,
@@ -53,7 +48,7 @@ void part_init_trail_sparkle_pairs(void) {
     s32 alpha;
     f32 *point;
     Particle *sprite;
-    HeroState *hero;
+    Hero *hero;
     f32 red_size;
 
     index = 0;
@@ -71,7 +66,7 @@ void part_init_trail_sparkle_pairs(void) {
             sprite->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }
         index += 1;
-        hero = &g_hero_state;
+        hero = &g_hero;
         moby_get_facing_direction(hero->moby->position, drift);
         vec_scale_to_length(drift, drift, -0.00277777785f);
         FastVecAdd(point, point, drift);

@@ -1,6 +1,82 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowEnemyVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ void *unk_18;
+    /* 0x1C */ u8 pad_1C[0x4];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0xA];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ u8 pad_34[0x14];
+    /* 0x48 */ u8 unk_48;
+    /* 0x49 */ u8 pad_49[0x33];
+    /* 0x7C */ f32 unk_7C;
+    /* 0x80 */ f32 unk_80;
+    /* 0x84 */ f32 unk_84;
+    /* 0x88 */ f32 unk_88;
+    /* 0x8C */ f32 unk_8C;
+    /* 0x90 */ f32 unk_90;
+    /* 0x94 */ f32 unk_94;
+    /* 0x98 */ u8 pad_98[0x4];
+    /* 0x9C */ f32 unk_9C;
+    /* 0xA0 */ u8 pad_A0[0x8];
+    /* 0xA8 */ s32 unk_A8;
+    /* 0xAC */ u8 pad_AC[0x20];
+    /* 0xCC */ s8 unk_CC;
+    /* 0xCD */ s8 unk_CD;
+    /* 0xCE */ s8 unk_CE;
+    /* 0xCF */ s8 unk_CF;
+    /* 0xD0 */ u8 pad_D0[0x2];
+    /* 0xD2 */ s8 unk_D2;
+    /* 0xD3 */ s8 unk_D3;
+    /* 0xD4 */ u8 pad_D4[0x1C];
+    /* 0xF0 */ s32 unk_F0;
+    /* 0xF4 */ f32 unk_F4;
+    /* 0xF8 */ u8 pad_F8[0x18];
+    /* 0x110 */ f32 unk_110[4];
+    /* 0x120 */ f32 unk_120;
+    /* 0x124 */ u8 pad_124[0x8];
+    /* 0x12C */ f32 unk_12C;
+    /* 0x130 */ f32 unk_130;
+    /* 0x134 */ u8 pad_134[0xC];
+    /* 0x140 */ f32 unk_140;
+    /* 0x144 */ f32 unk_144;
+    /* 0x148 */ f32 unk_148;
+    /* 0x14C */ f32 unk_14C;
+    /* 0x150 */ f32 unk_150;
+    /* 0x154 */ u8 pad_154[0x18];
+    /* 0x16C */ f32 unk_16C;
+    /* 0x170 */ f32 unk_170;
+    /* 0x174 */ u8 pad_174[0xDC];
+    /* 0x250 */ s32 unk_250;
+    /* 0x254 */ s32 unk_254;
+    /* 0x258 */ s32 unk_258;
+    /* 0x25C */ s32 unk_25C;
+    /* 0x260 */ u8 pad_260[0x38];
+    /* 0x298 */ f32 unk_298;
+    /* 0x29C */ f32 unk_29C;
+    /* 0x2A0 */ s16 unk_2A0;
+    /* 0x2A2 */ u8 pad_2A2[0xA];
+    /* 0x2AC */ void *unk_2AC;
+    /* 0x2B0 */ u8 pad_2B0[0xC];
+    /* 0x2BC */ s32 unk_2BC;
+    /* 0x2C0 */ f32 unk_2C0;
+    /* 0x2C4 */ u8 pad_2C4[0x8];
+    /* 0x2CC */ s32 unk_2CC;
+    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x2D4 */ u8 pad_2D4[0xC];
+    /* 0x2E0 */ s32 unk_2E0;
+    /* 0x2E4 */ f32 unk_2E4;
+    /* 0x2E8 */ f32 unk_2E8;
+    /* 0x2EC */ u8 pad_2EC[0x4];
+    /* 0x2F0 */ s32 unk_2F0;
+    /* 0x2F4 */ u8 pad_2F4[0xC];
+    /* 0x300 */ s16 unk_300;
+} BarlowEnemyVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     char pad[0x30];
@@ -32,7 +108,7 @@ extern char g_camera_l04_position[];
 /* Updates a walking enemy: sets up its stats on the first frame, then handles damage, hits on the player and switching between its states. */
 int barlow_enemy_update_core(Moby *moby)
 {
-    unsigned char *vars = moby->pvars;
+    BarlowEnemyVars *vars = moby->pvars;
     char *target;
     int result;
     float scale;
@@ -40,70 +116,70 @@ int barlow_enemy_update_core(Moby *moby)
     if (moby->state == 0) {
         float ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
 
-        *(unsigned char **)(vars + 0x18) = vars + 0x140;
+        vars->unk_18 = &vars->unk_140;
         moby->position[2] = ground;
-        *(int *)(vars + 0x2D0) = 0;
-        *(unsigned char *)(vars + 0x48) = FloatToInt(20.0f);
+        vars->unk_2D0 = 0;
+        vars->unk_48 = FloatToInt(20.0f);
         result = FloatToInt(11.2f);
-        *(int *)(vars + 0xA8) = 3;
-        *(float *)(vars + 0x90) = 0.5f;
-        *(float *)(vars + 0x94) = 0.5f;
-        *(float *)(vars + 0x9C) = 0.4f;
-        vars[0xD7] = 1;
-        *(float *)(vars + 0x148) = 0.5f;
-        *(float *)(vars + 0x14C) = 0.5f;
-        *(s8 *)(vars + 0xCC) = -1;
-        *(s8 *)(vars + 0xCD) = -1;
-        *(s8 *)(vars + 0xCE) = -1;
-        *(s8 *)(vars + 0xCF) = -1;
-        *(s8 *)(vars + 0xD2) = -1;
-        vars[0x4A] = result;
-        vars[0x70] = 22;
-        vars[0x71] = 11;
-        vars[0x72] = 11;
-        vars[0x76] = 13;
-        vars[0x77] = 14;
-        *(float *)(vars + 0x7C) = 0.10000001f;
-        *(float *)(vars + 0x80) = 0.06666667f;
-        *(float *)(vars + 0x84) = 0.004166667f;
-        *(float *)(vars + 0x88) = 0.008333334f;
-        *(s8 *)(vars + 0xD3) = -1;
-        *(float *)(vars + 0x8C) = 0.004166667f;
-        *(float *)(vars + 0x140) = 1.0f;
-        *(float *)(vars + 0x144) = 0.25f;
-        *(float *)(vars + 0x150) = 1.483530f;
-        *(float *)(vars + 0x170) = 0.52359885f;
-        *(float *)(vars + 0x16C) = 0.00555555569008f;
+        vars->unk_A8 = 3;
+        vars->unk_90 = 0.5f;
+        vars->unk_94 = 0.5f;
+        vars->unk_9C = 0.4f;
+        ((unsigned char *)vars)[0xD7] = 1;
+        vars->unk_148 = 0.5f;
+        vars->unk_14C = 0.5f;
+        vars->unk_CC = -1;
+        vars->unk_CD = -1;
+        vars->unk_CE = -1;
+        vars->unk_CF = -1;
+        vars->unk_D2 = -1;
+        ((unsigned char *)vars)[0x4A] = result;
+        ((unsigned char *)vars)[0x70] = 22;
+        ((unsigned char *)vars)[0x71] = 11;
+        ((unsigned char *)vars)[0x72] = 11;
+        ((unsigned char *)vars)[0x76] = 13;
+        ((unsigned char *)vars)[0x77] = 14;
+        vars->unk_7C = 0.10000001f;
+        vars->unk_80 = 0.06666667f;
+        vars->unk_84 = 0.004166667f;
+        vars->unk_88 = 0.008333334f;
+        vars->unk_D3 = -1;
+        vars->unk_8C = 0.004166667f;
+        vars->unk_140 = 1.0f;
+        vars->unk_144 = 0.25f;
+        vars->unk_150 = 1.483530f;
+        vars->unk_170 = 0.52359885f;
+        vars->unk_16C = 0.00555555569008f;
         moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.00116355298087f, 0.10471977f);
-        qcopy(vars + 0x110, moby->position);
+        qcopy(vars->unk_110, moby->position);
         scale = 1.25f;
-        *(float *)(vars + 0x120) = scale;
-        *(float *)(vars + 0x12C) = *(float *)(vars + 0x2C0);
-        *(float *)(vars + 0x130) = 10.0f;
+        vars->unk_120 = scale;
+        vars->unk_12C = vars->unk_2C0;
+        vars->unk_130 = 10.0f;
         result = math_random_int_range(120, 700);
-        vars[0x28] = 3;
-        vars[0x29] = 1;
-        vars[0x2E] = 1;
-        *(int *)(vars + 0x2BC) = result;
-        *(float *)(vars + 0x2E4) = vars[0x34];
-        *(float *)(vars + 0x2E8) = vars[0x34];
-        *(float *)(vars + 0x30) = 0.75f;
+        ((unsigned char *)vars)[0x28] = 3;
+        ((unsigned char *)vars)[0x29] = 1;
+        ((unsigned char *)vars)[0x2E] = 1;
+        vars->unk_2BC = result;
+        vars->unk_2E4 = ((unsigned char *)vars)[0x34];
+        vars->unk_2E8 = ((unsigned char *)vars)[0x34];
+        vars->unk_30 = 0.75f;
         moby_set_state(moby, 1, 0);
-        if (*(int *)(vars + 0x2F0) != -1) {
-            moby->scale = *(float *)(moby->pclass + 0x24) * 0.4f;
-            vars[0x306] = 0;
-            *(TI128 *)(vars + 0x280) = *(TI128 *)moby->position =
-                ((PositionRecord *)g_linked_record_table)[*(int *)(vars + 0x2F0)].position;
+        if (vars->unk_2F0 != -1) {
+            moby->scale = moby->pclass->scale * 0.4f;
+            ((unsigned char *)vars)[0x306] = 0;
+            *(TI128 *)((unsigned char *)vars + 0x280) = *(TI128 *)moby->position =
+                ((PositionRecord *)g_linked_record_table)[vars->unk_2F0].position;
             object_set_linked_states(moby, 1, 1,
-                math_random_int_below(*(unsigned char *)(*(char **)(moby->pclass + 0x4C) + 0x10)), 10);
-            *(short *)(vars + 0x300) = math_random_int_range(1200, 3000);
+                math_random_int_below(*(unsigned char *)(((char *)moby->pclass->seqs[1]) + 0x10)), 10);
+            vars->unk_300 = math_random_int_range(1200, 3000);
             moby_set_state(moby, 5, 0);
-            *(float *)(vars + 0x140) *= 0.4f;
-            vars[0x307] = 0;
-            *(float *)(vars + 0x144) = *(float *)(vars + 0x140) + 0.01f;
+            vars->unk_140 *= 0.4f;
+            ((unsigned char *)vars)[0x307] = 0;
+            vars->unk_144 = vars->unk_140 + 0.01f;
         } else {
             object_set_linked_states(moby, 4, 1,
-                math_random_int_below(*(unsigned char *)(*(char **)(moby->pclass + 0x58) + 0x10)), 0);
+                math_random_int_below(*(unsigned char *)(((char *)moby->pclass->seqs[4]) + 0x10)), 0);
             moby->anim_speed = math_random_float_range(0.5f, scale);
         }
     }
@@ -111,43 +187,43 @@ int barlow_enemy_update_core(Moby *moby)
         moby_update_ground_check(moby);
         moby->shadow_range = 22;
     }
-    if (vars[0x2E] == 2) {
+    if (((unsigned char *)vars)[0x2E] == 2) {
         object_release_linked(moby);
         return 1;
     }
-    if (*(int *)(vars + 0x2F0) != -1) {
+    if (vars->unk_2F0 != -1) {
         target = moby_get_hit(moby, 0x10000, 1);
-        if (moby->state == 22 || vars[0x307]) {
-            moby->hit_slot = 255;
+        if (moby->state == 22 || ((unsigned char *)vars)[0x307]) {
+            moby->hit_slot = MOBY_NO_HIT;
         } else if (target) {
-            find_point_across_line(moby, vars + 0x280);
-            *(float *)(target + 0x2C) = *(short *)(vars + 0x24) * 0.3f;
+            find_point_across_line(moby, (unsigned char *)vars + 0x280);
+            *(float *)(target + 0x2C) = vars->unk_24 * 0.3f;
         }
-        if (vars[0x307]) {
-            vars[0x307]--;
+        if (((unsigned char *)vars)[0x307]) {
+            ((unsigned char *)vars)[0x307]--;
         }
     }
-    result = moby_apply_damage_to_object(moby, vars + 0x60, 0);
+    result = moby_apply_damage_to_object(moby, (unsigned char *)vars + 0x60, 0);
     if (result) {
-        *(int *)(vars + 0x2D0) = 0;
-        if (*(int *)(vars + 0x2E0) >= 0) {
-            gfx_free_point_light(*(int *)(vars + 0x2E0));
-            *(int *)(vars + 0x2E0) = -1;
+        vars->unk_2D0 = 0;
+        if (vars->unk_2E0 >= 0) {
+            gfx_free_point_light(vars->unk_2E0);
+            vars->unk_2E0 = -1;
         }
         if (result == 5) {
-            *(int *)(vars + 0xF0) = 0;
-            *(float *)(vars + 0xF4) = 0.8377582f;
+            vars->unk_F0 = 0;
+            vars->unk_F4 = 0.8377582f;
         }
-        if (*(char **)(vars + 0x2AC)) {
+        if (vars->unk_2AC) {
             switch (result) {
             case 2:
             case 3:
-                anim_start_blended(*(char **)(vars + 0x2AC), 8, 0, 3);
+                anim_start_blended(vars->unk_2AC, 8, 0, 3);
                 break;
             case 4:
             case 5:
-                anim_start_blended(*(char **)(vars + 0x2AC), 9, 0, 3);
-                *(int *)(*(char **)(*(char **)(vars + 0x2AC) + 0x68) + 0x27C) = 0;
+                anim_start_blended(vars->unk_2AC, 9, 0, 3);
+                *(int *)(*(char **)(((char *)vars->unk_2AC) + 0x68) + 0x27C) = 0;
                 break;
             case 1:
             default:
@@ -156,20 +232,20 @@ int barlow_enemy_update_core(Moby *moby)
         }
         moby_l04_set_group_alert_flag(moby);
         if (!moby->behavior) {
-            if (*(int *)(vars + 0x2CC) != -1) {
+            if (vars->unk_2CC != -1) {
                 moby_set_state(moby, 9, 1);
                 object_set_linked_states(moby, 4, 3, 0, 12);
             } else {
                 moby_set_state(moby, 8, 1);
-                *(short *)(vars + 0x2A0) = math_random_int_range(580, 600);
+                vars->unk_2A0 = math_random_int_range(580, 600);
                 object_set_linked_states(moby, 6, 5, 0, 10);
             }
         }
     }
-    if (*(int *)(vars + 0x2F0) != -1) {
-        *(float *)(vars + 0x20) = *(short *)(vars + 0x24);
+    if (vars->unk_2F0 != -1) {
+        vars->unk_20 = vars->unk_24;
     }
-    *(int *)(vars + 0x258) = weapon_select_aim_target(moby, *(int *)(vars + 0x250), *(float *)(vars + 0x298), 10.0f, 0, 0);
-    *(int *)(vars + 0x25C) = weapon_select_aim_target(moby, *(int *)(vars + 0x254), *(float *)(vars + 0x29C), 10.0f, 0, 0);
+    vars->unk_258 = weapon_select_aim_target(moby, vars->unk_250, vars->unk_298, 10.0f, 0, 0);
+    vars->unk_25C = weapon_select_aim_target(moby, vars->unk_254, vars->unk_29C, 10.0f, 0, 0);
     return 0;
 }

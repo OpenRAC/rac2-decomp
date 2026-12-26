@@ -1,21 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int PickupQuad __attribute__((mode(TI)));
 extern u8 g_moby_spawn_state_flags_b[];
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
-/* Partial resident view through the last state field read here. */
-typedef struct {
-    u8 unknown00[0x80];
-    PickupQuad position;
-    u8 unknown90[0x17A0];
-    u8 *vehicle;
-    u8 unknown1834[0xA60];
-    int mode;
-    u8 unknown2298[4];
-    int world;
-} ResidentPrefix;
-extern ResidentPrefix g_hero_state;
 typedef struct { int duration; int timer; float progress; } PickupState;
 extern int g_pad_pressed_flags[];
 extern float g_hud_l08_bar_threshold __attribute__((sda));
@@ -48,7 +37,7 @@ void raritanium_pickup_update(Moby *object)
     unsigned short pickup_id;
     float drain_step;
     float pull[4] __attribute__((aligned(16)));
-    if (object->mission != 255) {
+    if (object->mission != MISSION_NONE) {
         pickup_id = (u16)object->uid;
         {
         int saved_bits;
@@ -64,7 +53,7 @@ void raritanium_pickup_update(Moby *object)
         float value;
         object->update_dist = 255;
         object->in_view = 0;
-        object->flags |= 1;
+        object->flags |= MOBY_HIDDEN;
         vars->timer = vars->duration * 60;
         if (object->next_seq)
             anim_start_blended(object, 0, 0, 2);
@@ -76,24 +65,24 @@ void raritanium_pickup_update(Moby *object)
     }
     case 1: {
         float value;
-        vehicle = g_hero_state.vehicle;
+        vehicle = g_hero.ship_moby;
         if (vehicle == 0 || vehicle->oclass != MOBY_CLASS_MINING_VEHICLE ||
             vehicle->state == 254 || vehicle->state == 253 ||
-            g_hero_state.mode != 0x31)
+            g_hero.state.current != HERO_STATE_RIDE)
             return;
         vehicle_vars = vehicle->pvars;
         *(u8 **)(vehicle_vars + 0x1b0) = object;
-        value = vec_distance_xy(object->position, &g_hero_state.position);
+        value = vec_distance_xy(object->position, g_hero.motion.pos);
         if (value < *(float *)(vehicle_vars + 0x68)) {
             *(float *)(vehicle_vars + 0x68) = value;
             *(u8 **)(vehicle_vars + 0x6c) = object;
         }
         if (!(value < g_hud_l08_bar_threshold) || !(*g_pad_pressed_flags & 0x80))
             return;
-        { u8 *activeVehicle = g_hero_state.vehicle;
+        { u8 *activeVehicle = g_hero.ship_moby;
         if (activeVehicle == 0 || (activeVehicle[0x42] != 2 && activeVehicle[0x43] != 2))
             return; }
-        FastVecSub(pull, &g_hero_state.position, object->position);
+        FastVecSub(pull, g_hero.motion.pos, object->position);
         FastVecScale(pull, pull, 0.1f);
         pull[2] = 0;
         clamp_vector_length(pull, pull, g_pickup_pull_scale * 0.0166666675f);
@@ -102,7 +91,7 @@ void raritanium_pickup_update(Moby *object)
             return;
         ((VData *)vehicle_vars)->lock = 180;
         vars->timer = g_raritanium_pickup_timer;
-        qcopy(object->position, &g_hero_state.position);
+        qcopy(object->position, g_hero.motion.pos);
         ((OView *)object)->held = 1;
         ((OView *)object)->flags = (((OView *)object)->flags & 0xfffe) | 0x800;
         vars->progress = g_raritanium_pickup_start_progress;
@@ -118,13 +107,13 @@ void raritanium_pickup_update(Moby *object)
         value += (1.0f - value) * g_raritanium_pickup_blend;
         vars->progress = value;
         object->anim_speed = value * 2.0f;
-        qcopy(object->position, &g_hero_state.position);
+        qcopy(object->position, g_hero.motion.pos);
         if (fast_dec_word_timer(&vars->timer) || object->scale <= 0.0f) {
-            drain_step = g_raritanium_pickup_drain_scale * *(float *)(object->pclass + 0x24);
-            if (drain_step < object->scale || g_hero_state.world == 20 ||
-                g_hero_state.world == 25 ||
-                g_hero_state.mode == 0x39 ||
-                g_hero_state.mode == 0x6f) {
+            drain_step = g_raritanium_pickup_drain_scale * object->pclass->scale;
+            if (drain_step < object->scale || g_hero.state.control_mode == HERO_MODE_DYING ||
+                g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
+                g_hero.state.current == HERO_STATE_DYING ||
+                g_hero.state.current == HERO_STATE_STAND_STILL) {
                 object->scale -= drain_step;
             } else {
                 g_current_map_index[3]++;

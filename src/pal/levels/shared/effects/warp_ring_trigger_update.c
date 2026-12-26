@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-extern char g_hero_state[];
+#include "structs/hero.h"
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern int FloatToInt(float);
 extern float FastSin(float);
@@ -19,13 +19,14 @@ extern float FastAddRotations(float, float);
 void warp_ring_trigger_update_pal(Moby *moby)
 {
     char *vars = moby->pvars;
-    char *hero, *other;
+    Hero *hero;
+    Hero *other;
     int cam_id, cuboid, alpha;
     float turn, pulse;
 
     switch (moby->state) {
     case 0:
-        moby->flags |= 0x10;
+        moby->flags |= MOBY_GLOWS;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -36,21 +37,21 @@ void warp_ring_trigger_update_pal(Moby *moby)
                 *(int *)vars = -1;
             }
         }
-        hero = g_hero_state;
-        if (*(char **)(hero + 0x33C) == moby && *(int *)(hero + 0x340) != 0) {
+        hero = &g_hero;
+        if (hero->ground_moby == moby && hero->grounded_frames != 0) {
             if (g_unlocked_item_flags[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x1349, 1);
-                *(short *)(hero + 0x1F2) = 0x8;
+                hero->levitator_timer = 0x8;
                 turn = *(float *)(vars + 0xC);
                 if (turn != 0.0f)
-                    *(float *)(hero + 0x5B8) = turn;
+                    hero->levitator_next_power = turn;
             }
         } else {
-            other = g_hero_state;
-            if (*(int *)(other + 0x2294) == 0x82) {
+            other = &g_hero;
+            if (other->state.current == HERO_STATE_LEVITATOR) {
                 cuboid = *(int *)(vars + 8);
-                if (cuboid >= 0 && IsPointInCuboid(other + 0x80, cuboid) != 0)
-                    hero_l13_set_move_state_pal(6, 1);
+                if (cuboid >= 0 && IsPointInCuboid(&other->motion, cuboid) != 0)
+                    hero_l13_set_move_state_pal(HERO_STATE_FALL, 1);
             }
         }
         break;

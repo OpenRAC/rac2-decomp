@@ -23,9 +23,9 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 extern const s32 g_player_stats;
-extern s8 g_hero_position[];
 extern s32 g_snivelak_cuboid_table;
 extern struct { s32 w0; s32 w1; s32 w2; } g_snivelak_coll_line_hit_moby;
 extern s32 ref_L16_003D6D00_02(s8 *, s32);
@@ -50,7 +50,7 @@ void hero_pull_and_hurt_on_contact(s8 *moby) {
         (*(u8 *)((s8 *)(moby) + (0x30))) = 0xFF;
         (*(u8 *)((s8 *)(moby) + (0x20))) = 1;
     }
-    hero = g_hero_position;
+    hero = &g_hero.motion;
     if (ref_L16_003D6D00_02(hero, *vars) != 0) {
         hero_base = hero - 0x80;
         if ((*(s32 *)((s8 *)(hero_base) + (0x229C))) != 0xF) {

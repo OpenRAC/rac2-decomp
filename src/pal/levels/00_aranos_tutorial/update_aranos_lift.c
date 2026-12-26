@@ -1,5 +1,6 @@
 /* func_PAL_L00_003D21C0, the PAL copy of func_L00_003CE278: the same C, where rename func_002A7470 becomes func_PAL_002A7E68. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -41,8 +42,6 @@ struct LiftContext {
     unsigned int blockFlag;
 };
 
-typedef struct { unsigned char pad[0x80]; Vec position; } LiftHero;
-extern LiftHero g_hero_state;
 extern unsigned char g_sound_state[];
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -143,7 +142,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
         brightness = (value << 8) | 0x80000000;
         color = (value << 16) | brightness;
         ctx->child->color = color | value;
-        if (vec_distance_xy(&obj->position, &g_hero_state.position) < 6.0f && obj->animation == 2)
+        if (vec_distance_xy(&obj->position, (Vec *)g_hero.motion.pos) < 6.0f && obj->animation == 2)
             anim_start_blended_pal(obj, 1, 0, 5);
         if (hero_is_current_selected_id((int)ctx->child)) {
             if (!ctx->active) {
@@ -158,12 +157,12 @@ void UpdateAranosLift_pal(LiftObject *obj) {
                 START_SOUND();
             }
         }
-        if (math_fabs(obj->position.f[2] - g_hero_state.position.f[2]) > 14.0f &&
-            !ctx->active && g_hero_state.position.f[2] < obj->position.f[2]) {
+        if (math_fabs(obj->position.f[2] - g_hero.motion.pos[2]) > 14.0f &&
+            !ctx->active && g_hero.motion.pos[2] < obj->position.f[2]) {
             START_SOUND();
             SET_ACTIVE(3);
-        } else if (math_fabs(obj->position.f[2] - g_hero_state.position.f[2]) > 6.0f &&
-                   ctx->active == 1 && obj->position.f[2] < g_hero_state.position.f[2]) {
+        } else if (math_fabs(obj->position.f[2] - g_hero.motion.pos[2]) > 6.0f &&
+                   ctx->active == 1 && obj->position.f[2] < g_hero.motion.pos[2]) {
             START_SOUND();
             SET_ACTIVE(2);
         }
@@ -176,7 +175,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
                           0.02f, 0.3f, 0.120000005f);
             ++ctx->frames;
         } else {
-            if (vec_distance_xy(&obj->position, &g_hero_state.position) > 1.2f) {
+            if (vec_distance_xy(&obj->position, (Vec *)g_hero.motion.pos) > 1.2f) {
                 ctx->active = 0;
                 STOP_SOUND();
                 moby_set_state(obj, 1, -1);
@@ -197,8 +196,8 @@ void UpdateAranosLift_pal(LiftObject *obj) {
         float height = obj->position.f[2];
 
         if (ctx->lowerHeight < height) {
-            if (height - g_hero_state.position.f[2] < 1.8f && g_hero_state.position.f[2] < height) {
-                if (IsPointInCuboid(&g_hero_state.position, ctx->blockFlag)) break;
+            if (height - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < height) {
+                if (IsPointInCuboid((Vec *)&g_hero.motion, ctx->blockFlag)) break;
                 math_spring_float_to_goal(&obj->position.f[2], &ctx->rate, ctx->lowerHeight,
                               0.02f, 0.3f, 0.120000005f);
                 ++ctx->frames;
@@ -209,7 +208,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
             }
             break;
         }
-        if (vec_distance_xy(&obj->position, &g_hero_state.position) > 1.2f) {
+        if (vec_distance_xy(&obj->position, (Vec *)g_hero.motion.pos) > 1.2f) {
             ctx->active = 1;
             STOP_SOUND();
             moby_set_state(obj, 1, -1);

@@ -1,10 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
-#define B(p,o) (*(u8 *)((char *)(p)+(o)))
-#define H(p,o) (*(s16 *)((char *)(p)+(o)))
-#define U(p,o) (*(u16 *)((char *)(p)+(o)))
-#define W(p,o) (*(int *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
+#include "pvars/hopping_enemy.h"
+#include "structs/hero.h"
 extern float g_hopping_enemy_hop_rate __attribute__((sda));
 extern float g_hopping_enemy_alt_hop_rate __attribute__((sda));
 /* A float pair (lower, upper) read through two address forms. The sda incomplete array has no
@@ -14,8 +11,6 @@ extern float g_hopping_enemy_alt_hop_rate __attribute__((sda));
 extern float g_hopping_enemy_random_range[] __attribute__((sda));
 extern float D_L12_001B21C8_gp[] SDATA(D_L12_001B21C8);
 extern int g_frame_l12_counter[] __attribute__((sda));
-extern char g_hero_state_block[], g_hero_position[];
-extern int g_hero_moby[];
 extern void hopping_enemy_init_react(void *);
 extern int flag_set_second_pending(void *);
 extern int flag_set_first_pending(void *);
@@ -54,190 +49,190 @@ extern void pulsing_group_update(void *);
 
 /* Updates the hopping enemy (moby class 4587): it waits, walks, hops, jumps and charges around, and blows up when it is hit hard enough. */
 void hopping_enemy_update(Moby *obj) {
-    char *vars = obj->pvars;
+    HoppingEnemyVars *vars = obj->pvars;
     /* The aligned local preserves the old position or a temporary vector. */
     typedef int Quad __attribute__((mode(TI)));
     Quad vec;
     int flags;
     float angle, speed;
     hopping_enemy_init_react(obj);
-    switch (B(obj,0x95)) {
-    case 0:
+    switch (obj->behavior) {
+    case HOPPING_ENEMY_IS_CALM:
         if (flag_set_second_pending(obj)) {
             moby_set_controller_speed_limits(obj,0.005f,0.06666667f,0.006981317885220051f,0.4188791f);
-            F(vars,0x1D0)=g_hopping_enemy_alt_hop_rate*0.016666668f;
-            F(vars,0x124)=0.006666667f;
-            F(vars,0x134)=0.5f;
-            H(vars,0x35A)=math_random_int_range(0,30);
+            vars->move.anim_base_speed=g_hopping_enemy_alt_hop_rate*0.016666668f;
+            vars->move.braking=0.006666667f;
+            vars->move.arrive_distance=0.5f;
+            vars->react_timer=math_random_int_range(0,30);
         }
-        if (H(vars,0x334)==1 && FastDecTimer(vars+0x35A)) {
-            if (math_random_int_below(3)) moby_set_state(obj,9,2);
-            else moby_set_state(obj,8,2);
-        } else if (H(vars,0x336)) {
-            if (math_random_int_below(2)) moby_set_state(obj,7,1);
-            else moby_set_state(obj,6,1);
-            H(vars,0x336)=0;
-            if (H(vars,0x330)<300) H(vars,0x330)=math_random_int_range(480,600);
+        if (vars->sees_hero==1 && FastDecTimer(&vars->react_timer)) {
+            if (math_random_int_below(3)) moby_set_state(obj,HOPPING_ENEMY_CHASES,HOPPING_ENEMY_FIGHTS);
+            else moby_set_state(obj,HOPPING_ENEMY_NOTICES,HOPPING_ENEMY_FIGHTS);
+        } else if (vars->is_alert) {
+            if (math_random_int_below(2)) moby_set_state(obj,HOPPING_ENEMY_LOOKS_LONGER,HOPPING_ENEMY_IS_ALERT);
+            else moby_set_state(obj,HOPPING_ENEMY_LOOKS,HOPPING_ENEMY_IS_ALERT);
+            vars->is_alert=0;
+            if (vars->alert_timer<300) vars->alert_timer=math_random_int_range(480,600);
         }
         break;
-    case 1:
+    case HOPPING_ENEMY_IS_ALERT:
         if (flag_set_second_pending(obj)) {
             moby_set_controller_speed_limits(obj,0.005f,0.06666667f,0.017453294f,1.0471977f);
-            F(vars,0x1D0)=g_hopping_enemy_hop_rate*0.016666668f;
-            F(vars,0x134)=0.05f;
+            vars->move.anim_base_speed=g_hopping_enemy_hop_rate*0.016666668f;
+            vars->move.arrive_distance=0.05f;
         }
-        if (H(vars,0x334)==1) moby_set_state(obj,9,2);
-        else if (H(vars,0x330)==0) moby_set_state(obj,1,0);
+        if (vars->sees_hero==1) moby_set_state(obj,HOPPING_ENEMY_CHASES,HOPPING_ENEMY_FIGHTS);
+        else if (vars->alert_timer==0) moby_set_state(obj,HOPPING_ENEMY_STANDS,HOPPING_ENEMY_IS_CALM);
         break;
-    case 2:
+    case HOPPING_ENEMY_FIGHTS:
         if (flag_set_second_pending(obj)) {
             moby_set_controller_speed_limits(obj,0.005f,0.06666667f,0.017453294f,1.0471977f);
-            F(vars,0x1D0)=g_hopping_enemy_hop_rate*0.016666668f;
-            F(vars,0x124)=0.006666667f;
-            F(vars,0x134)=0.05f;
-            H(vars,0x35A)=math_random_int_range(0,30);
+            vars->move.anim_base_speed=g_hopping_enemy_hop_rate*0.016666668f;
+            vars->move.braking=0.006666667f;
+            vars->move.arrive_distance=0.05f;
+            vars->react_timer=math_random_int_range(0,30);
         }
-        if (H(vars,0x334)!=1 && FastDecTimer(vars+0x35A)) {
-            moby_set_state(obj,3,1);
-            H(vars,0x330)=math_random_int_range(580,600);
+        if (vars->sees_hero!=1 && FastDecTimer(&vars->react_timer)) {
+            moby_set_state(obj,HOPPING_ENEMY_CHOOSES,HOPPING_ENEMY_IS_ALERT);
+            vars->alert_timer=math_random_int_range(580,600);
         }
         break;
-    case 3:
+    case HOPPING_ENEMY_IS_HIT:
         vec=*(Quad *)obj->position;
-        flags=moby_dispatch_action_by_kind(obj,vars+0x50);
+        flags=moby_dispatch_action_by_kind(obj,&vars->reaction);
         if (flags&1) hopping_enemy_play_death_blast(obj);
-        else if (!coll_point_inside_region(obj->position,W(vars,0x230))) {
+        else if (!coll_point_inside_region(obj->position,vars->area)) {
             qcopy(obj->position,&vec);
-            vec_clear_128(vars+0xD0);
+            vec_clear_128(vars->reaction.velocity);
         } else if (flags&2) {
-            if (H(vars,0x334)==1) moby_set_state(obj,9,2);
+            if (vars->sees_hero==1) moby_set_state(obj,HOPPING_ENEMY_CHASES,HOPPING_ENEMY_FIGHTS);
             else {
-                moby_set_state(obj,3,1);
-                H(vars,0x330)=math_random_int_range(580,600);
+                moby_set_state(obj,HOPPING_ENEMY_CHOOSES,HOPPING_ENEMY_IS_ALERT);
+                vars->alert_timer=math_random_int_range(580,600);
             }
         }
         break;
     }
-    switch (B(obj,0x20)) {
-    case 1:
-        if (!B(obj,0x31)) break;
+    switch (obj->state) {
+    case HOPPING_ENEMY_STANDS:
+        if (!obj->in_view) break;
         if (flag_set_first_pending(obj)) {
             int choice=!math_random_int_below(4);
-            if (B(obj,0x43)!=choice) anim_start_blended(obj,choice,0,10);
-            H(vars,0x332)=math_random_int_range(60,120);
+            if (obj->next_seq!=choice) anim_start_blended(obj,choice,0,10);
+            vars->idle_timer=math_random_int_range(60,120);
         }
-        if (B(obj,0x43)==1) {
-            if (B(obj,0x60)&2) anim_start_blended(obj,0,0,20);
-        } else if (H(vars,0x332)==0) {
-            if (!H(vars,0x358) || FastVecDot(vars+0x320,g_hero_state_block)>0.8f) moby_set_state(obj,2,-1);
+        if (obj->next_seq==1) {
+            if (obj->anim_flags&2) anim_start_blended(obj,0,0,20);
+        } else if (vars->idle_timer==0) {
+            if (!vars->on_sphere || FastVecDot(vars->up,g_hero.gravity_dir)>0.8f) moby_set_state(obj,HOPPING_ENEMY_STROLLS,-1);
         }
         break;
-    case 2:
+    case HOPPING_ENEMY_STROLLS:
         if (flag_set_first_pending(obj)) {
-            if (B(obj,0x43)!=6) anim_start_blended(obj,6,0,20);
+            if (obj->next_seq!=6) anim_start_blended(obj,6,0,20);
             angle=math_random_angle(); speed=math_random_float_range(2,5);
-            F(vars,0x310)=FastCos(angle)*speed;
-            F(vars,0x314)=FastSin(angle)*speed;
-            W(vars,0x318)=0;
-            FastVecAdd(vars+0x310,vars+0x310,vars+0x300);
-            if (W(vars,0x238)!=-1) {
-                vec=*(Quad *)(vars+0x300);
-                path_clamp_move_to_area(&vec,vars+0x310,vars+0x310,W(vars,0x238),1.5f);
+            vars->goal[0]=FastCos(angle)*speed;
+            vars->goal[1]=FastSin(angle)*speed;
+            vars->goal[2]=0;
+            FastVecAdd(vars->goal,vars->goal,vars->home);
+            if (vars->area_path!=-1) {
+                vec=*(Quad *)vars->home;
+                path_clamp_move_to_area(&vec,vars->goal,vars->goal,vars->area_path,1.5f);
             }
         }
-        moby_step_shared_movement(obj,vars+0x310,0);
-        if (U(obj,0x96)>30 && (F(vars,0x1CC)<=0.5f || U(obj,0x96)>180)) moby_set_state(obj,1,-1);
+        moby_step_shared_movement(obj,vars->goal,0);
+        if (obj->state_time>30 && (vars->move.target_distance<=0.5f || obj->state_time>180)) moby_set_state(obj,HOPPING_ENEMY_STANDS,-1);
         break;
-    case 3:
+    case HOPPING_ENEMY_CHOOSES:
         if (flag_set_first_pending(obj)) {
-            if (B(obj,0x43)!=math_random_int_below(2)+4) anim_start_blended(obj,math_random_int_below(2)+4,0,10);
+            if (obj->next_seq!=math_random_int_below(2)+4) anim_start_blended(obj,math_random_int_below(2)+4,0,10);
         }
-        if (fast_vec_dist(obj->position,g_hero_position)<D_L12_001B21C8_gp[0]) moby_set_state(obj,4,-1);
-        else if (B(obj,0x60)&2) {
+        if (fast_vec_dist(obj->position,g_hero.motion.pos)<D_L12_001B21C8_gp[0]) moby_set_state(obj,HOPPING_ENEMY_BACKS_OFF,-1);
+        else if (obj->anim_flags&2) {
             switch (math_random_int_below(3)) {
-            case 0:moby_set_state(obj,6,-1);break;
-            case 1:moby_set_state(obj,7,-1);break;
-            case 2:moby_set_state(obj,5,-1);break;
+            case 0:moby_set_state(obj,HOPPING_ENEMY_LOOKS,-1);break;
+            case 1:moby_set_state(obj,HOPPING_ENEMY_LOOKS_LONGER,-1);break;
+            case 2:moby_set_state(obj,HOPPING_ENEMY_HOPS_AWAY,-1);break;
             }
         }
         break;
-    case 6:
+    case HOPPING_ENEMY_LOOKS:
         if (flag_set_first_pending(obj)) {
-            if (B(obj,0x43)!=math_random_int_below(2)+2) anim_start_blended(obj,math_random_int_below(2)+2,0,10);
+            if (obj->next_seq!=math_random_int_below(2)+2) anim_start_blended(obj,math_random_int_below(2)+2,0,10);
         }
-        moby_check_target_point_from_offset(obj,vars+0x1F0);
-        if (B(obj,0x60)&2) moby_set_state(obj,3,-1);
+        moby_check_target_point_from_offset(obj,&vars->aim);
+        if (obj->anim_flags&2) moby_set_state(obj,HOPPING_ENEMY_CHOOSES,-1);
         break;
-    case 7:
-        if (flag_set_first_pending(obj) && B(obj,0x43)!=12) anim_start_blended(obj,12,0,10);
-        moby_check_target_point_from_offset(obj,vars+0x1F0);
-        if (B(obj,0x60)&2) moby_set_state(obj,3,-1);
+    case HOPPING_ENEMY_LOOKS_LONGER:
+        if (flag_set_first_pending(obj) && obj->next_seq!=12) anim_start_blended(obj,12,0,10);
+        moby_check_target_point_from_offset(obj,&vars->aim);
+        if (obj->anim_flags&2) moby_set_state(obj,HOPPING_ENEMY_CHOOSES,-1);
         break;
-    case 4:
+    case HOPPING_ENEMY_BACKS_OFF:
         if (flag_set_first_pending(obj)) {
-            if (B(obj,0x43)!=6) anim_start_blended(obj,6,0,10);
-            F(vars,0x354)=math_random_float_range(D_L12_001B21C8_gp[0],g_hopping_enemy_random_range[1])+0.5f;
+            if (obj->next_seq!=6) anim_start_blended(obj,6,0,10);
+            vars->hop_distance=math_random_float_range(D_L12_001B21C8_gp[0],g_hopping_enemy_random_range[1])+0.5f;
         }
-        if ((moby_step_shared_movement(obj,vars+0x300,0)&128) || vec_distance_xy(obj->position,g_hero_position)>F(vars,0x354)) {
-            if (math_random_int_below(2)) moby_set_state(obj,6,-1);
-            else moby_set_state(obj,7,-1);
+        if ((moby_step_shared_movement(obj,vars->home,0)&128) || vec_distance_xy(obj->position,g_hero.motion.pos)>vars->hop_distance) {
+            if (math_random_int_below(2)) moby_set_state(obj,HOPPING_ENEMY_LOOKS,-1);
+            else moby_set_state(obj,HOPPING_ENEMY_LOOKS_LONGER,-1);
         }
         break;
-    case 5:
+    case HOPPING_ENEMY_HOPS_AWAY:
         if (flag_set_first_pending(obj)) {
-            if (B(obj,0x43)!=6) anim_start_blended(obj,6,0,20);
+            if (obj->next_seq!=6) anim_start_blended(obj,6,0,20);
             angle=math_random_angle(); speed=math_random_float_range(2,5);
-            F(vars,0x310)=FastCos(angle)*speed;
-            F(vars,0x314)=FastSin(angle)*speed;
-            W(vars,0x318)=0;
-            FastVecAdd(vars+0x310,vars+0x310,vars+0x300);
-            if (W(vars,0x238)!=-1) {
-                vec=*(Quad *)(vars+0x300);
-                path_clamp_move_to_area(&vec,vars+0x310,vars+0x310,W(vars,0x238),1.5f);
+            vars->goal[0]=FastCos(angle)*speed;
+            vars->goal[1]=FastSin(angle)*speed;
+            vars->goal[2]=0;
+            FastVecAdd(vars->goal,vars->goal,vars->home);
+            if (vars->area_path!=-1) {
+                vec=*(Quad *)vars->home;
+                path_clamp_move_to_area(&vec,vars->goal,vars->goal,vars->area_path,1.5f);
             }
         }
-        moby_step_shared_movement(obj,vars+0x310,0);
-        if (U(obj,0x96)>30 && (F(vars,0x1CC)<=0.5f || U(obj,0x96)>180)) moby_set_state(obj,3,-1);
+        moby_step_shared_movement(obj,vars->goal,0);
+        if (obj->state_time>30 && (vars->move.target_distance<=0.5f || obj->state_time>180)) moby_set_state(obj,HOPPING_ENEMY_CHOOSES,-1);
         break;
-    case 8:
+    case HOPPING_ENEMY_NOTICES:
         if (flag_set_first_pending(obj)) {
-            if (B(obj,0x43)!=math_random_int_below(2)+2) anim_start_blended(obj,math_random_int_below(2)+2,0,10);
+            if (obj->next_seq!=math_random_int_below(2)+2) anim_start_blended(obj,math_random_int_below(2)+2,0,10);
         }
-        if (B(obj,0x60)&2) moby_set_state(obj,9,-1);
+        if (obj->anim_flags&2) moby_set_state(obj,HOPPING_ENEMY_CHASES,-1);
         break;
-    case 9:
-        if (flag_set_first_pending(obj) && B(obj,0x43)!=6) anim_start_blended(obj,6,0,5);
-        if (!(U(obj,0x96)&3)) F(vars,0x33C)=(float)moby_count_group_side_from_object(obj,g_hero_moby[0],-1)*0.087266475f;
-        moby_step_shared_movement(obj,vars+0x1F0,1);
+    case HOPPING_ENEMY_CHASES:
+        if (flag_set_first_pending(obj) && obj->next_seq!=6) anim_start_blended(obj,6,0,5);
+        if (!(obj->state_time&3)) vars->side=(float)moby_count_group_side_from_object(obj,(int)g_hero.moby,-1)*0.087266475f;
+        moby_step_shared_movement(obj,&vars->aim,1);
         moby_turn_toward_target_limited(obj);
-        if (F(vars,0x1CC)<=1.25f) moby_set_state(obj,10,-1);
+        if (vars->move.target_distance<=1.25f) moby_set_state(obj,HOPPING_ENEMY_BITES,-1);
         break;
-    case 10:
+    case HOPPING_ENEMY_BITES:
         if (flag_set_first_pending(obj)) {
-            F(vars,0x340)=fast_arc_tan(F(vars,0x1F0)-F(obj,0x10),F(vars,0x1F4)-F(obj,0x14));
-            if (B(obj,0x43)!=8) anim_start_blended(obj,8,2,10);
+            vars->hero_yaw=fast_arc_tan(vars->aim.position[0]-obj->position[0],vars->aim.position[1]-obj->position[1]);
+            if (obj->next_seq!=8) anim_start_blended(obj,8,2,10);
         }
-        moby_start_effect_from_entry(obj,F(vars,0x340));
-        if (math_is_value_within_step(obj,13.0f)) coll_test_hit_at_bone(obj,1,0x4000001,0,1,0,0.75f,(float)B(vars,0x34),1.0f);
-        if (B(obj,0x60)&2) moby_set_state(obj,9,-1);
+        moby_start_effect_from_entry(obj,vars->hero_yaw);
+        if (math_is_value_within_step(obj,13.0f)) coll_test_hit_at_bone(obj,1,0x4000001,0,1,0,0.75f,(float)vars->info.damage,1.0f);
+        if (obj->anim_flags&2) moby_set_state(obj,HOPPING_ENEMY_CHASES,-1);
         break;
-    case 14:
+    case HOPPING_ENEMY_KNOCKED:
         if (flag_set_first_pending(obj)) {
-            if (B(obj,0x43)!=10) anim_start_blended(obj,10,0,5);
-            W(vars,0x1BC)=g_frame_l12_counter[0];
+            if (obj->next_seq!=10) anim_start_blended(obj,10,0,5);
+            vars->move.last_frame=g_frame_l12_counter[0];
         }
-        vec_scale_to_length(&vec,vars+0x1A0,1.0f);
+        vec_scale_to_length(&vec,vars->move.velocity,1.0f);
         moby_step_shared_movement(obj,&vec,0);
         part_spawn_falling_puff(obj);
-        coll_sweep_from_object(obj,obj->position,0x4000000,0,1,0,0.6f,(float)B(vars,0x34),1.0f);
-        if (F(vars,0x190)>=F(obj,0x18)) {
-            if (H(vars,0x334)==1) moby_set_state(obj,8,2);
-            else moby_set_state(obj,2,0);
-            W(vars,0x138)&=~0x11;
+        coll_sweep_from_object(obj,obj->position,0x4000000,0,1,0,0.6f,(float)vars->info.damage,1.0f);
+        if (vars->move.ground_height>=obj->position[2]) {
+            if (vars->sees_hero==1) moby_set_state(obj,HOPPING_ENEMY_NOTICES,HOPPING_ENEMY_FIGHTS);
+            else moby_set_state(obj,HOPPING_ENEMY_STROLLS,HOPPING_ENEMY_IS_CALM);
+            vars->move.flags&=~0x11;
         }
         break;
-    case 12: hopping_enemy_play_death_blast(obj); break;
+    case HOPPING_ENEMY_EXPLODES: hopping_enemy_play_death_blast(obj); break;
     }
     hopping_enemy_tick_timers(obj);
-    if (B(obj,0x31)) pulsing_group_update(obj);
+    if (obj->in_view) pulsing_group_update(obj);
 }

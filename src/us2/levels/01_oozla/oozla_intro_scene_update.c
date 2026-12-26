@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_US2_L01_002F3140, the USA v2.00 copy of func_L01_002F2570: the same C, where the 0xFA0
  * test also requires D_001A79F0 != 0x33. kind holds 0xFA0 ahead of its compare: its longer life
@@ -14,14 +15,6 @@ typedef struct TrailCamera {
     unsigned char tail[0x28];
 } TrailCamera;
 
-/* Resident view through the transform used here; later fields are not described. */
-typedef struct HeroView {
-    char prefix[0x5C0];
-    char *camera;
-    char gap5C4[0x16C];
-    float transform[16];
-} HeroView;
-extern HeroView g_hero_state;
 extern int g_current_map_index;
 extern int g_oozla_intro_frame_start __attribute__((sda));
 extern int g_oozla_intro_frame_end __attribute__((sda));
@@ -82,7 +75,7 @@ void oozla_intro_scene_update_us2(void)
     if (g_current_map_index == 1) {
         if (g_ship_trail_state.mode == 1) {
             TrailCamera *camera = &g_trail_camera;
-            g_hero_state.camera = g_ship_trail_state.entries[2];
+            g_hero.lock_moby = g_ship_trail_state.entries[2];
             trail = g_ship_trail_state.entries[3];
             if (g_ship_trail_state.frame == g_oozla_intro_frame_start) {
                 FastMemSet(camera, 0, sizeof(TrailCamera));
@@ -93,10 +86,10 @@ void oozla_intro_scene_update_us2(void)
                 g_ship_trail_state.frame < g_oozla_intro_frame_end) {
                 angle = 0;
                 ((float *)&angle)[2] = -0.13f;
-                euler_rotation_basis(g_hero_state.transform, &angle);
+                euler_rotation_basis((g_hero.basis), &angle);
                 camera->distance += (12.0f - camera->distance) * 0.07f;
                 moby_transform_joint_to_world(trail, 0, (char *)camera);
-                vec_scale_to_length(camera->position, g_hero_state.transform,
+                vec_scale_to_length(camera->position, (g_hero.basis),
                              camera->distance);
                 FastVecAdd(camera->position, camera->target,
                              camera->position);
@@ -104,7 +97,7 @@ void oozla_intro_scene_update_us2(void)
                 beam_update_chain_points(trail);
                 gfx_add_draw_callback_third(beam_draw_ribbons_level, trail);
             } else {
-                g_hero_state.camera = 0;
+                g_hero.lock_moby = 0;
             }
         }
         if (g_ship_trail_state.mode == 3) {

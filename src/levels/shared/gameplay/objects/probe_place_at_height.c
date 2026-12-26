@@ -1,10 +1,29 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct AtHeightVars {
+    /* 0x00 */ u8 pad_00[0x158];
+    /* 0x158 */ f32 unk_158;
+    /* 0x15C */ f32 unk_15C;
+} AtHeightVars;
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct PartEmit2Vars {
+    /* 0x00 */ u8 pad_00[0x158];
+    /* 0x158 */ f32 unk_158;
+} PartEmit2Vars;
 
-
-
+/* The private data of the object, as far as this file uses it. */
+typedef struct RibbonVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ u8 pad_20[0x80];
+    /* 0xA0 */ f32 control[4];
+    /* 0xB0 */ f32 unk_B0[4];
+    /* 0xC0 */ u8 pad_C0[0x98];
+    /* 0x158 */ f32 unk_158;
+} RibbonVars;
 
 /* Small-data controls this level reads through $gp in ordinary flow. */
 extern s32 g_enemy_timer_threshold __attribute__((sda));
@@ -43,12 +62,12 @@ extern void gfx_l00_draw_billboard_quad(void *, s32, f32, f32);
 /* Asks the shared vertex probe for the object's 0x78 mask and places the resulting
    height with the state's own 0x158 rise. */
 void probe_place_at_height(Moby *obj) {
-    u8 *state = obj->pvars;
-    if (g_probe_threshold < *(f32 *)(state + 0x15C)) {
+    AtHeightVars *state = obj->pvars;
+    if (g_probe_threshold < state->unk_15C) {
         s32 probe = func_00337AD8(obj->glow_color & 0xFFFFFF, obj->glow_color,
-                                  *(f32 *)(state + 0x15C));
+                                  state->unk_15C);
         gfx_l00_draw_billboard_quad(obj->position, probe,
-                          g_probe_height_min + g_probe_height_range * *(f32 *)(state + 0x158),
+                          g_probe_height_min + g_probe_height_range * state->unk_158,
                           g_probe_height_base);
     }
 }
@@ -76,17 +95,17 @@ extern void gfx_draw_lens_flare_quad(void *, void *, s32, s32, f32, f32, f32);
 
 /* Emits a burst of effect particles whose number and size depend on the fade level at +0x158. */
 void part_emit_fade_burst(Moby *obj) {
-    u8 *state;
+    PartEmit2Vars *state;
     f32 intensity;
     s32 particleCount;
 
     gfx_set_gs_register_constant();
     state = obj->pvars;
-    intensity = math_lerp_float(g_fade_burst_intensity_start, g_fade_burst_intensity_end[0], *(f32 *)(state + 0x158));
-    if (*(f32 *)(state + 0x158) < 0.1f) {
-        particleCount = FloatToInt((f32)g_fade_burst_particle_scale * *(f32 *)(state + 0x158) * 10.0f);
+    intensity = math_lerp_float(g_fade_burst_intensity_start, g_fade_burst_intensity_end[0], state->unk_158);
+    if (state->unk_158 < 0.1f) {
+        particleCount = FloatToInt((f32)g_fade_burst_particle_scale * state->unk_158 * 10.0f);
     } else {
-        particleCount = FloatToInt((f32)g_fade_burst_particle_scale * (1.0f - *(f32 *)(state + 0x158)));
+        particleCount = FloatToInt((f32)g_fade_burst_particle_scale * (1.0f - state->unk_158));
     }
     gfx_draw_lens_flare_quad(obj->position, obj->rot_rows, particleCount, 0, intensity, g_fade_burst_flare_size, 0.08f);
 }
@@ -113,7 +132,7 @@ extern void part_draw_billboard_sprite(void *, int, float, int, float, int, int)
    point buffer is sized by the level's count control. */
 void ribbon_draw_with_bursts(Moby *object)
 {
-    char *state = object->pvars;
+    RibbonVars *state = object->pvars;
     int count = g_ribbon_l18_point_count;
     typedef struct { float values[4]; } Point __attribute__((aligned(16)));
     Point points[count];
@@ -122,26 +141,26 @@ void ribbon_draw_with_bursts(Moby *object)
     float first, second, large, small;
 
     life = math_random_int_range(48, 128);
-    first = (1.0f - *(float *)(state + 0x158)) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
-    second = (1.0f - *(float *)(state + 0x158)) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
+    first = (1.0f - state->unk_158) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
+    second = (1.0f - state->unk_158) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
     part_build_jittered_curve(points, count, state, step);
     ribbon_draw_along_points(points, count, life, g_ribbon_l18_color_a, g_ribbon_l18_color_b, first, second);
     life = math_random_int_range(48, 128);
-    first = (1.0f - *(float *)(state + 0x158)) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
-    second = (1.0f - *(float *)(state + 0x158)) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
-    part_build_jittered_curve(points, count, state + 0xA0, step);
+    first = (1.0f - state->unk_158) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
+    second = (1.0f - state->unk_158) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
+    part_build_jittered_curve(points, count, state->control, step);
     ribbon_draw_along_points(points, count, life, g_ribbon_l18_color_a, g_ribbon_l18_color_b, first, second);
-    small = g_ribbon_small_flare_size * (1.0f - *(float *)(state + 0x158));
+    small = g_ribbon_small_flare_size * (1.0f - state->unk_158);
     large = small * 0.5f;
     part_draw_billboard_sprite(state, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
     small *= 0.7f;
     part_draw_billboard_sprite(state, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
-    part_draw_billboard_sprite(state + 0x10, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
-    part_draw_billboard_sprite(state + 0x10, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
-    part_draw_billboard_sprite(state + 0xA0, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
-    part_draw_billboard_sprite(state + 0xA0, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
-    part_draw_billboard_sprite(state + 0xB0, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
-    part_draw_billboard_sprite(state + 0xB0, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
+    part_draw_billboard_sprite(state->unk_10, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
+    part_draw_billboard_sprite(state->unk_10, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
+    part_draw_billboard_sprite(state->control, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
+    part_draw_billboard_sprite(state->control, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
+    part_draw_billboard_sprite(state->unk_B0, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
+    part_draw_billboard_sprite(state->unk_B0, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
 }
 
 

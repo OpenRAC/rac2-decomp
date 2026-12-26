@@ -2,11 +2,12 @@
 /* func_PAL_L02_003CEFD0, the PAL copy of func_L02_003CB0F0: the same C at 50 Hz: frame counts and rates
  * rescaled, and the func_002A7820 timers written ((s32)(x) * 5 + 2) / 6. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
 struct L02NearObject;
 struct L02GroupObject;
-extern char g_hero_state[] NOT_SDA;
 typedef struct { char pad[0x18]; char *hit; int count; } L02Collision;
 extern L02Collision g_collision_l02_result;
 extern char *g_route_polygons[];
@@ -25,15 +26,9 @@ extern int moby_l01_turn_toward_target_pal(char *, char *), moby_start_effect_fr
 extern float fast_arc_tan(float, float), FastDiffRots(float, float), fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), math_fabs(float), FastVecDot(void *, void *), moby_get_anim_value(char *);
 extern int CollLine(void *, void *, int, char *, void *), moby_is_in_special_class_range(char *), math_is_value_within_step_pal(char *, float), IsPointInCuboid(void *, int), path_follow_nodes_pal(char *, char *), coll_check_object_inside_polygon(u8 *);
 extern int coll_test_hit_at_bone(float, float, float, void *, void *, int, int, int, int);
-extern void moby_transform_joint_point(char *, int, char *), moby_transform_joint_to_world(char *, int, char *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), FastVecScale(void *, void *, float);
+extern void moby_transform_joint_point(char *, int, char *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), FastVecScale(void *, void *, float);
 extern void *part_spawn_trail_effect_moby_pal(void *, void *, void *, float, float, float, int, int, int);
 /* Runs a ranged enemy's patrol, attack, group coordination and projectile states. */
-/* This is a view of observed fields, not the complete resident allocation. */
-typedef struct {
-    u8 prefix[0x80]; Vector position_80; u8 gap_90[0x40]; Vector target_d0;
-    u8 gap_e0[0x21B0]; char *pointer_2290; u8 gap_2294[8]; int mode_229c;
-    u8 gap_22a0[0x1FC]; char *pointer_249c;
-} L02_ResidentCombatPrefix;
 void ranged_l02_enemy_update_pal(char *self) {
     /* One frame area, two layouts: the aiming states and the case-21 hand-off. */
     union {
@@ -61,7 +56,7 @@ void ranged_l02_enemy_update_pal(char *self) {
         if (flag_set_second_pending((u8 *)self)) moby_set_controller_speed_limits((u8 *)self, 0.0032000002f, 0.120000005f, 0.005026549f, 0.5026549f);
         if (*(int *)(state + 0x204) == 1) moby_set_state((u8 *)self, 10, 2);
         else if (!*(short *)(state + 0x374)) {
-            if (vec_distance_xy(self + 0x10, &((L02_ResidentCombatPrefix *)g_hero_state)->position_80) > 26) moby_set_state((u8 *)self, 1, 0);
+            if (vec_distance_xy(self + 0x10, (Vector *)g_hero.motion.pos) > 26) moby_set_state((u8 *)self, 1, 0);
             else *(short *)(state + 0x374) = 100;
         }
         break;
@@ -180,14 +175,14 @@ void ranged_l02_enemy_update_pal(char *self) {
         if (FastDiffRots(*(float *)(self + 0xF8), angle) > 0.52359885f) { { moby_set_state((u8 *)self, 9, -1); break; } break; }
         if (!*(short *)(state + 0x378) && *(u16 *)(self + 0x96) > 12) {
             moby_transform_joint_to_world(*(char **)(state + 0x370), 0, (char *)&work.aim.muzzle);
-            contact = CollLine(&work.aim.muzzle, &((L02_ResidentCombatPrefix *)g_hero_state)->target_d0, 16, self, 0);
+            contact = CollLine(&work.aim.muzzle, (Vector *)g_hero.motion.near_ground_point, 16, self, 0);
             if (contact && g_collision_l02_result.hit && *(short *)(g_collision_l02_result.hit + 0xAA) == 0xC1B) { { moby_set_state((u8 *)self, 13, -1); break; } break; }
-            if (contact && (col = &g_collision_l02_result)->hit != ((L02_ResidentCombatPrefix *)g_hero_state)->pointer_2290 && !*(short *)(state + 0x386)) {
+            if (contact && (col = &g_collision_l02_result)->hit != g_hero.moby && !*(short *)(state + 0x386)) {
                 if (!col->hit || (!moby_is_in_special_class_range(col->hit) && (!*(char **)(col->hit + 0x24) || *(short *)(*(char **)(col->hit + 0x24) + 0x46) != 22))) break;
             }
             { moby_set_state((u8 *)self, 11, -1); break; }
         } else {
-            if (vec_distance_xy(self + 0x10, &((L02_ResidentCombatPrefix *)g_hero_state)->position_80) < 3 && math_fabs(*(float *)(self + 0x18) - ((L02_ResidentCombatPrefix *)g_hero_state)->position_80.f[2]) < 0.5f) { { moby_set_state((u8 *)self, 14, -1); break; } break; }
+            if (vec_distance_xy(self + 0x10, (Vector *)g_hero.motion.pos) < 3 && math_fabs(*(float *)(self + 0x18) - g_hero.motion.pos[2]) < 0.5f) { { moby_set_state((u8 *)self, 14, -1); break; } break; }
             if ((((u8 *)self)[0x60] & 2) && !math_random_int_below(2)) { moby_set_state((u8 *)self, 13, -1); break; }
         }
         break;
@@ -222,13 +217,13 @@ void ranged_l02_enemy_update_pal(char *self) {
         }
         if (!(((u8 *)self)[0x60] & 2)) break;
         moby_transform_joint_to_world(*(char **)(state + 0x370), 0, (char *)&work.aim.muzzle);
-        collision = CollLine(&work.aim.muzzle, &((L02_ResidentCombatPrefix *)g_hero_state)->target_d0, 0, self, 0);
-        if (FastDecTimer((short *)(state + 0x380)) || (collision && g_collision_l02_result.hit != ((L02_ResidentCombatPrefix *)g_hero_state)->pointer_2290)) {
+        collision = CollLine(&work.aim.muzzle, (Vector *)g_hero.motion.near_ground_point, 0, self, 0);
+        if (FastDecTimer((short *)(state + 0x380)) || (collision && g_collision_l02_result.hit != g_hero.moby)) {
             *(short *)(state + 0x378) += 12; { if (!math_random_int_below(3)) moby_set_state((u8 *)self, 12, -1); else moby_set_state((u8 *)self, 13, -1); break; }
         } else {
             angle = fast_arc_tan(*(float *)(state + 0x1F0) - *(float *)(self + 0x10), *(float *)(state + 0x1F4) - *(float *)(self + 0x14));
             if (FastDiffRots(*(float *)(self + 0xF8), angle) > 0.52359885f) { moby_set_state((u8 *)self, 9, -1); break; }
-            else if (((L02_ResidentCombatPrefix *)g_hero_state)->mode_229c == 7 && ((L02_ResidentCombatPrefix *)g_hero_state)->pointer_249c && *(short *)(((L02_ResidentCombatPrefix *)g_hero_state)->pointer_249c + 0xAA) == 0xB5A) { moby_set_state((u8 *)self, 12, -1); break; }
+            else if (g_hero.state.control_mode == HERO_MODE_HURT && g_hero.damage_source_moby && g_hero.damage_source_moby->oclass == 0xB5A) { moby_set_state((u8 *)self, 12, -1); break; }
         }
         break;
     case 14:
@@ -246,7 +241,7 @@ void ranged_l02_enemy_update_pal(char *self) {
         break;
     case 12:
         if (flag_set_first_pending((u8 *)self)) {
-            if (((L02_ResidentCombatPrefix *)g_hero_state)->mode_229c == 7) { if (((u8 *)self)[0x43] != 12) anim_start_blended_pal(self, 12, 0, 17); }
+            if (g_hero.state.control_mode == HERO_MODE_HURT) { if (((u8 *)self)[0x43] != 12) anim_start_blended_pal(self, 12, 0, 17); }
             else if (((u8 *)self)[0x43] != 11) anim_start_blended_pal(self, 11, 0, 17);
         }
 
@@ -259,7 +254,7 @@ void ranged_l02_enemy_update_pal(char *self) {
             if (*(short *)(state + 0x384) && FastDecTimer((short *)(state + 0x378))) {
                 moby_transform_joint_point(*(char **)(state + 0x370), 0, (char *)work.aim.transform);
                 vec_scale_to_length(&work.aim.muzzle, work.aim.transform, 0.28000003f);
-                FastVecSub(&work.aim.velocity, g_hero_state + 0xE0, &work.aim.transform[3]); vec_scale_to_length(&work.aim.velocity, &work.aim.velocity, 1);
+                FastVecSub(&work.aim.velocity, g_hero.motion.body_center, &work.aim.transform[3]); vec_scale_to_length(&work.aim.velocity, &work.aim.velocity, 1);
                 if (FastVecDot(&work.aim.velocity, work.aim.transform) < 0.2f) {
                 part_spawn_trail_effect_moby_pal(&work.aim.transform[3], &work.aim.muzzle, &work.aim.muzzle, 1.0f, 0.0f, 1.0f, 30, 80, 1);
                     *(short *)(state + 0x378) = ((s32)(math_random_int_range(15, 30)) * 5 + 2) / 6;
@@ -269,7 +264,7 @@ void ranged_l02_enemy_update_pal(char *self) {
         break;
     case 17:
         if (flag_set_first_pending((u8 *)self) && ((u8 *)self)[0x43]) anim_start_blended_pal(self, 0, 0, 17);
-        if (IsPointInCuboid(&((L02_ResidentCombatPrefix *)g_hero_state)->position_80, *(int *)(state + 0x324)) || *(int *)(state + 0x204) == 1) { moby_set_state((u8 *)self, 18, -1); break; }
+        if (IsPointInCuboid((Vector *)&g_hero.motion, *(int *)(state + 0x324)) || *(int *)(state + 0x204) == 1) { moby_set_state((u8 *)self, 18, -1); break; }
         break;
     case 18:
         path = g_route_polygons[*(int *)(state + 0x320)];
@@ -294,7 +289,7 @@ void ranged_l02_enemy_update_pal(char *self) {
         break;
     case 19:
         if (flag_set_first_pending((u8 *)self) && ((u8 *)self)[0x43]) anim_start_blended_pal(self, 0, 0, 17);
-        if (*(int *)(state + 0x32C) == -1 || IsPointInCuboid(&((L02_ResidentCombatPrefix *)g_hero_state)->position_80, *(int *)(state + 0x32C)) || *(int *)(state + 0x204) == 1) { moby_set_state((u8 *)self, 20, -1); break; }
+        if (*(int *)(state + 0x32C) == -1 || IsPointInCuboid((Vector *)&g_hero.motion, *(int *)(state + 0x32C)) || *(int *)(state + 0x204) == 1) { moby_set_state((u8 *)self, 20, -1); break; }
         break;
     case 20:
         if (flag_set_first_pending((u8 *)self)) {

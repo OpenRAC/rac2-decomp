@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_L17_003E7068 has a unit of its own for two flags (config/cflags.txt):
  * -frac2-gcse-unsplit-edges lets PRE put the &v30 copy before the state switch's
@@ -55,7 +56,6 @@ extern void grulch_release_slot(u8 *);
 extern int grulch_pick_random_path_point(u8 *);
 extern int grulch_is_target_reachable(u8 *);
 extern void snapper_init_state_check_hits(void);
-extern u8 g_hero_state[];
 extern u8 *g_moby_l17_pool[] __attribute__((sda));
 extern int g_snapper_joint_index[] __attribute__((sda));
 extern u8 *g_group_l17_member_table[];
@@ -239,7 +239,7 @@ b62:
         if ((hit_flags & 2) && g_snapper_attack_hit_progress <= attack_anim_frame) moby_set_state(self, 0xD, 2);
         if (self[0x42] == 0xD && g_snapper_attack_end_progress <= attack_anim_frame) {
             if (self[0x43] != 4) anim_start_blended(self, 4, 0, 8);
-            *(s16 *)(g_hero_state + 0x1DC) = 0;
+            g_hero.invulnerable_frames = 0;
         }
         break;
     }

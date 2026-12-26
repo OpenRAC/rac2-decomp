@@ -1,11 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SmolgFollowerVars {
+    /* 0x00 */ u8 pad_00[0x3E];
+    /* 0x3E */ u16 unk_3E;
+    /* 0x40 */ u8 pad_40[0x4C];
+    /* 0x8C */ s32 unk_8C;
+    /* 0x90 */ s32 unk_90;
+    /* 0x94 */ u8 pad_94[0x4];
+    /* 0x98 */ f32 unk_98;
+    /* 0x9C */ f32 unk_9C;
+    /* 0xA0 */ s32 sound;
+} SmolgFollowerVars;
+
 typedef int Quad __attribute__((mode(TI)));
-#define F(p, o) (*(float *)((char *)(p) + (o)))
-#define I(p, o) (*(int *)((char *)(p) + (o)))
-#define H(p, o) (*(unsigned short *)((char *)(p) + (o)))
-#define B(p, o) (*(unsigned char *)((char *)(p) + (o)))
 
 /* Partial view from a sound-slot anchor; anchors are spaced 0x70 bytes apart. */
 typedef struct {
@@ -35,49 +44,49 @@ void follower_l17_update(Moby *obj)
     float target[4] __attribute__((aligned(16)));
     float dir[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    char *state = obj->pvars;
+    SmolgFollowerVars *state = obj->pvars;
 
-    if (!B(obj, 0x20)) {
-        I(state, 0xA0) = -1;
-        B(obj, 0x20) = 1;
+    if (!obj->state) {
+        state->sound = -1;
+        obj->state = 1;
     }
-    I(state, 0x8C) |= 4;
-    H(state, 0x3E) |= 8;
-    velocity[0] = FastCos(F(obj, 0xF8)) * (1.0f / 15.0f);
-    velocity[1] = FastSin(F(obj, 0xF8)) * (1.0f / 15.0f);
+    state->unk_8C |= 4;
+    state->unk_3E |= 8;
+    velocity[0] = FastCos(obj->rot[2]) * (1.0f / 15.0f);
+    velocity[1] = FastSin(obj->rot[2]) * (1.0f / 15.0f);
     velocity[2] = 0;
-    mat_combine_and_store(state + 0x50, velocity, obj->rot, obj->rot);
+    mat_combine_and_store((char *)state + 0x50, velocity, obj->rot, obj->rot);
 
-    if (I(state, 0x90) == -1 ||
-        !moby_get_private_value_2(g_moby_l17_pool + (I(state, 0x90) << 8))) {
-        F(state, 0x9C) = F(state, 0x98) * (1.0f / 60.0f);
+    if (state->unk_90 == -1 ||
+        !moby_get_private_value_2(g_moby_l17_pool + (state->unk_90 << 8))) {
+        state->unk_9C = state->unk_98 * (1.0f / 60.0f);
     } else {
-        moby_transform_point_and_rotation_by_parent(obj, g_moby_l17_pool + (I(state, 0x90) << 8),
+        moby_transform_point_and_rotation_by_parent(obj, g_moby_l17_pool + (state->unk_90 << 8),
                       obj->position, obj->rot, target, dir);
         target[2] = 0;
         FastVecSub(delta, target, obj->position);
         *(Quad *)target = *(Quad *)delta;
-        dir[0] = FastCos(F(obj, 0xF8));
-        dir[1] = FastSin(F(obj, 0xF8));
+        dir[0] = FastCos(obj->rot[2]);
+        dir[1] = FastSin(obj->rot[2]);
         dir[2] = 0;
-        F(state, 0x9C) = FastVecDot(target, dir);
+        state->unk_9C = FastVecDot(target, dir);
     }
-    velocity[0] = FastCos(F(obj, 0xF8)) * F(state, 0x9C);
-    velocity[1] = FastSin(F(obj, 0xF8)) * F(state, 0x9C);
+    velocity[0] = FastCos(obj->rot[2]) * state->unk_9C;
+    velocity[1] = FastSin(obj->rot[2]) * state->unk_9C;
     velocity[2] = 0;
-    mat_combine_and_store(state + 0x50, velocity, obj->rot, obj->rot);
-    F(obj, 0x48) = F(state, 0x9C) * 14.999999f;
+    mat_combine_and_store((char *)state + 0x50, velocity, obj->rot, obj->rot);
+    obj->anim_speed = state->unk_9C * 14.999999f;
 
-    if (math_fabs(F(obj, 0x48)) < 0.1f) {
-        if (I(state, 0xA0) != -1) {
-            SoundAnchor *effect = (SoundAnchor *)(g_sound_state + I(state, 0xA0) * 0x70);
+    if (math_fabs(obj->anim_speed) < 0.1f) {
+        if (state->sound != -1) {
+            SoundAnchor *effect = (SoundAnchor *)(g_sound_state + state->sound * 0x70);
             if (effect->owner == obj && effect->active)
-                snd_stop_voice(I(state, 0xA0));
+                snd_stop_voice(state->sound);
         }
-        I(state, 0xA0) = -1;
+        state->sound = -1;
     } else {
-        SoundAnchor *effect = (SoundAnchor *)(g_sound_state + I(state, 0xA0) * 0x70);
+        SoundAnchor *effect = (SoundAnchor *)(g_sound_state + state->sound * 0x70);
         if (effect->owner != obj || !effect->active)
-            I(state, 0xA0) = PlayMobySound(0, 4, obj);
+            state->sound = PlayMobySound(0, 4, obj);
     }
 }

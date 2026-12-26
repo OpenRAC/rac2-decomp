@@ -4,10 +4,10 @@
  * light. It needs its own unit for -frac2-zero-ti-por and -frac2-hazard-labels.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; char *ptr[0x980]; Quad q[0x260]; } Hero;
 
 typedef struct Moby Moby;
 struct Moby {
@@ -54,7 +54,6 @@ typedef struct { int unknown00[6]; Moby *hit; } CollisionResult;
 typedef struct { int a, b, c; } AimConfig;
 typedef float Vec[4] __attribute__((aligned(16)));
 
-extern u8 g_hero_state[];
 extern u32 g_pad_state[];
 extern u8 g_item_slot_to_record[];
 extern int g_game_l00_mode;
@@ -128,25 +127,25 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
         vars->sound = -1;
     }
     fast_dec_float_timer(vars);
-    if (((Hero *)g_hero_state)->i[0x2294 / 4] == 1)
-        hero_l03_set_move_state_pal(0x1D, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK)
+        hero_l03_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     ready = 1;
-    if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x1D) {
-        if (fast_dec_word_timer(&((Hero *)g_hero_state)->i[0x2534 / 4]) == 0)
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (fast_dec_word_timer(&g_hero.weapon_cooldown) == 0)
             ready = 0;
     } else {
-        ((Hero *)g_hero_state)->i[0x2534 / 4] = 0x21;
+        g_hero.weapon_cooldown = 0x21;
     }
-    if (((Hero *)g_hero_state)->i[0x1450 / 4] != 0)
-        ((Hero *)g_hero_state)->i[0xBF8 / 4] = ((Hero *)g_hero_state)->i[0x1450 / 4];
+    if ((s32)g_hero.lock_target != 0)
+        *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
     vars->unknown20 = 0;
-    if (((Hero *)g_hero_state)->h[0x24EC / 2] != 0) {
+    if (g_hero.item_near_wall != 0) {
         FastVecScale(&direction, &moby->forward, -1.0f);
     } else {
-        qcopy(&direction, &((Hero *)g_hero_state)->q[0x760 / 16]);
+        qcopy(&direction, g_hero.facing);
     }
-    FastVecScale(&origin, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0xE0, 0.75f);
-    FastVecAdd(&origin, &((Hero *)g_hero_state)->q[0x80 / 16], &origin);
+    FastVecScale(&origin, ((char *)g_hero.moby) + 0xE0, 0.75f);
+    FastVecAdd(&origin, g_hero.motion.pos, &origin);
     count = 0;
     FastMemZero16(list, 0x80);
     ReleaseDeadOrExpiredSlots(moby);
@@ -167,7 +166,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
 
             if (info != 0)
                 height = info[4];
-            if (((Hero *)g_hero_state)->i[0x1450 / 4] == 0) {
+            if ((s32)g_hero.lock_target == 0) {
                 float distance = fast_vec_dist(g_camera_l00_position, &mobys[i]->position) * 0.00666666683f;
 
                 FastVecScale(&aim, &mobys[i]->up, height);
@@ -178,10 +177,10 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
         } while (i < count);
     }
     target = 0;
-    if (g_game_l00_mode == 0 && vars->cooldown == 0.0f && ((Hero *)g_hero_state)->b[0x22BC] == 0 &&
-        (g_pad_state[0x1A0 / 4] & ((Hero *)g_hero_state)->u[0x1230 / 4]) && ((Hero *)g_hero_state)->i[0x1240 / 4] >= 0x13 && ready != 0) {
-        if (((Hero *)g_hero_state)->i[0x1450 / 4] != 0)
-            ((Hero *)g_hero_state)->i[0xBF8 / 4] = ((Hero *)g_hero_state)->i[0x1450 / 4];
+    if (g_game_l00_mode == 0 && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 &&
+        (g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 0x13 && ready != 0) {
+        if ((s32)g_hero.lock_target != 0)
+            *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
         if (get_ammo(-1)) {
             Vec start, step, muzzle, offset;
             int hits;
@@ -194,7 +193,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             FastVecAdd(start, start, &moby->position);
             FastVecScale(step, &moby->right, 0.275f);
             FastVecAdd(start, start, step);
-            hits = coll_process_hit(1.0f, start, 1, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0);
+            hits = coll_process_hit(1.0f, start, 1, g_hero.moby, 0);
             if (hits != 0) {
                 for (j = 0; j < hits; j++) {
                     Moby *hit = g_area_hit_targets[j];
@@ -236,19 +235,19 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             if (info != 0)
                 strength = info[4];
         fire:
-            if (((Hero *)g_hero_state)->ptr[0xBF8 / 4] != 0)
-                shot = aimed_projectile_spawn_pal(moby, muzzle, ((Hero *)g_hero_state)->ptr[0xBF8 / 4], g_default_vector, strength, 2.0f, 5.0f, 0.6f);
+            if (g_hero.unk_BF8 != 0)
+                shot = aimed_projectile_spawn_pal(moby, muzzle, g_hero.unk_BF8, g_default_vector, strength, 2.0f, 5.0f, 0.6f);
             else
                 shot = aimed_projectile_spawn_pal(moby, muzzle, target, g_default_vector, strength, 2.0f, 5.0f, 0.6f);
             if (shot != 0)
                 shot->owner = moby;
             weapon_spend_ammo(-1, 1);
             g_charge_weapon_fire_held = 1;
-        } else if ((g_pad_state[0x1A4 / 4] & ((Hero *)g_hero_state)->u[0x1230 / 4]) || g_charge_weapon_fire_held == 1) {
+        } else if ((g_pad_state[0x1A4 / 4] & g_hero.items[0].button_mask) || g_charge_weapon_fire_held == 1) {
             PlayMobySound(2, 0, moby);
             g_charge_weapon_fire_held = 0;
         }
-        if (!(g_pad_state[0x1A0 / 4] & ((Hero *)g_hero_state)->u[0x1230 / 4]) || ((Hero *)g_hero_state)->b[0x22B8] == 0) {
+        if (!(g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) || g_hero.item_anim_active == 0) {
             if (vars->sound >= 0) {
                 actuator_end_looping_waves(vars->sound);
                 vars->sound = -1;
@@ -289,7 +288,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             scale *= 0.5f;
             blue = fade * scale;
         }
-        if (((Hero *)g_hero_state)->h[0x24EC / 2] != 0) {
+        if (g_hero.item_near_wall != 0) {
             FastVecScale(flash, &moby->forward, -1.0f);
             *(Quad *)offset = 0;
             offset[0] = 0.513000011f;
@@ -299,7 +298,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             matrix_mul_vec3(offset, offset, &moby->right);
             FastVecAdd(spot, &moby->position, offset);
         } else {
-            qcopy(flash, &((Hero *)g_hero_state)->q[0x760 / 16]);
+            qcopy(flash, g_hero.facing);
             *(Quad *)offset = 0;
             offset[0] = 0.513000011f;
             offset[1] = -1.0f;
@@ -309,7 +308,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
             FastVecAdd(spot, &moby->position, offset);
         }
         FastVecAdd(spot, spot, flash);
-        FastVecScale(offset, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0xE0, 0.3f);
+        FastVecScale(offset, ((char *)g_hero.moby) + 0xE0, 0.3f);
         FastVecAdd(spot, spot, offset);
         if (vars->light == -1) {
             vars->light = part_l00_alloc_effect_slot_2(spot, 8.0f, 0.0f, red, green, blue);

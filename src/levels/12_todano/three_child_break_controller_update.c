@@ -87,12 +87,12 @@ Destroy0:
     case 3: {
         int i;
         int *child_ids;
-        u8 *child;
+        Moby *child;
         u16 id;
 
         if (fast_dec_word_timer(state + 0x14)) {
             self->collision = 0;
-            self->flags = (self->flags | 0x41) & 0xEFFF;
+            self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             vec_scale_to_length(vec, self->rot_rows, -0.10000000894f);
             part_spawn_masked_debris(self, 63, vec, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             child_ids = (int *)state;
@@ -100,7 +100,7 @@ Destroy0:
                 if (*child_ids != -1) {
                     child = D_L12_001B2E9C_gp + (*child_ids << 8);
                     linked_moby_trigger_burst(child);
-                    SpawnExplosion(child + 0x10, 1, 14, 10, 15, 10, 20, 1,
+                    SpawnExplosion(child->position, 1, 14, 10, 15, 10, 20, 1,
                                   1, 1, 0, 0, 2.0f, 20.0f);
                     DeleteMoby(g_moby_list_start + (*child_ids << 8));
                 }
@@ -135,7 +135,7 @@ Destroy0:
     }
     case 5: {
         int i;
-        u8 *child;
+        Moby *child;
         u16 id;
 
         for (i = 0; i < 3; i++, state += 4) {
@@ -143,7 +143,7 @@ Destroy0:
                 u8 *base = D_L12_001B2E9C_gp;
 
                 child = (u8 *)((*(int *)state << 8) + (u32)base);
-                *(u16 *)(child + 0x34) &= 0xEFFF;
+                child->flags &= ~MOBY_IS_TARGET;
                 DeleteMoby(base + (*(int *)state << 8));
             }
         }

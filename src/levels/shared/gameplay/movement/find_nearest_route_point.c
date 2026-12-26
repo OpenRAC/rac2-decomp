@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct RacerFindVars {
+    /* 0x00 */ u8 pad_00[0x270];
+    /* 0x270 */ s32 unk_270;
+} RacerFindVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -291,13 +296,13 @@ float UpdateNearestRoutePoint(L04_RouteObject *object, L04_RouteState *state, s3
 /* Scans the 0x20 slots at +0x110 of the state block for the first whose stored id the
    matcher accepts, and records its index in +0x270. */
 void racer_find_zone_slot(Moby *moby) {
-    u8 *vars = moby->pvars;
-    s32 *slot = (s32 *)(vars + 0x110);
+    RacerFindVars *vars = moby->pvars;
+    s32 *slot = (s32 *)((u8 *)vars + 0x110);
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
         if (func_00342228(moby->position, *slot) != 0) {
-            *(s32 *)(vars + 0x270) = i;
+            vars->unk_270 = i;
             return;
         }
         slot++;

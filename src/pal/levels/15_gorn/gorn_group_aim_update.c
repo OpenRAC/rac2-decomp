@@ -102,7 +102,7 @@ void gorn_group_aim_update_pal(Moby *moby)
                 level_set_record_payload_by_key(state + 0x40, 1, (short)*record_ptr, state + 0x6A0);
         }
         state[0x8D] = 1;
-        moby->flags |= 0x104;
+        moby->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
         euler_rotation_basis(moby->rot_rows, moby->rot);
         *(float *)(state + 0x38) = math_random_signed_float_range(27.0f, 52.0f) * 0.0003490659f;
         spin_b = math_random_signed_float_range(25.0f, 37.0f) * 0.0003490659f;

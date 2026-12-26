@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* The two arms on 0x340 are one in retail: jump2 cross-jumps them, the branch goes and its load
    stays as a dead lw that also ends the extended block, so the hero address is rebuilt. */
 
-extern char g_hero_state[];
 
 extern void FastMemZero16(void *, int);
 extern u8 g_hero_mode_flag MACRO_ADDR;
@@ -11,17 +11,17 @@ extern u8 g_hero_mode_flag MACRO_ADDR;
 /* Re-initialises the 16-byte block at 0x1490 and then, from the saved mode in it, raises the matching flags. */
 void hero_reset_mode_flags(void)
 {
-    char *hero_base = g_hero_state;
-    s16 saved_mode = *(s16 *)(hero_base + 0x1490);
-    u8 saved_flag = *(u8 *)(hero_base + 0x149D);
-    FastMemZero16(hero_base + 0x1490, 16);
-    *(u8 *)(hero_base + 0x149D) = saved_flag;
-    *(s16 *)(hero_base + 0x1490) = saved_mode;
-    *(u8 *)(hero_base + 0x22B9) = 0;
-    *(s16 *)(hero_base + 0x348) = 0;
-    if (*(u8 *)(hero_base + 0x22BD) != 0)
+    Hero *hero_base = &g_hero;
+    s16 saved_mode = hero_base->ground_type;
+    u8 saved_flag = hero_base->ground_sound_class;
+    FastMemZero16(&hero_base->ground_type, 16);
+    hero_base->ground_sound_class = saved_flag;
+    hero_base->ground_type = saved_mode;
+    hero_base->wading = 0;
+    hero_base->magnet_mode = 0;
+    if (hero_base->tilt_disabled != 0)
         return;
-    if (*(int *)(hero_base + 0x340) != 0) {
+    if (hero_base->grounded_frames != 0) {
         if (saved_mode == -1)
             return;
     } else {
@@ -29,41 +29,41 @@ void hero_reset_mode_flags(void)
             return;
     }
     {
-        if (saved_mode == 2) {
-            char *hero = g_hero_state;
-            if (*(s16 *)(hero + 0x1DE) == 0 && (*(s16 *)(hero + 0x34C) == 0 || *(float *)(hero + 0x31C) < 2.5f)) {
-                *(u8 *)(hero + 0x1497) = 1;
-                if (*(u8 *)(hero + 0x22B4) == 0 && g_hero_mode_flag != 0)
-                    *(s16 *)(hero + 0x348) = 1;
+        if (saved_mode == GROUND_MAGNET) {
+            Hero *hero = &g_hero;
+            if (hero->grab_lockout == 0 && (hero->frames_off_ground == 0 || hero->ground_distance < 2.5f)) {
+                hero->on_magnet_ground = 1;
+                if (hero->vehicle_mode == HERO_AS_RATCHET && g_hero_mode_flag != 0)
+                    hero->magnet_mode = 1;
             }
         }
-        if (saved_mode == 0xE) {
-            char *hero = g_hero_state;
-            *(u8 *)(hero + 0x1494) = 1;
-            *(float *)(hero + 0x24C4) = 0.2f;
-            *(float *)(hero + 0x330) = *(float *)(hero + 0x318) + 0.2f;
+        if (saved_mode == GROUND_SHALLOW_WATER) {
+            Hero *hero = &g_hero;
+            hero->in_water = 1;
+            hero->water_depth = 0.2f;
+            hero->water_surface_z = hero->ground_z + 0.2f;
         }
-        if (saved_mode == 0) {
+        if (saved_mode == GROUND_WATER) {
             float combo_time;
-            char *hero = g_hero_state;
-            combo_time = *(float *)(hero + 0x330) - *(float *)(hero + 0x318);
-            *(float *)(hero + 0x24C4) = combo_time;
+            Hero *hero = &g_hero;
+            combo_time = hero->water_surface_z - hero->ground_z;
+            hero->water_depth = combo_time;
             if (combo_time < 0.85f && combo_time > 0.25f)
-                *(u8 *)(hero + 0x22B9) = 1;
-            hero = g_hero_state;
-            *(u8 *)(hero + 0x1494) = 1;
+                hero->wading = 1;
+            hero = &g_hero;
+            hero->in_water = 1;
         }
-        if (saved_mode == 7) {
-            char *hero = g_hero_state;
-            *(u8 *)(hero + 0x1492) = 1;
+        if (saved_mode == GROUND_ICE) {
+            Hero *hero = &g_hero;
+            hero->on_ice_ground = 1;
         }
-        if (saved_mode == 8) {
-            char *hero = g_hero_state;
-            *(u8 *)(hero + 0x149A) = 1;
+        if (saved_mode == GROUND_SLIPPERY) {
+            Hero *hero = &g_hero;
+            hero->on_slip_ground = 1;
         }
-        if (saved_mode == 0xC) {
-            char *hero = g_hero_state;
-            *(u8 *)(hero + 0x149A) = 1;
+        if (saved_mode == GROUND_SLIPPERY_NO_LEDGE) {
+            Hero *hero = &g_hero;
+            hero->on_slip_ground = 1;
         }
     }
 }

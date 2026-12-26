@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PickupFindVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+} PickupFindVars;
+
 typedef int Quadword __attribute__((mode(TI)));
 typedef struct Ctl { int f0, f4, f8, fC; } Ctl;
 extern int g_space_ship_max_health[] MACRO_ADDR;
@@ -15,10 +22,10 @@ int pickup_find_nearest_needed(Moby *obj, Quadword *out) {
     Ctl *ctl = g_space_ship_pickup_slots[0];
     int flags = 0, found = 0, i, bit;
     float best;
-    char *state = obj->pvars;
+    PickupFindVars *state = obj->pvars;
     if (ctl->f8 <= 2) flags |= 2;
     if (ctl->fC <= 0) flags |= 2;
-    if (*(float *)(state + 0x20) < (float)(count - count / 6)) flags |= 1;
+    if (state->unk_20 < (float)(count - count / 6)) flags |= 1;
     best = 30.0f;
     for (bit = 1, i = 0; i < 3; i++, bit <<= 1) {
         if (flags & bit) {

@@ -1,9 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosPartVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ void *unk_14;
+} AranosPartVars;
 
 extern float g_searchlight_effect_x __attribute__((sda));
 extern float g_searchlight_effect_y __attribute__((sda));
-extern char g_hero_position[];
 extern void *cam_alloc_override_slot_pal(int size);
 extern void cam_end_override(void *block);
 extern int IsPointInCuboid(void *, int);
@@ -17,23 +23,23 @@ typedef struct {
    floats. If none passes, frees the record. */
 void part_update_slot_triggered_record_pal(Moby *moby)
 {
-    char *state = moby->pvars;
-    int *slot = (int *)(state + 0x20);
+    AranosPartVars *state = moby->pvars;
+    int *slot = (int *)((char *)state + 0x20);
     int i;
 
     for (i = 0; i < 4; i++, slot++) {
-        if (*slot != -1 && IsPointInCuboid(g_hero_position, *slot) != 0) {
-            if (*(EffectPair **)(state + 0x14) == 0) {
-                *(EffectPair **)(state + 0x14) = cam_alloc_override_slot_pal(5);
+        if (*slot != -1 && IsPointInCuboid(&g_hero.motion, *slot) != 0) {
+            if (state->unk_14 == 0) {
+                state->unk_14 = cam_alloc_override_slot_pal(5);
             }
-            (*(EffectPair **)(state + 0x14))->x = g_searchlight_effect_x;
-            (*(EffectPair **)(state + 0x14))->y = g_searchlight_effect_y;
+            (((EffectPair *)state->unk_14))->x = g_searchlight_effect_x;
+            (((EffectPair *)state->unk_14))->y = g_searchlight_effect_y;
             return;
         }
     }
 
-    if (*(EffectPair **)(state + 0x14) != 0) {
-        cam_end_override(*(EffectPair **)(state + 0x14));
-        *(EffectPair **)(state + 0x14) = 0;
+    if (state->unk_14 != 0) {
+        cam_end_override(state->unk_14);
+        state->unk_14 = 0;
     }
 }

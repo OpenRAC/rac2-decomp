@@ -1,5 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SurfaceGrid2Vars {
+    /* 0x00 */ u8 pad_00[0x28];
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ f32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x10];
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ u8 pad_44[0x8];
+    /* 0x4C */ u32 unk_4C;
+} SurfaceGrid2Vars;
+
 typedef struct { float x,y,z,w; } V4;
 typedef struct { float position, height, reserved08[2], noise, reserved14[3]; } SurfaceSample;
 typedef struct { V4 position[4]; u32 color[4]; float uv[4][2]; } SurfacePacketView;
@@ -11,9 +23,9 @@ extern SurfaceSample g_surface_grid_samples[];
 /* Fills in one corner of a surface square with its position, colour and wobbling texture coordinates. */
 void surface_grid_fill_vertex(Moby *object, SurfacePacketView *packet, int column, int row, int vertex)
 {
-    char *state = object->pvars;
+    SurfaceGrid2Vars *state = object->pvars;
     int cell = row * 8 + column;
-    int k = *(int *)(state + 0x40) * 64 + cell;
+    int k = state->unk_40 * 64 + cell;
     V4 *destination = &packet->position[vertex];
     float u, v, sum, sum2;
     u32 shade, colour;
@@ -21,24 +33,24 @@ void surface_grid_fill_vertex(Moby *object, SurfacePacketView *packet, int colum
     destination->y = g_surface_grid_positions[k].y;
     destination->z = g_surface_grid_positions[k].z;
     destination->w = 1.0f;
-    if (~*(u32 *)(state + 0x4c) & 0x40) {
+    if (~state->unk_4C & 0x40) {
         shade = (int)(g_surface_grid_samples[cell].height * 48.0f + 80.0f);
         colour = (shade << 8) | 0x80000000U;
         packet->color[vertex] = ((shade << 16) | colour) | 0x80;
     }
-    if (~*(u32 *)(state + 0x4c) & 0x20) {
-        u = (float)column * *(float *)(state + 0x28);
+    if (~state->unk_4C & 0x20) {
+        u = (float)column * state->unk_28;
         packet->uv[vertex][0] = u;
         sum = SURFACE_NOISE(column, row) + SURFACE_NOISE(column + 1, row)
             + SURFACE_NOISE(column - 1, row) + SURFACE_NOISE(column, row + 1)
             + SURFACE_NOISE(column, row - 1);
-        packet->uv[vertex][0] = u + *(float *)(state + 0x2c) * sum;
-        v = (float)row * *(float *)(state + 0x28);
+        packet->uv[vertex][0] = u + state->unk_2C * sum;
+        v = (float)row * state->unk_28;
         packet->uv[vertex][1] = v;
         sum2 = SURFACE_NOISE(column + 4, row + 4) + SURFACE_NOISE(column + 5, row + 4)
             + SURFACE_NOISE(column + 3, row + 4) + SURFACE_NOISE(column + 4, row + 5)
             + SURFACE_NOISE(column + 4, row + 3);
-        packet->uv[vertex][1] = v + *(float *)(state + 0x2c) * sum2;
+        packet->uv[vertex][1] = v + state->unk_2C * sum2;
     }
 }
 

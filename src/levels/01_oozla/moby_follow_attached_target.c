@@ -2,6 +2,15 @@
 /* Follows the attached target (two target kinds) and eases the object toward the computed position. */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct OozlaMobyFollowVars {
+    /* 0x00 */ u8 pad_00[0x198];
+    /* 0x198 */ void *unk_198;
+    /* 0x19C */ u8 pad_19C[0x1E8];
+    /* 0x384 */ s32 unk_384;
+} OozlaMobyFollowVars;
+
 typedef int OozlaQuad __attribute__((mode(TI)));
 /* The object table pointer: $gp-relative in delay slots, lui/lw in ordinary flow. */
 extern char *g_moby_l01_table MACRO_ADDR;
@@ -17,9 +26,9 @@ extern void matrix_mul_vec3(void *, void *, void *);
 void moby_follow_attached_target(Moby *object)
 {
     float position[4], offset[4], matrix[16];
-    char *state = object->pvars;
+    OozlaMobyFollowVars *state = object->pvars;
     Moby *target;
-    int index = *(int *)(state + 0x384);
+    int index = state->unk_384;
     if (index != -1) {
         target = g_moby_l01_table + (index << 8);
         if (target == 0) return;
@@ -51,8 +60,8 @@ void moby_follow_attached_target(Moby *object)
         clamp_vector_length(offset, offset, 0.10000001f);
         FastVecAdd(object->position, object->position, offset);
     } else {
-        char *attached = *(char **)(state + 0x198);
+        char *attached = state->unk_198;
         if (attached && (*(short *)(attached + 0xAA) == 0xA56 /* moby class 2646 */ || *(short *)(attached + 0xAA) == 0xA53 /* moby class 2643 */))
-            *(int *)(state + 0x384) = (attached - g_moby_l01_table) >> 8;
+            state->unk_384 = (attached - g_moby_l01_table) >> 8;
     }
 }

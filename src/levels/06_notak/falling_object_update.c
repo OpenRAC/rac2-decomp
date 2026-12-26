@@ -1,11 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 extern unsigned char g_bouncing_weapon_index;
-extern char *g_hero_moby NOT_SDA;
 extern int g_model_compare_value __attribute__((sda));
 extern Collision g_collision_l06_result;
 extern Material g_material_l06_table[];
@@ -88,7 +88,6 @@ typedef struct {
 
 extern char g_sound_state[];
 typedef struct { char prefix[0x80]; Vector position; } PlatformPlayer;
-extern PlatformPlayer g_hero_state;
 extern int hero_is_current_selected_id(Moby *);
 extern void moby_set_state(Moby *, int, int);
 extern int snd_is_voice_playing_for_owner(Moby *, int);
@@ -164,7 +163,7 @@ void falling_l06_object_update(char *obj) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(ctx + 0x18) >= 0x122)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(ctx + 0x18) >= 0x122)
                 goto finish;
             reread = &g_collision_l06_result;
             model = reread->hit;
@@ -444,12 +443,12 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
                     state->sound = PlayMobySound(1, 4, moby);
             }
         }
-        if (g_hero_state.position[2] < 55.0f && state->level == 0) {
+        if (((PlatformPlayer *)&g_hero)->position[2] < 55.0f && state->level == 0) {
             if (!snd_is_voice_playing_for_owner(moby, state->sound))
                 state->sound = PlayMobySound(0, 4, moby);
             moby_set_state(moby, 3, -1);
-        } else if (g_hero_state.position[2] > 57.0f && state->level == 1 &&
-                   IsPointInCuboid(g_hero_state.position, state->zone)) {
+        } else if (((PlatformPlayer *)&g_hero)->position[2] > 57.0f && state->level == 1 &&
+                   IsPointInCuboid(((PlatformPlayer *)&g_hero)->position, state->zone)) {
             if (!snd_is_voice_playing_for_owner(moby, state->sound))
                 state->sound = PlayMobySound(1, 4, moby);
             moby_set_state(moby, 2, -1);
@@ -483,8 +482,8 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
     case 3:
         if (moby->position[2] >= 50.75f) {
             if (moby->position[2] < 53.0f &&
-                IsPointInCuboid(g_hero_state.position, state->zone) &&
-                g_hero_state.position[2] < moby->position[2])
+                IsPointInCuboid(((PlatformPlayer *)&g_hero)->position, state->zone) &&
+                ((PlatformPlayer *)&g_hero)->position[2] < moby->position[2])
                 break;
             movement[0] = FastCos(moby->rotation[2] - 1.57079649f) * 0.05f;
             movement[1] = FastSin(moby->rotation[2] - 1.57079649f) * 0.05f;

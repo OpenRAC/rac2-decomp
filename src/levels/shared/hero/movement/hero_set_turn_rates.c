@@ -1,20 +1,12 @@
+#include "structs/hero.h"
 #include "names.h"
-typedef struct {
-    unsigned char prefix[0x40F];
-    unsigned char alternate;
-    unsigned char gap[0x1EA8];
-    unsigned char special;
-    unsigned char gap2[0x1FF];
-    float speed;
-} MovementView;
-extern char g_hero_state[];
 extern int hero_slot_item_id(int index);
 extern void hero_steer_heading(int index, float a, float b, float c);
 
 /* Picks how quickly the hero turns, based on how fast the hero moves and the current state, then applies it. */
 void hero_set_turn_rates(void)
 {
-    float speed = ((MovementView *)g_hero_state)->speed;
+    float speed = g_hero.stick_magnitude;
     float first;
     float second;
     float third;
@@ -27,7 +19,7 @@ void hero_set_turn_rates(void)
         if (first < 0.01f)
             first = 0.01f;
     }
-    if (((MovementView *)g_hero_state)->speed == 1.0f) {
+    if (g_hero.stick_magnitude == 1.0f) {
         third = 0.09308424592018127f;
     } else {
         third = speed * 0.06399541348218918f;
@@ -37,7 +29,7 @@ void hero_set_turn_rates(void)
             third = 0.03199770674109459f;
     }
     second = 0.27f;
-    if (((MovementView *)g_hero_state)->alternate) {
+    if (g_hero.run_quick_turn) {
         first = 0.035f;
         third = 0.19489513337612152f;
     }
@@ -48,7 +40,7 @@ void hero_set_turn_rates(void)
     case 30:
     case 39:
     case 46:
-        if (((MovementView *)g_hero_state)->special && !((MovementView *)g_hero_state)->alternate) {
+        if (g_hero.item_anim_active && !g_hero.run_quick_turn) {
             if (speed > 0.95f) {
                 first = 0.017f;
                 second = 0.18f;

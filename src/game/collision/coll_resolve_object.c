@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/moby_blocks.h"
 
 /* func_002B5E48 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
@@ -14,21 +15,21 @@ extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(char *, char *, float);
 
 /* Pushes the object out of another solid object it has moved into and returns 1 if it had to move it. */
-int coll_resolve_object(char *self, char *ctl)
+int coll_resolve_object(char *self, MoveController *ctl)
 {
     Vec4Q hitPoint;
     char *position;
     int id;
 
-    id = *(int *)(ctl + 0x3C);
+    id = ctl->area_path;
     if (id == -1) return 0;
-    if (*(unsigned int *)(ctl + 0x9C) & 1) return 0;
+    if (ctl->inner_flags & 1) return 0;
     position = self + 0x10;
     hitPoint.q = *(Quadword *)position;
     if (path_push_point_away(id, &hitPoint, position, *(float *)ctl) != 0) {
-        FastVecSub(ctl + 0x60, &hitPoint, position);
-        vec_scale_to_length(ctl + 0x60, ctl + 0x60, *(float *)ctl);
-        *(unsigned int *)(ctl + 0x94) |= 0x10;
+        FastVecSub(ctl->wall_point, &hitPoint, position);
+        vec_scale_to_length(ctl->wall_point, ctl->wall_point, *(float *)ctl);
+        ctl->result |= 0x10;
         return 1;
     }
     return 0;

@@ -1,10 +1,8 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
-typedef unsigned char u8;
-typedef unsigned int u32;
 typedef int Quadword __attribute__((mode(TI)));
-extern char g_hero_lean_state[];
 extern void hero_update_lean_reference_pal(void);
 extern void hero_rotate_matrix(float, float, float);
 extern float math_approach_with_velocity(float *position, float target, float *velocity,
@@ -13,28 +11,28 @@ extern float math_approach_with_velocity(float *position, float target, float *v
 /* Eases the hero's lean back toward upright in most states, or runs the full lean update in modes 1 and 2. */
 void hero_ease_lean_to_upright_pal(void)
 {
-    char *base = (char *)&g_hero_lean_state;
+    Hero *base = &g_hero;
     Quadword v;
     int mode;
     int x;
 
-    mode = *(u8 *)(base + 0x22C3);
-    if (*(short *)(base + 0x218) != 0)
+    mode = base->gravity_mode;
+    if (base->ground_tilt_timer != 0)
         mode = 1;
 
     if (mode == 0) {
-        x = *(int *)(base + 0x2294);
+        x = base->state.current;
         if ((u32)(x - 0x24) < 2)
             return;
-        if (*(int *)(base + 0x229C) == 0x11 || *(int *)(base + 0x229C) == 0x15 ||
-            *(int *)(base + 0x229C) == 0x16 || *(int *)(base + 0x229C) == 0x1F)
+        if (base->state.control_mode == HERO_MODE_SWIM || base->state.control_mode == 0x15 ||
+            base->state.control_mode == 0x16 || base->state.control_mode == 0x1F)
             return;
-        if (x == 0x74 || x == 0x30 || x == 0x2C || x == 0x2B)
+        if (x == HERO_STATE_FATAL_FALL || x == HERO_STATE_SLIDE || x == HERO_STATE_GRAPPLE_SWING_FALL || x == HERO_STATE_GRAPPLE_SWING)
             return;
-        v = *(Quadword *)(base + 0x90);
-        math_approach_with_velocity((float *)&v, 0.0f, (float *)(base + 0xA0), 0.0216f, 0.43200004f, 0.10471977f, 0);
-        math_approach_with_velocity((float *)&v + 1, 0.0f, (float *)(base + 0xA4), 0.0216f, 0.43200004f, 0.10471977f, 0);
-        hero_rotate_matrix(*(float *)(base + 0xA0), *(float *)(base + 0xA4), 0.0f);
+        v = *(Quadword *)base->motion.rot;
+        math_approach_with_velocity((float *)&v, 0.0f, base->motion.rot_spring_vel, 0.0216f, 0.43200004f, 0.10471977f, 0);
+        math_approach_with_velocity((float *)&v + 1, 0.0f, &base->motion.rot_spring_vel[1], 0.0216f, 0.43200004f, 0.10471977f, 0);
+        hero_rotate_matrix(base->motion.rot_spring_vel[0], base->motion.rot_spring_vel[1], 0.0f);
         return;
     }
     if (mode < 0)

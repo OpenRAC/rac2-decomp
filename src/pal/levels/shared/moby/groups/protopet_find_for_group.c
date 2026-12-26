@@ -1,9 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned char BatchA_A18_u8;
 typedef int BatchA_A18_s32;
-extern BatchA_A18_u8 g_screen_mode_flag;
 extern BatchA_A18_s32 ref_L18_002E4090_00(BatchA_A18_s32 a0, BatchA_A18_s32 a1);
 extern BatchA_A18_s32 point_in_path_xy(BatchA_A18_s32 a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
 extern BatchA_A18_s32 g_path_pointer_table[];

@@ -1,13 +1,11 @@
 /* func_PAL_L17_003CB770, the PAL copy of func_L17_003C7680: the same C, where each time X * 60 becomes (X * 300 + 2) / 6. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Q __attribute__((mode(TI)));
 typedef union { Q q; float f[4]; } Vec;
 
-#define I(p, o) (*(int *)((char *)(p) + (o)))
-#define F(p, o) (*(float *)((char *)(p) + (o)))
-#define P(p, o) (*(char **)((char *)(p) + (o)))
-#define U(p, o) (*(u8 *)((char *)(p) + (o)))
 
 /* The platform's per-object variables (object + 0x68). */
 typedef struct {
@@ -34,7 +32,6 @@ typedef struct {
 extern int g_flash_frame_counter;
 extern char *g_path_l17_table[];
 extern char *g_moby_l17_pool;
-extern char g_hero_position[];
 extern float g_platform_move_seconds_a __attribute__((sda));
 extern float g_platform_move_seconds_b __attribute__((sda));
 extern float g_platform_wait_seconds __attribute__((sda));
@@ -52,22 +49,22 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Pulses the colour, then runs the two controllers: timed travel along each path, and for the
  * second one a hold, a fall and a landing. */
-void update_two_trigger_path_platform_pal(char *object)
+void update_two_trigger_path_platform_pal(Moby *object)
 {
     Vec old, delta, lower, upper;
-    PlatformVars *state = (PlatformVars *)P(object, 0x68);
+    PlatformVars *state = (PlatformVars *)object->pvars;
     float angle = (float)(g_flash_frame_counter % 150) * 0.006666667f * 2.0f * 3.1415927f;
 
     if (angle > 3.1415927f)
         angle -= 6.2831855f;
-    I(object, 0x78) = FastTweenColor(0x80464646, 0x80828282, (FastSin(angle) + 1.0f) * 0.5f);
-    old.q = *(Q *)(object + 16);
-    if (U(object, 0x20) == 0) {
-        U(object, 0x20) = 1;
+    object->glow_color = FastTweenColor(0x80464646, 0x80828282, (FastSin(angle) + 1.0f) * 0.5f);
+    old.q = *(Q *)object->position;
+    if (object->state == 0) {
+        object->state = 1;
         if (state->path1 != -1)
-            *(Q *)(object + 16) = *(Q *)(g_path_l17_table[state->path1] + 16);
+            *(Q *)object->position = *(Q *)(g_path_l17_table[state->path1] + 16);
         else if (state->path2 != -1)
-            *(Q *)(object + 16) = *(Q *)(g_path_l17_table[state->path2] + 16);
+            *(Q *)object->position = *(Q *)(g_path_l17_table[state->path2] + 16);
     }
     if (state->trigger1 != -1 && state->path1 != -1) {
         char *trigger = g_moby_l17_pool + state->trigger1 * 256;
@@ -75,8 +72,8 @@ void update_two_trigger_path_platform_pal(char *object)
 
         switch (state->state1) {
         case 0:
-            if (!trigger || U(trigger, 0x20) == 254 || U(trigger, 0x20) == 253 ||
-                U(trigger, 0x20) == state->target) {
+            if (!trigger || *(u8 *)((u8 *)trigger + 0x20) == 254 || *(u8 *)((u8 *)trigger + 0x20) == 253 ||
+                *(u8 *)((u8 *)trigger + 0x20) == state->target) {
                 state->timer = 0;
                 state->state1 = 1;
             }
@@ -97,7 +94,7 @@ void update_two_trigger_path_platform_pal(char *object)
             state->wait += 1.0f;
             if (state->wait >= (g_platform_wait_seconds * 300.0f + 2.0f) * 0.16666667f) {
                 state->state1 = 3;
-                U(trigger, 0xbc) = 0;
+                *(u8 *)((u8 *)trigger + 0xbc) = 0;
                 state->timer = (g_platform_move_seconds_a * 300.0f + 2.0f) * 0.16666667f;
             }
             break;
@@ -125,10 +122,10 @@ void update_two_trigger_path_platform_pal(char *object)
             if (allow) {
                 int index = state->gate;
 
-                if (index != -1 && U(g_moby_l17_pool + index * 256, 0x20) != 3)
+                if (index != -1 && *(u8 *)((u8 *)(g_moby_l17_pool + index * 256) + 0x20) != 3)
                     allow = 0;
-                if (allow && (!trigger || U(trigger, 0x20) == 254 || U(trigger, 0x20) == 253 ||
-                              U(trigger, 0x20) == state->target)) {
+                if (allow && (!trigger || *(u8 *)((u8 *)trigger + 0x20) == 254 || *(u8 *)((u8 *)trigger + 0x20) == 253 ||
+                              *(u8 *)((u8 *)trigger + 0x20) == state->target)) {
                     state->timer = 0;
                     state->state2 = 1;
                 }
@@ -147,10 +144,10 @@ void update_two_trigger_path_platform_pal(char *object)
         case 2:
             state->wait += 1.0f;
             if (state->wait >= (g_platform_wait_seconds * 300.0f + 2.0f) * 0.16666667f) {
-                if (!IsPointInCuboid(g_hero_position, state->player)) {
+                if (!IsPointInCuboid(&g_hero.motion, state->player)) {
                     state->state2 = 3;
                     snd_play_from_class_bank(1, 0, object, 0x93b);
-                    U(trigger, 0xbc) = 0;
+                    *(u8 *)((u8 *)trigger + 0xbc) = 0;
                     state->speed = 0;
                 } else {
                     state->speed -= 1.0f;
@@ -158,26 +155,26 @@ void update_two_trigger_path_platform_pal(char *object)
             }
             break;
         case 3:
-            qcopy(&lower, object + 16);
+            qcopy(&lower, object->position);
             lower.f[2] -= 20.01f;
-            qcopy(&upper, object + 16);
+            qcopy(&upper, object->position);
             upper.f[2] += 0.5f;
             if (CollLine(&upper, &lower, 2, object, 0))
                 height = g_platform_height;
             else
                 height = 0.0f;
-            if (height < F(object, 0x18)) {
+            if (height < object->position[2]) {
                 state->speed += g_platform_speed_step * 0.00040000002f;
-                F(object, 0x18) -= state->speed;
+                object->position[2] -= state->speed;
             } else {
                 state->speed = 0;
-                F(object, 0x18) = height;
+                object->position[2] = height;
                 state->state2 = 0;
                 PlayMobySound(0, 0, object);
             }
             break;
         }
     }
-    FastVecSub(&delta, object + 16, &old);
-    mat_combine_and_store(&state->bounds, &delta, object + 0xf0, object + 0xf0);
+    FastVecSub(&delta, object->position, &old);
+    mat_combine_and_store(&state->bounds, &delta, object->rot, object->rot);
 }

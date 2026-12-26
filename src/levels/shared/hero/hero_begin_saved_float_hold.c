@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern s32 g_saved_float_hold_active __attribute__((sda));
 extern f32 g_saved_float_hold_value __attribute__((sda));
@@ -38,7 +39,6 @@ extern f32 g_aim_camera_offset_z __attribute__((sda));
 extern u8 *g_camera_l08_state_ptr __attribute__((nosda));
 
 /* The boot's own vector, the one the aim is measured against. */
-extern char g_hero_position[] __attribute__((nosda));
 
 extern void follow_camera_set_distance(s32, f32, f32);
 extern void follow_camera_set_height(f32, f32);
@@ -69,7 +69,7 @@ void cam_update_aim_values(s32 *counter, Moby *moby) {
     follow_camera_set_distance(0, g_aim_camera_distance_near, g_aim_camera_distance_far);
 
     if (*(s32 *)((u8 *)owner + 0xC8) >= 0 &&
-        IsPointInCuboid(g_hero_position, *(s32 *)((u8 *)owner + 0xC8)) != 0) {
+        IsPointInCuboid(&g_hero.motion, *(s32 *)((u8 *)owner + 0xC8)) != 0) {
         cam_set_tuning_value(0.52359885f);
     }
 
@@ -96,18 +96,17 @@ extern f32 math_ease_out_quad(f32);
 
 /* Resident data: a pair of floats at 0x189E20 + 0x1FB0, the aim values at
    0x138180 + 0x124, and the mode word at 0x1A79F0. */
-extern char g_hero_state[];
 extern char g_pad_state[];
 extern s32 g_current_map_index;
 
 /* Reads the player's aim and stick values and gives back six values clamped to the range -1 to 1. */
 void hero_read_aim_input_values(f32 *out_x, f32 *out_y, f32 *out_z, f32 *out_a, f32 *out_b, f32 *out_c) {
-    char *player_data = (char *)g_hero_state;
+    Hero *player_data = &g_hero;
     f32 value;
     {
         char *settings = (char *)g_pad_state;
-        *out_x = -*(f32 *)(player_data + 0x1FB0);
-        *out_z = -*(f32 *)(player_data + 0x1FB4);
+        *out_x = -player_data->stick_x;
+        *out_z = -player_data->stick_y;
         *out_y = math_ease_out_quad(*(f32 *)(settings + 0x128)) - math_ease_out_quad(*(f32 *)(settings + 0x124));
     }
     if (g_current_map_index == 8 || g_current_map_index == 0x1E || g_current_map_index == 0x15) {

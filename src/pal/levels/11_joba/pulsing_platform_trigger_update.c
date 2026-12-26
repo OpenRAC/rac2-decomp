@@ -2,6 +2,17 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaSubtitleTriggersUpdateVars {
+    /* 0x00 */ s32 cuboid_index;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 timer_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 timer_10;
+} JobaSubtitleTriggersUpdateVars;
+
 extern s32 FloatToInt(f32 a0);
 extern u8 *g_moby_l11_table;
 extern u8 g_sound_l11_slot_table[];
@@ -122,43 +133,42 @@ extern u16 g_level_id_word NOT_SDA;
 extern u16 g_level_flag_word NOT_SDA;
 extern u16 g_arena_flag_word NOT_SDA;
 extern s32 g_arena_progress_level __attribute__((sda));
-extern u8 g_hero_position[];
 extern u8 g_inventory_have_flags[0x38] __attribute__((sda));
 extern s32 g_arena_l11_active_flag[] __attribute__((sda));
 
 /* Queues Joba subtitles when inventory and cuboid gates permit, with retry timers. */
 void joba_subtitle_triggers_update_pal(Moby *object) {
-    u8 *state = object->pvars;
+    JobaSubtitleTriggersUpdateVars *state = object->pvars;
 
     if (object->state == 0) {
         object->state = 1;
         object->update_dist = 0xFF;
-        *(s32 *)(state + 0x8) = 0x15E;
-        *(s32 *)(state + 0x10) = 0xFA;
+        state->timer_08 = 0x15E;
+        state->timer_10 = 0xFA;
     }
     if (object->state != 1) {
         return;
     }
     if (g_inventory_have_flags[0]) {
-        trigger_subtitle_in_cuboid_pal(0x9FF, 0x56, 3, *(s32 *)(state + 0x4), -1);
+        trigger_subtitle_in_cuboid_pal(0x9FF, 0x56, 3, state->unk_04, -1);
     }
     if (g_arena_l11_active_flag[0] != 0 && g_arena_progress_level >= 3) {
         g_level_id_word = 0xFFFF;
     }
-    if (IsPointInCuboid(g_hero_position, *(s32 *)(state + 0x0)) != 0) {
-        if (fast_dec_word_timer(state + 0x8) != 0) {
+    if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
+        if (fast_dec_word_timer((u8 *)state + 0x8) != 0) {
             if (g_level_flag_word == 0) {
                 subtitle_request_voice_line_pal(0xA00, 0x57);
-                *(s32 *)(state + 0x8) = 0x15E;
+                state->timer_08 = 0x15E;
             }
         }
     }
     if (g_inventory_have_flags[0x2E]) {
-        trigger_subtitle_in_cuboid_pal(0xA03, 0x5A, 0, *(s32 *)(state + 0xC), -1);
+        trigger_subtitle_in_cuboid_pal(0xA03, 0x5A, 0, state->unk_0C, -1);
     }
     if (g_inventory_have_flags[0xB]) {
         if (g_arena_flag_word == 0) {
-            if (fast_dec_word_timer(state + 0x10) != 0) {
+            if (fast_dec_word_timer((u8 *)state + 0x10) != 0) {
                 subtitle_request_voice_line_pal(0xA3D, 0x94);
             }
         }

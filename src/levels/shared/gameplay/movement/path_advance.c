@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 /* Quadword copies, the spelling that reaches lq/sq. */
 typedef int TI128 __attribute__((mode(TI)));
@@ -8,7 +9,6 @@ extern int hero_is_current_selected_id(char *object);
 
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 
-extern char g_hero_position[];
 
 extern int g_tether_l14_hit_result;
 

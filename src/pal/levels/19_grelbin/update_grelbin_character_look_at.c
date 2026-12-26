@@ -6,6 +6,27 @@
  * by 1.44f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateGrelbinCharacterLookAtVars {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ f32 pitch;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x4];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ u8 pad_74[0x74];
+    /* 0xE8 */ f32 unk_E8;
+    /* 0xEC */ u8 pad_EC[0x14];
+    /* 0x100 */ f32 unk_100[4];
+    /* 0x110 */ u8 pad_110[0x4];
+    /* 0x114 */ s32 timer_114;
+    /* 0x118 */ s32 timer_118;
+    /* 0x11C */ u8 pad_11C[0x2];
+    /* 0x11E */ s16 timer_11E;
+    /* 0x120 */ u8 pad_120[0x4];
+    /* 0x124 */ s32 unk_124;
+} UpdateGrelbinCharacterLookAtVars;
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
@@ -17,8 +38,6 @@ extern u8 *g_moby_l19_array __attribute__((sda));
 extern u8 g_unlocked_item_flags[] __attribute__((sda));
 extern u32 g_glow_class_flags;
 extern L19UtilityQueueView g_request_l19_queue;
-typedef union { u8 b[0x2600]; s32 i[0x980]; f32 f[0x980]; Quadword q[0x260]; } Hero;
-extern u8 g_hero_state[];
 extern void mystic_glow_all(void);
 extern int text_sum_subtitle_lengths(void);
 extern void DeleteMoby(void *);
@@ -50,7 +69,7 @@ extern void moby_update_eased_node(void *,void *,int,float,float);
 void UpdateGrelbinCharacterLookAt_pal(Moby *moby)
 {
     Vector target, origin, direction;
-    u8 *vars = moby->pvars;
+    UpdateGrelbinCharacterLookAtVars *vars = moby->pvars;
     float rate, yaw, pitch, rotation, radians;
     int aiming;
     float blend;
@@ -61,9 +80,9 @@ void UpdateGrelbinCharacterLookAt_pal(Moby *moby)
     case 0:
         text_sum_subtitle_lengths();
         if (g_glow_class_flags & 0x4000000) {
-            if (*(int *)(vars+0x124) != -1)
-                DeleteMoby(g_moby_l19_array + *(int *)(vars+0x124)*0x100);
-            *(int *)(vars+0x124) = -1;
+            if (vars->unk_124 != -1)
+                DeleteMoby(g_moby_l19_array + vars->unk_124*0x100);
+            vars->unk_124 = -1;
             DeleteMoby(moby);
             return;
         }
@@ -87,22 +106,22 @@ void UpdateGrelbinCharacterLookAt_pal(Moby *moby)
         g_glow_state_flags[1] = 1;
         if (g_hero_l19_mode == 2) {
             moby->in_view=0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             g_glow_state_flags[1] = 0;
             moby->in_view = 1;
-            moby->flags &= 0xfffe;
+            moby->flags &= ~MOBY_HIDDEN;
             DeleteMoby(moby);
             return;
         }
         break;
     }
     if (moby->state) {
-        if (moby->next_seq == 1 && FastDecTimer(vars+0x11e)) {
-            *(short *)(vars+0x11e) = FloatToInt((math_random_float_range(1200.0f,2400.0f) * 5.0f + 2.0f) * 0.16666667f);
+        if (moby->next_seq == 1 && FastDecTimer(&vars->timer_11E)) {
+            vars->timer_11E = FloatToInt((math_random_float_range(1200.0f,2400.0f) * 5.0f + 2.0f) * 0.16666667f);
             if (moby->next_seq != 2) anim_start_blended_pal(moby,2,0,8);
-        } else if (moby->anim_flags & 2) {
+        } else if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,8);
         }
     }
@@ -111,28 +130,28 @@ void UpdateGrelbinCharacterLookAt_pal(Moby *moby)
     blend = 0.3f;
     if (moby->next_seq == 1) {
         aiming = 1;
-        if (vec_distance_xy(moby->position,&((Hero *)g_hero_state)->q[8]) < 8.0f &&
+        if (vec_distance_xy(moby->position,g_hero.motion.pos) < 8.0f &&
             FastDiffRots(moby->rot[2],
-                fast_arc_tan(((Hero *)g_hero_state)->f[0xe0 / 4]-moby->position[0],
-                             ((Hero *)g_hero_state)->f[0xe4 / 4]-moby->position[1])) < 1.5707965f) {
-            if (FastVecLength(&((Hero *)g_hero_state)->q[0x110 / 16])>0.01f) *(int *)(vars+0x114)=100;
-            else fast_dec_word_timer(vars+0x114);
-        } else if (*(int *)(vars+0x114)) {
-            *(int *)(vars+0x114)=0;
-            qcopy(vars+0x100, &((Hero *)g_hero_state)->q[0xe0 / 16]);
+                fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],
+                             g_hero.motion.body_center[1]-moby->position[1])) < 1.5707965f) {
+            if (FastVecLength(g_hero.motion.displacement)>0.01f) vars->timer_114=100;
+            else fast_dec_word_timer(&vars->timer_114);
+        } else if (vars->timer_114) {
+            vars->timer_114=0;
+            qcopy(vars->unk_100, g_hero.motion.body_center);
         }
-        if (fast_dec_word_timer(vars+0x118)) {
+        if (fast_dec_word_timer(&vars->timer_118)) {
             radians=0.017453294f;
-            *(int *)(vars+0x118)=FloatToInt((math_random_float_range(180.0f,300.0f) * 5.0f + 2.0f) * 0.16666667f);
+            vars->timer_118=FloatToInt((math_random_float_range(180.0f,300.0f) * 5.0f + 2.0f) * 0.16666667f);
             rotation=FastAddRotations(moby->rot[2],math_random_float_range(-90.0f,90.0f)*radians);
-            vec_build_spherical_offset((float *)(vars+0x100),6.0f,rotation,math_random_float_range(0.0f,30.0f)*radians);
-            FastVecAdd(vars+0x100,vars+0x100,moby->position);
+            vec_build_spherical_offset(vars->unk_100,6.0f,rotation,math_random_float_range(0.0f,30.0f)*radians);
+            FastVecAdd(vars->unk_100,vars->unk_100,moby->position);
         }
-        if (*(int *)(vars+0x114)) {
-            qcopy(&target, &((Hero *)g_hero_state)->q[0xe0 / 16]);
+        if (vars->timer_114) {
+            qcopy(&target, g_hero.motion.body_center);
             rate=0.04f;
             blend=0.3f;
-        } else qcopy(&target, vars+0x100);
+        } else qcopy(&target, vars->unk_100);
     }
     if (aiming) {
         qcopy(&origin, moby->position);
@@ -144,11 +163,11 @@ void UpdateGrelbinCharacterLookAt_pal(Moby *moby)
         else if (yaw< -1.5707965f) yaw= -1.5707965f;
         if (pitch>0.52359885f) pitch=0.52359885f;
         else if (pitch< -0.52359885f) pitch= -0.52359885f;
-        *(float *)(vars+0x64)=pitch;
-        *(float *)(vars+0x68)=yaw*0.6f;
-        *(float *)(vars+0xe8)=yaw*0.4f;
+        vars->pitch=pitch;
+        vars->unk_68=yaw*0.6f;
+        vars->unk_E8=yaw*0.4f;
     }
-    if (g_unlocked_item_flags[0]) *(float *)(vars+0x70)=1.9f;
+    if (g_unlocked_item_flags[0]) vars->unk_70=1.9f;
     moby_update_eased_node(moby,vars,0,rate*1.44f,blend*1.44f);
-    moby_update_eased_node(moby,vars+0x80,1,rate*1.44f,blend*1.44f);
+    moby_update_eased_node(moby,(u8 *)vars+0x80,1,rate*1.44f,blend*1.44f);
 }

@@ -21,10 +21,10 @@ unsigned char *debris_spawn_pal(Moby *parent, int kind, void *position, void *ro
     unsigned char *vars;
     float angle, speed, unit;
     if (moby) {
-        float ratio = parent->scale / *(float *)(parent->pclass + 0x24);
-        moby->scale = *(float *)(moby->pclass + 0x24) * ratio;
+        float ratio = parent->scale / parent->pclass->scale;
+        moby->scale = moby->pclass->scale * ratio;
         moby->in_view = 1;
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         vars = moby->pvars;
         *(unsigned long long *)&moby->light = *(unsigned long long *)&parent->light;
         moby->state = 1;
@@ -59,7 +59,7 @@ unsigned char *debris_spawn_pal(Moby *parent, int kind, void *position, void *ro
         } else qcopy((vars + 0x10), spin);
         if (FastVecLength(scale) == 0.0f && ((float *)scale)[3] == 0.0f) {
             float size_factor;
-            qcopy(vec, (moby->pclass + 0x30));
+            qcopy(vec, (((u8 *)moby->pclass) + 0x30));
             size_factor = moby->scale * 0.0009765625f;
             FastVecScale(vec, vec, size_factor);
             vec[3] = vec[3] * size_factor;

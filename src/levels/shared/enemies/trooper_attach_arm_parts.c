@@ -1,28 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/trooper.h"
 
-/* Update two linked parts from a valid parent and propagate object state and color. */
-typedef struct DobboPartsObject252 DobboPartsObject252;
-
-typedef struct DobboPartsDescriptor252 {
-    unsigned char gap0[0x2f0];
-    DobboPartsObject252 *parts[2];
-    DobboPartsObject252 *parent;
-} DobboPartsDescriptor252;
-
-struct DobboPartsObject252 {
-    unsigned char gap0[0x20];
-    unsigned char status;
-    unsigned char gap21[0x10];
-    unsigned char disabled;
-    unsigned char gap32[2];
-    unsigned short flags;
-    unsigned char gap36[0x32];
-    DobboPartsDescriptor252 *descriptor;
-    unsigned char gap6c[0x3e];
-    short class_code;
-};
-
+/* Update two linked parts from a valid torso and propagate object state and color. */
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 
 extern void moby_copy_color(void *, void *);
@@ -56,26 +36,26 @@ extern f32 vec_length_xy(const f32 *vector);
 
 extern void FastVecSub(float *, const float *, const float *);
 
-/* validate descriptorparent classD0E/status then attach two optionalparts, propagate flag/disabled state and original packed-color helper */
+/* validate varstorso classD0E/status then attach two optionalparts, propagate flag/disabled state and original packed-color helper */
 /* Attaches the two arm parts to the torso and copies the on or off state to them. */
-void trooper_attach_arm_parts(DobboPartsObject252 *object)
+void trooper_attach_arm_parts(Moby *object)
 {
-    DobboPartsDescriptor252 *descriptor = object->descriptor;
-    DobboPartsObject252 *parent = descriptor->parent;
+    TrooperVars *vars = object->pvars;
+    Moby *torso = vars->torso;
     int i;
-    if (!parent || parent->class_code != MOBY_CLASS_MEGACORP_TROOPER_TORSO || parent->status == 0xfe || parent->status == 0xfd)
+    if (!torso || torso->oclass != MOBY_CLASS_MEGACORP_TROOPER_TORSO || torso->state == 0xfe || torso->state == 0xfd)
         return;
     for (i = 0; i < 2; ++i) {
-        if (descriptor->parts[i]) {
-            moby_copy_joint_transform_to_object(descriptor->parent, descriptor->parts[i], i, i == 1 ? 6 : 0);
-            if (object->disabled) {
-                descriptor->parts[i]->flags &= ~1U;
-                descriptor->parts[i]->disabled = 1;
+        if (vars->arms[i]) {
+            moby_copy_joint_transform_to_object(vars->torso, vars->arms[i], i, i == 1 ? 6 : 0);
+            if (object->in_view) {
+                vars->arms[i]->flags &= ~1U;
+                vars->arms[i]->in_view = 1;
             } else {
-                descriptor->parts[i]->flags |= 1;
-                descriptor->parts[i]->disabled = 0;
+                vars->arms[i]->flags |= 1;
+                vars->arms[i]->in_view = 0;
             }
-            moby_copy_color(object, descriptor->parts[i]);
+            moby_copy_color(object, vars->arms[i]);
         }
     }
 }
@@ -89,14 +69,14 @@ extern s32 func_33E658(s32 moby);
 /* Toggles the enemy's cached path handle between empty and the current path. */
 s32 path_toggle_handle_cache(Moby *moby)
 {
-    char *vars = moby->pvars;
-    short cachedHandle = *(short *)(vars + 0x1CA);
+    TrooperVars *vars = moby->pvars;
+    short cachedHandle = vars->move.path_goal;
 
     if (cachedHandle != 0) {
-        *(short *)(vars + 0x1CA) = 0;
+        vars->move.path_goal = 0;
         return 0;
     }
-    *(short *)(vars + 0x1CA) = func_33E658(*(s32 *)(vars + 0x2DC));
+    vars->move.path_goal = func_33E658(vars->path);
     return 1;
 }
 

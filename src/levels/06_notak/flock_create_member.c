@@ -37,7 +37,7 @@ char *flock_create_member(char *owner, TI128 *position, TI128 *motion, int field
         member->draw_dist = 0x40;
         member->in_view = 1;
         member->state = 0;
-        angle = *(float *)((int)member->pclass + 0x24) * 0.3f;
+        angle = *(float *)((int)((u8 *)member->pclass) + 0x24) * 0.3f;
         member->scale = angle;
         *(unsigned char *)(vars + 0x1C) = byte1c;
         *(unsigned char *)(vars + 0x1A) = byte1a;

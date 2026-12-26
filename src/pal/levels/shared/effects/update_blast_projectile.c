@@ -2,6 +2,16 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateBlastProjectileVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ void *unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0xC];
+    /* 0x24 */ s32 unk_24;
+} UpdateBlastProjectileVars;
+
 typedef int Quadword __attribute__((mode(TI)));
 extern int coll_sweep_from_object(void *, float, void *, int, float, float, int, int, int);
 extern void moby_set_state(void *, int, int);
@@ -22,28 +32,28 @@ typedef struct { u8 pad[24]; u8 mode; u8 active; u16 owner; u8 rest[20]; } Query
  * blast request (velocity scaled 1.5, or 3 with no object hit) through func_00277F48. Both blast
  * branches are written out in full; cross-jumping merges their common tails, as in retail. */
 void UpdateBlastProjectile_pal(Moby *obj) {
-    u8 *state=obj->pvars;
+    UpdateBlastProjectileVars *state=obj->pvars;
     float next[4];
     Query hit;
     float impact[4];
     Query hit2;
-    if (++*(int *)(state+0x24)>240) {
-        coll_sweep_from_object(obj,0.6f,obj->position,0x10001,*(float *)(state+0x14),0.0f,0,1,0);
+    if (++state->unk_24>240) {
+        coll_sweep_from_object(obj,0.6f,obj->position,0x10001,state->unk_14,0.0f,0,1,0);
         moby_set_state(obj,1,-1);
     }
     switch(obj->state) {
     case 0:
         FastVecAdd(next,obj->position,state);
-        make_hit_descriptor(&hit,obj,1,state,*(float *)(state+0x14));
+        make_hit_descriptor(&hit,obj,1,state,state->unk_14);
         hit.owner=(u16)obj->oclass;
         if (CollLine(obj->position,next,0,obj,&hit)) {
             if (*(void **)g_hit_l12_result) {
-                if (*(void **)g_hit_l12_result!=*(void **)(state+0x10)) {
+                if (*(void **)g_hit_l12_result!=state->unk_10) {
                     *(Quadword *)impact=*(Quadword *)state;
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;
                     impact[3]=5627.9248046875f;
-                    make_hit_descriptor(&hit2,obj,0x10001,impact,*(float *)(state+0x14));
+                    make_hit_descriptor(&hit2,obj,0x10001,impact,state->unk_14);
                     hit2.active=1;
                     hit2.owner=(u16)obj->oclass;
                     hit2.mode=0;
@@ -56,7 +66,7 @@ void UpdateBlastProjectile_pal(Moby *obj) {
                 FastVecScale(impact,impact,3.0f);
                 impact[2]=1.0f;
                 impact[3]=5627.9248046875f;
-                make_hit_descriptor(&hit2,obj,0x10001,impact,*(float *)(state+0x14));
+                make_hit_descriptor(&hit2,obj,0x10001,impact,state->unk_14);
                 hit2.active=1;
                 hit2.owner=(u16)obj->oclass;
                 hit2.mode=0;

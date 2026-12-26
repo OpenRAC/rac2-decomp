@@ -1,5 +1,52 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RecordVars {
+    /* 0x00 */ u8 pad_00[0x1D0];
+    /* 0x1D0 */ s16 record_index;
+    /* 0x1D2 */ u8 pad_1D2[0x276];
+    /* 0x448 */ s32 unk_448;
+} RecordVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PulsingTintVars {
+    /* 0x00 */ u8 pad_00[0x348];
+    /* 0x348 */ f32 angle;
+    /* 0x34C */ f32 wave;
+    /* 0x350 */ s32 unk_350;
+} PulsingTintVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpinDirectionVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ u8 pad_08[0x8];
+    /* 0x10 */ f32 unk_10;
+} SpinDirectionVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DobboItemIndicatorVars {
+    /* 0x00 */ u8 pad_00[0x4C];
+    /* 0x4C */ s32 unk_4C;
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ u8 pad_54[0x10];
+    /* 0x64 */ s32 linked_index;
+} DobboItemIndicatorVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DobboLinkedIfVars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x20];
+    /* 0x50 */ s32 linked_index_50;
+    /* 0x54 */ u8 pad_54[0x10];
+    /* 0x64 */ s32 linked_index_64;
+    /* 0x68 */ s32 linked_index_68;
+    /* 0x6C */ u8 pad_6C[0x10];
+    /* 0x7C */ s32 unk_7C;
+} DobboLinkedIfVars;
 
 extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
@@ -73,22 +120,22 @@ extern void func_326368(char *a0, s32 a1, s32 a2, s32 a3, f32 f12, f32 f13);
 /* Drops the record the sub-object points at, once, when the resident mode word says 9,
    then rebuilds the sub-object's effect with both blend weights at zero. */
 void record_release_rebuild_effect(Moby *moby) {
-    char *vars = moby->pvars;
+    RecordVars *vars = moby->pvars;
     s16 record_index;
 
-    if (func_323340(moby, vars + 0x160, 0) != 0) {
+    if (func_323340(moby, (char *)vars + 0x160, 0) != 0) {
         if (g_release_effect_state == 9) {
-            record_index = *(s16 *)(vars + 0x1D0);
+            record_index = vars->record_index;
             if (record_index != -1) {
                 if (moby_is_hero_or_special(g_moby_record_table + (record_index << 8)) == 0) {
                     g_release_busy_flag = 0;
                 }
-                *(s16 *)(vars + 0x1D0) = -1;
+                vars->record_index = -1;
             }
         }
         group_flag_peers(moby);
     }
-    func_326368(moby, *(s32 *)(vars + 0x448), 0, 0, 0.0f, 0.0f);
+    func_326368(moby, vars->unk_448, 0, 0, 0.0f, 0.0f);
 }
 
 /* The same resident mode word, read here as an ordinary global (lui + lw) rather than
@@ -234,7 +281,7 @@ void dobbo_draw_pulsing_glows(Moby *a0);
    0xFE or 0xFD gets its point refreshed (func_0029FC20, selector 0) into its vector at +0x240
    and the same stamp; then func_L09_00405490 is registered as the object's callback. */
 void dobbo_update_pulsing_tint(Moby *moby) {
-    u8 *state = moby->pvars;
+    PulsingTintVars *state = moby->pvars;
     ColorPair color = g_dobbo_tint_colors[0];
     u16 *id_ptr;
     Moby *entity;
@@ -242,12 +289,12 @@ void dobbo_update_pulsing_tint(Moby *moby) {
     f32 angle;
     f32 wave;
 
-    angle = FastAddRotations(*(f32 *)(state + 0x348), 0.20943954f);
-    *(f32 *)(state + 0x348) = angle;
+    angle = FastAddRotations(state->angle, 0.20943954f);
+    state->angle = angle;
     wave = FastSin(angle) * 0.5f + 0.5f;
-    *(f32 *)(state + 0x34C) = wave;
+    state->wave = wave;
     ((TintedObject *)moby)->colour = FastTweenColor(color.a, color.b, wave);
-    if (*(s32 *)(state + 0x350) != g_frame_l09_counter) {
+    if (state->unk_350 != g_frame_l09_counter) {
         for (id_ptr = g_track_entry_table[moby->group];
              moby->group != 0xFF && moby->group <= g_max_l09_group_id && id_ptr != 0 &&
              ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_track_entry_table[moby->group]);
@@ -256,8 +303,8 @@ void dobbo_update_pulsing_tint(Moby *moby) {
             if (entity == 0)
                 break;
             if (entity->in_view != 0 && entity->oclass == 0xD90 /* moby class 3472 */) {
-                if (entity->state != 0xFE) {
-                    if (entity->state != 0xFD) {
+                if (entity->state != MOBY_FREE) {
+                    if (entity->state != MOBY_DELETED) {
                         entity_vars = entity->pvars;
                         moby_transform_joint_point(entity, 0, entity_vars + 0x240);
                         *(s32 *)(entity_vars + 0x350) = g_frame_l09_counter;
@@ -294,8 +341,8 @@ void dobbo_draw_pulsing_glows(Moby *moby) {
         if (entity == 0)
             break;
         if (entity->in_view != 0 && entity->oclass == 0xD90 /* moby class 3472 */) {
-            if (entity->state != 0xFE) {
-                if (entity->state != 0xFD) {
+            if (entity->state != MOBY_FREE) {
+                if (entity->state != MOBY_DELETED) {
                     entity_vars = entity->pvars;
                     FastVecScale((char *)point, g_dobbo_glow_offset, *(f32 *)(entity_vars + 0x344));
                     transform_vector((char *)point, (char *)point, (char *)(entity_vars + 0x240));
@@ -325,7 +372,7 @@ extern u8 g_dobbo_spin_angle_base __attribute__((sda));
 
 /* Spins a moving object around and sets its direction, facing and blend from its path values. */
 void dobbo_update_spin_direction(Moby *moby) {
-    char *vars = moby->pvars;
+    SpinDirectionVars *vars = moby->pvars;
     char *velocity;
     float dir[3];
     int frame_offset;
@@ -338,19 +385,19 @@ void dobbo_update_spin_direction(Moby *moby) {
     }
     func_31F4D0(moby, anim_id);
     velocity = moby->rot_rows;
-    *(float *)(vars + 0x10) = func_2EB478(*(float *)(vars + 0x10), g_dobbo_spin_turn_rate * 0.00029088825f);
-    dir[0] = func_2EAA60(*(float *)(vars + 0x10)) * g_dobbo_spin_radius;
-    dir[1] = func_2EAA78(*(float *)(vars + 0x10)) * g_dobbo_spin_radius;
+    vars->unk_10 = func_2EB478(vars->unk_10, g_dobbo_spin_turn_rate * 0.00029088825f);
+    dir[0] = func_2EAA60(vars->unk_10) * g_dobbo_spin_radius;
+    dir[1] = func_2EAA78(vars->unk_10) * g_dobbo_spin_radius;
     dir[2] = 0;
     scale = (float)g_dobbo_spin_scale;
     moby->rot[0] = dir[0];
     moby->rot[1] = dir[1];
-    frame_offset = func_2EB5D0(scale * (*(float *)vars + *(float *)(vars + 4)) * 0.5f);
+    frame_offset = func_2EB5D0(scale * (*(float *)(char *)vars + vars->unk_04) * 0.5f);
     moby->alpha = g_dobbo_spin_angle_base + frame_offset + func_316A68(-9, 9);
     moby->flags |= 0x800;
     func_2EACD0(velocity, moby->rot);
     func_2EA750(*(float *)vars, velocity, velocity);
-    func_2EA750(*(float *)(vars + 4), moby->rot_rows[1], moby->rot_rows[1]);
+    func_2EA750(vars->unk_04, moby->rot_rows[1], moby->rot_rows[1]);
 }
 
 typedef struct { u8 pad[0x464]; u8 spent[1]; } L09_CellFlags;
@@ -361,12 +408,12 @@ extern void func_317B40(int a0, int a1, int a2, int a3);
 
 /* Updates the indicator on a linked object, lighting it up once the item it needs has been collected. */
 void dobbo_update_item_indicator(Moby *moby) {
-    char *vars = moby->pvars;
+    DobboItemIndicatorVars *vars = moby->pvars;
     char *linked;
     char *linked_vars;
     int item_id;
     int flags;
-    s32 linked_index = *(s32 *)(vars + 0x64);
+    s32 linked_index = vars->linked_index;
 
     if (linked_index == -1)
         return;
@@ -378,20 +425,19 @@ void dobbo_update_item_indicator(Moby *moby) {
     linked_vars = *(char **)(linked + 0x68);
     if (*(s32 *)(linked_vars + 0x70) == -1)
         return;
-    if (*(s32 *)(vars + 0x50) != -1
-        && (item_id = *(u16 *)((*(s32 *)(vars + 0x50) << 8) + (int)g_moby_record_table + 0xB2),
+    if (vars->unk_50 != -1
+        && (item_id = *(u16 *)((vars->unk_50 << 8) + (int)g_moby_record_table + 0xB2),
             g_dobbo_flags.spent[(s16)item_id] != 0
             || (flags = g_moby_nibble_table[((s16)item_id >> 1) + (g_current_map_index << 10)],
                 (item_id & 1) ? (flags >> 4) & 7 : flags & 7) != 0)) {
         *(float *)((*(s32 *)(linked_vars + 0x70) << 7) + (int)g_dobbo_point_table[0] + 0x38) = 325.25f;
-        func_317B40(*(s32 *)(vars + 0x4C), 1, 1, 1);
+        func_317B40(vars->unk_4C, 1, 1, 1);
     } else {
         *(float *)((*(s32 *)(linked_vars + 0x70) << 7) + (int)g_dobbo_point_table[0] + 0x38) = 325.0f;
-        func_317B40(*(s32 *)(vars + 0x4C), 0, 0, 0);
+        func_317B40(vars->unk_4C, 0, 0, 0);
     }
 }
 
-extern s32 g_hero_current_state __attribute__((nosda));
 extern u8 g_level_progress_flags[];
 extern u8 g_collection_progress_flags[] __attribute__((sda));
 extern void func_30C790(char *a0);
@@ -399,15 +445,15 @@ extern void dobbo_release_linked(char *a0);
 
 /* Checks whether every requirement is met and, if so, releases the two linked objects and finishes. Returns 1 when done. */
 s32 dobbo_release_linked_if_ready(Moby *moby) {
-    char *vars = moby->pvars;
+    DobboLinkedIfVars *vars = moby->pvars;
     s32 none;
     s32 linked_index;
     s32 item_id;
 
-    if (g_hero_current_state == 0x31)
+    if (g_hero.state.current == HERO_STATE_RIDE)
         return 0;
-    if (*(s32 *)(vars + 0x2C) != -1) {
-        char *linked = (char *)((*(s32 *)(vars + 0x2C) << 8) + (s32)g_moby_record_table);
+    if (vars->unk_2C != -1) {
+        char *linked = (char *)((vars->unk_2C << 8) + (s32)g_moby_record_table);
         if (*(u8 *)(linked + 0x20) != 0xFE) {
             if (*(u8 *)(linked + 0x20) != 0xFD) {
                 if (g_level_progress_flags[*(s32 *)*(char **)(linked + 0x68) + (g_current_map_index << 2)] == 0)
@@ -415,8 +461,8 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
             }
         }
     }
-    if (*(s32 *)(vars + 0x7C) != -1) {
-        char *linked = (char *)((*(s32 *)(vars + 0x7C) << 8) + (s32)g_moby_record_table);
+    if (vars->unk_7C != -1) {
+        char *linked = (char *)((vars->unk_7C << 8) + (s32)g_moby_record_table);
         if (*(u8 *)(linked + 0x20) != 0xFE) {
             if (*(u8 *)(linked + 0x20) != 0xFD) {
                 if (*(u8 *)(*(s32 *)*(char **)(linked + 0x68) + (s32)g_collection_progress_flags) == 0)
@@ -424,7 +470,7 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
             }
         }
     }
-    linked_index = *(s32 *)(vars + 0x50);
+    linked_index = vars->linked_index_50;
     if (linked_index != -1) {
         item_id = *(u16 *)((linked_index << 8) + (s32)g_moby_record_table + 0xB2);
         if (g_dobbo_flags.spent[(s16)item_id] == 0) {
@@ -438,15 +484,15 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
         }
     }
     none = -1;
-    linked_index = *(s32 *)(vars + 0x64);
+    linked_index = vars->linked_index_64;
     if (linked_index != none) {
         func_30C790((linked_index << 8) + g_moby_record_table);
-        *(s32 *)(vars + 0x64) = none;
+        vars->linked_index_64 = none;
     }
-    linked_index = *(s32 *)(vars + 0x68);
+    linked_index = vars->linked_index_68;
     if (linked_index != none) {
         func_30C790((linked_index << 8) + g_moby_record_table);
-        *(s32 *)(vars + 0x68) = none;
+        vars->linked_index_68 = none;
     }
     dobbo_release_linked(moby);
     return 1;

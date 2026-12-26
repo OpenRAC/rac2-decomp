@@ -2,10 +2,17 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DobboProjectileCheckVars {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ f32 unk_1C;
+} DobboProjectileCheckVars;
+
 extern void vec_scale_to_length(void *, void *, float);
 extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecCross(void *, void *, void *);
-extern u8 *g_hero_moby;
 extern u8 g_unused_level_byte __attribute__((sda));
 extern f32 func_2F4AD0(f32, f32);
 typedef struct {
@@ -36,7 +43,6 @@ extern void FastVecCross(void *, void *, void *);
 extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
 extern f32 g_space_ship_param_y __attribute__((sda));
 extern void vec_scale_to_length(void *, void *, f32);
-extern u8 *g_hero_moby;
 extern void vec_scale_to_length(void *, void *, f32);
 
 /* Spawns a short-lived trail particle at a position, moving along a velocity and facing the camera. (PAL) */
@@ -90,7 +96,7 @@ extern void part_start_random_scale_effect_pal(void *, s32, s32);
 
 /* Checks a projectile's path for a hit, queues the impact on the target and explodes the projectile. (PAL) */
 void projectile_check_hit_explode_pal(Moby *moby, u8 *prev_pos) {
-    u8 *vars = moby->pvars;
+    DobboProjectileCheckVars *vars = moby->pvars;
     u8 vec[16] __attribute__((aligned(16)));
     u8 ev[0x30] __attribute__((aligned(16)));
     u8 buf[16] __attribute__((aligned(16)));
@@ -106,14 +112,14 @@ void projectile_check_hit_explode_pal(Moby *moby, u8 *prev_pos) {
     if (target->oclass == 0xEDD || target->oclass == 0xE0B) {
         return;
     }
-    if (target == g_hero_moby && !(*(f32 *)(vars + 0x1C) < 50.0f)) {
+    if (target == g_hero.moby && !(vars->unk_1C < 50.0f)) {
         return;
     }
-    if (*(f32 *)(vars + 0x1C) >= 50.0f) {
-        *(f32 *)(vars + 0x1C) = 50.1f;
+    if (vars->unk_1C >= 50.0f) {
+        vars->unk_1C = 50.1f;
     }
     vec_scale_to_length(vec, vars, 1.0f);
-    make_hit_descriptor(ev, moby, 0x8B0003, vec, *(f32 *)(vars + 0x1C));
+    make_hit_descriptor(ev, moby, 0x8B0003, vec, vars->unk_1C);
     ev[0x18] = 5;
     ev[0x19] = 3;
     *(u16 *)(ev + 0x1A) = (u16)moby->oclass;

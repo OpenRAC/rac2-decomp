@@ -2,6 +2,15 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RotorVars {
+    /* 0x00 */ u8 pad_00[0x364];
+    /* 0x364 */ s32 unk_364;
+    /* 0x368 */ u8 pad_368[0x10];
+    /* 0x378 */ s16 unk_378;
+} RotorVars;
+
 extern float g_rotor_timer_step __attribute__((sda));
 
 /* Bleeds the ten rotation timers the level keeps beside its state: each armed
@@ -42,7 +51,7 @@ extern void InitializeRandomizedObjectMotion(void *a0, void *a1, float f0, float
    keeps it in the caller-saved registers. */
 void rotor_aim_at_entry_pal(Moby *obj, int index, int flag)
 {
-    char *state = obj->pvars;
+    RotorVars *state = obj->pvars;
     char *base1;
     char *base2;
     char *base3;
@@ -63,7 +72,7 @@ void rotor_aim_at_entry_pal(Moby *obj, int index, int flag)
     random_value = math_random_int_below(5) + 5;
     direction[2] = (float)random_value * (0.020000001f);
 
-    strength = 1.0f - ((float)*(short *)(state + 0x378) - 4.0f) * (1.0f / 6.0f);
+    strength = 1.0f - ((float)state->unk_378 - 4.0f) * (1.0f / 6.0f);
     if (strength > 1.0f)
         strength = 1.0f;
     if (strength < 0.0f)
@@ -77,11 +86,11 @@ void rotor_aim_at_entry_pal(Moby *obj, int index, int flag)
     *(int *)((char *)((*(int *)(obj->pvars + offset + 0x330) << 8) + (int)base3)
             + 0xB8) = (int)obj->parent;
     record = (int)((char *)(base3 + (*(int *)(obj->pvars + offset + 0x330) << 8)));
-    *(int *)(state + 0x364) = record;
+    state->unk_364 = record;
     if (flag != 0)
         arena_set_boss_owner(obj->parent, record);
     else
         arena_set_boss_owner(obj->parent, 0);
 
-    *(unsigned char *)(state + index + 0x380) = 1;
+    *(unsigned char *)((char *)state + index + 0x380) = 1;
 }

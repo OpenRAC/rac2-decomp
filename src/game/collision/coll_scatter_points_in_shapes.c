@@ -33,7 +33,7 @@ int coll_scatter_points_in_shapes(float density, Moby *object, int limit, MmiPoi
     int count, index, last, n, i, kind;
     float value;
     {
-        char *shape = *(char **)(object->pclass + 0x10);
+        char *shape = (char *)object->pclass->collision;
         if (shape == 0) return 0;
         if (*(short *)(shape + 2))
             func_002A3110(object, *(short *)(shape + 2), 0);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/homing_projectile.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct {
@@ -43,19 +44,19 @@ void homing_l16_projectile_update(Moby *object)
     L16Hit hit;
     float impact[4];
     L16Hit blast;
-    u8 *state=object->pvars;
+    HomingProjectileVars *state=object->pvars;
     float savedW,speed,angle;
-    *(int *)(state+0x24) += 1;
-    if (*(int *)(state+0x24)>240) {
-        coll_sweep_from_object(object,0.6f,object->position,0x10001,*(float *)(state+0x14),0.0f,0,1,0);
+    state->unk_24 += 1;
+    if (state->unk_24>240) {
+        coll_sweep_from_object(object,0.6f,object->position,0x10001,state->unk_14,0.0f,0,1,0);
         moby_set_state(object,1,-1);
     }
     switch (object->state) {
     case 0: {
         qcopy(backward,object->rot_rows[2]);
         FastVecScale(backward,backward,-1.0f);
-        savedW=*(float *)(state+0xC);
-        *(float *)(state+0xC)=0.0f;
+        savedW=state->unk_0C;
+        state->unk_0C=0.0f;
         speed=FastVecLength(state);
         vec_scale_to_length(start,object->rot_rows[2],0.1f);
         vec_scale_to_length(finish,object->rot_rows[2],-3.0f);
@@ -76,20 +77,20 @@ void homing_l16_projectile_update(Moby *object)
         multiply_quaternions(rotated,quaternion,state);
         multiply_quaternions(state,rotated,inverse);
         vec_scale_to_length(state,state,speed);
-        *(float *)(state+0xC)=savedW;
+        state->unk_0C=savedW;
         FastVecScale(normal,normal,-1.0f);
         qcopy(object->rot_rows[2],normal);
         FastVecAdd(destination,object->position,state);
-        make_hit_descriptor((char *)&hit,(int)object,1,*(float *)(state+0x14),(Quad16 *)state);
+        make_hit_descriptor((char *)&hit,(int)object,1,state->unk_14,(Quad16 *)state);
         hit.oclass=(u16)object->oclass;
         if (CollLine(object->position,destination,0,object,&hit) || coll_test_point(object->position,0,object,0.3f)) {
             if (g_aim_target_moby) {
-                if (g_aim_target_moby != *(u8 **)(state+0x10)) {
+                if (g_aim_target_moby != state->unk_10) {
                     qcopy(impact,state);
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;
                     impact[3]=5627.9248046875f;
-                    make_hit_descriptor((char *)&blast,(int)object,0x10001,*(float *)(state+0x14),(Quad16 *)impact);
+                    make_hit_descriptor((char *)&blast,(int)object,0x10001,state->unk_14,(Quad16 *)impact);
                     blast.active=1;
                     blast.oclass=(u16)object->oclass;
                     blast.kind=0;
@@ -102,7 +103,7 @@ void homing_l16_projectile_update(Moby *object)
                 FastVecScale(impact,impact,3.0f);
                 impact[2]=1.0f;
                 impact[3]=5627.9248046875f;
-                make_hit_descriptor((char *)&blast,(int)object,0x10001,*(float *)(state+0x14),(Quad16 *)impact);
+                make_hit_descriptor((char *)&blast,(int)object,0x10001,state->unk_14,(Quad16 *)impact);
                 blast.active=1;
                 blast.oclass=(u16)object->oclass;
                 blast.kind=0;

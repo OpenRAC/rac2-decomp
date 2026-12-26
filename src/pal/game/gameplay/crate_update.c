@@ -1,5 +1,6 @@
 /* func_PAL_003122D0, the PAL copy of func_00310E98: the same C, where rename func_00312600 becomes func_PAL_00313A70; rename func_003120C8 becomes func_PAL_00313538; rename func_00311F70 becomes func_PAL_003133E0; wrap func_002A7878(5.0f, 15.0f) (({e}) * 5.0f + 2.0f) * 0.16; wrap func_002A7878(5.0f, 15.0f) (({e}) * 5.0f + 2.0f) * 0.16. */
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_PAL_003122D0: per-frame update of a crate, after RAC1's crate_update
  * (OpenRAC/rac1-decomp, src/overlays/shared/morphoray_chicken_and_drones.c, GPL-3.0).
@@ -81,22 +82,6 @@ struct CrateMoby {
     float up[4];                /* 0xE0 */
 };
 
-/* Prefix of the hero. */
-typedef struct {
-    char pad000[0x26C];
-    CrateMoby *collHitMoby;     /* 0x26C */
-    CrateMoby *f270;            /* 0x270 */
-    char pad274[0x33C - 0x274];
-    CrateMoby *groundMoby;      /* 0x33C */
-    char pad340[0x34E - 0x340];
-    short airFrames;            /* 0x34E */
-    char pad350[0x588 - 0x350];
-    CrateMoby *ledgeMoby;       /* 0x588 */
-    char pad58C[0x2290 - 0x58C];
-    CrateMoby *moby;            /* 0x2290 */
-    char pad2294[0x229C - 0x2294];
-    int f229C;                  /* 0x229C */
-} CrateHero;
 
 typedef struct {
     float position[4];          /* 0x00 */
@@ -109,9 +94,7 @@ typedef struct {
 } __attribute__((aligned(16))) CrateBurst;
 
 extern int g_game_time MACRO_ADDR;   /* the frame counter */
-extern char g_hero_state[];
 extern char g_nearby_mobys[];
-extern int g_hero_mode;
 
 
 extern void UpdateCrateStackMotion_pal(CrateMoby *);
@@ -200,10 +183,10 @@ void crate_update_pal(CrateMoby *moby)
             vars->f100 = 0;
         }
         if (moby->oClass == MOBY_CLASS_EXPLOSIVE_CRATE &&
-            (((CrateHero *)g_hero_state)->f270 == moby || ((CrateHero *)g_hero_state)->collHitMoby == moby ||
-             (((CrateHero *)g_hero_state)->groundMoby == moby && ((CrateHero *)g_hero_state)->airFrames == 0) ||
-             ((CrateHero *)g_hero_state)->ledgeMoby == moby || touched)) {
-            if (((CrateHero *)g_hero_state)->f229C == 15) {
+            (g_hero.moby_ahead == moby || g_hero.coll_hit_moby == moby ||
+             (g_hero.ground_moby == moby && g_hero.air_frames == 0) ||
+             g_hero.ledge_moby == moby || touched)) {
+            if (g_hero.state.control_mode == HERO_MODE_GRIND) {
                 DestroyCrate_pal(moby, 1, 0);
                 crate_drop_loot_pal(moby);
                 break;
@@ -256,9 +239,9 @@ void crate_update_pal(CrateMoby *moby)
             burst.f14 = 1;
             coll_process_hit(position, 16, moby, &burst, radius + radius);
             burst.f14 = 0x30000;
-            target = coll_process_hit(position, 16, ((CrateHero *)g_hero_state)->moby, 0, radius * 3.0f);
+            target = coll_process_hit(position, 16, g_hero.moby, 0, radius * 3.0f);
             if (target != 0) {
-                moby_queue_knockback_for_nodes(moby, position, g_nearby_mobys, target, ((CrateHero *)g_hero_state)->moby, 0x10000, 0, 0x30000, 4.0f, 1.0f, 1.0f);
+                moby_queue_knockback_for_nodes(moby, position, g_nearby_mobys, target, g_hero.moby, 0x10000, 0, 0x30000, 4.0f, 1.0f, 1.0f);
             }
             vars->burstFrame++;
         } else if (vars->respawns != 0) {
@@ -340,7 +323,7 @@ void crate_update_pal(CrateMoby *moby)
         } else {
             moby->color = vars->savedColor;
         }
-        if (moby->command == 1 || g_hero_mode == 22) {
+        if (moby->command == 1 || g_hero.state.control_mode == 22) {
             moby->color = vars->savedColor;
             DestroyCrate_pal(moby, 1, 0);
             crate_drop_loot_pal(moby);

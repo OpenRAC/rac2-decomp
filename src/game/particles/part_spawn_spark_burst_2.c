@@ -2,6 +2,7 @@
 #include "structs/particle.h"
 #include "names.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -218,15 +219,6 @@ s32 moby_find_entry_index_by_id(s32 id)
 
 /* ---- Camera ---- */
 
-/* The parts of the hero that this file reads. */
-typedef struct {
-    u8 unk_0000[0x31C];
-    /* 0x031C */ f32 aim_distance; /* below 30 the point he aims at is this far away (assumed) */
-    u8 unk_0320[0x2C];
-    /* 0x034C */ s16 is_aiming; /* (assumed) */
-    u8 unk_034E[0x1F42];
-    /* 0x2290 */ Moby *moby;
-} HeroState;
 
 typedef struct {
     u8 unk_00[0x20];
@@ -239,7 +231,6 @@ typedef struct {
 
 #define AIM_RANGE 30.0f
 
-extern HeroState g_hero_state;
 extern TI128 hero_copy_vector_to_out(int target, TI128 *out);
 extern int CollLine(void *from, void *to, int flags, void *skip, void *hit);
 extern char g_camera_follow_state[];
@@ -253,16 +244,16 @@ int cam_resolve_position(float *out, int test_line)
     float near[4] __attribute__((aligned(16)));
     float far[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
-    HeroState *hero = &g_hero_state;
+    Hero *hero = &g_hero;
     float distance;
     CameraFollow *camera = (CameraFollow *)g_camera_follow_state;
 
-    if (hero->is_aiming == 0) {
+    if (hero->frames_off_ground == 0) {
         hero_copy_vector_to_out(FOLLOW_TARGET(camera), (TI128 *)out);
         return 1;
     }
     hero_copy_vector_to_out(FOLLOW_TARGET(camera), (TI128 *)base);
-    distance = hero->aim_distance;
+    distance = hero->ground_distance;
     if ((distance >= AIM_RANGE) || (test_line == 0)) {
         FastVecScale(offset, camera->backwards, 0.2f);
         FastVecAdd(near, base, offset);
@@ -378,7 +369,6 @@ enum {
 };
 
 extern ActiveCamera g_active_camera;
-extern float g_hero_position[]; /* his rotation comes right after it */
 extern void moby_clear_visible_flags(void);
 extern void euler_to_matrix(void *out, void *angles);
 extern void copy_matrix3x4(void *out, void *matrix);
@@ -398,11 +388,11 @@ void cam_set_mode_state(int request)
     if (request == CAMERA_RESETS) {
         f32 *position = camera->position;
 
-        euler_to_matrix(work.matrix, g_hero_position + 4);
+        euler_to_matrix(work.matrix, ((float *)((char *)&g_hero + 0x80)) + 4);
         copy_matrix3x4(camera, work.matrix);
         vec_scale_to_length(work.back, work.matrix, -1.0f);
         vec_scale_to_length(work.up, work.matrix + 8, 1.2f);
-        FastVecAdd(position, g_hero_position, work.up);
+        FastVecAdd(position, (&g_hero.motion), work.up);
         FastVecAdd(position, position, work.back);
         active->camera->unk_8A = 1;
     } else if (request == CAMERA_MODE_2) {

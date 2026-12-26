@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "names.h"
 /* func_002B49E0 starts a request for slot `index`. Its result is the first of these that applies:
  * -1 when D_0018C2EC is zero; -3 when index is not negative and D_001A8B88[index] is non-zero; -2
@@ -26,7 +27,6 @@ extern int g_vis_fallback_mode;
 extern int g_requested_game_mode;
 extern int g_current_map_index;
 extern int g_current_game_mode;
-extern int g_request_enabled_flag __attribute__((nosda));
 extern int g_map_mode __attribute__((nosda));
 extern int g_request_slot_flags[2];
 extern int g_game_mode_stack[2];
@@ -48,7 +48,7 @@ int request_begin_slot(int index, int mode, int argA, int argB, unsigned char *f
     entry = index >= 0 ? g_request_slot_flags[index] : 0;
     if (entry != 0)
         result = -3;
-    if (g_request_enabled_flag == 0)
+    if (g_hero.health.hp == 0)
         result = -1;
     if (result != 0)
         return result;

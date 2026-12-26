@@ -2,6 +2,8 @@
 /* Handles Joba class selection, confirmation, cancel and repeated directional input. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/maktar_nebula_arena.h"
 
 extern int mode_get_stack_top(void);
 extern int flag_is_byte_set(void);
@@ -18,7 +20,7 @@ extern void pad_clear_port_state(void);
 extern int PadPressedWithin(unsigned int, int, int *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void arena_draw_menu_panel(void *);
-extern int g_hero_current_state[3], g_challenge_pad_flags[3];
+extern int g_challenge_pad_flags[3];
 
 typedef struct {
     u8 pad[0x1a0];
@@ -38,19 +40,18 @@ extern unsigned char g_material_l02_table[];
 /* The class pointer table is addressed through gp. */
 extern int g_arena_challenge_table_2 __attribute__((sda));
 #define TABLE ((int **)&D_L02_001B1190)
-#define H(o) (*(short *)(state+(o)))
 
 /* Handles the challenge menu: moving up and down the list, picking a challenge, and cancelling. */
 void arena_update_challenge_menu(Moby *object)
 {
-    u8 *state = object->pvars;
+    MaktarNebulaArenaVars *state = object->pvars;
     int i, found;
     InputView *input;
     if (mode_get_stack_top()==5) return;
-    if (g_hero_current_state[0]!=0x6f) hero_l00_set_move_state(0x6f,1);
-    if (H(0x11a)==0) {
-        if ((((InputView *)g_pad_state)->field1c4&0x2000) && H(0x118)<13) {
-            for (i=H(0x118)+1;i<14;i++) {
+    if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_l00_set_move_state(HERO_STATE_STAND_STILL,1);
+    if (state->timer==0) {
+        if ((((InputView *)g_pad_state)->field1c4&0x2000) && state->unk_118<13) {
+            for (i=state->unk_118+1;i<14;i++) {
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
                 if (i>=12 && !flag_is_byte_set()) continue;
                 if (i==7) {
@@ -61,19 +62,19 @@ void arena_update_challenge_menu(Moby *object)
                     MenuRecord *choice = (MenuRecord *)(g_material_l02_table + g_item_slot_to_record[0x2a] * 0xe0);
                     if (!choice->enabled) continue;
                 }
-                H(0x118)=i;
-                H(0x11a)=15;
-                H(0x128)=15;
+                state->unk_118=i;
+                state->timer=15;
+                state->unk_128=15;
                 snd_play_from_global_bank(3,0,0);
                 break;
             }
-        } else if ((((InputView *)g_pad_state)->field1c4&0x8000) && H(0x118)>0) {
+        } else if ((((InputView *)g_pad_state)->field1c4&0x8000) && state->unk_118>0) {
             found=0;
-            if (H(0x118)==1) {
-                H(0x118)=0;
+            if (state->unk_118==1) {
+                state->unk_118=0;
                 found=1;
                 snd_play_from_global_bank(3,0,0);
-            } else for (i=H(0x118)-1;i>=0;i--) {
+            } else for (i=state->unk_118-1;i>=0;i--) {
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
                 if (i>=12 && !flag_is_byte_set()) continue;
                 if (i==7) {
@@ -84,22 +85,22 @@ void arena_update_challenge_menu(Moby *object)
                     MenuRecord *choice = (MenuRecord *)(g_material_l02_table + g_item_slot_to_record[0x2a] * 0xe0);
                     if (!choice->enabled) continue;
                 }
-                H(0x118)=i;
+                state->unk_118=i;
                 found=1;
                 break;
             }
-            if (!found) H(0x118)=0;
-            H(0x11a)=15;
-            H(0x126)=15;
+            if (!found) state->unk_118=0;
+            state->timer=15;
+            state->unk_126=15;
             snd_play_from_global_bank(3,0,0);
         }
-    } else FastDecTimer((short *)(state+0x11a));
+    } else FastDecTimer((short *)&state->timer);
     input = (InputView *)g_pad_state;
     if (input->field1c4&0x40) {
-        if (H(0x118)==0) {
-            H(0x120)=*(unsigned short *)(state+0x118);
-            H(0x122)=0;
-            g_game_flag_table[0x3c]=state[0x118];
+        if (state->unk_118==0) {
+            state->unk_120=(unsigned short)state->unk_118;
+            state->unk_122=0;
+            g_game_flag_table[0x3c]=((u8 *)state)[0x118];
             moby_set_state(object,8,-1);
             cam_set_mode_state(2);
             hero_start_loader_state(0);
@@ -107,14 +108,14 @@ void arena_update_challenge_menu(Moby *object)
             input->field1c4=0;
             goto clear_buttons;
         } else {
-            if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[H(0x118)][2])]) return;
-            if (H(0x118)>=12 && !flag_is_byte_set()) return;
-            if (H(0x118)==7 && !MENU[g_item_slot_to_record[0x1e]].enabled) return;
-            if (H(0x118)==8 && !MENU[g_item_slot_to_record[0x2a]].enabled) return;
+            if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[state->unk_118][2])]) return;
+            if (state->unk_118>=12 && !flag_is_byte_set()) return;
+            if (state->unk_118==7 && !MENU[g_item_slot_to_record[0x1e]].enabled) return;
+            if (state->unk_118==8 && !MENU[g_item_slot_to_record[0x2a]].enabled) return;
         }
-        H(0x120)=*(unsigned short *)(state+0x118);
-        H(0x122)=0;
-        g_game_flag_table[0x3c]=state[0x118];
+        state->unk_120=(unsigned short)state->unk_118;
+        state->unk_122=0;
+        g_game_flag_table[0x3c]=((u8 *)state)[0x118];
         moby_set_state(object,8,-1);
         cam_set_mode_state(2);
         hero_start_loader_state(0);
@@ -136,7 +137,7 @@ clear_buttons:
     } else if (g_challenge_pad_flags[0] &&
                PadPressedWithin(1,60,0) && PadPressedWithin(2,60,0) &&
                PadPressedWithin(4,60,0) && PadPressedWithin(8,60,0)) {
-        H(0x120)=*(unsigned short *)(state+0x118);
+        state->unk_120=(unsigned short)state->unk_118;
         moby_set_state(object,5,-1);
         return;
     }

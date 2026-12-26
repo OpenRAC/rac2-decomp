@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern float FastAddRotations(float, float);
@@ -18,10 +19,8 @@ extern float g_beam_blend_rate __attribute__((sda)), g_beam_l09_scale_factor __a
 extern float g_beam_scale_multiplier __attribute__((sda));
 extern int g_beam_alpha_min __attribute__((sda)), g_beam_alpha_max __attribute__((sda));
 extern unsigned char g_beam_alpha_step __attribute__((sda));
-extern char g_hero_position[];
 extern char g_beam_basis_vector[] MACRO_ADDR;
 extern void *g_collision_hit_object NOT_SDA;
-extern char *g_hero_moby NOT_SDA;
 extern float math_square(float);
 extern void DeleteMoby(void *);
 extern int ReleaseRecordSlot(void *);
@@ -161,7 +160,7 @@ void UpdateBeamLink_pal(DobboMoby *moby)
         }
         break;
     }
-    distance = vec_distance_xy(moby->position, g_hero_position);
+    distance = vec_distance_xy(moby->position, g_hero.motion.pos);
     if (distance < state->radius * 2 + 1) {
         owner = state->owner;
         if (owner && owner->type == 0xCEA && owner->state != 254 && owner->state != 253) {
@@ -175,14 +174,14 @@ void UpdateBeamLink_pal(DobboMoby *moby)
                     vec_add_random_offset(&ray_end, 0.1f);
                     if (coll_cast_object_line(state->owner, &ray_start, &ray_end, 0x210001, 0, 1, 0,
                                           state->f2c, 1)) {
-                        if (g_collision_hit_object == *(void **)(g_hero_position + 0x2210))
+                        if (g_collision_hit_object == g_hero.moby)
                             hit = 1;
                     }
                 }
                 if (!math_random_int_below(4) && distance < 2 &&
                     coll_sweep_from_object(state->owner, moby->position, 0x210001, 0, 1, 0,
                                   moby->scale * 0.4f / moby->cls->scale, state->f2c, 1)) {
-                    if (g_collision_hit_object == g_hero_moby)
+                    if (g_collision_hit_object == g_hero.moby)
                         hit = 1;
                 }
                 if (fast_dec_word_timer((char *)&state->hit_timer) && hit)

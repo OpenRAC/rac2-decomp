@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 #ifndef RAC2_T_V4_F0FBA48D3
 #define RAC2_T_V4_F0FBA48D3
@@ -54,7 +55,6 @@ typedef struct {
     Vector difference;
 } CameraScratch;
 extern char *g_follow_camera_object;
-extern char g_hero_state[];
 extern int g_cam_collision_line_mask MACRO_ADDR;
 extern Vector g_hero_l00_position;
 extern Vector g_camera_up_vector;
@@ -83,13 +83,13 @@ void cam_follow_update_orientation(int reposition)
         scratch.offset.y = 0.0f;
         scratch.offset.z = *(float *)(movement + 0x30);
         scratch.offset.w = 0.0f;
-        copy_matrix3x4(&scratch.basis, g_hero_state);
+        copy_matrix3x4(&scratch.basis, &g_hero);
         matrix_mul_vec3(&scratch.transformed, &scratch.offset, *(char **)(transform + 0xC0) + 0xC0);
         target = object + 0x30;
         FastVecAdd(target, transform, &scratch.transformed);
         FastVecScale(&scratch.scaled, *(char **)(transform + 0xC0) + 0xE0, *(float *)(transform + 0xB0));
         FastVecAdd(&scratch.endpoint, transform, &scratch.scaled);
-        if (CollLine(&scratch.endpoint, target, g_cam_collision_line_mask, *(char **)(g_hero_state + 0x2290), 0)) {
+        if (CollLine(&scratch.endpoint, target, g_cam_collision_line_mask, g_hero.moby, 0)) {
             FastVecSub(&scratch.difference, &g_hero_l00_position, &scratch.endpoint);
             length = FastVecLength(&scratch.difference);
             if (length == 0.0f) {

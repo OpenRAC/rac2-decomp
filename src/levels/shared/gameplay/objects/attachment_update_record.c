@@ -1,11 +1,10 @@
+#include "structs/hero.h"
 #include "names.h"
 /* func_L00_002A5048 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 #include "include_asm.h"
 #include "names.h"
 
-typedef unsigned char u8;
 typedef int Quad __attribute__((mode(TI)));
-extern u8 g_screen_mode_flag;
 extern void *attachment_get_owner_by_kind(int);
 extern float math_fabs(float);
 extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
@@ -24,7 +23,7 @@ void attachment_update_record(u8 *node)
 
     if (owner == 0)
         return;
-    if (g_screen_mode_flag == 0) {
+    if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
         int kind = *(short *)(node + 0xA2);
         if (kind == 4 || kind == 2 || kind == 5 || kind == 3)
             return;

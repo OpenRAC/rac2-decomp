@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -6,7 +7,6 @@
 
 
 
-typedef unsigned char u8;
 extern void hero_play_footstep_sound_dust(int arg0, int arg1, int arg2, int arg3);
 extern int func_L00_002B3998_1(float value);
 typedef struct {
@@ -31,7 +31,6 @@ typedef struct {
     short s24EC;
 } ResidentState;
 extern ResidentState g_hero_state_fields;
-extern u8 g_hero_state_byte_view[];
 
 /* Reads a resident mode word and the kind byte of a pointer field, then for kind 3, 4 or 20 tests two float thresholds through a predicate and triggers a four-argument action with selector zero or one. */
 void hero_check_targeting_triggers_pal(void)

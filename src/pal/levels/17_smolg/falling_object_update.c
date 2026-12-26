@@ -2,14 +2,27 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FallingL17ObjectUpdateVars {
+    /* 0x00 */ u8 pad_00[0x90];
+    /* 0x90 */ s32 unk_90;
+    /* 0x94 */ u8 pad_94[0x4];
+    /* 0x98 */ f32 unk_98;
+    /* 0x9C */ s32 unk_9C;
+    /* 0xA0 */ u8 pad_A0[0x4];
+    /* 0xA4 */ s32 unk_A4;
+    /* 0xA8 */ s32 unk_A8;
+    /* 0xAC */ s32 unk_AC;
+} FallingL17ObjectUpdateVars;
+
 typedef unsigned int UpdateQuad __attribute__((mode(TI)));
 typedef union { UpdateQuad q; float f[4]; } UpdateVec;
 extern int g_flash_frame_counter MACRO_ADDR;
 extern int g_aim_hit_result NOT_SDA;
 extern float g_falling_object_rate __attribute__((sda));
 extern UpdateVec g_falling_object_vec __attribute__((sda));
-extern char g_hero_position[];
-extern void *g_hero_moby NOT_SDA;
 extern char g_effect_color_params[] __attribute__((sda));
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int platform_is_player_inside_footprint(void *);
@@ -28,45 +41,45 @@ void falling_l17_object_update_pal(Moby *self) {
     UpdateVec old_position, delta;
     char collision[0x30];
     char *position;
-    char *data = self->pvars;
+    FallingL17ObjectUpdateVars *data = self->pvars;
     float ground;
-    if (*(int *)(data + 0xAC) == 1) return;
+    if (data->unk_AC == 1) return;
     position = self->position;
     old_position.q = *(UpdateQuad *)self->position;
     if (self->state == 0) {
-        if (*(int *)(data + 0x90) != -1) {
+        if (data->unk_90 != -1) {
             ground = coll_probe_ground_height_below(position, 0, 0.5f);
-            *(int *)(data + 0x9C) = g_aim_hit_result;
+            data->unk_9C = g_aim_hit_result;
             if (ground < self->position[2]) {
-                *(float *)(data + 0x98) += g_falling_object_rate * 0.00040000002f;
-                self->position[2] -= *(float *)(data + 0x98);
+                data->unk_98 += g_falling_object_rate * 0.00040000002f;
+                self->position[2] -= data->unk_98;
             } else {
-                *(int *)(data + 0x98) = 0;
+                data->unk_98 = 0;
                 self->position[2] = ground;
             }
             if (platform_is_player_inside_footprint(self)) {
                 matrix_mul_vec3(&delta, &g_falling_object_vec, self->rot_rows);
                 make_hit_descriptor(collision, self, 0x10001, &delta, 2.0f);
-                QueueMobyImpact(g_hero_moby, collision);
+                QueueMobyImpact(g_hero.moby, collision);
             }
         }
     }
     if (g_flash_frame_counter >= 31) {
-        if (*(int *)(data + 0xA4) == 0 && *(int *)(data + 0xA8) >= 43 &&
-            fast_vec_dist(position, g_hero_position) < 15.0f && self->state == 0) {
+        if (data->unk_A4 == 0 && data->unk_A8 >= 43 &&
+            fast_vec_dist(position, g_hero.motion.pos) < 15.0f && self->state == 0) {
             part_spawn_effect_burst(self, 0x931, 0, 0x931, 4, 6, 0, g_effect_color_params);
             PlayMobySound(0, 0, self);
             self->state = 1;
             self->collision = 0;
-            self->flags |= 0x41;
+            self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             return;
-        } else if (*(int *)(data + 0xA4)) {
-            *(int *)(data + 0xA4) = 0;
-            *(int *)(data + 0xA8) = 0;
+        } else if (data->unk_A4) {
+            data->unk_A4 = 0;
+            data->unk_A8 = 0;
         } else {
-            *(int *)(data + 0xA8) += 1;
+            data->unk_A8 += 1;
         }
     }
     FastVecSub(&delta, position, &old_position);
-    mat_combine_and_store(data + 0x50, &delta, self->rot, self->rot);
+    mat_combine_and_store((char *)data + 0x50, &delta, self->rot, self->rot);
 }

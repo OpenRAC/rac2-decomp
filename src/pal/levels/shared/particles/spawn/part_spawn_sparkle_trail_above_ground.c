@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -9,7 +10,6 @@ extern void vec_random_direction(void *, float, float);
 extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 extern void FastVecAdd(void *, void *, void *);
-extern float g_ground_height __attribute__((nosda));
 extern float g_ground_sparkle_drift_a_min __attribute__((sda));
 extern float g_ground_sparkle_drift_a_max __attribute__((sda));
 extern unsigned char g_ground_sparkle_alpha __attribute__((sda));
@@ -32,7 +32,7 @@ void part_spawn_sparkle_trail_above_ground_pal(Moby *moby)
         FastVecScale(&spark_pos, moby, 0.0009765625f);
     } else {
         moby_transform_joint_to_world(moby, 0, &spark_pos);
-        if (((float *)&spark_pos)[2] < g_ground_height) return;
+        if (((float *)&spark_pos)[2] < g_hero.motion.body_center[2]) return;
     }
     i = 2;
     vec_random_direction(&drift_a, g_ground_sparkle_drift_a_min * 0.020000001f, g_ground_sparkle_drift_a_max * 0.020000001f);

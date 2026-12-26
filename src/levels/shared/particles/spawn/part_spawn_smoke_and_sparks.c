@@ -1,6 +1,7 @@
 #include "structs/moby.h"
 #include "names.h"
 #include "structs/particle.h"
+#include "structs/hero.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
 
@@ -19,7 +20,6 @@ extern Particle *part_spawn_cloud(void *position, void *velocity, int life, int 
 /* The angle of a direction. */
 
 extern char g_camera_l00_position[];
-extern char g_hero_state_block[]; /* up (assumed) */
 extern u8 *g_part_tex_by_type[]; /* the pictures of each PARTICLE_* type */
 
 /* Makes a cloud of 20 grey puffs and 20 bright glows that fly to the side where the camera is. The glows are red, with
@@ -51,7 +51,7 @@ void part_spawn_smoke_and_sparks(float *position, int unused, int is_red)
 
     for (i = PUFF_COUNT - 1; i >= 0; i--) {
         value = math_random_float_range(0.2f, 3.0f);
-        FastVecScale(velocity, g_hero_state_block, -(value * 0.016666668f));
+        FastVecScale(velocity, g_hero.gravity_dir, -(value * 0.016666668f));
         spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         value = math_random_float_range(0.3f, 0.75f) * PARTICLE_SIZE_ONE;
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);

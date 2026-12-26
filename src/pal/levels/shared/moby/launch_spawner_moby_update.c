@@ -4,11 +4,12 @@
  * timer's store moves ahead of p->fired++ so that the division guard precedes that store. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int UpdateQuad __attribute__((mode(TI)));
 typedef float L04_EE090Vec[4] __attribute__((aligned(16)));
 extern int g_game_tick_counter MACRO_ADDR;
-extern L04_EE090Vec g_camera_l04_position, g_hero_position;
+extern L04_EE090Vec g_camera_l04_position;
 extern unsigned char g_effect_default_params[] MACRO_ADDR;
 /* Table of 0x80-byte target records; targets[] below holds indices into it. */
 extern unsigned char *g_linked_record_table __attribute__((sda));
@@ -107,7 +108,7 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
         float best, distance;
 
         moby_start_timed_effect(moby, (unsigned char *)vars);
-        if (moby->next_seq == 1 && (moby->anim_flags & 2))
+        if (moby->next_seq == 1 && (moby->anim_flags & MOBY_ANIM_ENDED))
             anim_start_blended_pal(moby, 0, 0, 4);
         if (!FastDecTimer(&vars->timer))
             break;
@@ -152,7 +153,7 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
                 int id = ((int *)((unsigned char *)vars + 0x90))[i];
                 if (id != -1) {
                     unsigned char *q = g_linked_record_table + id * 128;
-                    distance = fast_vec_dist(g_hero_position, q + 0x30);
+                    distance = fast_vec_dist((*(L04_EE090Vec *)&g_hero.motion), q + 0x30);
                     if (distance < best) {
                         chosen = q;
                         best = distance;
@@ -210,7 +211,7 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
         delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, scale, -0.00392f);
         *(UpdateQuad *)position = *(UpdateQuad *)moby->position;
         child = SpawnChildMoby(moby, position);
-        child->scale = *(float *)(child->pclass + 0x24);
+        child->scale = child->pclass->scale;
         vec_random_direction(position, 2.0f, 3.0f);
         position[2] = 0;
         FastVecAdd(position, position, target);

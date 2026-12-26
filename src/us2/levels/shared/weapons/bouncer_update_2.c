@@ -2,25 +2,7 @@
  * per-object timer at state + 0x20 becomes one shared global, clamped when an object starts. */
 #include "common.h"
 #include "structs/moby.h"
-typedef struct {
-    char pad0000[0xBF8];
-    char *f0BF8;
-    char pad0BFC[0x1230 - 0xBFC];
-    u32 buttons;
-    char pad1234[0xC];
-    int resource;
-    char pad1244[0x1450 - 0x1244];
-    char *target;
-    char pad1454[0x2294 - 0x1454];
-    int level;
-    char pad2298[0x22B8 - 0x2298];
-    u8 f22B8;
-    char pad22B9[3];
-    u8 busy;
-    char pad22BD[0x2534 - 0x22BD];
-    int cooldown;
-} AimHero;
-extern AimHero g_hero_state;
+#include "structs/hero.h"
 typedef struct { char pad000[0x1A0]; u32 held; u32 pressed; } AimPad;
 extern AimPad g_pad_state;
 extern u8 g_bouncer_weapon_index[];
@@ -77,31 +59,31 @@ void bouncer_update_l06_us2(Moby *object) {
         state->handle = -1;
         g_bouncer_timer = 20;
     }
-    if (g_hero_state.level == 1) hero_l00_set_move_state_us2(29, 1);
-    if (object->seq == object->next_seq && (object->anim_flags & 2)) anim_start_blended_with_flags(object, 1, 0, 2, 0);
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_us2(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED)) anim_start_blended_with_flags(object, 1, 0, 2, 0);
     moby_compute_offset_point(object, (char *)origin);
     target = 0;
-    if (g_hero_state.target != 0 && (u8)g_hero_state.target[0x20] != 0xFE && (u8)g_hero_state.target[0x20] != 0xFD) {
-        target_data = moby_get_private_value_0((u8 *)g_hero_state.target);
-        if (target_data != 0 && *(float *)target_data > 0.0f) target = g_hero_state.target;
+    if (g_hero.lock_target != 0 && (u8)(((char *)g_hero.lock_target))[0x20] != 0xFE && (u8)(((char *)g_hero.lock_target))[0x20] != 0xFD) {
+        target_data = moby_get_private_value_0((u8 *)g_hero.lock_target);
+        if (target_data != 0 && *(float *)target_data > 0.0f) target = g_hero.lock_target;
     }
     allowed = 1;
-    if (g_hero_state.level == 29) {
-        if (!fast_dec_word_timer(&g_hero_state.cooldown)) allowed = 0;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) allowed = 0;
     }
-    else g_hero_state.cooldown = 40;
+    else g_hero.weapon_cooldown = 40;
     CalculateAimedLaunchVelocity(1.6f, 10.0f, 0.25f, 0.004055555909872055f, aim, origin, target, 0);
     state->result = coll_trace_projectile_to_impact(0.004055555909872055f, origin, aim, state, state->f10, object, 0, 0);
     was_running = ref_US2_L06_00446438_00 > 0.0f;
     fast_dec_float_timer(&ref_US2_L06_00446438_00);
     if (was_running && ref_US2_L06_00446438_00 <= 0.0f && get_ammo(-1)) PlayMobySound(3, 0, object);
     if (state->timer != 0 && fast_dec_word_timer(&state->timer)) cancel_hero_item_animation();
-    if ((g_pad_state.pressed & g_hero_state.buttons) && !get_ammo(-1)) {
+    if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1)) {
         PlayMobySound(1, 0, object);
         g_bouncer_timer = 20;
     }
-    if (g_game_l00_mode == 0 && ref_US2_L06_00446438_00 == 0.0f && g_hero_state.busy == 0 &&
-        (u8)object->seq <= 1 && (g_pad_state.held & g_hero_state.buttons) && g_hero_state.resource >= 23 && allowed) {
+    if (g_game_l00_mode == 0 && ref_US2_L06_00446438_00 == 0.0f && g_hero.item_use_locked == 0 &&
+        (u8)object->seq <= 1 && (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23 && allowed) {
         if (get_ammo(-1)) {
             PlayMobySound(0, 0, object);
             weapon_spend_ammo(-1, 1);
@@ -112,7 +94,7 @@ void bouncer_update_l06_us2(Moby *object) {
             state->timer = 16;
             state->handle = actuator_play_waves(&g_bouncer_rumble_waves);
         }
-        if (!(g_pad_state.held & g_hero_state.buttons) || !get_ammo(-1) || g_hero_state.f22B8 == 0) {
+        if (!(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1) || g_hero.item_anim_active == 0) {
             handle = state->handle;
             if (handle >= 0) {
                 actuator_end_looping_waves(handle);

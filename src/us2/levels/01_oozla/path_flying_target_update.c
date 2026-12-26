@@ -2,13 +2,25 @@
 /* func_US2_L01_003A6FB8, the USA v2.00 copy of func_L01_003A5BB8: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct OozlaPathFlyingVars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ f32 unk_54;
+    /* 0x58 */ f32 unk_58;
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ f32 unk_60[4];
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ f32 unk_74;
+    /* 0x78 */ s32 timer;
+} OozlaPathFlyingVars;
 
 extern void FastVecAdd(char *, char *, char *);
 
 /* func_L01_003B57A8 is defined in L01_003835D8.c. */
 
-#define F(p,o) (*(float *)((u8 *)(p)+(o)))
-#define I(p,o) (*(int *)((u8 *)(p)+(o)))
 extern void *g_path_l01_table[];
 extern float g_flying_target_speed_scale __attribute__((sda));
 extern float g_flying_target_damping __attribute__((sda));
@@ -37,39 +49,39 @@ extern int fast_dec_word_timer(void *);
 /* Flies a target along its path. When it is shot it falls into the water, makes a splash and disappears. */
 void path_flying_target_update_us2(Moby *object)
 {
-    u8 *state = object->pvars;
-    u8 *path = g_path_l01_table[I(state,0x50)];
+    OozlaPathFlyingVars *state = object->pvars;
+    u8 *path = g_path_l01_table[state->unk_50];
     float first, last, old_height;
     int mode, count;
     switch (object->state) {
     case 0:
-        if (I(state,0x50) == -1) { DeleteMoby(object); return; }
+        if (state->unk_50 == -1) { DeleteMoby(object); return; }
         g_flying_target_tick_count = 0;
         first = fast_vec_dist(path + 0x10,path + 0x20);
-        last = fast_vec_dist(path + 0x10,path + I(path,0)*16);
-        F(state,0x74) = (g_flying_target_speed_scale * 0.016666668f) / first;
-        I(state,0x70) = math_fabs(first-last) < 0.1f;
-        F(state,0x5C) = F(state,0x58) * I(path,0);
+        last = fast_vec_dist(path + 0x10,path + *(int *)((u8 *)path + 0)*16);
+        state->unk_74 = (g_flying_target_speed_scale * 0.016666668f) / first;
+        state->unk_70 = math_fabs(first-last) < 0.1f;
+        state->unk_5C = state->unk_58 * *(int *)((u8 *)path + 0);
         object->state = 1;
-        F(object,0x2C) *= g_flying_target_damping;
+        object->scale *= g_flying_target_damping;
         object->update_dist = 255;
     case 1:
-        old_height = F(object,0x18);
-        path_sample_position(F(state,0x5C),path,I(state,0x70),object->position,object->rot,0);
-        F(object,0xF4) *= 0.5f;
-        F(object,0x18) += F(state,0x54);
-        F(state,0x5C) += F(state,0x74);
-        if (F(state,0x5C) > I(path,0)) F(state,0x5C) -= I(path,0);
-        if (object->anim_flags & 2) {
-            if (old_height < F(object,0x18)) {
+        old_height = object->position[2];
+        path_sample_position(state->unk_5C,path,state->unk_70,object->position,object->rot,0);
+        object->rot[1] *= 0.5f;
+        object->position[2] += state->unk_54;
+        state->unk_5C += state->unk_74;
+        if (state->unk_5C > *(int *)((u8 *)path + 0)) state->unk_5C -= *(int *)((u8 *)path + 0);
+        if (object->anim_flags & MOBY_ANIM_ENDED) {
+            if (old_height < object->position[2]) {
                 if (object->next_seq != 0) anim_start_blended(object,0,0,10);
             } else if (object->next_seq != 1) anim_start_blended(object,1,0,10);
         }
         if (!moby_get_hit(object,0x10000,0)) return;
-        F(state,0x60) = g_flying_target_speed_scale * 0.008333334f;
-        matrix_mul_vec3(state+0x60,state+0x60,object->rot_rows);
+        state->unk_60[0] = g_flying_target_speed_scale * 0.008333334f;
+        matrix_mul_vec3(state->unk_60,state->unk_60,object->rot_rows);
         count = g_flying_target_tick_count + 1;
-        F(state,0x68) = -0.0500000045f;
+        state->unk_60[2] = -0.0500000045f;
         if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == 1 && !g_item_enabled_flags[13]) {
             g_item_enabled_flags[13] = 1;
             snd_play_from_global_bank(1,0,0);
@@ -83,14 +95,14 @@ void path_flying_target_update_us2(Moby *object)
             part_spawn_explosion_with_sparks(object,object->position,-1,0.5f,13.0f);
             PlayMobySound(0,0,object);
         }
-        F(object,0x48) = 0.5f;
-        FastVecAdd(object->position,object->position,state+0x60);
-        F(state,0x68) -= 0.003f;
-        F(state,0x60) *= 0.98f;
-        F(state,0x64) *= 0.98f;
-        F(object,0xF0) = FastAddRotations(-3.1415927f,(F(object,0xF0)+3.1415927f)*0.95f);
-        if (math_fabs(coll_probe_ground_height_below(object->position,0,0.5f)-F(object,0x18)) < 0.5f) {
-            I(state,0x78) = 30;
+        object->anim_speed = 0.5f;
+        FastVecAdd(object->position,object->position,state->unk_60);
+        state->unk_60[2] -= 0.003f;
+        state->unk_60[0] *= 0.98f;
+        state->unk_60[1] *= 0.98f;
+        object->rot[0] = FastAddRotations(-3.1415927f,(object->rot[0]+3.1415927f)*0.95f);
+        if (math_fabs(coll_probe_ground_height_below(object->position,0,0.5f)-object->position[2]) < 0.5f) {
+            state->timer = 30;
             moby_set_state(object,3,-1);
         }
         break;
@@ -100,14 +112,12 @@ void path_flying_target_update_us2(Moby *object)
             PlayMobySound(1,0,object);
             part_spawn_scaled_bolts(object,1,0.0f);
         }
-        F(object,0x18) += F(state,0x68);
-        if (fast_dec_word_timer(state+0x78)) DeleteMoby(object);
+        object->position[2] += state->unk_60[2];
+        if (fast_dec_word_timer(&state->timer)) DeleteMoby(object);
         return;
     default:
         return;
     }
 }
 
-typedef struct { u8 pad[0x2290]; u8 *target; } OozlaHero;
-extern OozlaHero g_hero_state;
 extern int g_oozla_intro_stage MACRO_ADDR;

@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
-extern char g_hero_position[];
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -18,7 +18,7 @@ void cam_look_at_player(char *obj) {
     char *axis_y;
     char *camera_data = *(char **)(obj + 0x70);
 
-    qcopy(&offset, g_hero_position);
+    qcopy(&offset, g_hero.motion.pos);
     offset.f[2] = offset.f[2] + *(float *)(camera_data + 0x90);
     up_vector.q = 0;
     up_vector.f[2] = 1.0f;

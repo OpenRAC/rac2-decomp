@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BreakableDebrisVars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ f32 distance;
+    /* 0x54 */ f32 unk_54;
+} BreakableDebrisVars;
+
 /* Debris burst of an Oozla moby: kept in its own -G8 -g unit. */
 typedef int BC540Quad __attribute__((mode(TI)));
 
@@ -30,13 +37,14 @@ void breakable_l01_debris_update(Moby *moby)
     float position[4] __attribute__((aligned(16)));
     float rotation[4] __attribute__((aligned(16)));
     float dimensions[4] __attribute__((aligned(16)));
-    char *vars=moby->pvars, *hit_moby,*debris_piece;
+    BreakableDebrisVars *vars=moby->pvars;
+    char *hit_moby,*debris_piece;
     float step,scale,travelled,size_ratio;
     int i,j,save_byte,save_index;
     float distance;
     if(moby->state==0) {
         moby->scale*=math_random_float_range(0.8f,1.1f);
-        if(moby->mission!=255) {
+        if(moby->mission!=MISSION_NONE) {
             if(g_level_save_state_backup.collected[moby->uid]) goto remove_initial;
             save_byte=g_moby_nibble_table[(moby->uid>>1)+(g_current_map_index<<10)];
             if(moby->uid&1) {
@@ -50,12 +58,12 @@ remove_initial:
             return;
         }
 initial_path:
-        distance=*(float *)(vars+0x50);
+        distance=vars->distance;
         if(distance>0.0f) {
-            step=distance/ *(float *)(vars+0x54);
+            step=distance/ vars->unk_54;
             vec_scale_to_length(delta,moby->rot_rows,step);
             FastVecAdd(position,moby->position,delta);
-            for(travelled=step;travelled<*(float *)(vars+0x50);travelled+=step) {
+            for(travelled=step;travelled<vars->distance;travelled+=step) {
                 breakable_spawn_copy(moby,position);
                 FastVecAdd(position,position,delta);
             }
@@ -65,7 +73,7 @@ initial_path:
     else {
     hit_moby=moby_get_hit(moby,0x4010000,0);
     if(hit_moby && *(float *)(hit_moby+0x2C)>0.0f) {
-        size_ratio=moby->scale/ *(float *)(moby->pclass+0x24);
+        size_ratio=moby->scale/ moby->pclass->scale;
         scale=size_ratio;
         qcopy(position,moby->rot);
         *(BC540Quad *)rotation=0;
@@ -105,5 +113,5 @@ initial_path:
     if(moby->unk_BC) {
         if(moby->next_seq!=1) anim_start_blended(moby,1,0,10);
         moby->unk_BC=0;
-    } else if((moby->anim_flags&2) && moby->next_seq!=0) anim_start_blended(moby,0,0,60);
+    } else if((moby->anim_flags&MOBY_ANIM_ENDED) && moby->next_seq!=0) anim_start_blended(moby,0,0,60);
 }

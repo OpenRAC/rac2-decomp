@@ -1,6 +1,26 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateItemTraderNpcVars {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ f32 pitch;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x4];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ u8 pad_74[0x74];
+    /* 0xE8 */ f32 unk_E8;
+    /* 0xEC */ u8 pad_EC[0x14];
+    /* 0x100 */ f32 unk_100[4];
+    /* 0x110 */ u8 pad_110[0x4];
+    /* 0x114 */ s32 timer_114;
+    /* 0x118 */ s32 timer_118;
+    /* 0x11C */ u8 pad_11C[0x2];
+    /* 0x11E */ u16 timer_11E;
+    /* 0x120 */ s32 unk_120;
+    /* 0x124 */ s32 unk_124;
+} UpdateItemTraderNpcVars;
 
 extern void DeleteMoby(void *);
 extern void anim_start_blended(void *, int, int, int);
@@ -19,7 +39,6 @@ extern u8 *part_spawn_velocity_particle(void *, void *, int, int, float);
    Fills five output floats from two pinned tables and a resident flag word,
    then clamps the three still free outputs to [-1, 1]. */
 
-extern float g_hero_state_vector_view[];
 
 extern int g_pad_state[];
 
@@ -35,7 +54,6 @@ extern s32 g_current_map_index __attribute__((sda));
 /* shared callee, named by its catalogue row (08:003289D0, 19:00319288) */
 extern void math_store_angle_update_result(void *, s32, s32, s32, float);
 
-extern char g_hero_position[];
 extern float vec_distance_xy(char *, void *);
 
 /* Two 0x30-byte target records: [0] the tracked owner, [1] the nearest one seen. */
@@ -92,15 +110,6 @@ extern float FastAddRotations(float, float), fast_subtract_rotations(float, floa
 extern void FastVecSub(void *, void *, void *);
 extern void moby_update_eased_node(void *, void *, int, float, float);
 
-/* The hero: read at 0x80 (centre), 0xE0 (position) and 0x110 (velocity). */
-typedef struct {
-    u8 pad0[0x80];
-    char x80[0x60];
-    f32 pos[4];
-    u8 padF0[0x20];
-    f32 x110[4];
-} L08Hero;
-extern L08Hero g_hero_state;
 
 /* One 0x100-byte entity of the table at D_L08_001B29DC. */
 typedef struct {
@@ -134,7 +143,7 @@ extern char g_str_mystic_debug[];
 /* Offers a candidate lock-on target: keeps it if it is the closest one seen so far this frame. */
 void UpdateNearestTarget(void *owner, void *pos)
 {
-    float distance = vec_distance_xy(g_hero_position, pos);
+    float distance = vec_distance_xy(g_hero.motion.pos, pos);
 
     if (distance < g_lock_on_targets[1].dist) {
         g_lock_on_targets[1].unk1C = 0;
@@ -180,7 +189,7 @@ void hit_effect_update(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if ((moby->anim_flags & 2) && moby->next_seq)
+    if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq)
         anim_start_blended(moby, 0, 0, 0);
     if (moby->unk_BC) {
         moby->unk_BC = 0;
@@ -239,8 +248,8 @@ void vehicle_read_controls(float *stick_x, float *lift_axis, float *stick_y, flo
     float up_down;
     int buttons;
 
-    *stick_x = -g_hero_state_vector_view[2028];
-    *stick_y = -g_hero_state_vector_view[2029];
+    *stick_x = -g_hero.stick_x;
+    *stick_y = -g_hero.stick_y;
     buttons = g_pad_state[104];
     up_down = 0.0f;
     if (buttons & 0x40)
@@ -317,9 +326,6 @@ void mystic_handle_entity_list(L08Thing *sample)
     }
 }
 
-#define I(p, o) (*(int *)((u8 *)(p) + (o)))
-#define H(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define F(p, o) (*(float *)((u8 *)(p) + (o)))
 #define QUANTITY (*(s16 *)(D_001A7A00 + 0x1A))
 #define PRICE (D_L08_001A7C80[0xF] ? D_L08_00295E50[3] : D_L08_00295E50[2])
 
@@ -333,7 +339,7 @@ void UpdateItemTraderNpc(Moby *mystic)
     float look_target[4] __attribute__((aligned(16)));
     float head_pos[4] __attribute__((aligned(16)));
     float to_target[4] __attribute__((aligned(16)));
-    u8 *vars = mystic->pvars;
+    UpdateItemTraderNpcVars *vars = mystic->pvars;
     int pay_multiplier, watching_hero;
     float blend_speed, yaw, pitch, angle;
     float blend_weight = 0.3f;
@@ -341,12 +347,12 @@ void UpdateItemTraderNpc(Moby *mystic)
     mystic_handle_entity_list((L08Thing *)mystic);
     if (g_cutscene_l08_active_flag[0] == 6) {
         mystic->in_view = 0;
-        H(mystic, 0x34) |= 1;
-        F(mystic, 0xF4) = -3.14159274f;
+        mystic->flags |= 1;
+        mystic->rot[1] = -3.14159274f;
     } else {
         mystic->in_view = 1;
-        F(mystic, 0xF4) = 0;
-        H(mystic, 0x34) &= 0xFFFE;
+        mystic->rot[1] = 0;
+        mystic->flags &= 0xFFFE;
     }
     if (g_frame_l08_counter == 5)
         level_get_saved_count();
@@ -354,9 +360,9 @@ void UpdateItemTraderNpc(Moby *mystic)
     case 0:
         if (!g_game_flag_table[0x1C])
             moby_disable_object_list_flags();
-        else if (I(vars, 0x124) != -1) {
-            DeleteMoby(&g_moby_array[I(vars, 0x124)]);
-            I(vars, 0x124) = -1;
+        else if (vars->unk_124 != -1) {
+            DeleteMoby(&g_moby_array[vars->unk_124]);
+            vars->unk_124 = -1;
         }
         level_get_saved_count();
         moby_reset_vars_defaults(mystic);
@@ -386,20 +392,20 @@ void UpdateItemTraderNpc(Moby *mystic)
     case 2:
         if (g_cutscene_l08_active_flag[0] == 2) {
             mystic->in_view = 0;
-            H(mystic, 0x34) |= 1;
+            mystic->flags |= 1;
         }
-        if (I(vars, 0x124) != -1 && g_cutscene_l08_active_flag[0] == 2) {
-            g_moby_array[I(vars, 0x124)].x34 |= 1;
-            g_moby_array[I(vars, 0x124)].x31 = 0;
+        if (vars->unk_124 != -1 && g_cutscene_l08_active_flag[0] == 2) {
+            g_moby_array[vars->unk_124].x34 |= 1;
+            g_moby_array[vars->unk_124].x31 = 0;
         }
         g_mystic_flag_table[1] = 1;
         if (!game_is_either_mode_two()) {
             g_mystic_flag_table[1] = 0;
             mystic->in_view = 1;
-            H(mystic, 0x34) &= 0xFFFE;
-            if (I(vars, 0x124) != -1) {
-                g_moby_array[I(vars, 0x124)].x34 &= 0xFFFE;
-                g_moby_array[I(vars, 0x124)].x31 = 1;
+            mystic->flags &= 0xFFFE;
+            if (vars->unk_124 != -1) {
+                g_moby_array[vars->unk_124].x34 &= 0xFFFE;
+                g_moby_array[vars->unk_124].x31 = 1;
             }
             if (QUANTITY < PRICE)
                 moby_set_state(mystic, 3, -1);
@@ -432,28 +438,28 @@ void UpdateItemTraderNpc(Moby *mystic)
     case 5:
         if (g_cutscene_l08_active_flag[0] == 2) {
             mystic->in_view = 0;
-            H(mystic, 0x34) |= 1;
+            mystic->flags |= 1;
         }
-        if (I(vars, 0x124) != -1 && g_cutscene_l08_active_flag[0] == 2) {
-            DeleteMoby(&g_moby_array[I(vars, 0x124)]);
-            I(vars, 0x124) = -1;
+        if (vars->unk_124 != -1 && g_cutscene_l08_active_flag[0] == 2) {
+            DeleteMoby(&g_moby_array[vars->unk_124]);
+            vars->unk_124 = -1;
         }
         g_mystic_flag_table[1] = 1;
         if (!game_is_either_mode_two()) {
             g_mystic_flag_table[1] = 0;
             mystic->in_view = 1;
-            H(mystic, 0x34) &= 0xFFFE;
-            if (mystic->group != 0xFF)
+            mystic->flags &= 0xFFFE;
+            if (mystic->group != MOBY_NO_GROUP)
                 moby_set_byte_on_group(mystic->group, 1);
             g_game_flag_table[0x1C] = 1;
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
-            if (I(vars, 0x124) != -1) {
-                DeleteMoby(&g_moby_array[I(vars, 0x124)]);
-                I(vars, 0x124) = -1;
+            if (vars->unk_124 != -1) {
+                DeleteMoby(&g_moby_array[vars->unk_124]);
+                vars->unk_124 = -1;
             }
-            if (I(vars, 0x120) != -1)
-                g_moby_array[I(vars, 0x120)].xBC = 1;
+            if (vars->unk_120 != -1)
+                g_moby_array[vars->unk_120].xBC = 1;
             MemcardSave(0, -1);
             if (QUANTITY <= 0)
                 moby_set_state(mystic, 6, -1);
@@ -493,10 +499,10 @@ void UpdateItemTraderNpc(Moby *mystic)
         }
         break;
     case 8:
-        H(mystic, 0x96)++;
-        if (H(mystic, 0x96) > 0x7FF8)
-            H(mystic, 0x96) = 0x7FF8;
-        if (H(mystic, 0x96) > 40 && H(mystic, 0x96) < 90 && H(mystic, 0x96) % 4 == 0)
+        mystic->state_time++;
+        if (mystic->state_time > 0x7FF8)
+            mystic->state_time = 0x7FF8;
+        if (mystic->state_time > 40 && mystic->state_time < 90 && mystic->state_time % 4 == 0)
             snd_play_from_class_bank(0, 0, mystic, math_random_int_range(13, 17));
         if (hero_is_reachable_for_count(mystic, 10, 2.5f))
             text_print_localized_formatted(0x27D0, g_saved_entity_count, -1);
@@ -505,46 +511,46 @@ void UpdateItemTraderNpc(Moby *mystic)
         break;
     }
     if (mystic->state) {
-        if (mystic->next_seq == 1 && FastDecTimer(vars + 0x11E)) {
-            H(vars, 0x11E) = FloatToInt(math_random_float_range(1200, 2400));
+        if (mystic->next_seq == 1 && FastDecTimer(&vars->timer_11E)) {
+            vars->timer_11E = FloatToInt(math_random_float_range(1200, 2400));
             if (mystic->next_seq != 2)
                 anim_start_blended(mystic, 2, 0, 10);
-        } else if ((mystic->anim_flags & 2) && mystic->next_seq != 1)
+        } else if ((mystic->anim_flags & MOBY_ANIM_ENDED) && mystic->next_seq != 1)
             anim_start_blended(mystic, 1, 0, 10);
     }
     blend_speed = 0.02f;
     watching_hero = 0;
     if (mystic->next_seq == 1) {
         watching_hero = 1;
-        if (vec_distance_xy(mystic->position, g_hero_state.x80) < 8 &&
-            FastDiffRots(F(mystic, 0xF8), fast_arc_tan(g_hero_state.pos[0] - F(mystic, 0x10),
-                                                       g_hero_state.pos[1] - F(mystic, 0x14))) < 1.57079649f) {
-            if (FastVecLength(g_hero_state.x110) > 0.01f)
-                I(vars, 0x114) = 120;
+        if (vec_distance_xy(mystic->position, g_hero.motion.pos) < 8 &&
+            FastDiffRots(mystic->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - mystic->position[0],
+                                                       g_hero.motion.body_center[1] - mystic->position[1])) < 1.57079649f) {
+            if (FastVecLength(g_hero.motion.displacement) > 0.01f)
+                vars->timer_114 = 120;
             else
-                fast_dec_word_timer(vars + 0x114);
-        } else if (I(vars, 0x114)) {
-            I(vars, 0x114) = 0;
-            qcopy(vars + 0x100, g_hero_state.pos);
+                fast_dec_word_timer(&vars->timer_114);
+        } else if (vars->timer_114) {
+            vars->timer_114 = 0;
+            qcopy(vars->unk_100, g_hero.motion.body_center);
         }
-        if (fast_dec_word_timer(vars + 0x118)) {
-            I(vars, 0x118) = FloatToInt(math_random_float_range(180, 300));
-            angle = FastAddRotations(F(mystic, 0xF8), math_random_float_range(-90, 90) * 0.0174532942f);
+        if (fast_dec_word_timer(&vars->timer_118)) {
+            vars->timer_118 = FloatToInt(math_random_float_range(180, 300));
+            angle = FastAddRotations(mystic->rot[2], math_random_float_range(-90, 90) * 0.0174532942f);
             pitch = math_random_float_range(0, 30) * 0.0174532942f;
-            vec_build_spherical_offset(vars + 0x100, 6, angle, pitch);
-            FastVecAdd(vars + 0x100, vars + 0x100, mystic->position);
+            vec_build_spherical_offset(vars->unk_100, 6, angle, pitch);
+            FastVecAdd(vars->unk_100, vars->unk_100, mystic->position);
         }
-        if (I(vars, 0x114)) {
-            qcopy(look_target, g_hero_state.pos);
+        if (vars->timer_114) {
+            qcopy(look_target, g_hero.motion.body_center);
             blend_speed = 0.04f;
         } else
-            qcopy(look_target, vars + 0x100);
+            qcopy(look_target, vars->unk_100);
     }
     if (watching_hero) {
         qcopy(head_pos, mystic->position);
         head_pos[2] += 2;
         FastVecSub(to_target, look_target, head_pos);
-        yaw = fast_subtract_rotations(fast_arc_tan(to_target[0], to_target[1]), F(mystic, 0xF8));
+        yaw = fast_subtract_rotations(fast_arc_tan(to_target[0], to_target[1]), mystic->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(to_target), to_target[2]);
         if (yaw > 1.57079649f)
             yaw = 1.57079649f;
@@ -554,18 +560,15 @@ void UpdateItemTraderNpc(Moby *mystic)
             pitch = 0.52359885f;
         else if (pitch < -0.52359885f)
             pitch = -0.52359885f;
-        F(vars, 0x64) = pitch;
-        F(vars, 0x68) = yaw * 0.6f;
-        F(vars, 0xE8) = yaw * 0.4f;
+        vars->pitch = pitch;
+        vars->unk_68 = yaw * 0.6f;
+        vars->unk_E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags[0])
-        F(vars, 0x70) = 2.75f;
+        vars->unk_70 = 2.75f;
     moby_update_eased_node(mystic, vars, 0, blend_speed, blend_weight);
-    moby_update_eased_node(mystic, vars + 0x80, 1, blend_speed, blend_weight);
+    moby_update_eased_node(mystic, (u8 *)vars + 0x80, 1, blend_speed, blend_weight);
 }
 
-#undef I
-#undef H
-#undef F
 #undef QUANTITY
 #undef PRICE

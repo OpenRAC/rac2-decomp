@@ -1,8 +1,8 @@
 #include "names.h"
 /* func_PAL_L20_002C6358, the PAL copy of func_L20_002C63F0: the same C, where lit 0.024f becomes 0.0288f. */
 #include "common.h"
+#include "structs/hero.h"
 
-extern char g_hero_state[];
 
 /* EE integer and FP argument banks retain their original order. */
 extern void UpdateYeedilHeroCollisionCapsule_pal(void);
@@ -59,46 +59,46 @@ extern float math_spring_float_to_goal(float *, float *, float, float, float, fl
 /* Grows or shrinks the hero collision capsule toward the size its current pose needs. (PAL: faster approach rate) */
 void UpdateYeedilHeroCollisionCapsule_pal(void)
 {
-    HeroCapsuleState *hero = (HeroCapsuleState *)g_hero_state;
+    Hero *hero = &g_hero;
     switch (hero->vehicle_mode) {
-    case 1:
-        hero->top_target = 0.5999999642372131f;
-        hero->bottom_target = 0.45000001788139343f;
-        hero->radius_target = 0.3f;
+    case HERO_AS_CLANK:
+        hero->capsule_top_target = 0.5999999642372131f;
+        hero->capsule_bottom_target = 0.45000001788139343f;
+        hero->capsule_radius_target = 0.3f;
         break;
-    case 0:
+    case HERO_AS_RATCHET:
     case 4:
-        hero->top_target = 0.8f;
-        hero->bottom_target = 0.7f;
-        hero->radius_target = 0.44999998807907104f;
+        hero->capsule_top_target = 0.8f;
+        hero->capsule_bottom_target = 0.7f;
+        hero->capsule_radius_target = 0.44999998807907104f;
         break;
     }
-    if ((*(HeroCapsuleState *)g_hero_state).control_mode == 4) {
-        if ((*(HeroCapsuleState *)g_hero_state).takeoff_frame < (*(HeroCapsuleState *)g_hero_state).state_timer && !(*(HeroCapsuleState *)g_hero_state).past_jump_apex)
-            (*(HeroCapsuleState *)g_hero_state).bottom_target = (*(HeroCapsuleState *)g_hero_state).field4b8;
-    } else if ((*(HeroCapsuleState *)g_hero_state).move_state == 6) {
-        (*(HeroCapsuleState *)g_hero_state).bottom_target = 0.5f;
-    } else if ((*(HeroCapsuleState *)g_hero_state).move_state == 4) {
-        (*(HeroCapsuleState *)g_hero_state).top_target = 0.3500000238418579f;
-    } else if ((unsigned)((*(HeroCapsuleState *)g_hero_state).control_mode - 17) < 2) {
-        (*(HeroCapsuleState *)g_hero_state).top_target = 0.0f;
-        (*(HeroCapsuleState *)g_hero_state).bottom_target = 0.0f;
-    } else if ((*(HeroCapsuleState *)g_hero_state).field1492 && (*(HeroCapsuleState *)g_hero_state).field340) {
-        (*(HeroCapsuleState *)g_hero_state).top_target = 0.8f;
-        (*(HeroCapsuleState *)g_hero_state).bottom_target = 0.9f;
-    } else if ((*(HeroCapsuleState *)g_hero_state).move_state == 124) {
-        (*(HeroCapsuleState *)g_hero_state).radius_target = 0.8f;
+    if (g_hero.state.control_mode == HERO_MODE_JUMP) {
+        if (g_hero.takeoff_frame < g_hero.state_timer && !g_hero.past_jump_apex)
+            g_hero.capsule_bottom_target = g_hero.jump_capsule_bottom;
+    } else if (g_hero.state.current == HERO_STATE_FALL) {
+        g_hero.capsule_bottom_target = 0.5f;
+    } else if (g_hero.state.current == HERO_STATE_CROUCH) {
+        g_hero.capsule_top_target = 0.3500000238418579f;
+    } else if ((unsigned)(g_hero.state.control_mode - 17) < 2) {
+        g_hero.capsule_top_target = 0.0f;
+        g_hero.capsule_bottom_target = 0.0f;
+    } else if (g_hero.on_ice_ground && g_hero.grounded_frames) {
+        g_hero.capsule_top_target = 0.8f;
+        g_hero.capsule_bottom_target = 0.9f;
+    } else if (g_hero.state.current == HERO_STATE_FREEZE_IN_WATER) {
+        g_hero.capsule_radius_target = 0.8f;
     }
-    if (!(*(HeroCapsuleState *)g_hero_state).wall_hit || (*(HeroCapsuleState *)g_hero_state).previous_control_mode == 18 ||
-        (*(HeroCapsuleState *)g_hero_state).field22b0 == 18 ||
-        ((*(HeroCapsuleState *)g_hero_state).vehicle_mode == 0 && (*(HeroCapsuleState *)g_hero_state).capsule_bottom < 0.53f) ||
-        (*(HeroCapsuleState *)g_hero_state).control_mode == 17 || (*(HeroCapsuleState *)g_hero_state).base_condition ||
-        vec_distance_xy((char *)&(*(HeroCapsuleState *)g_hero_state) + 0x240, (char *)&(*(HeroCapsuleState *)g_hero_state) + 0x80) >
-            (*(HeroCapsuleState *)g_hero_state).radius * 0.5f) {
-        ApproachValue(&(*(HeroCapsuleState *)g_hero_state).capsule_top, (*(HeroCapsuleState *)g_hero_state).top_target, 0.024f);
-        ApproachValue(&(*(HeroCapsuleState *)g_hero_state).capsule_bottom, (*(HeroCapsuleState *)g_hero_state).bottom_target, 0.024f);
-        math_spring_float_to_goal(&(*(HeroCapsuleState *)g_hero_state).radius, &(*(HeroCapsuleState *)g_hero_state).radius_velocity,
-                     (*(HeroCapsuleState *)g_hero_state).radius_target, 0.028800001f, 0.43200004f, 0.080000006f);
+    if (!g_hero.wall_hit || g_hero.state.prev_control_mode == HERO_MODE_WATER_SURFACE ||
+        g_hero.state.prev2_control_mode == HERO_MODE_WATER_SURFACE ||
+        (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero.capsule_bottom < 0.53f) ||
+        g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.in_water ||
+        vec_distance_xy((char *)&(*(HeroCapsuleState *)((u8 *)&g_hero)) + 0x240, (char *)&(*(HeroCapsuleState *)((u8 *)&g_hero)) + 0x80) >
+            g_hero.capsule_radius * 0.5f) {
+        ApproachValue(&g_hero.capsule_top, g_hero.capsule_top_target, 0.024f);
+        ApproachValue(&g_hero.capsule_bottom, g_hero.capsule_bottom_target, 0.024f);
+        math_spring_float_to_goal(&g_hero.capsule_radius, &g_hero.capsule_radius_velocity,
+                     g_hero.capsule_radius_target, 0.028800001f, 0.43200004f, 0.080000006f);
     }
 }
 

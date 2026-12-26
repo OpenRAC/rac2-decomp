@@ -1,12 +1,12 @@
 /* func_PAL_L08_003B6608, the PAL copy of func_L08_003B2F70: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern u8 *g_hero_moby;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern Collision g_thrown_l08_coll_result;
 extern Material g_thrown_l08_weapon_table[];
@@ -46,7 +46,6 @@ typedef struct {
     float fF4, fF8;               /* 0xF4 */
 } MobyView;
 
-extern char g_hero_position[];
 extern float fast_vec_dist(void *, void *);
 extern void func_002A0F48(void *);
 
@@ -117,7 +116,7 @@ void bolt_effect_update_pal(Moby *obj) {
     struct { Vec old; CollisionInput collision; Vec velocity, random; } frame;
     CollisionInput *input;
     Bolt *state = obj->pvars;
-    float distance = fast_vec_dist(obj->position, g_hero_position);
+    float distance = fast_vec_dist(obj->position, g_hero.motion.pos);
     qcopy(&frame.old, obj->position);
     FastVecAdd(obj->position, obj->position, (char *)state);
     if (!state->f28 && state->f24 && state->f20 < distance && distance < 3.0f) {
@@ -137,7 +136,7 @@ void bolt_effect_update_pal(Moby *obj) {
         frame.collision.object = obj;
         frame.collision.active = 1;
         qcopy(&frame.collision.vector, state);
-        FastVecSub(&frame.collision.vector, obj->position, g_hero_position);
+        FastVecSub(&frame.collision.vector, obj->position, g_hero.motion.pos);
         vec_set_length_xy(&frame.collision.vector, &frame.collision.vector, 1.0f);
         input = &frame.collision;
         frame.collision.vector.f[2] = 1.0f;
@@ -184,7 +183,6 @@ destroy:
 /* func_L08_003CD488 lives in the -g8 sibling file (it reads the level's scalars
    through $gp). */
 
-extern u8 *g_hero_moby;
 extern void func_002A0F48();
 
 /* func_L08_003CD600 and func_L08_003CD6C8 are matched in L08_003CD600-qcopy.c. */

@@ -1,8 +1,9 @@
 #include "names.h"
 /* func_L00_0038FE10 draws a joint-aligned beam: three quads and a 196-point scrolling ribbon. RAC1 has the same effect
-   as draw_joint_aligned_beam_effect (src/overlays/shared/visibomb_and_pyrocitor.c). D_0018B130 needs NOT_SDA, and the
+   as draw_joint_aligned_beam_effect (src/overlays/shared/visibomb_and_pyrocitor.c). g_beam_child needs NOT_SDA, and the
    UV table is read through both its MACRO_ADDR view and an SDATA view. */
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
 extern void FastVecScale(void *, void *, float);
@@ -24,13 +25,11 @@ typedef struct { char pad[0xAA]; short kind; } BeamChild;
 typedef struct { int first, alternate; char pad08[0x18]; float ribbonScale; char pad24[8]; float quadScale; } BeamState;
 typedef struct { char pad00[0x10]; Vector position; char pad20[0x48]; BeamState *state; char pad6C[0x54]; Vector rotation[3]; } BeamObject;
 typedef struct { float x, y, z; } BeamPoint;
-extern BeamChild *g_beam_child NOT_SDA;
 extern JointPair g_joint_beam_pairs_a[], g_joint_beam_pairs_b[];
 extern float g_joint_beam_corner_table_a[4][4] SDATA(D_L00_001AF030);
 extern float g_joint_beam_corner_table_b[4][4] SDATA(D_L00_001AF070);
 extern BeamUV g_joint_beam_uv_table[4] MACRO_ADDR;
 extern BeamUV beamUVGP[4] SDATA(D_L00_001AF0B0);
-extern Vector g_hero_state_block;
 extern Vector g_joint_beam_ribbon_points[196];
 extern BeamPoint g_joint_beam_points[196];
 extern float g_joint_beam_scroll_uvs[196][2];
@@ -56,18 +55,18 @@ void gfx_draw_joint_beam_effect(BeamObject *object)
     Vector up, matrix[4], adjustment[4], frame[4], point;
     BeamState *state = object->state;
     int i;
-    if (g_beam_child == 0 ||
-        (g_beam_child->kind != 0x260 && g_beam_child->kind != 0x96C))
+    if (*(BeamChild * *)((char *)&g_hero + 0x1310) == 0 ||
+        ((*(BeamChild * *)((char *)&g_hero + 0x1310))->kind != 0x260 && (*(BeamChild * *)((char *)&g_hero + 0x1310))->kind != 0x96C))
         return;
     packet.texture = 0xFF9000000260ULL;
     packet.blend = 0x8000000048ULL;
     packet.tag = 0;
     if (state->alternate) {
         jointIndices = g_joint_beam_pairs_a[0];
-        moby_transform_point_list(g_beam_child, 2, &jointIndices, joints);
+        moby_transform_point_list(*(BeamChild * *)((char *)&g_hero + 0x1310), 2, &jointIndices, joints);
     } else {
         jointIndices = g_joint_beam_pairs_b[0];
-        moby_transform_point_list(g_beam_child, 2, &jointIndices, joints);
+        moby_transform_point_list(*(BeamChild * *)((char *)&g_hero + 0x1310), 2, &jointIndices, joints);
     }
     *(Quadword *)&up = 0;
     up.y = 1.0f;
@@ -120,7 +119,7 @@ void gfx_draw_joint_beam_effect(BeamObject *object)
     FastVecAdd(&frame[3], &frame[3], &basis[3]);
     FastVecSub(&frame[0], &g_camera_l00_position, &frame[3]);
     vec_scale_to_length(&frame[0], &frame[0], 1.0f);
-    FastVecCross(&frame[1], &frame[0], &g_hero_state_block);
+    FastVecCross(&frame[1], &frame[0], ((Vector *)g_hero.gravity_dir));
     vec_scale_to_length(&frame[1], &frame[1], -1.0f);
     FastVecCross(&frame[2], &frame[1], &frame[0]);
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = 0x7F2020FF;

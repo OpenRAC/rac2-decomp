@@ -2,6 +2,7 @@
 /* func_PAL_L00_003F5068, the PAL copy of func_L00_003F0CC8: the same C, where rename func_0032B598 becomes func_PAL_0032CDB0; rename func_0032ABC0 becomes func_PAL_0032C3B0; rename func_0032AA30 becomes func_PAL_0032C220. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* A body whose retail bytes address its global through $gp in ordinary flow: the assembler
    only selects that form when the back end emits the .extern size directive, which the
@@ -51,8 +52,6 @@ typedef struct {
     int flags;
     Vector position;
 } Light;
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; char *ptr[0x980]; QuadWord q[0x260]; } Hero;
-extern u8 g_hero_state[];
 extern Vector g_camera_l00_position, g_hero_l00_position;
 extern float g_lightning_burst_angles[137][2];
 extern char *g_area_hit_targets[];
@@ -102,7 +101,7 @@ void hero_lightning_burst_update_pal(Moby *object)
     int count, remaining, i;
     float progress, first_angle, second_angle;
 
-    qcopy(object->position, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10);
+    qcopy(object->position, g_hero.moby->position);
     switch (object->state) {
     case 0:
         object->state = 1;
@@ -122,8 +121,8 @@ void hero_lightning_burst_update_pal(Moby *object)
             first_angle = math_random_angle();
             second_angle = math_random_angle();
             vec_build_spherical_offset(point.v, state->radius, first_angle, second_angle);
-            FastVecAdd(&point, &point, (Vector *)&((Hero *)g_hero_state)->b[0xE0]);
-            if (CollLine((Vector *)&((Hero *)g_hero_state)->b[0xE0], &point, 0, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0) != 0)
+            FastVecAdd(&point, &point, (Vector *)g_hero.motion.body_center);
+            if (CollLine((Vector *)g_hero.motion.body_center, &point, 0, g_hero.moby, 0) != 0)
                 qcopy(&point, &g_hero_l00_position);
             part_claim_lightning_bolt_pal(object, &point, 8);
         }
@@ -132,16 +131,16 @@ void hero_lightning_burst_update_pal(Moby *object)
         if (fast_dec_word_timer(&state->timer) != 0) {
             state->timer = 100;
             object->state = 3;
-            count = coll_process_hit((Vector *)&((Hero *)g_hero_state)->b[0xE0], 0, object, 0, 15.0f);
+            count = coll_process_hit((Vector *)g_hero.motion.body_center, 0, object, 0, 15.0f);
             if (count > 0) {
                 hit = g_area_hit_targets;
                 remaining = count;
                 do {
                     req = &request;
                     if ((*(unsigned long long *)(*hit + 0x30) & 0x500000000000ULL) != 0 &&
-                        *hit != ((Hero *)g_hero_state)->ptr[0x2290 / 4] && *(short *)(*hit + 0xaa) != 0xce7 &&
+                        *hit != g_hero.moby && *(short *)(*hit + 0xaa) != 0xce7 &&
                         *(short *)(*hit + 0xaa) != 0xbb8) {
-                        FastVecSub(&point, (Vector *)(*hit + 0x10), (Vector *)&((Hero *)g_hero_state)->b[0xE0]);
+                        FastVecSub(&point, (Vector *)(*hit + 0x10), (Vector *)g_hero.motion.body_center);
                         vec_scale_to_length(&point, &point, 1.0f);
                         /* The incoming request impulse is not initialized in retail. */
                         vec_scale_to_length(&req->impulse, &req->impulse, 1.0f);
@@ -191,7 +190,7 @@ void hero_lightning_burst_update_pal(Moby *object)
         *(float *)(state->first + 0xc0) *= 0.5f;
         *(float *)(state->first + 0xd4) *= 0.5f;
         *(float *)(state->first + 0xe8) = progress * 1.5f;
-        qcopy(state->first + 0x10, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10);
+        qcopy(state->first + 0x10, g_hero.moby->position);
     }
     if (state->second != 0) {
         **(int **)(state->second + 0x68) = FloatToInt(progress * 32.0f);
@@ -199,12 +198,12 @@ void hero_lightning_burst_update_pal(Moby *object)
         satellite = state->second;
         euler_rotation_basis((Vector *)(satellite + 0xc0), (Vector *)(satellite + 0xf0));
         *(float *)(state->second + 0xe8) = progress;
-        qcopy(state->second + 0x10, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10);
+        qcopy(state->second + 0x10, g_hero.moby->position);
     }
     if (state->light != -1) {
         light = &g_light_table[state->light];
-        vec_scale_to_length(&point, (Vector *)&((Hero *)g_hero_state)->b[0x2A0], 0.5f);
-        FastVecAdd(&light->position, (Vector *)(((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10), &point);
+        vec_scale_to_length(&point, (Vector *)g_hero.ground_normal, 0.5f);
+        FastVecAdd(&light->position, (Vector *)g_hero.moby->position, &point);
         FastVecSub(&point, &g_camera_l00_position, &light->position);
         vec_scale_to_length(&point, &point, 0.15f);
         FastVecAdd(&light->position, &light->position, &point);

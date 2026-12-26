@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     f32 x, y, z, w;
 } V __attribute__((aligned(16)));
@@ -17,7 +18,6 @@ typedef struct {
 } Vars;
 extern u8 *g_tracked_object_ptr;
 extern u8 *g_second_tracked_object MACRO_ADDR;
-extern V g_hero_position;
 extern V g_zero_l12_vec MACRO_ADDR;
 extern f32 g_ring_blast_start_radius __attribute__((sda));
 extern f32 g_ring_blast_hero_range __attribute__((sda));
@@ -86,7 +86,7 @@ void expanding_ring_blast_update_pal(Obj *self)
             distance = fast_vec_dist(&self->position, g_tracked_object_ptr + 0x10);
         else if (second_tracked_object_is_open())
             distance = fast_vec_dist(&self->position, g_second_tracked_object + 0x10);
-        if (vec_distance_xy(&self->position, &g_hero_position) < g_ring_blast_hero_range ||
+        if (vec_distance_xy(&self->position, ((V *)&g_hero.motion)) < g_ring_blast_hero_range ||
            moby_get_hit(self, 0x30000, 0) || distance < g_ring_blast_hero_range * 0.5f) {
             self->state = 2;
             vars->timer = ((s32)(FloatToInt(g_ring_blast_duration_seconds * 60)) * 5 + 2) / 6;

@@ -1,6 +1,7 @@
 /* func_PAL_L00_002D5680, the PAL copy of func_L00_002D5158: the same C, where rename func_L00_002D64B8 becomes func_PAL_L00_002D6A08; rename func_L00_002D6588 becomes func_PAL_L00_002D6AD8; rename func_L00_002D5940 becomes func_PAL_L00_002D5E90; scale D_L00_001A7CE8. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int HeroVector __attribute__((mode(TI)));
 typedef struct {
@@ -34,7 +35,6 @@ typedef struct {
     int probeFlags;
     int state;
 } AimHero;
-extern AimHero g_hero_state;
 typedef struct { char pad[0x100]; float pitch, yaw; } AimInput;
 typedef struct { char pad[0x18]; char *object; char unused[4]; float position[4]; } AimProbe;
 extern AimInput g_pad_state;
@@ -77,7 +77,7 @@ void UpdateHeroAimAndTransitions_pal(void)
     int hit;
     Moby *object;
     if (hero_is_action_allowed()) {
-        aim = (char *)&g_hero_state + 0x14E0;
+        aim = (char *)&g_hero + 0x14E0;
         if (FastVecLength(aim) == 0.0f)
             vec_scale_to_length(aim, aim - 0x14E0, 1.0f);
         hero = aim - 0x14E0;
@@ -112,7 +112,7 @@ void UpdateHeroAimAndTransitions_pal(void)
             if (g_invert_aim_option) rate = -rate;
             if (hit) {
                 float cap = g_look_sensitivity_b * 0.0003490659f;
-                cam_set_view_space_height(local, (char *)&g_hero_state + 0x120, 0.0f);
+                cam_set_view_space_height(local, g_hero.motion.resolved_velocity, 0.0f);
                 if (math_fabs(g_pad_state.pitch) < 1.0f) {
                     float correction = FastVecDot(local, g_cam_follow_matrix + 0x10);
                     correction = -(correction / distance) * g_aim_correction_scale;
@@ -130,27 +130,27 @@ void UpdateHeroAimAndTransitions_pal(void)
                     else { rate -= correction; rate *= g_aim_damping_scale; rate += correction; }
                 }
             }
-            value = math_fabs(g_hero_state.pitchRate);
-            if (math_fabs(rate) < value || g_hero_state.pitchRate * rate < 0.0f)
-                ApproachValue(&g_hero_state.pitchRate, rate, g_aim_rate_scale_b * 6.981318e-06f);
+            value = math_fabs(((AimHero *)&g_hero)->pitchRate);
+            if (math_fabs(rate) < value || ((AimHero *)&g_hero)->pitchRate * rate < 0.0f)
+                ApproachValue((float *)((char *)&g_hero + 0x14F0), rate, g_aim_rate_scale_b * 6.981318e-06f);
             else
-                ApproachValue(&g_hero_state.pitchRate, rate, g_look_rate_scale_b * (yaw_scale * 6.981318e-06f));
-            value = math_fabs(g_hero_state.yawRate);
-            if (math_fabs(limit) < value || g_hero_state.yawRate * limit < 0.0f)
-                ApproachValue(&g_hero_state.yawRate, limit, g_aim_rate_scale_a * 6.981318e-06f);
+                ApproachValue((float *)((char *)&g_hero + 0x14F0), rate, g_look_rate_scale_b * (yaw_scale * 6.981318e-06f));
+            value = math_fabs(((AimHero *)&g_hero)->yawRate);
+            if (math_fabs(limit) < value || ((AimHero *)&g_hero)->yawRate * limit < 0.0f)
+                ApproachValue((float *)((char *)&g_hero + 0x14F4), limit, g_aim_rate_scale_a * 6.981318e-06f);
             else
-                ApproachValue(&g_hero_state.yawRate, limit, g_look_rate_scale_a * (pitch_scale * 6.981318e-06f));
+                ApproachValue((float *)((char *)&g_hero + 0x14F4), limit, g_look_rate_scale_a * (pitch_scale * 6.981318e-06f));
         }
-        yaw = FastAddRotations(yaw, g_hero_state.yawRate);
-        pitch = FastAddRotations(pitch, g_hero_state.pitchRate);
-        if (!g_hero_locked_flag) yaw = FastAddRotations(yaw, g_hero_state.heading);
+        yaw = FastAddRotations(yaw, ((AimHero *)&g_hero)->yawRate);
+        pitch = FastAddRotations(pitch, *(float *)((char *)&g_hero + 0x14F0));
+        if (!g_hero_locked_flag) yaw = FastAddRotations(yaw, g_hero.motion.platform_carry[3]);
         pitch_bound = 1.483529999f;
-        if (pitch > pitch_bound) { pitch = pitch_bound; g_hero_state.pitchRate = 0; }
-        else if (pitch < -pitch_bound) { g_hero_state.pitchRate = 0; pitch = -pitch_bound; }
-        aim = (char *)&g_hero_state + 0x14E0;
+        if (pitch > pitch_bound) { pitch = pitch_bound; *(float *)((char *)&g_hero + 0x14F0) = 0; }
+        else if (pitch < -pitch_bound) { *(float *)((char *)&g_hero + 0x14F0) = 0; pitch = -pitch_bound; }
+        aim = (char *)&g_hero + 0x14E0;
         vec_build_spherical_offset(aim, 1.0f, yaw, pitch);
         hero = aim - 0x14E0;
-        if (g_hero_state.groundNormalZ > -0.99f) matrix_mul_vec3(aim, aim, hero);
+        if (g_hero.gravity_dir[2] > -0.99f) matrix_mul_vec3(aim, aim, hero);
         hero_update_camera_block_pal();
         if (!hero_get_camera_params_pal(0, 0, 0)) {
             AimCamera *camera = &g_camera_l00_state;
@@ -162,31 +162,31 @@ void UpdateHeroAimAndTransitions_pal(void)
             hero_steer_heading(0, 0.053280003f, 0.36f, 0.24434614f);
         }
     }
-    if (hero_is_action_allowed() || ((g_hero_state.state == 1 || g_hero_state.state == 0x1D) && g_hero_state.timer >= (((int)(g_hero_aim_min_timer) * 5 + 2) / 6))) {
-        if (!g_hero_state.active) {
-            object = g_hero_state.targetObject;
+    if (hero_is_action_allowed() || ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= (((int)(g_hero_aim_min_timer) * 5 + 2) / 6))) {
+        if (!g_hero.item_mode) {
+            object = g_hero.items[0].moby;
             if (object && object->oclass != 0x47) {
-                FastVecSub((char *)&g_hero_state + 0x14A0, object->position, (char *)&g_hero_state + 0x80);
-                matrix_mul_vec3((char *)&g_hero_state + 0x14A0, (char *)&g_hero_state + 0x14A0, (char *)&g_hero_state + 0x40);
-                mat_build_rotation_from_angles((char *)&g_hero_state + 0x14B0, object->rot);
+                FastVecSub((char *)&g_hero + 0x14A0, object->position, g_hero.motion.pos);
+                matrix_mul_vec3((char *)&g_hero + 0x14A0, (char *)&g_hero + 0x14A0, g_hero.inv_rot_matrix);
+                mat_build_rotation_from_angles((char *)&g_hero + 0x14B0, object->rot);
             }
-            g_hero_state.active = 1;
-            g_hero_state.blend.bits = 0;
-            g_hero_state.blendTime = 0;
-            g_hero_state.activeTime = 0;
+            g_hero.item_mode = 1;
+            g_hero.unk_14F8 = 0;
+            *(int *)((char *)&g_hero + 0x14FC) = 0;
+            *(int *)((char *)&g_hero + 0x150C) = 0;
         }
-    } else if (g_hero_state.state != 1 && g_hero_state.state != 0x1D) {
+    } else if (g_hero.state.current != HERO_STATE_LOOK && g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON) {
         char *old_object;
-        if (!g_hero_state.active) return;
+        if (!g_hero.item_mode) return;
         UpdateHeroHeldObject_pal();
-        old_object = g_hero_state.targetObject;
+        old_object = g_hero.items[0].moby;
         if (old_object && *(short *)(old_object + 0xAA) != 0x47) {
-            FastVecSub((char *)&g_hero_state + 0x14A0, old_object + 0x10, (char *)&g_hero_state + 0x80);
-            matrix_mul_vec3((char *)&g_hero_state + 0x14A0, (char *)&g_hero_state + 0x14A0, (char *)&g_hero_state + 0x40);
-            g_hero_state.blendTime = 0;
-            g_hero_state.blend.value = 1.0f;
+            FastVecSub((char *)&g_hero + 0x14A0, old_object + 0x10, g_hero.motion.pos);
+            matrix_mul_vec3((char *)&g_hero + 0x14A0, (char *)&g_hero + 0x14A0, g_hero.inv_rot_matrix);
+            *(int *)((char *)&g_hero + 0x14FC) = 0;
+            g_hero.unk_14F8 = 1.0f;
         }
-        g_hero_state.active = 0;
+        g_hero.item_mode = 0;
     }
-    if (g_hero_state.active) UpdateHeroHeldObject_pal();
+    if (g_hero.item_mode) UpdateHeroHeldObject_pal();
 }

@@ -2,6 +2,14 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct CloudSparkleFieldUpdateVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} CloudSparkleFieldUpdateVars;
+
 typedef int CloudQuad __attribute__((mode(TI)));
 typedef union { struct { float x,y,z,w; } v; CloudQuad q; } CloudVec;
 extern int g_cloud_sparkle_list_count[] MACRO_ADDR;
@@ -41,7 +49,7 @@ void cloud_sparkle_field_update_pal(Moby *object) {
         struct { CloudVec temp, visible, direction, position, offset; } update;
     } scratch;
     CloudVec points[18], temp;
-    char *st = object->pvars;
+    CloudSparkleFieldUpdateVars *st = object->pvars;
     int n, k = 0;
     unsigned short *entry = 0;
     char *prim = 0, *transform = 0;
@@ -61,8 +69,8 @@ void cloud_sparkle_field_update_pal(Moby *object) {
         float angle1 = 2.094395399093628f;
         float angle2;
         int alpha=255;
-        *(float *)(st+4) = 0.0f;
-        *(float *)(st+8) = step;
+        st->unk_04 = 0.0f;
+        st->unk_08 = step;
         angle2=-2.094395399093628f;
         scratch.init.rotations[0].q=0; scratch.init.rotations[1].q=0; scratch.init.rotations[2].q=0;
         scratch.init.rotations[0].v.z=angle0;
@@ -116,7 +124,7 @@ void cloud_sparkle_field_update_pal(Moby *object) {
     }
     case 1: {
         int i;
-        *(float *)(st+4)+=*(float *)(st+8);
+        st->unk_04+=st->unk_08;
         for(i=0;i<1056;i++) {
             qcopy(&scratch.update.temp,g_cloud_sparkle_points+i);
             vec_subtract_vec4(&scratch.update.visible,&scratch.update.temp,g_view_origin_vec);
@@ -125,10 +133,10 @@ void cloud_sparkle_field_update_pal(Moby *object) {
             float one=1.0f, lower=1.396263599395752f, lowEnd, highStart, upper;
             weight=0.0f;
             lowEnd=1.466076731681824f;
-            angle_a=math_wrap_angle_to_pi(*(float *)(st+4)*0.392699122f);
+            angle_a=math_wrap_angle_to_pi(st->unk_04*0.392699122f);
             highStart=1.65806293f;
             upper=2.26892829f;
-            angle_b=math_wrap_angle_to_pi(*(float *)(st+4)*0.581194639f);
+            angle_b=math_wrap_angle_to_pi(st->unk_04*0.581194639f);
             cos_b=FastSin(angle_b);
             scratch.update.direction.v.x=cos_b*FastCos(angle_a);
             scratch.update.direction.v.y=cos_b*FastSin(angle_a);

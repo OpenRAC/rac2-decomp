@@ -3,6 +3,17 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosGfxDraw2Vars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x8];
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ u8 pad_3C[0x4];
+    /* 0x40 */ f32 core_width;
+    /* 0x44 */ f32 halo_width;
+} AranosGfxDraw2Vars;
+
 extern int FastTweenColor(int a, int b, float c);
 /* Plays one sound effect derived from the owner's state block and then queues the level jingle. */
 /* Scans the four slot words at state+0x20; at the first one that is set and passes func_002ACBC8,
@@ -34,16 +45,16 @@ extern void DrawPrisonScrollingRibbonWithHalo(char *, char *, int, int, int, flo
 
 /* Draws the two scrolling ribbons (a core and a pair) of the effect, scrolling the texture (PAL: 1.2x speed for 50 Hz). */
 void gfx_draw_ribbon_pair_pal(Moby *moby) {
-    char *vars = moby->pvars;
+    AranosGfxDraw2Vars *vars = moby->pvars;
 
     g_ribbon_l14_uv_scroll -= ((g_ribbon_scroll_speed) * 1.2f);
     if (g_ribbon_l14_uv_scroll <= -8.0f)
         g_ribbon_l14_uv_scroll += 8.0f;
-    DrawPrisonScrollingRibbonWithHalo(moby, g_ribbon_buffers[*(int *)(vars + 0x38)],
-        g_ribbon_l14_draw_param_a, g_ribbon_l14_draw_param_b, *(int *)(vars + 0x2C) - 2,
-        *(float *)(vars + 0x40), *(float *)(vars + 0x44), g_ribbon_end_scale);
-    DrawPrisonScrollingRibbonWithHalo(moby, g_ribbon_buffers[*(int *)(vars + 0x38)] + 0x140,
-        g_ribbon_pair_color_a, g_ribbon_pair_color_b, *(int *)(vars + 0x2C),
+    DrawPrisonScrollingRibbonWithHalo(moby, g_ribbon_buffers[vars->unk_38],
+        g_ribbon_l14_draw_param_a, g_ribbon_l14_draw_param_b, vars->unk_2C - 2,
+        vars->core_width, vars->halo_width, g_ribbon_end_scale);
+    DrawPrisonScrollingRibbonWithHalo(moby, g_ribbon_buffers[vars->unk_38] + 0x140,
+        g_ribbon_pair_color_a, g_ribbon_pair_color_b, vars->unk_2C,
         g_ribbon_fade_start, g_ribbon_fade_end, g_ribbon_fade_rate);
 }
 

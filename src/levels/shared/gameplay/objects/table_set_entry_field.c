@@ -1,6 +1,28 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct CollectablePickupVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 timer;
+    /* 0x0C */ f32 unk_0C;
+} CollectablePickupVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PathVars {
+    /* 0x00 */ u8 pad_00[0xF8];
+    /* 0xF8 */ s32 table_entry;
+} PathVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw5Vars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ f32 unk_54;
+    /* 0x58 */ u32 unk_58;
+} GfxDraw5Vars;
 
 typedef struct {
     s32 pad0;
@@ -15,7 +37,6 @@ extern s32 level_find_key_in_pair_table();
 
 extern u8 g_map_visited_flags[] __attribute__((sda));
 extern u8 g_progress_flag __attribute__((sda));
-extern char g_hero_position[];
 extern int g_game_l06_frame_counter __attribute__((sda));
 extern void moby_set_state(void *, int, int);
 extern float vec_distance_xy(void *, void *);
@@ -111,7 +132,7 @@ void record_add_or_update_entry(s32 valueA, s32 valueB, s32 owner, s32 mode, s32
 /* Updates a collectable pickup (moby class 750): it waits for the hero to touch it, gives the item, then shrinks and fades away. */
 void collectable_pickup_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    CollectablePickupVars *vars = moby->pvars;
     float scale, inverse;
     switch ((u8)moby->state) {
     case 0:
@@ -120,18 +141,18 @@ void collectable_pickup_update(Moby *moby)
         else DeleteMoby(moby);
         break;
     case 1:
-        if (vec_distance_xy(moby->position, g_hero_position) < 2.0f &&
-            math_fabs(moby->position[2] - *(float *)(g_hero_position + 8)) < 2.0f) {
+        if (vec_distance_xy(moby->position, g_hero.motion.pos) < 2.0f &&
+            math_fabs(moby->position[2] - g_hero.motion.pos[2]) < 2.0f) {
             moby_mark_flag_and_append_to_list(*(int *)vars);
             moby_set_state(moby, 2, -1);
-            moby->flags |= 0x100;
-            *(int *)(vars + 8) = 180;
+            moby->flags |= MOBY_OWN_MATRIX;
+            vars->timer = 180;
         }
         if (*(int *)vars == 24 && g_progress_flag) {
             moby_mark_flag_and_append_to_list(24);
             moby_set_state(moby, 2, -1);
-            moby->flags |= 0x100;
-            *(int *)(vars + 8) = 180;
+            moby->flags |= MOBY_OWN_MATRIX;
+            vars->timer = 180;
         }
         break;
     case 2:
@@ -144,16 +165,16 @@ void collectable_pickup_update(Moby *moby)
             vec_scale_to_length(moby->rot_rows[2], moby->rot_rows[2], inverse);
             if (scale <= 0) {
                 moby->in_view = 0;
-                moby->flags |= 1;
+                moby->flags |= MOBY_HIDDEN;
             }
         }
         gfx_add_draw_callback_first(hud_show_pickup_notice, moby);
-        if ((g_game_l06_frame_counter ^ 1) & 1) (*(int *)(vars + 4))++;
-        if (fast_dec_word_timer((int *)(vars + 8))) {
-            ApproachValue((float *)(vars + 12), 0, 0.05000000447034836f);
-            if (*(float *)(vars + 12) <= 0) DeleteMoby(moby);
+        if ((g_game_l06_frame_counter ^ 1) & 1) (vars->unk_04)++;
+        if (fast_dec_word_timer((int *)&vars->timer)) {
+            ApproachValue(&vars->unk_0C, 0, 0.05000000447034836f);
+            if (vars->unk_0C <= 0) DeleteMoby(moby);
         } else {
-            ApproachValue((float *)(vars + 12), 1, 0.05000000447034836f);
+            ApproachValue(&vars->unk_0C, 1, 0.05000000447034836f);
         }
         break;
     }
@@ -176,7 +197,6 @@ s32 taxi_is_flying(Moby *moby) {
 
 extern char g_path_l17_table[];
 extern char g_path_point_template[];
-extern u8 g_hero_state[];
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 
@@ -184,17 +204,17 @@ extern void FastVecAdd(void *, void *, void *);
 /* Moves a set of seven local points to follow the moby, and stores them in a shared table entry. */
 void path_update_attached_point_table(Moby *moby)
 {
-    char *vars;
+    PathVars *vars;
     char *outPoint;
     char *sourcePoint;
     char *position;
     char *matrix;
-    char *base;
+    Hero *base;
     int tableEntry;
     int i;
 
     vars = moby->pvars;
-    tableEntry = *(int *)(vars + 0xF8);
+    tableEntry = vars->table_entry;
     if (tableEntry == -1)
         return;
     tableEntry = *(int *)(g_path_l17_table + tableEntry * 4);
@@ -210,8 +230,8 @@ void path_update_attached_point_table(Moby *moby)
         FastVecAdd(outPoint, outPoint, position);
         outPoint += 0x10;
     }
-    base = g_hero_state;
-    *(unsigned short *)(base + 0x24FE) = *(unsigned short *)(vars + 0xF8);
+    base = &g_hero;
+    base->path_constrain_pending = *(unsigned short *)&vars->table_entry;
 }
 
 
@@ -238,33 +258,33 @@ void path_update_attached_point_table(Moby *moby)
 void gfx_draw_double_layer_quad(Moby *moby)
 {
     L06Quad q;
-    u8 *vars = moby->pvars;
-    if (vars[0x4D]) {
+    GfxDraw5Vars *vars = moby->pvars;
+    if (((u8 *)vars)[0x4D]) {
         q.uv[0] = 0; q.uv[1] = 0; q.uv[2] = 0; q.uv[3] = 1;
         q.uv[4] = 1; q.uv[5] = 0; q.uv[6] = 1; q.uv[7] = 1;
     } else {
         q.uv[0] = 0; q.uv[1] = 0; q.uv[2] = 1; q.uv[3] = 0;
         q.uv[4] = 0; q.uv[5] = 1; q.uv[6] = 1; q.uv[7] = 1;
     }
-    *(u32 *)(vars + 0x58) &= 0xFFFFFF;
-    *(u32 *)(vars + 0x58) += (u8)(s8)moby->alpha << 24;
-    q.color[0] = q.color[1] = q.color[2] = q.color[3] = *(u32 *)(vars + 0x58);
+    vars->unk_58 &= 0xFFFFFF;
+    vars->unk_58 += (u8)(s8)moby->alpha << 24;
+    q.color[0] = q.color[1] = q.color[2] = q.color[3] = vars->unk_58;
     q.tag[0] = 0;
     VU1_addGSregister(0x42, 0x8000000048UL);
     VU1_addGSregister(0x14, 0xFF9000000260UL);
     VU1_addGSregister(0x47, 0x50000);
-    gfx_init_quad_packet_state(&q, vars[0x4E], 0, 0x80);
-    moby_compute_local_point(moby, q.point[0], 0, *(float *)(vars + 0x50), -*(float *)(vars + 0x54));
-    moby_compute_local_point(moby, q.point[1], 0, *(float *)(vars + 0x50), *(float *)(vars + 0x54));
-    moby_compute_local_point(moby, q.point[2], 0, -*(float *)(vars + 0x50), -*(float *)(vars + 0x54));
-    moby_compute_local_point(moby, q.point[3], 0, -*(float *)(vars + 0x50), *(float *)(vars + 0x54));
+    gfx_init_quad_packet_state(&q, ((u8 *)vars)[0x4E], 0, 0x80);
+    moby_compute_local_point(moby, q.point[0], 0, vars->unk_50, -vars->unk_54);
+    moby_compute_local_point(moby, q.point[1], 0, vars->unk_50, vars->unk_54);
+    moby_compute_local_point(moby, q.point[2], 0, -vars->unk_50, -vars->unk_54);
+    moby_compute_local_point(moby, q.point[3], 0, -vars->unk_50, vars->unk_54);
     draw_world_quad(&q, 0, 0);
-    gfx_init_quad_packet_state(&q, vars[0x4F], 0, 0x80);
+    gfx_init_quad_packet_state(&q, ((u8 *)vars)[0x4F], 0, 0x80);
     VU1_addGSregister(0x47, 0x50000);
-    moby_compute_local_point(moby, q.point[0], -0.001f, *(float *)(vars + 0x50), -*(float *)(vars + 0x54));
-    moby_compute_local_point(moby, q.point[1], -0.001f, *(float *)(vars + 0x50), *(float *)(vars + 0x54));
-    moby_compute_local_point(moby, q.point[2], -0.001f, -*(float *)(vars + 0x50), -*(float *)(vars + 0x54));
-    moby_compute_local_point(moby, q.point[3], -0.001f, -*(float *)(vars + 0x50), *(float *)(vars + 0x54));
+    moby_compute_local_point(moby, q.point[0], -0.001f, vars->unk_50, -vars->unk_54);
+    moby_compute_local_point(moby, q.point[1], -0.001f, vars->unk_50, vars->unk_54);
+    moby_compute_local_point(moby, q.point[2], -0.001f, -vars->unk_50, -vars->unk_54);
+    moby_compute_local_point(moby, q.point[3], -0.001f, -vars->unk_50, vars->unk_54);
     draw_world_quad(&q, 0, 0);
 }
 

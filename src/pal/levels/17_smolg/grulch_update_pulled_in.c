@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GrulchUpdatePulledInVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ u8 pad_34[0x2FC];
+    /* 0x330 */ f32 unk_330;
+    /* 0x334 */ u8 pad_334[0xC];
+    /* 0x340 */ f32 unk_340;
+} GrulchUpdatePulledInVars;
+
 /* func_PAL_L17_003E90E8, the PAL copy of func_L17_003E48E0: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale D_L17_001B0CE4. */
 extern void FastVecSub(char *, char *, char *);
 
@@ -25,7 +35,7 @@ extern float IntToFloat(int);
 /* Grulch while it is being pulled toward the target hero (PAL: 50 Hz values): moves it in, shrinks it, and returns 1 when the pull is over. */
 int grulch_update_pulled_in_pal(Moby *object) {
     float delta[4];
-    u8 *data = object->pvars;
+    GrulchUpdatePulledInVars *data = object->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
     u8 *target;
     int result;
@@ -39,7 +49,7 @@ int grulch_update_pulled_in_pal(Moby *object) {
         target = g_grulch_target_hero + 0x10;
         object->rot[2] = angle;
         FastVecSub((char *)delta, (char *)target, object->position);
-        delta[2] -= *(float *)(data + 0x330);
+        delta[2] -= data->unk_330;
         length = FastVecLength(delta);
         if (length != 0.0f) {
             float fraction;
@@ -56,16 +66,16 @@ int grulch_update_pulled_in_pal(Moby *object) {
         }
         decay = IntToFloat((((int)(g_grulch_pull_decay) * 5 + 2) / 6));
         minimum = g_grulch_pull_minimum;
-        object->scale -= *(float *)(data + 0x340) / decay;
+        object->scale -= data->unk_340 / decay;
         if (object->scale < minimum)
             object->scale = minimum;
-        ratio = object->scale / *(float *)(data + 0x340);
+        ratio = object->scale / data->unk_340;
         if (ratio > 1.0f)
             ratio = 1.0f;
-        scale = g_grulch_pull_min_scale + (*(float *)(data + 0x30) - g_grulch_pull_min_scale) * ratio;
+        scale = g_grulch_pull_min_scale + (data->unk_30 - g_grulch_pull_min_scale) * ratio;
         {
             u8 *hero = g_grulch_target_hero;
-            *(float *)(data + 0x330) = scale;
+            data->unk_330 = scale;
             if (!hero || hero[0x20] == 0x5A || (s8)hero[0x20] < 0)
                 result = 1;
             else

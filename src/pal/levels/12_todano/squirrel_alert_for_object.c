@@ -47,13 +47,13 @@ u8 *squirrel_alert_for_object_pal(s32 group_id, u8 *moby)
 
             if (point_in_path_xy(moby + 0x10, zone + 4, zone[0]) != 0) {
                 if (squirrel->state == 9) {
-                    squirrel->flags = (squirrel->flags & 0xFFBE) | 0x1000;
-                    squirrel->collision = *(s32 *)(squirrel->pclass + 0x10);
+                    squirrel->flags = (squirrel->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
+                    squirrel->collision = squirrel->pclass->collision;
                     if (squirrel->next_seq != 5) {
                         anim_start_blended_pal(squirrel, 5, 0, 8);
                     }
                     moby_set_state(squirrel, 10, -1);
-                } else if (squirrel != 0 && squirrel->state != 0xFE && squirrel->state != 0xFD) {
+                } else if (squirrel != 0 && squirrel->state != MOBY_FREE && squirrel->state != MOBY_DELETED) {
                     moby_set_state(squirrel, 11, 4);
                     if (squirrel->next_seq != 7) {
                         anim_start_blended_pal(squirrel, 7, 0, 0x11);

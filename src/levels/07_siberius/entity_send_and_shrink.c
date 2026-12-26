@@ -21,7 +21,7 @@ void entity_send_and_shrink(Moby *entity, char *new_pos, char *home_pos, char *p
         return;
 
     ptr = entity->pvars;
-    entity->flags = (entity->flags & 0xFFBE) | 0x1000;
+    entity->flags = (entity->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     entity->collision = 0;
     moby_set_state((unsigned char *)entity, 9, 4);
 

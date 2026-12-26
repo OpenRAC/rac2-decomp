@@ -1,17 +1,22 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TetherVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ u8 pad_20[0x20];
+    /* 0x40 */ f32 unk_40;
+    /* 0x44 */ f32 unk_44;
+    /* 0x48 */ f32 unk_48;
+    /* 0x4C */ u8 pad_4C[0x8];
+    /* 0x54 */ void *unk_54;
+    /* 0x58 */ s32 sound;
+} TetherVars;
 
 extern char *g_moby_l02_pool;
-typedef struct {
-    char pad0[0x80];
-    float position[4];
-    char pad90[0x530];
-    char *captured;
-    char pad5c4[0xE90];
-    unsigned short captureMode;
-} Hero;
 /* Prefix of the resident hero: position, captured actor and capture mode. */
-extern char g_hero_state[];
 extern char g_sound_state[];
 extern unsigned short g_tether_link_id NOT_SDA;
 extern float g_tether_capture_distance __attribute__((sda));
@@ -53,20 +58,20 @@ extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void DrawMirroredRibbons(char *);
 /* Updates a tether actor's capture, release, turning and attached effect. */
 void tether_update(Moby *actor) {
-    char *state = actor->pvars;
+    TetherVars *state = actor->pvars;
     Moby *target = g_moby_l02_pool + *(int *)state * 0x100;
     float effect_point[4] __attribute__((aligned(16)));
     switch (actor->state) {
     case 0:
-        *(float *)(state + 0x48) = actor->rot[2];
+        state->unk_48 = actor->rot[2];
         if (*(int *)state != -1) {
             moby_set_state(actor, 1, -1);
             if (*(short *)(g_moby_l02_pool + *(int *)state * 0x100 + 0xAA) == 0x9BC /* moby class 2492 */) {
                 char *effect = CreateMoby(0xA61 /* moby class 2657 */);
-                *(char **)(state + 0x54) = effect;
+                state->unk_54 = effect;
                 if (effect) {
                     moby_init_child_from_parent(effect, actor);
-                    *(unsigned short *)(*(char **)(state + 0x54) + 0x34) |= 2;
+                    *(unsigned short *)(((char *)state->unk_54) + 0x34) |= 2;
                 }
             }
         } else {
@@ -74,10 +79,10 @@ void tether_update(Moby *actor) {
         }
         break;
     case 1:
-        if ((target->flags & 0x1000) && ((Hero *)g_hero_state)->captured == target &&
+        if ((target->flags & MOBY_IS_TARGET) && g_hero.lock_moby == target &&
             vec_distance_xy(target->position, actor->position) < g_tether_capture_distance) {
             moby_set_flag_bit(target, 1);
-            vec_clear_128(state + 0x10);
+            vec_clear_128(state->unk_10);
             moby_set_state(actor, 2, -1);
             break;
         }
@@ -93,26 +98,26 @@ void tether_update(Moby *actor) {
                 angle = FastAddRotations(angle, 3.1415927f);
             turnStep = g_tether_turn_step * 0.0000048481375f;
             turnLimit = g_tether_turn_limit * 0.00029088825f;
-            math_approach_target_with_direction_mode(&actor->rot[2], state + 0x40, 0, angle, turnStep, turnStep * 3.0f, turnLimit);
+            math_approach_target_with_direction_mode(&actor->rot[2], &state->unk_40, 0, angle, turnStep, turnStep * 3.0f, turnLimit);
             tether_pull_entity(actor);
-            separation = vec_distance_xy(actor->position, ((Hero *)g_hero_state)->position);
-            if (((Hero *)g_hero_state)->captured != target || separation > g_tether_break_separation) {
+            separation = vec_distance_xy(actor->position, g_hero.motion.pos);
+            if (g_hero.lock_moby != target || separation > g_tether_break_separation) {
                 float distance, scaledDistance;
-                ((Hero *)g_hero_state)->captured = 0;
-                distance = fast_vec_dist(actor->position, ((Hero *)g_hero_state)->position) - g_tether_distance_offset;
+                g_hero.lock_moby = 0;
+                distance = fast_vec_dist(actor->position, g_hero.motion.pos) - g_tether_distance_offset;
                 if (distance < 0.0f)
                     distance = 0.0f;
                 scaledDistance = distance * 0.016666668f;
                 ((Actor *)target)->flags &= 0xEFFF;
-                *(float *)(state + 0x44) = g_tether_speed_base * 0.016666668f + g_tether_speed_scale * scaledDistance;
+                state->unk_44 = g_tether_speed_base * 0.016666668f + g_tether_speed_scale * scaledDistance;
                 PlayMobySound(0, 0, actor);
                 moby_set_state(actor, 3, -1);
             } else {
-                ((Hero *)g_hero_state)->captureMode = 2;
+                g_hero.locked_on = 2;
                 cam_set_strength_and_steer_target(actor->position, 0.78539824f, 0.0f);
                 cam_set_lock_flag();
                 cam_set_speeds_if_nonzero(0.03f, 0.2f);
-                if (target->flags & 0x1000)
+                if (target->flags & MOBY_IS_TARGET)
                     break;
                 moby_set_state(actor, 1, -1);
             }
@@ -120,41 +125,41 @@ void tether_update(Moby *actor) {
         break;
     case 3:
         if (flag_set_first_pending(actor)) {
-            qzero_nc(state + 0x10);
+            qzero_nc(state->unk_10);
             PlayMobySound(0, 0, actor);
         }
         if (tether_swing_entity(actor)) {
             moby_set_flag_bit(target, 0);
             if (target->oclass == 0x9BC /* moby class 2492 */) {
-                path_enemy_start_fall(target, state + 0x10);
+                path_enemy_start_fall(target, state->unk_10);
                 g_tether_link_id = 0xFFFF;
             } else {
-                platform_start_fall(target, state + 0x10);
+                platform_start_fall(target, state->unk_10);
             }
             moby_set_state(actor, 1, -1);
         }
         break;
     }
-    if (math_fabs(*(float *)(state + 0x40)) > 0.004363324f) {
-        char *slot = g_sound_state + *(int *)(state + 0x58) * 0x70;
+    if (math_fabs(state->unk_40) > 0.004363324f) {
+        char *slot = g_sound_state + state->sound * 0x70;
         if (*(char **)(slot + 0x88) != actor || *(unsigned char *)(slot + 0x74) == 0)
-            *(int *)(state + 0x58) = PlayMobySound(1, 4, actor);
+            state->sound = PlayMobySound(1, 4, actor);
         if (actor->state != 2)
-            *(float *)(state + 0x40) = 0;
+            state->unk_40 = 0;
     } else {
-        int index = *(int *)(state + 0x58);
+        int index = state->sound;
         if (index != -1) {
             char *slot = g_sound_state + index * 0x70;
             if (*(char **)(slot + 0x88) == actor && *(unsigned char *)(slot + 0x74))
                 snd_stop_voice(index);
         }
-        *(int *)(state + 0x58) = -1;
+        state->sound = -1;
     }
-    if (*(char **)(state + 0x54)) {
+    if (state->unk_54) {
         matrix_mul_vec3(effect_point, effectOffset003E87D8, actor->rot_rows);
-        FastVecAdd(*(char **)(state + 0x54) + 0x10, effect_point, actor->position);
-        *(float *)(*(char **)(state + 0x54) + 0xF8) = actor->rot[2];
-        *(float *)(*(char **)(state + 0x54) + 0x2C) = *(float *)(*(char **)(*(char **)(state + 0x54) + 0x24) + 0x24) * g_tether_strand_params[3];
+        FastVecAdd(((char *)state->unk_54) + 0x10, effect_point, actor->position);
+        *(float *)(((char *)state->unk_54) + 0xF8) = actor->rot[2];
+        *(float *)(((char *)state->unk_54) + 0x2C) = *(float *)(*(char **)(((char *)state->unk_54) + 0x24) + 0x24) * g_tether_strand_params[3];
     }
     if (flag_is_third_pending_set(target))
         gfx_add_draw_callback_first(DrawMirroredRibbons, actor);

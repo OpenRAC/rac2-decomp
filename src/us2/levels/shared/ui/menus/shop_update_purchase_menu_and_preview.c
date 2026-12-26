@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_US2_L00_00375F40, the USA v2.00 copy of func_L00_00374C18: the same C with two more calls. */
 
@@ -99,12 +100,11 @@ extern void menu_dispatch_by_mode_us2(void),shop_dispatch_purchase_confirm_us2(v
 extern void module_l00_call_handler_with_arg_3(int),module_l00_call_handler_with_arg(int,int),module_call_table_handler(int);
 extern void resident_menus_update_us2(void);
 extern s32 UpdateSoundVoices(void);
-#define MF(o) (*(float *)(m + (o)))
 /* Advances the purchase menu and its model previews, then runs the shared update. */
 void shop_update_purchase_menu_and_preview_us2(void)
 {
     int i, v;
-    char *m;
+    Moby *m;
     float x, y;
     double d;
     float vec[4];
@@ -183,15 +183,15 @@ void shop_update_purchase_menu_and_preview_us2(void)
             for (i = 0; i < g_purchase_menu_model[0].f34; i++) {
                 float stick_scale = 0.0033333334f;
                 m = (char *)g_purchase_menu_model[0].f2c + i * 256;
-                matrix_mul_vec3(m + 16, ((char *)g_purchase_menu_model) + 0xC0, (char *)g_purchase_menu_model[0].f28 + 0xC0);
-                FastVecAdd(m + 16, m + 16, (char *)g_purchase_menu_model[0].f28 + 16);
-                MF(0x2C) = *(float *)(*(char **)(m + 0x24) + 0x24) * g_purchase_menu_model[0].f98;
-                if (*(short *)(m + 0xAA) == 0x10E3)
-                    m[0x23] = g_purchase_menu_model[0].f94 / 2;
+                matrix_mul_vec3(m->position, ((char *)g_purchase_menu_model) + 0xC0, (char *)g_purchase_menu_model[0].f28 + 0xC0);
+                FastVecAdd(m->position, m->position, (char *)g_purchase_menu_model[0].f28 + 16);
+                m->scale = m->pclass->scale * g_purchase_menu_model[0].f98;
+                if (m->oclass == 0x10E3)
+                    m->alpha = g_purchase_menu_model[0].f94 / 2;
                 else
-                    m[0x23] = g_purchase_menu_model[0].f94;
+                    m->alpha = g_purchase_menu_model[0].f94;
                 if (g_purchase_menu_model[0].f50 != 2) {
-                    MF(0xF8) = FastAddRotations(MF(0xF8), func_L00_002EDCF0(0.01f));
+                    m->rot[2] = FastAddRotations(m->rot[2], func_L00_002EDCF0(0.01f));
                 } else {
                     x = g_pad_state[0].x * stick_scale;
                     y = g_pad_state[0].y * stick_scale;
@@ -206,9 +206,9 @@ void shop_update_purchase_menu_and_preview_us2(void)
                         g_purchase_menu_model[0].fbc = FastAddRotations(g_purchase_menu_model[0].fbc, x);
                         g_purchase_menu_model[0].fb8 = FastAddRotations(g_purchase_menu_model[0].fb8, y);
                     }
-                    MF(0xF0) = g_purchase_menu_model[0].fb4;
-                    MF(0xF4) = g_purchase_menu_model[0].fb8;
-                    MF(0xF8) = g_purchase_menu_model[0].fbc;
+                    m->rot[0] = g_purchase_menu_model[0].fb4;
+                    m->rot[1] = g_purchase_menu_model[0].fb8;
+                    m->rot[2] = g_purchase_menu_model[0].fbc;
                     d = x;
                     if (d < 0.0)
                         d = 0.0 - d;
@@ -225,8 +225,8 @@ void shop_update_purchase_menu_and_preview_us2(void)
                 func_002A0F48(m);
                 if (g_purchase_menu_model[0].f50 != 2) {
                     FastVecScale(vec, m, 0.0009765625f);
-                    MF(0x10) += MF(0x10) - vec[0];
-                    MF(0x14) += MF(0x14) - vec[1];
+                    m->position[0] += m->position[0] - vec[0];
+                    m->position[1] += m->position[1] - vec[1];
                     func_002A0F48(m);
                 }
             }

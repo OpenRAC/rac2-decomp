@@ -6,6 +6,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusGroupSpawnVars {
+    /* 0x00 */ u8 pad_00[0x174];
+    /* 0x174 */ s32 unk_174;
+    /* 0x178 */ u8 pad_178[0xC];
+    /* 0x184 */ void *group;
+} SiberiusGroupSpawnVars;
 
 typedef struct { u8 pad38[0x38]; f32 f38; u8 rest[128 - 0x3C]; } SibRec128;
 extern SibRec128 *g_shooter_mount_table MACRO_ADDR;
@@ -19,13 +26,13 @@ extern int PlayMobySound(int, int, char *);
 void group_spawn_member_effect(Moby *moby)
 {
     u8 *bomb;
-    u8 *pvars = moby->pvars;
+    SiberiusGroupSpawnVars *pvars = moby->pvars;
     u8 launch_pos[16];
 
-    bomb = moby_find_active_in_group(*(u8 **)(pvars + 0x184));
+    bomb = moby_find_active_in_group(pvars->group);
     if (bomb == 0)
         return;
     moby_transform_joint_to_world(moby, 0, launch_pos);
     PlayMobySound(5, 0, (char *)moby);
-    homing_bomb_init(bomb, moby, launch_pos, g_shooter_mount_table[*(s32 *)(pvars + 0x174)].f38 + 0.5f);
+    homing_bomb_init(bomb, moby, launch_pos, g_shooter_mount_table[pvars->unk_174].f38 + 0.5f);
 }

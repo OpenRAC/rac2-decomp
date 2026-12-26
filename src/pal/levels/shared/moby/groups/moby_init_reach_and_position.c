@@ -2,6 +2,33 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyInitVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ u8 pad_20[0x10];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ u8 pad_40[0x140];
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ u8 pad_184[0x34];
+    /* 0x1B8 */ s32 unk_1B8;
+    /* 0x1BC */ s32 unk_1BC;
+    /* 0x1C0 */ s32 unk_1C0;
+    /* 0x1C4 */ u8 pad_1C4[0xA4];
+    /* 0x268 */ s32 unk_268;
+    /* 0x26C */ s32 unk_26C;
+    /* 0x270 */ u8 pad_270[0x80];
+    /* 0x2F0 */ s32 unk_2F0;
+    /* 0x2F4 */ s32 unk_2F4;
+} MobyInitVars;
+
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern int g_feltzin_challenge_state[];
 extern float math_random_float_range(float, float);
@@ -17,19 +44,19 @@ extern void vec_build_spherical_offset(void *, float, float, float);
  * the record takes the cone the object was given. */
 void moby_init_reach_and_position_pal(Moby *obj)
 {
-    char *sub = obj->pvars;
+    MobyInitVars *sub = obj->pvars;
     char *table;
     float radius, yaw, pitch;
 
     obj->state = 1;
-    obj->flags = obj->flags | 0x100;
+    obj->flags = obj->flags | MOBY_OWN_MATRIX;
     *(int *)(moby_get_motion_data(obj) + 0x148) = 1;
     moby_init_spawned_sub_object_pal(obj, 1);
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
-    *(int *)(sub + 0x1BC) = -1;
-    *(int *)(sub + 0x1C0) = -1;
-    *(float *)(sub + 0x180) = 1.0f;
-    *(int *)(sub + 0x1B8) = 0;
+    sub->unk_1BC = -1;
+    sub->unk_1C0 = -1;
+    sub->unk_180 = 1.0f;
+    sub->unk_1B8 = 0;
     obj->scale = 0.06f;
     radius = math_random_float_range(0.0f, *(float *)table);
     yaw = math_random_angle();

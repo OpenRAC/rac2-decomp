@@ -1,8 +1,8 @@
 /* Scoped weapon update: targeting, zoom, firing, reload and muzzle light. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; f32 f[0x980]; } Hero;
 typedef union { u8 b[0x200]; s32 i[0x80]; } GameState;
 typedef union { u8 b[0x70]; s32 i[0x1C]; char *p[0x1C]; } SoundSlot;
 
@@ -28,7 +28,6 @@ typedef struct { f32 radius, spread, power, reserved; f32 position[4]; } MuzzleL
 typedef struct { u8 pad[0x54]; f32 rate; u8 tail[0x88]; } WeaponEntry;
 typedef struct { u8 b[0x10]; } TargetRecord;
 
-extern char g_hero_state[];
 extern char g_pad_state[];
 extern SoundSlot g_sound_state[];
 extern u16 g_trigger_id_word[];
@@ -84,7 +83,6 @@ extern void gfx_update_frame_time_scales(int);
 extern void beam_fire_with_muzzle_flash(void *);
 extern void beam_clear_particle_pool(int);
 
-#define HERO ((Hero *)D_00189E20)
 #define GAME ((GameState *)D_00138180)
 
 /* Per-frame update for the Pulse Rifle moby: lets the player zoom in, aim, fire and reload, and flashes the muzzle light. */
@@ -97,7 +95,7 @@ void UpdateScopedWeapon(Moby *moby)
     int found;
     int fire;
 
-    if (HERO->i[0x1244 / 4] == 3) {
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
         if (moby->state == 0)
             return;
         g_zoom_fov_value_b = g_zoom_saved_param_a;
@@ -112,7 +110,7 @@ void UpdateScopedWeapon(Moby *moby)
         gfx_update_frame_time_scales(1);
         return;
     }
-    if (HERO->i[0x2294 / 4] == 0x6F) {
+    if (g_hero.state.current == HERO_STATE_STAND_STILL) {
         if (moby->state == 4)
             return;
         moby->state = 4;
@@ -130,15 +128,15 @@ void UpdateScopedWeapon(Moby *moby)
     if (moby->state == 4)
         moby->state = 1;
     qcopy(saved, moby->position);
-    if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
+    if (moby->seq == moby->next_seq && (moby->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
-    if (HERO->i[0x1500 / 4] != 0 && moby->state != 0) {
+    if (g_hero.item_mode != 0 && moby->state != 0) {
         if (g_frame_l00_counter & 4) {
             st->target = 0;
             st->locked = 0;
             vec_scale_to_length(muzzle, g_camera_l00_position + 0x230, 128.0f);
             FastVecAdd(muzzle, muzzle, g_camera_l00_position);
-            if (CollLine(g_camera_l00_position, muzzle, 0x10, HERO->i[0x2290 / 4], 0) != 0) {
+            if (CollLine(g_camera_l00_position, muzzle, 0x10, (s32)g_hero.moby, 0) != 0) {
                 u8 *hit = (u8 *)g_hit_l00_result[0];
                 if (hit != 0 && hit[0x31] != 0) {
                     float *health = moby_get_private_value_0(hit);
@@ -151,7 +149,7 @@ void UpdateScopedWeapon(Moby *moby)
                 }
             }
         }
-        if (HERO->i[0x2534 / 4] == 0) {
+        if (g_hero.weapon_cooldown == 0) {
             if (st->locked != 0) {
                 st->blink++;
                 if (st->blink > 20)
@@ -196,22 +194,22 @@ void UpdateScopedWeapon(Moby *moby)
     }
     case 1: {
         float zoom_blend;
-        if (HERO->i[0x2294 / 4] == 1)
-            hero_l00_set_move_state(0x1D, 1);
+        if (g_hero.state.current == HERO_STATE_LOOK)
+            hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
         fire = 1;
-        if (HERO->i[0x1500 / 4] != 0) {
+        if (g_hero.item_mode != 0) {
             fire = 0;
-            if (fast_dec_word_timer(&HERO->i[0x2534 / 4]) != 0)
+            if (fast_dec_word_timer(&g_hero.weapon_cooldown) != 0)
                 fire = 1;
             if (st->zoomed == 0)
                 g_render_state_word = 0;
             st->zoomed = 1;
         } else {
-            HERO->i[0x2534 / 4] = 0x28;
+            g_hero.weapon_cooldown = 0x28;
         }
-        if (HERO->i[0x1450 / 4] != 0)
-            HERO->i[0xBF8 / 4] = HERO->i[0x1450 / 4];
-        if (HERO->i[0x1500 / 4] != 0) {
+        if ((s32)g_hero.lock_target != 0)
+            *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
+        if (g_hero.item_mode != 0) {
             if ((GAME->i[0x1A0 / 4] & 8) && st->zoom > 0.17453295f) {
                 SoundSlot *slot = &g_sound_state[st->sound];
                 if ((u8 *)slot->p[0x88 / 4] != moby || slot->b[0x74] == 0)
@@ -260,7 +258,7 @@ void UpdateScopedWeapon(Moby *moby)
         g_zoom_fov_value_b = (g_zoom_saved_param_a - 0.03f) * zoom_blend + 0.03f;
         g_zoom_fov_value_c = (g_zoom_saved_param_b - 0.4f) * zoom_blend + 0.4f;
         g_zoom_fov_value_a = (g_zoom_saved_param_d - 0.010471977f) * zoom_blend + 0.010471977f;
-        if (HERO->b[0x22BC] == 0 && (GAME->i[0x1A4 / 4] & HERO->i[0x1230 / 4]) && fire) {
+        if (g_hero.item_use_locked == 0 && (GAME->i[0x1A4 / 4] & g_hero.items[0].button_mask) && fire) {
             if (weapon_spend_ammo(-1, 1) != 0) {
                 start_equipped_item_animation();
                 st->hud = actuator_play_waves(g_scoped_weapon_rumble_waves);
@@ -271,7 +269,7 @@ void UpdateScopedWeapon(Moby *moby)
                 PlayMobySound(1, 0, moby);
             }
         }
-        if (!(GAME->i[0x1A0 / 4] & HERO->i[0x1230 / 4]) || get_ammo(-1) == 0 || HERO->b[0x22B8] == 0) {
+        if (!(GAME->i[0x1A0 / 4] & g_hero.items[0].button_mask) || get_ammo(-1) == 0 || g_hero.item_anim_active == 0) {
             if (st->hud >= 0) {
                 actuator_end_looping_waves(st->hud);
                 st->hud = -1;
@@ -280,8 +278,8 @@ void UpdateScopedWeapon(Moby *moby)
         break;
     }
     case 2:
-        if (HERO->i[0x1450 / 4] != 0)
-            HERO->i[0xBF8 / 4] = HERO->i[0x1450 / 4];
+        if ((s32)g_hero.lock_target != 0)
+            *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
         if (FastDecTimer(&st->fire_timer) != 0 || st->zoomed != 0) {
             int h = st->sound;
             if (h != -1) {
@@ -316,12 +314,12 @@ void UpdateScopedWeapon(Moby *moby)
                 st->light = gfx_add_point_light(15.0f, moby->position, 0x7F608060, 0.0f);
             if (st->light >= 0) {
                 float flash_fraction;
-                if (HERO->h[0x24EC / 2] == 1) {
+                if (g_hero.item_near_wall == 1) {
                     moby_transform_joint_to_world(moby, 0, muzzle);
                     vec_scale_to_length(offset, moby->rot_rows[1], -1.5f);
                 } else {
                     moby_transform_joint_to_world(moby, 0, muzzle);
-                    vec_scale_to_length(offset, &HERO->f[0x760 / 4], 1.5f);
+                    vec_scale_to_length(offset, g_hero.facing, 1.5f);
                 }
                 {
                     float (*positions)[8] = (float (*)[8])g_light_table[0].position;

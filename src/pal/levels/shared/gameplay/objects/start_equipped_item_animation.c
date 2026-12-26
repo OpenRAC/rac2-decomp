@@ -64,7 +64,7 @@ typedef struct {
     unsigned char first[0x600];
     unsigned char second[0x600];
 } HeldMatrixBuffers;
-extern HeldAnimationHero g_hero_state;
+extern HeldAnimationHero g_hero;
 extern unsigned char g_item_slot_to_record[];
 extern HeldAnimationItem g_weapon_l00_table[];
 extern HeldMatrixBuffers g_item_matrix_buffers[];
@@ -89,14 +89,14 @@ void start_equipped_item_animation_pal(void)
     item = hero_slot_item_id(0);
     if (item == -1 || item == 0)
         return;
-    g_hero_state.item = item;
+    g_hero.item = item;
     definition = &g_weapon_l00_table[g_item_slot_to_record[item]];
     primary = definition->primaryAnimation;
     held = definition->heldAnimation;
-    if (g_hero_state.controlMode == 12)
+    if (g_hero.controlMode == 12)
         held = definition->alternateAnimation;
-    g_hero_state.active = 1;
-    { int flags = definition->flags; g_hero_state.flags = flags; }
+    g_hero.active = 1;
+    { int flags = definition->flags; g_hero.flags = flags; }
     duration = -1;
     if (g_weapon_l00_table[g_item_slot_to_record[item]].category == 0)
         duration = 9;
@@ -110,26 +110,26 @@ void start_equipped_item_animation_pal(void)
     if (blendDuration < 0)
         blendDuration = 9;
     hero_clear_slot_records();
-    g_hero_state.idleTimer = math_random_int_range(75, 100);
-    if (g_hero_state.controlMode == 0 && g_hero_state.suppressed == 0) {
-        g_hero_state.animation = primary;
+    g_hero.idleTimer = math_random_int_range(75, 100);
+    if (g_hero.controlMode == 0 && g_hero.suppressed == 0) {
+        g_hero.animation = primary;
         set_hero_animation_pal((void *)primary, 0, (float)duration);
         return;
     }
     if (held == -1)
         return;
-    for (i = 0; i < 2 && (i != 1 || g_hero_state.dual == 2); i++) {
-        if (g_hero_state.slots[i])
-            release_moby_animation_slot(g_hero_state.moby, &g_hero_state.slots[i]);
-        slot = allocate_moby_animation_slot(g_hero_state.moby, g_hero_item_anim_ids[i]);
-        g_hero_state.slots[i] = slot;
+    for (i = 0; i < 2 && (i != 1 || g_hero.dual == 2); i++) {
+        if (g_hero.slots[i])
+            release_moby_animation_slot(g_hero.moby, &g_hero.slots[i]);
+        slot = allocate_moby_animation_slot(g_hero.moby, g_hero_item_anim_ids[i]);
+        g_hero.slots[i] = slot;
         if (slot) {
-            g_hero_state.animation = held;
-            g_hero_state.cancel = 0;
+            g_hero.animation = held;
+            g_hero.cancel = 0;
             slot->weight = 1.0f;
             slot->firstMatrices = g_item_matrix_buffers[i].first;
             slot->secondMatrices = g_item_matrix_buffers[i].second;
-            initialize_moby_animation_blend(g_hero_state.moby, slot, g_hero_state.animation, 0, blendDuration, 1);
+            initialize_moby_animation_blend(g_hero.moby, slot, g_hero.animation, 0, blendDuration, 1);
         }
     }
 }

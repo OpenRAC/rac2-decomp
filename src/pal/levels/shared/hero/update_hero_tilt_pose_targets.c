@@ -1,23 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int Vec __attribute__((mode(TI)));
-typedef struct {
-    unsigned char pad0[828];
-    int f33c;
-    unsigned char pad340[8];
-    short f348;
-    unsigned char pad34a[8010];
-    int f2294;
-    unsigned char pad2298[34];
-    unsigned char f22ba;
-    unsigned char f22bb;
-    unsigned char pad22bc[7];
-    unsigned char f22c3;
-    unsigned char pad22c4[552];
-    short f24ec;
-} Root;
-extern Root g_hero_state;
 typedef struct {
     unsigned char pad110[272];
     float f110;
@@ -62,27 +47,27 @@ void UpdateHeroTiltPoseTargets_pal(void)
     float limit, x, y, z;
     int flag;
 
-    if (g_hero_state.f348 && !g_hero_state.f22ba) {
+    if (g_hero.magnet_mode && !g_hero.item_anim_held) {
         vector.q = 0;
         vector.f[2] = -1.0f;
-        transform_vector(&vector, &vector, (char *)&g_hero_state + 0x40);
+        transform_vector(&vector, &vector, g_hero.inv_rot_matrix);
         cam_set_limits_second(0.018720001f, 0.43200004f);
         limit = 0.36651918292045593f;
-        if (g_hero_state.f2294 == 109)
+        if (g_hero.state.current == HERO_STATE_MAGNET_ATTACK)
             limit = 0.087266475f;
-        else if (g_hero_state.f2294 == 110 || g_hero_state.f2294 == 4)
+        else if (g_hero.state.current == HERO_STATE_MAGNET_JUMP || g_hero.state.current == HERO_STATE_CROUCH)
             limit = 0.19198623299598694f;
-        if (g_hero_state.f22bb && limit > 0.12217305600643158f)
+        if (g_hero.item_hands && limit > 0.12217305600643158f)
             limit = 0.12217305600643158f;
-        if (g_hero_state.f33c && limit > 0.15707965195178986f)
+        if ((int)g_hero.ground_moby && limit > 0.15707965195178986f)
             limit = 0.15707965195178986f;
-        if (!g_hero_state.f24ec) {
+        if (!g_hero.item_near_wall) {
             x = vector.f[0] * 0.6981318f;
             if (x > limit) x = limit;
             else if (x < -limit) x = -limit;
             g_hero_item_attach_records.f114 = x;
             g_hero_item_attach_records.f274 = -x * 0.5f;
-            if (g_hero_state.f22bb) {
+            if (g_hero.item_hands) {
                 g_hero_item_attach_records.f5e4 = -x;
                 g_hero_item_attach_records.f694 = -x;
             }
@@ -112,16 +97,16 @@ void UpdateHeroTiltPoseTargets_pal(void)
         g_hero_item_attach_records.fa00 = y * 0.7f;
         g_hero_item_attach_records.fab0 = y * 0.7f;
     }
-    if (g_hero_state.f22c3 == 1 || g_hero_tilt_spot_check_enabled) {
+    if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL || g_hero_tilt_spot_check_enabled) {
         vector.q = 0;
         vector.f[0] = 330.0f;
         vector.f[1] = 245.0f;
         vector.f[2] = 138.0f;
         flag = 0;
-        if (fast_vec_dist((char *)&g_hero_state + 0x80, &vector) < 35.0f)
+        if (fast_vec_dist(g_hero.motion.pos, &vector) < 35.0f)
             flag = 1;
         if (g_hero_action_blocked_flag) flag = 1;
-        if (g_hero_state.f22bb && flag) {
+        if (g_hero.item_hands && flag) {
             g_hero_item_attach_records.f6d4 = 0.072000004f;
             g_hero_item_attach_records.f6d8 = 0.43200004f;
             g_hero_item_attach_records.f694 = -0.22689282894134521f;

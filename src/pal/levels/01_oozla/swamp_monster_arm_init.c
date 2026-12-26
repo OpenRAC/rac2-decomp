@@ -36,9 +36,9 @@ void swamp_monster_arm_init_pal(Moby *moby)
     vars->field_48 = FloatToInt(5.0f);
     vars->field_4a = FloatToInt(32.0f);
     vars->field_29 = 1;
-    moby->scale = *(float *)(moby->pclass + 0x24) * 2.5f;
+    moby->scale = moby->pclass->scale * 2.5f;
     qcopy(vars->field_80, moby->position);
-    if (!g_oozla_intro_stage[0] && moby->group != 255)
+    if (!g_oozla_intro_stage[0] && moby->group != MOBY_NO_GROUP)
         *vars->field_d8 = 0;
     vars->field_30 = 2.0f;
     vars->field_2a = 8;
@@ -49,7 +49,7 @@ void swamp_monster_arm_init_pal(Moby *moby)
         path_l01_compute_segment_lengths(g_path_l01_table[vars->field_b8]);
     vars->field_f0 = vars->field_e8;
     if (vars->field_dd)
-        moby->flags |= 0x8000;
+        moby->flags |= MOBY_MIRRORED;
     if (vars->field_b4 != -1) {
         vars->field_f0 = vars->field_e0;
         if ((g_moby_l01_table + (vars->field_b4 << 8)) &&
@@ -74,7 +74,7 @@ void swamp_monster_arm_init_pal(Moby *moby)
         vars->field_bc = 100;
         anim_start_immediate(moby, 0, 0);
         moby->anim_speed = 0.0f;
-        moby->flags &= 0xEFFF;
+        moby->flags &= ~MOBY_IS_TARGET;
         moby_set_state(moby, 0, 4);
     }
 }

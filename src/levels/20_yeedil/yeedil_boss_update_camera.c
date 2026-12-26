@@ -4,11 +4,10 @@
  * gives sched1 the retail order (the parent load before the hero-pos loads, base still live). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern char g_hero_l20_extra_state[];
 
-typedef struct { char pad[0x80]; float pos[4]; } HeroView;
-extern HeroView g_hero_state;
 
 extern float g_yeedil_camera_small_angle __attribute__((sda));
 extern float g_yeedil_camera_angle __attribute__((sda));
@@ -49,8 +48,8 @@ void yeedil_boss_update_camera(Moby *moby)
         cursor = st;
         p = (float *)(st + 0x160);
     }
-    angle_to_hero = fast_arc_tan(moby->position[0] - g_hero_state.pos[0],
-                      moby->position[1] - g_hero_state.pos[1]);
+    angle_to_hero = fast_arc_tan(moby->position[0] - g_hero.motion.pos[0],
+                      moby->position[1] - g_hero.motion.pos[1]);
     heading_x = p[0];
     cursor += 0x1C0;
     hero_heading = fast_arc_tan(heading_x, p[1]);

@@ -2,6 +2,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct EndakoObjectGroupVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} EndakoObjectGroupVars;
 
 /* func_L03_00421930 is defined in L03_00421930.c. */
 
@@ -33,7 +39,7 @@ extern s32 FastTweenColor(s32, s32, float);
 /* Fades a group of objects between two colours in a pulsing wave. */
 void object_group_pulse_colors(Moby *moby)
 {
-    u8 *state = moby->pvars;
+    EndakoObjectGroupVars *state = moby->pvars;
     u16 *p;
     Moby *member;
     u8 *member_vars;
@@ -43,8 +49,8 @@ void object_group_pulse_colors(Moby *moby)
         if (GROUP >= g_object_group_count[0] || g_entity_id_lists[GROUP] == 0 || GROUP == -1) {
             DeleteMoby(moby);
         } else {
-            *(f32 *)(state + 4) = -0.052359886f;
-            *(f32 *)(state + 8) = *(f32 *)(state + 8) * 0.017453294f;
+            state->unk_04 = -0.052359886f;
+            state->unk_08 = state->unk_08 * 0.017453294f;
             moby->update_dist = 0xFF;
             for (p = g_entity_id_lists[GROUP];
                  (GROUP & 0xFF) != 0xFF && GROUP <= g_object_group_count[0] && p != 0 &&
@@ -53,7 +59,7 @@ void object_group_pulse_colors(Moby *moby)
                 member = g_moby_record_base[0] + ((*p & 0x7FFF) << 8);
                 if (member == 0)
                     break;
-                member->flags |= 0x10;
+                member->flags |= MOBY_GLOWS;
                 member_vars = member->pvars;
                 *(s32 *)(member_vars + 4) = 0x80A0A0A0;
                 *(s32 *)(member_vars + 8) = 0x80000000;
@@ -73,7 +79,7 @@ void object_group_pulse_colors(Moby *moby)
             if (member == 0)
                 break;
             member_vars = member->pvars;
-            *(f32 *)(member_vars + 0xC) = FastAddRotations(*(f32 *)(member_vars + 0xC), *(f32 *)(state + 4));
+            *(f32 *)(member_vars + 0xC) = FastAddRotations(*(f32 *)(member_vars + 0xC), state->unk_04);
             member->glow_color =
                 FastTweenColor(*(s32 *)(member_vars + 4), *(s32 *)(member_vars + 8),
                               FastSin(*(f32 *)(member_vars + 0xC)) * 0.5f + 0.5f);

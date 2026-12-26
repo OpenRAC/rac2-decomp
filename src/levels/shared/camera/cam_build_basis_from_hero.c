@@ -1,14 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
-/* Partial resident state, through the last byte read here. */
-typedef struct {
-    u8 unknown0000[0x2290];
-    u8 *active;
-    u8 unknown2294[0x20];
-    u8 mode;
-} ResidentState;
-extern ResidentState g_hero_state;
-extern u8 g_hero_position[];
 extern void *g_camera_control_ptr;
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
@@ -24,15 +17,15 @@ void cam_build_basis_from_hero(u8 *owner)
     Quad scaled;
     u8 mode;
     void *basis;
-    vec_scale_to_length(&direction, g_hero_state.active + 0xE0, 1.0f);
-    mode = g_hero_state.mode;
-    if (mode == 2)
+    vec_scale_to_length(&direction, g_hero.moby->rot_rows[2], 1.0f);
+    mode = g_hero.vehicle_mode;
+    if (mode == HERO_AS_GIANT_CLANK)
         FastVecScale(&scaled, &direction, 9.5f);
-    else if (mode == 1)
+    else if (mode == HERO_AS_CLANK)
         FastVecScale(&scaled, &direction, 0.75f);
     else
         FastVecScale(&scaled, &direction, 1.6f);
-    FastVecAdd(owner + 0x30, g_hero_position, &scaled);
+    FastVecAdd(owner + 0x30, g_hero.motion.pos, &scaled);
     basis = g_camera_control_ptr;
     qcopy(owner + 0x20, &direction);
     FastVecCross(owner + 0x10, basis, &direction);

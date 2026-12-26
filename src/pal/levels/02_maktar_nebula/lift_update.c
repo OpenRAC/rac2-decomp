@@ -1,19 +1,10 @@
 /* func_PAL_L02_00417A48, the PAL copy of func_L02_00412D50: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L00_002C42E0 becomes func_PAL_L00_002C4480; rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L02_00413730 becomes func_PAL_L02_00418428. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 quad; float f[4]; } LiftVector;
-typedef struct {
-    u8 pad0[0x80];
-    float position[4];
-    u8 pad90[0x33C - 0x90];
-    u8 *lift;
-    s32 active;
-    u8 pad344[0x22B6 - 0x344];
-    u8 boarding;
-} LiftHero;
-extern LiftHero g_hero_state;
 typedef struct {
     u8 pad0[0x60];
     s32 launch_nodes[2];
@@ -129,7 +120,7 @@ void lift_l02_update_pal(Moby *object)
             }
             object->collision = 0;
             {
-                s16 flags = (object->flags | 0x41) & 0xEFFF;
+                s16 flags = (object->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
                 object->flags = flags;
             }
             moby_set_state(object, 4, -1);
@@ -146,9 +137,9 @@ void lift_l02_update_pal(Moby *object)
         if (g_moby_group_flags[state->flag + (g_current_map_index[0] << 4)] & 0x80) {
             scale_vector(&delta, object, 0.0009765625f);
             if (fast_bsphere_check(&delta, 64.0f) == -1) {
-                s16 flags = (object->flags & 0xFFBE) | 0x1000;
+                s16 flags = (object->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
                 object->flags = flags;
-                object->collision = *(u32 *)(object->pclass + 0x10);
+                object->collision = object->pclass->collision;
                 moby_set_state(object, 1, -1);
             }
         }
@@ -159,28 +150,28 @@ void lift_l02_update_pal(Moby *object)
             DeleteMoby(object);
             return;
         }
-        if (g_hero_state.lift == object && g_hero_state.active) {
-            FastVecSub(&delta, g_hero_state.position, object->position);
+        if (g_hero.ground_moby == object && g_hero.grounded_frames) {
+            FastVecSub(&delta, (&g_hero.motion), object->position);
             point.quad = 0;
             point.f[0] = -1.2f;
             point.f[2] = -0.69f;
             matrix_mul_vec3(&point, &point, object->rot_rows);
             FastVecAdd(&point, &point, object->position);
-            FastVecSub(&aim, &point, g_hero_state.position);
+            FastVecSub(&aim, &point, (&g_hero.motion));
             distance = vec_length_xy(&aim);
             vec_transform_by_object_or_given((char *)object, (char *)&delta, (char *)&delta, 0);
             if (delta.f[2] < -0.6f) {
                 STUB_printf(g_str_lift_distance, __extendsfdf2(distance));
-                hero_l00_set_move_state_pal(0x6F, 1);
+                hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
                 moby_set_state(object, 2, -1);
             }
         } else if ((g_frame_l02_counter[0] & 0x3F) == 0) {
             float current;
             side = (state->side + 1) & 1;
             record = &g_matrix_l02_record_table[state->stops[side]];
-            distance = vec_distance_xy(g_hero_state.position, &record->position);
+            distance = vec_distance_xy((&g_hero.motion), &record->position);
             record = &g_matrix_l02_record_table[state->stops[state->side]];
-            current = vec_distance_xy(g_hero_state.position, &record->position);
+            current = vec_distance_xy((&g_hero.motion), &record->position);
             if (distance < current) {
                 s32 index;
                 state->side = side;
@@ -197,7 +188,7 @@ void lift_l02_update_pal(Moby *object)
         LiftNode *record;
         s32 count;
         u32 layer;
-        if (g_hero_state.active == 0) {
+        if (g_hero.grounded_frames == 0) {
             cam_set_mode_state(0);
             break;
         }
@@ -209,7 +200,7 @@ void lift_l02_update_pal(Moby *object)
             matrix_mul_vec3(&delta, &delta, object->rot_rows);
             FastVecAdd(&delta, &delta, object->position);
             hero_start_target_state(&delta, 0, object->rot[2]);
-            g_hero_state.boarding = 1;
+            g_hero.force_wrench = 1;
             PlayMobySound(1, 0, (char *)object);
             if (object->next_seq)
                 anim_start_blended_pal(object, 0, 0, 37);
@@ -232,10 +223,10 @@ void lift_l02_update_pal(Moby *object)
         qcopy_nc(&point, g_camera_l02_position);
         point.f[2] += 0.020000001f;
         qcopy_nc(&aim, (g_camera_l02_position + 0x10));
-        distance = vec_distance_xy(&point, g_hero_state.position);
-        target = fast_arc_tan(distance, g_hero_state.position[2] - point.f[2]);
+        distance = vec_distance_xy(&point, (&g_hero.motion));
+        target = fast_arc_tan(distance, g_hero.motion.pos[2] - point.f[2]);
         StepAngleTowardTarget(aim.f + 1, 0, -target, 0.015707966f);
-        target = fast_arc_tan(g_hero_state.position[0] - point.f[0], g_hero_state.position[1] - point.f[1]);
+        target = fast_arc_tan(g_hero.motion.pos[0] - point.f[0], g_hero.motion.pos[1] - point.f[1]);
         StepAngleTowardTarget(aim.f + 2, 0, target, 0.031415932f);
         object_copy_vector_to_selected(&point);
         cam_set_state_rotation(&aim);
@@ -252,7 +243,7 @@ void lift_l02_update_pal(Moby *object)
                 s32 slot;
                 u8 *sound_record;
                 if ((u16)ticks == 37)
-                    hero_l00_set_move_state_pal(0x6F, 1);
+                    hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
                 slot = state->sound;
                 sound_record = (u8 *)&g_sound_state[slot];
                 if (*(u8 **)(sound_record + 0x88) != object || !sound_record[0x74])
@@ -261,7 +252,7 @@ void lift_l02_update_pal(Moby *object)
         }
         if (g_grab_highlight_level[0] >= 1.0f) {
             s32 slot;
-            hero_l00_set_move_state_pal(0, 1);
+            hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
             slot = state->sound;
             if (slot != -1) {
                 u8 *sound_record = (u8 *)&g_sound_state[slot];

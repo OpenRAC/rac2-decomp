@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern u8 *D_L23_001B1484_2;
 extern s32 g_enemy_charged_shot_moby __attribute__((sda));
 extern s32 g_hero_charged_shot_moby __attribute__((sda));
-extern s32 g_hero_moby __attribute__((nosda));
 extern s32 g_counter_effect_active __attribute__((sda));
 extern s16 g_effect_sound_handle_a __attribute__((sda));
 extern s16 g_effect_sound_handle_b __attribute__((sda));

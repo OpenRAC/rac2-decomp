@@ -34,7 +34,7 @@ char *debris_l20_spawn_piece_pal(char *parent, char *position, char *rotation, c
         state = debris->pvars;
         moby_init_child_from_parent(debris, parent);
         value = math_random_float_range(g_debris_l20_scale_min, g_debris_l20_scale_max);
-        debris->scale = *(float *)(debris->pclass + 0x24) * value;
+        debris->scale = debris->pclass->scale * value;
         qcopy(debris->position, position);
         qcopy(debris->rot, rotation);
         qcopy(state, velocity);

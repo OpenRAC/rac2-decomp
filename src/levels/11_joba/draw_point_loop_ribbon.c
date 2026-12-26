@@ -1,6 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawPointLoopRibbonVars {
+    /* 0x00 */ u8 pad_00[0xD0];
+    /* 0xD0 */ f32 unk_D0;
+    /* 0xD4 */ f32 unk_D4;
+    /* 0xD8 */ f32 unk_D8;
+    /* 0xDC */ f32 unk_DC;
+    /* 0xE0 */ u8 pad_E0[0xDC];
+    /* 0x1BC */ f32 unk_1BC;
+    /* 0x1C0 */ u8 pad_1C0[0x8];
+    /* 0x1C8 */ s32 unk_1C8;
+} DrawPointLoopRibbonVars;
+
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { Vec pos[4]; u32 color[4]; float uv[4][2]; u64 gs[4]; } Quad;
 extern u64 GetEffectTextureDescriptor(int);
@@ -42,11 +55,11 @@ void DrawPointLoopRibbon(Moby *moby) {
     int i, j;
     int next_i;
     float *pos1, *pos2, *pos3;
-    char *state = moby->pvars;
+    DrawPointLoopRibbonVars *state = moby->pvars;
     char *points;
     float height;
     float depth;
-    if (*(float *)(state + 0x1BC) < g_quad_min_progress) return;
+    if (state->unk_1BC < g_quad_min_progress) return;
     quad.gs[1] = GetEffectTextureDescriptor(g_effect_l11_texture_id);
     pos1 = quad.pos[1];
     pos2 = quad.pos[2];
@@ -62,8 +75,8 @@ void DrawPointLoopRibbon(Moby *moby) {
     quad.gs[3] |= (u64)g_effect_quad_gs_bits_d << 6;
     quad.gs[3] |= (u64)g_effect_quad_gs_bits_e << 32;
     height = g_quad_height_min[0] + (g_quad_height_max - g_quad_height_min[0]) *
-        (*(float *)(state + 0x1BC) / g_ribbon_scale_target_a);
-    points = g_path_l11_table[*(int *)(state + 0x1C8)];
+        (state->unk_1BC / g_ribbon_scale_target_a);
+    points = g_path_l11_table[state->unk_1C8];
     for (i = 0; i < *(int *)points - 1; i = next_i) {
         mask = 0xFFFFFF;
         qcopy(quad.pos[0], points + (i * 16 + 0x20));
@@ -84,8 +97,8 @@ void DrawPointLoopRibbon(Moby *moby) {
             int index = FloatToInt(quad.uv[j][1] + 0.2f);
             float alpha;
             u32 tex_color;
-            quad.uv[j][0] = g_quad_uv_corner_table[j][0] + *(float *)(state + 0xD8);
-            alpha = FastSin(*(float *)(state + 0xD0) * 3.1415927410125732f);
+            quad.uv[j][0] = g_quad_uv_corner_table[j][0] + state->unk_D8;
+            alpha = FastSin(state->unk_D0 * 3.1415927410125732f);
             tex_color = g_effect_tex_color_table[index];
             quad.color[j] = FastTweenColor(tex_color & mask, tex_color, alpha);
         }
@@ -94,8 +107,8 @@ void DrawPointLoopRibbon(Moby *moby) {
             int index = FloatToInt(quad.uv[j][1] + 0.2f);
             float alpha;
             u32 tex_color;
-            quad.uv[j][0] = g_quad_uv_corner_table[j][0] + *(float *)(state + 0xDC);
-            alpha = FastSin(*(float *)(state + 0xD4) * 3.1415927410125732f);
+            quad.uv[j][0] = g_quad_uv_corner_table[j][0] + state->unk_DC;
+            alpha = FastSin(state->unk_D4 * 3.1415927410125732f);
             tex_color = g_effect_tex_color_table[index];
             quad.color[j] = FastTweenColor(tex_color & 0xFFFFFF, tex_color, alpha);
         }
@@ -118,8 +131,8 @@ void DrawPointLoopRibbon(Moby *moby) {
         int index = FloatToInt(quad.uv[j][1] + 0.2f);
         float alpha;
         u32 tex_color;
-        quad.uv[j][0] = g_quad_uv_corner_table[j][0] + *(float *)(state + 0xD8);
-        alpha = FastSin(*(float *)(state + 0xD0) * 3.1415927410125732f);
+        quad.uv[j][0] = g_quad_uv_corner_table[j][0] + state->unk_D8;
+        alpha = FastSin(state->unk_D0 * 3.1415927410125732f);
         tex_color = g_effect_tex_color_table[index];
         quad.color[j] = FastTweenColor(tex_color & 0xFFFFFF, tex_color, alpha);
     }
@@ -128,8 +141,8 @@ void DrawPointLoopRibbon(Moby *moby) {
         int index = FloatToInt(quad.uv[j][1] + 0.2f);
         float alpha;
         u32 tex_color;
-        quad.uv[j][0] = g_quad_uv_corner_table[j][0] + *(float *)(state + 0xDC);
-        alpha = FastSin(*(float *)(state + 0xD4) * 3.1415927410125732f);
+        quad.uv[j][0] = g_quad_uv_corner_table[j][0] + state->unk_DC;
+        alpha = FastSin(state->unk_D4 * 3.1415927410125732f);
         tex_color = g_effect_tex_color_table[index];
         quad.color[j] = FastTweenColor(tex_color & 0xFFFFFF, tex_color, alpha);
     }

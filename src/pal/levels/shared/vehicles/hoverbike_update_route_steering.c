@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* func_PAL_L04_00417CB0, the PAL copy of func_L04_004135B8: the same C, where the 60 Hz lateral timer
  * x * 60.0f becomes (x * 300.0f + 2.0f) * 0.16666667f. */
@@ -16,11 +17,6 @@ typedef struct {
 } RouteState1006;
 
 
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define P(p,o) (*(void **)((char *)(p)+(o)))
-#define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
-#define H(p,o) (*(short *)((char *)(p)+(o)))
 
 extern int g_race_bike_mode __attribute__((sda));
 extern int g_current_lap;
@@ -41,12 +37,12 @@ extern void anim_sample_key_track(float,float,void *,void *,void *,void *);
 extern void add_vectors(void *,void *,void *);
 
 /* Advance the sampled route and update its bounded lateral offset. */
-void hoverbike_update_route_steering_pal(char *moby,RouteState1006 *s) {
+void hoverbike_update_route_steering_pal(Moby *moby,RouteState1006 *s) {
  int old,i; float d,t; float v[4] __attribute__((aligned(16))); float out[4] __attribute__((aligned(16)));
  update_linked_route_selection_pal(moby);
  s->progress=UpdateNearestRoutePoint(moby,s,&s->path_index,&s->point_index,g_current_lap,g_race_bike_mode);
  old=s->route_index;
- d=vec_distance_xy(&s->route_pos[0],moby+0x10);
+ d=vec_distance_xy(&s->route_pos[0],moby->position);
  if (g_race_bike_mode ? d<20.0f : d<5.0f) {
   s->distance+=(g_race_bike_mode ? 20.0f:5.0f)-d;
   if (s->distance>s->route->points[0][3]*IntToFloat(s->route->count))
@@ -56,8 +52,8 @@ void hoverbike_update_route_steering_pal(char *moby,RouteState1006 *s) {
   anim_sample_key_track(s->distance,s->route->points[0][3],s->route,&s->route_index,&s->fraction,s->route_pos);
  }
  {
-  t=fast_arc_tan(s->route_pos[0]-F(moby,0x10),s->route_pos[1]-F(moby,0x14));
-  if(FastDiffRots(F(moby,0xf8),t)>1.0471977f) {
+  t=fast_arc_tan(s->route_pos[0]-moby->position[0],s->route_pos[1]-moby->position[1]);
+  if(FastDiffRots(moby->rot[2],t)>1.0471977f) {
    t=IntToFloat(FindNearestRoutePointIndex(moby,s->route,0))*s->route->points[0][3];
    s->distance=t+(g_race_bike_mode?20.0f:5.0f);
    anim_sample_key_track(s->distance,s->route->points[0][3],s->route,&s->route_index,&s->fraction,s->route_pos);
@@ -78,8 +74,8 @@ void hoverbike_update_route_steering_pal(char *moby,RouteState1006 *s) {
   if(s->lateral<-1.5f) s->lateral=-1.5f;
   s->lateral_timer=FloatToInt((math_random_float_range(3.0f,6.0f)*300.0f+2.0f)*0.16666667f);
  }
- v[0]=FastCos(FastAddRotations(F(moby,0xf8),1.5707965f))*s->lateral*0.15f;
- v[1]=FastSin(FastAddRotations(F(moby,0xf8),1.5707965f))*s->lateral*0.15f;
+ v[0]=FastCos(FastAddRotations(moby->rot[2],1.5707965f))*s->lateral*0.15f;
+ v[1]=FastSin(FastAddRotations(moby->rot[2],1.5707965f))*s->lateral*0.15f;
  v[2]=0;
  add_vectors(out,s->route_pos,v);
 }

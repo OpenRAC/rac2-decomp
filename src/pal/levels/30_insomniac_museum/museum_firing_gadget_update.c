@@ -2,7 +2,9 @@
 
 #include "common.h"
 #include "structs/moby.h"
-extern char g_gadget_position[] __attribute__((sda)), g_gadget_rotation[] __attribute__((sda)), g_hero_position[];
+#include "structs/hero.h"
+extern char g_gadget_position[] __attribute__((sda));
+extern char g_gadget_rotation[] __attribute__((sda));
 extern float g_gadget_aim_offset[] __attribute__((sda));
 extern float g_museum_gadget_move_scale __attribute__((sda));
 extern float g_museum_gadget_lift_speed __attribute__((sda));
@@ -29,7 +31,7 @@ void museum_firing_gadget_update_pal(Moby *obj) {
     switch(obj->state) {
     case 0:
         obj->update_dist=255; moby_set_state(obj,1,-1);
-        obj->flags|=0x100;
+        obj->flags|=MOBY_OWN_MATRIX;
         qcopy(g_gadget_position,obj->position); qcopy(g_gadget_rotation,obj->rot);
         vec_clear_128(g_gadget_aim_offset); g_gadget_aim_offset[2]=0.4f;
         break;
@@ -37,7 +39,7 @@ void museum_firing_gadget_update_pal(Moby *obj) {
         if(moby_get_hit(obj,0x10000,0)) {
             float frame_time=0.020000001f;
             float angle_scale;
-            FastVecSub(fx.v,obj->position,g_hero_position);
+            FastVecSub(fx.v,obj->position,g_hero.motion.pos);
             angle_scale=0.0003490659f;
             vec_set_length_xy(fx.v,fx.v,g_museum_gadget_move_scale*frame_time);
             fx.v[2]=g_museum_gadget_lift_speed*frame_time;
@@ -56,9 +58,9 @@ void museum_firing_gadget_update_pal(Moby *obj) {
     case 3:
         if(obj->alpha<2) {
             qcopy(obj->position,g_gadget_position); euler_rotation_basis(obj->rot_rows,g_gadget_rotation);
-            obj->alpha=128; obj->collision=*(int *)(obj->pclass+0x10); moby_set_state(obj,1,-1);
+            obj->alpha=128; obj->collision=obj->pclass->collision; moby_set_state(obj,1,-1);
         } else obj->alpha-=2;
         break;
     }
-    obj->hit_slot=255;
+    obj->hit_slot=MOBY_NO_HIT;
 }

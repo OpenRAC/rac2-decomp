@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef struct ProjectileData ProjectileData;
 typedef struct ProjectileObject {
@@ -178,13 +179,6 @@ void homing_projectile_update_pal(ProjectileObject *obj)
 
 extern s32 func_2F4BE0(f32);
 extern u16 g_homing_trail_value __attribute__((sda));
-typedef struct {
-    u8 pad0[0x188c];
-    void *aim;
-    u8 pad1890[0xa00];
-    ProjectileObject *moby;
-    s32 state;
-} Hero;
 extern ProjectileObject *ref_L22_0039CDC0_0(s32);
 extern void ref_L22_0039CDC0_1(void *, void *);
 extern void ref_L22_0039CDC0_2(void *, void *, f32);
@@ -200,7 +194,6 @@ extern s32 ref_L22_0039CDC0_11(s32, s32, void *);
 extern f32 g_homing_projectile_scale __attribute__((sda));
 extern f32 g_homing_dot_threshold __attribute__((sda));
 extern ProjectileObject *g_homing_fallback_target[] __attribute__((sda));
-extern Hero g_hero_state;
 extern Quad g_homing_projectile_aim __attribute__((sda));
 
 /* Spawns a class-0x100 moby at `position` with the owner's orientation and a 150-frame
@@ -247,7 +240,7 @@ ProjectileObject *homing_projectile_spawn_pal(ProjectileObject *owner, Quad *pos
                 data->mode = 0;
             }
         }
-        if (owner == g_hero_state.moby)
+        if (owner == g_hero.moby)
             data->player = 1;
         if (!data->mode && data->target) {
             ref_L22_0039CDC0_2(&offset, &data->target->basis[2], 5.0f);
@@ -268,16 +261,16 @@ ProjectileObject *homing_projectile_spawn_pal(ProjectileObject *owner, Quad *pos
                 reject = 1;
             qcopy(&facing, &obj->basis[0]);
             dot = ref_L22_0039CDC0_10(&direction, &facing);
-            if ((owner == g_hero_state.moby && !data->target->targetable)
+            if ((owner == g_hero.moby && !data->target->targetable)
                 || dot < g_homing_dot_threshold || distance > 50.0f || reject)
                 data->target = 0;
-            if (owner == g_hero_state.moby) {
+            if (owner == g_hero.moby) {
                 if (data->target) {
-                    g_hero_state.aim = &data->direction;
-                } else if (g_hero_state.state == 0x5b) {
+                    g_hero.unk_188C = &data->direction;
+                } else if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP) {
                     qcopy(&g_homing_projectile_aim, &owner->basis[2]);
                     ref_L22_0039CDC0_2(&g_homing_projectile_aim, &g_homing_projectile_aim, -1.0f);
-                    g_hero_state.aim = &g_homing_projectile_aim;
+                    g_hero.unk_188C = &g_homing_projectile_aim;
                     qcopy(&data->direction, &g_homing_projectile_aim);
                     data->mode = 0;
                     data->target = (ProjectileObject *)1;

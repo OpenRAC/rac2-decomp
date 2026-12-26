@@ -25,6 +25,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyDrawVars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s32 unk_2C;
+} MobyDrawVars;
+
 extern void ref_L00_0040B330_00(void *, void *);
 extern void ref_L00_0040B330_01(void *, s32);
 extern void ref_L00_0040B330_02(void *, s32, f32, s32, s32, f32);
@@ -34,10 +40,10 @@ extern s8 g_moby_glow_beam_paths[];
 /* Draws the object's glow: a quad at its position and a tapered beam along the path its private data picks. */
 void moby_draw_glow_beam(Moby *moby) {
     s8 beam_origin[0x10];
-    s8 *vars;
+    MobyDrawVars *vars;
 
     vars = moby->pvars;
     ref_L00_0040B330_00(moby, beam_origin);
     ref_L00_0040B330_01(beam_origin, g_moby_glow_beam_color);
-    ref_L00_0040B330_02(beam_origin, (*(s32 *)(vars + 0x2C) << 6) + (s32)g_moby_glow_beam_paths, 0.0f, g_moby_glow_beam_color, 4, 0.25f);
+    ref_L00_0040B330_02(beam_origin, (vars->unk_2C << 6) + (s32)g_moby_glow_beam_paths, 0.0f, g_moby_glow_beam_color, 4, 0.25f);
 }

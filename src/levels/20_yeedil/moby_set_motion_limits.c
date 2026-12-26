@@ -1,6 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilMobySetVars {
+    /* 0x00 */ u8 pad_00[0x84];
+    /* 0x84 */ f32 range;
+} YeedilMobySetVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilPartAddVars {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ f32 u_offset;
+} YeedilPartAddVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_moby_glow_trail_texture __attribute__((sda));
@@ -39,13 +51,13 @@ void moby_set_motion_limits(char *moby) {
 
 /* Sets the motion limits of a moby like the function above, and also stores an extra range value. */
 void moby_set_motion_limits_range(Moby *moby, float range) {
-    char *state = moby->pvars;
+    YeedilMobySetVars *state = moby->pvars;
 
     moby_set_controller_speed_limits(moby, g_motion_range_accel * 0.000277777785f,
                   g_motion_range_speed * 0.0166666675f,
                   g_motion_range_small_angle * 4.84813745e-06f,
                   g_motion_range_angle * 0.000290888245f);
-    *(float *)(state + 0x84) = range;
+    state->range = range;
 }
 
 /* Turns a point from the moby's own space into world space by rotating it and adding the moby position. */
@@ -61,12 +73,12 @@ extern void DrawTaperedBeam(TI128 *, char *, int, int, float, float);
 /* Leaves a short glowing trail behind a moving moby. */
 void part_add_moby_glow_trail(Moby *moby) {
     TI128 position;
-    char *state = moby->pvars;
+    YeedilPartAddVars *state = moby->pvars;
 
     part_draw_glow_quad(moby->position, g_moby_glow_trail_texture);
     position = *(TI128 *)moby->position;
-    DrawTaperedBeam(&position, state + 0x10, g_moby_glow_trail_texture, 3,
-                      *(float *)(state + 0x74), 0.25f);
+    DrawTaperedBeam(&position, (char *)state + 0x10, g_moby_glow_trail_texture, 3,
+                      *(float *)((char *)state + 0x74), 0.25f);
 }
 
 extern float g_moby_smooth_value __attribute__((sda));

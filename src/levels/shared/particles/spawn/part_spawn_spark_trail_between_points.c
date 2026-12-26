@@ -1,6 +1,7 @@
 #include "structs/particle.h"
 #include "names.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "structs/particles/spark.h"
 #include "vector_math.h"
 
@@ -20,7 +21,6 @@ extern Particle *part_spawn_cloud(void *position, void *velocity, int life, int 
                                   float carry);
 extern Particle *part_spawn_spark(void *position, void *velocity, unsigned int color, int end_color, int life,
                                   int has_trail, int texture, int blend, int position_w, float size);
-extern Vec g_hero_state_block; /* the hero's up direction */
 extern u8 *g_part_tex_l00_by_type[]; /* the pictures of each particle type */
 
 /* KEPT: through a pointer: only then does retail's conditional move come out, with 64 loaded inside the loop. */
@@ -58,7 +58,7 @@ void part_spawn_spark_trail_between_points(Moby *moby, Vec *from, Vec *to)
         do {
             spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
             down_speed = -(math_random_float_range(0.1f, 0.2f) * 0.016666668f /* 1 / 60 */);
-            FastVecScale(&velocity, &g_hero_state_block, down_speed);
+            FastVecScale(&velocity, ((Vec *)g_hero.gravity_dir), down_speed);
             life = math_random_int_range(30, 45);
             size_step = -math_random_float_range(500.0f, 1000.0f);
             pick_alpha(&alpha);

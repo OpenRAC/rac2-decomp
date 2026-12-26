@@ -2,6 +2,7 @@
 /* Advances the phase and restores the complete saved position before the height update. */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/yeedil_turret.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -16,16 +17,16 @@ extern void turret_turn_toward_target(char *);
 
 /* Ends each turret frame: counts the frame, bobs the turret up and down, and turns its aim. */
 void turret_update_bob_aim(Moby *moby) {
-    char *state = moby->pvars;
+    YeedilTurretVars *state = moby->pvars;
     u16 frame = moby->state_time;
     float phase;
 
     moby->state_time = frame + 1;
     if (moby->in_view) {
-        qcopy(moby->position, (state + 0x180));
+        qcopy(moby->position, state->unk_180);
         phase = g_turret_bob_phase;
-        phase = FastAddRotations(*(float *)(state + 0x1A0), phase * 0.000290888245f);
-        *(float *)(state + 0x1A0) = phase;
+        phase = FastAddRotations(state->phase, phase * 0.000290888245f);
+        state->phase = phase;
         phase = FastSin(phase);
         {
             float amount = g_turret_bob_amount;

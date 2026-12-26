@@ -67,7 +67,7 @@ typedef struct {
 extern MissionState g_gorn_challenge_vars;
 extern MissionSlot g_weapon_l15_table[];
 extern SaveGame g_game_flag_table;
-extern Hero g_hero_state;
+extern Hero g_hero;
 extern Moby *g_moby_base;
 extern s32 g_gorn_timer_start_value;
 extern s32 g_gorn_timer_limit_value;
@@ -192,8 +192,8 @@ void UpdateGornController(Moby *moby)
             g_gorn_cutscene_active_flag = 1;
         else
             g_gorn_cutscene_active_flag = 0;
-        if (g_hero_state.moby != 0)
-            g_hero_state.moby->flags |= 0x41;
+        if (g_hero.moby != 0)
+            g_hero.moby->flags |= 0x41;
         /* fall through */
     case 1: {
         /* One 1 for the stores and the test below: literal 1s compile differently. */

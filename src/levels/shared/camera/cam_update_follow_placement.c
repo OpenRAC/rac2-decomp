@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int CameraQuad __attribute__((mode(TI)));
 typedef union { CameraQuad q; float f[4]; } CameraVector;
-extern unsigned char g_hero_state[];
 extern void FastVecScale(void *, void *, float);
 extern void transform_vector(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -16,16 +16,16 @@ void cam_update_follow_placement(unsigned char *camera)
     CameraVector up;
     unsigned char *direction;
     unsigned char *state;
-    FastVecScale(matrix, g_hero_state, -1.0f);
-    FastVecScale(matrix + 1, g_hero_state + 0x10, -1.0f);
-    qcopy(matrix + 2, g_hero_state + 0x20);
-    qcopy(matrix + 3, g_hero_state + 0x80);
+    FastVecScale(matrix, &g_hero, -1.0f);
+    FastVecScale(matrix + 1, &g_hero.rot_matrix[4], -1.0f);
+    qcopy(matrix + 2, &g_hero.rot_matrix[8]);
+    qcopy(matrix + 3, g_hero.motion.pos);
     direction = *(unsigned char **)(camera + 0x70) + 0x70;
     transform_vector(camera + 0x30, direction, matrix);
-    FastVecSub(direction, camera + 0x30, g_hero_state + 0x80);
+    FastVecSub(direction, camera + 0x30, g_hero.motion.pos);
     *(float *)(direction + 0x10) = vec_length_xy(direction);
     state = *(unsigned char **)(camera + 0x70);
-    qcopy(&position, g_hero_state + 0x80);
+    qcopy(&position, g_hero.motion.pos);
     position.f[2] += *(float *)(state + 0x90);
     up.q = 0;
     up.f[2] = 1.0f;

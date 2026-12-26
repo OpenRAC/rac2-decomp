@@ -1,18 +1,9 @@
 #include "common.h"
+#include "structs/hero.h"
 extern int g_current_map_index;
 extern u8 g_inventory_have_flags;
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
-typedef struct {
-    char pad0[0x212];
-    u16 action, mode;
-    char pad216[0x126];
-    char *attached;
-    char pad340[0xE];
-    s16 animation;
-} RouteHero;
-extern RouteHero g_hero_state;
-extern char g_hero_position[];
 extern int g_pad_held_flags NOT_SDA;
 extern int currentLevelGp SDATA(D_001A79F0);
 extern int g_route_state_value __attribute__((sda));
@@ -140,7 +131,7 @@ void UpdateRouteMoby(char *moby)
         if (!(g_moby_group_flags[B(moby,0xB0)+(currentLevelGp<<4)]&0x80)) break;
         for(i=0;i<5;i++) {
             if(st->trigger[i]==-1 && st->forcedRoute!=i) continue;
-            if(!IsPointInCuboid(g_hero_position,st->trigger[i]) && st->forcedRoute!=i) continue;
+            if(!IsPointInCuboid(&g_hero.motion,st->trigger[i]) && st->forcedRoute!=i) continue;
             I(moby,0x98)=I(*(char **)(moby+0x24),0x10);
             if(st->approach[i]!=-1) {
                 rot[2]=fast_arc_tan(F(g_path_list[st->approach[i]],0x20)-F(moby,0x10),F(g_path_list[st->approach[i]],0x24)-F(moby,0x14));
@@ -170,7 +161,7 @@ void UpdateRouteMoby(char *moby)
         MobySpringTurn(moby,&st->yawRate,fast_arc_tan(F(g_path_list[st->depart[M->route]],0x20)-F(moby,0x10),F(g_path_list[st->depart[M->route]],0x24)-F(moby,0x14)),0.000581776490435f,0.000581776490435f,0.0203621778637f);
         math_approach_target_with_direction_mode(moby+0xF4,0,&st->pitchRate,g_path_pitch_rate*0.000004848137291264255f,g_path_pitch_rate*0.000004848137291264255f,0.20943954586982727f,0);
         math_approach_target_with_direction_mode(moby+0xF0,0,&st->rollRate,g_path_roll_rate*0.000004848137291264255f,g_path_roll_rate*0.000004848137291264255f,0.20943954586982727f,0);
-        if(g_hero_state.attached==moby && !g_hero_state.animation) {
+        if(g_hero.ground_moby==moby && !g_hero.air_frames) {
             hud_show_event_notice(moby,M->route);
             if((g_pad_held_flags&16) && g_route_state_value==8) {
                 st->timer=0; M->state=5; st->moving=1;
@@ -179,7 +170,7 @@ void UpdateRouteMoby(char *moby)
         for(i=0;i<5;i++) {
             if(st->trigger[i]==-1 && st->forcedRoute!=i) continue;
             if(i==M->route) continue;
-            if(!IsPointInCuboid(g_hero_position,st->trigger[i]) && st->forcedRoute!=i) continue;
+            if(!IsPointInCuboid(&g_hero.motion,st->trigger[i]) && st->forcedRoute!=i) continue;
             I(moby,0x98)=I(*(char **)(moby+0x24),0x10);
             if(st->approach[i]!=-1) {
                 rot[2]=fast_arc_tan(F(g_path_list[st->approach[i]],0x20)-F(moby,0x10),F(g_path_list[st->approach[i]],0x24)-F(moby,0x14));
@@ -202,7 +193,7 @@ void UpdateRouteMoby(char *moby)
     case 4: M->state=5; break;
     case 5:
         if(hero_is_on_moby(moby)) {
-            g_hero_state.action=4; g_hero_state.mode=8;
+            g_hero.jump_lock_timer=4; g_hero.carried_timer=8;
             path_update_attached_point_table(moby);
         }
         if(moby_move_along_path(moby,st->depart[M->route],&st->pointIndex)) {
@@ -212,9 +203,9 @@ void UpdateRouteMoby(char *moby)
     case 6:
         math_approach_target_with_direction_mode(moby+0xF4,0,&st->pitchRate,g_path_pitch_rate*0.000004848137291264255f,g_path_pitch_rate*0.000004848137291264255f,0.20943954586982727f,0);
         math_approach_target_with_direction_mode(moby+0xF0,0,&st->rollRate,g_path_roll_rate*0.000004848137291264255f,g_path_roll_rate*0.000004848137291264255f,0.20943954586982727f,0);
-        if(st->back[M->route]!=-1 && fast_vec_dist(moby+0x10,g_hero_position)>15) {
+        if(st->back[M->route]!=-1 && fast_vec_dist(moby+0x10,g_hero.motion.pos)>15) {
             M->state=7; st->moving=1;
-        } else if(st->back[M->route]==-1 && vec_distance_xy(moby+0x10,g_hero_position)>5) M->state=1;
+        } else if(st->back[M->route]==-1 && vec_distance_xy(moby+0x10,g_hero.motion.pos)>5) M->state=1;
         break;
     case 7:
         if(moby_move_along_path(moby,st->back[M->route],&st->pointIndex)) {

@@ -1,6 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct TodanoGuardSprayVars {
+    /* 0x00 */ u8 pad_00[0x1A0];
+    /* 0x1A0 */ f32 unk_1A0[4];
+    /* 0x1B0 */ u8 pad_1B0[0x148];
+    /* 0x2F8 */ void *unk_2F8;
+} TodanoGuardSprayVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } V4;
 
@@ -15,8 +23,8 @@ extern char *part_spawn_scaling(void *, void *, s32, s32, s32, s32, s32, s32);
 void guard_spray_flame_sprites(Moby *moby)
 {
     V4 hand_a, hand_b, origin, offset;
-    char *vars = moby->pvars;
-    char *partner = *(char **)(vars + 0x2F8);
+    TodanoGuardSprayVars *vars = moby->pvars;
+    char *partner = vars->unk_2F8;
     s32 big_size, small_size, partner_state;
 
     if (partner != 0 && *(short *)(partner + 0xAA) == 0x114B /* moby class 4427 */) {
@@ -26,9 +34,9 @@ void guard_spray_flame_sprites(Moby *moby)
                 offset.q = 0;
                 offset.f[2] = -(math_random_float_range(partner, 1.7f, 3.0f) * 0.016666668f);
                 origin.q = offset.q;
-                FastVecAdd(&origin, &origin, vars + 0x1A0);
-                moby_transform_joint_to_world(*(char **)(vars + 0x2F8), 5, &hand_a);
-                moby_transform_joint_to_world(*(char **)(vars + 0x2F8), 6, &hand_b);
+                FastVecAdd(&origin, &origin, vars->unk_1A0);
+                moby_transform_joint_to_world(vars->unk_2F8, 5, &hand_a);
+                moby_transform_joint_to_world(vars->unk_2F8, 6, &hand_b);
                 if (g_frame_l12_counter[0] & 1) {
                     part_spawn_scaling(&hand_a, &origin, 0xCF0000FF, 0xCF, math_random_int_range(0x12, 0x16), 0x28, -10, 1);
                     part_spawn_scaling(&hand_b, &origin, 0xCF0000FF, 0xCF, math_random_int_range(0x12, 0x16), 0x28, -10, 1);

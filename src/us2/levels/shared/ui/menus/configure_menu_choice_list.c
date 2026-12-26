@@ -10,7 +10,7 @@ extern int ref_US2_L00_00345740_04[1] __attribute__((sda)), ref_US2_L00_00345740
 extern int ref_US2_L00_00345740_06[1] __attribute__((sda)), ref_US2_L00_00345740_08[1] __attribute__((sda));
 extern int ref_US2_L00_00345740_09[1] __attribute__((sda)), ref_US2_L00_00345740_10[1] __attribute__((sda));
 extern int ref_US2_L00_00345740_11[];
-extern unsigned char g_hero_state[];
+extern unsigned char g_hero[];
 extern int level_is_mode_twenty_five(void), level_is_mode_in_set(void), level_run_mode_update_zero(void), level_is_special_global_value(void), level_is_special_mode_active(void), level_get_global_word(void), stub_l00_return_one(void);
 extern int ref_US2_L00_00345740_07(void);
 extern void menu_set_word_4b8_us2(char *, int), menu_set_word_4bc_us2(char *, int), menu_load_sprites_from_values(char *, int *), menu_set_indexed_word_488_us2(char *, int, int), menu_page_set_labels_us2(char *, int, int *);
@@ -75,7 +75,7 @@ void ConfigureMenuChoiceList_l00_us2(void)
         menu_load_sprites_from_values((g_resident_data_base[0] + 0x39160), ref_US2_L00_00345740_01);
         { char *p = (g_resident_data_base[0] + 0x39160);
         *(int **)(p + 0x484) = ref_US2_L00_00345740_11;
-        if (g_hero_state[0x22B4] == 1) {
+        if (g_hero[0x22B4] == 1) {
             menu_set_indexed_word_488_us2(p, 0, 0);
             menu_set_indexed_word_488_us2((g_resident_data_base[0] + 0x39160), 1, 0);
             menu_set_indexed_word_488_us2((g_resident_data_base[0] + 0x39160), 2, 0);
@@ -95,7 +95,7 @@ void ConfigureMenuChoiceList_l00_us2(void)
             menu_set_word_4b8_us2((g_resident_data_base[0] + 0x39160), 0);
             menu_set_indexed_word_488_us2((g_resident_data_base[0] + 0x39160), 6, 0);
         }
-        if (g_hero_state[0x22B4] == 1) { char *p = (g_resident_data_base[0] + 0x39160); *(int *)(p + 0x4AC) = 3; }
+        if (g_hero[0x22B4] == 1) { char *p = (g_resident_data_base[0] + 0x39160); *(int *)(p + 0x4AC) = 3; }
         else { char *p = (g_resident_data_base[0] + 0x39160); *(int *)(p + 0x4AC) = 0; }
     }
     menu_choice_list_update_widgets_us2((g_resident_data_base[0] + 0x39160), 0);

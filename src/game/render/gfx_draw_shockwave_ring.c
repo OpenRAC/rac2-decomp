@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw4Vars {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ f32 unk_64;
+} GfxDraw4Vars;
+
 typedef unsigned int RenderQuad __attribute__((mode(TI)));
 typedef union { RenderQuad word; float v[4]; } RenderVector;
 typedef struct { float x, y, z, w; } RenderVec __attribute__((aligned(16)));
@@ -50,7 +56,7 @@ void gfx_draw_shockwave_ring(Moby *object)
     RenderPacket packet;
     RenderVec matrix[4];
     RenderVector up;
-    char *pvars;
+    GfxDraw4Vars *pvars;
     int face, corner, angle_index, vertex_index;
     long long gs_bits;
     float *u_coord, *v_coord, *uv;
@@ -88,14 +94,14 @@ void gfx_draw_shockwave_ring(Moby *object)
         for (corner = 0; corner < 4; corner++) {
             vertex_index = g_shockwave_ring_faces[face][corner][0];
             angle_index = g_shockwave_ring_faces[face][corner][1];
-            FastVecScale(&packet.vertex[corner], &g_shockwave_ring_vertices[vertex_index], *(float *)(pvars + 0x64) * 2.0f);
+            FastVecScale(&packet.vertex[corner], &g_shockwave_ring_vertices[vertex_index], pvars->unk_64 * 2.0f);
             transform_vector(&packet.vertex[corner], &packet.vertex[corner], matrix);
             gfx_world_to_screen_unit(&packet.vertex[corner], &packet.uv[corner][0], &packet.uv[corner][1]);
             wave_u = FastCos(g_ring_angle_table[angle_index][0]);
-            delta = wave_u * math_ease_out_quad((1.0f - *(float *)(pvars + 0x64) / g_shockwave_ring_duration) * 0.0125f);
+            delta = wave_u * math_ease_out_quad((1.0f - pvars->unk_64 / g_shockwave_ring_duration) * 0.0125f);
             *u_coord += delta;
             wave_v = FastSin(g_ring_angle_table[angle_index][0]);
-            scale = math_ease_out_quad((1.0f - *(float *)(pvars + 0x64) / g_shockwave_ring_duration) * 0.0125f);
+            scale = math_ease_out_quad((1.0f - pvars->unk_64 / g_shockwave_ring_duration) * 0.0125f);
             delta = -wave_v;
             delta *= scale;
             *v_coord += delta;

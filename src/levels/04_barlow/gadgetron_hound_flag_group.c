@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowEffectBurstVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} BarlowEffectBurstVars;
 
 extern u8 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
@@ -148,7 +153,7 @@ void conversation_clear_target_on_talk(Moby *object) {
    sets bit 2 of byte +0x1E of every entity of the group at +4 and calls func_0029F338. */
 void barlow_effect_burst_update(Moby *object)
 {
-    u8 *state = object->pvars;
+    BarlowEffectBurstVars *state = object->pvars;
     f32 A[4] __attribute__((aligned(16)));
     f32 B[4] __attribute__((aligned(16)));
     u16 *idPtr;
@@ -180,10 +185,10 @@ void barlow_effect_burst_update(Moby *object)
                       1, 0x810001);
         SpawnExplosionEffects(object, A, B, 0.0f, 0.0f, 5, 1, 1, 0.0f, 0.0f, 9.0f, 2.25f, -1, 0.0f, 0, 0, -1,
                       2, 0x810001);
-        if (*(s32 *)(state + 4) != 0) {
-            for (idPtr = g_light_id_lists[*(s32 *)(state + 4)];
+        if (state->unk_04 != 0) {
+            for (idPtr = g_light_id_lists[state->unk_04];
                  idPtr != 0 &&
-                 ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_light_id_lists[*(s32 *)(state + 4)]);
+                 ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_light_id_lists[state->unk_04]);
                  idPtr++) {
                 entity = g_light_record_table + ((*idPtr & 0x7FFF) << 5);
                 if (entity == 0)

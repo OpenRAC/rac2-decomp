@@ -1,10 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef unsigned int u32;
-typedef unsigned char u8;
-typedef int s32;
-typedef float f32;
 
 extern s32 g_player_bolts;
 extern s32 g_current_map_index __attribute__((sda));
@@ -25,14 +21,14 @@ extern void *part_spawn_ground_effect(void *, u32, u32, u32, s32, s32, s32, f32,
    the owner's flag is set or a counted owner is below the limit pointer, then plays the sound
    and throws two bursts of sparks from the object. */
 /* Adds the value of a collected bolt to the bolt total, plays a sound and sprays sparks. */
-void CollectBolts(u8 *obj) {
+void CollectBolts(Moby *obj) {
     f32 sparkDir[4];
     f32 sparkPos[4];
     s32 score;
     s32 sign;
     f32 sparkSpeed;
 
-    switch ((short)(*(unsigned short *)(obj + 0xAA) - 0xD)) {
+    switch ((short)((unsigned short)obj->oclass - 0xD)) {
     default:
     case 0:
         score = 1;
@@ -57,12 +53,12 @@ void CollectBolts(u8 *obj) {
         break;
     }
     g_player_bolts = g_player_bolts + score;
-    if (*(u8 *)(*(u8 **)(obj + 0x68) + 0x40) != 0 || (g_bolt_pickup_enabled != 0 && (u32)obj < g_moby_pool_end))
+    if (*(u8 *)(*(u8 **)((u8 *)obj + 0x68) + 0x40) != 0 || (g_bolt_pickup_enabled != 0 && (u32)obj < g_moby_pool_end))
         g_level_bolt_scores[g_current_map_index] += score;
     level_forward_value(0xB4);
     vec_random_direction(sparkDir, 0.011666666716337204f, 0.016666668f);
     FastVecScale(sparkPos, sparkDir, 10.0f);
-    FastVecAdd(sparkPos, sparkPos, obj + 0x10);
+    FastVecAdd(sparkPos, sparkPos, obj->position);
     sign = math_random_int_below(2);
     if (sign == 0)
         sign = sign - 1;

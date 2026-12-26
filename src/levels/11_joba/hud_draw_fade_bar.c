@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaHudDrawVars {
+    /* 0x00 */ u8 pad_00[0x1F4];
+    /* 0x1F4 */ u16 bar_y;
+} JobaHudDrawVars;
 
 extern u16 g_fade_bar_height_step __attribute__((sda));
 extern s32 g_fade_bar_color_a __attribute__((sda));
@@ -19,7 +24,7 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned lo
 /* Same body as func_L02_004002E0, with this function's own callees. */
 /* Draws a full-screen fade and a sweeping bar that follow a countdown timer. */
 void hud_draw_fade_bar(Moby *moby) {
-    char *state = moby->pvars;
+    JobaHudDrawVars *state = moby->pvars;
     s32 color;
     float fadeAmount;
     float screenHeight;
@@ -31,8 +36,8 @@ void hud_draw_fade_bar(Moby *moby) {
     short *screen;
 
     color = g_fade_bar_color_a;
-    *(u16 *)(state + 0x1F4) -= g_fade_bar_height_step;
-    fadeAmount = IntToFloat(*(u16 *)(state + 0x1F4));
+    state->bar_y -= g_fade_bar_height_step;
+    fadeAmount = IntToFloat(state->bar_y);
     screenHeight = (float)g_screen_adjust_offsets[0xA9];
     fadeAmount = fadeAmount / screenHeight;
     fadeAmount = fadeAmount * fadeAmount;
@@ -47,7 +52,7 @@ void hud_draw_fade_bar(Moby *moby) {
         AppendScreenRectPacket(0, 0, g_screen_adjust_offsets[0xA8], g_screen_adjust_offsets[0xA9], color, 0);
     VU1_addGSregister(0x42, 0x8000000044LL);
     screen = g_screen_adjust_offsets;
-    AppendScreenRectPacket(0, 0, screen[0xA8], *(s16 *)(state + 0x1F4), g_fade_bar_packet_arg, 0);
+    AppendScreenRectPacket(0, 0, screen[0xA8], (s16)state->bar_y, g_fade_bar_packet_arg, 0);
     texId = GetEffectTextureDescriptor(0x10);
     color = g_fade_bar_color_b;
     {
@@ -57,7 +62,7 @@ void hud_draw_fade_bar(Moby *moby) {
         color |= (s32)(fadeAmount * scale) << 24;
     }
     VU1_addGSregister(0x42, 0x8000000048LL);
-    barY = *(s16 *)(state + 0x1F4);
+    barY = (s16)state->bar_y;
     barHeight = screen[0xA9] - barY;
     if (g_fade_bar_max_height < barHeight)
         barHeight = g_fade_bar_max_height;

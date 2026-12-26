@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 extern int math_random_int_range(int, int);
@@ -13,11 +14,6 @@ extern float FastCos(float);
 extern float FastSin(float);
 extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(char *, char *);
-typedef struct {
-    char reserved_000[0x80];
-    float pos[4];
-} GameState;
-extern GameState g_hero_state;
 
 /* Moves an enemy along a wandering heading: picks new headings now and then, steers back toward its home point when too far, and turns away from the hero when near (PAL). Hand-adapted from func_002AE8C0. */
 void enemy_update_wander_heading_pal(Moby *enemy, char *wander, char *context)
@@ -55,13 +51,13 @@ void enemy_update_wander_heading_pal(Moby *enemy, char *wander, char *context)
     } else {
         float limit;
 
-        dist = vec_distance_xy(pos, g_hero_state.pos);
+        dist = vec_distance_xy(pos, (&g_hero.motion));
         limit = *(float *)(wander + 0x20);
         if (dist < limit) {
             dist = dist / limit;
             *(float *)(wander + 0x24) = math_move_angle_toward_target(*(float *)(wander + 0x24),
-                    fast_arc_tan(enemy->position[0] - g_hero_state.pos[0],
-                                  enemy->position[1] - g_hero_state.pos[1]), dist);
+                    fast_arc_tan(enemy->position[0] - g_hero.motion.pos[0],
+                                  enemy->position[1] - g_hero.motion.pos[1]), dist);
         }
     }
 }

@@ -2,6 +2,7 @@
  * D_PAL_001B16F8 from D_001A7904, and the locked sound can come from D_PAL_001A7988 (as v2.00's func_US2_L30_0040D208).
  * Each sound keeps its own call: jump2 cross-jumps them. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct { float acceleration, deceleration, speed; } MotionSettings_L13;
 typedef struct {
@@ -24,19 +25,11 @@ typedef struct {
     float fF8;                              /* 0xF8 */
     char padFC[4];
 } Ring_L13;
-typedef struct {
-    char pad0[0x33C];
-    Ring_L13 *target;                       /* 0x33C */
-    char pad340[0x34E - 0x340];
-    short busy;                             /* 0x34E */
-} Hero;
-extern Hero g_hero_state;
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
 extern unsigned int g_pad_held_flags[];
 extern int g_warp_ring_state;
 extern Ring_L13 *g_object_table_base;
-extern unsigned char g_grab_flag[];
 extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
 extern int g_arena_state_flag;
 extern int g_current_level_set __attribute__((sda));
@@ -79,7 +72,7 @@ void warp_ring_update_pal(Ring_L13 *object)
             return;
         if (state->primary == -1 && state->locked == 0 && state->busy == 0)
             return;
-        if (g_hero_state.target != object || g_hero_state.busy != 0)
+        if (g_hero.ground_moby != object || g_hero.air_frames != 0)
             return;
         warp_ring_show_message_pal(object);
         if (!(g_pad_held_flags[0] & 0x10))
@@ -112,7 +105,7 @@ void warp_ring_update_pal(Ring_L13 *object)
                 qcopy(position, destination->position);
                 position[2] += 0.2f;
                 hero_reset_position_and_direction(position, destination->fF0, 0, 1);
-                g_grab_flag[0] = 1;
+                g_hero.hide_hero = 1;
                 destination->mode = 4;
                 target_state->timer = 0.0f;
                 target_state->i28 = 0;

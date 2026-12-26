@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L02_003ED0D8, the PAL copy of func_L02_003E8CE8: the same C and the same unit flags,
    where the spring's 1/3600 becomes 1/2500 and the damping divisor takes PAL's 50 Hz scale,
@@ -7,19 +8,12 @@
 
 typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct {
-    unsigned char pad000[0xE0];
-    float vec_e0[4];
-    unsigned char pad0F0[0x5C0 - 0xF0];
-    char *target_5c0;
-} Player;
 
 extern char *g_moby_l02_pool[3] __attribute__((sda));
 extern float g_tether_pull_height __attribute__((sda));
 extern float g_tether_pull_step_limit __attribute__((sda));
 extern float g_tether_spring_stiffness __attribute__((sda));
 extern float g_tether_pull_damping __attribute__((sda));
-extern Player g_hero_state;
 
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
@@ -43,8 +37,8 @@ void tether_pull_entity_pal(Moby *moby) {
 
     *(TI128 *)point = *(TI128 *)moby->position;
     point[2] += g_tether_pull_height;
-    if (g_hero_state.target_5c0 == target) {
-        FastVecSub(hero_dir, g_hero_state.vec_e0, point);
+    if (g_hero.lock_moby == target) {
+        FastVecSub(hero_dir, (g_hero.motion.body_center), point);
         step = FastVecLength(hero_dir);
         ApproachValue(&step, 0.1f, g_tether_pull_step_limit);
         vec_scale_to_length(hero_dir, hero_dir, step);

@@ -1,13 +1,13 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern void vec_add_random_offset(void *, float);
 extern float vec_distance_xy(void *, void *);
 extern void moby_queue_hit(void *, int, int, void *, void *, float);
 extern char *part_spawn_debris_pal(void *, int, int, int, int, int, int, float, float);
 extern unsigned char *g_part_tex_burst_ember_table;
 extern char *g_particle_pool_base[] __attribute__((sda));
-extern char g_hero_position[];
 typedef struct {
     char pad00[0x88];
     float height;
@@ -29,7 +29,6 @@ extern void vec_scale_to_length(void *, void *, float);
 extern int func_001163B0(void);
 extern void FastVecAdd(char *, char *, char *);
 extern int FastTweenColor(int, int, float);
-extern char g_hero_position[];
 extern void FastVecAdd(char *, char *, char *);
 extern float IntToFloat(int v);
 extern void FastVecSub(void *, void *, void *);
@@ -60,7 +59,7 @@ void part_update_burst_effect_pal(char *p) {
    part_spawn_debris_pal(&v,2,*(unsigned char *)(q+17),*(unsigned char *)(q+18),*(unsigned char *)(q+19),*(unsigned char *)(q+21),*(int *)(q+24),*(float *)(q+28),speed);
   }
   if(FastDecTimer((short *)(p+10)))part_kill(p);
-  { char *pos=g_hero_position; ParticleHero *hero;
+  { char *pos=&g_hero.motion; ParticleHero *hero;
   if(vec_distance_xy(p+16,pos)<0.3f) {
    hero=(ParticleHero *)(pos-128);
    if(hero->height<*(float *)(p+24)+1.2f) {

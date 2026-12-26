@@ -2,6 +2,19 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdatePathFollowerChainVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 phase;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x8];
+    /* 0x1C */ void *unk_1C;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+} UpdatePathFollowerChainVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern char *g_path_l17_table[];
@@ -135,20 +148,20 @@ int UpdatePathFollowerChain_pal(Moby *obj)
     int flash;
     float fraction, length, phase, angle;
     float low, middle, high;
-    char *ctx = obj->pvars;
-    Moby *next = *(char **)(ctx + 0x1C);
+    UpdatePathFollowerChainVars *ctx = obj->pvars;
+    Moby *next = ctx->unk_1C;
     char *path, *next_ctx;
 
     if (*(int *)ctx == -1)
         return 0;
     path = g_path_l17_table[*(int *)ctx];
     length = IntToFloat(*(int *)path) * *(float *)(path + 0x1C);
-    *(float *)(ctx + 0xC) += *(float *)(ctx + 0x10) * 0.020000001f;
-    if (length < *(float *)(ctx + 0xC))
-        *(float *)(ctx + 0xC) = length - *(float *)(ctx + 0xC);
-    anim_sample_key_track(*(float *)(ctx + 0xC), *(float *)(path + 0x1C),
+    ctx->phase += ctx->unk_10 * 0.020000001f;
+    if (length < ctx->phase)
+        ctx->phase = length - ctx->phase;
+    anim_sample_key_track(ctx->phase, *(float *)(path + 0x1C),
                  path, &index, &fraction, obj->position);
-    phase = *(float *)(ctx + 0xC) + *(float *)(ctx + 0x28);
+    phase = ctx->phase + ctx->unk_28;
     if (length < phase)
         phase -= length;
     anim_sample_key_track(phase, *(float *)(path + 0x1C), path, &index, &fraction, &target);
@@ -159,12 +172,12 @@ int UpdatePathFollowerChain_pal(Moby *obj)
     high = 0.062831864f;
     angle = FastAddRotations(fast_arc_tan(target.f[0] - obj->position[0],
                                       target.f[1] - obj->position[1]), 1.5707965f);
-    math_approach_target_with_direction_mode(heading, angle, ctx + 0x18, 0, low, middle, high);
+    math_approach_target_with_direction_mode(heading, angle, (char *)ctx + 0x18, 0, low, middle, high);
     angle = fast_arc_tan(vec_distance_xy(obj->position, &target),
                          target.f[2] - obj->position[2]);
-    math_approach_target_with_direction_mode(pitch, angle, ctx + 0x14, 0, low, middle, high);
+    math_approach_target_with_direction_mode(pitch, angle, (char *)ctx + 0x14, 0, low, middle, high);
     qzero_nc(&anchor);
-    anchor.f[1] = *(float *)(ctx + 0x24);
+    anchor.f[1] = ctx->unk_24;
     matrix_mul_vec3(&anchor, &anchor, obj->rot_rows);
     FastVecAdd(&anchor, &anchor, obj->position);
 
@@ -177,17 +190,17 @@ int UpdatePathFollowerChain_pal(Moby *obj)
         next->glow_color = flash ? 0x80FFFFFF : 0x80404040;
         next_ctx = next->pvars;
         qzero(&other);
-        other.f[1] = -*(float *)(ctx + 0x24);
+        other.f[1] = -ctx->unk_24;
         next_heading = &next->rot[2];
         next_pitch = &next->rot[1];
         matrix_mul_vec3(&other, &other, next->rot_rows);
         FastVecAdd(&other, &other, next->position);
         FastVecSub(&desired, &other, &anchor);
-        vec_set_length_xy(&desired, &desired, *(float *)(ctx + 0x20));
+        vec_set_length_xy(&desired, &desired, ctx->unk_20);
         FastVecAdd(&desired, &desired, &anchor);
         desired.f[2] = anchor.f[2];
         FastVecSub(&delta, &desired, next->position);
-        vec_scale_to_length(&delta, &delta, FastVecLength(&delta) - *(float *)(ctx + 0x24));
+        vec_scale_to_length(&delta, &delta, FastVecLength(&delta) - ctx->unk_24);
         FastVecAdd(next->position, &delta, next->position);
         angle = FastAddRotations(fast_arc_tan(desired.f[0] - next->position[0],
                                           desired.f[1] - next->position[1]), 1.5707965f);
@@ -200,7 +213,7 @@ int UpdatePathFollowerChain_pal(Moby *obj)
         *(int *)(next_ctx + 0x34) = 1;
         (s16)next->flags |= 4;
         qzero_nc(&anchor);
-        anchor.f[1] = *(float *)(ctx + 0x24);
+        anchor.f[1] = ctx->unk_24;
         matrix_mul_vec3(&anchor, &anchor, next->rot_rows);
         FastVecAdd(&anchor, &anchor, next->position);
         next = *(char **)(next_ctx + 0x1C);

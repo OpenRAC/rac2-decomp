@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     short pending;
     short id;
@@ -36,7 +37,6 @@ void UpdateDelayedSounds_pal(void)
 }
 
 
-extern char g_hero_position[];
 extern int g_hero_ledge_move_flag;
 extern void euler_to_matrix(void *a, void *b);
 extern void euler_rotation_basis(void *a, void *b);
@@ -70,7 +70,7 @@ typedef struct {
 void hero_reset_position_and_direction_pal(void *position, void *direction, int sound, int refresh)
 {
     ResidentState_9D60 *res;
-    char *hero = g_hero_position;
+    char *hero = &g_hero.motion;
 
     qcopy(hero, position);
     res = (ResidentState_9D60 *)(hero - 0x80);
@@ -104,8 +104,8 @@ void hero_reset_position_and_direction_pal(void *position, void *direction, int 
 
     hero_l00_update_ground_contact();
 
-    if (fast_vec_dist(g_hero_position, g_hero_position + 0x250) < 1.0f)
-        qcopy(g_hero_position, g_hero_position + 0x250);
+    if (fast_vec_dist(g_hero.motion.pos, ((char *)&g_hero + 0x80) + 0x250) < 1.0f)
+        qcopy(g_hero.motion.pos, ((char *)&g_hero + 0x80) + 0x250);
 
     tracked_moby_set_state_pal(0, 0);
     global_object_start_pal(0, 0);
@@ -113,6 +113,6 @@ void hero_reset_position_and_direction_pal(void *position, void *direction, int 
     if (refresh != 0)
         cam_reset_default();
 
-    level_apply_nearest_env_preset(*(void **)(g_hero_position + 0x2210));
+    level_apply_nearest_env_preset(g_hero.moby);
 }
 

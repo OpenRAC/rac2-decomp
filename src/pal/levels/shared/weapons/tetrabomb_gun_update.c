@@ -2,9 +2,9 @@
  * timers scaled to 50 Hz, and the same function as func_PAL_L02_0042DE18. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int HeroQ __attribute__((mode(TI)));
-typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
-extern unsigned char g_hero_state[];
+typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } HeroView;
 extern unsigned char g_pad_state[];
 
 extern u8 g_hoverbomb_weapon_index[];
@@ -57,39 +57,39 @@ void tetrabomb_l00_gun_update_pal(Moby *object) {
     int phase;
 
     moby_init_private_data(object);
-    if (((Hero *)g_hero_state)->i[2213] == 1) hero_l00_set_move_state_pal(29, 1);
-    if (((Hero *)g_hero_state)->ptr[1300] != 0) ((Hero *)g_hero_state)->ptr[766] = ((Hero *)g_hero_state)->ptr[1300];
-    if (object->seq == object->next_seq && (object->anim_flags & 2))
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.lock_target != 0) g_hero.unk_BF8 = g_hero.lock_target;
+    if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 5, 0);
     if (state->repeat != 0 && FastDecTimer(&state->repeat)) cancel_hero_item_animation_pal();
     matrix_mul_vec3(origin, g_tetrabomb_gun_origin_offset, object->rot_rows);
     FastVecAdd(origin, origin, object->position);
     fast_dec_float_timer(&state->timer);
     allowed = 1;
-    if (((Hero *)g_hero_state)->i[2213] == 29) {
-        if (!fast_dec_word_timer(&((Hero *)g_hero_state)->i[2381])) allowed = 0;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) allowed = 0;
         else {
             if (state->timer > 0.0f || !get_ammo(-1) || object->state != 1)
                 color = 0x600000FF;
             else color = 0x600FFF0F;
             hud_add_moby_marker(1.0f, 0.0f, 90.0f, object, color, 0, 31, -1, 4);
         }
-    } else ((Hero *)g_hero_state)->i[2381] = 33;
+    } else g_hero.weapon_cooldown = 33;
     phase = (u8)object->state;
     if (phase == 1) {
-        if (g_game_l00_mode != 0 || !allowed || state->timer != 0.0f || ((Hero *)g_hero_state)->b[8892] != 0 ||
-            (u8)object->seq > 1 || !(((Hero *)g_pad_state)->u[104] & ((Hero *)g_hero_state)->u[1164]) || ((Hero *)g_hero_state)->i[1168] < 19) return;
+        if (g_game_l00_mode != 0 || !allowed || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
+            (u8)object->seq > 1 || !(((HeroView *)g_pad_state)->u[104] & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 19) return;
         if (get_ammo(-1)) {
             weapon_spend_ammo(-1, 1);
             g_tetrabomb_fire_held = phase;
-            if (((Hero *)g_hero_state)->i[2213] != 29) anim_start_blended_with_flags(object, 2, 0, 2, 0);
+            if (g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON) anim_start_blended_with_flags(object, 2, 0, 2, 0);
             PlayMobySound(0, 0, object);
             start_equipped_item_animation_pal();
             object->state = 2;
             state->delay = ((s32)g_tetrabomb_gun_delay_first * 5 + 2) / 6;
             state->repeat = ((s32)g_tetrabomb_gun_repeat * 5 + 2) / 6;
             state->index = 0;
-        } else if ((((Hero *)g_pad_state)->u[105] & ((Hero *)g_hero_state)->u[1164]) || g_tetrabomb_fire_held == 1) {
+        } else if ((((HeroView *)g_pad_state)->u[105] & g_hero.items[0].button_mask) || g_tetrabomb_fire_held == 1) {
             PlayMobySound(1, 0, object);
             g_tetrabomb_fire_held = 0;
         }
@@ -112,7 +112,7 @@ void tetrabomb_l00_gun_update_pal(Moby *object) {
             if (member != 0) {
                 any = 1;
                 if ((*(s16 *)(member + 0xAA) != 0x5D8 || (u8)member[0x20] == 0xFE ||
-                     (u8)member[0x20] == 0xFD) && !(((Hero *)g_pad_state)->u[104] & ((Hero *)g_hero_state)->u[1164])) *list = 0;
+                     (u8)member[0x20] == 0xFD) && !(((HeroView *)g_pad_state)->u[104] & g_hero.items[0].button_mask)) *list = 0;
             }
         }
         if (!any) object->state = 1;

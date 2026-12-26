@@ -2,6 +2,19 @@
 /* func_PAL_L01_00404E70, the PAL copy of func_L01_003FFFE8: the same C, where rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L00_00303530 becomes func_PAL_L00_00305110; rename func_002F5CC8 becomes func_PAL_002F6C18; rename func_002AF0A8 becomes func_PAL_002AFC10; rename func_L01_002BEB90 becomes func_PAL_L01_002BEC60. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ActivationTriggerVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s16 unk_04;
+    /* 0x06 */ s16 unk_06;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 request;
+    /* 0x14 */ s32 request_key;
+    /* 0x18 */ s32 unk_18;
+} ActivationTriggerVars;
 
 extern float math_random_float_range(float, float);
 extern float FastCos(float);
@@ -31,7 +44,6 @@ extern s32 SetHeroMoveState_pal(int, int);
 extern void script_queue_keyed_request(int, int);
 extern int MemcardSave(int, int);
 extern unsigned char g_moby_group_flags[];
-extern char g_hero_position[];
 
 /* Level data, at another address in each level that has this function. The trigger flag is
    read at an offset from its owner: retail never moves it into a delay slot. */
@@ -47,18 +59,18 @@ extern int g_activation_trigger_scene_launched __attribute__((sda));
 /* a trigger moby: reports bad setup, waits to be activated, plays its effects and removes itself */
 void activation_trigger_update_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    ActivationTriggerVars *vars = moby->pvars;
     int active;
 
     switch (moby->state) {
     case 0:
         if (*(int *)vars == -1)
             STUB_printf(g_str_activation_trigger_no_region, moby->uid);
-        if (*(short *)(vars + 4) == -1)
+        if (vars->unk_04 == -1)
             STUB_printf(ref_L01_003FFFE8_02, moby->uid);
-        if (*(int *)(vars + 8) == -1)
+        if (vars->unk_08 == -1)
             STUB_printf(g_str_activation_trigger_no_scene_chunk, moby->uid);
-        if (moby->mission != 255) {
+        if (moby->mission != MISSION_NONE) {
             if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 128) {
                 DeleteMoby(moby);
                 break;
@@ -70,23 +82,23 @@ void activation_trigger_update_pal(Moby *moby)
     case 1:
         active = 0;
         if (moby->unk_BC ||
-            (*(int *)vars != -1 && coll_point_inside_region(g_hero_position, *(int *)vars) &&
-             (*(int *)(vars + 0x18) || *(int *)(g_hero_position + 0x2C0))))
+            (*(int *)vars != -1 && coll_point_inside_region(&g_hero.motion, *(int *)vars) &&
+             (vars->unk_18 || g_hero.grounded_frames)))
             active = 1;
         if (active) {
             int ready;
 
             moby->update_dist = 255;
             FadeToBlack(17);
-            if (*(int *)(vars + 0xC) != -1) {
-                char *spawn_entry = g_activation_trigger_cuboid_table + (*(int *)(vars + 0xC) << 7);
+            if (vars->unk_0C != -1) {
+                char *spawn_entry = g_activation_trigger_cuboid_table + (vars->unk_0C << 7);
 
                 hero_reset_position_and_direction_pal(spawn_entry + 0x30, spawn_entry + 0x70, 0xffffffff, 1);
             }
-            if (*(int *)(vars + 8) != -1)
-                load_scene_chunk_pal(*(int *)(vars + 8), 0);
+            if (vars->unk_08 != -1)
+                load_scene_chunk_pal(vars->unk_08, 0);
             ready = 1;
-            if (g_current_map_index == 8 && *(short *)(vars + 4) == 0) {
+            if (g_current_map_index == 8 && vars->unk_04 == 0) {
                 if (req_push_queue(g_activation_trigger_request_queue, 0x57)) {
                     req_push_queue(g_activation_trigger_request_queue, 9);
                     req_push_queue(g_activation_trigger_request_queue, 0x58);
@@ -104,15 +116,15 @@ void activation_trigger_update_pal(Moby *moby)
         g_activation_trigger_scene_flags[1] = 1;
         if (!game_is_either_mode_two()) {
             g_activation_trigger_scene_flags[1] = 0;
-            if (*(short *)(vars + 6) != -1) {
-                moby_mark_flag_and_append_to_list(*(short *)(vars + 6));
-                snd_play_indexed_pal(*(short *)(vars + 6));
+            if (vars->unk_06 != -1) {
+                moby_mark_flag_and_append_to_list(vars->unk_06);
+                snd_play_indexed_pal(vars->unk_06);
             }
             moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        if (moby->mission != 255) {
+        if (moby->mission != MISSION_NONE) {
             int group_index = moby->mission;
 
             if (!(g_moby_group_flags[group_index + (g_current_map_index << 4)] & 128)) {
@@ -122,7 +134,7 @@ void activation_trigger_update_pal(Moby *moby)
         }
         hero_start_move_state_walk_or_run(0);
         SetHeroMoveState_pal(0, 1);
-        script_queue_keyed_request(*(int *)(vars + 0x14), *(int *)(vars + 0x10));
+        script_queue_keyed_request(vars->request_key, vars->request);
         MemcardSave(0, -1);
         DeleteMoby(moby);
         break;
@@ -140,5 +152,4 @@ typedef struct {
     char end[0x14];
 } ParticleEffectSlot;
 extern ParticleEffectSlot g_particle_l01_effect_slots[];
-extern char g_hero_position[];
 

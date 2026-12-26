@@ -1,8 +1,7 @@
 #include "common.h"
+#include "structs/hero.h"
 
 extern char g_camera_move_state[] NOT_SDA;
-extern char g_hero_target_point[];
-extern int g_controller_active NOT_SDA;
 extern float g_cam_vehicle_turn_divisor __attribute__((sda));
 
 extern int FastDecTimer(void *timer);
@@ -39,7 +38,7 @@ void follow_camera_build_view(char *cam)
     follow = vars + 0x60;
     look_state = vars + 0x20;
     if (*(unsigned char *)(follow + 0xC4) == 0xB) {
-        FastVecSub(cam, g_hero_target_point, cam + 0x30);
+        FastVecSub(cam, g_hero.motion.body_center, cam + 0x30);
         right = cam + 0x10;
         vec_scale_to_length(cam, cam, 1.0f);
         up = cam + 0x20;
@@ -92,7 +91,7 @@ void follow_camera_build_view(char *cam)
             }
             up_speed = FastVecDot(rates, view + 0x20);
             speed = FastVecLength(rates);
-            if (g_controller_active) {
+            if (g_hero.grounded_frames) {
                 ratio = fast_arc_tan(speed, up_speed) / g_cam_vehicle_turn_divisor;
                 if (ratio < -0.1f) {
                     ratio = -ratio;

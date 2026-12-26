@@ -2,6 +2,7 @@
 /* func_PAL_L00_003B16B8, the PAL copy of func_L00_003ADEA0: the same C, where rename func_L00_003ADCD8 becomes func_PAL_L00_003B14C8; rename func_002A7470 becomes func_PAL_002A7E68; lit 7 becomes 6; swap locals i n. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* Small-data sibling of L00_003A8E28.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
@@ -10,16 +11,6 @@
 /* Resets the two slot cursors, then releases the 256-entry slot table. */
 extern int g_frame_l00_counter MACRO_ADDR;
 /* One 28-byte entry of the slot table (layout as in L00_003B0CE8-g8.c): used holds the frame it was taken. */
-/* The hero record: its position at 0x80, the pad buttons word at 0x1230 and the hero moby at 0x2290. */
-typedef struct {
-    char pad0[0x80];
-    float position[4];
-    char pad90[0x11A0];
-    int buttons;
-    char pad1234[0x105C];
-    char *moby;
-} HeroL00;
-extern HeroL00 g_hero_state;
 /* Releases slot-table entries taken 480 or more frames ago, steps the moby's state 0, 1, 2, and in
    state 2 spawns a particle at the hero when the hero's button word has a bit of D_00138320 set
    (recording it in a new slot when func_L00_003B0DA0 gives one); then hands both slot cursors to
@@ -89,7 +80,7 @@ void UpdateMobyLinks_pal(void)
             if (!CollLine(moby->position, other->position, 0, moby, 0))
                 continue;
             hit = g_moby_link_line_hit.hit;
-            if (!hit || hit->oclass == moby->oclass || hit == g_hero_state.moby
+            if (!hit || hit->oclass == moby->oclass || hit == g_hero.moby
                 || !(hit->flags & 0x1000))
                 continue;
             if (fast_vec_dist(hit->position, moby->position) < fast_vec_dist(hit->position, other->position))

@@ -2,12 +2,11 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int HeroQ __attribute__((mode(TI)));
-typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
-extern unsigned char g_hero_state[];
+typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } HeroView;
 extern unsigned char g_pad_state[];
-#define H ((Hero *)D_00189E20)
-#define PAD ((Hero *)D_00138180)
+#define PAD ((HeroView *)D_00138180)
 typedef int ShotWord128 __attribute__((mode(TI)));
 typedef union { ShotWord128 word; float f[4]; } ShotVector;
 typedef struct { char prefix[0x50]; float speed, cooldown; char suffix[0xE0-0x58]; } ShotTuning;
@@ -43,50 +42,50 @@ void hk22_update_pal(Moby *object) {
     ShotTuning *entry;
     if (object->state == 0)
         object->state = 1;
-    ReleaseDeadOrExpiredSlots(H->ptr[2212]);
-    if (object->seq == object->next_seq && (object->anim_flags & 2))
+    ReleaseDeadOrExpiredSlots(g_hero.moby);
+    if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 2, 0);
-    object->scale = *(float *)(object->pclass + 0x24) * g_hk22_speed_scale;
+    object->scale = object->pclass->scale * g_hk22_speed_scale;
     g_weapon_effect_scale[0] = 0.1f;
-    if (H->i[2213] == 1)
-        hero_l00_set_move_state_pal(0x1D, 1);
-    if (H->i[2213] == 0x1D) {
+    if (g_hero.state.current == HERO_STATE_LOOK)
+        hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (*(float *)state > 0.0f && get_ammo(-1))
             color = 0x600000FF;
         else color = 0x600FFF0F;
         hud_add_moby_marker(object, color, 0, 0x27, -1, 4, 2.0f, 0.0f, 90.0f);
     }
-    if (H->ptr[1300])
-        H->ptr[766] = H->ptr[1300];
+    if (g_hero.lock_target)
+        g_hero.unk_BF8 = g_hero.lock_target;
     allowed = 1;
-    if (H->i[2213] == 0x1D) {
-        if (!fast_dec_word_timer(&H->i[2381])) allowed = 0;
-    } else H->i[2381] = 0x21;
-    if (fast_dec_float_timer(state) && !H->b[8892] && H->i[1168] > 18 && allowed) {
-        if ((PAD->u[104] & H->u[1164]) && weapon_spend_ammo(-1, 1)) {
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) allowed = 0;
+    } else g_hero.weapon_cooldown = 0x21;
+    if (fast_dec_float_timer(state) && !g_hero.item_use_locked && g_hero.items[0].ready_frames > 18 && allowed) {
+        if ((PAD->u[104] & g_hero.items[0].button_mask) && weapon_spend_ammo(-1, 1)) {
             moby_transform_joint_to_world((char *)object, 0, (char *)&aim);
             PlayMobySound(0, 0, (char *)object);
             anim_start_blended_with_flags(object, 2, 0, 2, 0);
             speed = (g_weapon_l00_table + g_item_slot_to_record[0x18])->speed * 0.020000001f;
-            if (H->h[4726] == 1) {
+            if (g_hero.item_near_wall == 1) {
                 vec_scale_to_length(&velocity, object->rot_rows[1], -speed);
                 qcopy(&position, &aim);
             } else {
-                vec_scale_to_length(&velocity, &(*(ShotVector *)&H->b[0x760]), speed);
+                vec_scale_to_length(&velocity, &(*(ShotVector *)g_hero.facing), speed);
                 qcopy(&position, &aim);
-                if (H->i[1344])
+                if (g_hero.item_mode)
                     math_compute_aim_direction((char *)&velocity, (char *)&position, speed, 32.0f, 0.6981318f);
             }
             target = 0;
-            if (H->ptr[766]) {
-                vec_compute_object_to_target(H->ptr[766], (char *)&position, (char *)&velocity, speed);
-                target = H->ptr[766];
+            if (g_hero.unk_BF8) {
+                vec_compute_object_to_target(g_hero.unk_BF8, (char *)&position, (char *)&velocity, speed);
+                target = g_hero.unk_BF8;
             }
             spawn = effect_spawn_owned_moby_pal(&position, &velocity, object, target);
             if (spawn)
                 *(unsigned char **)(spawn + 0xB8) = object;
-            if (H->h[420] != 0)
-                qcopy(&direction, H->ptr[2212] + 0xE0);
+            if (g_hero.magnet_mode != 0)
+                qcopy(&direction, g_hero.moby->rot_rows[2]);
             else
                 gravity_get_up_direction(object->position, (char *)&direction, 1);
             math_build_axis_angle_quat(&rotation, (int)&direction, -0.122173056f);
@@ -101,7 +100,7 @@ void hk22_update_pal(Moby *object) {
                 *(unsigned char **)(spawn + 0xB8) = object;
             entry = g_weapon_l00_table + g_item_slot_to_record[0x18];
             *(float *)state = 1.0f / entry->cooldown;
-        } else if ((PAD->u[105] & H->u[1164]) && !get_ammo(-1) && !H->b[8892]) {
+        } else if ((PAD->u[105] & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) {
             PlayMobySound(0, 0, (char *)object);
         }
     }

@@ -21,7 +21,7 @@ int actor_group_has_active_non_tourist(Moby *self)
     unsigned char *base;
     unsigned char *e;
 
-    if (self->group == 0xFF && g_group_entity_lists[self->group] == 0)
+    if (self->group == MOBY_NO_GROUP && g_group_entity_lists[self->group] == 0)
         return 0;
     p = g_group_entity_lists[self->group];
     base = g_moby_l14_pool;

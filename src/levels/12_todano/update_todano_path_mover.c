@@ -1,5 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateTodanoPathMoverVars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ f32 unk_50[4];
+    /* 0x60 */ u8 pad_60[0x7C];
+    /* 0xDC */ s32 unk_DC;
+    /* 0xE0 */ s32 unk_E0;
+    /* 0xE4 */ u8 pad_E4[0x8];
+    /* 0xEC */ s32 extent;
+    /* 0xF0 */ f32 unk_F0;
+} UpdateTodanoPathMoverVars;
+
 extern u8 g_moby_nibble_table[];
 typedef struct { u8 pad[0x74]; u8 active; u8 pad75[0x13]; s32 owner; } SoundAnchor;
 extern u8 g_sound_state[];
@@ -29,7 +42,7 @@ typedef struct { u8 pad[0x78]; u32 color; } ColorActor;
 /* Moves a platform along its path towards a node, pulses its colour, and carries the hero with it. */
 void UpdateTodanoPathMover(Moby *self) {
     f32 oldpos[4], oldrot[4], temp[4], delta[4];
-    u8 *st = self->pvars;
+    UpdateTodanoPathMoverVars *st = self->pvars;
     u16 flag = (u16)self->uid;
     s32 saved_bits;
     if (g_object_flags.flags[(s16)flag] ||
@@ -42,28 +55,28 @@ void UpdateTodanoPathMover(Moby *self) {
     qcopy(oldrot, self->rot);
     switch (self->state) {
     case 0:
-        self->flags |= 0x1000;
-        *(s32 *)(st + 0xdc) |= 1;
+        self->flags |= MOBY_IS_TARGET;
+        st->unk_DC |= 1;
         self->state = 1;
         g_debris_sound_handle = 0;
         break;
     case 1:
-        pushable_moby_update(self, st + 0x50, 1.5f, 1.5f, 0.1f, *(s32 *)(st + 0xec));
-        if (*(s32 *)(st + 0xe0) != -1) {
-            qcopy(temp, g_path_waypoint_table[*(s32 *)(st + 0xe0)].position);
+        pushable_moby_update(self, st->unk_50, 1.5f, 1.5f, 0.1f, st->extent);
+        if (st->unk_E0 != -1) {
+            qcopy(temp, g_path_waypoint_table[st->unk_E0].position);
             if (vec_distance_xy(self->position, temp) < 1.0f) {
-                self->flags &= 0xefff;
-                *(f32 *)(st + 0xf0) = FastVecLength(st + 0x50);
+                self->flags &= ~MOBY_IS_TARGET;
+                st->unk_F0 = FastVecLength(st->unk_50);
                 self->state = 2;
             }
         }
         break;
     case 2: {
         f32 angle;
-        FastVecSub(delta, g_path_waypoint_table[*(s32 *)(st + 0xe0)].position, self->position);
+        FastVecSub(delta, g_path_waypoint_table[st->unk_E0].position, self->position);
         angle = FastVecLength(delta);
-        math_approach_target_with_braking(angle, 0.0055555557f, 0.0055555557f, 0.06666667f, st + 0xf0);
-        vec_scale_to_length(temp, delta, *(f32 *)(st + 0xf0));
+        math_approach_target_with_braking(angle, 0.0055555557f, 0.0055555557f, 0.06666667f, &st->unk_F0);
+        vec_scale_to_length(temp, delta, st->unk_F0);
         FastVecAdd(self->position, self->position, temp);
         if (angle < 0.001f) moby_set_state(self, 3, -1);
         break;
@@ -101,5 +114,5 @@ void UpdateTodanoPathMover(Moby *self) {
         }
     }
     FastVecSub(temp, self->position, oldpos);
-    mat_combine_and_store(st + 0xa0, temp, oldrot, self->rot);
+    mat_combine_and_store((u8 *)st + 0xa0, temp, oldrot, self->rot);
 }

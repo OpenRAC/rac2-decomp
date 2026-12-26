@@ -60,7 +60,7 @@ void gfx_draw_sparkle_trail_to_hero_pal(Moby *moby) {
                      g_sparkle_trail_fade_param_a, 2, 0,
                      (g_sparkle_trail_base_offset + IntToFloat(i) * g_sparkle_trail_step) *
                      (moby->scale /
-                      *(float *)(moby->pclass + 0x24)));
+                      *(float *)(((u8 *)moby->pclass) + 0x24)));
         FastVecAdd(toward, toward, step);
     }
 }

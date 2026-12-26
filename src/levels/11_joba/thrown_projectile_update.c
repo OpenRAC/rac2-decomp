@@ -23,6 +23,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/thrown_projectile.h"
 
 /* func_L11_00434580: a thrown projectile's per-frame update. Each frame it advances along its
    velocity and tests for a hit; frames below 25 always spawn the trail particles, frames 25-33
@@ -57,21 +58,21 @@ extern void projectile_run_trail_steps(char *);
 /* Moves a thrown projectile each frame, spawns its trail, and bursts into pieces when it hits something or runs out of time. */
 void thrown_l11_projectile_update(Moby *obj) {
     float vel[4]; char collision[48]; float pos[4],pos2[4];
-    char *vars=obj->pvars;
-    float scale=*(float *)(vars+0x3C);
+    ThrownProjectileVars *vars=obj->pvars;
+    float scale=vars->unk_3C;
     float *impact;
-    *(float *)(vars+0x38)+=1;
-    if (*(float *)(vars+0x38)<25) {
+    vars->unk_38+=1;
+    if (vars->unk_38<25) {
         float size; int sign;
-        *(float *)(vars+0x34)+=1;
-        vec_scale_to_length(vars+0x10,vars+0x20,*(float *)(vars+0x34));
-        vec_scale_to_length(vel,vars+0x20,0.06666667f);
+        vars->unk_34+=1;
+        vec_scale_to_length(&vars->unk_10,vars->unk_20,vars->unk_34);
+        vec_scale_to_length(vel,vars->unk_20,0.06666667f);
         make_hit_descriptor(collision,obj,0x10001,vel,scale);
         *(unsigned short *)(collision+0x1A)=(u16)obj->oclass;
-        FastVecAdd(vars+0x10,vars,vars+0x10);
-        if(CollLine(vars,vars+0x10,0,obj,collision)) {
+        FastVecAdd(&vars->unk_10,vars,&vars->unk_10);
+        if(CollLine(vars,&vars->unk_10,0,obj,collision)) {
             impact=(float *)g_aim_position;
-            *(Quadword *)(vars+0x10)=*(Quadword *)impact;
+            *(Quadword *)&vars->unk_10=*(Quadword *)impact;
             if(!flag_is_third_pending_set(obj)) {
                 part_l11_spawn_impact_burst(impact,6);
                 moby_set_flag_bit(obj,1);
@@ -80,36 +81,36 @@ void thrown_l11_projectile_update(Moby *obj) {
         }
         size=math_random_float_range(1,4);
         sign=math_random_int_range(25,35); if(!sign) sign--;
-        qcopy(pos,vars+0x10); pos[2]-=0.1f;
+        qcopy(pos,&vars->unk_10); pos[2]-=0.1f;
         part_spawn_ground_effect(pos,15,size*0.3f,size,g_thrown_projectile_spark_color_a,0,sign,g_identity_l11_matrix,0.0f,0);
         sign = -sign;
         part_spawn_ground_effect(vars,10,size*0.3f,size,g_thrown_projectile_spark_color_b,0,sign,g_identity_l11_matrix,0.0f,0);
         part_spawn_ground_effect(vars,10,size*0.04f,size*0.4f,g_thrown_projectile_spark_color_c,1,-sign,g_identity_l11_matrix,0.0f,0);
         gfx_add_draw_callback_third(projectile_run_trail_steps,obj);
         return;
-    } else if (*(float *)(vars+0x38)>=25 && *(float *)(vars+0x38)<34) {
-        if(vec_distance_xy(vars,vars+0x10)>1) {
+    } else if (vars->unk_38>=25 && vars->unk_38<34) {
+        if(vec_distance_xy(vars,&vars->unk_10)>1) {
             float size; int sign;
-            *(float *)(vars+0x34)+=1;
-            vec_scale_to_length(vars+0x10,vars+0x20,*(float *)(vars+0x34));
-            vec_scale_to_length(vel,vars+0x20,0.06666667f);
+            vars->unk_34+=1;
+            vec_scale_to_length(&vars->unk_10,vars->unk_20,vars->unk_34);
+            vec_scale_to_length(vel,vars->unk_20,0.06666667f);
             make_hit_descriptor(collision,obj,0x10001,vel,scale);
             *(unsigned short *)(collision+0x1A)=(u16)obj->oclass;
-            FastVecAdd(vars+0x10,vars,vars+0x10);
-            if(CollLine(vars,vars+0x10,0,obj,collision)) {
+            FastVecAdd(&vars->unk_10,vars,&vars->unk_10);
+            if(CollLine(vars,&vars->unk_10,0,obj,collision)) {
                 impact=(float *)g_aim_position;
-            *(Quadword *)(vars+0x10)=*(Quadword *)impact;
+            *(Quadword *)&vars->unk_10=*(Quadword *)impact;
                 if(!flag_is_third_pending_set(obj)) {
                     part_l11_spawn_impact_burst(impact,3);
                     moby_set_flag_bit(obj,1);
                 }
                 DeleteMoby(obj); return;
             }
-            vec_scale_to_length(pos,vars+0x20,1.66666675f);
+            vec_scale_to_length(pos,vars->unk_20,1.66666675f);
             FastVecAdd(vars,vars,pos);
             size=math_random_float_range(1,4);
             sign=math_random_int_range(25,35); if(!sign) sign--;
-            qcopy(pos2,vars+0x10); pos2[2]-=0.1f;
+            qcopy(pos2,&vars->unk_10); pos2[2]-=0.1f;
             part_spawn_ground_effect(pos2,15,size*0.3f,size,g_thrown_projectile_spark_color_a,0,sign,g_identity_l11_matrix,0.0f,0);
             part_spawn_ground_effect(pos2,20,size*0.4f,size*0.2f,g_thrown_projectile_spark_color_d,1,-sign,g_identity_l11_matrix,0.0f,0);
             gfx_add_draw_callback_third(projectile_run_trail_steps,obj);

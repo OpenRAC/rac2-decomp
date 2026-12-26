@@ -1,5 +1,8 @@
 #include "common.h"
-extern char g_active_camera[], g_camera_mode_state[], g_hero_state[];
+#include "structs/moby.h"
+#include "structs/hero.h"
+extern char g_active_camera[];
+extern char g_camera_mode_state[];
 extern void vec_scale_to_length(float *, float *, float);
 extern void cam_compute_aim_angles(float *, float *, float *, float *, float *, float *);
 extern void mat_transform_via_copy(void *, void *);
@@ -26,11 +29,11 @@ void cam_begin_mode_change(char *from)
             mat_transform_via_copy(cam + 0xD0, from);
             cam_rebuild_look_at_from_hero();
         } else {
-            char *hero = g_hero_state;
+            Hero *hero = &g_hero;
 
-            vec_scale_to_length(row_a, (float *)(*(char **)(hero + 0x2290) + 0xC0), 1.0f);
-            vec_scale_to_length(row_b, (float *)(*(char **)(hero + 0x2290) + 0xD0), 1.0f);
-            vec_scale_to_length(row_c, (float *)(*(char **)(hero + 0x2290) + 0xE0), 1.0f);
+            vec_scale_to_length(row_a, hero->moby->rot_rows, 1.0f);
+            vec_scale_to_length(row_b, hero->moby->rot_rows[1], 1.0f);
+            vec_scale_to_length(row_c, hero->moby->rot_rows[2], 1.0f);
             cam_compute_aim_angles((float *)(cam + 0x70), (float *)(from + 0x30),
                           (float *)(*(char **)(cam - 0x100) + 0x30), row_a, row_b, row_c);
             mat_transform_via_copy(cam + 0xB0, from);

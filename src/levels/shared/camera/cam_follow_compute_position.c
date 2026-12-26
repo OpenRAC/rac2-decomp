@@ -1,8 +1,7 @@
 #include "names.h"
 /* Follow-camera state (object +0x70, +0x60): the 0x74 and per-state cases, with the offset from the target. */
 #include "common.h"
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; float f[0x980]; } Hero;
-extern char g_hero_state[];
+#include "structs/hero.h"
 typedef struct {
     float base[4];
     float a10[4];
@@ -51,7 +50,6 @@ extern float g_weapon_aim15_level __attribute__((sda));
 extern u16 g_weapon_anim_timer2_frames __attribute__((sda));
 extern float g_cam_follow_lerp_factor __attribute__((sda));
 extern char g_camera_move_state[];
-#define HERO ((Hero *)D_00189E20)
 /* Works out where the follow camera wants to be this frame, depending on its mode and what the
    hero is doing. The part along the up axis goes to `height_part`; the rest goes into the first
    vector of the camera's follow data. */
@@ -64,7 +62,7 @@ void cam_follow_compute_position(char *camera, void *height_part)
     char *work;
     int keep_height;
     float d;
-    if (HERO->h[0x348 / 2] != 0 || g_hero_locked_flag != 0 || (follow->hEE != 0 && HERO->h[0x34E / 2] != 0)) {
+    if (g_hero.magnet_mode != 0 || g_hero_locked_flag != 0 || (follow->hEE != 0 && g_hero.air_frames != 0)) {
         follow->hEC = 0xF;
         follow->fD6 = 1;
         follow->hEE = 1;
@@ -98,7 +96,7 @@ void cam_follow_compute_position(char *camera, void *height_part)
     }
     up_axis = view + 0x30;
     hero_copy_vector_to_out(camera, hero_position);
-    if (HERO->i[0x2294 / 4] == 0x74) {
+    if (g_hero.state.current == HERO_STATE_FATAL_FALL) {
         FastVecScale(height_part, up_axis, FastVecDot(follow, up_axis));
         FastVecSub(follow, follow, height_part);
         FastVecScale(height_part, up_axis, FastVecDot(up_axis, follow->a60));
@@ -119,10 +117,10 @@ void cam_follow_compute_position(char *camera, void *height_part)
     } else {
         switch (follow->st) {
         case 2:
-            if (HERO->i[0x2294 / 4] == 0x11
-                || (HERO->b[0x49E] != 0 && HERO->f[0x31C / 4] > 0.2f)) {
+            if (g_hero.state.current == HERO_STATE_WALL_JUMP
+                || (g_hero.past_jump_apex != 0 && g_hero.ground_distance > 0.2f)) {
                 u16 frames;
-                if (HERO->i[0x2294 / 4] != 0x11) {
+                if (g_hero.state.current != HERO_STATE_WALL_JUMP) {
                     d = cam_compute_signed_angle_to_point(camera, follow->rB0);
                     if (!(d < g_cam_follow_distance_min) && !(g_cam_follow_distance_max < d))
                         goto next;
@@ -134,7 +132,7 @@ void cam_follow_compute_position(char *camera, void *height_part)
             }
         next:
             keep_height = 0;
-            if (HERO->h[0x34C / 2] != 0 && (HERO->b[0x49E] == 0 || HERO->h[0x4AE / 2] >= 0x10)) {
+            if (g_hero.frames_off_ground != 0 && (g_hero.past_jump_apex == 0 || g_hero.past_apex_frames >= 0x10)) {
                 keep_height = 1;
             } else {
                 if (cam_resolve_position(scratch, 1) != 1 || FastVecDot(scratch, up_axis) < FastVecLength(follow->a10))

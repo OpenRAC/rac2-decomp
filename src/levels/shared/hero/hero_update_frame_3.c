@@ -1,12 +1,10 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
-typedef unsigned char u8;
-typedef short s16;
 
 /* The hero state block, and the second block the frame counter lives in. Both are
    resident (below 0x1A7C80), so every level sees them at the same address. */
-extern char g_hero_state[];
 extern char g_subtitle_history[];
 
 /* A byte global read as an absolute (its low half has bit 15 set, so it needs the
@@ -52,8 +50,8 @@ extern void func_002A677C(void *a0);
 /* Runs one frame of the player update for this level. */
 void hero_l18_update_frame(void)
 {
-    char *base;
-    char *hero;
+    Hero *base;
+    Hero *hero;
     char *blk;
     unsigned int now;
     unsigned int then;
@@ -62,13 +60,13 @@ void hero_l18_update_frame(void)
     hero_update_frame_input();
     ref_L18_002C41F0_00();
 
-    base = g_hero_state;
-    if (*(u8 *)(base + 0x22B4) == 4) {
+    base = &g_hero;
+    if (base->vehicle_mode == 4) {
         if (g_hero_frozen_flag == 0) {
-            if (*(s16 *)(base + 0x1E0) == 0) {
-                if (*(int *)(base + 0x2294) != 0x6F) {
-                    if (FastDecTimer(*(int *)(*(int *)(base + 0x2290) + 0x68) + 0x3BC) != 0) {
-                        *(int *)(base + 0x24CC) = 0;
+            if (base->move_lock_timer == 0) {
+                if (base->state.current != HERO_STATE_STAND_STILL) {
+                    if (FastDecTimer(*(int *)((int)base->moby + 0x68) + 0x3BC) != 0) {
+                        base->health.hp = 0;
                         ref_L18_002C41F0_01(0x91, 1);
                     }
                     if (g_current_map_index == 0x14) {
@@ -92,25 +90,25 @@ void hero_l18_update_frame(void)
 
     ref_L18_002C41F0_02();
 
-    base = g_hero_state;
+    base = &g_hero;
     RebuildRegionObjectMembership();
-    if (*(u8 *)(base + 0x22B4) == 0)
+    if (base->vehicle_mode == HERO_AS_RATCHET)
         return;
     UpdateDelayedSounds();
     attachment_update_all();
-    if (*(u8 *)(base + 0x22B4) == 0)
+    if (base->vehicle_mode == HERO_AS_RATCHET)
         return;
     hero_update_moby_from_hero();
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();
-    coll_clear_map_bits_around_pos(base + 0x80);
-    if (*(u8 *)(base + 0x22B4) == 4 && D_L18_001AFBB0_sda == 0 && *(s16 *)(base + 0x1E0) == 0 &&
-        *(int *)(base + 0x2294) != 0x6F) {
-        receiver_bot_start_sequence(*(int *)(base + 0x2290));
+    coll_clear_map_bits_around_pos(&base->motion);
+    if (base->vehicle_mode == 4 && D_L18_001AFBB0_sda == 0 && base->move_lock_timer == 0 &&
+        base->state.current != HERO_STATE_STAND_STILL) {
+        receiver_bot_start_sequence((int)base->moby);
     }
     UpdateHeroMobyProbedHeightBounds();
-    hero = g_hero_state;
-    func_002A677C(*(int *)(hero + 0x2290));
+    hero = &g_hero;
+    func_002A677C((int)hero->moby);
 }
 
 /* The group id lists and the entity bank base are read absolutely, the resident group count

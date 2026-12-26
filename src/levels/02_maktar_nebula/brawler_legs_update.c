@@ -8,6 +8,8 @@
  * argument setup order (see AGENTS.md).
  */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef struct Actor Actor;
@@ -75,9 +77,6 @@ extern u8 g_camera_l02_position[];
 extern u8 g_camera_l02_state[];
 #define EFFECT ((EffectTuning *)D_L02_001BA3C0)
 extern int g_one_shot_flag;
-typedef struct { u8 prefix[0x229C]; int motion; u8 reserved22A0[0x1FC]; Actor *damage; } ResidentView;
-extern u8 g_hero_state[];
-#define RESIDENT ((ResidentView *)D_00189E20)
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern Actor *g_moby_l02_pool;
 extern float g_brawler_target_position[4] __attribute__((sda));
@@ -123,7 +122,6 @@ extern void part_spawn_green_glitter(Actor *, void *);
 extern void DeleteMoby(Actor *);
 extern int snd_play_from_class_bank(int, int, Actor *, int);
 extern void *SpawnExplosion(void *, int, int, float, int, int, int, int, int, float, int, int, int, void *);
-extern void moby_transform_joint_to_world(Actor *, int, void *);
 extern void vec_random_direction(float *, float, float);
 extern void part_spawn_masked_debris(Actor *, int, float *, float, float, float, float, unsigned char);
 extern void brawler_switch_off_actor(Actor *);
@@ -154,10 +152,10 @@ void brawler_legs_update(Actor *self)
     yaw = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     frame = moby_get_anim_value(self);
     damageKind = 0;
-    if (RESIDENT->damage) {
-        damageKind = *(short *)((char *)RESIDENT->damage + 0xAA);
+    if (g_hero.damage_source_moby) {
+        damageKind = g_hero.damage_source_moby->oclass;
     }
-    if (RESIDENT->motion == 7 || RESIDENT->damage == self || damageKind == 0xD08) {
+    if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.damage_source_moby == self || damageKind == 0xD08) {
         state->forced = 1;
     }
     switch (self->mode) {
@@ -350,7 +348,7 @@ void brawler_legs_update(Actor *self)
                 anim_start_blended(self, 1, 0, 10);
             }
         }
-        if (RESIDENT->damage) {
+        if (g_hero.damage_source_moby) {
             moby_switch_to_state_seven(self);
         }
         if (FastDecTimer(&state->timer)) {
@@ -407,7 +405,7 @@ void brawler_legs_update(Actor *self)
                 self->flags &= 0xEFFF;
             }
         }
-        if (self->phase == 1 && RESIDENT->damage) {
+        if (self->phase == 1 && g_hero.damage_source_moby) {
             moby_switch_to_state_seven(self);
             break;
         }

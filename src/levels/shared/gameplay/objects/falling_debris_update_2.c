@@ -25,6 +25,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/falling_debris.h"
 
 extern f32 g_001B1B24 __attribute__((sda));
 extern void ref_L01_0041C890_00(void *, void *, void *);
@@ -33,21 +34,21 @@ extern void ref_L01_0041C890_02(void *);
 
 /* Moves a falling piece with gravity and spin, and finishes it when its countdown reaches zero. */
 void falling_l01_debris_update(Moby *moby) {
-    s8 *vars;
+    FallingDebrisVars *vars;
     s8 *position_ptr;
     s8 *rotation_ptr;
     s32 countdown;
 
     position_ptr = moby->position;
     vars = moby->pvars;
-    moby->scale = *(f32 *)(moby->pclass + 0x24) * g_001B1B24;
-    *(f32 *)(vars + 0x8) = *(f32 *)(vars + 0x8) - 0.0041666668839752674103f;
+    moby->scale = moby->pclass->scale * g_001B1B24;
+    vars->unk_08 = vars->unk_08 - 0.0041666668839752674103f;
     ref_L01_0041C890_00(position_ptr, position_ptr, vars);
     rotation_ptr = moby->rot;
-    ref_L01_0041C890_00(rotation_ptr, rotation_ptr, vars + 0x10);
-    moby->rot[0] = ref_L01_0041C890_01(moby->rot[0], *(f32 *)(vars + 0x10));
-    moby->rot[1] = ref_L01_0041C890_01(moby->rot[1], *(f32 *)(vars + 0x14));
-    moby->rot[2] = ref_L01_0041C890_01(moby->rot[2], *(f32 *)(vars + 0x18));
+    ref_L01_0041C890_00(rotation_ptr, rotation_ptr, vars->unk_10);
+    moby->rot[0] = ref_L01_0041C890_01(moby->rot[0], vars->unk_10[0]);
+    moby->rot[1] = ref_L01_0041C890_01(moby->rot[1], vars->unk_10[1]);
+    moby->rot[2] = ref_L01_0041C890_01(moby->rot[2], vars->unk_10[2]);
     countdown = moby->unk_BC - 1;
     moby->unk_BC = countdown;
     if ((countdown & 0xFF) == 0) {

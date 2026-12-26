@@ -6,6 +6,17 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct EnemyTickVars {
+    /* 0x00 */ u8 pad_00[0x390];
+    /* 0x390 */ s16 unk_390;
+    /* 0x392 */ u8 pad_392[0x2];
+    /* 0x394 */ u16 unk_394;
+    /* 0x396 */ u8 pad_396[0x4];
+    /* 0x39A */ u8 unk_39A;
+    /* 0x39B */ u8 pad_39B[0xD];
+    /* 0x3A8 */ void *unk_3A8;
+} EnemyTickVars;
 
 extern int g_enemy_timer_threshold __attribute__((sda));
 extern int g_enemy_timer_min __attribute__((sda));
@@ -22,20 +33,20 @@ extern void value_set_and_smooth(char *, char *, int, int, float);
    timers at +0x392 and +0x396, counts up the frame counters at pvars+0x394 and moby+0x96 (the
    latter stops at 0xFFFF), and updates the smoothed value at pvars+0x2C0. */
 void enemy_tick_timers(Moby *moby) {
-    char *pvars = moby->pvars;
+    EnemyTickVars *pvars = moby->pvars;
 
-    if (*(u8 *)(pvars + 0x39A) != 0) {
-        *(u8 *)(pvars + 0x39A) = 0;
-        if (*(s16 *)(pvars + 0x390) < g_enemy_timer_threshold) {
-            *(s16 *)(pvars + 0x390) = math_random_int_range(g_enemy_timer_min, g_enemy_timer_max);
+    if (pvars->unk_39A != 0) {
+        pvars->unk_39A = 0;
+        if (pvars->unk_390 < g_enemy_timer_threshold) {
+            pvars->unk_390 = math_random_int_range(g_enemy_timer_min, g_enemy_timer_max);
         }
     }
-    FastDecTimer(pvars + 0x392);
-    FastDecTimer(pvars + 0x396);
-    *(u16 *)(pvars + 0x394) += 1;
-    fast_dec_word_timer(*(void **)(pvars + 0x3A8));
+    FastDecTimer((char *)pvars + 0x392);
+    FastDecTimer((char *)pvars + 0x396);
+    pvars->unk_394 += 1;
+    fast_dec_word_timer(pvars->unk_3A8);
     if (moby->state_time <= 0xFFFE) {
         moby->state_time += 1;
     }
-    value_set_and_smooth(moby, pvars + 0x2C0, 1, 1, g_enemy_smooth_time);
+    value_set_and_smooth(moby, (char *)pvars + 0x2C0, 1, 1, g_enemy_smooth_time);
 }

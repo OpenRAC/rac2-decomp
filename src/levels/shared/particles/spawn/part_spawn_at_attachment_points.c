@@ -39,7 +39,7 @@ void part_spawn_at_attachment_points(Moby *moby)
 
     /* The first entry has none before it to look at. */
     for (id_list = g_entity_id_lists[moby->group];
-         (moby->group != 0xFF) && (moby->group <= g_object_group_count) && (id_list != 0) &&
+         (moby->group != MOBY_NO_GROUP) && (moby->group <= g_object_group_count) && (id_list != 0) &&
          (((id_list != 0) && ((short)id_list[-1] >= 0)) || (id_list == g_entity_id_lists[moby->group]));
          id_list++) {
         member = g_moby_record_base + (*id_list & 0x7FFF);

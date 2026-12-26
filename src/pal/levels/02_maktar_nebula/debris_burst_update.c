@@ -37,7 +37,7 @@ void debris_burst_update_pal(Moby *moby) {
     switch (state_id) {
     case 0:
         part_explode_object_into_pieces_pal(moby, colors, &size_b, &size_a, 0xFFFF, 0, -1, 0x10, 0xFFFF, 0xFF, 0);
-        moby->collision = *(u32 *)(moby->pclass + 0x10);
+        moby->collision = moby->pclass->collision;
         moby->parts_left = 0;
         vec_local_offset_to_world((char *)moby, (char *)world_pos, origin[0], origin[1], origin[2]);
         SpawnExplosion_pal(world_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 7.0f,

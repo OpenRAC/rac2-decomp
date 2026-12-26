@@ -1,10 +1,8 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; float f[0x980]; char *ptr[0x980]; TI128 q[0x260]; } Hero;
-extern Hero g_hero_state;
 typedef union { unsigned char b[0x400]; short h[0x200]; int i[0x100]; float f[0x100]; char *p[0x100]; TI128 q[0x40]; } Blk;
-extern Blk g_hero_aim_vector;
 extern Blk g_item_slot_to_record;
 typedef struct {
     unsigned char pad0[4];
@@ -115,23 +113,23 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
 
     qcopy(old_pos, self->pos);
     gravity_get_up_direction(self->pos, up_vec, 1);
-    heroNode = g_hero_state.i[0x1314 / 4];
+    heroNode = (int)g_hero.items[3].moby2;
     moby_transform_joint_to_world(heroNode, 6, vars->left);
     moby_transform_joint_to_world(heroNode, 7, vars->right);
     qcopy(start_pos, self->pos);
-    FastVecSub(beam_dir, vars->end, &g_hero_state.b[0x2010]);
+    FastVecSub(beam_dir, vars->end, g_hero.glow_pos[3]);
     vec_scale_to_length(beam_dir, beam_dir, 1.0f);
-    angle = fast_arc_tan(*(float *)(g_hero_state.ptr[0x18D0 / 4] + 0x10) - g_hero_state.f[0x80 / 4],
-                        *(float *)(g_hero_state.ptr[0x18D0 / 4] + 0x14) - g_hero_state.f[0x84 / 4]);
+    angle = fast_arc_tan(*(float *)(((char *)g_hero.beam_target) + 0x10) - g_hero.motion.pos[0],
+                        *(float *)(((char *)g_hero.beam_target) + 0x14) - g_hero.motion.pos[1]);
     if (angle < 1.5707964897155762f)
         tilt = math_random_float_range(0.0f, -0.7853982448577881f);
     else
         tilt = math_random_float_range(0.0f, 0.7853982448577881f);
-    qcopy(vars->aim, &g_hero_aim_vector);
+    qcopy(vars->aim, ((Blk *)g_hero.glow_pos[3]));
     vars->aim[2] -= g_clank_zapper_aim_drop;
-    FastVecSub(vars->aim, vars->aim, &g_hero_aim_vector);
+    FastVecSub(vars->aim, vars->aim, ((Blk *)g_hero.glow_pos[3]));
     math_apply_axis_rotation_to_quat(vars->aim, vars->aim, beam_dir, tilt);
-    FastVecAdd(vars->aim, &g_hero_aim_vector, vars->aim);
+    FastVecAdd(vars->aim, ((Blk *)g_hero.glow_pos[3]), vars->aim);
     locked_target = vars->target;
     if (locked_target != 0) {
         if (locked_target->state == 0xFE) {
@@ -152,9 +150,9 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
             }
         }
     }
-    angle = FastDiffRots(fast_arc_tan(*(float *)(g_hero_state.ptr[0x18D0 / 4] + 0x10) - g_hero_state.f[0x80 / 4],
-                                      *(float *)(g_hero_state.ptr[0x18D0 / 4] + 0x14) - g_hero_state.f[0x84 / 4]),
-                        g_hero_state.f[0x98 / 4]);
+    angle = FastDiffRots(fast_arc_tan(*(float *)(((char *)g_hero.beam_target) + 0x10) - g_hero.motion.pos[0],
+                                      *(float *)(((char *)g_hero.beam_target) + 0x14) - g_hero.motion.pos[1]),
+                        g_hero.motion.rot[2]);
     switch (self->state) {
     case 0:
         /* Each arm repeats its whole setup; the compiler cross-jumps the shared tails away. */
@@ -185,7 +183,7 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
         if (g_clank_zapper_cone_angle * 0.01745329424738884f < angle) {
             if (vars->enabled == 0)
                 { DeleteMoby(self); return; }
-            if (CollLine(&g_hero_aim_vector, vars->end, 0, g_hero_aim_vector.i[0x280 / 4], &hit) == 0)
+            if (CollLine(((Blk *)g_hero.glow_pos[3]), vars->end, 0, (int)g_hero.moby, &hit) == 0)
                 { DeleteMoby(self); return; }
             if (g_collision_result.i[0x1C / 4] > 0)
                 { DeleteMoby(self); return; }
@@ -198,7 +196,7 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
             self->flags |= 0x41;
             vars->timer = g_clank_zapper_timer;
         } else {
-            if (CollLine(&g_hero_aim_vector, vars->end, 0, g_hero_aim_vector.i[0x280 / 4], &hit) == 0)
+            if (CollLine(((Blk *)g_hero.glow_pos[3]), vars->end, 0, (int)g_hero.moby, &hit) == 0)
                 { DeleteMoby(self); return; }
             if (g_collision_result.i[0x1C / 4] > 0)
                 { DeleteMoby(self); return; }
@@ -211,9 +209,9 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
             self->flags |= 0x41;
             vars->timer = g_clank_zapper_timer;
         }
-        FastVecSub(point_a, vars->end, &g_hero_aim_vector);
+        FastVecSub(point_a, vars->end, ((Blk *)g_hero.glow_pos[3]));
         vec_scale_to_length(point_a, point_a, FastVecLength(point_a) * 0.5f);
-        FastVecAdd(point_a, &g_hero_aim_vector, point_a);
+        FastVecAdd(point_a, ((Blk *)g_hero.glow_pos[3]), point_a);
         if (g_clank_zapper_cone_angle * 0.01745329424738884f < angle) {
             if (vars->enabled == 0)
                 goto bounds;
@@ -314,11 +312,11 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
             for (m = 0; m < 10; m++) {
                 char *part;
                 hand_size = math_random_float_range(0.25f, 0.4f) * 210000.0f;
-                part = part_spawn_gravity_fade(&g_hero_state.b[0x2010], g_default_vector, 2, 0x108010, 2, 0x7F, 0x10,
+                part = part_spawn_gravity_fade(g_hero.glow_pos[3], g_default_vector, 2, 0x108010, 2, 0x7F, 0x10,
                                   hand_size, hand_size, 0.0f, 0);
                 if (part != 0)
                     part[2] = *g_part_tex_l00_by_type.p[0x64 / 4];
-                part = part_spawn_gravity_fade(&g_hero_state.b[0x2010], g_default_vector, 2, 0x208020, -1, 0x7F, 0x10,
+                part = part_spawn_gravity_fade(g_hero.glow_pos[3], g_default_vector, 2, 0x208020, -1, 0x7F, 0x10,
                                   hand_size, hand_size, 0.0f, 0);
                 if (part != 0)
                     part[2] = *g_part_tex_l00_by_type.p[0x64 / 4];

@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowObjectPullVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ u8 pad_34[0x1EC];
+    /* 0x220 */ f32 unk_220;
+    /* 0x224 */ u8 pad_224[0xC];
+    /* 0x230 */ f32 unk_230;
+} BarlowObjectPullVars;
+
 extern void FastVecSub(char *, char *, char *);
 
 extern u8 g_pull_anim_index;
@@ -24,7 +34,7 @@ extern float IntToFloat(int);
 /* Pulls the object toward the hero while it shrinks. Returns 1 when the hero is gone or can no longer be followed. */
 int object_pull_toward_hero(Moby *object) {
     float delta[4];
-    u8 *data = object->pvars;
+    BarlowObjectPullVars *data = object->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
     u8 *target;
     int result;
@@ -38,7 +48,7 @@ int object_pull_toward_hero(Moby *object) {
         target = g_hero_l04_moby + 0x10;
         object->rot[2] = angle;
         FastVecSub((char *)delta, (char *)target, object->position);
-        delta[2] -= *(float *)(data + 0x220);
+        delta[2] -= data->unk_220;
         length = FastVecLength(delta);
         if (length != 0.0f) {
             float fraction;
@@ -55,16 +65,16 @@ int object_pull_toward_hero(Moby *object) {
         }
         decay = IntToFloat(g_pull_decay_value);
         minimum = g_pull_min_value;
-        object->scale -= *(float *)(data + 0x230) / decay;
+        object->scale -= data->unk_230 / decay;
         if (object->scale < minimum)
             object->scale = minimum;
-        ratio = object->scale / *(float *)(data + 0x230);
+        ratio = object->scale / data->unk_230;
         if (ratio > 1.0f)
             ratio = 1.0f;
-        scale = g_pull_base_scale + (*(float *)(data + 0x30) - g_pull_base_scale) * ratio;
+        scale = g_pull_base_scale + (data->unk_30 - g_pull_base_scale) * ratio;
         {
             u8 *hero = g_hero_l04_moby;
-            *(float *)(data + 0x220) = scale;
+            data->unk_220 = scale;
             if (!hero || hero[0x20] == 0x5A || (s8)hero[0x20] < 0)
                 result = 1;
             else

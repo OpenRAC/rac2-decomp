@@ -2,19 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int VectorBits __attribute__((mode(TI)));
-typedef struct {
-    char p0[0x760]; float facing[4];
-    char p00[0x488]; char *aimTarget;
-    char p1[0x634]; unsigned int buttons;
-    char p2[0xC]; int inputTicks;
-    char p3[0x20C]; char *overrideTarget;
-    char p4[0xE3C]; char *hero; int mode;
-    char p5[0x24]; u8 blocked;
-    char p6[0x22F]; short viewMode;
-    char p7[0x46]; int inputTimer;
-} PlayerStatePrefix;
-extern PlayerStatePrefix g_hero_state;
 extern u8 g_charged_beam_weapon_index[];
 extern unsigned int g_pad_state[];
 typedef struct { int mode; char pad[0x18]; float time; } Ctrl0F30;
@@ -65,14 +54,14 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
     float velocity[4], origin[4], query[4];
     char *state = moby->pvars;
     int ready = 1;
-    if (g_hero_state.mode == 29) {
-        if (fast_dec_word_timer(&g_hero_state.inputTimer) == 0)
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (fast_dec_word_timer((int *)&g_hero.weapon_cooldown) == 0)
             ready = 0;
     }
     else
-        g_hero_state.inputTimer = 33;
-    if (g_hero_state.overrideTarget)
-        g_hero_state.aimTarget = (char *)g_hero_state.overrideTarget;
+        g_hero.weapon_cooldown = 33;
+    if (g_hero.lock_target)
+        g_hero.unk_BF8 = (char *)g_hero.lock_target;
     switch (moby->state) {
     case 0: {
         int i, handle;
@@ -81,7 +70,7 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
         g_charged_beam_state.time = -1.0f;
         g_charged_beam_phase = 0;
         g_charged_beam_init_flag = 0;
-        if (moby->next_seq || (moby->anim_flags & 2))
+        if (moby->next_seq || (moby->anim_flags & MOBY_ANIM_ENDED))
             anim_start_blended_pal(moby, 1, 0, 0);
         *(int *)(state + 0xC) = 0;
         *(int *)(state + 0x10) = 0;
@@ -116,9 +105,9 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
         *(int *)(state + 0xC) = 0;
         g_charged_beam_init_flag = 1;
     }
-    if (g_hero_state.mode == 1)
-        hero_l00_set_move_state_pal(29, 1);
-    if (g_hero_state.mode == 29) {
+    if (g_hero.state.current == HERO_STATE_LOOK)
+        hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
         if (*(float *)state != 0.0f && get_ammo(-1))
             color = 0x600000FF;
@@ -126,8 +115,8 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
             color = 0x600FFF0F;
         hud_add_moby_marker(moby, color, 0, 0x26, -1, 4, 1.0f, 0.0f, 90.0f);
     }
-    if (fast_dec_float_timer(state) && ready && !g_hero_state.blocked && (g_pad_state[0x68] & g_hero_state.buttons) &&
-        !effect_is_count_two() && g_hero_state.inputTicks > 18) {
+    if (fast_dec_float_timer(state) && ready && !g_hero.item_use_locked && (g_pad_state[0x68] & g_hero.items[0].button_mask) &&
+        !effect_is_count_two() && g_hero.items[0].ready_frames > 18) {
         if (weapon_spend_ammo(-1, 1)) {
             g_charged_beam_state.mode = 1;
             PlayMobySound(2, 0, moby);
@@ -156,7 +145,7 @@ void charged_l00_beam_weapon_update_pal(Moby *moby)
                 }
                 *(float *)state = cooldown;
             }
-        } else if ((g_pad_state[0x69] & g_hero_state.buttons) || g_charged_beam_state.mode == 1) {
+        } else if ((g_pad_state[0x69] & g_hero.items[0].button_mask) || g_charged_beam_state.mode == 1) {
             PlayMobySound(6, 0, moby);
             g_charged_beam_state.mode = 0;
         }
@@ -182,13 +171,13 @@ update_charge:
             float speed;
             moby_transform_joint_to_world(moby, 0, (char *)origin);
             speed = 0.40000004f;
-            if (g_hero_state.viewMode == 1) {
+            if (g_hero.item_near_wall == 1) {
                 speed = -speed;
                 vec_scale_to_length(velocity, moby->rot_rows[1], speed);
             } else
-                vec_scale_to_length(velocity, g_hero_state.facing, speed);
-            if (g_hero_state.aimTarget)
-                vec_compute_object_to_target(g_hero_state.aimTarget, (char *)origin, (char *)velocity, 0.40000004f);
+                vec_scale_to_length(velocity, (g_hero.facing), speed);
+            if (g_hero.unk_BF8)
+                vec_compute_object_to_target(g_hero.unk_BF8, (char *)origin, (char *)velocity, 0.40000004f);
             g_charged_beam_effect_moby = effect_spawn_moby_pal(moby, (char *)*(int *)(state + 4), (char *)origin, (char *)velocity);
             if (g_charged_beam_effect_moby)
                 *(char **)(g_charged_beam_effect_moby + 0xB8) = moby;

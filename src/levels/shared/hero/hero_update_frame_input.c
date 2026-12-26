@@ -1,9 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/protopet.h"
 
 extern void *memset(void *, int, unsigned int);
-extern float g_hero_position[4];
 extern float vec_distance_squared_xy(void *, void *);
 extern int moby_is_state_two(unsigned char *);
 extern int moby_enter_hit_state(unsigned char *, int);
@@ -23,11 +24,9 @@ typedef int BatchA_A09_s32;
 extern void func_00335668(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
 
 
-extern BatchA_A18_u8 g_screen_mode_flag;
 
 /* func_L18_002D0C00 */
 extern s32 g_hero_frozen_flag MACRO_ADDR;
-extern u8 g_hero_state[];
 typedef struct {
     u8 reserved000[0x80];
     float position[4];
@@ -97,13 +96,13 @@ void hero_update_frame_input(void)
         hero_reset_speeds_and_vectors();
         return;
     }
-    snapshot = g_hero_state + 0x2030;
+    snapshot = (char *)&g_hero + 0x2030;
     qcopy(snapshot, snapshot - 0x1FB0);
     if (g_pad_state.held & 3) {
         u8 *hero = snapshot - 0x2030;
         if (*(s16 *)(hero + 0x1454) < 1) *(s16 *)(hero + 0x1454) = 1;
     } else FastDecTimer(snapshot - 0xBDC);
-    base = g_hero_state;
+    base = &g_hero;
     if (*(s32 *)(base + 0x2294) == 16) *(s16 *)(base + 0x1454) = 0;
     base[0x22C3] = hero_get_movement_mode();
     *(float *)(base + 0x1FB0) = g_pad_state.horizontal;
@@ -148,24 +147,24 @@ void ClipHeroVelocityAtWall(s32 probe_facing)
     float start[4], end[4], lowerStart[4], lowerEnd[4];
     float height, reach, steepness, dot;
     s32 material;
-    if (cam_get_view_space_vector_length(g_hero_state + 0xF0) < 0.0016666668f) return;
+    if (cam_get_view_space_vector_length((char *)&g_hero + 0xF0) < 0.0016666668f) return;
     /* Each block forms its own hero pointer; retail keeps only the %hi part across calls. */
     {
-        u8 *hero = g_hero_state;
+        Hero *hero = &g_hero;
         height = 0.37f;
         reach = 0.5f;
-        if ((u32)(*(s32 *)(hero + 0x229C) - 17) < 2) {
+        if ((u32)(hero->state.control_mode - 17) < 2) {
             height = 0.0f;
             reach = 0.7f;
-        } else if (hero[0x22B4] == 4) height = 0.35f;
+        } else if (hero->vehicle_mode == 4) height = 0.35f;
     }
     hero_build_relative_point(start, 0.0f, 0.0f, height, 1);
     hero_build_relative_point(lowerStart, 0.0f, 0.0f, height * 0.3f, 1);
-    if (probe_facing || vec_length_xy(g_hero_state + 0xF0) < 0.01f) {
-        vec_scale_to_length(end, g_hero_state, reach);
-        vec_scale_to_length(lowerEnd, g_hero_state, reach * 1.4f);
+    if (probe_facing || vec_length_xy((char *)&g_hero + 0xF0) < 0.01f) {
+        vec_scale_to_length(end, &g_hero, reach);
+        vec_scale_to_length(lowerEnd, &g_hero, reach * 1.4f);
     } else {
-        cam_set_view_space_height(end, g_hero_state + 0xF0, 0.0f);
+        cam_set_view_space_height(end, g_hero.motion.velocity, 0.0f);
         vec_scale_to_length(end, end, reach);
         FastVecScale(lowerEnd, end, 1.4f);
     }
@@ -173,23 +172,23 @@ void ClipHeroVelocityAtWall(s32 probe_facing)
     material = -1;
     FastVecAdd(lowerEnd, lowerEnd, lowerStart);
     {
-        u8 *hero = g_hero_state;
-        if (CollLine(lowerStart, lowerEnd, 2, *(u8 **)(hero + 0x2290), 0) && g_hero_ground_hit.count > 0) material = GetCollHitMaterial();
+        Hero *hero = &g_hero;
+        if (CollLine(lowerStart, lowerEnd, 2, hero->moby, 0) && g_hero_ground_hit.count > 0) material = GetCollHitMaterial();
     }
     steepness = 0.0f;
     {
-        u8 *hero = g_hero_state;
-        if (CollLine(start, end, 2, *(u8 **)(hero + 0x2290), 0) && g_hero_ground_hit.count > 0) steepness = cam_get_view_space_angle(g_hero_ground_hit.normal);
+        Hero *hero = &g_hero;
+        if (CollLine(start, end, 2, hero->moby, 0) && g_hero_ground_hit.count > 0) steepness = cam_get_view_space_angle(g_hero_ground_hit.normal);
     }
     if (steepness >= 0.8726647f || material == 8 || material == 12) {
-        u8 *hero = g_hero_state;
-        *(s32 *)(hero + 0x270) = g_hero_ground_hit.object;
+        Hero *hero = &g_hero;
+        *(s32 *)&hero->moby_ahead = g_hero_ground_hit.object;
         cam_set_view_space_height(g_hero_ground_hit.normal, g_hero_ground_hit.normal, 0.0f);
         vec_scale_to_length(g_hero_ground_hit.normal, g_hero_ground_hit.normal, 1.0f);
-        dot = FastVecDot(g_hero_ground_hit.normal, hero + 0xF0);
+        dot = FastVecDot(g_hero_ground_hit.normal, hero->motion.velocity);
         if (dot < 0.0f) {
             FastVecScale(g_hero_ground_hit.normal, g_hero_ground_hit.normal, -dot);
-            FastVecAdd(hero + 0xF0, hero + 0xF0, g_hero_ground_hit.normal);
+            FastVecAdd(hero->motion.velocity, hero->motion.velocity, g_hero_ground_hit.normal);
         }
     }
 }
@@ -197,11 +196,11 @@ void ClipHeroVelocityAtWall(s32 probe_facing)
 
 extern BatchA_A18_s32 ref_L18_002E4090_00(BatchA_A18_s32 a0, BatchA_A18_s32 a1);
 
-/* When g_screen_mode_flag is 0 or 4, calls the handler with id 0 or 0x8D respectively, probably
+/* When g_hero.vehicle_mode is 0 or 4, calls the handler with id 0 or 0x8D respectively, probably
    to play a sound. The handler's second argument is 2 if alternate is nonzero, else 1. */
 void snd_start_mode_sound(BatchA_A18_s32 alternate) {
     BatchA_A18_s32 play_arg = alternate ? 2 : 1;
-    switch (g_screen_mode_flag) {
+    switch ((g_hero.vehicle_mode)) {
     case 0:
         ref_L18_002E4090_00(0, play_arg);
         break;
@@ -368,11 +367,11 @@ void protopet_start_turn_toward_target(BatchA_A18_u8 *moby, BatchA_A18_u8 *targe
 /* Tells if the object has run out of time or steps. */
 int protopet_is_action_finished(Moby *moby) {
     int result;
-    void *vars;
+    ProtopetVars *vars;
 
     result = 0;
     vars = moby->pvars;
-    if (((unsigned short) (moby->state_time) >= 0xF1U) || ((*(short *)((unsigned char *)vars + 0x294)) >= (*(short *)((unsigned char *)vars + 0x2A4)))) {
+    if (((unsigned short) (moby->state_time) >= 0xF1U) || ((vars->unk_294) >= (vars->unk_2A4))) {
         result = 1;
     }
     return result;
@@ -508,7 +507,7 @@ u8 *protopet_count_group(BatchA_A18_s32 group, BatchA_A18_u8 *count_out) {
         entity = (unsigned char *)(g_moby_l18_table[0] + ((*entry & 0x7FFF) << 8));
         if (entity == 0)
             break;
-        if (entity->oclass == MOBY_CLASS_PROTOPET && entity->state != 0xFE && entity->state != 0xFD && entity->state == 1) {
+        if (entity->oclass == MOBY_CLASS_PROTOPET && entity->state != MOBY_FREE && entity->state != MOBY_DELETED && entity->state == 1) {
             (*count)++;
             last = entity;
         }
@@ -681,9 +680,9 @@ extern void protopet_reset_to_spawn(unsigned char *a0);
 
 /* Slot i of the object's eight group ids (the words at +0x60). Retail rebuilds the slot address
    at every test of the walk, which is what an inline helper expanded in place does. */
-static __inline__ int L18_GroupId(unsigned char *pvars, int i) {
+static __inline__ int L18_GroupId(ProtopetVars *pvars, int i) {
     int off = i << 2;
-    int *ids = (int *)(pvars + 0x60);
+    int *ids = (int *)((unsigned char *)pvars + 0x60);
     return *(int *)((char *)ids + off);
 }
 
@@ -692,7 +691,7 @@ static __inline__ int L18_GroupId(unsigned char *pvars, int i) {
    and sets bits 0 and 1 of its flags at +0x34; then stores -1 at +0x88 of the object. */
 /* Wakes every member of the object's eight groups and resets them. */
 void protopet_wake_group_members(Moby *owner) {
-    unsigned char *vars = owner->pvars;
+    ProtopetVars *vars = owner->pvars;
     unsigned short *entry;
     Moby *entity;
     int i;
@@ -712,10 +711,10 @@ void protopet_wake_group_members(Moby *owner) {
                 protopet_reset_to_spawn(entity);
             }
             entity->collision = 0;
-            entity->flags |= 3;
+            entity->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE;
         }
     }
-    *(int *)(vars + 0x88) = -1;
+    vars->unk_88 = -1;
 }
 
 /* Slot i of the state block's eight group ids (the words at +0x60). */
@@ -799,7 +798,7 @@ extern const int D_L18_001B2838_1[] __attribute__((sda));
    clearing bit 12. */
 /* Resets every member of the object's eight groups and turns on their flags. */
 void protopet_reset_group_members(Moby *owner) {
-    unsigned char *vars = owner->pvars;
+    ProtopetVars *vars = owner->pvars;
     unsigned short *entry;
     Moby *entity;
     int i;
@@ -813,7 +812,7 @@ void protopet_reset_group_members(Moby *owner) {
             if (entity == 0)
                 break;
             entity->collision = 0;
-            entity->flags = (entity->flags & 0xEFFF) | 0x43;
+            entity->flags = (entity->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
         }
     }
 }
@@ -865,7 +864,7 @@ int SelectGroupMembersAndTarget(Moby *owner, int slot) {
             if (entity == 0) break;
             if (entity != 0 && entity->state != 0xfe &&
                 entity->state != 0xfd &&
-                (entity->flags & 1) != 0) {
+                (entity->flags & MOBY_HIDDEN) != 0) {
                 source = entity;
                 break;
             }
@@ -885,7 +884,7 @@ int SelectGroupMembersAndTarget(Moby *owner, int slot) {
                 if (entity != secondary[0] && entity != 0 &&
                     entity->state != 0xfe &&
                     entity->state != 0xfd &&
-                    (entity->flags & 1) != 0) {
+                    (entity->flags & MOBY_HIDDEN) != 0) {
                     secondary[i] = entity;
                     break;
                 }
@@ -903,7 +902,7 @@ int SelectGroupMembersAndTarget(Moby *owner, int slot) {
             entity = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100;
             if (entity == 0) break;
             if (entity->in_view != 0 &&
-                vec_distance_squared_xy(g_hero_position, entity->position) > 16.0f &&
+                vec_distance_squared_xy((&g_hero.motion), entity->position) > 16.0f &&
                 moby_is_state_two((unsigned char *)entity) == 0) {
                 selected = entity;
                 break;

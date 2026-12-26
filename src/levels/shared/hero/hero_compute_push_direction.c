@@ -1,23 +1,10 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
-typedef unsigned char u8;
-typedef float f32;
 typedef int V4 __attribute__((mode(TI)));
 
-typedef struct {
-    u8 pad0[0x98];
-    f32 yaw;
-    u8 pad1[0x1B4 - 0x9C];
-    f32 speed;
-    u8 pad2[0x324 - 0x1B8];
-    f32 f324;
-    u8 pad3[0x22C3 - 0x328];
-    u8 flag;
-} Owner;
 
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vec4;
-extern Owner g_hero_state;
-extern V4 g_drive_velocity_view;
 extern float FastCos(float);
 extern float FastSin(float);
 extern void transform_vector(void *, void *, void *);
@@ -30,12 +17,12 @@ void hero_compute_push_direction(float angle)
     float useAngle;
     float length;
     float zero;
-    Owner *hero = &g_hero_state;
-    useAngle = hero->yaw;
+    Hero *hero = &g_hero;
+    useAngle = hero->motion.rot[2];
     if (angle <= 3.1415927f)
         useAngle = angle;
-    length = hero->speed;
-    if (hero->flag != 0) {
+    length = hero->ground_speed;
+    if (hero->gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
         zero = 0.0f;
         direction[0] = FastCos(zero) * length;
         direction[1] = FastSin(zero) * length;
@@ -43,7 +30,7 @@ void hero_compute_push_direction(float angle)
         transform_vector(direction, direction, hero);
         *(V4 *)&result = *(V4 *)direction;
     } else {
-        vec_build_spherical_offset(&result, length, useAngle, hero->f324);
+        vec_build_spherical_offset(&result, length, useAngle, hero->ground_pitch);
     }
-    g_drive_velocity_view = *(V4 *)&result;
+    *(V4 *)g_hero.motion.velocity = *(V4 *)&result;
 }

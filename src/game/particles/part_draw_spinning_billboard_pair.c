@@ -1,4 +1,5 @@
 #include "structs/world_quad.h"
+#include "structs/hero.h"
 #include "names.h"
 #include "vector_math.h"
 
@@ -6,7 +7,6 @@
 
 #define QUARTER_TURN 1.57079637f
 
-extern int g_hero_current_state NOT_SDA;
 extern int ref_L00_002FDBD8_00; /* linker name; what it holds is not known */
 extern int g_billboard_pair_spin_ticks[] __attribute__((sda));
 extern int g_billboard_pair_default_colors[2] __attribute__((sda));
@@ -29,8 +29,8 @@ void part_draw_spinning_billboard_pair(float *origin, float *direction, float sc
     float spin[4];
     int n, i, odd;
 
-    if (((unsigned int)(g_hero_current_state - 23) < 2) || (g_hero_current_state == 27) || (g_hero_current_state == 25) || (g_hero_current_state == 26)
-        || (g_hero_current_state == 111) || (g_hero_current_state == 98) || (ref_L00_002FDBD8_00 == 2)) {
+    if (((unsigned int)(g_hero.state.current - 23) < 2) || (g_hero.state.current == HERO_STATE_LEDGE_JUMP) || (g_hero.state.current == HERO_STATE_LEDGE_SHIMMY_POSITIVE_YAW) || (g_hero.state.current == HERO_STATE_LEDGE_SHIMMY_NEGATIVE_YAW)
+        || (g_hero.state.current == HERO_STATE_STAND_STILL) || (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) || (ref_L00_002FDBD8_00 == 2)) {
         return;
     }
     n = 0;

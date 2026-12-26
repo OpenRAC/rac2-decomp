@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_002B9508, the PAL copy of func_L00_002B9598: the same C, where rename-macro func_L00_002B4458 becomes func_PAL_L00_002B4380; lit 0.2f becomes 0.28800002f; rename func_00282CC0_3 becomes func_00282CC0; rename func_00282C88_5 becomes func_00282C88; rename func_00282E20_3 becomes func_00282E20; rename func_00282CF0_3 becomes func_00282CF0; rename func_00283248_5 becomes func_00283248; rename func_00282D30_4 becomes func_00282D30. */
 #include "common.h"
+#include "structs/hero.h"
 
 #ifndef RAC2_T_TI_F41EB487E
 #define RAC2_T_TI_F41EB487E
@@ -19,23 +20,8 @@ extern void FastVecAdd(void *a, void *b, void *c);
 
 #ifndef RAC2_T_RESIDENTSTATE_F41EB487E
 #define RAC2_T_RESIDENTSTATE_F41EB487E
-typedef struct {
-    u8 pad000[0x80];
-    u8 area080[0x218 - 0x80];
-    short h218;
-    u8 pad21a[0x2a0 - 0x21a];
-    Quadword q2A0;
-    u8 pad2b0[0x2c0 - 0x2b0];
-    u8 area2C0[0x31c - 0x2c0];
-    float f31C;
-    u8 pad320[0x34e - 0x320];
-    short h34E;
-    u8 pad350[0x22c3 - 0x350];
-    u8 b22C3;
-} ResidentState;
 #endif
 
-extern ResidentState g_hero_lean_state;
 
 extern void vec_clear_128(void *a);
 
@@ -78,7 +64,6 @@ typedef struct {
     u8 pad2298[0x220];
     float f24b8;
 } State9598;
-extern State9598 g_hero_steer_state;
 extern void hero_resolve_stick_direction(int, float);
 extern void hero_steer_heading(int, float, float, float);
 extern void hero_build_move_impulse(float, float);
@@ -103,68 +88,68 @@ void hero_steer_reference_point_pal(void)
     float x, limit, t, angle, scale, step, length, adjustment;
     hero_resolve_stick_direction(0, 1.0f);
     hero_steer_heading(0, 0.028800001f, 0.28800002f, 0.07330384f);
-    if (g_hero_steer_state.f2294 == 19) {
-        if (g_hero_steer_state.f24b8 < 0.2f) g_hero_steer_state.f1a0 = g_hero_steer_state.f98;
-        g_hero_steer_state.f1b0 = 0.4f;
-    } else if (g_hero_steer_state.f2294 == 21) g_hero_steer_state.f1b0 = 0.0f;
-    desired[0] = FastCos(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.11800001f;
-    desired[1] = FastSin(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.11800001f;
+    if (g_hero.state.current == HERO_STATE_WRENCH_COMBO) {
+        if (g_hero.stick_magnitude < 0.2f) g_hero.motion.move_yaw = g_hero.motion.rot[2];
+        g_hero.target_speed = 0.4f;
+    } else if (g_hero.state.current == HERO_STATE_WRENCH_THROW) g_hero.target_speed = 0.0f;
+    desired[0] = FastCos(g_hero.motion.move_yaw) * g_hero.target_speed * 0.11800001f;
+    desired[1] = FastSin(g_hero.motion.move_yaw) * g_hero.target_speed * 0.11800001f;
     desired[2] = 0.0f;
     qcopy_nc(original, desired);
-    if (g_hero_steer_state.fa70 > 0.0f) {
+    if (g_hero.impulse_speed > 0.0f) {
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy_nc(previous, g_hero_steer_state.va60);
-        FastVecAdd(desired, desired, g_hero_steer_state.va60);
-        vec_clear_128(g_hero_steer_state.va60);
+        qcopy_nc(previous, (g_hero.move_impulse));
+        FastVecAdd(desired, desired, (g_hero.move_impulse));
+        vec_clear_128((g_hero.move_impulse));
     }
-    x = -(g_hero_steer_state.vf0[0] * desired[0] + g_hero_steer_state.vf0[1] * desired[1]);
+    x = -(g_hero.motion.velocity[0] * desired[0] + g_hero.motion.velocity[1] * desired[1]);
     if (x > 0.0f) {
         x /= vec_length_xy(desired);
-        x /= vec_length_xy(g_hero_steer_state.vf0);
+        x /= vec_length_xy((g_hero.motion.velocity));
     }
     if (x > 1.0f) x = 1.0f;
     if (x < 0.0f) x = 0.0f;
-    limit = g_hero_steer_state.f1b0 * 0.00098f;
+    limit = g_hero.target_speed * 0.00098f;
     limit += x * 0.00080000004f;
     if (g_hero_state_flags) limit = 0.00044000003f;
-    if (g_hero_steer_state.f2294 == 19 && g_hero_steer_state.f1b8 < 12 && g_hero_steer_state.f170 < 0.060000002f)
+    if (g_hero.state.current == HERO_STATE_WRENCH_COMBO && g_hero.state_timer < 12 && g_hero.motion.full_speed < 0.060000002f)
         limit = 0.0044f;
-    if (g_hero_steer_state.f170 > 0.11800001f) limit = 0.0052000005f;
-    if (g_hero_steer_state.fa70 > 0.0f) {
+    if (g_hero.motion.full_speed > 0.11800001f) limit = 0.0052000005f;
+    if (g_hero.impulse_speed > 0.0f) {
         x = -FastVecDot(original, previous);
         length = FastVecLength(original);
         if (length > 0.0f) x /= length;
         length = vec_length_xy(previous);
         adjustment = (length - x) / length * 0.0012f;
-        if (g_hero_steer_state.f24b8 < 0.3f && adjustment < 0.0012f) adjustment = 0.0012f;
+        if (g_hero.stick_magnitude < 0.3f && adjustment < 0.0012f) adjustment = 0.0012f;
         if (limit < adjustment) limit = adjustment;
     }
-    FastVecSub(delta, desired, g_hero_steer_state.v140);
+    FastVecSub(delta, desired, (g_hero.motion.resolved_velocity_xy));
     delta[2] = 0.0f;
     if (FastVecLength(delta) > limit) vec_scale_to_length(delta, delta, limit);
-    FastVecAdd(g_hero_steer_state.vf0, g_hero_steer_state.v140, delta);
-    if (g_hero_steer_state.f320 > 0.087266475f) {
-        angle = fast_arc_tan(g_hero_steer_state.v2a0[0], g_hero_steer_state.v2a0[1]);
-        scale = g_hero_steer_state.f320 * 0.20371832f;
-        step = g_hero_steer_state.f320 * 0.004329014f;
+    FastVecAdd((g_hero.motion.velocity), (g_hero.motion.resolved_velocity_xy), delta);
+    if (g_hero.ground_slope > 0.087266475f) {
+        angle = fast_arc_tan(g_hero.ground_normal[0], g_hero.ground_normal[1]);
+        scale = g_hero.ground_slope * 0.20371832f;
+        step = g_hero.ground_slope * 0.004329014f;
         delta[0] = FastCos(angle) * scale;
         delta[1] = FastSin(angle) * scale;
         delta[2] = 0.0f;
-        FastVecSub(correction, delta, g_hero_steer_state.vf0);
+        FastVecSub(correction, delta, (g_hero.motion.velocity));
         correction[2] = 0.0f;
         if (FastVecLength(correction) > step) vec_scale_to_length(correction, correction, step);
-        FastVecAdd(g_hero_steer_state.vf0, g_hero_steer_state.vf0, correction);
+        FastVecAdd((g_hero.motion.velocity), (g_hero.motion.velocity), correction);
     }
-    qcopy_nc(delta, g_hero_steer_state.vf0);
+    qcopy_nc(delta, (g_hero.motion.velocity));
     delta[2] = 0.0f;
-    g_hero_steer_state.f400 = FastVecDot(delta, desired);
+    ((State9598 *)&g_hero)->f400 = FastVecDot(delta, desired);
     t = FastVecLength(desired);
-    if (t > 0.0f) g_hero_steer_state.f400 /= t * 0.11800001f;
+    if (t > 0.0f) *(float *)((char *)&g_hero + 0x400) /= t * 0.11800001f;
     ref_L00_002B9598_0(0);
-    if (g_hero_steer_state.f404 < 0.017453294f && g_hero_steer_state.f324 > 0.087266475f)
-        FastVecScale(g_hero_steer_state.vf0, g_hero_steer_state.vf0, FastCos(g_hero_steer_state.f324));
-    g_hero_steer_state.f404 = g_hero_steer_state.f324;
-    if (math_fabs(g_hero_steer_state.f88 - g_hero_steer_state.f318) < 0.15f) g_hero_steer_state.f88 = g_hero_steer_state.f318;
+    if (g_hero.ice_ground_pitch < 0.017453294f && g_hero.ground_pitch > 0.087266475f)
+        FastVecScale((g_hero.motion.velocity), (g_hero.motion.velocity), FastCos(g_hero.ground_pitch));
+    g_hero.ice_ground_pitch = g_hero.ground_pitch;
+    if (math_fabs(g_hero.motion.pos[2] - g_hero.ground_z) < 0.15f) g_hero.motion.pos[2] = g_hero.ground_z;
 }
 
 /* The resident block the slot table lives in, and the two vector helpers. */
@@ -184,32 +169,7 @@ extern float fast_arc_tan(float a, float b);
 /* Reset the hero position and direction, the resident movement state and the related level objects. */
 /* queries a resident table with a stack request and blends a vector back into the resident record */
 /* The resident fields func_L00_002BA508 reads and writes. */
-typedef struct {
-    u8 pad0[0x184];
-    float f184;
-    u8 pad188[0x1B8 - 0x188];
-    int i1B8;
-    u8 pad1bc[0x278 - 0x1BC];
-    float f278;
-    u8 pad27c[0x280 - 0x27C];
-    float f280;
-    u8 b284;
-    u8 pad285[0xC04 - 0x285];
-    float fC04;
-    float fC08;
-    u8 padc0c[0x1220 - 0xC0C];
-    char *p1220;
-    u8 pad1224[0x123A - 0x1224];
-    u8 b123A;
-    u8 pad123b[0x1500 - 0x123B];
-    int i1500;
-    u8 pad1504[0x1A30 - 0x1504];
-    u8 area1A30[0x2290 - 0x1A30];
-    char *p2290;
-    int i2294;
-} ResidentState_A508;
 
-extern ResidentState_A508 D_00189E20_A508;
 
 /* The level vector at +0x150 of the block func_L00_002BA410 queries. */
 extern void vec_clear_128(void *m);

@@ -2,6 +2,13 @@
 #include "structs/moby.h"
 #include "include_asm.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MathVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s16 unk_0C;
+    /* 0x0E */ s16 unk_0E;
+} MathVars;
+
 extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecCross(float *, float *, float *);
@@ -89,7 +96,7 @@ void math_compute_curve_control_point(Moby *obj, float *dst, TI16 *src1, TI16 *s
     TI16 loc[6];
     TI16 va;
     TI16 vb;
-    u8 *vars;
+    MathVars *vars;
     s16 randRange;
     s32 angle_deg;
     float angle;
@@ -104,9 +111,9 @@ void math_compute_curve_control_point(Moby *obj, float *dst, TI16 *src1, TI16 *s
     FastVecSub((float *)&loc[3], (float *)&loc[0], g_camera_l23_position);
     FastVecCross((float *)&loc[4], (float *)&loc[3], (float *)&loc[2]);
     vec_scale_to_length((float *)&loc[4], (float *)&loc[4], 1.0f);
-    randRange = *(s16 *)(vars + 0xC);
+    randRange = vars->unk_0C;
     angle_deg = math_random_int_range(-randRange, randRange);
-    angle_deg = (((s32)obj->state_time << *(s16 *)(vars + 0xE)) + angle_deg) % 360 - 180;
+    angle_deg = (((s32)obj->state_time << vars->unk_0E) + angle_deg) % 360 - 180;
     angle = FastNormalizeAngle((float)angle_deg * 0.017453294f);
     offset = FastSin(angle) * scale;
     FastVecScale((float *)&loc[5], (float *)&loc[4], offset);

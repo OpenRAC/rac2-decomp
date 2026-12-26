@@ -2,9 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern char g_hero_l20_extra_state[];
-typedef struct { char pad[0x80]; float pos[4]; } HeroView;
-extern HeroView g_hero_state;
 extern float g_yeedil_camera_small_angle __attribute__((sda));
 extern float g_yeedil_camera_angle __attribute__((sda));
 extern float g_yeedil_camera_distance __attribute__((sda));
@@ -43,8 +42,8 @@ void yeedil_boss_update_camera_pal(Moby *moby)
         work = cam_vars;
         dir_vec = (float *)(cam_vars + 0x160);
     }
-    hero_angle = fast_arc_tan(moby->position[0] - g_hero_state.pos[0],
-                      moby->position[1] - g_hero_state.pos[1]);
+    hero_angle = fast_arc_tan(moby->position[0] - g_hero.motion.pos[0],
+                      moby->position[1] - g_hero.motion.pos[1]);
     dir_x = dir_vec[0];
     work += 0x1C0;
     dir_angle = fast_arc_tan(dir_x, dir_vec[1]);

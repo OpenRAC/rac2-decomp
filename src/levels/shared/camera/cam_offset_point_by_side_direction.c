@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "enums/hero_state.h"
 
 typedef int VectorWord4140 __attribute__((mode(TI)));
 typedef union { VectorWord4140 q; float f[4]; } Vector4140;
@@ -497,7 +498,7 @@ void hero_start_target_state(Quadword *vec, int mode, float time)
     *(int *)(hero_base + 0x18B0) = mode;
     *(float *)(hero_base + 0x18AC) = time;
     if ((unsigned)(hero_state - 98) >= 3)
-        hero_l00_set_move_state(98, 2);
+        hero_l00_set_move_state(HERO_STATE_APPROACH_TARGET_POSE, 2);
 }
 
 extern int g_hero_current_state;
@@ -782,11 +783,11 @@ void level_spawn_glow_object(char *object) {
         if (glow_object != 0) {
             glow_object->draw_dist = 0x20;
             glow_object->flags =
-                glow_object->flags | 2;
+                glow_object->flags | MOBY_NO_UPDATE;
             glow_object->in_view = 1;
             glow_object->light = 0x20202000000000UL;
             *(int *)&glow_object->update = 0;
-            if (*(unsigned char *)((int)glow_object->pclass + 6) != 0)
+            if (*(unsigned char *)((int)((u8 *)glow_object->pclass) + 6) != 0)
                 glow_object->metal_dist = 0x10;
             glow_object->flags =
                 glow_object->flags | 0x800;
@@ -835,7 +836,7 @@ int math_sum_table_entries_under_limit(int *last_sum_out, int *total_out, int *b
 
 extern int g_menu_toggle_option __attribute__((sda));
 extern char *g_follow_camera_object;
-extern unsigned char g_hero_state[];
+extern unsigned char g_hero[];
 
 /* Returns 1 when a hero action is allowed right now. Returns 0 in several special modes and hero states. */
 int hero_is_action_allowed(void)
@@ -849,10 +850,10 @@ int hero_is_action_allowed(void)
         return 0;
     if (g_follow_camera_object != 0 && *(short *)(g_follow_camera_object + 0x86) == 5)
         return 0;
-    if (g_hero_state[0x22B4] != 0 || *(int *)(g_hero_state + 0x229C) == 0x14 ||
-        *(int *)(g_hero_state + 0x24CC) == 0)
+    if (g_hero[0x22B4] != 0 || *(int *)(g_hero + 0x229C) == 0x14 ||
+        *(int *)(g_hero + 0x24CC) == 0)
         return 0;
-    value = *(int *)(g_hero_state + 0x2294);
+    value = *(int *)(g_hero + 0x2294);
     if (value == 0x6F || value == 0x31 || value == 0x1C || value == 0x8C)
         return 0;
     return 1;

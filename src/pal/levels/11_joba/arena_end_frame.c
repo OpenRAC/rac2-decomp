@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern u8 g_moby_l11_script_data_2[];
 extern void func_300150(void *);
@@ -10,7 +11,6 @@ extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
 extern u8 *g_group_id_lists[];
 extern u8 *g_moby_l11_table;
 extern u8 *g_arena_camera_table __attribute__((sda));
-extern u8 g_hero_state[];
 extern u8 g_music_state[];
 
 /* Ends the arena controller's frame: bumps its frame counter, runs the level script and a closing

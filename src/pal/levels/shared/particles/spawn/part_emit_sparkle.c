@@ -1,6 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkParticleUpdateVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ s16 timer;
+    /* 0x1A */ s16 unk_1A;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+} SparkParticleUpdateVars;
 
 /* func_PAL_L00_00391958 lives in L00_00391958-g8.c. */
 
@@ -103,9 +114,9 @@ void spark_particle_update_pal(Moby *object)
 {
     ParticleUpdateColors colors;
     ParticleUpdateVector direction, random;
-    char *state = object->pvars;
+    SparkParticleUpdateVars *state = object->pvars;
     int enabled = 1;
-    if (*(int *)(state + 0x20) != 0)
+    if (state->unk_20 != 0)
         if (math_random_int_below(2))
             enabled = 0;
     if ((object->unk_BC & 1) && enabled) {
@@ -128,8 +139,8 @@ void spark_particle_update_pal(Moby *object)
                          0x4FFF, 37, 50, 120, 1);
         }
     }
-    object->rot[0] = FastAddRotations(object->rot[0], *(float *)(state + 0x10));
-    object->rot[1] = FastAddRotations(object->rot[1], *(float *)(state + 0x14));
+    object->rot[0] = FastAddRotations(object->rot[0], state->unk_10);
+    object->rot[1] = FastAddRotations(object->rot[1], state->unk_14);
     FastVecAdd(object->position, object->position, state);
     moby_mix_on_inner_data(object, state, state, 0.00584f);
     if (object->position[0] < 0.0f || object->position[1] < 0.0f ||
@@ -137,12 +148,12 @@ void spark_particle_update_pal(Moby *object)
         DeleteMoby((NativeUpdate775View *)object);
         return;
     }
-    if (*(short *)(state + 0x18) < *(short *)(state + 0x1A) / 4) {
-        float amount = IntToFloat(*(short *)(state + 0x18));
-        object->scale = *(float *)(state + 0x1C) * amount /
-                                  IntToFloat(*(short *)(state + 0x1A) / 4);
+    if (state->timer < state->unk_1A / 4) {
+        float amount = IntToFloat(state->timer);
+        object->scale = state->unk_1C * amount /
+                                  IntToFloat(state->unk_1A / 4);
     }
-    if (FastDecTimer((short *)(state + 0x18)))
+    if (FastDecTimer((short *)&state->timer))
         DeleteMoby((NativeUpdate775View *)object);
 }
 
@@ -150,14 +161,6 @@ void spark_particle_update_pal(Moby *object)
 /* func_PAL_L00_003929E0, the PAL copy of func_L00_0038F8B8: the same C, where 40, 23 and 60 become 33, 19 and 50, and the time stat takes the 50 Hz scale at each read. */
 /* Partial resident view: only fields observed by the launch gate are named. */
 typedef struct { char pad00[0xA8]; unsigned short launches; char padAA[2]; unsigned int bestTime, mask; } LaunchStats;
-typedef struct {
-    char pad00[0x33C]; char *support; int grounded; char pad344[0x434]; float heading;
-    char pad77C[0xAB4]; unsigned int buttons; char pad1234[0xC]; int resource;
-    char pad1244[0x2BC]; int special; char pad1504[0xD90]; int level;
-    char pad2298[4]; int state; char pad22A0[0x1C]; unsigned char busy; char pad22BD[0x22F];
-    short platform; char pad24EE[0x46]; int cooldown; char pad2538[8];
-} TetherLaunchHero;
-extern TetherLaunchHero g_hero_state;
 extern LaunchStats g_statistics_table;
 extern int g_game_l00_mode[] __attribute__((sda)), g_input_lock_state[] __attribute__((sda));
 typedef struct { char pad00[0x1A4]; unsigned int buttons; } LaunchInput;
@@ -181,16 +184,16 @@ void visibomb_gun_update_pal(Moby *actor) {
     state = actor->pvars;
     ready = 1;
     fast_dec_word_timer(state);
-    if (g_hero_state.level == 29) { if (!fast_dec_word_timer(&g_hero_state.cooldown)) ready = 0; }
-    else g_hero_state.cooldown = 33;
-    if (g_game_l00_mode[0] || g_input_lock_state[0] != -2 || !(g_pad_state.buttons & g_hero_state.buttons) || state[0] || state[1] || g_hero_state.busy) goto finish;
-    if (g_hero_state.state == 7 || g_hero_state.state == 2 || g_hero_state.state == 3 || g_hero_state.state == 4 || g_hero_state.state == 5 || g_hero_state.state == 6 || g_hero_state.state == 16 || g_hero_state.state == 14 || g_hero_state.state == 9 || g_hero_state.state == 10 || g_hero_state.state == 11 || g_hero_state.state >= 13 || g_hero_state.level == 111 || g_hero_state.level == 98) goto finish;
-    if ((g_follow_camera_object && *(short *)(g_follow_camera_object + 0x86) == 5) || !g_hero_state.grounded || g_hero_state.resource < 19) goto finish;
-    if (g_hero_state.support && (*(short *)(g_hero_state.support + 0xAA) == 0x13E || *(short *)(g_hero_state.support + 0xAA) == 0x46F) && ready) goto finish;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) ready = 0; }
+    else g_hero.weapon_cooldown = 33;
+    if (g_game_l00_mode[0] || g_input_lock_state[0] != -2 || !(g_pad_state.buttons & g_hero.items[0].button_mask) || state[0] || state[1] || g_hero.item_use_locked) goto finish;
+    if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_GLIDE || g_hero.state.control_mode == HERO_MODE_ATTACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GRAPPLE_SWING || g_hero.state.control_mode == HERO_MODE_NO_CONTROL || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_THRUSTER_SLAM || g_hero.state.control_mode >= 13 || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) goto finish;
+    if ((g_follow_camera_object && *(short *)(g_follow_camera_object + 0x86) == 5) || !g_hero.grounded_frames || g_hero.items[0].ready_frames < 19) goto finish;
+    if (g_hero.ground_moby && (g_hero.ground_moby->oclass == 0x13E || g_hero.ground_moby->oclass == 0x46F) && ready) goto finish;
     if (!weapon_spend_ammo(-1, 1)) goto denied;
     pitch = 0.0f;
-    heading = g_hero_state.heading;
-    if (g_hero_state.platform == 1 || g_hero_state.special) {
+    heading = g_hero.held_pose_rot[2];
+    if (g_hero.item_near_wall == 1 || g_hero.item_mode) {
         pitch = fast_arc_tan(vec_length_xy(actor->rot_rows[1]), actor->rot_rows[1][2]);
         vec_build_spherical_offset(point, 0.6f, heading, -pitch);
         FastVecAdd(point, point, actor->position);
@@ -208,8 +211,8 @@ void visibomb_gun_update_pal(Moby *actor) {
     state[0] = 50;
     goto finish;
 denied:
-    if (g_pad_state.buttons & g_hero_state.buttons) PlayMobySound(0, 0, actor);
+    if (g_pad_state.buttons & g_hero.items[0].button_mask) PlayMobySound(0, 0, actor);
 finish:
-    if ((actor->anim_flags & 2) && actor->next_seq != 1) anim_start_blended_pal(actor, 1, 0, 0);
-    actor->flags |= 4;
+    if ((actor->anim_flags & MOBY_ANIM_ENDED) && actor->next_seq != 1) anim_start_blended_pal(actor, 1, 0, 0);
+    actor->flags |= MOBY_NO_BOUNDS;
 }

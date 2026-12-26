@@ -6,10 +6,10 @@
 
 typedef int TI128 __attribute__((mode(TI)));
 #define F(b, T, o) (((struct { u8 pad[o]; T v; } *)(b))->v)
-#define HERO(T, o) F(D_00189E20, T, o)
+#define HERO(T, o) F(g_hero, T, o)
 #define NULL ((void *)0)
 
-extern u8 g_hero_state[];
+extern u8 g_hero[];
 extern u8 g_item_slot_to_record[];
 extern u8 g_weapon_l00_table[];
 

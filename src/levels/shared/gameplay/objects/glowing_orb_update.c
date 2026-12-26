@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } UpdateVector;
 typedef struct UpdateContext {
@@ -22,18 +23,6 @@ typedef struct UpdateObject {
     char padAC[0xF0-0xAC];
     float rotX, rotY;
 } UpdateObject;
-typedef struct HeroView {
-char pad0[4640];
-UpdateObject * field1220;
-char pad1224[4204];
-unsigned char * field2290;
-char pad2294[32];
-unsigned char field22b4;
-unsigned char field22b5;
-char pad22b6[9];
-unsigned char field22bf;
-} HeroView;
-extern HeroView g_hero_state;
 extern float g_orb_gravity __attribute__((sda));
 extern int g_orb_transition_frames __attribute__((sda));
 extern int g_effect_lifetime_frames __attribute__((sda));
@@ -56,11 +45,11 @@ void glowing_orb_update(UpdateObject *object)
 {
     Quad previous;
     UpdateContext *ctx=object->context;
-    UpdateObject *hero_object=g_hero_state.field1220;
+    UpdateObject *hero_object=g_hero.items[0].moby;
     float fraction;
     if((!hero_object || hero_object->classId!=MOBY_CLASS_BOMB_GLOVE) && !object->state) { DeleteMoby(object); return; }
-    if(g_hero_state.field22b4 && !object->state) { DeleteMoby(object); return; }
-    if((g_hero_state.field22b5 || g_hero_state.field22bf) && !object->state) object->flags|=0x41;
+    if(g_hero.vehicle_mode && !object->state) { DeleteMoby(object); return; }
+    if((g_hero.hide_hero || g_hero.hide_item) && !object->state) object->flags|=0x41;
     else object->flags&=~0x41;
     switch(object->state) {
     case 1:
@@ -72,7 +61,7 @@ void glowing_orb_update(UpdateObject *object)
         coll_object_with_walls(object);
         if(FastDecTimer(&ctx->timer4)) { DeleteMoby(object); return; }
         if(object->position.f[0]<2.0f || object->position.f[0]>1021.0f || object->position.f[1]<2.0f || object->position.f[1]>1021.0f || object->position.f[2]<2.0f || object->position.f[2]>1021.0f) { DeleteMoby(object); return; }
-        if(FastVecDot((char *)&g_hero_state+0x2C0,&ctx->velocity)>0.0f && FastDecTimer(&ctx->timer6)) {
+        if(FastVecDot(g_hero.gravity_dir,&ctx->velocity)>0.0f && FastDecTimer(&ctx->timer6)) {
             object->state=2;
             {
                 unsigned short duration = g_orb_duration_frames;
@@ -95,7 +84,7 @@ void glowing_orb_update(UpdateObject *object)
         object->rotY=FastAddRotations(object->rotY,ctx->rot10);
         UpdateJitterTrails(object);
         ref_L00_003B3450_00(DrawTimedQuadEffects,object);
-        if(coll_test_point(&object->position,0,g_hero_state.field2290,0.25f)) qcopy(&object->position,&g_collision_position);
+        if(coll_test_point(&object->position,0,g_hero.moby,0.25f)) qcopy(&object->position,&g_collision_position);
         if(object->position.f[0]<2.0f || object->position.f[0]>1021.0f || object->position.f[1]<2.0f || object->position.f[1]>1021.0f || object->position.f[2]<2.0f || object->position.f[2]>1021.0f) {
         DeleteMoby(object);return;
         }
@@ -114,7 +103,7 @@ void glowing_orb_update(UpdateObject *object)
         fast_dec_word_timer(&ctx->timer14);
         if(ctx->timer14) {
             fraction=IntToFloat(ctx->timer14);fraction/=IntToFloat(g_effect_lifetime_frames);
-            if(coll_test_point(&object->position,2,g_hero_state.field2290,g_orb_hit_radius_min+(g_orb_hit_radius_max-g_orb_hit_radius_min)*fraction)) qcopy(&object->position,&g_collision_position);
+            if(coll_test_point(&object->position,2,g_hero.moby,g_orb_hit_radius_min+(g_orb_hit_radius_max-g_orb_hit_radius_min)*fraction)) qcopy(&object->position,&g_collision_position);
         }
         blast_broadcast_area_message(object);
         if(FastDecTimer(&ctx->timer8)) {

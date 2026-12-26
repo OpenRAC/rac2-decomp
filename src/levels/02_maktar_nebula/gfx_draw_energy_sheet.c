@@ -13,6 +13,17 @@
    V source $s7 and the U destination $fp. Direct loads do not: they also move the lui+lw. */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarGfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+} MaktarGfxDrawVars;
+
 typedef int Quad __attribute__((mode(TI)));
 typedef struct {
     float vertex[4][4];
@@ -44,7 +55,7 @@ void gfx_draw_energy_sheet(Moby *actor) {
     BlendWeights calculated __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
     float matrix[16] __attribute__((aligned(16)));
-    char *state = actor->pvars;
+    MaktarGfxDrawVars *state = actor->pvars;
     int i, slice, count;
     float step;
     unsigned int *tint;
@@ -55,10 +66,10 @@ void gfx_draw_energy_sheet(Moby *actor) {
         int layer;
         for (layer = 0; layer < 2; layer++) gfx_init_quad_packet_state(packet + layer, g_energy_sheet_textures[layer], 0, 0x80);
     }
-    calculated.weights[0] = FastSin(*(float *)(state + 0x14)) * 0.5f + 0.5f;
-    calculated.weights[1] = FastSin(FastAddRotations(*(float *)(state + 0x14), 3.1415927f)) * 0.5f + 0.5f;
+    calculated.weights[0] = FastSin(state->unk_14) * 0.5f + 0.5f;
+    calculated.weights[1] = FastSin(FastAddRotations(state->unk_14, 3.1415927f)) * 0.5f + 0.5f;
     blend = calculated;
-    count = FloatToInt(FastVecLength(g_matrix_l02_record_table + *(int *)(state + 8) * 0x80 + 0x10));
+    count = FloatToInt(FastVecLength(g_matrix_l02_record_table + state->unk_08 * 0x80 + 0x10));
     *(Quad *)normal = 0;
     normal[3] = 1.0f;
     step = 2.0f / (float)count;
@@ -66,14 +77,14 @@ void gfx_draw_energy_sheet(Moby *actor) {
     for (i = 0, vertex = (char *)&packet; i < 4; vertex += 16, i++) {
         uv[i][0] = g_energy_sheet_uv_table[i][0];
         packet[0].uv[i][1] = g_energy_sheet_uv_second[i][0];
-        packet[1].uv[i][0] = g_energy_sheet_uv_table[i+4][0] + *(float *)(state + 0x18);
+        packet[1].uv[i][0] = g_energy_sheet_uv_table[i+4][0] + state->unk_18;
         packet[1].uv[i][1] = g_energy_sheet_uv_second[i+4][0];
         tint = g_energy_sheet_tints;
         packet[0].color[i] = FastTweenColor(g_energy_sheet_colors, tint[0], blend.weights[0]);
         packet[1].color[i] = FastTweenColor(tint[1], tint[2], blend.weights[1]);
-        if (*(float *)(state + 0x1C) < 1.0f) {
-            packet[0].color[i] = FastTweenColor(packet[0].color[i] & mask, packet[0].color[i], *(float *)(state + 0x1C));
-            packet[1].color[i] = FastTweenColor(packet[1].color[i] & mask, packet[1].color[i], *(float *)(state + 0x1C));
+        if (state->unk_1C < 1.0f) {
+            packet[0].color[i] = FastTweenColor(packet[0].color[i] & mask, packet[0].color[i], state->unk_1C);
+            packet[1].color[i] = FastTweenColor(packet[1].color[i] & mask, packet[1].color[i], state->unk_1C);
         }
         qcopy(vertex, normal);
         if (i >= 2) *(float *)vertex = -1.0f; else *(float *)vertex = 1.0f;
@@ -82,8 +93,8 @@ void gfx_draw_energy_sheet(Moby *actor) {
         if (i >= 2) *(float *)(vertex + 0x90) = -1.0f; else *(float *)(vertex + 0x90) = 1.0f;
         *(float *)(vertex + 0x94) = (i & 1) ? -1.0f : step + -1.0f;
     }
-    copy_matrix_rotation(matrix, g_matrix_l02_record_table + *(int *)(state + 8) * 0x80);
-    qcopy(matrix + 12, g_matrix_l02_record_table + *(int *)(state + 8) * 0x80 + 0x30);
+    copy_matrix_rotation(matrix, g_matrix_l02_record_table + state->unk_08 * 0x80);
+    qcopy(matrix + 12, g_matrix_l02_record_table + state->unk_08 * 0x80 + 0x30);
     for (slice = 0; slice < count; slice++) {
         draw_world_quad(packet, matrix, 0);
         draw_world_quad(packet + 1, matrix, 0);

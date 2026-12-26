@@ -1,10 +1,10 @@
 #include "names.h"
 /* func_L08_0042A980 needs -G64: the 64-byte corner template is addressed through $gp. */
 #include "common.h"
+#include "structs/hero.h"
 
 extern f32 g_slot_positions[][16];
 extern f32 g_hero_position_vec[];
-extern f32 g_hero_state_block[];
 /* sda on the incomplete array keeps its address one unsplit `la` (lui+addiu at the use). */
 extern f32 g_beam_end_positions[][4] __attribute__((sda));
 extern f32 g_beam_l08_corner_table[4][4] __attribute__((sda));
@@ -37,7 +37,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
     position[3] = 1.0f;
     FastVecSub(basis[0], g_hero_position_vec, position);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
-    FastVecCross(basis[1], basis[0], g_hero_state_block);
+    FastVecCross(basis[1], basis[0], (g_hero.gravity_dir));
     vec_scale_to_length(basis[1], basis[1], -1.0f);
     FastVecCross(basis[2], basis[1], basis[0]);
 
@@ -94,7 +94,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
     qcopy(position, g_beam_end_positions[index]);
     FastVecSub(basis[0], g_hero_position_vec, position);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
-    FastVecCross(basis[1], basis[0], g_hero_state_block);
+    FastVecCross(basis[1], basis[0], (g_hero.gravity_dir));
     vec_scale_to_length(basis[1], basis[1], -1.0f);
     FastVecCross(basis[2], basis[1], basis[0]);
 

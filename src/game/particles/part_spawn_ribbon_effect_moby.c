@@ -34,7 +34,7 @@ Moby *part_spawn_ribbon_effect_moby(f32 *position, f32 *end_point, s32 frames, f
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;
         moby->in_view = 1;
-        moby->flags |= 0x41;
+        moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         moby->state = 0;
         ribbon = moby->pvars;
         qcopy(moby->position, position);

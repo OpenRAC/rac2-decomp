@@ -7,6 +7,7 @@
  */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union {
@@ -40,25 +41,7 @@ typedef struct {
     long long q88;
 } Packet;
 
-typedef struct {
-    unsigned char pad0[0x80];
-    Vec4 v80;
-    Vec4 v90;
-    unsigned char padA0[0x1E0 - 0xA0];
-    short f1E0;
-    unsigned char pad1E2[0x340 - 0x1E2];
-    int f340;
-    unsigned char pad344[0x34E - 0x344];
-    short f34E;
-    unsigned char pad350[0x1230 - 0x350];
-    int f1230;
-    unsigned char pad1234[0x2294 - 0x1234];
-    int f2294;
-    unsigned char pad2298[0x22B4 - 0x2298];
-    unsigned char f22B4;
-} Hero;
 
-extern Hero g_hero_state;
 extern int g_pad_state[];
 
 extern int g_target_lock_disabled __attribute__((sda));
@@ -176,7 +159,7 @@ void target_tether_draw_beam(MobyView *moby)
     quad.col[3] = g_tether_vertex_color;
     quad.col[2] = g_tether_vertex_color;
     quad.col[1] = g_tether_vertex_color;
-    button_held = (g_pad_state[0x1A0 / 4] & g_hero_state.f1230) != 0;
+    button_held = (g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) != 0;
     quad.col[0] = g_tether_vertex_color;
     quad.q88 = blend_reg;
     quad.uv[0] = g_tether_uv_offset;
@@ -191,7 +174,7 @@ void target_tether_draw_beam(MobyView *moby)
     quad.uv[7] = uv_far;
 
     target_distance = g_tether_beam_length;
-    if (g_hero_state.f340 == 0 || g_hero_state.f34E != 0 || g_target_lock_disabled != 0 || g_hero_state.f1E0 != 0) {
+    if (g_hero.grounded_frames == 0 || g_hero.air_frames != 0 || g_target_lock_disabled != 0 || g_hero.move_lock_timer != 0) {
         button_held = 0;
     }
     if (tether->target != 0 && tether->target->f31 != 0) {
@@ -207,13 +190,13 @@ void target_tether_draw_beam(MobyView *moby)
     } else {
         tether->length = target_distance;
     }
-    if (button_held != 0 && g_target_lock_disabled == 0 && g_hero_state.f1E0 == 0 && tether->length > target_distance - 0.5f && tether->target != 0) {
+    if (button_held != 0 && g_target_lock_disabled == 0 && g_hero.move_lock_timer == 0 && tether->length > target_distance - 0.5f && tether->target != 0) {
         tether->length = 0.0f;
         tether->scroll = 0.0f;
-        g_hero_state.f1E0 = 30;
+        g_hero.move_lock_timer = 30;
         moby_set_flag_bit(tether->target, 1);
-        if (g_hero_state.f22B4 == 0) {
-            level_capture_checkpoint_state(&g_hero_state.v80, &g_hero_state.v90);
+        if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
+            level_capture_checkpoint_state((Vec4 *)&g_hero.motion, (Vec4 *)g_hero.motion.rot);
         }
     }
     if (tether->length > target_distance) {
@@ -274,7 +257,7 @@ void target_tether_draw_beam(MobyView *moby)
             red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_frame_l00_counter) + along * g_tether_color_phase_r), g_tether_beam_red_freq_b * 0.017453294f)) + 1.0f));
             green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_frame_l00_counter) + along * g_tether_beam_green_freq), g_tether_beam_green_freq_b * 0.017453294f)) + 1.0f));
             blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_frame_l00_counter) + along * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * 0.017453294f)) + 1.0f));
-            if ((g_pad_state[0x1A0 / 4] & 8) || g_hero_state.f2294 == 0x1D) {
+            if ((g_pad_state[0x1A0 / 4] & 8) || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
                 alpha = FloatToInt((odd_segment ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(FastSin(fraction * 3.1415927f), 2));
                 if (along < tether->length * 0.5f) {
                     alpha = FloatToInt(odd_segment ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a);

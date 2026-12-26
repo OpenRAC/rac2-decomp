@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength(void *, void *);
@@ -14,7 +15,6 @@ extern int PlayMobySound(int, int, void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern void vec_scale_to_length(void *, void *, float), matrix_mul_vec3(void *, void *, void *), vec_add_random_offset(void *, float), FastVecAdd(void *, void *, void *);
-extern u8 g_hero_position[];
 extern u8 g_explosion_effect_desc[] __attribute__((sda));
 extern float g_turret_velocity_z_max __attribute__((sda));
 extern float g_turret_turn_x_max_deg __attribute__((sda));
@@ -95,7 +95,7 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (vars->startRegion != -1 && IsPointInCuboid(g_hero_position, vars->startRegion))
+        if (vars->startRegion != -1 && IsPointInCuboid(&g_hero.motion, vars->startRegion))
             moby_set_state(obj, 2, -1);
         break;
     case 2:
@@ -137,7 +137,7 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
                 vars->fireTimer = math_random_int_range(g_turret_fire_timer_min, g_turret_fire_timer_max);
             }
         } else if (vars->fireTimer == -1) {
-            if (vars->fireRegion != -1 && IsPointInCuboid(g_hero_position, vars->fireRegion)) {
+            if (vars->fireRegion != -1 && IsPointInCuboid(&g_hero.motion, vars->fireRegion)) {
                 vars->fireTimer++;
                 SpawnExplosion(obj->position, 1, 25, 20, 20, 20, 45, 1, 1.0f, 20.0f, 1, 1, 0, 0);
                 PlayMobySound(1, 0, obj);

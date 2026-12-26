@@ -22,7 +22,7 @@ char *linked_scaled_object_spawn_spinning_effect(char *owner, TI128 *pos, int st
         created->draw_dist = 0x50;
         created->in_view = 1;
         created->state = 0;
-        created->scale = *(f32 *)((u32)created->pclass + 0x24) * scale;
+        created->scale = *(f32 *)((u32)((u8 *)created->pclass) + 0x24) * scale;
         *(u32 *)(ctl + 0x20) = (u32)owner;
         qcopy(created->position, pos);
         set_identity_rotation_rows(created->rot_rows);

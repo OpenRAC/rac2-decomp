@@ -2,6 +2,16 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateSpinningBlastProjectileVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ void *unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0xC];
+    /* 0x24 */ s32 unk_24;
+} UpdateSpinningBlastProjectileVars;
+
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 typedef struct {
     Quad16 vector;
@@ -33,26 +43,26 @@ extern float g_spin_rotation_degrees __attribute__((sda));
 void UpdateSpinningBlastProjectile_pal(Moby *object)
 {
     ProjectileWorkspace local;
-    char *state = object->pvars;
+    UpdateSpinningBlastProjectileVars *state = object->pvars;
     if (!object->unk_BC) {
-        (*(int *)(state + 0x24))++;
-        if (*(int *)(state + 0x24) > 240 && !object->unk_BC) {
-            coll_sweep_from_object(object, 0.6f, object->position, 0x10003, *(float *)(state + 0x14), 0.0f, 0, 1, 0);
+        (state->unk_24)++;
+        if (state->unk_24 > 240 && !object->unk_BC) {
+            coll_sweep_from_object(object, 0.6f, object->position, 0x10003, state->unk_14, 0.0f, 0, 1, 0);
             moby_set_state(object, 1, -1);
         }
         switch (object->state) {
         case 0:
             FastVecAdd(&local.next, object->position, state);
-            make_hit_descriptor((char *)&local.move, (int)object, 3, *(float *)(state + 0x14), (Quad16 *)state);
+            make_hit_descriptor((char *)&local.move, (int)object, 3, state->unk_14, (Quad16 *)state);
             local.move.id = (u16)object->oclass;
             if (CollLine(object->position, &local.next, 0, object, &local.move) != 0 || coll_test_point(object->position, 0, object, 0.3f) != 0) {
                 if (*(char **)g_hit_l12_result != 0) {
-                    if (*(char **)g_hit_l12_result != *(char **)(state + 0x10)) {
+                    if (*(char **)g_hit_l12_result != state->unk_10) {
                         qcopy(&local.direction, state);
                         FastVecScale(&local.direction, &local.direction, 1.5f);
                         ((float *)&local.direction)[2] = 1.0f;
                         ((float *)&local.direction)[3] = 5627.9248f;
-                        make_hit_descriptor((char *)&local.area, (int)object, 0x10003, *(float *)(state + 0x14), &local.direction);
+                        make_hit_descriptor((char *)&local.area, (int)object, 0x10003, state->unk_14, &local.direction);
                         local.area.kind = 1;
                         local.area.id = (u16)object->oclass;
                         local.area.enabled = 0;
@@ -66,7 +76,7 @@ void UpdateSpinningBlastProjectile_pal(Moby *object)
                     FastVecScale(&local.direction, &local.direction, 3.0f);
                     ((float *)&local.direction)[2] = 1.0f;
                     ((float *)&local.direction)[3] = 5627.9248f;
-                    make_hit_descriptor((char *)&local.area, (int)object, 0x10003, *(float *)(state + 0x14), &local.direction);
+                    make_hit_descriptor((char *)&local.area, (int)object, 0x10003, state->unk_14, &local.direction);
                     local.area.kind = 1;
                     local.area.id = (u16)object->oclass;
                     local.area.enabled = 0;

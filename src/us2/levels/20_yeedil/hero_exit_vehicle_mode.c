@@ -1,7 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern u8 g_hero_state[];
+#include "enums/hero_state.h"
+extern u8 g_hero[];
 extern u8 g_anim_entry_buffer_low[], g_anim_entry_buffer_high[];
 extern s32 g_hero_vehicle_mode[] __attribute__((sda));
 extern void DeleteMoby(void *);
@@ -28,7 +29,7 @@ extern s32 hero_l20_set_move_state_us2(s32, s32);
 /* Takes the hero out of vehicle or ride mode and puts it back on foot (USA v2.00). */
 void hero_exit_vehicle_mode_us2(s32 keep)
 {
-    u8 *hero = g_hero_state;
+    u8 *hero = g_hero;
     u8 *base;
     u8 *vehicle_moby;
     float *saved_value;
@@ -49,7 +50,7 @@ void hero_exit_vehicle_mode_us2(s32 keep)
             *(void **)(hero + 0x1864) = 0;
         }
     }
-    base = g_hero_state;
+    base = g_hero;
     if (base[0x22B4] == 4) {
         saved_value = (float *)moby_get_private_value_0(*(u8 **)(base + 0x2290));
         if (saved_value) *saved_value = (float)*(s32 *)(base + 0x24CC);
@@ -66,35 +67,35 @@ void hero_exit_vehicle_mode_us2(s32 keep)
         base[0x22B5] = 0;
     }
     attachment_reset_all();
-    g_hero_state[0x22B4] = 0;
+    g_hero[0x22B4] = 0;
     hud_set_slot_contents(35, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
     level_run_slot_callback(3);
-    attached = *(u8 **)(g_hero_state + 0xC14);
+    attached = *(u8 **)(g_hero + 0xC14);
     if (attached) *(u16 *)(attached + 0x34) &= ~6;
-    *(u8 **)(g_hero_state + 0xC14) = 0;
+    *(u8 **)(g_hero + 0xC14) = 0;
     hero_clear_tracked_slots();
-    hero_moby = *(u8 **)(g_hero_state + 0xC18);
-    *(u8 **)(g_hero_state + 0x2290) = hero_moby;
-    qcopy((hero_moby + 0x10), (g_hero_state + 0x80));
+    hero_moby = *(u8 **)(g_hero + 0xC18);
+    *(u8 **)(g_hero + 0x2290) = hero_moby;
+    qcopy((hero_moby + 0x10), (g_hero + 0x80));
     *(s32 *)(hero_moby + 0x9C) = 0;
-    *(float *)(g_hero_state + 0xC24) = 1.0f;
+    *(float *)(g_hero + 0xC24) = 1.0f;
     hero_clear_queued_anim();
-    current = *(u8 **)(g_hero_state + 0x2290);
+    current = *(u8 **)(g_hero + 0x2290);
     if (current[0x42] != 255) {
         value = anim_copy_entry_data((char *)current, current[0x42], current[0x40], (s32)g_anim_entry_buffer_low);
-        *(s32 *)(*(u8 **)(g_hero_state + 0x2290) + 0x58) = value;
+        *(s32 *)(*(u8 **)(g_hero + 0x2290) + 0x58) = value;
     }
-    current = *(u8 **)(g_hero_state + 0x2290);
+    current = *(u8 **)(g_hero + 0x2290);
     value = anim_copy_entry_data((char *)current, current[0x43], current[0x41], (s32)g_anim_entry_buffer_high);
-    *(s32 *)(*(u8 **)(g_hero_state + 0x2290) + 0x5C) = value;
-    if (*(s32 *)(g_hero_state + 0x2294) != 0x61) goto reset;
+    *(s32 *)(*(u8 **)(g_hero + 0x2290) + 0x5C) = value;
+    if (*(s32 *)(g_hero + 0x2294) != 0x61) goto reset;
     switch (g_hero_vehicle_mode[0]) {
     case 2:
     case 6:
         goto done;
     }
 reset:
-    hero_l20_set_move_state_us2(0, 1);
+    hero_l20_set_move_state_us2(HERO_STATE_IDLE, 1);
 done:
-    if (g_hero_state[0x22B4] == 4) cam_reset_default();
+    if (g_hero[0x22B4] == 4) cam_reset_default();
 }

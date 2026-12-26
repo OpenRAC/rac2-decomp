@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* Spawns moby 0x5DA as a projectile fired by owner, aimed at target when there is one. */
 
@@ -44,16 +45,6 @@ typedef struct {
     char tail[0x8C];
 } Material;
 
-typedef struct {
-    char pad0[0x750];
-    float up[4], forward[4];
-    char pad770[0xD90];
-    int aiming;
-    char pad1504[0xD8C];
-    SpawnObject *target;
-    char pad2294[0x258];
-    short mode;
-} HeroState;
 
 typedef int Quad __attribute__((mode(TI)));
 
@@ -79,7 +70,6 @@ extern int g_projectile_slot_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index NOT_SDA;
 extern int g_hero_locked_flag[] __attribute__((sda));
 extern char g_hero_l00_position[], g_projectile_offset_points[], g_homing_moby_index_list[] __attribute__((sda));
-extern HeroState g_hero_state;
 
 /* Spawns moby 0x5DA as a projectile fired by `owner` from `pos`. It heads for a point
    `aim_height` times the target's up vector above `target`, or along the hero's forward
@@ -125,7 +115,7 @@ SpawnObject *projectile_spawn_targeted(SpawnObject *owner, char *pos, SpawnObjec
             *(Quad *)aim_point = 0;
         }
 
-        if (g_hero_state.mode == 1) {
+        if (g_hero.item_near_wall == 1) {
             vec_scale_to_length(projectile->forward, owner->right, -1.0f);
             FastVecScale(projectile->right, owner->forward, -1.0f);
             qcopy(projectile->up, owner->up);
@@ -134,16 +124,16 @@ SpawnObject *projectile_spawn_targeted(SpawnObject *owner, char *pos, SpawnObjec
             float *direction = projectile->forward;
             FastVecSub(direction, aim_point, projectile->position);
             vec_scale_to_length(direction, direction, 1.0f);
-            FastVecCross(projectile->right, direction, g_hero_state.target->up);
+            FastVecCross(projectile->right, direction, ((SpawnObject *)g_hero.moby)->up);
             vec_scale_to_length(projectile->right, projectile->right, 1.0f);
             FastVecCross(projectile->up, projectile->right, direction);
             basis = direction;
         } else {
-            qcopy(projectile->forward, g_hero_state.forward);
+            qcopy(projectile->forward, g_hero.facing);
             basis = projectile->forward;
-            if (g_hero_state.aiming)
+            if (g_hero.item_mode)
                 math_compute_aim_direction(basis, pos, 1.0f, 75.0f, 0.52359885f);
-            FastVecCross(projectile->right, basis, g_hero_state.up);
+            FastVecCross(projectile->right, basis, g_hero.basis[2]);
             vec_scale_to_length(projectile->right, projectile->right, 1.0f);
             FastVecCross(projectile->up, projectile->right, basis);
         }
@@ -193,7 +183,7 @@ SpawnObject *projectile_spawn_targeted(SpawnObject *owner, char *pos, SpawnObjec
         *(Quad *)w = *(Quad *)(owner->position);
         w[2] = ((float *)pos)[2];
 
-        if (CollLine(w, pos, 0, g_hero_state.target, 0)) {
+        if (CollLine(w, pos, 0, g_hero.moby, 0)) {
             projectile->blocked = on;
             qcopy(projectile->position, g_hero_l00_position);
         }

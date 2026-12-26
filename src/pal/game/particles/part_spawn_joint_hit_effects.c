@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PartUpdateFadingDebrisVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+} PartUpdateFadingDebrisVars;
+
 extern void FastVecSub(float *off, float *v, char *p);
 extern void vec_scale_to_length(float *dst, float *src, float angle);
 typedef unsigned int JointEffectQuad __attribute__((mode(TI)));
@@ -89,8 +96,8 @@ extern void moby_set_state(unsigned char *, unsigned char, int);
 /* Updates one piece of robot debris: it flies, then fades out and goes away. */
 void part_update_fading_debris_pal(Moby *object)
 {
-    char *data = object->pvars;
-    *(float *)(data + 4) -= 0.012f;
+    PartUpdateFadingDebrisVars *data = object->pvars;
+    data->unk_04 -= 0.012f;
     switch (object->state) {
     case 0:
         if (cam_moby_update_pal(object)) {

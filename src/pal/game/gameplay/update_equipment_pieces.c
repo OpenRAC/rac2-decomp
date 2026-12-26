@@ -4,6 +4,7 @@
  * sets the piece's render field, which v1.01 sets only at the end of the loop.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct {
@@ -30,15 +31,6 @@ typedef struct {
     float focus[4];
 } HeroPosition;
 
-typedef struct {
-    char prefix[0x80];
-    HeroPosition hero;
-    char gapF0[0x24c];
-    Object *selected;
-    int count;
-    char gap344[0x1f4c];
-    int collision;
-} HeroGlobals;
 
 typedef int Quad __attribute__((mode(TI)));
 
@@ -52,7 +44,6 @@ extern char g_controller_params_a[16] __attribute__((sda)), g_controller_params_
 extern char g_controller_params_c[16] __attribute__((sda)), g_controller_params_d[16] __attribute__((sda));
 extern char g_controller_params_e[16] __attribute__((sda)), g_controller_params_f[16] __attribute__((sda));
 extern char g_controller_params_g[16] __attribute__((sda));
-extern HeroGlobals g_hero_state;
 
 
 extern void SpawnEquipmentPieces(void *);
@@ -96,23 +87,23 @@ void update_equipment_pieces_pal(Object *object)
             return;
         if (!D_001A8BB0_gp) {
             blocked = 0;
-            if (vec_distance_xy(object->position, ((char *)&g_hero_state.hero)) < 6.0f) {
+            if (vec_distance_xy(object->position, ((char *)(HeroPosition *)&g_hero.motion)) < 6.0f) {
                 if (object->blocked) {
-                    qcopy(point, ((char *)&g_hero_state.hero) + 0x60);
+                    qcopy(point, ((char *)(HeroPosition *)&g_hero.motion) + 0x60);
                     point[2] += 2.0f;
-                    if (CollLine(((char *)&g_hero_state.hero) + 0x60, point, 0, g_hero_state.collision, 0))
+                    if (CollLine(((char *)(HeroPosition *)&g_hero.motion) + 0x60, point, 0, (int)g_hero.moby, 0))
                         blocked = 1;
                     else {
-                        FastVecSub(old, object->position, ((char *)&g_hero_state.hero));
+                        FastVecSub(old, object->position, ((char *)(HeroPosition *)&g_hero.motion));
                         old[2] = 0;
                         vec_scale_to_length(old, old, 0.4f);
                         FastVecAdd(point, point, old);
-                        blocked = CollLine(((char *)&g_hero_state.hero) + 0x60, point, 0, g_hero_state.collision, 0) != 0;
+                        blocked = CollLine(((char *)(HeroPosition *)&g_hero.motion) + 0x60, point, 0, (int)g_hero.moby, 0) != 0;
                     }
                 } else {
-                    qcopy(point, ((char *)&g_hero_state.hero) + 0x60);
+                    qcopy(point, ((char *)(HeroPosition *)&g_hero.motion) + 0x60);
                     point[2] += 2.0f;
-                    blocked = CollLine(((char *)&g_hero_state.hero) + 0x60, point, 0, *(int *)(((char *)&g_hero_state.hero) + 0x2210), 0) != 0;
+                    blocked = CollLine(((char *)(HeroPosition *)&g_hero.motion) + 0x60, point, 0, *(int *)(((char *)(HeroPosition *)&g_hero.motion) + 0x2210), 0) != 0;
                 }
             }
             object->blocked = blocked;
@@ -162,8 +153,8 @@ void update_equipment_pieces_pal(Object *object)
             FastVecSub(delta, g_equipment_pieces[i]->position, old);
             mat_combine_and_store(state + 0x20, delta, previous, g_equipment_pieces[i]->previous);
         }
-        if (g_hero_state.count >= 2 && g_hero_state.selected == g_equipment_pieces[i])
-            target = ((char *)&g_hero_state.hero);
+        if (g_hero.grounded_frames >= 2 && g_hero.ground_moby == g_equipment_pieces[i])
+            target = ((char *)(HeroPosition *)&g_hero.motion);
         if (g_current_game_mode[0]) {
             g_equipment_pieces[i]->render = 0;
             object->render = 0;

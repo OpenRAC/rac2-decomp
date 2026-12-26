@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "names.h"
 /* func_PAL_00303548, the PAL copy of func_00302440: the same C, where rename func_003022A0 becomes func_PAL_003033A8. */
 
@@ -5,13 +6,9 @@
 #define RAC2_T_WORKER_F9E2CD219
 #define RAC2_T_OWNER_F9E2CD219
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef unsigned int u32;
 
-typedef float f32;
 
 typedef struct {
     u8 field00[6];
@@ -51,14 +48,6 @@ extern void moby_sort_entries_by_distance(void *);
 
 extern int fast_dec_word_timer(void *p);
 
-typedef struct {
-    u8 pad00[0x80]; float position[4];
-    u8 pad90[0x288]; float previousHeight;
-    u8 pad31C[0x1514]; char *field1830;
-    u8 pad1834[0xA5C]; char *field2290; int state;
-    u8 pad2298[0x1C]; u8 field22B4;
-} SurfacePlayer;
-extern SurfacePlayer g_hero_state;
 typedef struct {
     u8 pad000[0x140]; float position[4];
     u8 pad150[0x3C8 - 0x150]; float heightOffset;
@@ -101,7 +90,6 @@ int pickup_start_fly_if_idle_pal(char *obj, char *obj2)
 /* func_00302A88 uses the debug profile in 00300618-state.c. */
 
 /* Resolve the player onto the surface grid and blend their height into it. */
-typedef unsigned long long u64;
 
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);

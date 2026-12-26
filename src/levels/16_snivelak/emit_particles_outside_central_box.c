@@ -58,7 +58,7 @@ void EmitParticlesOutsideCentralBox(Moby *object)
         *(Quadword *)position = *(Quadword *)random;
         if (math_fabs(position[0]) < 9.0f && math_fabs(position[2]) < 25.0f)
             continue;
-        scale = object->scale / *(float *)(object->pclass + 36);
+        scale = object->scale / object->pclass->scale;
         FastVecScale(position, position, scale);
         matrix_mul_vec3(position, position, object->rot_rows);
         FastVecAdd(position, position, object->position);

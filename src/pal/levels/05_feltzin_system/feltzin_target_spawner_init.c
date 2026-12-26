@@ -1,6 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct FeltzinTargetSpawnerInitVars {
+    /* 0x00 */ u8 pad_00[0x230];
+    /* 0x230 */ f32 unk_230;
+    /* 0x234 */ u8 pad_234[0x34];
+    /* 0x268 */ s32 unk_268;
+    /* 0x26C */ s32 unk_26C;
+} FeltzinTargetSpawnerInitVars;
 
 extern s32 func_003062A0(u8 *a0);
 extern s32 func_0030CBA8(s32 a0);
@@ -30,15 +38,15 @@ extern s32 g_sdata_word_unused_a __attribute__((sda));
 
 /* Sets up a target spawner: marks it active and resets its timers. */
 void feltzin_target_spawner_init_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    FeltzinTargetSpawnerInitVars *vars = moby->pvars;
 
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     moby->state = 1;
     *(s32 *)((u8 *)func_00379CA0(moby) + 0x148) = 0xA;
     func_0037AEC0(moby, 1);
-    *(s32 *)(vars + 0x26C) = 0;
-    *(s32 *)(vars + 0x268) = 0;
-    *(f32 *)(vars + 0x230) = 10.0f;
+    vars->unk_26C = 0;
+    vars->unk_268 = 0;
+    vars->unk_230 = 10.0f;
     func_00379C68(moby, 0xFFFF);
 }
 

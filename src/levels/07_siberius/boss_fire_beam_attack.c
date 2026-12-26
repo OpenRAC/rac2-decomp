@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/siberius_boss.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 typedef int TI128 __attribute__((mode(TI)));
@@ -29,7 +30,7 @@ extern TI128 g_hit_position;
 void boss_fire_beam_attack(Moby *moby)
 {
     TI128 beam_points[3];
-    u8 *vars;
+    SiberiusBossVars *vars;
     f32 distance;
 
     vars = moby->pvars;
@@ -43,5 +44,5 @@ void boss_fire_beam_attack(Moby *moby)
     if (CollLine(&beam_points[0], &beam_points[1], 2, moby, 0) != 0) {
         beam_points[1] = g_hit_position;
     }
-    beam_spawn(moby, *(s32 *)(vars + 0x418), &beam_points[0], &beam_points[1], (f32)*(u8 *)(vars + 0x34));
+    beam_spawn(moby, (s32)vars->target, &beam_points[0], &beam_points[1], (f32)vars->unk_34);
 }

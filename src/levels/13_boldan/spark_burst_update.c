@@ -29,7 +29,7 @@ void spark_l13_burst_update(Moby *moby) {
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) != 0 && *vars == 0)
             moby_set_state(moby, 2, -1);
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2: {
         f32 burst_pos[4];

@@ -3,11 +3,10 @@
    held and pressed words masked while the player's 0x1E0 timer runs and restored on every exit. */
 
 #include "common.h"
+#include "structs/hero.h"
 
 extern char g_pad_state[];
-extern char g_hero_state[];
 extern int g_hero_l01_control_mode MACRO_ADDR;
-extern char g_hero_position[];
 
 extern void hero_update_subsystems(void);
 extern void func_2C7CA8(void);
@@ -50,8 +49,8 @@ extern void func_2AB328(void);
 /* Per-frame game update for the hero and level (v2.00: pad input is masked while the hero timer runs). */
 void game_update_frame_us2(void) {
     char *pad;
-    char *player;
-    char *hero;
+    Hero *player;
+    Hero *hero;
     int held;
     int pressed;
     int timer;
@@ -59,10 +58,10 @@ void game_update_frame_us2(void) {
     int masked_pressed;
 
     pad = g_pad_state;
-    player = g_hero_state;
+    player = &g_hero;
     held = *(int *)(pad + 0x1A0);
     pressed = *(int *)(pad + 0x1A4);
-    timer = *(short *)(player + 0x1E0);
+    timer = player->move_lock_timer;
     /* Tested through the value being built, so jump1 keeps both arms and cse1 stops at their join. */
     masked = timer;
     if (masked != 0)
@@ -74,10 +73,10 @@ void game_update_frame_us2(void) {
     if (timer == 0)
         masked_pressed = *(int *)(pad + 0x1A4);
     *(int *)(pad + 0x1A4) = masked_pressed;
-    hero = g_hero_state;
-    *(short *)(hero + 0x2162) = 0;
-    *(short *)(hero + 0x2160) = 0;
-    if (*(unsigned char *)(hero + 0x22B4) != 0) {
+    hero = &g_hero;
+    hero->glow_draw_queued = 0;
+    hero->draw_queue_count = 0;
+    if (hero->vehicle_mode != HERO_AS_RATCHET) {
         hero_update_subsystems();
         *(int *)(pad + 0x1A0) = held;
         *(int *)(pad + 0x1A4) = pressed;
@@ -86,10 +85,10 @@ void game_update_frame_us2(void) {
     func_2C7CA8();
     UpdateHeroInputAndHistory();
     hero_read_input_command_flags();
-    ProbeLedgeGrab(hero + 0x80, hero + 0x90, hero + 0x550);
+    ProbeLedgeGrab(&hero->motion, hero->motion.rot, hero->unk_550);
     hero_l01_update_state_transitions_us2();
     if (g_hero_l01_control_mode == 2 || g_hero_l01_control_mode == 6) {
-        if (*(unsigned char *)(hero + 0x22B5) != 0)
+        if (hero->hide_hero != 0)
             func_2C8628();
         else
             hero_clear_objects_flag_bit();
@@ -101,7 +100,7 @@ void game_update_frame_us2(void) {
         return;
     }
     func_2AEB80();
-    if (*(unsigned char *)(hero + 0x22B4) != 0) {
+    if (hero->vehicle_mode != HERO_AS_RATCHET) {
         *(int *)(pad + 0x1A0) = held;
         *(int *)(pad + 0x1A4) = pressed;
         return;
@@ -123,7 +122,7 @@ void game_update_frame_us2(void) {
     hero_play_collection_voice_line_us2();
     hero_update_items_frame();
     {
-        char *q = g_hero_state;
+        char *q = &g_hero;
         if (*(unsigned char *)(q + 0x22B5) != 0 || hero_is_action_allowed() != 0)
             func_2C8628();
         else
@@ -136,13 +135,13 @@ void game_update_frame_us2(void) {
     hero_check_targeting_triggers();
     UpdateHeroAimAndTransitions();
     {
-        char *q = g_hero_state;
+        char *q = &g_hero;
         if ((*(int *)(q + 0x229C) != 0x16 && *(int *)(q + 0x229C) != 0x1F
              && *(int *)(q + 0x2294) != 0x31) || hero_is_in_swing_or_grind_mode() != 0)
-            coll_clear_map_bits_around_pos(g_hero_position);
+            coll_clear_map_bits_around_pos(&g_hero.motion);
     }
     {
-        char *q = g_hero_state;
+        char *q = &g_hero;
         func_30F444(*(int *)(q + 0x2290));
     }
     weapon_update_equipped_effect();

@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "names.h"
 /* func_PAL_L01_002EBFB8, the PAL copy of func_L01_002EABA8: the same C, where each read of the
    frame counter goes through the 50 Hz scale, ((s32)x * 5 + 2) / 6, 1080 becomes 900 and the
@@ -11,7 +12,6 @@ typedef struct {
 extern SubtitleHistory g_subtitle_history[];
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
-extern char g_hero_position[];
 extern int IsPointInCuboid(void *, int);
 extern int subtitle_request_voice_line_pal(int, int);
 
@@ -22,11 +22,11 @@ void trigger_subtitle_in_cuboid_pal(int key, int selection, int mode, int area, 
     SubtitleHistory *entry = &g_subtitle_history[selection];
 
     if (entry->count < limit) {
-        if (exclude != -1 && IsPointInCuboid(g_hero_position, exclude)) {
+        if (exclude != -1 && IsPointInCuboid(&g_hero.motion, exclude)) {
             entry->count = 65535;
             return;
         }
-        if (IsPointInCuboid(g_hero_position, area)) {
+        if (IsPointInCuboid(&g_hero.motion, area)) {
             switch (mode) {
             case 0:
                 subtitle_request_voice_line_pal(key, selection);

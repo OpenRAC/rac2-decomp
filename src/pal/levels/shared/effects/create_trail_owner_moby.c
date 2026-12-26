@@ -1,11 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int UiQuadword __attribute__((mode(TI)));
 extern char *g_trail_owner __attribute__((sda));
 extern unsigned char g_voice_bank_index[];
 extern char *g_sound_bank_table[];
-extern UiQuadword g_hero_position[];
 extern int g_trail_point_counts[] MACRO_ADDR;
 extern int g_tesla_barrier_effects[] MACRO_ADDR;
 extern short g_tesla_ribbon_ids[] MACRO_ADDR;
@@ -63,12 +63,12 @@ unsigned char *CreateTrailOwnerMoby_pal(int mode)
 
     if (g_trail_owner != 0) {
         AllocateSoundVoice(*(char **)(g_sound_bank_table[g_voice_bank_index[0]] + 0x28) + 0x80,
-                      0, 0, g_hero_position, 0x400);
+                      0, 0, ((UiQuadword *)&g_hero.motion), 0x400);
         return 0;
     }
     if (weapon_spend_ammo(45, 1) == 0) {
         AllocateSoundVoice(*(char **)(g_sound_bank_table[g_voice_bank_index[0]] + 0x28),
-                      0, 0, g_hero_position, 0x400);
+                      0, 0, ((UiQuadword *)&g_hero.motion), 0x400);
         return 0;
     }
 
@@ -118,7 +118,7 @@ unsigned char *CreateTrailOwnerMoby_pal(int mode)
 
         fade_set_level(mode);
         state->f00 = fade_get_value();
-        qcopy(position, g_hero_position);
+        qcopy(position, ((UiQuadword *)&g_hero.motion));
         state->f0C = -1;
         state->f10 = 0;
         state->countdown = 25;

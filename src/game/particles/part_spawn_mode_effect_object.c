@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "names.h"
 
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
@@ -17,14 +18,9 @@ typedef struct {
     /* 0x1220 */ s32 word; /* the first word of a slot's record of 0x50 bytes */
 } HeroSlotView;
 
-typedef struct {
-    u8 unk_0000[0x22E4];
-    /* 0x22E4 */ s32 words[1]; /* one for each slot */
-} HeroTableView;
 
 extern s16 g_effect_object_id MACRO_ADDR;
 extern WeaponRecord g_weapon_table[];
-extern char g_hero_state[];
 extern s32 g_menu_choice_table[] MACRO_ADDR;
 
 extern void shop_setup_preview_object(void);
@@ -72,8 +68,8 @@ Moby *part_spawn_mode_effect_object(Moby *old_moby)
         if (seq < 0) {
             slot = weapon->slot;
             g_menu_choice_table[slot] = 0;
-            ((HeroSlotView *)(g_hero_state + slot * 0x50))->word = 0;
-            ((HeroTableView *)g_hero_state)->words[slot] = 0;
+            ((HeroSlotView *)((char *)&g_hero + slot * 0x50))->word = 0;
+            ((s32 *)g_hero.selected_item)[slot] = 0;
         }
     }
     return moby;

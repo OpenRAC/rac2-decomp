@@ -1,24 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef struct {
-    unsigned char pad0[0x10];
-    float v10[4];
-    unsigned char pad20[0x98 - 0x20];
-    float f98;
-    unsigned char pad9C[0x1270 - 0x9C];
-    int f1270;
-    unsigned char pad1274[0x1298 - 0x1274];
-    int f1298;
-    unsigned char pad129C[0x149D - 0x129C];
-    unsigned char b149D;
-    unsigned char pad149E[0x2290 - 0x149E];
-    void *f2290;
-    int f2294;
-    int f2298;
-    int f229C;
-} Hero;
-extern Hero g_hero_state;
+#include "structs/hero.h"
 extern int g_current_map_index MACRO_ADDR;
 extern int FloatToInt(float);
 extern int snd_start_from_weights(int, int, int, int, int, int);
@@ -41,33 +24,33 @@ void hero_play_footstep_sound_dust_pal(int kind, int side, int play_sound, int d
     int ticks;
     if (play_sound) {
         special = 0;
-        if (g_hero_state.f1270) {
-            int mode = g_hero_state.f1298;
+        if ((int)g_hero.items[1].moby) {
+            int mode = g_hero.items[1].item_id;
             if ((unsigned int)(mode - 19) < 2 || mode == 54)
                 special = 1;
         }
         ticks = FloatToInt((float)((duration << 10) / 30));
-        snd_start_from_weights(kind, side, special, 0, (int)g_hero_state.f2290, ticks);
+        snd_start_from_weights(kind, side, special, 0, (int)g_hero.moby, ticks);
     }
     if (g_current_map_index == 7) {
-        if (g_hero_state.b149D == 0) goto effect;
+        if (g_hero.ground_sound_class == 0) goto effect;
     }
     if (g_current_map_index != 19) return;
-    if (g_hero_state.b149D != 2) return;
+    if (g_hero.ground_sound_class != 2) return;
 effect:
-    moby_transform_joint_to_world(g_hero_state.f2290, side + 22, (char *)point);
-    point[0] += FastCos(g_hero_state.f98) * 0.05f;
-    point[1] += FastSin(g_hero_state.f98) * 0.05f;
+    moby_transform_joint_to_world(g_hero.moby, side + 22, (char *)point);
+    point[0] += FastCos(g_hero.motion.rot[2]) * 0.05f;
+    point[1] += FastSin(g_hero.motion.rot[2]) * 0.05f;
     point[2] = coll_probe_ground_height_below(point, 0, 0.5f) + 0.057f;
-    heading = g_hero_state.f98;
-    if (g_hero_state.f2294 == 0 || g_hero_state.f229C == 4) {
+    heading = g_hero.motion.rot[2];
+    if (g_hero.state.current == HERO_STATE_IDLE || g_hero.state.control_mode == HERO_MODE_JUMP) {
         if (side == 0) {
             heading = FastAddRotations(heading, 0.436332345f);
-            vec_scale_to_length(offset, g_hero_state.v10, 0.037f);
+            vec_scale_to_length(offset, (&g_hero.rot_matrix[4]), 0.037f);
             FastVecAdd(point, point, offset);
         } else {
             heading = FastAddRotations(heading, -0.436332345f);
-            vec_scale_to_length(offset, g_hero_state.v10, -0.037f);
+            vec_scale_to_length(offset, (&g_hero.rot_matrix[4]), -0.037f);
             FastVecAdd(point, point, offset);
         }
     }

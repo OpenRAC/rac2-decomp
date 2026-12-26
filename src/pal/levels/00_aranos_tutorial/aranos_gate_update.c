@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct { char pad[0x10]; int collision; } GateClass;
 typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
 typedef struct {
@@ -13,7 +14,6 @@ typedef struct {
 } GateObject;
 extern short *g_turn_state_table[];
 extern GateObject *g_moby_array_base;
-extern char g_hero_position[];
 extern char g_default_vector[] MACRO_ADDR;
 extern int moby_count_group_not_in_state(int,int);
 extern float vec_distance_xy(void *,void *);
@@ -49,9 +49,9 @@ void aranos_gate_update_pal(GateObject *moby)
                 other->collision=0;
             } while(*ids++>=0);
         }
-        if(vec_distance_xy(moby->position,g_hero_position)<6.0f &&
-           !IsPointInCuboid(g_hero_position,ctx->close_volume) &&
-           !IsPointInCuboid(g_hero_position,ctx->block_volume)) {
+        if(vec_distance_xy(moby->position,g_hero.motion.pos)<6.0f &&
+           !IsPointInCuboid(&g_hero.motion,ctx->close_volume) &&
+           !IsPointInCuboid(&g_hero.motion,ctx->block_volume)) {
             moby->state=1; moby->render_flags=0x24c102;
             if(moby->animation!=1) anim_start_blended_pal(moby,1,0,0);
             moby->collision=0;
@@ -64,7 +64,7 @@ void aranos_gate_update_pal(GateObject *moby)
                     other->collision=other->object_class->collision;
                 } while(*ids++>=0);
             }
-        } else if(IsPointInCuboid(g_hero_position,ctx->close_volume)) moby->state=5;
+        } else if(IsPointInCuboid(&g_hero.motion,ctx->close_volume)) moby->state=5;
         for(i=0;i<4;i++) {
             if(ctx->child[i]!=-1) {
                 GateObject *other=g_moby_array_base+ctx->child[i];
@@ -122,7 +122,7 @@ void aranos_gate_update_pal(GateObject *moby)
     part_spawn_masked_debris_pal(moby,255,point_a,3,6,3,6,255);
     DeleteMoby(moby);return;
 closing:
-    if(moby->state==3 && IsPointInCuboid(g_hero_position,ctx->close_volume)) {
+    if(moby->state==3 && IsPointInCuboid(&g_hero.motion,ctx->close_volume)) {
         moby->state=4;
         if(moby->animation!=3)anim_start_blended_pal(moby,3,0,0);
     }

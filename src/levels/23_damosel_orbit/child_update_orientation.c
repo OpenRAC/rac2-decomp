@@ -10,11 +10,27 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselChildVars {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ f32 rate_a;
+    /* 0x68 */ f32 rate_b;
+    /* 0x6C */ f32 rate_c;
+    /* 0x70 */ u8 pad_70[0x210];
+    /* 0x280 */ f32 unk_280[4];
+    /* 0x290 */ u8 pad_290[0x10];
+    /* 0x2A0 */ void *unk_2A0;
+    /* 0x2A4 */ u8 pad_2A4[0x2];
+    /* 0x2A6 */ s16 timer;
+    /* 0x2A8 */ u8 pad_2A8[0x4];
+    /* 0x2AC */ s32 brake;
+} DamoselChildVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 
 extern int g_child_orientation_timer __attribute__((sda));
-extern char g_hero_position[];
 
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 extern void moby_transform_joint_point(void *, int, void *);
@@ -34,66 +50,66 @@ extern void FastVecSub(void *, void *, void *);
 void child_update_orientation(Moby *moby) {
     TI128 base_vec[1], matrix[3], twist_vec[1], scratch_vec[1], matrix2[3], push_vec[1];
     float unused_out0, unused_out1;
-    char *vars = moby->pvars;
+    DamoselChildVars *vars = moby->pvars;
     float angle;
     float rate_a;
     float rate_b;
     float rate_c;
 
-    if (moby->behavior == 2 || *(short *)(vars + 0x2A6) != 0)
-        moby_transform_joint_to_world(moby, 1, *(char **)(vars + 0x2A0) + 0x10);
+    if (moby->behavior == 2 || vars->timer != 0)
+        moby_transform_joint_to_world(moby, 1, ((char *)vars->unk_2A0) + 0x10);
     else
-        moby_copy_joint_transform_to_object(moby, *(char **)(vars + 0x2A0), 1, 0);
+        moby_copy_joint_transform_to_object(moby, vars->unk_2A0, 1, 0);
     if (moby->behavior == 2) {
-        if (*(short *)(vars + 0x2A6) == 0)
-            *(int *)(vars + 0x2AC) = 0;
-        FastVecSub(base_vec, g_hero_position, *(char **)(vars + 0x2A0) + 0x10);
-        angle = vec_get_heading_angle(*(char **)(vars + 0x2A0), base_vec, 0);
-        rate_b = *(float *)(vars + 0x68) + *(float *)(vars + 0x68);
-        rate_a = *(float *)(vars + 0x64);
-        rate_c = *(float *)(vars + 0x6C);
+        if (vars->timer == 0)
+            vars->brake = 0;
+        FastVecSub(base_vec, g_hero.motion.pos, ((char *)vars->unk_2A0) + 0x10);
+        angle = vec_get_heading_angle(vars->unk_2A0, base_vec, 0);
+        rate_b = vars->rate_b + vars->rate_b;
+        rate_a = vars->rate_a;
+        rate_c = vars->rate_c;
         unused_out0 = 0;
-        math_approach_target_with_direction_mode(&unused_out0, angle, rate_a, rate_b, rate_c, vars + 0x2AC, 0);
+        math_approach_target_with_direction_mode(&unused_out0, angle, rate_a, rate_b, rate_c, &vars->brake, 0);
         qzero_nc(twist_vec);
-        ((float *)twist_vec)[2] = *(float *)(vars + 0x2AC);
+        ((float *)twist_vec)[2] = *(float *)&vars->brake;
         euler_rotation_basis(matrix, twist_vec);
-        multiply_matrix3x3(*(char **)(vars + 0x2A0) + 0xC0, *(char **)(vars + 0x2A0) + 0xC0, matrix);
-        func_002A05A8(*(char **)(vars + 0x2A0));
-        *(unsigned short *)(*(char **)(vars + 0x2A0) + 0x34) |= 0x106;
-        func_002A0F48(*(char **)(vars + 0x2A0));
-        FastVecScale(scratch_vec, vars + 0x280, -1.0f);
-        mat_align_to_dir(*(char **)(vars + 0x2A0) + 0xC0, scratch_vec, 0);
-        *(short *)(vars + 0x2A6) = g_child_orientation_timer;
+        multiply_matrix3x3(((char *)vars->unk_2A0) + 0xC0, ((char *)vars->unk_2A0) + 0xC0, matrix);
+        func_002A05A8(vars->unk_2A0);
+        *(unsigned short *)(((char *)vars->unk_2A0) + 0x34) |= 0x106;
+        func_002A0F48(vars->unk_2A0);
+        FastVecScale(scratch_vec, vars->unk_280, -1.0f);
+        mat_align_to_dir(((char *)vars->unk_2A0) + 0xC0, scratch_vec, 0);
+        vars->timer = g_child_orientation_timer;
         return;
     }
     {
-        short timer = *(short *)(vars + 0x2A6);
+        short timer = vars->timer;
 
         if (timer != 0) {
             if (timer == g_child_orientation_timer)
-                *(int *)(vars + 0x2AC) = 0;
+                vars->brake = 0;
             *base_vec = 0;
             ((float *)base_vec)[0] = 1.0f;
             ((float *)base_vec)[3] = 1.0f;
             moby_transform_joint_point(moby, 1, matrix);
             qzero_nc(twist_vec);
             matrix_mul_vec3(base_vec, base_vec, matrix);
-            angle = vec_get_heading_angle(*(char **)(vars + 0x2A0), base_vec, 0);
-            rate_a = *(float *)(vars + 0x64) + *(float *)(vars + 0x64);
-            rate_c = *(float *)(vars + 0x6C);
-            rate_b = *(float *)(vars + 0x68) * 4.0f;
+            angle = vec_get_heading_angle(vars->unk_2A0, base_vec, 0);
+            rate_a = vars->rate_a + vars->rate_a;
+            rate_c = vars->rate_c;
+            rate_b = vars->rate_b * 4.0f;
             unused_out1 = 0;
-            math_approach_target_with_direction_mode(&unused_out1, angle, rate_a, rate_b, rate_c, vars + 0x2AC, 0);
+            math_approach_target_with_direction_mode(&unused_out1, angle, rate_a, rate_b, rate_c, &vars->brake, 0);
             qzero_nc(scratch_vec);
-            ((float *)scratch_vec)[2] = *(float *)(vars + 0x2AC);
+            ((float *)scratch_vec)[2] = *(float *)&vars->brake;
             euler_rotation_basis(matrix2, scratch_vec);
-            multiply_matrix3x3(*(char **)(vars + 0x2A0) + 0xC0, *(char **)(vars + 0x2A0) + 0xC0, matrix2);
-            func_002A05A8(*(char **)(vars + 0x2A0));
-            *(unsigned short *)(*(char **)(vars + 0x2A0) + 0x34) |= 0x106;
-            func_002A0F48(*(char **)(vars + 0x2A0));
-            FastVecScale(push_vec, vars + 0x280, -1.0f);
-            mat_align_to_dir(*(char **)(vars + 0x2A0) + 0xC0, push_vec, 0);
-            FastDecTimer((short *)(vars + 0x2A6));
+            multiply_matrix3x3(((char *)vars->unk_2A0) + 0xC0, ((char *)vars->unk_2A0) + 0xC0, matrix2);
+            func_002A05A8(vars->unk_2A0);
+            *(unsigned short *)(((char *)vars->unk_2A0) + 0x34) |= 0x106;
+            func_002A0F48(vars->unk_2A0);
+            FastVecScale(push_vec, vars->unk_280, -1.0f);
+            mat_align_to_dir(((char *)vars->unk_2A0) + 0xC0, push_vec, 0);
+            FastDecTimer((short *)&vars->timer);
         }
     }
 }

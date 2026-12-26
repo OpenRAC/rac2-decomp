@@ -2,6 +2,18 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/joba_drone.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaDronePalVars {
+    /* 0x00 */ u8 pad_00[0x1C4];
+    /* 0x1C4 */ s32 unk_1C4;
+    /* 0x1C8 */ u8 pad_1C8[0x14];
+    /* 0x1DC */ s32 slot;
+    /* 0x1E0 */ u8 pad_1E0[0xC];
+    /* 0x1EC */ s16 unk_1EC;
+} JobaDronePalVars;
+
 extern void moby_set_state(void *a0, int a1, int a2);
 extern void set_moby_color(void *a0, int a1, int a2, int a3);
 extern float math_random_float_range(float a, float b);
@@ -12,17 +24,17 @@ extern int moby_spawn_linked(char *, int, float, float);
 /* Aims the object's stage, re-arms its effect and stores the new heading. */
 void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
 {
-    char *vars = moby->pvars;
+    JobaDroneVars *vars = moby->pvars;
     char *definition;
     unsigned short flags;
     int anim_flags;
     float value;
 
-    value = (float)*(short *)(vars + 0x24);
-    *(short *)(vars + 0x1FC) = is_arena_mode;
-    *(short *)(vars + 0x1EC) = 0;
-    *(unsigned char *)(vars + 0x2E) = 1;
-    *(float *)(vars + 0x20) = value;
+    value = (float)vars->unk_24;
+    vars->mode = is_arena_mode;
+    vars->unk_1EC = 0;
+    vars->unk_2E = 1;
+    vars->unk_20 = value;
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 8);
     flags = moby->flags;
@@ -31,23 +43,23 @@ void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
     definition = moby->pclass;
     anim_flags = *(int *)(definition + 0x10);
     moby->collision = anim_flags;
-    if (*(short *)(vars + 0x1FC) != 0) {
+    if (vars->mode != 0) {
         moby_set_state(moby, 7, 3);
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         moby_spawn_linked(moby, 0, 2.0f, 2.0f);
     } else {
         moby_set_state(moby, 3, 1);
         moby->in_view = 1;
-        moby->flags &= 0xFEFE;
+        moby->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
-    vec_clear_128(vars + 0x1B0);
+    vec_clear_128(vars->unk_1B0);
     value = math_random_float_range(20.0f, 30.0f) * 0.017453294f;
-    *(short *)(vars + 0x1EE) = delay;
-    *(float *)(vars + 0x1CC) = value;
-    if (*(short *)(vars + 0x50) != 0) {
-        *(short *)(vars + 0x50) = 0;
-        set_moby_color(moby, *(int *)(vars + 0x1F0), *(int *)(vars + 0x1F4), *(int *)(vars + 0x1F8));
-        *(short *)(vars + 0x52) = 1;
+    vars->delay = delay;
+    vars->unk_1CC = value;
+    if (vars->unk_50 != 0) {
+        vars->unk_50 = 0;
+        set_moby_color(moby, vars->unk_1F0, vars->unk_1F4, vars->unk_1F8);
+        vars->unk_52 = 1;
     }
 }
 
@@ -62,8 +74,8 @@ extern char g_sound_state[];
 /* Releases the object's slot in the shared table and drops it to the idle flag block. */
 void drone_reset_to_idle_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
-    int voice_index = *(int *)(vars + 0x1DC);
+    JobaDronePalVars *vars = moby->pvars;
+    int voice_index = vars->slot;
     char *voice;
 
     if (voice_index != -1) {
@@ -71,9 +83,9 @@ void drone_reset_to_idle_pal(Moby *moby)
         if (*(char **)(voice + 0x88) == moby && *(unsigned char *)(voice + 0x74) != 0)
             snd_stop_voice(voice_index);
     }
-    *(int *)(vars + 0x1DC) = -1;
-    if (*(short *)(vars + 0x1EC) == 1) {
-        *(short *)(vars + 0x1EC) = 0;
+    vars->slot = -1;
+    if (vars->unk_1EC == 1) {
+        vars->unk_1EC = 0;
         arena_add_waiting_fighter(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
@@ -83,11 +95,11 @@ void drone_reset_to_idle_pal(Moby *moby)
     anim_start_blended(moby, 0, 0, 3);
     func_002A05A8(moby);
     moby_set_state(moby, 1, 0);
-    moby->flags = (moby->flags & 0xEFFF) | 0x47;
+    moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
     moby->collision = 0;
     moby->in_view = 0;
-    *(short *)(vars + 0x1EC) = 0;
-    *(int *)(vars + 0x1C4) = 0;
+    vars->unk_1EC = 0;
+    vars->unk_1C4 = 0;
 }
 
 

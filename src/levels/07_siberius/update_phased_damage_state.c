@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/hero.h"
 
 extern u8 g_moby_update_inhibit_flag[] __attribute__((sda));
-extern char g_hero_position[];
 extern s32 g_boss_counter __attribute__((sda));
 extern s32 g_boss_active_flag __attribute__((sda));
 extern f32 g_boss_default_param __attribute__((sda));
@@ -111,7 +111,7 @@ void UpdatePhasedDamageState(u8 *moby)
     moby[0xA8] = 255;
     vars[0x2E] = 1;
     if (moby[0x95] == 0)
-        weapon_select_aim_target(moby, -1, g_hero_position, 0, 16.0f, 4.0f);
+        weapon_select_aim_target(moby, -1, &g_hero.motion, 0, 16.0f, 4.0f);
     else
         weapon_select_aim_target(moby, I(vars, 0x188), 0, 0, 0.0f, 0.0f);
 }

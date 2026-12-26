@@ -1,12 +1,27 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ShotMobyVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 timer;
+    /* 0x14 */ u8 pad_14[0x8];
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ s32 sound;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ u8 pad_28[0x10];
+    /* 0x38 */ void *target;
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ s32 unk_44;
+} ShotMobyVars;
 
 typedef struct __attribute__((packed, aligned(4))) { long long a; int b; } QueryParams;
 typedef struct { char *target; int zero; } QueryExclude;
 typedef struct { char *item; } Candidate;
 typedef struct { unsigned char pad[28]; unsigned char entry; } DamageClasses;
 typedef struct { char pad[112]; float value; char tail[108]; } DamageClass;
-typedef struct { char pad[0x2290]; char *player; } PlayerRef;
 typedef struct { char pad[132]; int value; } SoundRecord;
 
 extern char g_nearby_mobys[];
@@ -14,7 +29,6 @@ extern const QueryParams g_shot_query_params;
 extern char g_item_slot_to_record[];
 extern char g_coll_hit_position[];
 extern char g_sound_state[];
-extern char g_hero_state[];
 extern char g_weapon_table[];
 extern int g_shot_moby_initialized SDATA(D_001AFDF4);
 
@@ -61,7 +75,7 @@ void shot_moby_update(Moby *moby)
         struct { char *targets[4]; QueryExclude exclude; } query;
     } event __attribute__((aligned(16)));
     int target_count, i, j, hit_count;
-    char *pvars = moby->pvars;
+    ShotMobyVars *pvars = moby->pvars;
     Moby *target;
     char *target_data;
 
@@ -69,18 +83,18 @@ void shot_moby_update(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        *(int *)(pvars + 0x20) = -1;
-        *(int *)(pvars + 0x24) = -1;
+        pvars->sound = -1;
+        pvars->unk_24 = -1;
     case 1:
         qcopy(previous_position, moby->position);
-        part_steer_effect_direction(*(int *)(pvars + 0x44), pvars, 0);
+        part_steer_effect_direction(pvars->unk_44, pvars, 0);
         FastVecAdd(moby->position, moby->position, pvars);
-        snd_set_voice_pitch_bend(*(int *)(pvars + 0x20), *(int *)(pvars + 0x24) + math_random_int_range(-200, 200));
+        snd_set_voice_pitch_bend(pvars->sound, pvars->unk_24 + math_random_int_range(-200, 200));
         hit_count = coll_process_hit(moby->position, 0, moby, 0, 0.45f);
         for (i = 0; i < hit_count; i++) {
             target = ((Candidate *)g_nearby_mobys)[i].item;
             target_data = moby_get_private_value_0(target);
-            if (target->oclass == MOBY_CLASS_PLASMA_COIL || target == ((PlayerRef *)g_hero_state)->player
+            if (target->oclass == MOBY_CLASS_PLASMA_COIL || target == g_hero.moby
                 || !((s16)target->flags & 0x1000))
                 continue;
             if (target_data) {
@@ -89,8 +103,8 @@ void shot_moby_update(Moby *moby)
                 FastVecScale(temp.v, temp.v, *(float *)(target_data + 0x10));
                 FastVecAdd(moby->position, moby->position, temp.v);
             }
-            *(char **)(pvars + 0x38) = target;
-            *(int *)(pvars + 0x10) = 15;
+            pvars->target = target;
+            pvars->timer = 15;
             moby->state = 2;
             qcopy(temp.v, pvars);
             vec_clear_128(pvars);
@@ -105,7 +119,7 @@ void shot_moby_update(Moby *moby)
             StartAttachedEffect(target, 28, (int)moby->parent);
             break;
         }
-        if (!*(char **)(pvars + 0x38)) {
+        if (!pvars->target) {
             int hit;
             if (CollLine(previous_position, moby->position, 2, moby, 0))
                 hit = 1;
@@ -116,30 +130,30 @@ void shot_moby_update(Moby *moby)
                 FastVecScale(temp.v, g_coll_hit_position + 0x20, 0.0009765625f);
                 vec_scale_to_length(temp.v, temp.v, 0.1f);
                 FastVecAdd(moby->position, temp.v, moby->position);
-                *(int *)(pvars + 0x10) = 15;
+                pvars->timer = 15;
                 moby->state = 2;
                 part_spawn_hit_sparks(moby->position, 15, 0);
             }
         }
-        if (fast_dec_word_timer(pvars + 0x10)) {
+        if (fast_dec_word_timer(&pvars->timer)) {
             moby->state = 4;
-            *(int *)(pvars + 0x10) = 161;
+            pvars->timer = 161;
         }
         break;
     case 2: {
         char *info;
-        if (*(char **)(pvars + 0x38)) {
-            info = moby_get_private_value_0(*(char **)(pvars + 0x38));
+        if (pvars->target) {
+            info = moby_get_private_value_0(pvars->target);
             if (info) {
-                gravity_get_dir_at_object(*(char **)(pvars + 0x38), temp.v, 1);
+                gravity_get_dir_at_object(pvars->target, temp.v, 1);
                 FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
-                FastVecAdd(moby->position, temp.v, *(char **)(pvars + 0x38) + 0x10);
+                FastVecAdd(moby->position, temp.v, ((char *)pvars->target) + 0x10);
             }
         }
-        if (fast_dec_word_timer(pvars + 0x10)) {
+        if (fast_dec_word_timer(&pvars->timer)) {
             moby->state = 4;
             temp.params = g_shot_query_params;
-            event.query.exclude = (QueryExclude){*(char **)(pvars + 0x38), 0};
+            event.query.exclude = (QueryExclude){pvars->target, 0};
             SelectBestTargetInCone(moby->position, moby->rot_rows, 6.2831855f, 6.2831855f, &target_count,
                           event.query.targets, 3, &event.query.exclude,
                           10.0f, 0.0f, 0.0f, 0, &temp.params);
@@ -155,21 +169,21 @@ void shot_moby_update(Moby *moby)
         break;
     case 4: {
         char *info;
-        if (*(char **)(pvars + 0x38)) {
+        if (pvars->target) {
             if (!g_shot_moby_initialized) {
                 g_shot_moby_initialized = 1;
                 PlayMobySound(3, 0, moby);
             }
-            info = moby_get_private_value_0(*(char **)(pvars + 0x38));
+            info = moby_get_private_value_0(pvars->target);
             if (info) {
-                gravity_get_dir_at_object(*(char **)(pvars + 0x38), temp.v, 1);
+                gravity_get_dir_at_object(pvars->target, temp.v, 1);
                 FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
-                FastVecAdd(moby->position, temp.v, *(char **)(pvars + 0x38) + 0x10);
+                FastVecAdd(moby->position, temp.v, ((char *)pvars->target) + 0x10);
             }
         }
-        if (!*(int *)(pvars + 0x1C)) {
+        if (!pvars->unk_1C) {
             spark_destroy_moby_free_slot(moby);
-            if (!*(char **)(pvars + 0x38)) {
+            if (!pvars->target) {
                 part_spawn_hit_sparks(moby->position, 10, 1);
                 PlayMobySound(2, 0, moby);
             }
@@ -177,22 +191,22 @@ void shot_moby_update(Moby *moby)
     }
     }
     if (moby->state != 4) {
-        if (!snd_is_voice_playing_for_owner(moby, *(int *)(pvars + 0x20)))
-            *(int *)(pvars + 0x20) = PlayMobySound(0, 4, moby);
-        if (*(int *)(pvars + 0x24) == -1) {
-            char *sound_record = g_sound_state + *(int *)(pvars + 0x20) * 112;
-            *(int *)(pvars + 0x24) = ((SoundRecord *)sound_record)->value;
+        if (!snd_is_voice_playing_for_owner(moby, pvars->sound))
+            pvars->sound = PlayMobySound(0, 4, moby);
+        if (pvars->unk_24 == -1) {
+            char *sound_record = g_sound_state + pvars->sound * 112;
+            pvars->unk_24 = ((SoundRecord *)sound_record)->value;
         }
-    } else if (*(int *)(pvars + 0x20) != -1) {
-        char *sound_record = g_sound_state + *(int *)(pvars + 0x20) * 112;
+    } else if (pvars->sound != -1) {
+        char *sound_record = g_sound_state + pvars->sound * 112;
         if (*(char **)(sound_record + 0x88) == moby && *(unsigned char *)(sound_record + 0x74))
-            snd_stop_voice(*(int *)(pvars + 0x20));
-        *(int *)(pvars + 0x20) = -1;
+            snd_stop_voice(pvars->sound);
+        pvars->sound = -1;
     }
     spark_update_targeted(moby);
     glow_ring_update_entries(moby);
-    if (!save_is_record_value(*(int *)(pvars + 0x40), *(int *)(pvars + 0x3C))) {
-        table_clear_entry_flag(*(int *)(pvars + 0x44));
+    if (!save_is_record_value(pvars->unk_40, pvars->unk_3C)) {
+        table_clear_entry_flag(pvars->unk_44);
         DeleteMoby(moby);
     } else {
         gfx_register_overlay_draw_callback((void *)part_spawn_spark_burst, moby);

@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -10,14 +11,6 @@ typedef struct {
     char pad1C[0xAA - 0x1C];
     short type;                    
 } GroundMoby;
-typedef struct {
-    char pad0[0x33C];
-    GroundMoby *ground;            
-    char pad340[8];
-    short flag348;                 
-    char pad34A[0x2294 - 0x34A];
-    int state;                     
-} HeroMove;
 typedef struct {
     char pad0[0x30];
     TI128 axis;                    
@@ -53,7 +46,6 @@ typedef struct {
     char pad40[0x30];
     MoveState *state;              
 } MoveObject;
-extern HeroMove g_hero_state;
 extern int g_hero_locked_flag[] __attribute__((sda));
 extern CamMove g_camera_move_state;
 extern int g_coll_grid_limit;
@@ -76,18 +68,18 @@ void TranslateObjectAndView_pal(MoveObject *object, TI128 *input)
     float height, along;
 
     delta = *input;
-    ground = g_hero_state.ground;
+    ground = g_hero.ground_moby;
     if (ground != 0) {
         if (g_hero_locked_flag[0] == 0) {
-            if (g_hero_state.flag348 == 0) {
+            if (g_hero.magnet_mode == 0) {
                 if (ground == view->ground) {
                     height = ground->height - view->ground_height;
                     if (height > 0.0f && ((float *)step)[2] < height)
                         ((float *)step)[2] = height;
-                    view->ground_height = g_hero_state.ground->height;
+                    view->ground_height = (((GroundMoby *)g_hero.ground_moby))->height;
                 } else {
                     view->ground = ground;
-                    view->ground_height = g_hero_state.ground->height;
+                    view->ground_height = (((GroundMoby *)g_hero.ground_moby))->height;
                 }
             } else
                 view->ground = 0;
@@ -105,11 +97,11 @@ void TranslateObjectAndView_pal(MoveObject *object, TI128 *input)
     along = FastVecDot(step, &cam->axis);
     FastVecScale(&projected, &cam->axis, along);
     FastVecAdd(&view->v10, &view->v10, &projected);
-    if (g_hero_state.flag348 == 0 &&
-        !(g_hero_state.ground != 0 && g_hero_state.ground->type == 0x22D &&
+    if (g_hero.magnet_mode == 0 &&
+        !(g_hero.ground_moby != 0 && (((GroundMoby *)g_hero.ground_moby))->type == 0x22D &&
           g_coll_grid_limit < 26))
         object->state->f1E0 = ((float *)step)[3];
-    if ((unsigned int)(g_hero_state.state - 11) < 2) {
+    if ((unsigned int)(g_hero.state.current - 11) < 2) {
         MoveState *next = object->state;
 
         next->h10 = 0;

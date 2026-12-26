@@ -1,4 +1,4 @@
-typedef unsigned int u32;
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 extern void FastMemSet(unsigned int *, unsigned int, int);
@@ -33,7 +33,6 @@ typedef struct FallbackPredicate112Layout {
 
 extern FallbackPredicate112Layout g_request_flag_table;
 
-typedef unsigned char u8;
 
 extern u8 g_moby_animation_state_pool[];
 
@@ -53,7 +52,6 @@ extern void Ff2d8e5ad_FUN_00282CC0(unsigned char *a, unsigned char *b, unsigned 
 
 extern float Ff2d8e5ad_FUN_00282E48(unsigned char *a, unsigned char *b);
 
-typedef float f32;
 
 
 extern void func_00282A60_1 (char *node, int zero, int size);
@@ -454,7 +452,6 @@ out:
     }
 }
 
-extern int g_hero_moby;
 extern float g_light_direction[];
 extern void func_002A04E8(int, float *);
 extern float fast_arc_tan(float, float);
@@ -467,7 +464,7 @@ void gfx_compute_light_direction(void)
     float v[2];
     float a;
 
-    func_002A04E8(g_hero_moby, v);
+    func_002A04E8((int)g_hero.moby, v);
     a = fast_arc_tan(v[0], v[1]);
     g_light_direction[0] = FastCos(a) * 0.14f;
     g_light_direction[1] = FastSin(a) * 0.14f;

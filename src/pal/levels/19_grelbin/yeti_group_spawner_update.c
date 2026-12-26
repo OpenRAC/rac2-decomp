@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 extern u16 *g_group_ptr_table[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
 extern s32 g_max_l19_group_index[] __attribute__((sda));
@@ -45,7 +46,7 @@ void yeti_group_spawner_update_pal(u8 *moby)
     switch (moby[0x20]) {
     case 0: {
         u16 *id_ptr;
-        u8 *member;
+        Moby *member;
         u8 *member_vars;
         f32 ground_height;
 
@@ -58,8 +59,8 @@ void yeti_group_spawner_update_pal(u8 *moby)
             member = g_moby_l19_array[0] + ((*id_ptr & 0x7FFF) << 8);
             if (member == 0)
                 break;
-            if (*(s16 *)(member + 0xAA) == MOBY_CLASS_YETI) {
-                member_vars = *(u8 **)(member + 0x68);
+            if (member->oclass == MOBY_CLASS_YETI) {
+                member_vars = member->pvars;
                 *(f32 *)(member_vars + 0x22C) = *(f32 *)(state + 0x128) + 10.0f;
                 *(s32 *)(member_vars + 0x26C) = 1;
                 *(s32 *)(member_vars + 0x274) = 1;
@@ -69,7 +70,7 @@ void yeti_group_spawner_update_pal(u8 *moby)
         break;
     }
     case 1: {
-        u8 *member;
+        Moby *member;
         f32 offset[4];
         s32 gone;
 
@@ -79,7 +80,7 @@ void yeti_group_spawner_update_pal(u8 *moby)
             gone = 1;
         } else {
             member = g_moby_l19_array[0] + (GROUP(0x138) << 8);
-            if (member == 0 || member[0x20] == 0xFE || member[0x20] == 0xFD)
+            if (member == 0 || member->state == 0xFE || member->state == 0xFD)
                 gone = 1;
         }
         if (GROUP(0x64) == 1 && gone) {
@@ -94,7 +95,7 @@ void yeti_group_spawner_update_pal(u8 *moby)
     }
     case 3: {
         u16 *id_ptr;
-        u8 *member;
+        Moby *member;
         u8 *member_vars;
         s32 found = 0;
 
@@ -102,15 +103,15 @@ void yeti_group_spawner_update_pal(u8 *moby)
             member = g_moby_l19_array[0] + ((*id_ptr & 0x7FFF) << 8);
             if (member == 0)
                 break;
-            if (*(s16 *)(member + 0xAA) == MOBY_CLASS_YETI) {
-                member_vars = *(u8 **)(member + 0x68);
+            if (member->oclass == MOBY_CLASS_YETI) {
+                member_vars = member->pvars;
                 if (*(s32 *)(member_vars + 0x26C) == 1) {
-                    qcopy(member + 0x10, moby + 0x10);
+                    qcopy(member->position, moby + 0x10);
                     qcopy(member_vars + 0x210, moby + 0x10);
-                    *(f32 *)(member + 0x18) = coll_probe_ground_height_below(member + 0x10, 0, 1.0f);
+                    member->position[2] = coll_probe_ground_height_below(member->position, 0, 1.0f);
                     found = 1;
                     *(s32 *)(member_vars + 0x26C) = 0;
-                    *(u16 *)(member + 0x34) &= 0xFF7F;
+                    member->flags &= 0xFF7F;
                     break;
                 }
             }
@@ -125,7 +126,7 @@ void yeti_group_spawner_update_pal(u8 *moby)
     }
     case 2: {
         u16 *id_ptr;
-        u8 *member;
+        Moby *member;
         u8 *member_vars;
         s32 count;
 
@@ -136,11 +137,11 @@ void yeti_group_spawner_update_pal(u8 *moby)
                 member = g_moby_l19_array[0] + ((*id_ptr & 0x7FFF) << 8);
                 if (member == 0)
                     break;
-                if (*(s16 *)(member + 0xAA) == MOBY_CLASS_YETI) {
-                    member_vars = *(u8 **)(member + 0x68);
+                if (member->oclass == MOBY_CLASS_YETI) {
+                    member_vars = member->pvars;
                     if (*(s32 *)(member_vars + 0x26C) == 0) {
-                        if (member[0x20] != 0xFE) {
-                            if (member[0x20] != 0xFD)
+                        if (member->state != 0xFE) {
+                            if (member->state != 0xFD)
                                 count++;
                         }
                     }

@@ -2,6 +2,28 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaRailResetVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x8];
+    /* 0x2E */ u8 unk_2E;
+    /* 0x2F */ u8 pad_2F[0x21];
+    /* 0x50 */ f32 unk_50[4];
+    /* 0x60 */ s32 unk_60;
+    /* 0x64 */ u8 pad_64[0xC];
+    /* 0x70 */ s16 unk_70;
+    /* 0x72 */ s16 unk_72;
+    /* 0x74 */ u8 pad_74[0x1DC];
+    /* 0x250 */ f32 unk_250;
+    /* 0x254 */ u8 pad_254[0x2C];
+    /* 0x280 */ u32 unk_280;
+    /* 0x284 */ u32 unk_284;
+    /* 0x288 */ u32 unk_288;
+} JobaRailResetVars;
+
 typedef struct {
     u8 pad0[0x10];
     f32 x;
@@ -40,40 +62,40 @@ extern f32 g_orbit_enemy_start_z __attribute__((sda));
    in the arena (PAL: v1.01 joba_rail_reset). */
 void joba_rail_reset_pal(Moby *moby) {
     L11Moby *m = (L11Moby *)moby;
-    u8 *vars = moby->pvars;
+    JobaRailResetVars *vars = moby->pvars;
     f32 *center;
     f32 trig_value;
     f32 orbit_y;
     u32 model_value;
 
-    *(f32 *)(vars + 0x20) = (f32)*(s16 *)(vars + 0x24);
+    vars->unk_20 = (f32)vars->unk_24;
     model_value = *(u32 *)(m->model + 0x10);
     m->flags &= 0xFFFE;
     m->b31 = 1;
     m->w98 = model_value;
-    *(u8 *)(vars + 0x2E) = 1;
+    vars->unk_2E = 1;
     m->b7F = 0;
     m->flags = (m->flags & 0xFFB9) | 0x1000;
-    *(s32 *)(vars + 0x60) = 0;
-    part_spawn_damage_debris_pal((char *)m, (char *)(vars + 0x50), (char *)(vars + 0x20));
-    if (*(s16 *)(vars + 0x70) != 0) {
-        *(s16 *)(vars + 0x70) = 0;
-        set_moby_color(m, *(u32 *)(vars + 0x280), *(u32 *)(vars + 0x284),
-                      *(u32 *)(vars + 0x288));
-        *(s16 *)(vars + 0x72) = 1;
+    vars->unk_60 = 0;
+    part_spawn_damage_debris_pal((char *)m, vars->unk_50, &vars->unk_20);
+    if (vars->unk_70 != 0) {
+        vars->unk_70 = 0;
+        set_moby_color(m, vars->unk_280, vars->unk_284,
+                      vars->unk_288);
+        vars->unk_72 = 1;
     }
     moby_set_state(moby, 2, 2);
-    *(s32 *)(vars + 0x250) = 0;
-    trig_value = FastCos(*(f32 *)(vars + 0x250));
+    vars->unk_250 = 0;
+    trig_value = FastCos(vars->unk_250);
     center = arena_get_center_point(m->slot);
     m->x = g_joba_orbit_radius * trig_value + center[0];
-    trig_value = FastSin(*(f32 *)(vars + 0x250));
+    trig_value = FastSin(vars->unk_250);
     center = arena_get_center_point(m->slot);
     orbit_y = g_joba_orbit_radius * trig_value + center[1];
     m->z = g_orbit_enemy_start_z;
     m->rotX = -1.5707965f;
     m->rotW = 0;
     m->y = orbit_y;
-    m->rotZ = FastAddRotations(3.1415927f, *(f32 *)(vars + 0x250));
+    m->rotZ = FastAddRotations(3.1415927f, vars->unk_250);
     euler_rotation_basis(m->mtx, &m->rotW);
 }

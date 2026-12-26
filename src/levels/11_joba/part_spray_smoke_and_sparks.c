@@ -1,6 +1,71 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaEffectPrepareVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ f32 angle;
+    /* 0x34 */ u8 pad_34[0xC];
+    /* 0x40 */ f32 unk_40[4];
+    /* 0x50 */ u8 pad_50[0x10];
+    /* 0x60 */ f32 unk_60;
+} JobaEffectPrepareVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaEffectSpawnVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ u8 pad_30[0x30];
+    /* 0x60 */ f32 unk_60;
+} JobaEffectSpawnVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaDroneLauncherVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x4];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0x4];
+    /* 0x28 */ u8 unk_28;
+    /* 0x29 */ u8 pad_29[0x5];
+    /* 0x2E */ u8 unk_2E;
+    /* 0x2F */ u8 pad_2F[0x1];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ u8 pad_34[0x14];
+    /* 0x48 */ u8 unk_48;
+    /* 0x49 */ u8 pad_49[0x1];
+    /* 0x4A */ u8 unk_4A;
+    /* 0x4B */ u8 pad_4B[0x15];
+    /* 0x60 */ f32 unk_60;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ f32 unk_6C;
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ u8 pad_74[0x18];
+    /* 0x8C */ f32 unk_8C;
+    /* 0x90 */ f32 unk_90;
+    /* 0x94 */ u8 pad_94[0x4];
+    /* 0x98 */ s32 unk_98;
+    /* 0x9C */ u8 pad_9C[0x64];
+    /* 0x100 */ f32 unk_100[4];
+    /* 0x110 */ u8 pad_110[0xA0];
+    /* 0x1B0 */ f32 unk_1B0;
+    /* 0x1B4 */ f32 unk_1B4;
+    /* 0x1B8 */ f32 unk_1B8;
+    /* 0x1BC */ u8 pad_1BC[0x14];
+    /* 0x1D0 */ f32 unk_1D0;
+    /* 0x1D4 */ s32 unk_1D4;
+    /* 0x1D8 */ f32 unk_1D8;
+    /* 0x1DC */ s32 sound;
+    /* 0x1E0 */ u8 pad_1E0[0xC];
+    /* 0x1EC */ s16 unk_1EC;
+    /* 0x1EE */ u8 pad_1EE[0xE];
+    /* 0x1FC */ s16 unk_1FC;
+} JobaDroneLauncherVars;
+
 /* Small-data unit: the bodies whose state lives at $gp-relative offsets. */
 
 extern void gfx_draw_billboard_quad(void *a0, void *a1, void *a2, float f12, float f13, float f14,
@@ -243,19 +308,19 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
 /* Rebuilds the state's offset block from its rotation and installs the next handler. */
 void joba_effect_prepare_offsets(Moby *moby)
 {
-    char *vars = moby->pvars;
+    JobaEffectPrepareVars *vars = moby->pvars;
     float rotation[4];
 
-    vec_scale_to_length((char *)rotation, vars + 0x40, 1.0f);
-    math_build_axis_angle_quat(rotation, rotation, *(float *)(vars + 0x30));
-    FastVecScale(vars + 0x10, vars, *(float *)(vars + 0x60));
-    vec_rotate_by_quaternion(vars + 0x10, vars + 0x10, rotation);
-    *(float *)(vars + 0x20) = -*(float *)(vars + 0x10);
-    *(float *)(vars + 0x24) = -*(float *)(vars + 0x14);
-    *(float *)(vars + 0x28) = -*(float *)(vars + 0x18);
-    FastVecAdd(vars + 0x10, moby->position, vars + 0x10);
-    FastVecAdd(vars + 0x20, moby->position, vars + 0x20);
-    *(float *)(vars + 0x30) = fast_subtract_rotations(*(float *)(vars + 0x30),
+    vec_scale_to_length((char *)rotation, vars->unk_40, 1.0f);
+    math_build_axis_angle_quat(rotation, rotation, vars->angle);
+    FastVecScale(vars->unk_10, vars, vars->unk_60);
+    vec_rotate_by_quaternion(vars->unk_10, vars->unk_10, rotation);
+    vars->unk_20[0] = -vars->unk_10[0];
+    vars->unk_20[1] = -vars->unk_10[1];
+    vars->unk_20[2] = -vars->unk_10[2];
+    FastVecAdd(vars->unk_10, moby->position, vars->unk_10);
+    FastVecAdd(vars->unk_20, moby->position, vars->unk_20);
+    vars->angle = fast_subtract_rotations(vars->angle,
                                          g_effect_offset_angle * 0.000290888245f);
     gfx_add_draw_callback_first(joba_effect_update_particles, moby);
 }
@@ -267,17 +332,17 @@ void joba_effect_spawn_quad(Moby *moby)
     float matrix[16];
     float quat[4];
     float point[4];
-    char *vars = moby->pvars;
+    JobaEffectSpawnVars *vars = moby->pvars;
     float scale;
     int parity;
     int alpha_shift;
 
     gfx_init_square_packet(pkt);
-    lerp_vector(point, vars + 0x10, vars + 0x20, math_random_float_range(0.0f, 1.0f));
+    lerp_vector(point, vars->unk_10, vars->unk_20, math_random_float_range(0.0f, 1.0f));
 
-    point[0] += math_random_float_range(-0.1f, 0.1f) * *(float *)(vars + 0x60);
-    point[1] += math_random_float_range(-0.1f, 0.1f) * *(float *)(vars + 0x60);
-    point[2] += math_random_float_range(-0.1f, 0.1f) * *(float *)(vars + 0x60);
+    point[0] += math_random_float_range(-0.1f, 0.1f) * vars->unk_60;
+    point[1] += math_random_float_range(-0.1f, 0.1f) * vars->unk_60;
+    point[2] += math_random_float_range(-0.1f, 0.1f) * vars->unk_60;
 
     *(long long *)(pkt + 120) = GetEffectTextureDescriptor((char *)0xB);
     *(long long *)(pkt + 128) = 0x0000FF9000000260LL;
@@ -303,7 +368,7 @@ void joba_effect_spawn_quad(Moby *moby)
     matrix[14] = point[2];
     matrix[15] = 1.0f;
 
-    scale = math_random_float_range(0.05f, 0.15f) * *(float *)(vars + 0x60);
+    scale = math_random_float_range(0.05f, 0.15f) * vars->unk_60;
     FastVecScale(pkt, pkt, scale);
     FastVecScale(pkt + 16, pkt + 16, scale);
     FastVecScale(pkt + 32, pkt + 32, scale);
@@ -328,7 +393,7 @@ void joba_effect_spawn_quad(Moby *moby)
    target and hands the launch to the level's helpers. */
 void drone_launcher_update_state(Moby *moby)
 {
-    char *vars = moby->pvars;
+    JobaDroneLauncherVars *vars = moby->pvars;
     float vec0[4];
     float vec1[4];
     float vec2[4];
@@ -341,34 +406,34 @@ void drone_launcher_update_state(Moby *moby)
     Moby *other;
 
     if (moby->state == 0) {
-        *(int *)(vars + 0x18) = (int)(vars + 0x60);
+        vars->unk_18 = (int)&vars->unk_60;
         moby->scale *= 0.75f;
-        *(int *)(vars + 0x1DC) = -1;
-        *(u8 *)(vars + 0x48) = FloatToInt(15.0f);
-        *(u8 *)(vars + 0x4A) = FloatToInt(12.0f);
-        *(float *)(vars + 0x1D0) =
-            math_random_float_range(-*(float *)(vars + 0x1D0), *(float *)(vars + 0x1D0)) *
+        vars->sound = -1;
+        vars->unk_48 = FloatToInt(15.0f);
+        vars->unk_4A = FloatToInt(12.0f);
+        vars->unk_1D0 =
+            math_random_float_range(-vars->unk_1D0, vars->unk_1D0) *
             0.01745329424738884f;
         moby->update_dist = 0x80;
-        *(int *)(vars + 0x1D4) = 1;
-        *(float *)(vars + 0x1D8) *= 0.01666666753590107f;
+        vars->unk_1D4 = 1;
+        vars->unk_1D8 *= 0.01666666753590107f;
         moby_set_controller_speed_limits(moby, 0.02777777798473835f, 1.6666667461395264f,
                       0.0011635529808700085f, 0.10471977293491364f);
-        *(int *)(vars + 0x98) |= 4;
-        *(float *)(vars + 0x60) = 0.75f;
-        *(float *)(vars + 0x68) = 0.75f;
-        *(int *)(vars + 0x64) = 0;
-        *(float *)(vars + 0x6C) = 0.5f;
-        *(float *)(vars + 0x70) = 1.134464144706726f;
-        *(float *)(vars + 0x90) = 0.523598849773407f;
-        *(float *)(vars + 0x8C) = 0.0027777778450399637f;
-        get_moby_color(moby, vars + 0x1F0, vars + 0x1F4, vars + 0x1F8);
-        *(u8 *)(vars + 0x28) = 3;
-        *(int *)(vars + 0x30) = 0;
-        *(short *)(vars + 0x1EC) = 0;
+        vars->unk_98 |= 4;
+        vars->unk_60 = 0.75f;
+        vars->unk_68 = 0.75f;
+        vars->unk_64 = 0;
+        vars->unk_6C = 0.5f;
+        vars->unk_70 = 1.134464144706726f;
+        vars->unk_90 = 0.523598849773407f;
+        vars->unk_8C = 0.0027777778450399637f;
+        get_moby_color(moby, (char *)vars + 0x1F0, (char *)vars + 0x1F4, (char *)vars + 0x1F8);
+        vars->unk_28 = 3;
+        vars->unk_30 = 0;
+        vars->unk_1EC = 0;
         drone_reset_to_idle(moby);
     }
-    if (*(short *)(vars + 0x1FC) == 0 && moby->state != 0xE &&
+    if (vars->unk_1FC == 0 && moby->state != 0xE &&
         g_hero_l11_input_blocked == 0) {
         moby->flags |= 0x400;
         if (moby->in_view != 0) {
@@ -381,23 +446,23 @@ void drone_launcher_update_state(Moby *moby)
         moby->flags &= 0xFBFF;
     }
     if (moby->behavior >= 2) {
-        if (snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x1DC)) == 0)
-            *(int *)(vars + 0x1DC) = PlayMobySound(1, 4, moby);
+        if (snd_is_voice_playing_for_owner(moby, vars->sound) == 0)
+            vars->sound = PlayMobySound(1, 4, moby);
     } else {
-        if (snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x1DC))) {
-            slot = *(int *)(vars + 0x1DC);
+        if (snd_is_voice_playing_for_owner(moby, vars->sound)) {
+            slot = vars->sound;
             if (slot != -1) {
                 entry = g_sound_state + slot * 0x70;
                 if (*(char **)(entry + 0x88) == moby && *(u8 *)(entry + 0x74) != 0)
                     snd_stop_voice(slot);
             }
-            *(int *)(vars + 0x1DC) = -1;
+            vars->sound = -1;
         }
     }
-    if (*(short *)(vars + 0x1FC) != 0)
-        *(int *)(vars + 0x98) &= ~0x10;
+    if (vars->unk_1FC != 0)
+        vars->unk_98 &= ~0x10;
     else
-        *(int *)(vars + 0x98) |= 0x10;
+        vars->unk_98 |= 0x10;
     hit = (char *)moby_get_hit(moby, 0x10000, 0);
     if (hit != 0) {
         other = *(u8 **)(hit + 0x20);
@@ -410,13 +475,13 @@ void drone_launcher_update_state(Moby *moby)
     }
     damage = moby_update_aim_target_strength(moby, hit);
     moby->hit_slot = 0xFF;
-    *(float *)(vars + 0x20) -= damage;
+    vars->unk_20 -= damage;
     if (damage != 0.0f) {
         if (moby->state != 3 && moby->state != 0xE) {
             vec_scale_to_length((char *)vec0, hit + 0x10, 0.8333333730697632f);
             vec_random_direction(vec1, -0.1388888955116272f, 0.1388888955116272f);
             FastVecAdd(vec0, vec0, vec1);
-            if (*(short *)(vars + 0x1FC) == 0) {
+            if (vars->unk_1FC == 0) {
                 vec0[2] = math_random_float_range(0.0f, 0.0f) * 0.00027777778450399637f;
                 vec0[3] = 5627.9248046875f;
             } else {
@@ -432,20 +497,20 @@ void drone_launcher_update_state(Moby *moby)
                     vec_scale_to_length((char *)vec0, vec0, len);
                 }
             }
-            FastVecAdd(vars + 0x100, vars + 0x100, vec0);
+            FastVecAdd(vars->unk_100, vars->unk_100, vec0);
             vec_random_direction(vec1, 0.0017453294713050127f, 0.006981317885220051f);
-            *(float *)(vars + 0x1B0) = FastAddRotations(*(float *)(vars + 0x1B0), vec1[0]);
-            *(float *)(vars + 0x1B4) = FastAddRotations(*(float *)(vars + 0x1B4), vec1[1]);
-            *(float *)(vars + 0x1B8) = FastAddRotations(*(float *)(vars + 0x1B8), vec1[2]);
-            gfx_start_color_fade(moby, vars + 0x50);
+            vars->unk_1B0 = FastAddRotations(vars->unk_1B0, vec1[0]);
+            vars->unk_1B4 = FastAddRotations(vars->unk_1B4, vec1[1]);
+            vars->unk_1B8 = FastAddRotations(vars->unk_1B8, vec1[2]);
+            gfx_start_color_fade(moby, (char *)vars + 0x50);
             moby_set_state(moby, 0xD, 4);
         }
     }
-    if (*(short *)(vars + 0x1FC) != 0) {
-        matrix_from_basis_rows(vars + 0x170, moby->rot_rows);
-        gravity_get_up_direction(moby->position, vars + 0x1A0, 0);
+    if (vars->unk_1FC != 0) {
+        matrix_from_basis_rows((char *)vars + 0x170, moby->rot_rows);
+        gravity_get_up_direction(moby->position, (char *)vars + 0x1A0, 0);
         if (arena_is_point_in_inner_zone(moby->parent, (u8 *)moby->position) == 0) {
-            *(int *)(vars + 0x20) = 0;
+            vars->unk_20 = 0;
             moby_set_state(moby, 0xE, 4);
         }
         if (moby->state != 0xE) {
@@ -461,7 +526,7 @@ void drone_launcher_update_state(Moby *moby)
             }
         }
     }
-    if (moby->state >= 2 && *(u8 *)(vars + 0x2E) == 2)
+    if (moby->state >= 2 && vars->unk_2E == 2)
         drone_reset_to_idle(moby);
     drone_update_lock_on(moby);
 }

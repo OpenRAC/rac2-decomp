@@ -1,33 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
-#define H(p,o) (*(short *)((char *)(p)+(o)))
-#define U(p,o) (*(unsigned short *)((char *)(p)+(o)))
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef struct { float f[4]; } __attribute__((aligned(16))) ChargeWeaponVec;
-typedef struct {
-char pad0[1888];
-char camera[16];
-char pad770[1160];
-char * held;
-char padbfc[1588];
-int mask;
-char pad1234[12];
-int frame;
-char pad1244[524];
-char *selected;
-char pad1454[3644];
-char * player;
-int mode;
-char pad2298[36];
-unsigned char locked;
-char pad22bd[559];
-short direction;
-char pad24ee[70];
-int timer;
-} ChargeWeaponHero;
-extern ChargeWeaponHero g_hero_state;
 typedef struct { char pad[0x50]; float speed; char tail[0x8C]; } ChargeWeaponMaterial;
 extern ChargeWeaponMaterial g_weapon_l00_table[];
 typedef struct { char pad[0x1A0]; int pressed, released; } ChargeWeaponInput;
@@ -51,7 +27,6 @@ extern void vec_clear_128(void *), sheepinator_clear_records(void);
 extern s32 hero_l00_set_move_state_pal(int,int);
 extern int fast_dec_word_timer(void *), get_ammo(int);
 extern void hud_add_moby_marker(void *,unsigned int,float,void *,float,int,int,float,int);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern void vec_compute_object_to_target(char *,void *,void *,float);
 extern char *part_start_effect_in_front_of_hero(void *,int,float,float,float,float,float);
 extern char *moby_get_private_value_0(char *);
@@ -92,7 +67,7 @@ void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
         g_charge_weapon_state=0;
         g_charge_weapon_initialized=0;
         vars->handle=AcquireEntitySlot(moby,0,&unused);
-        vars->anim=level_get_slot_body(H(moby,0xAA),vars->handle);
+        vars->anim=level_get_slot_body(*(short *)((u8 *)moby + 0xAA),vars->handle);
         for (i=0;i<4;i++) {
             g_charge_weapon_effect_table[i].values[0]=0; g_charge_weapon_effect_table[i].values[1]=0; g_charge_weapon_effect_table[i].values[2]=0;
             g_charge_weapon_effect_table[i].values[3]=math_random_signed_float_range(0.05f,0.3f);
@@ -116,22 +91,22 @@ void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
     }
     case 1:
         g_charge_weapon_effects.reticle=-1;
-        if (g_hero_state.selected) g_hero_state.held=g_hero_state.selected;
+        if (g_hero.lock_target) g_hero.unk_BF8=g_hero.lock_target;
         if (!g_charge_weapon_initialized) g_charge_weapon_initialized=1;
-        if (g_hero_state.mode==1) hero_l00_set_move_state_pal(29,1);
+        if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON,1);
         enabled=1;
-        if (g_hero_state.mode==29) {
-            if (!fast_dec_word_timer(&g_hero_state.timer)) enabled=0;
+        if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) {
+            if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) enabled=0;
             {
                 unsigned int color;
                 if (vars->timer!=0 && get_ammo(-1)) color=0x600000FF;
                 else color=0x600FFF0F;
                 hud_add_moby_marker(moby,color,1,0,0,38,-1,90,4);
             }
-        } else g_hero_state.timer=33;
+        } else g_hero.weapon_cooldown=33;
         moby_transform_joint_to_world(moby,0,&origin);
-        if (g_hero_state.held) vec_compute_object_to_target(g_hero_state.held,&origin,&velocity,speed);
-        else hit=part_start_effect_in_front_of_hero(&g_hero_state.camera,1,0.17453295f,0.17453295f,20,0.7853982448577881f,0.7853982448577881f);
+        if (g_hero.unk_BF8) vec_compute_object_to_target(g_hero.unk_BF8,&origin,&velocity,speed);
+        else hit=part_start_effect_in_front_of_hero(g_hero.facing,1,0.17453295f,0.17453295f,20,0.7853982448577881f,0.7853982448577881f);
         if (vars->timer==0 && hit && get_ammo(-1)) {
             char *extra;
             /* The copy only writes target; no scalar local or source field aliases it. */
@@ -139,7 +114,7 @@ void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
             extra=moby_get_private_value_0(hit);
             if (extra) {
                 gravity_get_up_direction(hit+0x10,&delta,1);
-                FastVecScale(&delta,&delta,F(extra,0x10));
+                FastVecScale(&delta,&delta,*(float *)((u8 *)extra + 0x10));
                 FastVecAdd(&target,&delta,hit+0x10);
             }
             {
@@ -147,8 +122,8 @@ void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
                 hud_add_moby_marker(moby,0xFF0FFF0F,scale,&target,0,38,-1,90,4);
             }
         }
-        if (fast_dec_float_timer(vars) && !g_hero_state.locked) {
-            if ((g_pad_state.pressed&g_hero_state.mask) && enabled && !sheepinator_is_mode_four() && g_hero_state.frame>=19) {
+        if (fast_dec_float_timer(vars) && !g_hero.item_use_locked) {
+            if ((g_pad_state.pressed&g_hero.items[0].button_mask) && enabled && !sheepinator_is_mode_four() && g_hero.items[0].ready_frames>=19) {
                 if (weapon_spend_ammo(-1,1)) {
                     g_charge_weapon_effects.active=1;
                     PlayMobySound(2,0,moby);
@@ -160,7 +135,7 @@ void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
                         g_charge_weapon_state=1; vars->timer=0.5f;
                         break;
                     }
-                } else if ((g_pad_state.released&g_hero_state.mask) || g_charge_weapon_effects.active==1) {
+                } else if ((g_pad_state.released&g_hero.items[0].button_mask) || g_charge_weapon_effects.active==1) {
                     PlayMobySound(7,0,moby); g_charge_weapon_effects.active=0;
                 }
             }
@@ -176,17 +151,17 @@ void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
             vars->charge+=g_charge_rate_up;
             if (vars->charge>g_charge_max) {
                 moby_transform_joint_to_world(moby,0,&target);
-                if (g_hero_state.direction==1) vec_scale_to_length(&velocity,(char *)moby+0xD0,-speed);
-                else vec_scale_to_length(&velocity,&g_hero_state.camera,speed);
+                if (g_hero.item_near_wall==1) vec_scale_to_length(&velocity,(char *)moby+0xD0,-speed);
+                else vec_scale_to_length(&velocity,g_hero.facing,speed);
                 count=coll_process_hit(&target,0,moby,0,1.0f);
                 for(i=0;i<count;i++) {
-                    char *candidate=g_area_hit_targets[i];
+                    Moby *candidate=g_area_hit_targets[i];
                     char *details=moby_get_private_value_0(candidate);
-                    if (candidate==g_hero_state.player || !(U(candidate,0x34)&0x1000) || H(candidate,0xAA)==0xC87 || H(candidate,0xAA)==0xECC) continue;
-                    qcopy(&point,candidate+0x10);
+                    if (candidate==g_hero.moby || !(candidate->flags&0x1000) || candidate->oclass==0xC87 || candidate->oclass==0xECC) continue;
+                    qcopy(&point,candidate->position);
                     if (details) {
                         moby_forward_position_call(candidate,&delta,1);
-                        FastVecScale(&delta,&delta,F(details,0x10));
+                        FastVecScale(&delta,&delta,*(float *)((u8 *)details + 0x10));
                         FastVecAdd(&point,&delta,&point);
                     }
                     FastVecSub(&velocity,&point,&target);
@@ -199,7 +174,7 @@ void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
                     extra=moby_get_private_value_0(hit);
                     if (extra) {
                         gravity_get_up_direction(hit+0x10,&point,1);
-                        FastVecScale(&point,&point,F(extra,0x10));
+                        FastVecScale(&point,&point,*(float *)((u8 *)extra + 0x10));
                         FastVecAdd(&delta,&point,hit+0x10);
                     }
                     FastVecSub(&velocity,&delta,&target);
@@ -215,7 +190,7 @@ void UpdateChargedWeapon_pal(ChargeWeaponMoby *moby) {
             if (vars->charge<=g_charge_min) { vars->charge=g_charge_min; g_charge_weapon_state=0; }
             break;
         }
-        if (B(moby,0x31)) ref_L00_003E8180_00(plasma_coil_draw_beams_pal,moby);
+        if (*(unsigned char *)((u8 *)moby + 0x31)) ref_L00_003E8180_00(plasma_coil_draw_beams_pal,moby);
         vars->angle=fast_subtract_rotations(vars->angle,vars->charge*0.37699118f);
         vars->sine=FastSin(vars->angle*0.5f);
         vars->cosine=FastCos(vars->angle*0.5f);

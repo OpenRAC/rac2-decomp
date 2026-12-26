@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/siberius_boss.h"
 
 /* -G32 (with the assembler's -G32): the 32-byte table D_L07_001B1020 and the 16-byte vector
    D_L07_001B1060 are addressed through $gp, and so is D_L07_001B24B0 where its load fills a
@@ -25,34 +26,34 @@ extern s32 FloatToInt(f32);
 /* Starts the boss's moving state: clears flags on it and its two helpers, remembers the target, and sets the timers for the given tier. */
 void boss_start_move_tier(Moby *obj, void *target, s32 tier)
 {
-    u8 *state = obj->pvars;
+    SiberiusBossVars *state = obj->pvars;
     f32 duration, start, end;
     s32 tier_index;
 
-    obj->flags = (obj->flags & 0xFFBE) | 0x1000;
-    obj->collision = *(s32 *)(obj->pclass + 0x10);
+    obj->flags = (obj->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
+    obj->collision = obj->pclass->collision;
     obj->flags &= 0xFF7F;
-    if (*(u8 **)(state + 0x410)) {
-        *(u16 *)(*(u8 **)(state + 0x410) + 0x34) &= 0xFFBE;
-        *(u16 *)(*(u8 **)(state + 0x410) + 0x34) |= 0x1000;
-        *(s32 *)(*(u8 **)(state + 0x410) + 0x98) = *(s32 *)(*(u8 **)(*(u8 **)(state + 0x410) + 0x24) + 0x10);
-        *(u16 *)(*(u8 **)(state + 0x410) + 0x34) &= 0xFF7F;
+    if (state->unk_410) {
+        *(u16 *)(((u8 *)state->unk_410) + 0x34) &= 0xFFBE;
+        *(u16 *)(((u8 *)state->unk_410) + 0x34) |= 0x1000;
+        *(s32 *)(((u8 *)state->unk_410) + 0x98) = *(s32 *)(*(u8 **)(((u8 *)state->unk_410) + 0x24) + 0x10);
+        *(u16 *)(((u8 *)state->unk_410) + 0x34) &= 0xFF7F;
     }
-    if (*(u8 **)(state + 0x414)) {
-        *(u16 *)(*(u8 **)(state + 0x414) + 0x34) &= 0xFFBE;
-        *(u16 *)(*(u8 **)(state + 0x414) + 0x34) |= 0x1000;
-        *(s32 *)(*(u8 **)(state + 0x414) + 0x98) = *(s32 *)(*(u8 **)(*(u8 **)(state + 0x414) + 0x24) + 0x10);
-        *(u16 *)(*(u8 **)(state + 0x414) + 0x34) &= 0xFF7F;
+    if (state->unk_414) {
+        *(u16 *)(((u8 *)state->unk_414) + 0x34) &= 0xFFBE;
+        *(u16 *)(((u8 *)state->unk_414) + 0x34) |= 0x1000;
+        *(s32 *)(((u8 *)state->unk_414) + 0x98) = *(s32 *)(*(u8 **)(((u8 *)state->unk_414) + 0x24) + 0x10);
+        *(u16 *)(((u8 *)state->unk_414) + 0x34) &= 0xFF7F;
     }
     if (target) {
         tier_index = tier;
         if (tier >= 2) tier_index = 1;
         else if (tier < 0) tier_index = 0;
-        qcopy(state + 0x3E0, g_boss_move_tier_table + tier_index * 16);
-        *(void **)(state + 0x418) = target;
+        qcopy(state->unk_3E0, g_boss_move_tier_table + tier_index * 16);
+        state->target = target;
         moby_set_state(obj, 3, 0);
     } else {
-        *(void **)(state + 0x418) = 0;
+        state->target = 0;
         moby_set_state(obj, 3, 1);
     }
     if (!g_boss_move_object_slots[0]) {
@@ -60,19 +61,19 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
         FastMemSet(g_boss_hit_counters, 0, 0xE0);
     }
     start = (tier + 1) * 0.166944921f;
-    duration = *(s16 *)(state + 0x24);
+    duration = state->duration;
     end = tier * 0.166944921f;
-    *(u8 *)(state + 0x2E) = 1;
-    *(f32 *)(state + 0x430) = duration - duration * start;
-    *(f32 *)(state + 0x20) = duration - duration * end;
-    if (*(f32 *)(state + 0x430) < 0.0f) *(f32 *)(state + 0x430) = 0.0f;
+    state->unk_2E = 1;
+    state->unk_430 = duration - duration * start;
+    state->unk_20 = duration - duration * end;
+    if (state->unk_430 < 0.0f) state->unk_430 = 0.0f;
     obj->rot[1] = obj->rot[0] = 0.0f;
     matrix_mul_vec3(obj->position, g_boss_move_vector, g_hero_position_block + 0x230);
     FastVecAdd(obj->position, obj->position, g_hero_position_block);
     func_002A0F48(obj);
-    qzero(state + 0x3F0);
+    qzero((u8 *)state + 0x3F0);
     if (tier >= 0) {
-        *(s32 *)(state + 0x420) = tier;
-        *(s32 *)(state + 0x458) = FloatToInt(math_interpolate_between_limits(3, 7, 4.0f, 1.0f));
+        state->tier = tier;
+        state->unk_458 = FloatToInt(math_interpolate_between_limits(3, 7, 4.0f, 1.0f));
     }
 }

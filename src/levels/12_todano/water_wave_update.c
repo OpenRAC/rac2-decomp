@@ -1,12 +1,30 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FallingSparkVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} FallingSparkVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ThrownShardVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} ThrownShardVars;
 
 typedef struct { float rows[4][4]; } TodanoMatrix;
 extern TodanoMatrix g_water_wave_matrix __attribute__((sda));
 /* The initialization uses GP addressing; updates use absolute field addresses. */
 extern TodanoMatrix matrixGP SDATA(D_L12_001AEE40);
-extern unsigned char g_hero_position[];
 extern int g_water_wave_state_id __attribute__((sda));
 extern int g_frame_l12_counter[] __attribute__((sda));
 extern float g_water_wave_position[4] __attribute__((aligned(16), sda));
@@ -28,7 +46,6 @@ typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 extern unsigned char g_item_slot_to_record[];
-extern char *g_hero_moby NOT_SDA;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_shard_model_id __attribute__((sda));
 extern int g_water_l12_ripple_state __attribute__((sda)), g_water_l12_ripple_param __attribute__((sda));
@@ -120,8 +137,8 @@ void water_wave_update(Moby *object)
     case 1:
         gfx_add_draw_callback_first(gfx_draw_water_wave_strips, object);
         g_water_wave_state_id = state_id;
-        qcopy(g_water_wave_position, g_hero_position);
-        *(short *)(g_hero_position + 0x17E) = 5;
+        qcopy(g_water_wave_position, g_hero.motion.pos);
+        g_hero.dive_lockout = 5;
         g_water_wave_position[3] = 48.0f;
         g_water_wave_position[2] = FastSin((float)(g_frame_l12_counter[0] % 360) * 0.01744444482028484344482421875f - 3.14f) * 0.25f + 59.5f;
         state[4] += state[5];
@@ -145,7 +162,7 @@ void water_wave_update(Moby *object)
         state[5] = math_random_float_range(g_water_wave_speed_min, g_water_wave_speed_max);
         break;
     case 2:
-        if (vec_distance_xy(object->position, g_hero_position) < 64.0f)
+        if (vec_distance_xy(object->position, g_hero.motion.pos) < 64.0f)
             gfx_add_draw_callback_third(gfx_draw_water_wave_strips, object);
         break;
     }
@@ -169,7 +186,8 @@ void falling_spark_update(Moby *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *vars = obj->pvars, *position = obj->position;
+    FallingSparkVars *vars = obj->pvars;
+    char *position = obj->position;
     int i, life;
     float dir_angle, dir_speed;
 
@@ -179,14 +197,14 @@ void falling_spark_update(Moby *obj) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, vars, position);
-    part_steer_effect_direction(*(int *)(vars + 0x1C), vars, 0);
+    part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0030555557f);
     part_emit_sparkle(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0x122)
+    if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material =
@@ -199,14 +217,14 @@ void falling_spark_update(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(vars + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_water_l12_ripple_state, g_water_l12_ripple_param, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
-            *(int *)(vars + 0x14) = 1;
+            vars->unk_14 = 1;
             vec_clear_128(vars);
-            *(float *)(vars + 8) = -0.025000002f;
+            vars->unk_08 = -0.025000002f;
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_l12_result.point.f[2];
@@ -234,7 +252,7 @@ void falling_spark_update(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) > 0x121)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0x121)
                     goto finish;
                 reread = &g_collision_l12_result;
                 model = reread->hit;
@@ -255,13 +273,13 @@ void falling_spark_update(Moby *obj) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
+        table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
@@ -282,7 +300,7 @@ void thrown_shard_update(Moby *obj) {
             int enabled;
         } packet;
     } frame;
-    char *vars = obj->pvars;
+    ThrownShardVars *vars = obj->pvars;
     char *position = obj->position;
     char *hit_moby;
     Collision *hit_info;
@@ -298,7 +316,7 @@ void thrown_shard_update(Moby *obj) {
     part_spawn_random_bubble(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0x122)
+    if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_item_l12_material_table)->material;
@@ -309,14 +327,14 @@ void thrown_shard_update(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(vars + 0x14))++;
+    (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit_info = &g_collision_l12_result;
         hit_moby = hit_info->hit;
         if (hit_moby) {
             Collision *reread;
             char *model;
-            if ((hit_moby == g_hero_moby || *(short *)(hit_moby + 0xAA) == 0xC0) && *(int *)(vars + 0x18) >= 0x122)
+            if ((hit_moby == g_hero.moby || *(short *)(hit_moby + 0xAA) == 0xC0) && vars->timer >= 0x122)
                 goto finish;
             reread = &g_collision_l12_result;
             model = reread->hit;
@@ -341,14 +359,14 @@ void thrown_shard_update(Moby *obj) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &hit_info->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
-        if (*(int *)(vars + 0x14) < 20)
+        table_clear_entry_flag(vars->unk_1C);
+        if (vars->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);

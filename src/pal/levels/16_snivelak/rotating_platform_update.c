@@ -2,6 +2,15 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RotatingPlatformVars {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ s32 unk_68;
+    /* 0x6C */ s32 unk_6C;
+    /* 0x70 */ s32 sound;
+} RotatingPlatformVars;
+
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { Vector128 position,angles,delta,step; } RotatingMoverWorkspace;
 extern char *g_moby_instance_table MACRO_ADDR;
@@ -18,7 +27,7 @@ extern void mat_combine_and_store(void *,void *,void *,void *);
 void rotating_platform_update_pal(Moby *object)
 {
     RotatingMoverWorkspace local;
-    char *state=object->pvars;
+    RotatingPlatformVars *state=object->pvars;
     char *target;
     char *sound;
     qcopy(&local.position,object->position);
@@ -26,15 +35,15 @@ void rotating_platform_update_pal(Moby *object)
     if(object->state==0) {
         object->update_dist=0xff;
         object->state=1;
-        *(int *)(state+0x70)=-1;
+        state->sound=-1;
         if(object->oclass==0x10fc) {
             object->collision=0;
-            object->flags=(object->flags|0x41)&0xefff;
+            object->flags=(object->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
         }
     }
-    if(object->state==1 && *(unsigned char *)(g_moby_instance_table+(*(int *)(state+0x6C)<<8)+0x20)==2) object->state=2;
+    if(object->state==1 && *(unsigned char *)(g_moby_instance_table+(state->unk_6C<<8)+0x20)==2) object->state=2;
     if(object->state==2) {
-        if(*(int *)(state+0x68)==0) {
+        if(state->unk_68==0) {
             if(object->oclass==0x10fe) {
                 object->rot[2]=fast_subtract_rotations(object->rot[2],0.0054454277f);
                 vec_scale_to_length(&local.step,object->rot_rows,0.064f);
@@ -49,9 +58,9 @@ void rotating_platform_update_pal(Moby *object)
                 object->rot[2]=fast_subtract_rotations(object->rot[2],0.0054454277f);
                 vec_scale_to_length(&local.step,object->rot_rows,0.052f);
                 FastVecAdd(object->position,&local.step,object->position);
-                FastVecAdd(g_moby_instance_table+*(int *)(state+0x6C)*0x100+0x10,&local.step,g_moby_instance_table+*(int *)(state+0x6C)*0x100+0x10);
-                sound=g_sound_state+0x70**(int *)(state+0x70);
-                if((*(char **)(sound+0x88))!=object || (*(unsigned char *)(sound+0x74))==0) *(int *)(state+0x70)=PlayMobySound(0,4,object);
+                FastVecAdd(g_moby_instance_table+state->unk_6C*0x100+0x10,&local.step,g_moby_instance_table+state->unk_6C*0x100+0x10);
+                sound=g_sound_state+0x70*state->sound;
+                if((*(char **)(sound+0x88))!=object || (*(unsigned char *)(sound+0x74))==0) state->sound=PlayMobySound(0,4,object);
             }
         } else {
             if(object->oclass==0x10fe) {
@@ -71,12 +80,12 @@ void rotating_platform_update_pal(Moby *object)
                 vec_scale_to_length(&local.step,object->rot_rows,-1.0f);
                 vec_scale_to_length(&local.step,&local.step,0.052f);
                 FastVecAdd(object->position,&local.step,object->position);
-                FastVecAdd(g_moby_instance_table+*(int *)(state+0x6C)*0x100+0x10,&local.step,g_moby_instance_table+*(int *)(state+0x6C)*0x100+0x10);
+                FastVecAdd(g_moby_instance_table+state->unk_6C*0x100+0x10,&local.step,g_moby_instance_table+state->unk_6C*0x100+0x10);
             }
         }
     }
     FastVecSub(&local.delta,object->position,&local.position);
-    mat_combine_and_store(state+0x20,&local.delta,&local.angles,object->rot);
+    mat_combine_and_store((char *)state+0x20,&local.delta,&local.angles,object->rot);
 }
 
 

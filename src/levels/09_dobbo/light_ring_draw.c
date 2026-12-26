@@ -7,6 +7,17 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct LightRingVars {
+    /* 0x00 */ u8 pad_00[0x340];
+    /* 0x340 */ f32 unk_340[4];
+    /* 0x350 */ u8 pad_350[0x20];
+    /* 0x370 */ f32 unk_370[4];
+    /* 0x380 */ u8 pad_380[0xA2];
+    /* 0x422 */ s16 unk_422;
+} LightRingVars;
+
 extern void beam_draw_tip_glow(char *);
 extern char g_camera_l09_position[];
 extern int g_light_ring_point_count __attribute__((sda));
@@ -23,7 +34,7 @@ extern void transform_vector(void *,void *,void *);
 
 /* Draws the object's ring of lights facing the camera, once on each side. */
 void light_ring_draw(Moby *moby) {
-    char *vars = moby->pvars;
+    LightRingVars *vars = moby->pvars;
     struct {
         float mat[4][4]; /* camera-facing frame */
         float verts[82][3]; /* ring vertices transformed by mat */
@@ -34,12 +45,12 @@ void light_ring_draw(Moby *moby) {
     int j;
 
     beam_draw_tip_glow(moby);
-    qcopy(frame.mat[0], vars + 0x340);
-    FastVecSub(frame.mat[2], vars + 0x370, g_camera_l09_position);
+    qcopy(frame.mat[0], vars->unk_340);
+    FastVecSub(frame.mat[2], vars->unk_370, g_camera_l09_position);
     FastVecCross(frame.mat[1], frame.mat[0], frame.mat[2]);
     vec_scale_to_length(frame.mat[1], frame.mat[1], 1.0f);
     FastVecCross(frame.mat[2], frame.mat[1], frame.mat[0]);
-    qcopy(frame.mat[3], vars + 0x370);
+    qcopy(frame.mat[3], vars->unk_370);
     frame.mat[3][3] = 1.0f;
     VU1_addGSregister(6, GetEffectTextureDescriptor(0x16));
     VU1_addGSregister(0x42, 0x8000000048);
@@ -59,11 +70,11 @@ void light_ring_draw(Moby *moby) {
         out[0] = point[0];
         out[1] = point[1];
         out[2] = point[2];
-        if (*(short *)(vars + 0x422) != 0) {
+        if (vars->unk_422 != 0) {
             colors[i] = g_color_pulse_colors[i] & 0xFF0000FF;
         }
     }
-    if (*(short *)(vars + 0x422) != 0) {
+    if (vars->unk_422 != 0) {
         part_draw_glint_effect(g_light_ring_point_count, frame.verts, colors, g_light_ring_uvs, 1);
     } else {
         part_draw_glint_effect(g_light_ring_point_count, frame.verts, g_color_pulse_colors, g_light_ring_uvs, 1);
@@ -82,7 +93,7 @@ void light_ring_draw(Moby *moby) {
         out[1] = point[1];
         out[2] = point[2];
     }
-    if (*(short *)(vars + 0x422) != 0) {
+    if (vars->unk_422 != 0) {
         part_draw_glint_effect(g_light_ring_point_count, frame.verts, colors, g_light_ring_uvs, 1);
     } else {
         part_draw_glint_effect(g_light_ring_point_count, frame.verts, g_color_pulse_colors, g_light_ring_uvs, 1);

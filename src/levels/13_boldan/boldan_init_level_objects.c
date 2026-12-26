@@ -1,12 +1,34 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
-typedef float f32;
-typedef unsigned char u8;
-typedef int s32;
-typedef unsigned int u32;
-typedef unsigned short u16;
-typedef short s16;
+/* The private data of the object, as far as this file uses it. */
+typedef struct LiftArmVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s32 unk_08;
+} LiftArmVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RisingPlatformVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} RisingPlatformVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BoldanLinkedDoorVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 cuboid_index;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 timer_24;
+    /* 0x28 */ s32 timer_28;
+    /* 0x2C */ s32 sound_index;
+} BoldanLinkedDoorVars;
 
 extern f32 func_2F9748(f32, f32);
 extern s32 func_32A4D0(u8 *, s32);
@@ -24,7 +46,7 @@ extern u8 g_moby_group_flags[];
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_moby_slot_table __attribute__((sda));
 extern u8 *D_L13_001B291C_2;
-extern u8 g_hero_state[];
+extern u8 g_hero[];
 
 typedef struct {
     unsigned char pad00[0x34];
@@ -91,11 +113,11 @@ void boldan_init_level_objects(void) {
    three globals through $gp. */
 
 /* Toggles between two states each time the player enters a trigger box, calling a switch action each time. */
-void toggle_switch_trigger_boxes_update(u8 *moby) {
-    s32 *vars = *(s32 **)(moby + 0x68);
-    switch (moby[0x20]) {
+void toggle_switch_trigger_boxes_update(Moby *moby) {
+    s32 *vars = moby->pvars;
+    switch (moby->state) {
     case 0:
-        moby[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         func_3248E0(moby, 1, -1);
         break;
     case 1:
@@ -120,28 +142,28 @@ void toggle_switch_trigger_boxes_update(u8 *moby) {
 
 
 /* Spins the object a small step around its vertical axis each frame. */
-void moby_spin_yaw(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = func_2F9748(*(f32 *)(moby + 0xF4), 0.017453296f);
+void moby_spin_yaw(Moby *moby) {
+    moby->rot[1] = func_2F9748(moby->rot[1], 0.017453296f);
 }
 
 /* Spins the object a small step around its vertical axis each frame. */
-void moby_spin_yaw_alt(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = func_2F9748(*(f32 *)(moby + 0xF4), 0.017453296f);
+void moby_spin_yaw_alt(Moby *moby) {
+    moby->rot[1] = func_2F9748(moby->rot[1], 0.017453296f);
 }
 
 /* Spins the object around its vertical axis each frame, a little faster. */
-void moby_spin_yaw_fast(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = func_2F9748(*(f32 *)(moby + 0xF4), 0.029088825f);
+void moby_spin_yaw_fast(Moby *moby) {
+    moby->rot[1] = func_2F9748(moby->rot[1], 0.029088825f);
 }
 
 /* Spins the object a small step around its vertical axis each frame. */
-void moby_spin_yaw_slow(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = func_2F9748(*(f32 *)(moby + 0xF4), 0.017453296f);
+void moby_spin_yaw_slow(Moby *moby) {
+    moby->rot[1] = func_2F9748(moby->rot[1], 0.017453296f);
 }
 
 /* Spins the object a small step around its vertical axis each frame. */
-void moby_spin_yaw_small(u8 *moby) {
-    *(f32 *)(moby + 0xF4) = func_2F9748(*(f32 *)(moby + 0xF4), 0.017453296f);
+void moby_spin_yaw_small(Moby *moby) {
+    moby->rot[1] = func_2F9748(moby->rot[1], 0.017453296f);
 }
 
 /* func_L13_003E8850 is in L13_003E8850.c. */
@@ -160,121 +182,121 @@ extern void vec_scale_to_length(void *, void *, f32);
 extern void FastVecAdd(void *, void *, void *);
 
 /* Lift arm that tilts down when the player is near or presses the control, then slides back after a short wait. */
-void lift_arm_tilt_down_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void lift_arm_tilt_down_update(Moby *moby) {
+    LiftArmVars *vars = moby->pvars;
     f32 step[4];
 
     if (*(s32 *)vars != 0) {
-        if (vec_distance_xy(moby + 0x10, g_hero_position) < 8.0f) {
-            if (moby[0x20] == 0) {
-                moby[0x20] = 1;
+        if (vec_distance_xy(moby->position, g_hero_position) < 8.0f) {
+            if (moby->state == 0) {
+                moby->state = 1;
             }
         }
-    } else if (*(s32 *)(vars + 8) != 0) {
-        if (fast_vec_dist(moby + 0x10, g_hero_position) < 8.0f) {
-            if (moby[0x20] == 0) {
+    } else if (vars->unk_08 != 0) {
+        if (fast_vec_dist(moby->position, g_hero_position) < 8.0f) {
+            if (moby->state == 0) {
                 if (*(s16 *)(g_hero_position + 0x2C8) == 1) {
-                    moby[0x20] = 2;
+                    moby->state = 2;
                 }
             }
         }
     } else {
-        if (moby[0x20] == 0) {
-            *(u32 *)(moby + 0x98) = 0;
-            moby[0x20] = 3;
+        if (moby->state == 0) {
+            moby->collision = 0;
+            moby->state = 3;
         }
     }
 
-    if (moby[0x20] == 1) {
-        math_approach_target_with_direction_mode(moby + 0xF8, vars + 4, -0.78539824f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+    if (moby->state == 1) {
+        math_approach_target_with_direction_mode(&moby->rot[2], (u8 *)vars + 4, -0.78539824f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
-    if (moby[0x20] == 2) {
-        math_approach_target_with_direction_mode(moby + 0xF8, vars + 4, -1.5707965f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+    if (moby->state == 2) {
+        math_approach_target_with_direction_mode(&moby->rot[2], (u8 *)vars + 4, -1.5707965f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
-    if (moby[0x20] == 4) {
-        *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
-        vec_scale_to_length(step, moby + 0xD0, -0.16666667f);
-        FastVecAdd(moby + 0x10, moby + 0x10, step);
-        if (*(u16 *)(moby + 0x96) >= 11) {
-            *(u16 *)(moby + 0x96) = 0;
-            moby[0x20] = 5;
+    if (moby->state == 4) {
+        moby->state_time = moby->state_time + 1;
+        vec_scale_to_length(step, moby->rot_rows[1], -0.16666667f);
+        FastVecAdd(moby->position, moby->position, step);
+        if (moby->state_time >= 11) {
+            moby->state_time = 0;
+            moby->state = 5;
         }
     }
-    if (moby[0x20] == 5) {
-        u32 ticks = *(u16 *)(moby + 0x96) + 1;
+    if (moby->state == 5) {
+        u32 ticks = moby->state_time + 1;
 
-        *(u16 *)(moby + 0x96) = ticks;
+        moby->state_time = ticks;
         if ((u16)ticks >= 31) {
-            *(u16 *)(moby + 0x96) = 0;
-            moby[0x20] = 6;
+            moby->state_time = 0;
+            moby->state = 6;
         }
     }
-    if (moby[0x20] == 6) {
-        *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
-        vec_scale_to_length(step, moby + 0xD0, 0.16666667f);
-        FastVecAdd(moby + 0x10, moby + 0x10, step);
-        if (*(u16 *)(moby + 0x96) >= 11) {
-            moby[0x20] = 0;
+    if (moby->state == 6) {
+        moby->state_time = moby->state_time + 1;
+        vec_scale_to_length(step, moby->rot_rows[1], 0.16666667f);
+        FastVecAdd(moby->position, moby->position, step);
+        if (moby->state_time >= 11) {
+            moby->state = 0;
         }
     }
 }
 
 /* Lift arm that tilts up when the player is near or presses the control, then slides back after a short wait. */
-void lift_arm_tilt_up_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+void lift_arm_tilt_up_update(Moby *moby) {
+    LiftArmVars *vars = moby->pvars;
     f32 step[4];
 
     if (*(s32 *)vars != 0) {
-        if (vec_distance_xy(moby + 0x10, g_hero_position) < 8.0f) {
-            if (moby[0x20] == 0) {
-                moby[0x20] = 1;
+        if (vec_distance_xy(moby->position, g_hero_position) < 8.0f) {
+            if (moby->state == 0) {
+                moby->state = 1;
             }
         }
-    } else if (*(s32 *)(vars + 8) != 0) {
-        if (fast_vec_dist(moby + 0x10, g_hero_position) < 8.0f) {
-            if (moby[0x20] == 0) {
+    } else if (vars->unk_08 != 0) {
+        if (fast_vec_dist(moby->position, g_hero_position) < 8.0f) {
+            if (moby->state == 0) {
                 if (*(s16 *)(g_hero_position + 0x2C8) == 1) {
-                    moby[0x20] = 2;
+                    moby->state = 2;
                 }
             }
         }
     } else {
-        if (moby[0x20] == 0) {
-            *(u32 *)(moby + 0x98) = 0;
-            moby[0x20] = 3;
+        if (moby->state == 0) {
+            moby->collision = 0;
+            moby->state = 3;
         }
     }
 
-    if (moby[0x20] == 1) {
-        math_approach_target_with_direction_mode(moby + 0xF8, vars + 4, 2.3561947345733643f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+    if (moby->state == 1) {
+        math_approach_target_with_direction_mode(&moby->rot[2], (u8 *)vars + 4, 2.3561947345733643f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
-    if (moby[0x20] == 2) {
-        math_approach_target_with_direction_mode(moby + 0xF8, vars + 4, 1.5707965f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
+    if (moby->state == 2) {
+        math_approach_target_with_direction_mode(&moby->rot[2], (u8 *)vars + 4, 1.5707965f, 0.0017453295f, 0.0017453295f, 0.0349065922f, 0);
     }
-    if (moby[0x20] == 4) {
-        *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
-        vec_scale_to_length(step, moby + 0xD0, 0.16666667f);
-        FastVecAdd(moby + 0x10, moby + 0x10, step);
-        if (*(u16 *)(moby + 0x96) >= 11) {
-            *(u16 *)(moby + 0x96) = 0;
-            moby[0x20] = 5;
+    if (moby->state == 4) {
+        moby->state_time = moby->state_time + 1;
+        vec_scale_to_length(step, moby->rot_rows[1], 0.16666667f);
+        FastVecAdd(moby->position, moby->position, step);
+        if (moby->state_time >= 11) {
+            moby->state_time = 0;
+            moby->state = 5;
         }
     }
-    if (moby[0x20] == 5) {
-        u32 ticks = *(u16 *)(moby + 0x96) + 1;
+    if (moby->state == 5) {
+        u32 ticks = moby->state_time + 1;
 
-        *(u16 *)(moby + 0x96) = ticks;
+        moby->state_time = ticks;
         if ((u16)ticks >= 31) {
-            *(u16 *)(moby + 0x96) = 0;
-            moby[0x20] = 6;
+            moby->state_time = 0;
+            moby->state = 6;
         }
     }
-    if (moby[0x20] == 6) {
-        *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
-        vec_scale_to_length(step, moby + 0xD0, -0.16666667f);
-        FastVecAdd(moby + 0x10, moby + 0x10, step);
-        if (*(u16 *)(moby + 0x96) >= 11) {
-            moby[0x20] = 0;
+    if (moby->state == 6) {
+        moby->state_time = moby->state_time + 1;
+        vec_scale_to_length(step, moby->rot_rows[1], -0.16666667f);
+        FastVecAdd(moby->position, moby->position, step);
+        if (moby->state_time >= 11) {
+            moby->state = 0;
         }
     }
 }
@@ -283,8 +305,8 @@ void lift_arm_tilt_up_update(u8 *moby) {
 
 
 /* Sets a camera distance value depending on which of two trigger boxes the player is in. */
-void cam_set_value_from_trigger_boxes(u8 *moby) {
-    s32 *vars = *(s32 **)(moby + 0x68);
+void cam_set_value_from_trigger_boxes(Moby *moby) {
+    s32 *vars = moby->pvars;
     u8 *base = g_hero_position;
     if (func_32A4D0(base, vars[0]) != 0) g_hero_l13_height_limit = 30.0f;
     if (func_32A4D0(base, vars[1]) != 0) g_hero_l13_height_limit = 95.0f;
@@ -314,55 +336,55 @@ extern s32 snd_start_in_slot(s32, s32, u8 *);
 extern s32 fast_dec_word_timer(u8 *);
 
 /* Controls a door-like object: moves between its open and closed states and switches other objects on or off as it goes. */
-void linked_l13_door_update(u8 *moby) {
+void linked_l13_door_update(Moby *moby) {
     static void *cases[5] = {&&state_setup, &&state_wait_for_hero, &&done, &&state_switch_on, &&state_switch_off};
-    u8 *vars = *(u8 **)(moby + 0x68);
+    BoldanLinkedDoorVars *vars = moby->pvars;
     u16 *listEntry;
-    u8 *target;
+    Moby *target;
     u8 *soundSlot;
     s32 soundIndex;
     s32 soundId;
     u32 stateIndex;
 
-    stateIndex = moby[0x20];
+    stateIndex = moby->state;
     if (stateIndex < 5)
         goto *D_L13_002ADD00[stateIndex];
     goto done;
 state_setup:
-    *(s32 *)(vars + 0x2C) = -1;
+    vars->sound_index = -1;
     if (g_door_list_table[*(s32 *)vars] == 0) {
         STUB_printf(g_str_linked_door_msg_a);
         DeleteMoby(moby);
         return;
     }
-    if (*(s32 *)(vars + 4) == -1) {
+    if (vars->unk_04 == -1) {
         STUB_printf(g_str_linked_door_msg_b);
         DeleteMoby(moby);
         return;
     }
-    *(s32 *)(vars + 0x18) = 0;
-    *(s32 *)(vars + 0x14) = 0;
-    *(s32 *)(vars + 0x24) = *(s32 *)(vars + 8);
-    *(s32 *)(vars + 0x28) = *(s32 *)(vars + 0xC);
+    vars->unk_18 = 0;
+    vars->unk_14 = 0;
+    vars->timer_24 = vars->unk_08;
+    vars->timer_28 = vars->unk_0C;
     moby_set_state(moby, 1, -1);
     goto done;
 state_wait_for_hero:
-    if (IsPointInCuboid((u8 *)g_hero_position, *(s32 *)(vars + 0x10)) != 0)
+    if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index) != 0)
         moby_set_state(moby, 3, -1);
-    soundIndex = *(s32 *)(vars + 0x2C);
+    soundIndex = vars->sound_index;
     if (soundIndex != -1) {
         soundSlot = g_sound_state + soundIndex * 0x70;
         if (*(u8 **)(soundSlot + 0x88) == moby && soundSlot[0x74] != 0)
             snd_stop_voice(soundIndex);
     }
-    *(s32 *)(vars + 0x2C) = -1;
+    vars->sound_index = -1;
     goto done;
 state_switch_on:
     flag_set_first_pending(moby);
-    soundId = *(s32 *)(vars + 0x2C);
+    soundId = vars->sound_index;
     if (soundId == -1 || *(u8 **)((soundSlot = g_sound_state + soundId * 0x70) + 0x88) != moby || soundSlot[0x74] == 0)
-        *(s32 *)(vars + 0x2C) = snd_start_in_slot(0x13, 4, moby);
-    if (fast_dec_word_timer(vars + 0x24) != 0 && *(s32 *)(vars + 0x14) == 0) {
+        vars->sound_index = snd_start_in_slot(0x13, 4, moby);
+    if (fast_dec_word_timer((u8 *)vars + 0x24) != 0 && vars->unk_14 == 0) {
         for (listEntry = g_door_list_table[*(s32 *)vars];
              (*(s32 *)vars & 0xFF) != 0xFF && *(s32 *)vars <= g_level_l13_progress_stage && listEntry != 0 &&
              ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[*(s32 *)vars]);
@@ -370,23 +392,23 @@ state_switch_on:
             target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
             if (target == 0)
                 break;
-            if (*(s16 *)(target + 0xAA) == 0xEE7)
-                *(s32 *)(*(u8 **)(target + 0x68) + 0x628) = 1;
+            if (target->oclass == 0xEE7)
+                *(s32 *)(target->pvars + 0x628) = 1;
         }
-        *(s32 *)(vars + 0x14) = 1;
+        vars->unk_14 = 1;
     }
-    if (fast_dec_word_timer(vars + 0x28) != 0 && *(s32 *)(vars + 0x18) == 0) {
-        *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (*(s32 *)(vars + 4) << 8) + 0x68) + 0x3C) = 1;
-        *(s32 *)(vars + 0x18) = 1;
+    if (fast_dec_word_timer((u8 *)vars + 0x28) != 0 && vars->unk_18 == 0) {
+        *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->unk_04 << 8) + 0x68) + 0x3C) = 1;
+        vars->unk_18 = 1;
     }
-    if (*(s32 *)(vars + 0x18) != 0 && *(s32 *)(vars + 0x14) != 0) {
-        *(s32 *)(vars + 0x28) = *(s32 *)(vars + 0x1C);
-        *(s32 *)(vars + 0x24) = *(s32 *)(vars + 0x20);
+    if (vars->unk_18 != 0 && vars->unk_14 != 0) {
+        vars->timer_28 = vars->unk_1C;
+        vars->timer_24 = vars->unk_20;
         moby_set_state(moby, 4, -1);
     }
     goto done;
 state_switch_off:
-    if (fast_dec_word_timer(vars + 0x24) != 0 && *(s32 *)(vars + 0x14) != 0) {
+    if (fast_dec_word_timer((u8 *)vars + 0x24) != 0 && vars->unk_14 != 0) {
         for (listEntry = g_door_list_table[*(s32 *)vars];
              (*(s32 *)vars & 0xFF) != 0xFF && *(s32 *)vars <= g_level_l13_progress_stage && listEntry != 0 &&
              ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[*(s32 *)vars]);
@@ -394,18 +416,18 @@ state_switch_off:
             target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
             if (target == 0)
                 break;
-            if (*(s16 *)(target + 0xAA) == 0xEE7)
-                *(s32 *)(*(u8 **)(target + 0x68) + 0x628) = 0;
+            if (target->oclass == 0xEE7)
+                *(s32 *)(target->pvars + 0x628) = 0;
         }
-        *(s32 *)(vars + 0x14) = 0;
+        vars->unk_14 = 0;
     }
-    if (fast_dec_word_timer(vars + 0x28) != 0 && *(s32 *)(vars + 0x18) != 0) {
-        *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (*(s32 *)(vars + 4) << 8) + 0x68) + 0x3C) = 0;
-        *(s32 *)(vars + 0x18) = 0;
+    if (fast_dec_word_timer((u8 *)vars + 0x28) != 0 && vars->unk_18 != 0) {
+        *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->unk_04 << 8) + 0x68) + 0x3C) = 0;
+        vars->unk_18 = 0;
     }
-    if (*(s32 *)(vars + 0x18) == 0 && *(s32 *)(vars + 0x14) == 0) {
-        *(s32 *)(vars + 0x24) = *(s32 *)(vars + 8);
-        *(s32 *)(vars + 0x28) = *(s32 *)(vars + 0xC);
+    if (vars->unk_18 == 0 && vars->unk_14 == 0) {
+        vars->timer_24 = vars->unk_08;
+        vars->timer_28 = vars->unk_0C;
         moby_set_state(moby, 1, -1);
     }
 done:
@@ -418,8 +440,8 @@ extern s32 IsPointInCuboid(u8 *, s32);
 extern u8 g_game_flag_table[];
 
 /* Marks five progress flags when the player enters four trigger boxes or another object reaches a certain state. */
-void boldan_set_progress_flags_from_triggers(u8 *moby) {
-    s32 *vars = *(s32 **)(moby + 0x68);
+void boldan_set_progress_flags_from_triggers(Moby *moby) {
+    s32 *vars = moby->pvars;
     if (IsPointInCuboid((u8 *)g_hero_position, vars[2]) != 0) {
         if (g_game_flag_table[0x25] == 0) {
             g_game_flag_table[0x25] = 1;
@@ -456,23 +478,23 @@ extern int PlayMobySound(s32, s32, u8 *);
 extern float math_step_value_toward_target(f32 *, f32 *, f32, f32, f32, f32);
 
 /* Waits for another object to reach its active state, then lifts this object up to its top height. */
-void rising_l13_platform_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] == 0) {
-        *(u16 *)(moby + 0x34) |= 0x800;
-        *(f32 *)(vars + 0x8) = *(f32 *)(moby + 0x18);
-        *(f32 *)(vars + 0x4) = *(f32 *)(moby + 0x18) - 6.0f;
-        moby[0x20] = 1;
+void rising_l13_platform_update(Moby *moby) {
+    RisingPlatformVars *vars = moby->pvars;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        vars->unk_08 = moby->position[2];
+        vars->unk_04 = moby->position[2] - 6.0f;
+        moby->state = 1;
     }
-    if (moby[0x20] == 1) {
+    if (moby->state == 1) {
         u8 v = *((u8 *)g_object_table_base[0] + (*(u32 *)vars << 8) + 0x20);
         if (v == 2) {
             PlayMobySound(0, 0, moby);
-            moby[0x20] = v;
+            moby->state = v;
         }
     }
-    if (moby[0x20] == 2) {
-        math_step_value_toward_target((f32 *)(moby + 0x18), (f32 *)(vars + 0xC), *(f32 *)(vars + 0x4),
+    if (moby->state == 2) {
+        math_step_value_toward_target(&moby->position[2], (f32 *)((u8 *)vars + 0xC), vars->unk_04,
                       0.0016666667f, 0.0016666667f, 0.200000018f);
     }
 }
@@ -482,23 +504,23 @@ extern void func_327D00(f32 *, f32 *, f32, f32, f32, f32);
 extern u8 g_str_rising_platform_sound[];
 
 /* Waits for another object to reach its active state, then lifts this object up to its top height and starts a sound. */
-void rising_platform_sound_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    if (moby[0x20] == 0) {
-        *(u16 *)(moby + 0x34) |= 0x800;
-        *(f32 *)(vars + 0x8) = *(f32 *)(moby + 0x18);
-        *(f32 *)(vars + 0x4) = *(f32 *)(moby + 0x18) - 6.0f;
-        moby[0x20] = 1;
+void rising_platform_sound_update(Moby *moby) {
+    RisingPlatformVars *vars = moby->pvars;
+    if (moby->state == 0) {
+        moby->flags |= 0x800;
+        vars->unk_08 = moby->position[2];
+        vars->unk_04 = moby->position[2] - 6.0f;
+        moby->state = 1;
     }
-    if (moby[0x20] == 1) {
+    if (moby->state == 1) {
         u8 v = *((u8 *)g_object_table_base[0] + (*(u32 *)vars << 8) + 0x20);
         if (v == 2) {
-            moby[0x20] = v;
+            moby->state = v;
             func_2AF870(g_str_rising_platform_sound);
         }
     }
-    if (moby[0x20] == 2) {
-        func_327D00((f32 *)(moby + 0x18), (f32 *)(vars + 0xC), *(f32 *)(vars + 0x4),
+    if (moby->state == 2) {
+        func_327D00(&moby->position[2], (f32 *)((u8 *)vars + 0xC), vars->unk_04,
                     0.0016666667f, 0.0016666667f, 0.200000018f);
     }
 }

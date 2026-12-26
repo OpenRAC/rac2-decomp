@@ -68,7 +68,7 @@ void UpdateBreakablePickupSpawner_pal(char *moby)
   drop_moby=CreateMoby(0x1266);
   if(drop_moby) {
    drop_moby->alpha=0x50;drop_moby->flags|=0x800;
-   drop_moby->scale=*(float *)(drop_moby->pclass+0x24)*0.65f;
+   drop_moby->scale=drop_moby->pclass->scale*0.65f;
    drop_moby->update_dist=255;drop_moby->draw_dist=255;drop_moby->in_view=1;drop_moby->state=0;drop_moby->unk_BC=0;
    qcopy(drop_moby->position,moby+0x10);func_002A0F48(drop_moby);hero_copy_field_to_moby(drop_moby);PlayMobySound(3,0,moby);*(char **)(drop_moby->pvars+4)=moby;
   }

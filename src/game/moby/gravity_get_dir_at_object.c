@@ -344,9 +344,9 @@ int moby_pick_random_matching(Moby *owner, int kind, int *outIndex,
     u8 *entry;
 
     matches = 0;
-    count = *(u8 *)((int)owner->pclass + 12);
+    count = *(u8 *)((int)((u8 *)owner->pclass) + 12);
     if (count != 0) {
-        int *slot = (int *)((int)owner->pclass + 72);
+        int *slot = (int *)((int)((u8 *)owner->pclass) + 72);
         u8 *info;
         remaining = count;
         do {
@@ -376,8 +376,8 @@ found:
 
 second:
     pick = F9a90bcc4_FUN_002A77E0(matches);
-    for (i = 0; i < *(u8 *)((int)owner->pclass + 12); i++) {
-        char *table = (char *)((int)owner->pclass + 72);
+    for (i = 0; i < *(u8 *)((int)((u8 *)owner->pclass) + 12); i++) {
+        char *table = (char *)((int)((u8 *)owner->pclass) + 72);
         char *slotEntry = *(char **)(table + i * 4);
         entry = *(u8 **)(slotEntry + 20);
         if (entry == 0 || *entry != kind)

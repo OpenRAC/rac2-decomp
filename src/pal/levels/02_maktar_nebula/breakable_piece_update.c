@@ -34,7 +34,7 @@ void breakable_piece_update_pal(Moby *moby) {
     case 0:
         moby_get_anim_entry_count(moby, &anim_count, &anim_unused);
         moby->parts_left = anim_count;
-        moby->flags = moby->flags | 0x1000;
+        moby->flags = moby->flags | MOBY_IS_TARGET;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -72,5 +72,5 @@ void breakable_piece_update_pal(Moby *moby) {
         moby_set_state(moby, 3, -1);
         break;
     }
-    moby->hit_slot = 0xFF;
+    moby->hit_slot = MOBY_NO_HIT;
 }

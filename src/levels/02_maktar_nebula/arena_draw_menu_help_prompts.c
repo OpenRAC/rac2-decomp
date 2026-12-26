@@ -8,6 +8,7 @@
  * owner rulings (2026-11-08/09). */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/maktar_nebula_arena.h"
 
 typedef struct {
     u8 pad[0x1a0];
@@ -71,7 +72,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* Draws the button help lines at the bottom of the challenge menu. */
 void arena_draw_menu_help_prompts(Moby *object, int enabled)
 {
-    u8 *state;
+    MaktarNebulaArenaVars *state;
     char *label;
     int phase, i, one, k3, entry;
     unsigned int color, button_color;
@@ -99,7 +100,7 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
     else pulse = (float)phase * 0.04f;
     color = FastTweenColor(g_help_l02_prompt_color_a, g_help_l02_prompt_color_b, pulse);
     if (enabled) {
-        if (*(short *)(state + 0x118) != 0) {
+        if (state->unk_118 != 0) {
             label = (char *)table_find_by_id(g_arena_menu_base + 0x8710, 0x4b);
             k3 = 1;
             x3 = (float)g_help_prompt_button_x;
@@ -107,7 +108,7 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
             fy = (float)label_y(label, (float)g_help_prompt_button_y, g_hud_label_scale, 0.5f, k3);
             gfx_draw_scaled_object_two_axes(label, x3, button_color, fy, g_help_prompt_scale, 1.0f, 0.0f);
         }
-        for (i = *(short *)(state + 0x118) + 1; i < 14; i++) {
+        for (i = state->unk_118 + 1; i < 14; i++) {
             if (g_game_flag_table[arena_get_challenge_save_index(*(int *)(g_arena_challenge_table_2[i] + 8))] == 0) continue;
             if (i >= 12 && !flag_is_byte_set()) continue;
             if (i == 7) {

@@ -1,8 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
-extern char g_hero_state[];
-typedef union { unsigned char b[0x2600]; int i[0x980]; } Hero;
 extern float g_stick_axis_x NOT_SDA;
 extern float g_cam_follow_distance_margin __attribute__((sda));
 extern float g_cam_follow_min_distance __attribute__((sda));
@@ -28,13 +27,13 @@ int cam_follow_constrain_distance(char *object, void *input, int constrained, in
         return preserve;
     }
     length = FastVecLength(vector);
-    if (((Hero *)g_hero_state)->b[0x22B4] != 2) {
+    if (g_hero.vehicle_mode != HERO_AS_GIANT_CLANK) {
         if (math_fabs(g_stick_axis_x) > 0.05f && preserve) {
             length -= g_cam_follow_distance_margin;
             *(short *)(controller + 0x34) = 0x884;
         }
     }
-    if (!constrained && ((Hero *)g_hero_state)->i[0x229C / 4] != 2) {
+    if (!constrained && g_hero.state.control_mode != HERO_MODE_FALL) {
         if (old_length < length) {
             FastVecScale(vector, vector, old_length / length);
             *(float *)(controller + 0x30) = *(float *)(vector + 0x2C) - old_length;

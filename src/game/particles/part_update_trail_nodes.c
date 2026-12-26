@@ -23,19 +23,15 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/trail_node.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
-/* The part of the hero that this file reads. */
-typedef struct {
-    u8 unk_00[0x2290];
-    /* 0x2290 */ Moby *moby;
-} HeroState;
 
 /* FastDecTimer for a 32-bit timer. */
 extern s32 fast_dec_word_timer(void *timer);
 extern void moby_get_facing_direction(void *position, void *out);
-extern HeroState g_hero_state;
 
 /* Updates the trail nodes of an owner: they fade, spin and drift, and each one is removed when its time is over. */
 void part_update_trail_nodes(Moby *owner)
@@ -44,7 +40,7 @@ void part_update_trail_nodes(Moby *owner)
     TrailNode *node;
     f32 *velocity;
     s32 *timer;
-    HeroState *hero;
+    Hero *hero;
     s32 *node_count;
     s32 i;
     f32 drift[3];
@@ -55,7 +51,7 @@ void part_update_trail_nodes(Moby *owner)
     timer = &nodes->timer;
     velocity = nodes->velocity;
     node = nodes;
-    hero = &g_hero_state;
+    hero = &g_hero;
     node_count = owner->pvars;
     do {
         i++;

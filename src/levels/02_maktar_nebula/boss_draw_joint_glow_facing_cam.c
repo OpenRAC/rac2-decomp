@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L02_003DAE60 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -13,7 +13,6 @@ extern int g_boss_glow_cam_local_offset __attribute__((sda));
 extern float g_boss_glow_cam_threshold __attribute__((sda));
 extern float g_camera_l02_position[4];
 
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern void moby_transform_joint_point(char *, int, void *);
 extern void transform_vector(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -23,7 +22,7 @@ extern float FastVecDot(void *, void *);
 extern void gfx_l00_draw_billboard_quad(void *, int, float, float);
 
 /* Draws a glow at a joint of the boss, brighter when it faces the camera. */
-void boss_draw_joint_glow_facing_cam(char *moby, int jointIndex) {
+void boss_draw_joint_glow_facing_cam(Moby *moby, int jointIndex) {
     float jointPos[4];
     float jointPosCopy[4];
     float jointMatrix[16];
@@ -32,7 +31,7 @@ void boss_draw_joint_glow_facing_cam(char *moby, int jointIndex) {
     float axisCopy[4];
     float alignment;
     unsigned int color;
-    char *vars = *(char **)(*(char **)(moby + 0xB8) + 0x68);
+    char *vars = moby->parent->pvars;
 
     moby_transform_joint_to_world(moby, jointIndex, jointPos);
     *(TI128 *)jointPosCopy = *(TI128 *)jointPos;

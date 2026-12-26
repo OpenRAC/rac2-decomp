@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     u8 pad00[0x10];
     float position[4];           
@@ -33,18 +34,11 @@ typedef struct {
     u8 pad000[0x464];
     u8 byUid[0];                 
 } ProgressFlags;
-typedef struct {
-    u8 pad000[0x33C];
-    void *groundMoby;            
-    u8 pad340[0x34E - 0x340];
-    short f34E;                  
-} Hero;
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[][16];
 extern ProgressFlags g_controller_level_state;
 extern int g_current_map_index __attribute__((sda));
 extern PathSlot *g_launch_path_table[];
-extern Hero g_hero_state;
 extern float math_random_angle(void);
 extern float FastAddRotations(float angle, float delta);
 extern float FastSin(float angle);
@@ -125,7 +119,7 @@ waiting:
         moby->color = blue | alpha_green | grey;
 
         /* Wait for the hero to stand on the button, or for its mission. */
-        if (g_hero_state.groundMoby != moby || g_hero_state.f34E) {
+        if (g_hero.ground_moby != moby || g_hero.air_frames) {
             if (!vars->byMission)
                 return;
             if (!(g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))

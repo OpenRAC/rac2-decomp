@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* Draws one beam link: two textured strips (core and glow) along the six path points, and on
  * segment `spark` possibly a pair of spark particles. The width vectors are transformed into a
@@ -13,9 +14,9 @@ typedef struct {
     unsigned long long flags, texture, mode, blend;
 } Packet;
 typedef struct { char gap[0xD4]; unsigned char *bank; } SparkBank;
-struct SparkOutput { char pad00[16]; float inverse; int pad14; unsigned color; };
+typedef struct SparkOutput { char pad00[16]; float inverse; int pad14; unsigned color; } SparkOutput;
 
-extern Vec4 g_camera_l09_position[], g_hero_state_block[];
+extern Vec4 g_camera_l09_position[];
 extern Vec4 g_sound_slot_positions[], g_sound_slot_matrices[][4];
 extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;
 extern float g_glow_size_peak __attribute__((sda)), g_glow_size_base __attribute__((sda));
@@ -51,7 +52,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
     float fraction, spark_speed, spark_yaw, spark_pitch;
     char *particle;
     Vec4 *spark_velocity;
-    struct SparkOutput *output;
+    SparkOutput *output;
 
     packets[0].texture = GetEffectTextureDescriptor(tex0);
     packets[0].blend = 0x8000000048ULL;
@@ -94,7 +95,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
 
         FastVecSub(&delta, &g_sound_slot_positions[slot], &origin);
         vec_scale_to_length(basis, &delta, 1);
-        FastVecCross(&axis[1], &axis[0], g_hero_state_block);
+        FastVecCross(&axis[1], &axis[0], ((Vec4 *)g_hero.gravity_dir));
         vec_scale_to_length(&axis[1], &axis[1], -1.0f);
         FastVecCross(&axis[2], &axis[1], &axis[0]);
         qcopy(&packets[0].vertex[0], &width);
@@ -165,7 +166,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
                                              g_sound_slot_ptrs[slot][0]);
                 if (particle) {
                     particle[2] = *g_spark_bank.bank;
-                    output = (struct SparkOutput *)(particle + 0x20);
+                    output = (SparkOutput *)(particle + 0x20);
                     output->inverse = 1.0f / IntToFloat(*(short *)(particle + 0xA));
                     output->color = 0x7F3F20;
                     *(float *)(particle + 0xC) = 150000.0f;
@@ -173,7 +174,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
                                                  g_sound_slot_ptrs[slot][0]);
                     if (particle) {
                         particle[2] = *g_spark_bank.bank;
-                        output = (struct SparkOutput *)(particle + 0x20);
+                        output = (SparkOutput *)(particle + 0x20);
                         output->inverse = 1.0f / IntToFloat(*(short *)(particle + 0xA));
                         output->color = 0xFFFFFF;
                         *(float *)(particle + 0xC) = 30000.0f;

@@ -1,20 +1,29 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaSaurBeastVars {
+    /* 0x00 */ u8 pad_00[0x27C];
+    /* 0x27C */ f32 brake;
+    /* 0x280 */ u8 pad_280[0x2A0];
+    /* 0x520 */ s32 collision;
+    /* 0x524 */ u8 pad_524[0x14];
+    /* 0x538 */ f32 unk_538;
+    /* 0x53C */ s32 unk_53C;
+} JobaSaurBeastVars;
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_game_flag_table[];
 extern u8 *g_linked_record_table[] __attribute__((sda));
-extern u8 g_hero_position[];
 extern u8 g_moby_group_flags[];
 extern u8 g_request_l04_queue[];
 extern u8 g_camera_l04_position[];
 extern f32 fast_vec_dist(void *, void *);
 extern f32 IntToFloat(int);
 extern f32 math_fabs(f32);
-extern u8 g_hero_position[];
 extern u8 g_str_linked_groups_debug_a[];
 extern u8 g_str_linked_groups_debug_b[];
 extern u8 g_barlow_l04_path_points_a[] __attribute__((sda));
@@ -71,7 +80,7 @@ extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int
 int saur_beast_walk_to_target_pal(Moby *object, void *target, f32 desired_heading, f32 speed, f32 stop_distance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];
     f32 angle, frame_speed = 0.0f;
-    u8 *vars = object->pvars;
+    JobaSaurBeastVars *vars = object->pvars;
     int done = 0;
     f32 distance, acceleration;
     FastVecSub(delta, target, object->position);
@@ -79,29 +88,29 @@ int saur_beast_walk_to_target_pal(Moby *object, void *target, f32 desired_headin
     distance = FastVecLength(delta);
     acceleration = speed * 0.0012f;
     if (stop_distance < distance) {
-        int collision = *(int *)(vars + 0x520);
+        int collision = vars->collision;
         angle = 0.0f;
-        ComputeRegionRouteHeading(object->position, target, &angle, vars + 0x320, collision, vars + 0x530, vars + 0x534, margin, 0.4f);
-        math_approach_target_with_direction_mode(&object->rot[2], angle, 0.010053098f, 0.005026549f, 0.25132746f, vars + 0x27C, 0);
+        ComputeRegionRouteHeading(object->position, target, &angle, (u8 *)vars + 0x320, collision, (u8 *)vars + 0x530, (u8 *)vars + 0x534, margin, 0.4f);
+        math_approach_target_with_direction_mode(&object->rot[2], angle, 0.010053098f, 0.005026549f, 0.25132746f, &vars->brake, 0);
         if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
-            math_step_value_toward_target(&frame_speed, vars + 0x538, distance, acceleration, acceleration, speed * 0.020000001f);
+            math_step_value_toward_target(&frame_speed, &vars->unk_538, distance, acceleration, acceleration, speed * 0.020000001f);
         } else {
-            *(f32 *)(vars + 0x538) = 0.0f;
+            vars->unk_538 = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&object->rot[2], desired_heading, 0.010053098f, 0.28800002f, 0.25132746f, vars + 0x27C, 0);
-        ApproachValue((f32 *)(vars + 0x538), 0.0f, acceleration);
-        if (*(f32 *)(vars + 0x538) == 0.0f && FastDiffRots(object->rot[2], desired_heading) < 0.0872664749622345f) {
-            *(f32 *)(vars + 0x27C) = 0.0f;
+        math_approach_target_with_direction_mode(&object->rot[2], desired_heading, 0.010053098f, 0.28800002f, 0.25132746f, &vars->brake, 0);
+        ApproachValue(&vars->unk_538, 0.0f, acceleration);
+        if (vars->unk_538 == 0.0f && FastDiffRots(object->rot[2], desired_heading) < 0.0872664749622345f) {
+            vars->brake = 0.0f;
             done = 1;
         }
     }
-    vec_scale_to_length(displacement, object->rot_rows, *(f32 *)(vars + 0x538));
+    vec_scale_to_length(displacement, object->rot_rows, vars->unk_538);
     FastVecAdd(destination, displacement, object->position);
     if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
-        *(int *)(vars + 0x53C) += 1;
-    if (*(int *)(vars + 0x53C) >= 30) {
-        *(int *)(vars + 0x53C) = 0;
+        vars->unk_53C += 1;
+    if (vars->unk_53C >= 30) {
+        vars->unk_53C = 0;
         done = 1;
     }
     return done;

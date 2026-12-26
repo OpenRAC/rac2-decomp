@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int VectorBits __attribute__((mode(TI)));
-struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; };
-extern struct RumbleWave g_blitz_gun_rumble_waves[];
+typedef struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; } RumbleWave;
+extern RumbleWave g_blitz_gun_rumble_waves[];
 extern u8 g_item_slot_to_record[];
 extern float g_blitz_gun_euler_angles[4] __attribute__((sda));
 extern unsigned int g_blitz_startup_ticks __attribute__((sda));
@@ -11,36 +12,7 @@ extern unsigned int g_blitz_delay_ticks_b __attribute__((sda));
 extern unsigned int g_blitz_cooldown_ticks_a __attribute__((sda));
 extern unsigned int g_blitz_cooldown_ticks_b __attribute__((sda));
 extern int g_blitz_ticks __attribute__((sda));
-typedef struct {
-    char pad0[0x730];
-    float a550[4];
-    float a560[4];
-    float a570[4];
-    float a580[4];
-    char pad4[0x488];
-    char * aa18;
-    char pad5[0x634];
-    unsigned int b050;
-    char pad6[0xC];
-    int b060;
-    char pad7[0x20C];
-    int b270;
-    char pad8[0xE3C];
-    char * c0b0;
-    int c0b4;
-    char pad10[0x4];
-    int c0bc;
-    char pad11[0x18];
-    u8 c0d8;
-    char pad12[0x3];
-    u8 c0dc;
-    char pad13[0x22F];
-    short c30c;
-    char pad14[0x46];
-    int c354;
-} GameView;
 typedef struct { char pad[0x1A0]; unsigned int b320, b324; } InputView;
-extern GameView g_hero_state NOT_SDA;
 extern InputView g_pad_state NOT_SDA;
 /* Only this measured prefix of the level's pulse-curve state is used here. */
 typedef struct { float start; int reserved,ticks,mode; float next; int reserved2,nextTicks; } PulseCurvePrefix;
@@ -57,7 +29,7 @@ extern int get_ammo(int),weapon_spend_ammo(int,int);
 extern void hud_add_moby_marker(void *,unsigned int,void *,int,int,int,float,float,float);
 extern void start_equipped_item_animation(void);
 extern void actuator_end_looping_waves(int);
-extern int actuator_play_waves(struct RumbleWave *);
+extern int actuator_play_waves(RumbleWave *);
 extern float math_random_angle(void),IntToFloat(int),math_random_float_range(float,float),FastAddRotations(float,float);
 extern void beam_draw_ring_and_core(void *);
 /* The binder: func_L00_002E6EF8 in 23 programs, its twin func_L08_002F2D10 in levels 08, 09,
@@ -110,10 +82,10 @@ void blitz_gun_update(Moby *moby)
         if (flags & 2)
             anim_start_blended_with_flags(moby,1,0,2,0);
     }
-    if (g_hero_state.c0b4 == 1)
-        hero_l00_set_move_state(29,1);
+    if (g_hero.state.current == HERO_STATE_LOOK)
+        hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON,1);
     fast_dec_float_timer(state);
-    if (g_hero_state.c0b4 == 29) {
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
         if (*(float *)state > 0.0f && get_ammo(-1))
             color = 0x600000FF;
@@ -124,20 +96,20 @@ void blitz_gun_update(Moby *moby)
     {
         char *owner = moby;
         char *self;
-        if (g_hero_state.b270)
-            g_hero_state.aa18 = (char *)g_hero_state.b270;
+        if ((int)g_hero.lock_target)
+            g_hero.unk_BF8 = (char *)(int)g_hero.lock_target;
         ready = 1;
-        if (g_hero_state.c0b4 == 29) {
-            if (!fast_dec_word_timer(&g_hero_state.c354))
+        if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+            if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown))
                 ready = 0;
         } else
-            g_hero_state.c354 = 40;
-        if (moby->state == 1 && !g_hero_state.c0dc && *(float *)state == 0.0f &&
-            g_hero_state.b060 >= 23 && ready) {
-            if ((g_pad_state.b320 & g_hero_state.b050) && weapon_spend_ammo(-1,1)) {
+            g_hero.weapon_cooldown = 40;
+        if (moby->state == 1 && !g_hero.item_use_locked && *(float *)state == 0.0f &&
+            g_hero.items[0].ready_frames >= 23 && ready) {
+            if ((g_pad_state.b320 & g_hero.items[0].button_mask) && weapon_spend_ammo(-1,1)) {
                 WeaponEntry *weapon = g_weapon_l00_table + g_item_slot_to_record[0x1A];
-                if (*(u8 *)(g_hero_state.c0b0 + 0x43) == weapon->animation ||
-                    g_hero_state.c0bc || g_hero_state.c30c) {
+                if (g_hero.moby->next_seq == weapon->animation ||
+                    g_hero.state.control_mode || g_hero.item_near_wall) {
                     unsigned short startup = g_blitz_startup_ticks;
                     unsigned short delay = g_blitz_delay_ticks_b;
                     unsigned short cooldown = g_blitz_cooldown_ticks_b;
@@ -168,10 +140,10 @@ void blitz_gun_update(Moby *moby)
                     *(int *)(state + 0x40) = ticks;
                     *(float *)(state + 0x44) = 1.0f / IntToFloat(ticks);
                 }
-            } else if (g_pad_state.b324 & g_hero_state.b050) {
+            } else if (g_pad_state.b324 & g_hero.items[0].button_mask) {
                 PlayMobySound(4,0,moby);
             }
-            if (!((g_pad_state.b320 & g_hero_state.b050) && get_ammo(-1) && g_hero_state.c0d8) &&
+            if (!((g_pad_state.b320 & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) &&
                 *(int *)(state + 0x4C) >= 0) {
                 actuator_end_looping_waves(*(int *)(state + 0x4C));
                 *(int *)(state + 0x4C) = -1;
@@ -187,15 +159,15 @@ void blitz_gun_update(Moby *moby)
         if ((unsigned int)(moby->state - 2) >= 2 || !FastDecTimer(state + 6))
             return;
         self = owner;
-        if (g_hero_state.aa18) {
-            vec_compute_object_to_target(g_hero_state.aa18,state + 0x10,g_hero_state.a580,1.0f);
-            qcopy(g_hero_state.a550, g_hero_state.a580);
+        if (g_hero.unk_BF8) {
+            vec_compute_object_to_target(g_hero.unk_BF8,state + 0x10,(g_hero.facing),1.0f);
+            qcopy((g_hero.basis), (g_hero.facing));
         }
         if (moby->state == 2) {
             moby->state = 3;
             moby_transform_joint_to_world(moby,0,state + 0x10);
             SpawnLayeredParticleBurst(moby,state + 0x10);
-            qcopy(state + 0x30, g_hero_state.a580);
+            qcopy(state + 0x30, (g_hero.facing));
             ref_L00_003A53E8_00(beam_draw_ring_and_core,moby);
             PlayMobySound(0,0,moby);
             if (*(int *)(state + 0x48))
@@ -222,9 +194,9 @@ void blitz_gun_update(Moby *moby)
         FastVecAdd(probe,probe,moby->position);
         FastVecScale(side,self + 0xC0,0.275f);
         FastVecAdd(probe,probe,side);
-        count = coll_process_hit(1.5f,probe,1,g_hero_state.c0b0,0);
+        count = coll_process_hit(1.5f,probe,1,g_hero.moby,0);
         for (i = 0; i < count; i++) {
-            if (g_area_hit_targets[i] != g_hero_state.c0b0) {
+            if (g_area_hit_targets[i] != g_hero.moby) {
                 FastVecScale(damage,moby->rot_rows[1],-1.5f);
                 *(float *)(damage + 0xC) = 5627.9248046875f;
                 QueueMobyImpact(g_area_hit_targets[i],damage);
@@ -234,16 +206,16 @@ void blitz_gun_update(Moby *moby)
         euler_to_matrix(matrix,g_blitz_gun_euler_angles);
         copy_matrix3x4(orientation,matrix);
         moby_transform_joint_to_world(moby,0,(char *)origin);
-        if (g_hero_state.c30c == 1) {
+        if (g_hero.item_near_wall == 1) {
             FastVecScale(forward,moby->rot_rows[1],-1.0f);
             FastVecScale(up,self + 0xC0,-1.0f);
             FastVecScale(bias,moby->rot_rows[2],0.1f);
             multiply_matrix3x3(frame,self + 0xC0,orientation);
         } else {
-            qcopy(forward, g_hero_state.a550);
-            qcopy(up, g_hero_state.a560);
-            FastVecScale(bias,g_hero_state.a570,-0.1f);
-            multiply_matrix3x3(frame,g_hero_state.a550,orientation);
+            qcopy(forward, (g_hero.basis));
+            qcopy(up, (g_hero.basis[1]));
+            FastVecScale(bias,(g_hero.basis[2]),-0.1f);
+            multiply_matrix3x3(frame,(g_hero.basis),orientation);
         }
         qcopy(state + 0x30, forward);
         {

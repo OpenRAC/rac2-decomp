@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowEffectEmitterVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ void *child;
+} BarlowEffectEmitterVars;
+
 typedef int BarlowEffectQuad __attribute__((mode(TI)));
 typedef union { BarlowEffectQuad q; float f[4]; } BarlowEffectVector;
 extern void FastVecScale(void *, void *, float);
@@ -20,19 +27,19 @@ extern int g_barlow_emitter_pieces_param SDATA(D_L04_001B1850);
 void barlow_effect_emitter_update(Moby *object)
 {
     BarlowEffectVector velocity, lower, upper, min_offset, max_offset;
-    char *state = object->pvars;
+    BarlowEffectEmitterVars *state = object->pvars;
     velocity.q = 0;
     velocity.f[0] = -21.5f;
     switch (object->state) {
     case 0:
         FastVecScale(&velocity, &velocity, object->scale);
-        *(char **)(state + 4) = part_spawn_object_following_effect(&velocity, object, 0x40208080, -1, 1, -1, 0, -1,
+        state->child = part_spawn_object_following_effect(&velocity, object, 0x40208080, -1, 1, -1, 0, -1,
                                                 object->scale * 5250000.0f, object->scale * 15.0f);
         moby_set_state(object, 1, -1);
         break;
     case 1:
         if (moby_get_hit(object, 0x4010000, 0) && !*(int *)state) moby_set_state(object, 2, -1);
-        object->hit_slot = 255;
+        object->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces(object, g_barlow_emitter_pieces_a, g_barlow_emitter_pieces_b, g_barlow_emitter_pieces_c, 65535, 0, g_barlow_emitter_pieces_param, 8, 65535, 255, 0);

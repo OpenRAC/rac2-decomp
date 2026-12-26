@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/trooper.h"
 
 /* Keep the attachment and random-angle paths separate, as in retail. */
 extern void level_apply_colour_tint(char *);
 extern void moby_copy_color(char *, char *);
 extern void trooper_draw_flame_sprays(char *);
-extern void moby_transform_joint_to_world(char *, int, void *);
 extern f32 math_approach_target_with_direction_mode(void *, void *, int, float, float,float, float);
 extern void FastVecSub(void *, void *,void *);
 extern float vec_length_xy(void *);
@@ -12,68 +13,64 @@ extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void moby_update_eased_node(char *,void *, int, float, float);
 extern float math_random_float_range(float, float);
-#define I(p, o) (*(int *)((p) + (o)))
-#define F(p, o) (*(float *)((p) + (o)))
-#define B(p, o) (*(unsigned char *)((p) + (o)))
-#define P(p, o) (*(char **)((p) + (o)))
 
 /* Keeps the trooper torso attached to the enemy and turns its head and arms toward the hero. */
-void trooper_torso_update_attachment(char *object)
+void trooper_torso_update_attachment(Moby *object)
 {
-    char *data=P(object,0x68);
+    TrooperVars *data=object->pvars;
 
     float point[4] __attribute__((aligned(16)));
     int i;
     float angle;
     level_apply_colour_tint(object);
     {
-        char *partner = P(data, 0x2F8);
+        char *partner = data->torso;
         if (!partner || *(short *)(partner + 0xAA) != MOBY_CLASS_MEGACORP_TROOPER_TORSO ||
-            B(partner, 0x20) == 254 || B(partner, 0x20) == 253)
+            *(unsigned char *)(partner + 0x20) == 254 || *(unsigned char *)(partner + 0x20) == 253)
             return;
         moby_copy_color(object, partner);
     }
-    level_apply_colour_tint(P(data,0x2F8));
-    moby_transform_joint_to_world(object,0,P(data,0x2F8)+0x10);
-    math_approach_target_with_direction_mode(P(data,0x2F8)+0xF8,data+0x2FC,0,F(data,0x2EC),F(data,0x114),F(data,0x118),F(data,0x11C));
-    F(P(data,0x2F8),0x48)=F(object,0x48);
-    if ((unsigned)(B(object,0x20)-1)<3 || B(object,0x20)==16) trooper_draw_flame_sprays(object);
-    if (I(data,0x204)==1 && !B(data,0x30F)) {
-        moby_transform_joint_to_world(P(data,0x2F8),4,point);
-        FastVecSub(point,data+0x1F0,point);
+    level_apply_colour_tint(data->torso);
+    moby_transform_joint_to_world(object,0,data->torso->position);
+    math_approach_target_with_direction_mode(&data->torso->rot[2],&data->torso_turn_velocity,0,data->torso_yaw,data->move.turn_accel,data->move.turn_braking,data->move.max_turn_speed);
+    data->torso->anim_speed=object->anim_speed;
+    if ((unsigned)(object->state-1)<3 || object->state==16) trooper_draw_flame_sprays(object);
+    if (data->aim.found==1 && !data->is_blind) {
+        moby_transform_joint_to_world(data->torso,4,point);
+        FastVecSub(point,data->aim.position,point);
         angle=vec_length_xy(point);
         angle=-fast_arc_tan(angle,point[2]);
-        F(data,0x274)=fast_subtract_rotations(angle,F(P(data,0x2F8),0xF4));
+        data->torso_turn.goal[1]=fast_subtract_rotations(angle,data->torso->rot[1]);
         angle=fast_arc_tan(point[0],point[1]);
-        F(data,0x278)=fast_subtract_rotations(angle,F(P(data,0x2F8),0xF8));
+        data->torso_turn.goal[2]=fast_subtract_rotations(angle,data->torso->rot[2]);
     }
-    moby_update_eased_node(P(data,0x2F8),data+0x210,3,0.02f,0.3f);
-    if (!B(data,0x30F) && (unsigned)B(P(data,0x2F8),0x42)>=8 && (unsigned)B(P(data,0x2F8),0x42)<11) {
+    moby_update_eased_node(data->torso,&data->torso_turn,3,0.02f,0.3f);
+    if (!data->is_blind && (unsigned)data->torso->seq>=8 && (unsigned)data->torso->seq<11) {
         for(i=0;i<2;i++) {
-            char *part=data+i*0x80;
-            if ((*(unsigned short *)(P(data,0x2F8)+0x7C)>>(i+4))&1) {
-                moby_transform_joint_to_world(P(data,0x2F8),i,point);
-                FastVecSub(point,data+0x1F0,point);
+            char *part=(u8 *)data+i*0x80;
+            if ((data->torso->parts_left>>(i+4))&1) {
+                moby_transform_joint_to_world(data->torso,i,point);
+                FastVecSub(point,data->aim.position,point);
                 angle=vec_length_xy(point);
-                F(part,0x384)=-fast_arc_tan(angle,point[2]);
+                *(float *)(part + 0x384)=-fast_arc_tan(angle,point[2]);
                 angle=fast_arc_tan(point[0],point[1]);
-                F(part,0x388)=fast_subtract_rotations(angle,F(P(data,0x2F8),0xF8));
+                *(float *)(part + 0x388)=fast_subtract_rotations(angle,data->torso->rot[2]);
                 if (i) {
-                    if (F(part, 0x388) > 0.087266475f)
-                        F(part, 0x388) = 0.087266475f;
+                    if (*(float *)(part + 0x388) > 0.087266475f)
+                        *(float *)(part + 0x388) = 0.087266475f;
                 } else {
-                    if (F(data, 0x388) < -0.087266475f)
-                        F(data, 0x388) = -0.087266475f;
+                    if (data->arm_turns[0].goal[2] < -0.087266475f)
+                        data->arm_turns[0].goal[2] = -0.087266475f;
                 }
             }
         }
-    } else if (B(data,0x30F)) {
+    } else if (data->is_blind) {
         char *part=data;
         for(i=1;i>=0;i--,part+=0x80) {
-            F(part,0x384)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
-            F(part,0x388)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
+            *(float *)(part + 0x384)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
+            *(float *)(part + 0x388)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
         }
     }
     for(i=0;i<2;i++)
-        moby_update_eased_node(P(data,0x2F8),data+0x320+i*0x80,i+7,0.02f,0.3f);
+        moby_update_eased_node(data->torso,(u8 *)data+0x320+i*0x80,i+7,0.02f,0.3f);
 }

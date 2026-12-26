@@ -31,7 +31,7 @@ u8 *moby_spawn_thrown_object(u8 *spawn_position, u8 *target_position, u8 *owner_
         new_moby->rot[2] = math_random_angle();
         new_moby->rot[1] = math_random_angle();
         new_moby->rot[0] = math_random_angle();
-        new_moby->scale = *(f32 *)(new_moby->pclass + 0x24) * g_thrown_object_scale_factor;
+        new_moby->scale = new_moby->pclass->scale * g_thrown_object_scale_factor;
         state->handle = owner_handle;
         state->weight = weight;
         qcopy(new_moby->position, spawn_position);

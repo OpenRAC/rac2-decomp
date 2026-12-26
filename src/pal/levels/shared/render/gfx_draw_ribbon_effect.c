@@ -6,6 +6,17 @@
    of the value, not the one func_PAL_L06_004042F8 reads, so it has a name of its own. */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxL06DrawRibbonEffectVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ u8 pad_10[0x24];
+    /* 0x34 */ s32 unk_34;
+} GfxL06DrawRibbonEffectVars;
+
 extern char *g_moby_l06_table;
 extern char g_hero_l06_position[];
 extern float fast_vec_dist(char *,char *);
@@ -30,9 +41,9 @@ typedef unsigned int Quad57 __attribute__((mode(TI)));
 
 /* Draws the flowing ribbon of glowing strips for a ribbon moby. It fades the ribbon out when the player is far away (PAL). */
 void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
-    char *data = (moby->pvars);
-    char *base = *(char **)((*(int *)(data + 0xc) << 8) + (int)g_moby_l06_table + 0x68);
-    char scratch[(unsigned int)*(int *)(data + 4) * 0x40];
+    GfxL06DrawRibbonEffectVars *data = (moby->pvars);
+    char *base = *(char **)((data->unk_0C << 8) + (int)g_moby_l06_table + 0x68);
+    char scratch[(unsigned int)data->unk_04 * 0x40];
     struct {
         struct {
             float xyz[4][4];
@@ -65,11 +76,11 @@ void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
     uv2 = matrix2 + 1;
     {
         int n;
-        for (n = 0; n < *(int *)(data + 4); n++) {
+        for (n = 0; n < data->unk_04; n++) {
             euler_to_matrix(scratch + n * 0x40, moby->rot);
             multiply_matrix(scratch + n * 0x40, scratch + n * 0x40, buffers.rotation);
             *(Quad57 *)(scratch + n * 0x40 + 0x30) = *(Quad57 *)moby->position;
-            *(float *)(scratch + n * 0x40 + 0x38) += IntToFloat(n + 1) * *(float *)(data + 8);
+            *(float *)(scratch + n * 0x40 + 0x38) += IntToFloat(n + 1) * data->unk_08;
         }
     }
     {
@@ -107,12 +118,12 @@ void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
                 matrix1[j * 2] = matrix2[j * 2] =
                     g_ribbon_uv_table[j * 2] + phase + *(float *)(base + 0x12de0);
             }
-            for (i = 0; i < *(int *)(data + 4); i = next) {
+            for (i = 0; i < data->unk_04; i = next) {
                 int offset;
                 int age;
                 float progress;
                 unsigned int color;
-                order = (unsigned char *)(data + 0x10);
+                order = (unsigned char *)((char *)data + 0x10);
                 group_age = group * 0x78;
                 age_base = base + 0x10000;
                 ages = age_base + 0x2c00;
@@ -130,7 +141,7 @@ void gfx_l06_draw_ribbon_effect_pal(Moby *moby) {
                         (FloatToInt(fade * fade *
                          IntToFloat((int)color >> 24)) << 24);
                 if (moby->state == 2) {
-                    float alpha = IntToFloat(*(int *)(data + 0x34));
+                    float alpha = IntToFloat(data->unk_34);
                     float duration;
                     alpha *= 255.0f;
                     duration = (ref_PAL_L06_003E8E68_00 * 300.0f + 2.0f) * 0.16666667f;

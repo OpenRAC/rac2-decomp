@@ -1,10 +1,30 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct HoverbombProjectileVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s16 unk_14;
+    /* 0x16 */ s16 previous_fuse;
+    /* 0x18 */ u8 pad_18[0x8];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ s16 timer_2C;
+    /* 0x2E */ s16 unk_2E;
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ u8 pad_3C[0x4];
+    /* 0x40 */ s32 sound;
+    /* 0x44 */ s32 timer_44;
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ u8 pad_4C[0x4];
+    /* 0x50 */ f32 unk_50[4];
+} HoverbombProjectileVars;
+
 typedef int Quadword __attribute__((mode(TI)));
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define H(p,o) (*(short *)((char *)(p)+(o)))
-#define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
 extern void gravity_get_up_direction(void *,void *,int);
 extern void part_steer_effect_direction(int,void *,int);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
@@ -28,12 +48,6 @@ typedef struct { char pad0[0x18]; char *hit; char pad1C[0x14]; float position[4]
 extern Collision9C58 g_collision_result;
 extern char g_scratch_vec_pair[];
 typedef struct {
- char pad0[0x1E0]; short control_state; char pad1E2[0x1230-0x1E2];
- int control_mask; char pad1234[0x1248-0x1234]; int state;
- char pad124C[0x2290-0x124C]; int collision_flags; int weapon;
-} Hero9C58;
-extern Hero9C58 g_hero_state;
-typedef struct {
  char pad0[0x108]; float axis_x,axis_y; char pad110[0x1A0-0x110];
  int held,pressed;
 } PadState;
@@ -47,23 +61,24 @@ extern int g_active_tether_object __attribute__((sda));
 void hoverbomb_projectile_update(Moby *moby)
 {
  float previous_position[4],view_direction[4],a[4],b[4],c[4];
- char *vars=moby->pvars,*voice;
+ HoverbombProjectileVars *vars=moby->pvars;
+ char *voice;
  int i,n,previous_fuse;float radius,speed,t,bounce;
  gravity_get_up_direction(moby->position,view_direction,1);
- H(vars,0x14)++;
+ vars->unk_14++;
  qcopy(previous_position,moby->position);
- part_steer_effect_direction(I(vars,0x48),vars,0);
+ part_steer_effect_direction(vars->unk_48,vars,0);
  radius=0.45f;
  FastVecAdd(moby->position,moby->position,vars);
- FastDecTimer(vars+0x2C);
- if(H(vars,0x2C)) {
+ FastDecTimer(&vars->timer_2C);
+ if(vars->timer_2C) {
  short life=50;
  for(i=0;i<3;i++) {
    float third=0.3333f; float one=1.0f; int type=2;
    *(Quadword *)b=*(Quadword *)moby->position;
    LerpVector4(a,previous_position,b,IntToFloat(i)*third);
    n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
-   t=H(vars,0x2C)/IntToFloat(50)*70000.0f+10000.0f;
+   t=vars->timer_2C/IntToFloat(50)*70000.0f+10000.0f;
    { Particle9C58 *particle=(Particle9C58 *)SpawnSpinningSparkParticle(a,0.025f,one,one,n,g_default_vector,t,0x80808080,1);
    if(particle) {
      SparkParticleData *payload;
@@ -74,20 +89,20 @@ void hoverbomb_projectile_update(Moby *moby)
    } }
  }
  }
- if(H(vars,0x14)<7) {radius=IntToFloat(H(vars,0x14))/IntToFloat(7);radius*=0.45f;
+ if(vars->unk_14<7) {radius=IntToFloat(vars->unk_14)/IntToFloat(7);radius*=0.45f;
  qcopy(a,moby->position);
- FastVecScale(b,view_direction,F(vars,0x20));FastVecSub(c,moby->position,b);
+ FastVecScale(b,view_direction,vars->unk_20);FastVecSub(c,moby->position,b);
  if(CollLine(a,c,18,moby,0))FastVecAdd(moby->position,g_hero_l00_position,b);
  }
- F(vars,0x24)=FastAddRotations(F(vars,0x24),0.025f);
- FastVecScale(a,view_direction,F(vars,0x28));FastVecSub(moby->position,moby->position,a);
- F(vars,0x28)=FastSin(F(vars,0x24))*0.25f;
- FastVecScale(a,view_direction,F(vars,0x28));FastVecAdd(moby->position,moby->position,a);
- F(moby,0xF0)=FastAddRotations(F(moby,0xF0),F(vars,0x30));
- F(moby,0xF4)=FastAddRotations(F(moby,0xF4),F(vars,0x34));
- F(moby,0xF8)=FastAddRotations(F(moby,0xF8),F(vars,0x38));
- fast_dec_word_timer(vars+0x44);
- if(coll_test_point(moby->position,0,g_hero_state.collision_flags,radius)) {
+ vars->unk_24=FastAddRotations(vars->unk_24,0.025f);
+ FastVecScale(a,view_direction,vars->unk_28);FastVecSub(moby->position,moby->position,a);
+ vars->unk_28=FastSin(vars->unk_24)*0.25f;
+ FastVecScale(a,view_direction,vars->unk_28);FastVecAdd(moby->position,moby->position,a);
+ *(float *)((u8 *)moby + 0xF0)=FastAddRotations(*(float *)((u8 *)moby + 0xF0),vars->unk_30);
+ *(float *)((u8 *)moby + 0xF4)=FastAddRotations(*(float *)((u8 *)moby + 0xF4),vars->unk_34);
+ *(float *)((u8 *)moby + 0xF8)=FastAddRotations(*(float *)((u8 *)moby + 0xF8),vars->unk_38);
+ fast_dec_word_timer(&vars->timer_44);
+ if(coll_test_point(moby->position,0,(int)g_hero.moby,radius)) {
    qcopy(moby->position,g_collision_result.position);
    speed=FastVecLength(vars);bounce=speed*0.25f;if(bounce<0.033333335f)bounce=0.033333335f;
    if(g_collision_result.hit) {
@@ -100,28 +115,28 @@ void hoverbomb_projectile_update(Moby *moby)
      t=FastVecDot(a,view_direction);t=math_fabs(t);if(t>=0.8f)bounce=speed;
      reflect_vector(vars,vars,a);
    }
-   if(!I(vars,0x44)) {PlayMobySound(2,0,moby);I(vars,0x44)=15;}
+   if(!vars->timer_44) {PlayMobySound(2,0,moby);vars->timer_44=15;}
    vec_scale_to_length(vars,vars,bounce);
  }
- lerp_vector(vars,vars,vars+0x50,0.01f);
- voice=g_sound_state+I(vars,0x40)*0x70;
- if(*(char **)(voice+0x88)!=moby || !B(voice,0x74)) I(vars,0x40)=PlayMobySound(0,4,moby);
- if(!((g_pad_state.pressed&g_hero_state.control_mask) ||
-       (!(g_pad_state.held&g_hero_state.control_mask) && H(vars,0x2E)>20) ||
-       ((g_hero_state.state!=25 && g_hero_state.state!=70) || B(moby,0x20)==1)))goto steer;
- if(H(vars,0x14)>=21) {
-   B(moby,0x20)=1;previous_fuse=H(vars,0x16);
-   if(FastDecTimer(vars+0x16)) {
-     snd_stop_voice(I(vars,0x40));PlayMobySound(1,0,moby);
+ lerp_vector(vars,vars,vars->unk_50,0.01f);
+ voice=g_sound_state+vars->sound*0x70;
+ if(*(char **)(voice+0x88)!=moby || !*(unsigned char *)((u8 *)voice + 0x74)) vars->sound=PlayMobySound(0,4,moby);
+ if(!((g_pad_state.pressed&g_hero.items[0].button_mask) ||
+       (!(g_pad_state.held&g_hero.items[0].button_mask) && vars->unk_2E>20) ||
+       ((g_hero.items[0].item_id!=25 && g_hero.items[0].item_id!=70) || *(unsigned char *)((u8 *)moby + 0x20)==1)))goto steer;
+ if(vars->unk_14>=21) {
+   *(unsigned char *)((u8 *)moby + 0x20)=1;previous_fuse=vars->previous_fuse;
+   if(FastDecTimer(&vars->previous_fuse)) {
+     snd_stop_voice(vars->sound);PlayMobySound(1,0,moby);
      if(!previous_fuse)SpawnExplosion(moby->position,1,40,20,30,40,50,1,1,1,0,g_active_tether_object,1.5f,20.0f);
      else SpawnExplosion(moby->position,1,20,15,30,15,30,1,1,0,0,g_active_tether_object,0.6f,20.0f);
      projectile_damage_nearby_on_hit(moby,vars,moby->position,1);goto destroy;
    }
  }
 steer:
- if(g_pad_state.held&g_hero_state.control_mask) {
-   H(vars,0x2E)++;
-   if(g_hero_state.weapon!=49)g_hero_state.control_state=2;
+ if(g_pad_state.held&g_hero.items[0].button_mask) {
+   vars->unk_2E++;
+   if(g_hero.state.current!=HERO_STATE_RIDE)g_hero.move_lock_timer=2;
    cam_flag_entry_for_hero_mode();
    if(g_pad_state.axis_x!=0 || g_pad_state.axis_y!=0) {
      float speed2=FastVecLength(vars);
@@ -132,8 +147,8 @@ steer:
      }
    }
  }
- if(F(moby,0x10)<2 || F(moby,0x10)>1021 || F(moby,0x14)<2 || F(moby,0x14)>1021 || F(moby,0x18)<2 || F(moby,0x18)>1021) {
+ if(*(float *)((u8 *)moby + 0x10)<2 || *(float *)((u8 *)moby + 0x10)>1021 || *(float *)((u8 *)moby + 0x14)<2 || *(float *)((u8 *)moby + 0x14)>1021 || *(float *)((u8 *)moby + 0x18)<2 || *(float *)((u8 *)moby + 0x18)>1021) {
 destroy:
-   table_clear_entry_flag(I(vars,0x48));DeleteMoby(moby);
+   table_clear_entry_flag(vars->unk_48);DeleteMoby(moby);
  } else {vec_transform_or_copy(moby->position,moby->position);part_queue_ground_shadow(moby,0.5f);}
 }

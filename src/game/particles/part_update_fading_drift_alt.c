@@ -3,6 +3,7 @@
  * of its screens. The functions stay together because they are one compiled object.
  */
 #include "structs/particle.h"
+#include "structs/hero.h"
 #include "names.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "structs/particles/color_changing.h"
@@ -766,7 +767,6 @@ extern MemcardState g_memcard_state;
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_load_progress_counter __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
-extern s16 g_menu_command_flag[];
 extern int request_begin_slot(int index, int mode, int arg_a, int arg_b, void *flag);
 extern int request_end_slot(int value, int index);
 extern void process_unlock_code_input(void);
@@ -815,7 +815,7 @@ void menu_update_pause(void)
     case PAUSE_CLOSING:
         menu_handle_pause_fade_timer();
         UpdateSoundVoices();
-        g_menu_command_flag[0] = 10;
+        g_hero.move_lock_timer = 10;
         g_weapon_wheel_slot_seven[1] = 0;
         return;
     }
@@ -956,7 +956,7 @@ int menu_handle_step_with_reset(int step)
 
     switch (step) {
     case 0:
-        g_menu_command_flag[0] = 10;
+        g_hero.move_lock_timer = 10;
         result = 1;
         break;
     case 1:

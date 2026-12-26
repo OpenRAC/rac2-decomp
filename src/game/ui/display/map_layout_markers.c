@@ -2,6 +2,7 @@
    markers of one map: fixed marker positions by key, else the projected
    position of the marker's target, then each marker's visibility. */
 #include "common.h"
+#include "structs/hero.h"
 
 /* Only measured fields are named. The terminated entry list advances by 0x28. */
 typedef struct MapEntry {
@@ -22,7 +23,6 @@ typedef struct {
 typedef struct { float x,y,z; unsigned int flags; } MapDefinition;
 typedef struct { u8 reserved00[0x10]; float x,y; u8 reserved18[0xE0]; float scale; } MapTarget;
 typedef struct { u8 reserved00[0x24]; s16 enabled; u8 reserved26[2]; } MapParent;
-typedef struct { float x,y; } MapCoordinates;
 
 /* These objects move between the boot and level placements (the levels read theirs
    from the bytes). The fallback position is two adjacent small-data floats. */
@@ -36,8 +36,6 @@ extern float g_map_fallback_x __attribute__((sda));
 extern float g_map_fallback_y __attribute__((sda));
 extern u8 g_map_unlocked_flags[];
 extern int g_current_map_index;
-typedef struct { u8 reserved00[0x80]; float x,y,z; } MapPlayerView;
-extern MapPlayerView g_hero_state;
 extern MapDefinition g_map_marker_table[];
 extern void map_convert_world_to_map_position(float,float,float *,float *,int);
 
@@ -52,10 +50,10 @@ void map_layout_markers(int map_index,int track_hero)
     int entry_index,visible_index,convert_map_index;
     if (map_index<21 && g_map_unlocked_flags[map_index]) g_map_overlay_state.entries=g_map_selector_entries[map_index];
     else g_map_overlay_state.entries=0;
-    if (g_hero_state.z!=0.0f && map_index==g_current_map_index && track_hero) {
+    if (g_hero.motion.pos[2]!=0.0f && map_index==g_current_map_index && track_hero) {
         convert_map_index=map_index+100;
         if (!g_map_selector_locked) convert_map_index=map_index;
-        map_convert_world_to_map_position(g_hero_state.x,g_hero_state.y,&hero_map_x,&hero_map_y,convert_map_index);
+        map_convert_world_to_map_position(g_hero.motion.pos[0],g_hero.motion.pos[1],&hero_map_x,&hero_map_y,convert_map_index);
         g_map_overlay_state.cachedX[map_index]=(int)(hero_map_x*4096.0f)<<16;
         g_map_overlay_state.cachedY[map_index]=(int)(hero_map_y*4096.0f)<<16;
     } else if ((int)g_map_overlay_state.cachedX==0) {

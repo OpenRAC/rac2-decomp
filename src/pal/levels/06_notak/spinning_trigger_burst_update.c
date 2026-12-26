@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpinningTriggerBurstUpdateVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} SpinningTriggerBurstUpdateVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 extern void moby_set_state(char *, int, int);
 extern void *moby_get_hit(void *, int, int);
@@ -13,14 +19,14 @@ extern void DeleteMoby(char *);
 void spinning_trigger_burst_update_pal(Moby *moby)
 {
     int state = moby->state;
-    char *vars = moby->pvars;
+    SpinningTriggerBurstUpdateVars *vars = moby->pvars;
     float vec[4];
     char *effect_slot;
     char *hit_moby;
 
     switch (state) {
     case 0:
-        *(int *)(vars + 4) = 0;
+        vars->unk_04 = 0;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -29,15 +35,15 @@ void spinning_trigger_burst_update_pal(Moby *moby)
         if (effect_slot != 0) {
             hit_moby = *(char **)(effect_slot + 0x20);
             if (hit_moby != 0 && *(short *)(hit_moby + 0xAA) == 0x12C4) {
-                *(int *)(vars + 4) = state;
+                vars->unk_04 = state;
             }
             moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         *(TI128 *)vec = 0;
-        if (*(int *)(vars + 4) != 0) {
+        if (vars->unk_04 != 0) {
             vec[0] = -0.20000002f;
         } else {
             vec[0] = 0.20000002f;

@@ -55,7 +55,7 @@ void breakable_moby_update(Moby *moby) {
             moby->parts_left = g_breakable_value_b;
             moby_set_flag_bit(moby,1);
             moby->ray_collision = 15;
-            moby->flags |= 2;
+            moby->flags |= MOBY_NO_UPDATE;
             moby_set_state(moby,2,-1);
         }
         break;

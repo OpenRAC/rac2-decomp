@@ -1,7 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-extern char g_hero_state[], g_spawn_point[];
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpinningEffect2Vars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ u8 pad_20[0xA];
+    /* 0x2A */ s16 unk_2A;
+    /* 0x2C */ u8 pad_2C[0x18];
+    /* 0x44 */ f32 player_distance;
+} SpinningEffect2Vars;
+
+extern char g_spawn_point[];
 extern float g_pickup_pull_distance;
 extern float g_enemy_random_scale;
 extern float D_L22_001AF308_gp SDATA(D_L22_001AF308);
@@ -36,26 +47,26 @@ void spinning_effect_update_alt(Moby *moby) {
         struct { float trace[4], random[4], a[4], b[4]; } late;
     } scratch __attribute__((aligned(16)));
 
-    char *pvars = moby->pvars;
+    SpinningEffect2Vars *pvars = moby->pvars;
     float step;
     unsigned int age;
     if (flag_set_first_pending(moby) && moby->state == 16)
         snd_start_in_slot(18, 0, 0);
     if (moby->in_view) {
-        float player_distance = fast_vec_dist(g_hero_state + 0x80, moby->position);
+        float player_distance = fast_vec_dist(g_hero.motion.pos, moby->position);
         float far_distance = g_pickup_pull_distance;
-        *(float *)(pvars + 0x44) = player_distance;
+        pvars->player_distance = player_distance;
         if (player_distance >= far_distance)
             moby->alpha = 127;
     }
-    else *(float *)(pvars + 0x44) = 2000.0f;
+    else pvars->player_distance = 2000.0f;
     if (moby->state == 0) {
         qzero(scratch_vector);
         scratch_vector[2] = 0.018907736986875534f;
         euler_rotation_basis(scratch.early.matrix, scratch_vector);
         multiply_matrix3x3(moby->rot_rows, moby->rot_rows, scratch.early.matrix);
-        gravity_get_up_direction(moby->position, pvars + 0x10, 0);
-        vec_negate_and_forward(moby->rot_rows, pvars + 0x10, 0);
+        gravity_get_up_direction(moby->position, pvars->unk_10, 0);
+        vec_negate_and_forward(moby->rot_rows, pvars->unk_10, 0);
     }
     else {
         qzero(scratch_vector);
@@ -100,26 +111,26 @@ void spinning_effect_update_alt(Moby *moby) {
             return;
         }
         if (moby->state == 16) {
-            qcopy(moby->position, g_hero_state + 0x80);
-            gravity_get_up_direction(moby->position, pvars + 0x10, 0);
-            vec_negate_and_forward(moby->rot_rows, pvars + 0x10, 0);
-            vec_scale_to_length(scratch.early.a, pvars + 0x10, -((float)moby->state_time * step) * 7.5f);
+            qcopy(moby->position, g_hero.motion.pos);
+            gravity_get_up_direction(moby->position, pvars->unk_10, 0);
+            vec_negate_and_forward(moby->rot_rows, pvars->unk_10, 0);
+            vec_scale_to_length(scratch.early.a, pvars->unk_10, -((float)moby->state_time * step) * 7.5f);
             FastVecAdd(moby->position, moby->position, scratch.early.a);
         }
         else {
             qcopy(moby->position, g_spin_effect_target_moby + 0x10);
-            gravity_get_up_direction(moby->position, pvars + 0x10, 0);
-            vec_negate_and_forward(moby->rot_rows, pvars + 0x10, 0);
-            vec_scale_to_length(scratch.early.a, pvars + 0x10, -((float)moby->state_time * step) * 7.5f);
+            gravity_get_up_direction(moby->position, pvars->unk_10, 0);
+            vec_negate_and_forward(moby->rot_rows, pvars->unk_10, 0);
+            vec_scale_to_length(scratch.early.a, pvars->unk_10, -((float)moby->state_time * step) * 7.5f);
             FastVecAdd(moby->position, moby->position, scratch.early.a);
         }
     }
     age = moby->state_time;
     if (age <= 65534) moby->state_time = age + 1;
     else moby->state_time = 0;
-    if (*(short *)(pvars + 0x2a) != 0 && (moby->state_time & 31) == 0) {
-        FastVecScale(scratch_vector, pvars + 0x10, 6.0f);
-        FastVecScale(scratch.late.trace, pvars + 0x10, -3.0f);
+    if (pvars->unk_2A != 0 && (moby->state_time & 31) == 0) {
+        FastVecScale(scratch_vector, pvars->unk_10, 6.0f);
+        FastVecScale(scratch.late.trace, pvars->unk_10, -3.0f);
         FastVecAdd(scratch_vector, scratch_vector, moby->position);
         FastVecAdd(scratch.late.trace, scratch.late.trace, moby->position);
         if (CollLine(scratch.late.trace, scratch_vector, 18, 0, 0)) return;
@@ -134,12 +145,12 @@ void spinning_effect_update_alt(Moby *moby) {
             FastVecAdd(moby->position, moby->position, scratch.late.random);
         }
         arena_push_point_out(moby->position, 0.0f);
-        FastVecScale(scratch.late.a, pvars + 0x10, 3.0f);
-        FastVecScale(scratch.late.b, pvars + 0x10, -3.0f);
+        FastVecScale(scratch.late.a, pvars->unk_10, 3.0f);
+        FastVecScale(scratch.late.b, pvars->unk_10, -3.0f);
         FastVecAdd(scratch.late.a, scratch.late.a, moby->position);
         FastVecAdd(scratch.late.b, scratch.late.b, moby->position);
         if (CollLine(scratch.late.b, scratch.late.a, 18, 0, 0))
             qcopy(moby->position, g_spawn_point);
-        *(short *)(pvars + 0x2a) = 0;
+        pvars->unk_2A = 0;
     }
 }

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/joba_arena.h"
 
 extern s32 point_in_path_xy(f32 *point, f32 *vertices, s32 count);
 extern u8 g_moby_l11_script_data_2[];
@@ -17,7 +19,7 @@ extern void enemy_reset_to_idle(u8 *);
 extern void drone_kill_with_effects(u8 *);
 extern u8 *g_arena_camera_table __attribute__((sda));
 extern s32 g_tribe_group_limit[] __attribute__((sda));
-#define GROUP(off) (*(s32 *)(state + (off)))
+#define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
     for (p = (u16 *)D_L11_001FC420[GROUP(off)]; \
          (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8[0] && p != 0 && \
@@ -31,17 +33,16 @@ extern void security_robot_kill(u8 *, s32, s32);
 extern s32 drone_is_state_at_least_four(u8 *);
 extern void part_queue_moby_for_glow(u8 *, s32, void (*)(u8 *));
 extern void hero_record_play_counters(void);
-extern u8 g_hero_state[];
 extern u8 g_music_state[];
 
 /* Hands every entity of the object's group (state word 0xC0) that the shared test func_L11_00441FB8
    accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
-   halfword at +0xAA); then runs the test once more on the entity D_00189E20 holds at +0x2290. */
+   halfword at +0xAA); then runs the test once more on the entity g_hero holds at +0x2290. */
 void arena_update_fighters_inside_pal(Moby *object) {
     u8 *state = object->pvars;
     u16 *cursor;
     u8 *entry;
-    u8 *player;
+    Hero *player;
 
     FOR_EACH_ID(cursor, 0xC0) {
         entry = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
@@ -85,8 +86,8 @@ void arena_update_fighters_inside_pal(Moby *object) {
             break;
         }
     }
-    player = g_hero_state;
-    if (arena_is_target_outside(object, *(u8 **)(player + 0x2290), 1))
+    player = &g_hero;
+    if (arena_is_target_outside(object, player->moby, 1))
         hero_record_play_counters();
 }
 
@@ -94,7 +95,6 @@ void arena_update_fighters_inside_pal(Moby *object) {
 extern s32 g_enemy_freeze_flag;
 extern u8 g_game_flag_table[];
 extern s32 g_arena_challenge_display_id __attribute__((sda));
-extern u8 g_hero_position[];
 extern s32 arena_queue_voice_line(u8 *, s32);
 extern void arena_run_member_handlers_pal(u8 *);
 extern void moby_set_state(u8 *, s32, s32);
@@ -109,29 +109,29 @@ extern void script_queue_keyed_request(void *, void *);
 /* Restarts the actor's state machine, releases the level's helper objects and hands
    the state's slots to the two level handlers. */
 void arena_reset_encounter_pal(Moby *obj) {
-    u8 *state = obj->pvars;
+    JobaArenaVars *state = obj->pvars;
     f32 buf[4];
 
     arena_queue_voice_line(obj, 0x20);
     moby_set_state(obj, 1, -1);
-    if (*(s32 *)(state + 0x170) != 0) {
-        cam_end_override(*(s32 *)(state + 0x170));
-        *(s32 *)(state + 0x170) = 0;
+    if (state->unk_170 != 0) {
+        cam_end_override(state->unk_170);
+        state->unk_170 = 0;
     }
     if (g_enemy_freeze_flag != 0) {
-        load_scene_chunk_pal(0, *(void **)(state + 0x2F4));
+        load_scene_chunk_pal(0, state->request_key);
     }
     vec_clear_128(buf);
     if (g_game_flag_table[arena_get_challenge_flag_index(1)] != 0) {
         buf[2] = 2.16f;
-        hero_reset_position_and_direction_pal((s32)(g_arena_camera_table + (*(s32 *)(state + 0x15C) << 7)) + 0x30, (s32)buf, 0, 1);
+        hero_reset_position_and_direction_pal((s32)(g_arena_camera_table + (state->unk_15C << 7)) + 0x30, (s32)buf, 0, 1);
     } else {
         buf[2] = -2.52f;
-        hero_reset_position_and_direction_pal((s32)(g_arena_camera_table + (*(s32 *)(state + 0x158) << 7)) + 0x30, (s32)buf, 0, 1);
+        hero_reset_position_and_direction_pal((s32)(g_arena_camera_table + (state->unk_158 << 7)) + 0x30, (s32)buf, 0, 1);
     }
-    level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
+    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
     arena_run_member_handlers_pal(obj);
-    script_queue_keyed_request(*(void **)(state + 0x2F4), *(void **)(state + 0x2FC));
+    script_queue_keyed_request(state->request_key, state->request);
     g_arena_challenge_display_id = -1;
 
 }

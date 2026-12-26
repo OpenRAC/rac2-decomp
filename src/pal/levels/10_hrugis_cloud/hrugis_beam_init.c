@@ -1,9 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 
-
-
-
+/* The private data of the object, as far as this file uses it. */
+typedef struct HrugisBeamInitVars {
+    /* 0x00 */ u8 pad_00[0x180];
+    /* 0x180 */ f32 unk_180;
+} HrugisBeamInitVars;
 
 extern u32 *func_0037BA88(u8 *arg0);
 extern s32 func_003351C0(s32 mode);
@@ -30,18 +32,18 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
 
 /* Sets the Hrugis beam up: its state, flags, size and damage values (PAL copy of hrugis_beam_init). */
 void hrugis_beam_init_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    HrugisBeamInitVars *vars = moby->pvars;
     u8 *motion = (u8 *)func_0037BA88(moby);
 
     *(s32 *)(motion + 0x148) = 2;
     func_0037CCB0(moby, 1);
-    *(f32 *)(vars + 0x180) = 2.0f;
+    vars->unk_180 = 2.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
-    moby->flags = moby->flags | 0x100;
-    moby->scale = *(f32 *)(moby->pclass + 0x24) * 4.1f;
+    moby->flags = moby->flags | MOBY_OWN_MATRIX;
+    moby->scale = moby->pclass->scale * 4.1f;
     *(s32 *)(motion + 0x14C) = 0;
-    moby->flags = moby->flags & 0xEFFF;
+    moby->flags = moby->flags & ~MOBY_IS_TARGET;
 }
 

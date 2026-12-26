@@ -26,7 +26,7 @@ void hit_l12_flash_update_pal(Moby *moby) {
             moby_set_state(moby, 2, -1);
             PlayMobySound(0, 0, moby);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, &ref_L12_00420838_02, &ref_L12_00420838_01, &ref_L12_00420838_00, 0xFFFF, 0, ref_L12_00420838_03, 0,

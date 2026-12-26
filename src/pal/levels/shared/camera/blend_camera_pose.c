@@ -2,6 +2,18 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BlendCameraPoseVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x8];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ u8 pad_30[0x1C];
+    /* 0x4C */ f32 unk_4C;
+} BlendCameraPoseVars;
+
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { Vector128 rotation[3], source[3], quaternion, angles; float position[4] __attribute__((aligned(16))); } BlendWorkspace;
 extern float math_step_value_toward_target(float *,float,float *,float,float,float);
@@ -28,29 +40,29 @@ extern float g_cam_blend_end_offset[4] MACRO_ADDR;
 void BlendCameraPose_pal(Moby *object)
 {
     BlendWorkspace local;
-    char *vars=object->pvars;
+    BlendCameraPoseVars *vars=object->pvars;
     float start_angle,end_angle,start_length,end_length,start_height,end_height,angle,length;
     float *position;
-    if (*(int *)(vars+4)==-1) return;
-    if (*(float *)(vars+0x4c)<1.0f) math_step_value_toward_target((float *)(vars+0x4c),1.0f,(float *)(vars+0x50),0.00026640002f,0.00026640002f,0.013320001f);
-    euler_rotation_basis(local.source,vars+0x20);
-    if (*(float *)(vars+0x4c)<1.0f) {
+    if (vars->unk_04==-1) return;
+    if (vars->unk_4C<1.0f) math_step_value_toward_target(&vars->unk_4C,1.0f,(float *)((char *)vars+0x50),0.00026640002f,0.00026640002f,0.013320001f);
+    euler_rotation_basis(local.source,vars->unk_20);
+    if (vars->unk_4C<1.0f) {
         start_angle=fast_arc_tan(g_cam_blend_start_offset[0],g_cam_blend_start_offset[1]);
         end_angle=fast_arc_tan(g_cam_blend_end_offset[0],g_cam_blend_end_offset[1]);
         start_length=vec_length_xy(g_cam_blend_start_offset);
         end_length=vec_length_xy(g_cam_blend_end_offset);
         start_height=g_cam_blend_start_offset[2]; end_height=g_cam_blend_end_offset[2];
-        angle=math_move_angle_toward_target(start_angle,end_angle,*(float *)(vars+0x4c));
-        length=(end_length-start_length)*(*(float *)(vars+0x4c))+start_length;
+        angle=math_move_angle_toward_target(start_angle,end_angle,vars->unk_4C);
+        length=(end_length-start_length)*(vars->unk_4C)+start_length;
         local.position[0]=FastCos(angle)*length;
         local.position[1]=FastSin(angle)*length;
         local.position[2]=0.0f;
-        local.position[2]=(end_height-start_height)*(*(float *)(vars+0x4c))+start_height;
+        local.position[2]=(end_height-start_height)*(vars->unk_4C)+start_height;
     } else { qcopy(local.position,g_cam_blend_end_offset); }
     position=local.position;
     matrix_mul_vec3(position,position,local.source);
-    FastVecAdd(position,position,vars+0x10);
-    quaternion_nlerp(&local.quaternion,g_cam_blend_start_rotation,g_cam_blend_end_rotation,*(float *)(vars+0x4c));
+    FastVecAdd(position,position,vars->unk_10);
+    quaternion_nlerp(&local.quaternion,g_cam_blend_start_rotation,g_cam_blend_end_rotation,vars->unk_4C);
     quaternion_to_rotation_basis(&local.quaternion,local.rotation);
     mat_get_euler_angles((float *)local.rotation,(float *)&local.angles);
     object_copy_vector_to_selected(position);

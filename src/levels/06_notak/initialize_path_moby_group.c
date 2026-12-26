@@ -2,6 +2,30 @@
 /* Path group setup, motion and spacing update. This unit needs -g for division padding. */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdatePathMobySpacingVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 deceleration;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ u8 pad_20[0x10];
+    /* 0x30 */ void *path;
+    /* 0x34 */ void *unk_34;
+    /* 0x38 */ f32 next_speed;
+    /* 0x3C */ u8 pad_3C[0x4];
+    /* 0x40 */ s32 loop;
+    /* 0x44 */ u8 pad_44[0x8];
+    /* 0x4C */ f32 phase;
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ u8 pad_54[0x8];
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ f32 unk_60;
+} UpdatePathMobySpacingVars;
+
 extern void path_sample_position(char *, int, float *, float *, int, float);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -86,62 +110,62 @@ void InitializePathMobyGroup(int group)
 /* Advance a moving object's path and keep its spacing from the next object. */
 void UpdatePathMobySpacing(Moby *moby)
 {
-    char *state = moby->pvars;
+    UpdatePathMobySpacingVars *state = moby->pvars;
     char *next;
     float phase, pathPosition;
     int length;
-    path_sample_position(*(char **)(state + 0x30), *(int *)(state + 0x40),
-                 moby->position, moby->rot, 0, *(float *)(state + 0x10));
-    phase = FastAddRotations(*(float *)(state + 0x4C), *(float *)(state + 0x50));
-    *(float *)(state + 0x4C) = phase;
+    path_sample_position(state->path, state->loop,
+                 moby->position, moby->rot, 0, state->unk_10);
+    phase = FastAddRotations(state->phase, state->unk_50);
+    state->phase = phase;
     moby->position[2] += g_bob_l06_amplitude * FastSin(phase);
-    length = **(int **)(state + 0x30);
-    pathPosition = *(float *)(state + 0x10) + *(float *)(state + 0x14);
-    *(float *)(state + 0x10) = pathPosition;
+    length = *((int *)state->path);
+    pathPosition = state->unk_10 + state->unk_14;
+    state->unk_10 = pathPosition;
     if ((float)length <= pathPosition)
-        *(float *)(state + 0x10) = pathPosition - (float)length;
-    if (*(float *)(state + 0x14) > *(float *)(state + 0x38))
-        *(float *)(state + 0x14) -= *(float *)(state + 0x18);
+        state->unk_10 = pathPosition - (float)length;
+    if (state->unk_14 > state->next_speed)
+        state->unk_14 -= state->deceleration;
     else
-        *(float *)(state + 0x14) += *(float *)(state + 0x18);
-    next = *(char **)(state + 0x34);
+        state->unk_14 += state->deceleration;
+    next = state->unk_34;
     if (next && next != moby) {
         char *other = *(char **)(next + 0x68);
         float nextSpeed;
-        float gap = *(float *)(other + 0x10) - *(float *)(state + 0x10);
+        float gap = *(float *)(other + 0x10) - state->unk_10;
         float ownSpeed;
         if (gap < 0.0f)
-            gap += (float)**(int **)(state + 0x30);
+            gap += (float)*((int *)state->path);
         nextSpeed = *(float *)(other + 0x38);
-        ownSpeed = *(float *)(state + 0x38);
+        ownSpeed = state->next_speed;
         if (nextSpeed < ownSpeed) {
             float difference = ownSpeed - nextSpeed;
-            float deceleration = *(float *)(state + 0x18);
+            float deceleration = state->deceleration;
             float nextMargin = *(float *)(other + 0x1C);
-            float ownMargin = *(float *)(state + 0x1C);
+            float ownMargin = state->unk_1C;
             deceleration += deceleration;
             /* The shared source line preserves the measured debug-label padding. */
             difference *= difference; if (gap < difference / deceleration + nextMargin + ownMargin) {
                 *(float *)(other + 0x38) = ownSpeed;
-                *(float *)(state + 0x38) = nextSpeed;
+                state->next_speed = nextSpeed;
             }
         }
-        if (*(unsigned char *)(*(char **)(state + 0x34) + 0x20) == 2 &&
-            gap < *(float *)(state + 0x1C) * 3.0f) {
-            *(float *)(state + 0x5C) = *(float *)(state + 0x38);
-            *(int *)(state + 0x38) = 0;
+        if (*(unsigned char *)(((char *)state->unk_34) + 0x20) == 2 &&
+            gap < state->unk_1C * 3.0f) {
+            state->unk_5C = state->next_speed;
+            state->next_speed = 0;
         }
-        if (*(unsigned char *)(*(char **)(state + 0x34) + 0x20) == 3) {
-            *(float *)(state + 0x38) = *(float *)(state + 0x5C);
-            *(char **)(state + 0x34) = *(char **)(other + 0x34);
+        if (*(unsigned char *)(((char *)state->unk_34) + 0x20) == 3) {
+            state->next_speed = state->unk_5C;
+            state->unk_34 = *(char **)(other + 0x34);
         }
-        if (*(float *)(state + 0x38) != 0.0f)
+        if (state->next_speed != 0.0f)
             return;
         if (*(float *)(other + 0x38) == 0.0f)
             return;
-        *(float *)(state + 0x38) = *(float *)(other + 0x38);
+        state->next_speed = *(float *)(other + 0x38);
     } else {
-        float random = math_random_float_range(*(float *)(state + 8), *(float *)(state + 0xC));
-        *(float *)(state + 0x38) = (*(float *)(state + 0x60) * (1.0f / 60.0f)) * random;
+        float random = math_random_float_range(state->unk_08, state->unk_0C);
+        state->next_speed = (state->unk_60 * (1.0f / 60.0f)) * random;
     }
 }

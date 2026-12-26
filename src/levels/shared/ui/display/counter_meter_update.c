@@ -1,11 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-typedef union { u8 b[0x2600]; TI128 q[0x260]; } Hero;
 
-extern u8 g_hero_state[];
 
 /* the object last armed, the frame counter and the mode word */
 extern u8 *g_counter_meter_current __attribute__((sda));
@@ -26,7 +25,7 @@ void counter_meter_update(Moby *meter)
     s32 live_count;
     s32 shown_count;
 
-    qcopy(meter->position, &((Hero *)g_hero_state)->q[8]);
+    qcopy(meter->position, g_hero.motion.pos);
     live_count = mode_get_setting();
     if (meter->state == 0) {
         meter->state = 1;

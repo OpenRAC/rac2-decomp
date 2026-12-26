@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -8,7 +9,6 @@ extern void FastVecCross(void *, void *, void *);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern void moby_rebuild_frame_from_transform(u8 *);
-extern char g_hero_state_block[];
 extern float g_spark_create_speed __attribute__((sda));
 extern float g_spark_frame_time_scale __attribute__((sda));
 extern float g_spark_duration __attribute__((sda));
@@ -29,7 +29,7 @@ u8 *joba_spark_create(u8 *position, int owner, u8 *direction, float speed) {
         vec_scale_to_length(vars + 0x40, direction, frameTime);
         *(TI128 *)moby->position = *(TI128 *)position;
         *(TI128 *)moby->rot_rows = *(TI128 *)(vars + 0x40);
-        FastVecCross(moby->rot_rows[1], moby->rot_rows, g_hero_state_block);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], -1.0f);
         FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
         frameTime = g_spark_frame_time_scale * 0.016666668f;

@@ -49,7 +49,7 @@ void SpawnLinkedPart(Moby *moby, int slot) {
             part->update_dist = no_link;
             part->draw_dist = 0x1FF;
             part->scale = moby->scale;
-            part->flags |= 0x100;
+            part->flags |= MOBY_OWN_MATRIX;
             FastVecSub(velocity, spawn_position, position);
             vec_scale_to_length(velocity, velocity, 0.26666668f);
             GornCopyQuad(part->rot_rows, rotation);

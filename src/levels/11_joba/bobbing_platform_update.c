@@ -1,6 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BobbingPlatformVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0xC];
+    /* 0x20 */ f32 unk_20[4];
+} BobbingPlatformVars;
+
 typedef int Quadword __attribute__((mode(TI)));
 extern void DeleteMoby(void *);
 extern int PlayMobySound(int, int, char *);
@@ -12,7 +21,7 @@ extern void FastVecAdd(float *, float *, float *);
 /* Makes the object bob out and back along its direction in a smooth wave, restarting its sound each cycle. */
 void bobbing_l11_platform_update(Moby *object) {
     float movement[4];
-    u8 *vars = object->pvars;
+    BobbingPlatformVars *vars = object->pvars;
     if (vars == 0) {
         DeleteMoby(object);
         return;
@@ -21,32 +30,32 @@ void bobbing_l11_platform_update(Moby *object) {
     case 0:
         PlayMobySound(0, 0, (char *)object);
         object->state = 2;
-        *(float *)(vars + 0xC) = 3.1415927f;
-        *(float *)(vars + 0x10) = 0;
-        *(Quadword *)(vars + 0x20) = *(Quadword *)object->position;
+        vars->unk_0C = 3.1415927f;
+        vars->unk_10 = 0;
+        *(Quadword *)vars->unk_20 = *(Quadword *)object->position;
         /* Continue the first half of the oscillation immediately. */
     case 2:
-        *(float *)(vars + 0x10) += 0.0494510047f;
-        *(float *)(vars + 0xC) = FastAddRotations(*(float *)(vars + 0xC), 0.0494510047f);
-        if (*(float *)(vars + 0x10) >= 3.1415927f) {
+        vars->unk_10 += 0.0494510047f;
+        vars->unk_0C = FastAddRotations(vars->unk_0C, 0.0494510047f);
+        if (vars->unk_10 >= 3.1415927f) {
             object->state = 4;
         } else {
-            vec_scale_to_length(movement, object->rot_rows, FastCos(*(float *)(vars + 0xC)) + 1.0f);
-            FastVecAdd(object->position, movement, (float *)(vars + 0x20));
+            vec_scale_to_length(movement, object->rot_rows, FastCos(vars->unk_0C) + 1.0f);
+            FastVecAdd(object->position, movement, vars->unk_20);
         }
         break;
     case 4:
-        *(float *)(vars + 0x10) += 0.0261799432f;
-        *(float *)(vars + 0xC) = FastAddRotations(*(float *)(vars + 0xC), 0.0261799432f);
-        if (*(float *)(vars + 0x10) >= 6.2831855f) {
+        vars->unk_10 += 0.0261799432f;
+        vars->unk_0C = FastAddRotations(vars->unk_0C, 0.0261799432f);
+        if (vars->unk_10 >= 6.2831855f) {
             PlayMobySound(0, 0, (char *)object);
             object->state = 2;
-            *(float *)(vars + 0xC) = 3.1415927f;
-            *(float *)(vars + 0x10) = 0;
-            *(Quadword *)object->position = *(Quadword *)(vars + 0x20);
+            vars->unk_0C = 3.1415927f;
+            vars->unk_10 = 0;
+            *(Quadword *)object->position = *(Quadword *)vars->unk_20;
         } else {
-            vec_scale_to_length(movement, object->rot_rows, FastCos(*(float *)(vars + 0xC)) + 1.0f);
-            FastVecAdd(object->position, movement, (float *)(vars + 0x20));
+            vec_scale_to_length(movement, object->rot_rows, FastCos(vars->unk_0C) + 1.0f);
+            FastVecAdd(object->position, movement, vars->unk_20);
         }
         break;
     }

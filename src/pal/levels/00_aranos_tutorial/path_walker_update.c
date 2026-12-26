@@ -3,6 +3,7 @@
    ((x * 5 + 2) / 6 on every random 0x270 timer, with 300 becoming 250), the speeds, rates and thresholds
    change with them, and the release's own callees take their names. */
 #include "common.h"
+#include "structs/hero.h"
 
 extern int flyer_init_check_death_pal(char *);
 extern void DeleteMoby(void *);
@@ -29,8 +30,6 @@ extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void flyer_tick_timers_pal(char *);
 extern unsigned char g_sound_state[];
-extern unsigned char g_hero_state[];
-typedef struct { char pad[0x249C]; char *target; } Hero3173;
 extern char *g_launch_path_table[];
 #define FI(p,o) (*(int *)((p)+(o)))
 #define FF(p,o) (*(float *)((p)+(o)))
@@ -173,7 +172,7 @@ void path_walker_update_pal(char *self)
         height=1.75f;
         FF(self,0x48)=height;
         for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,FF(vars,0x2B0),1,1.0f,0,1,0);
-        if (((Hero3173 *)g_hero_state)->target==self) moby_set_state(self,9,-1);
+        if (g_hero.damage_source_moby==self) moby_set_state(self,9,-1);
         if (vec_distance_xy(self+0x10,FP(vars,0x240)+0x10)>1.3f && (float)FU(self,0x96)>120.0f) {
             if (FB(self,0x43)) anim_start_blended_pal(self,0,0,12);
             moby_set_state(self,5,-1);

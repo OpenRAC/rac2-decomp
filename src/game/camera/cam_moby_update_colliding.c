@@ -1,6 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct CamMoby2Vars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ f32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x2E];
+    /* 0x5E */ u8 unk_5E;
+} CamMoby2Vars;
+
 extern void path_apply_move_step_copy(void *);
 extern int moby_push_away_from_hit(void *);
 extern void vec_scale_to_length(float, void *, void *);
@@ -28,14 +36,14 @@ int cam_moby_update_colliding(Moby *object)
     float scaled[4];
     float correction[4];
     float length;
-    char *state = object->pvars;
+    CamMoby2Vars *state = object->pvars;
     char *orientation;
     float distance, step, factor;
     int sound;
 
     path_apply_move_step_copy(object);
     if (moby_push_away_from_hit(object)) {
-        orientation = state + 0x10;
+        orientation = (char *)state + 0x10;
         vec_scale_to_length(1.0f, g_coll_hit_normal, g_coll_hit_normal);
         FastVecCross(delta, g_coll_hit_normal, state);
         coll_clamp_movement_vector(object, orientation, delta);
@@ -53,17 +61,17 @@ int cam_moby_update_colliding(Moby *object)
                 vec_scale_to_length(length, state, state);
                 FastVecCross(correction, state, g_coll_hit_normal);
                 factor = FastVecLength(correction) * -0.5f;
-                factor /= *(float *)(state + 0x2C);
+                factor /= state->unk_2C;
                 vec_set_direction_with_complement(correction, correction, factor);
                 quaternion_nlerp(orientation, orientation, correction, 0.1f);
             }
             if (math_fabs(distance) >= 0.033333335f) {
-                if (*(u8 *)(state + 0x5E) != 0xFF)
-                    sound = PlayMobySound(*(u8 *)(state + 0x5E), 0, object);
+                if (state->unk_5E != 0xFF)
+                    sound = PlayMobySound(state->unk_5E, 0, object);
                 else
                     sound = snd_play_from_global_bank(8, 0, object);
                 if (sound != -1)
-                    snd_set_voice_offset(sound, state + 0x20);
+                    snd_set_voice_offset(sound, (char *)state + 0x20);
             }
         } else {
             reflect_vector(state, state, g_coll_hit_normal);

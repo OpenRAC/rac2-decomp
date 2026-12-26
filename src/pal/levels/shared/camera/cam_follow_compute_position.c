@@ -2,8 +2,7 @@
 /* func_PAL_L00_004266C8, the PAL copy of func_L00_004212B8: the same C, where the 15 and 16 frame limits
    become 12 and 13 and the timers are scaled by (D * 5 + 2) / 6. */
 #include "common.h"
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; float f[0x980]; } Hero;
-extern char g_hero_state[];
+#include "structs/hero.h"
 typedef struct {
     float base[4];
     float a10[4];
@@ -63,7 +62,7 @@ void cam_follow_compute_position_pal(char *moby, void *out)
     char *proj;
     int use_stored;
     float dist;
-    if (((Hero *)g_hero_state)->h[0x348 / 2] != 0 || g_hero_locked_flag != 0 || (ctl->hEE != 0 && ((Hero *)g_hero_state)->h[0x34E / 2] != 0)) {
+    if (g_hero.magnet_mode != 0 || g_hero_locked_flag != 0 || (ctl->hEE != 0 && g_hero.air_frames != 0)) {
         ctl->hEC = 0xC;
         ctl->fD6 = 1;
         ctl->hEE = 1;
@@ -97,7 +96,7 @@ void cam_follow_compute_position_pal(char *moby, void *out)
     }
     axis = cam + 0x30;
     hero_copy_vector_to_out(moby, move_vec);
-    if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x74) {
+    if (g_hero.state.current == HERO_STATE_FATAL_FALL) {
         FastVecScale(out, axis, FastVecDot(ctl, axis));
         FastVecSub(ctl, ctl, out);
         FastVecScale(out, axis, FastVecDot(axis, ctl->a60));
@@ -118,10 +117,10 @@ void cam_follow_compute_position_pal(char *moby, void *out)
     } else {
         switch (ctl->st) {
         case 2:
-            if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x11
-                || (((Hero *)g_hero_state)->b[0x49E] != 0 && ((Hero *)g_hero_state)->f[0x31C / 4] > 0.2f)) {
+            if (g_hero.state.current == HERO_STATE_WALL_JUMP
+                || (g_hero.past_jump_apex != 0 && g_hero.ground_distance > 0.2f)) {
                 u16 t;
-                if (((Hero *)g_hero_state)->i[0x2294 / 4] != 0x11) {
+                if (g_hero.state.current != HERO_STATE_WALL_JUMP) {
                     dist = cam_compute_signed_angle_to_point(moby, ctl->rB0);
                     if (!(dist < g_cam_follow_distance_min) && !(g_cam_follow_distance_max < dist))
                         goto next;
@@ -133,7 +132,7 @@ void cam_follow_compute_position_pal(char *moby, void *out)
             }
         next:
             use_stored = 0;
-            if (((Hero *)g_hero_state)->h[0x34C / 2] != 0 && (((Hero *)g_hero_state)->b[0x49E] == 0 || ((Hero *)g_hero_state)->h[0x4AE / 2] >= 0x10)) {
+            if (g_hero.frames_off_ground != 0 && (g_hero.past_jump_apex == 0 || g_hero.past_apex_frames >= 0x10)) {
                 use_stored = 1;
             } else {
                 if (cam_resolve_position(tmp, 1) != 1)

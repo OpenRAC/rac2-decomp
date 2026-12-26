@@ -2,6 +2,21 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PartVars {
+    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x48 */ s32 unk_48;
+} PartVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawObjectSpriteEffectsVars {
+    /* 0x00 */ u8 pad_00[0x44];
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ u8 pad_48[0x10];
+    /* 0x58 */ s32 alpha;
+} DrawObjectSpriteEffectsVars;
+
 extern void vec_scale_to_length(float *, float *, float);
 extern char g_spark_records[];
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -16,7 +31,7 @@ void part_update_orbiting_sparks_pal(Moby *owner)
     char *other = (char *)(address + 0x20);
     int remaining = 99;
     char *base = (char *)address;
-    char *data = owner->pvars;
+    PartVars *data = owner->pvars;
     do {
         if (*(char **)(position + 0x24) == owner) {
             matrix_mul_vec3(position, base, owner->rot_rows);
@@ -25,7 +40,7 @@ void part_update_orbiting_sparks_pal(Moby *owner)
             *(float *)(position + 0x20) += 0.75398237f;
             if (*(float *)(position + 0x20) >= 6.2831854820251465f) {
                 *(int *)(position + 0x24) = 0;
-                --*(int *)(data + 0x48);
+                --data->unk_48;
             }
         }
         base += 0x40;
@@ -46,17 +61,17 @@ extern void DrawAndReleaseObjectParticles(char *);
 /* Draws the glow, sparkle and particle effects of the object. */
 void DrawObjectSpriteEffects_pal(Moby *obj)
 {
-    char *data;
+    DrawObjectSpriteEffectsVars *data;
     float fraction;
     char *position;
 
     data = obj->pvars;
     if ((unsigned char)(obj->state - 2) < 2) {
-        position = data + 0x30;
-        fraction = IntToFloat(*(int *)(data + 0x44)) / IntToFloat(0x11);
-        gfx_draw_facing_sprite(position, 0x204080, *(int *)(data + 0x58),
+        position = (char *)data + 0x30;
+        fraction = IntToFloat(data->unk_44) / IntToFloat(0x11);
+        gfx_draw_facing_sprite(position, 0x204080, data->alpha,
                        math_ease_out_quad(1.0f - fraction) * 0.75f, (char *)0x2E, 1,
-                       data + 0x20, 0.0f);
+                       (char *)data + 0x20, 0.0f);
     }
     DrawParticleGlows(obj);
     gfx_draw_facing_sprite_near_cam(obj->position, 0x7F7F7F, math_random_int_range(0x20, 0x40), 0.125f, 0.0f, 0xB, 2, 0.3f);

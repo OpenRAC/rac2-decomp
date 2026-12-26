@@ -3,6 +3,7 @@
    calls, which keeps the 0.3f limit in a local beside turnRate. */
 
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct {
     u8 pad[0x80];
@@ -38,7 +39,6 @@ extern s32 g_player_bolts[] MACRO_ADDR;
 extern u8 g_level_flag_byte;
 extern u8 g_item_slot_to_record[];
 extern s32 g_pad_held_flags;
-extern u8 g_hero_position[], g_hero_target_point[];
 extern u8 g_action_table[];
 extern u8 g_cutscene_vars[];
 extern u8 *g_swamp_patrol_positions[] MACRO_ADDR;
@@ -134,7 +134,7 @@ void item_vendor_update_pal(PurchaseMoby *moby)
         }
         break;
     case 1:
-        if (IsPointInCuboid(g_hero_position, *(s32 *)(state + 0x120)) && req_push_queue(g_cutscene_vars, 0x27)) {
+        if (IsPointInCuboid(&g_hero.motion, *(s32 *)(state + 0x120)) && req_push_queue(g_cutscene_vars, 0x27)) {
             level_apply_index_for_key(moby);
             req_launch_queued(g_cutscene_vars);
             moby_set_state(moby, 2, -1);
@@ -237,16 +237,16 @@ remove_self:
     active = 0;
     if (!moby->animation) {
         active = 1;
-        if (vec_distance_xy(moby->position, g_hero_position) < 8.0f &&
-            FastDiffRots(moby->yaw, fast_arc_tan(((HeroView *)(g_hero_position - 0x80))->position[0] - moby->position[0],
-                                                   ((HeroView *)(g_hero_position - 0x80))->position[1] - moby->position[1])) < 1.5707965f) {
-            if (0.01f < FastVecLength(g_hero_position + 0x90))
+        if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f &&
+            FastDiffRots(moby->yaw, fast_arc_tan(((HeroView *)(((char *)&g_hero + 0x80) - 0x80))->position[0] - moby->position[0],
+                                                   ((HeroView *)(((char *)&g_hero + 0x80) - 0x80))->position[1] - moby->position[1])) < 1.5707965f) {
+            if (0.01f < FastVecLength(g_hero.motion.displacement))
                 *(s32 *)(state + 0x114) = 100;
             else
                 fast_dec_word_timer(state + 0x114);
         } else if (*(s32 *)(state + 0x114)) {
             *(s32 *)(state + 0x114) = 0;
-            qcopy(state + 0x100, g_hero_target_point);
+            qcopy(state + 0x100, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(state + 0x118)) {
             *(s32 *)(state + 0x118) = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
@@ -255,7 +255,7 @@ remove_self:
             FastVecAdd(state + 0x100, state + 0x100, moby->position);
         }
         if (*(s32 *)(state + 0x114)) {
-            qcopy(target, g_hero_target_point);
+            qcopy(target, g_hero.motion.body_center);
             turn_rate = 0.04f;
             turn_limit = 0.3f;
         } else {

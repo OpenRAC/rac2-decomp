@@ -43,7 +43,7 @@ unsigned char *feltzin_shot_create_pal(void *position, void *direction, int valu
             object->scale *= g_projectile_scale_b;
         else
             object->scale *= g_projectile_scale_a;
-        object->flags |= 0x100;
+        object->flags |= MOBY_OWN_MATRIX;
         qcopy(object->position, position);
         vec_scale_to_length(state, direction, speed);
         vec_scale_to_length(object->rot_rows, state, 1.0f);

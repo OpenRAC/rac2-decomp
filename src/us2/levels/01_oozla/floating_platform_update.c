@@ -2,6 +2,19 @@
 /* func_US2_L01_003DAD3C, the USA v2.00 copy of func_L01_003D98E0: the same C, where the snap-back to the attached object moves ahead of the switch, also fires when its state field 0x20 is zero, raises the height only below 0xB8 - 0.2, and clears 0xC4 before re-entering mode 1. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FloatingPlatformUpdateVars {
+    /* 0x00 */ u8 pad_00[0x90];
+    /* 0x90 */ f32 rotation_b[4];
+    /* 0xA0 */ u8 pad_A0[0x10];
+    /* 0xB0 */ f32 unk_B0[4];
+    /* 0xC0 */ s32 unk_C0;
+    /* 0xC4 */ s32 timer;
+    /* 0xC8 */ void *attached;
+} FloatingPlatformUpdateVars;
+
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height(void);
@@ -34,15 +47,6 @@ typedef struct {
     u8 pad40[0x40];
 } AnchorRecord;
 extern AnchorRecord *g_swamp_patrol_positions;
-typedef struct {
-    u8 pad00[0x80];
-    Vec position;
-    u8 pad90[0x33C - 0x90];
-    u8 *platform;
-    u8 pad340[0x34E - 0x340];
-    s16 mode;
-} HeroView;
-extern u8 g_hero_state[];
 extern char g_str_swing_debug_format[];
 extern float g_swing_object_scale __attribute__((sda));
 extern float g_swing_tilt_accel __attribute__((sda));
@@ -70,7 +74,7 @@ extern float g_swing_rise_speed __attribute__((sda));
 void floating_platform_update_us2(Moby *m)
 {
     Vec old_pos,old_rot,anchor,target,delta,prev_rot,prev_pos,out;
-    u8 *s=m->pvars;
+    FloatingPlatformUpdateVars *s=m->pvars;
     Moby *other;
     u8 *cursor;
     float height;
@@ -80,13 +84,13 @@ void floating_platform_update_us2(Moby *m)
     height=level_get_water_height();
     if(m->state!=0) {
         Moby *attached;
-        if(*(float *)(s+0xB8)+5.0f<height) return;
-        attached=*(u8 **)(s+0xC8);
+        if(s->unk_B0[2]+5.0f<height) return;
+        attached=s->attached;
         if(attached!=0 && (attached->behavior>=7 || *(float *)(attached->pvars+0x20)==0.0f)) {
-            m->position[0]=*(float *)(s+0xB0);
-            m->position[1]=*(float *)(s+0xB4);
-            if(m->position[2]<*(float *)(s+0xB8)-0.2f) m->position[2]=*(float *)(s+0xB8);
-            *(int *)(s+0xC4)=0;
+            m->position[0]=s->unk_B0[0];
+            m->position[1]=s->unk_B0[1];
+            if(m->position[2]<s->unk_B0[2]-0.2f) m->position[2]=s->unk_B0[2];
+            s->timer=0;
             moby_set_state(m,1,-1);
             return;
         }
@@ -94,43 +98,43 @@ void floating_platform_update_us2(Moby *m)
     switch(m->state) {
     case 0:
         if(0.0f<height) {
-            if(*(int *)(s+0xC0)==-1) {
+            if(s->unk_C0==-1) {
                 STUB_printf(g_str_swing_debug_format,m->oclass,m->uid);
-                *(int *)(s+0xC8)=0;
+                *(int *)&s->attached=0;
                 DeleteMoby(m);
                 return;
             }
-            *(u8 **)(s+0xC8)=g_moby_l01_table+(*(int *)(s+0xC0)<<8);
-            qcopy(s+0x90,m->rot);
-            qzero(s+0xA0);
-            qcopy(s+0xB0,m->position);
+            s->attached=g_moby_l01_table+(s->unk_C0<<8);
+            qcopy(s->rotation_b,m->rot);
+            qzero((u8 *)s+0xA0);
+            qcopy(s->unk_B0,m->position);
             moby_set_state(m,1,-1);
         }
         break;
     case 1: {
         float limit,secondary;
-        qcopy(anchor,g_swamp_patrol_positions[*(int *)(*(u8 **)(*(u8 **)(s+0xC8)+0x68)+0x2CC)].position);
+        qcopy(anchor,g_swamp_patrol_positions[*(int *)(*(u8 **)(((u8 *)s->attached)+0x68)+0x2CC)].position);
         anchor[2]=m->position[2];
-        vec_scale_to_length(target,*(u8 **)(s+0xC8)+0xC0,5.0f);
-        FastVecAdd(target,target,*(u8 **)(s+0xC8)+0x10);
-        if(((HeroView *)g_hero_state)->mode==0 && ((HeroView *)g_hero_state)->platform==m) {
+        vec_scale_to_length(target,((u8 *)s->attached)+0xC0,5.0f);
+        FastVecAdd(target,target,((u8 *)s->attached)+0x10);
+        if(g_hero.air_frames==0 && g_hero.ground_moby==m) {
             float dot_x,dotY,y,x,scale;
-            FastVecSub(delta,((HeroView *)g_hero_state)->position,m->position);
+            FastVecSub(delta,*(Vec *)&g_hero.motion,m->position);
             dot_x=FastVecDot(delta,m->rot_rows);
             dotY=FastVecDot(delta,m->rot_rows[1]);
             scale=g_swing_object_scale;
             y=-scale*dotY;
             x=scale*dot_x;
-            *(Quad *)prev_rot=*(Quad *)(s+0x90);
+            *(Quad *)prev_rot=*(Quad *)s->rotation_b;
             *(Quad *)prev_pos=*(Quad *)m->position;
-            math_approach_with_velocity((float *)(s+0x90),y,(float *)(s+0xA0),g_swing_tilt_accel*4.848137450608192e-06f,g_swing_tilt_max_speed,g_swing_tilt_damping*0.0002908882452175021f,0);
-            math_approach_with_velocity((float *)(s+0x94),x,(float *)(s+0xA4),g_swing_tilt_accel*4.848137450608192e-06f,g_swing_tilt_max_speed,g_swing_tilt_damping*0.0002908882452175021f,0);
-            mat_transform_offset_two_matrices(((HeroView *)g_hero_state)->position,out,m->position,prev_rot,s+0x90);
+            math_approach_with_velocity(s->rotation_b,y,(float *)((u8 *)s+0xA0),g_swing_tilt_accel*4.848137450608192e-06f,g_swing_tilt_max_speed,g_swing_tilt_damping*0.0002908882452175021f,0);
+            math_approach_with_velocity(&s->rotation_b[1],x,(float *)((u8 *)s+0xA4),g_swing_tilt_accel*4.848137450608192e-06f,g_swing_tilt_max_speed,g_swing_tilt_damping*0.0002908882452175021f,0);
+            mat_transform_offset_two_matrices(*(Vec *)&g_hero.motion,out,m->position,prev_rot,s->rotation_b);
         } else {
-            math_approach_with_velocity((float *)(s+0x90),0.0f,(float *)(s+0xA0),g_swing_return_accel*4.848137450608192e-06f,g_swing_return_max_speed,g_swing_return_damping*0.0002908882452175021f,0);
-            math_approach_with_velocity((float *)(s+0x94),0.0f,(float *)(s+0xA4),g_swing_return_accel*4.848137450608192e-06f,g_swing_return_max_speed,g_swing_return_damping*0.0002908882452175021f,0);
-            other=*(u8 **)(s+0xC8);
-            if(other!=0 && other->state!=0xFE && other->state!=0xFD && other->behavior>=2) {
+            math_approach_with_velocity(s->rotation_b,0.0f,(float *)((u8 *)s+0xA0),g_swing_return_accel*4.848137450608192e-06f,g_swing_return_max_speed,g_swing_return_damping*0.0002908882452175021f,0);
+            math_approach_with_velocity(&s->rotation_b[1],0.0f,(float *)((u8 *)s+0xA4),g_swing_return_accel*4.848137450608192e-06f,g_swing_return_max_speed,g_swing_return_damping*0.0002908882452175021f,0);
+            other=s->attached;
+            if(other!=0 && other->state!=MOBY_FREE && other->state!=MOBY_DELETED && other->behavior>=2) {
                 float dist,dist2;
                 FastVecSub(delta,m->position,other->position);
                 dist=FastVecLength(delta);
@@ -144,7 +148,7 @@ void floating_platform_update_us2(Moby *m)
                     else if(falloff<0.0f) falloff=0.0f;
                     vec_scale_to_length(delta,delta,dist*falloff);
                     clamp_vector_length(delta,delta,g_swing_pull_time_b*(1.0f/60.0f));
-                    anchor_distance=vec_distance_xy(*(u8 **)(s+0xC8)+0x10,anchor);
+                    anchor_distance=vec_distance_xy(((u8 *)s->attached)+0x10,anchor);
                     FastVecSub(prev_rot,m->position,anchor);
                     d=FastVecLength(prev_rot)-anchor_distance;
                     d=d/math_fabs(d);
@@ -155,14 +159,14 @@ void floating_platform_update_us2(Moby *m)
                 }
             }
         }
-        FastVecSub(delta,s+0xB0,m->position);
-        fieldD8=(float *)(s+0xD8);
+        FastVecSub(delta,s->unk_B0,m->position);
+        fieldD8=(float *)((u8 *)s+0xD8);
         FastVecScale(delta,delta,g_swing_pull_scale);
-        field_dc=(float *)(s+0xDC); fieldD0=(float *)(s+0xD0);
+        field_dc=(float *)((u8 *)s+0xDC); fieldD0=(float *)((u8 *)s+0xD0);
         clamp_vector_length(delta,delta,g_swing_pull_time_a*(1.0f/60.0f));
-        fieldD4=(float *)(s+0xD4);
+        fieldD4=(float *)((u8 *)s+0xD4);
         FastVecAdd(m->position,m->position,delta);
-        limit=vec_distance_xy(m->position,*(u8 **)(s+0xC8)+0x10);
+        limit=vec_distance_xy(m->position,((u8 *)s->attached)+0x10);
         secondary=vec_distance_xy(m->position,target);
         limit=limit<secondary?limit:secondary;
         cursor=0;
@@ -172,7 +176,7 @@ void floating_platform_update_us2(Moby *m)
             FastVecSub(delta,m->position,cursor+0x10);
             dist=FastVecLength(delta);
             if(dist<g_swing_outer_push_radius) {
-                dist2=vec_distance_xy(cursor+0x10,*(u8 **)(s+0xC8)+0x10);
+                dist2=vec_distance_xy(cursor+0x10,((u8 *)s->attached)+0x10);
                 secondary=vec_distance_xy(m->position,target);
                 dist2=dist2<secondary?dist2:secondary;
                 dist=g_swing_outer_push_radius-dist;
@@ -212,14 +216,14 @@ void floating_platform_update_us2(Moby *m)
         m->position[2]=height;
         math_update_wrapped_angle_offset(m,fieldD8,field_dc,0.08f,0.008726648055016994f,-1.0f);
         moby_scale_owner_words_by_angles(m,fieldD0,fieldD4,0.04363323748111725f,0.007272206246852875f,0.00901753549f);
-        m->rot[0]=FastAddRotations(*(float *)(s+0x90),m->rot[0]);
-        m->rot[1]=FastAddRotations(*(float *)(s+0x94),m->rot[1]);
+        m->rot[0]=FastAddRotations(s->rotation_b[0],m->rot[0]);
+        m->rot[1]=FastAddRotations(s->rotation_b[1],m->rot[1]);
         platform_sink_when_hit(m);
         break;
     }
     case 2:
         if(height-g_swing_sink_height_limit<m->position[2]) m->position[2]-=g_swing_sink_speed*(1.0f/60.0f);
-        if(fast_dec_word_timer(s+0xC4)) moby_set_state(m,3,-1);
+        if(fast_dec_word_timer(&s->timer)) moby_set_state(m,3,-1);
         break;
     case 3:
         if(m->position[2]<height) {
@@ -242,6 +246,6 @@ void floating_platform_update_us2(Moby *m)
     if(m->position[2]>1013.0f) m->position[2]=1013.0f;
     if(m->state!=2) {
         FastVecSub(anchor,m->position,old_pos);
-        mat_combine_and_store(s+0x50,anchor,old_rot,m->rot);
+        mat_combine_and_store((u8 *)s+0x50,anchor,old_rot,m->rot);
     }
 }

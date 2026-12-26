@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 extern int ref_L00_00312060_01;
 
@@ -129,8 +131,6 @@ extern int g_reward_slot_index __attribute__((sda));
 extern int g_current_map_index;
 extern short g_default_base_reward __attribute__((sda));
 extern RewardMoby *g_reward_moby_slots[2];
-typedef struct { unsigned char pad[0x80]; float position[4]; unsigned char pad90[0x2204]; int state; unsigned char pad2298[0x1C]; unsigned char mode; unsigned char pad22B5[13]; unsigned char option; } PlayerReward;
-extern PlayerReward g_hero_state;
 typedef struct { unsigned char pad[12]; int earned, reserve, extra; unsigned char pad18[26]; unsigned char multiplier; } RewardState;
 extern RewardState g_player_stats MACRO_ADDR;
 extern int g_reward_counts[];
@@ -171,7 +171,7 @@ void SetDeathBits(RewardMoby *moby, int flags, int arg)
     }
     count = moby->count;
     for (slot = 1; slot >= 0; slot--) if (moby == g_reward_moby_slots[slot]) break;
-    if ((count || g_reward_slot_index != -1) && (unsigned)(g_hero_state.mode - 1) >= 2) {
+    if ((count || g_reward_slot_index != -1) && (unsigned)(g_hero.vehicle_mode - 1) >= 2) {
         bonus = (g_player_stats.reserve + 49) / 50;
         if (g_reward_slot_index != -1 && slot < 0) {
             unsigned short base = g_base_reward_table[g_reward_slot_index];
@@ -234,8 +234,8 @@ void SetDeathBits(RewardMoby *moby, int flags, int arg)
     if (g_reward_slot_index == -1) bolts *= multiplier;
     bolts += extra;
     dropflags = flags & 0x100 ? 5 : 1;
-    if (g_hero_state.option || (flags & 0x200)) dropflags |= 2;
-    if (g_hero_state.state == 16 && fast_vec_dist(g_hero_state.position, moby->position) < 4.0f) dropflags |= 2;
+    if (g_hero.quick_drops || (flags & 0x200)) dropflags |= 2;
+    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP && fast_vec_dist(g_hero.motion.pos, moby->position) < 4.0f) dropflags |= 2;
     if (flags & 0x400) dropflags |= 0x10;
     dropflags |= 8;
     if (g_hero_health_percent <= 99) dropflags |= 2;
@@ -269,13 +269,13 @@ extern float IntToFloat(int);
 extern Quadword ref_L00_002A7470_00[];
 
 /* Starts an animation on an object, blending into it over some frames, or switching at once if there are none. */
-void anim_start_blended(unsigned char *object, int animation, int frame, int rate)
+void anim_start_blended(Moby *object, int animation, int frame, int rate)
 {
     int count;
     int slot;
     float reciprocal;
 
-    count = (*(Model **)(object + 0x24))->anims[animation][0x10];
+    count = (((Model *)object->pclass))->anims[animation][0x10];
     if (frame >= count)
         frame = count - 1;
 
@@ -284,29 +284,29 @@ void anim_start_blended(unsigned char *object, int animation, int frame, int rat
         return;
     }
 
-    if (0.025f < *(float *)(object + 0x44) ||
-        *(unsigned int *)(object + 0x50) != 0 ||
-        *(unsigned int *)(object + 0x54) != 0) {
+    if (0.025f < object->anim_time ||
+        (unsigned int)object->anim_slots != 0 ||
+        *(unsigned int *)((unsigned char *)object + 0x54) != 0) {
         slot = moby_alloc_object_slot(object);
         if (slot >= 0) {
             func_002A2450(object, slot | 0x300);
-            qcopy(&ref_L00_002A7470_00[slot], object + 0x80);
-            if (object[0x42] != 0xFF)
-                object[0xA9] = object[0x42];
-            object[0x42] = 0xFF;
-            object[0x40] = slot;
+            qcopy(&ref_L00_002A7470_00[slot], object->unk_80);
+            if (object->seq != 0xFF)
+                object->unk_A9 = object->seq;
+            object->seq = 0xFF;
+            object->frame = slot;
         }
     }
 
-    object[0x41] = frame;
-    object[0x43] = animation;
+    object->next_frame = frame;
+    object->next_seq = animation;
     update_moby_animation_state(object);
-    *(float *)(object + 0x48) = 1.0f;
+    object->anim_speed = 1.0f;
     reciprocal = 1.0f / IntToFloat(rate);
-    *(unsigned int *)(object + 0x44) = 0;
-    object[0x60] &= 0xFD;
-    *(float *)(object + 0x4C) = reciprocal;
-    object[0x6C] = (*(Model **)(object + 0x24))->anims[animation][0x11];
+    object->anim_time = 0;
+    object->anim_flags &= 0xFD;
+    object->blend_rate = reciprocal;
+    object->loop_sound = (((Model *)object->pclass))->anims[animation][0x11];
 }
 
 typedef struct {

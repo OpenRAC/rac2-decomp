@@ -1,6 +1,68 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FollowerVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ u8 unk_34;
+    /* 0x35 */ u8 pad_35[0x47];
+    /* 0x7C */ f32 unk_7C;
+    /* 0x80 */ s32 unk_80;
+    /* 0x84 */ f32 unk_84;
+    /* 0x88 */ f32 unk_88;
+    /* 0x8C */ f32 unk_8C;
+    /* 0x90 */ f32 unk_90;
+    /* 0x94 */ s32 unk_94;
+    /* 0x98 */ u16 unk_98;
+    /* 0x9A */ u8 pad_9A[0x2];
+    /* 0x9C */ f32 unk_9C;
+    /* 0xA0 */ u8 pad_A0[0x8];
+    /* 0xA8 */ s32 unk_A8;
+    /* 0xAC */ u8 pad_AC[0x174];
+    /* 0x220 */ f32 unk_220[4];
+    /* 0x230 */ u8 pad_230[0x1C];
+    /* 0x24C */ s32 unk_24C;
+    /* 0x250 */ u8 pad_250[0x4];
+    /* 0x254 */ s32 unk_254;
+    /* 0x258 */ s32 unk_258;
+    /* 0x25C */ u8 pad_25C[0x10];
+    /* 0x26C */ s32 unk_26C;
+    /* 0x270 */ s32 unk_270;
+    /* 0x274 */ s32 unk_274;
+    /* 0x278 */ u8 pad_278[0x30];
+    /* 0x2A8 */ f32 unk_2A8;
+    /* 0x2AC */ s32 unk_2AC;
+    /* 0x2B0 */ u8 pad_2B0[0x8C];
+    /* 0x33C */ s32 unk_33C;
+} FollowerVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct NotakEffectGroupVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 unk_14;
+    /* 0x15 */ u8 pad_15[0x3];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u8 pad_1C[0xC];
+    /* 0x28 */ s32 cuboid_index;
+    /* 0x2C */ f32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x4];
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ s32 sound;
+} NotakEffectGroupVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct NotakObjectRingVars {
+    /* 0x00 */ u8 pad_00[0x120];
+    /* 0x120 */ f32 unk_120;
+    /* 0x124 */ f32 unk_124;
+    /* 0x128 */ f32 unk_128;
+} NotakObjectRingVars;
+
+
 
 extern char *g_moby_l06_table __attribute__((sda));
 
@@ -19,11 +81,6 @@ extern int moby_apply_damage_to_object(char *, char *, int);
 extern void trigger_linked_object(char *);
 extern void math_update_wrapped_angle_offset(char *, char *, char *, float, float, float);
 extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, float, float);
-typedef struct {
-    char pad00[0x1830]; unsigned char *player;
-    char pad1834[0xA60]; int mode;
-} ControllerGlobals;
-extern ControllerGlobals g_hero_state;
 extern char g_effect_target_records[], g_hero_l06_position[];
 extern char g_effect_items[], g_effect_models[], g_effect_data[], g_effect_aux_buffer[], g_effect_more_data[];
 extern int g_effect_group_counts[] SDATA(D_L06_001B1858);
@@ -49,7 +106,7 @@ void actor_alert_group(Moby *moby)
     u8 *id_cursor;
     u8 *id_list;
 
-    if (moby->group == 0xFF)
+    if (moby->group == MOBY_NO_GROUP)
         return;
     id_list = g_group_l06_id_lists[moby->group];
     if (id_list == 0)
@@ -146,7 +203,7 @@ void notak_enemy_update(Moby *moby)
         F(0x328) = math_random_angle();
         if (I(0x214) != 0) {
             moby->collision = 0;
-            moby->flags = (moby->flags | 0x41) & 0xEFFF;
+            moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             moby_set_state((char *)moby, 9, 4);
             if (moby->next_seq != 10)
                 anim_start_blended((char *)moby, 10, 0, 0);
@@ -188,7 +245,7 @@ void actor_alert_group_and_markers(Moby *moby)
     u8 *id_cursor;
     u8 *id_list;
 
-    if (moby->group == 0xFF)
+    if (moby->group == MOBY_NO_GROUP)
         return;
     id_list = g_group_l06_id_lists[moby->group];
     if (id_list == 0)
@@ -375,19 +432,19 @@ void object_ring_spin_update(Moby *moby)
     float axes[12];
     float v0[4];
     float v1[4];
-    char *vars = moby->pvars;
-    char *point_ptr = vars + 0xA0;
-    char *obj_ptr = vars + 0x80;
+    NotakObjectRingVars *vars = moby->pvars;
+    char *point_ptr = (char *)vars + 0xA0;
+    char *obj_ptr = (char *)vars + 0x80;
     char *center = moby->position;
     float step = 0.000290888245f;
     float one = 1.0f;
     float two = 2.0f;
     int i;
 
-    *(float *)(vars + 0x120) = func_32E5D0(*(float *)(vars + 0x120), g_ring_spin_speed_x * step);
-    *(float *)(vars + 0x124) = func_32E5D0(*(float *)(vars + 0x124), g_ring_spin_speed_y * step);
-    *(float *)(vars + 0x128) = func_32E5D0(*(float *)(vars + 0x128), g_ring_spin_speed_z * step);
-    func_32DE28(axes, vars + 0x120);
+    *(float *)((char *)vars + 0x120) = func_32E5D0(vars->unk_120, g_ring_spin_speed_x * step);
+    *(float *)((char *)vars + 0x124) = func_32E5D0(vars->unk_124, g_ring_spin_speed_y * step);
+    vars->unk_128 = func_32E5D0(vars->unk_128, g_ring_spin_speed_z * step);
+    func_32DE28(axes, &vars->unk_120);
     for (i = 7; i >= 0; i--) {
         func_32DA88(v0, point_ptr, axes);
         point_ptr += 0x10;
@@ -405,89 +462,89 @@ void object_ring_spin_update(Moby *moby)
 /* Sets up the path follower the first time, then handles its hits and keeps its turning in step. */
 int follower_init_and_check_hits(Moby *moby)
 {
-    char *vars = moby->pvars;
+    FollowerVars *vars = moby->pvars;
     int hit_result, old_mode;
     if (moby->state == 0) {
-        if ((g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80) && *(int *)(vars + 0x33C)) return 1;
-        *(int *)(vars + 0x2AC) = 0;
+        if ((g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80) && vars->unk_33C) return 1;
+        vars->unk_2AC = 0;
         moby->flags |= 0x800;
-        *(int *)(vars + 0x254) = -1;
-        *(int *)(vars + 0xA8) = 3;
-        vars[0x70] = 7; vars[0x71] = 5; vars[0x72] = 6; vars[0x76] = 6; vars[0x77] = 6;
-        *(float *)(vars + 0x7C) = 0.10000000894f;
-        *(int *)(vars + 0x80) = 0;
-        *(float *)(vars + 0x84) = 0.00416666688398f;
-        *(float *)(vars + 0x88) = 0.00833333376795f;
-        *(float *)(vars + 0x8C) = 0.00416666688398f;
-        *(float *)(vars + 0x90) = 2.5f; *(int *)(vars + 0x94) = 0;
-        *(float *)(vars + 0x9C) = .4f;
-        vars[0xCC] = 4; vars[0xCD] = 8; vars[0xCE] = 4; vars[0xCF] = 8;
-        vars[0xD2] = 4; vars[0xD3] = 8; vars[0xD4] = 0; vars[0xD6] = 1;
-        *(float *)(vars + 0x2A8) = *(unsigned char *)(vars + 0x34);
-        vars[0x28] = 3;
-        *(int *)(vars + 0x30) = 0; *(int *)(vars + 0x258) = 0; *(int *)(vars + 0x26C) = 0;
-        qzero(vars + 0x230);
-        qcopy(vars + 0x220, g_path_list[*(int *)(vars + 0x274)] + 0x10);
+        vars->unk_254 = -1;
+        vars->unk_A8 = 3;
+        ((char *)vars)[0x70] = 7; ((char *)vars)[0x71] = 5; ((char *)vars)[0x72] = 6; ((char *)vars)[0x76] = 6; ((char *)vars)[0x77] = 6;
+        vars->unk_7C = 0.10000000894f;
+        vars->unk_80 = 0;
+        vars->unk_84 = 0.00416666688398f;
+        vars->unk_88 = 0.00833333376795f;
+        vars->unk_8C = 0.00416666688398f;
+        vars->unk_90 = 2.5f; vars->unk_94 = 0;
+        vars->unk_9C = .4f;
+        ((char *)vars)[0xCC] = 4; ((char *)vars)[0xCD] = 8; ((char *)vars)[0xCE] = 4; ((char *)vars)[0xCF] = 8;
+        ((char *)vars)[0xD2] = 4; ((char *)vars)[0xD3] = 8; ((char *)vars)[0xD4] = 0; ((char *)vars)[0xD6] = 1;
+        vars->unk_2A8 = vars->unk_34;
+        ((char *)vars)[0x28] = 3;
+        vars->unk_30 = 0; vars->unk_258 = 0; vars->unk_26C = 0;
+        qzero((char *)vars + 0x230);
+        qcopy(vars->unk_220, g_path_list[vars->unk_274] + 0x10);
         moby_set_state((char *)moby, 1, 0);
         if (moby->next_seq != 1) anim_start_blended((char *)moby, 1, 0, 0);
         moby->update_dist = 0x80; moby->draw_dist = 0x80;
-        path_l01_compute_segment_lengths(g_path_list[*(int *)(vars + 0x274)]);
-        path_l01_compute_segment_lengths(g_path_list[*(int *)(vars + 0x270)]);
-        FastMemSet(vars + 0x2B0, 0, 0x80);
+        path_l01_compute_segment_lengths(g_path_list[vars->unk_274]);
+        path_l01_compute_segment_lengths(g_path_list[vars->unk_270]);
+        FastMemSet((char *)vars + 0x2B0, 0, 0x80);
     }
-    *(int *)(vars + 0x258) = actor_choose_path_goal((char *)moby);
-    moby->scale = *(float *)(moby->pclass + 0x24);
+    vars->unk_258 = actor_choose_path_goal((char *)moby);
+    moby->scale = moby->pclass->scale;
     old_mode = moby->behavior;
-    hit_result = moby_apply_damage_to_object((char *)moby, vars + 0x60, 0);
+    hit_result = moby_apply_damage_to_object((char *)moby, (char *)vars + 0x60, 0);
     if (hit_result) {
         trigger_linked_object((char *)moby);
         if (hit_result < 4) PlayMobySound(2, 0, (char *)moby);
-        if (old_mode == 1) *(int *)(vars + 0x24C) = math_random_int_range(300, 360);
+        if (old_mode == 1) vars->unk_24C = math_random_int_range(300, 360);
         if ((unsigned int)(hit_result - 4) < 2) moby_set_state((char *)moby, 8, -1);
     }
-    if (*(unsigned short *)(vars + 0x98) & 3) moby->collision = 0;
-    math_update_wrapped_angle_offset((char *)moby, vars + 0x280, vars + 0x284, .3f, .02327106148f, -1);
-    moby_scale_owner_words_by_angles((char *)moby, vars + 0x288, vars + 0x28C, .1047197655f, .005235988647f, .006108653265982866f);
+    if (vars->unk_98 & 3) moby->collision = 0;
+    math_update_wrapped_angle_offset((char *)moby, (char *)vars + 0x280, (char *)vars + 0x284, .3f, .02327106148f, -1);
+    moby_scale_owner_words_by_angles((char *)moby, (char *)vars + 0x288, (char *)vars + 0x28C, .1047197655f, .005235988647f, .006108653265982866f);
     return 0;
 }
 
 /* Runs a group of effect objects for the owner: sets them up, updates each step and hides them when the hero is too close. */
 void effect_group_update(Moby *moby)
 {
-    char *vars;
+    NotakEffectGroupVars *vars;
     Context context;
     float position[4];
     int count, id, allowed;
-    unsigned char *player = g_hero_state.player;
-    if (player && *(short *)(player + 0xAA) == 0x45 /* moby class 69 */ && player[0x20] != 254 && player[0x20] != 253 && g_hero_state.mode == 49) return;
+    unsigned char *player = g_hero.ship_moby;
+    if (player && *(short *)(player + 0xAA) == 0x45 /* moby class 69 */ && player[0x20] != 254 && player[0x20] != 253 && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
     count = 1;
-    if (*(int *)(vars + 0x18) != -1) count = g_effect_group_counts[*(int *)(vars + 0x18)];
-    count += *(int *)(vars + 0x10);
+    if (vars->unk_18 != -1) count = g_effect_group_counts[vars->unk_18];
+    count += vars->unk_10;
     context.kind = 48; context.count = count;
     context.a = &g_effect_context_a; context.b = &g_effect_context_b;
     context.items = g_effect_items; context.models = g_effect_models; context.data = g_effect_data;
     context.states = g_effect_group_counts; context.aux = g_effect_aux_buffer; context.more = g_effect_more_data;
     context.update = effect_pool_clear; context.callback = gfx_add_draw_callback_third;
     context.owner = moby;
-    if (*(unsigned char *)(vars + 0x14) == 0 && *(int *)(vars + 0x18) != -1) {
-        char *firstTarget = g_effect_target_records + *(int *)(vars + 0x38) * 0x70;
+    if (vars->unk_14 == 0 && vars->unk_18 != -1) {
+        char *firstTarget = g_effect_target_records + vars->sound * 0x70;
         if (*(unsigned char **)(firstTarget + 0x88) != moby || *(unsigned char *)(firstTarget + 0x74) == 0)
-            *(int *)(vars + 0x38) = snd_start_in_slot(20, 4, (char *)moby);
+            vars->sound = snd_start_in_slot(20, 4, (char *)moby);
     } else {
-        id = *(int *)(vars + 0x38);
+        id = vars->sound;
         if (id != -1) {
             char *secondTarget = g_effect_target_records + id * 0x70;
             if (*(unsigned char **)(secondTarget + 0x88) == moby && *(unsigned char *)(secondTarget + 0x74)) snd_stop_voice(id);
         }
-        *(int *)(vars + 0x38) = -1;
+        vars->sound = -1;
     }
     switch (moby->state) {
     case 0:
         water_init_object(&context);
-        water_add_splash_entry((char *)moby, *(float *)(vars + 0x34));
-        if (*(int *)(vars + 0x28) != -1) {
+        water_add_splash_entry((char *)moby, vars->unk_34);
+        if (vars->cuboid_index != -1) {
             int alpha = 255;
 
             moby->update_dist = alpha;
@@ -498,20 +555,20 @@ void effect_group_update(Moby *moby)
         break;
     case 2:
         water_advance_controller_state(&context);
-        if (math_fabs(moby->position[2] - *(float *)(vars + 0x2C)) <= 2 && *(int *)(vars + 0x18) != -1)
-            math_step_value_toward_target(&moby->position[2], vars + 0x30, *(float *)(vars + 0x2C), .0016666667070239782f, .0016666667070239782f, .10000000894f);
+        if (math_fabs(moby->position[2] - vars->unk_2C) <= 2 && vars->unk_18 != -1)
+            math_step_value_toward_target(&moby->position[2], (char *)vars + 0x30, vars->unk_2C, .0016666667070239782f, .0016666667070239782f, .10000000894f);
         break;
     }
     water_update_ripple_patches(&context);
-    if (*(int *)(vars + 0x28) != -1 && !IsPointInCuboid(g_hero_l06_position, *(int *)(vars + 0x28))) {
+    if (vars->cuboid_index != -1 && !IsPointInCuboid(g_hero_l06_position, vars->cuboid_index)) {
         allowed = 1;
         if (*(int *)(g_hero_l06_position + 0x2C0)) {
             qcopy(position, g_hero_l06_position);
             position[2] = *(float *)vars;
-            if (IsPointInCuboid((char *)position, *(int *)(vars + 0x28))) allowed = 0;
+            if (IsPointInCuboid((char *)position, vars->cuboid_index)) allowed = 0;
         }
         if (allowed) {
-            for (id = *(int *)(vars + 0x10); id < context.count; ++id)
+            for (id = vars->unk_10; id < context.count; ++id)
                 *(short *)(context.items + id * 0x1190 + 0x1E) = 0;
         }
     }

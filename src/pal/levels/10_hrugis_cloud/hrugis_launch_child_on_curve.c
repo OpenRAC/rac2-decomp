@@ -2,10 +2,21 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef struct {
-    u8 pad[0x2C8];
-    u8 *child;
-} HrugisPathState;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct HrugisChildOnVars {
+    /* 0x00 */ u8 pad_00[0x260];
+    /* 0x260 */ f32 unk_260[4];
+    /* 0x270 */ f32 unk_270[4];
+    /* 0x280 */ f32 point_280[4];
+    /* 0x290 */ f32 point_290[4];
+    /* 0x2A0 */ u8 pad_2A0[0x28];
+    /* 0x2C8 */ void *childpos;
+    /* 0x2CC */ u8 pad_2CC[0x8];
+    /* 0x2D4 */ s32 unk_2D4;
+    /* 0x2D8 */ f32 unk_2D8;
+} HrugisChildOnVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 extern u8 *SpawnFreeLevelObjectById_pal(s32, s32);
 extern f32 fast_vec_dist(void *, void *);
@@ -28,19 +39,19 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     f32 scaled[4] __attribute__((aligned(16)));
     f32 closest[4] __attribute__((aligned(16)));
     f32 correction[4] __attribute__((aligned(16)));
-    u8 *vars = obj->pvars;
+    HrugisChildOnVars *vars = obj->pvars;
     u8 *best, *p, *target, *child_pos;
     s32 *index;
     f32 distance, d, scale;
     s32 i;
     *(TI128 *)up = 0;
     up[2] = 1.0f;
-    if (((HrugisPathState *)vars)->child) return;
+    if (vars->childpos) return;
     p = SpawnFreeLevelObjectById_pal(0xF8D, 1);
-    ((HrugisPathState *)vars)->child = p;
+    vars->childpos = p;
     distance = g_child_curve_distance;
     best = 0;
-    for (index = (s32 *)(vars + 0x2A0), i = 3; i >= 0; i--, index++) {
+    for (index = (s32 *)((u8 *)vars + 0x2A0), i = 3; i >= 0; i--, index++) {
         p = g_curve_point_records + *index * 128;
         d = fast_vec_dist(p + 0x30, obj->position);
         if (d < distance) {
@@ -50,38 +61,38 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     }
     if (!best) return;
     target = g_curve_point_records + *(s32 *)g_mission_state * 128;
-    child_pos = ((HrugisPathState *)vars)->child + 0x10;
+    child_pos = ((u8 *)vars->childpos) + 0x10;
     qcopy(child_pos, best + 0x30);
     FastVecSub(delta, target + 0x30, child_pos);
     delta[3] = 0;
-    vec_scale_to_length(((HrugisPathState *)vars)->child + 0xC0, delta, 1.0f);
-    FastVecCross(((HrugisPathState *)vars)->child + 0xD0, ((HrugisPathState *)vars)->child + 0xC0, up);
-    *(s32 *)(((HrugisPathState *)vars)->child + 0xDC) = 0;
-    vec_scale_to_length(((HrugisPathState *)vars)->child + 0xD0, ((HrugisPathState *)vars)->child + 0xD0, 1.0f);
-    FastVecCross(((HrugisPathState *)vars)->child + 0xE0, ((HrugisPathState *)vars)->child + 0xD0, ((HrugisPathState *)vars)->child + 0xC0);
-    *(s32 *)(((HrugisPathState *)vars)->child + 0xEC) = 0;
+    vec_scale_to_length(((u8 *)vars->childpos) + 0xC0, delta, 1.0f);
+    FastVecCross(((u8 *)vars->childpos) + 0xD0, ((u8 *)vars->childpos) + 0xC0, up);
+    *(s32 *)(((u8 *)vars->childpos) + 0xDC) = 0;
+    vec_scale_to_length(((u8 *)vars->childpos) + 0xD0, ((u8 *)vars->childpos) + 0xD0, 1.0f);
+    FastVecCross(((u8 *)vars->childpos) + 0xE0, ((u8 *)vars->childpos) + 0xD0, ((u8 *)vars->childpos) + 0xC0);
+    *(s32 *)(((u8 *)vars->childpos) + 0xEC) = 0;
     /* Retail keeps the saved position pointer live across these copies. */
-    qcopy_nc(vars + 0x260, ((HrugisPathState *)vars)->child + 0x10);
-    qcopy_nc(vars + 0x270, obj->position);
-    d = fast_vec_dist(vars + 0x260, vars + 0x270);
+    qcopy_nc(vars->unk_260, ((u8 *)vars->childpos) + 0x10);
+    qcopy_nc(vars->unk_270, obj->position);
+    d = fast_vec_dist(vars->unk_260, vars->unk_270);
     scale = math_ease_out_quad(d * 0.001953129889f) * 160.0f;
     vec_scale_to_length(scaled, delta, scale);
-    FastVecAdd(vars + 0x280, scaled, vars + 0x260);
-    math_closest_point_on_segment(closest, vars + 0x260, vars + 0x270, vars + 0x280);
-    FastVecSub(correction, vars + 0x280, closest);
+    FastVecAdd(vars->point_280, scaled, vars->unk_260);
+    math_closest_point_on_segment(closest, vars->unk_260, vars->unk_270, vars->point_280);
+    FastVecSub(correction, vars->point_280, closest);
     FastVecScale(correction, correction, -1.0f);
-    FastVecAdd(vars + 0x280, closest, correction);
-    FastVecSub(delta, target + 0x30, vars + 0x270);
+    FastVecAdd(vars->point_280, closest, correction);
+    FastVecSub(delta, target + 0x30, vars->unk_270);
     vec_scale_to_length(scaled, delta, scale);
-    FastVecAdd(vars + 0x290, scaled, vars + 0x270);
-    math_closest_point_on_segment(closest, vars + 0x260, vars + 0x270, vars + 0x290);
-    FastVecSub(correction, vars + 0x290, closest);
+    FastVecAdd(vars->point_290, scaled, vars->unk_270);
+    math_closest_point_on_segment(closest, vars->unk_260, vars->unk_270, vars->point_290);
+    FastVecSub(correction, vars->point_290, closest);
     FastVecScale(correction, correction, -1.0f);
-    FastVecAdd(vars + 0x290, closest, correction);
-    FastVecSub(delta, vars + 0x260, vars + 0x270);
+    FastVecAdd(vars->point_290, closest, correction);
+    FastVecSub(delta, vars->unk_260, vars->unk_270);
     vec_scale_to_length(scaled, delta, 8.0f);
-    FastVecAdd(vars + 0x270, scaled, vars + 0x270);
-    *(s32 *)(vars + 0x2D4) = 0;
-    *(f32 *)(vars + 0x2D8) = 0.013962637f;
+    FastVecAdd(vars->unk_270, scaled, vars->unk_270);
+    vars->unk_2D4 = 0;
+    vars->unk_2D8 = 0.013962637f;
     g_boss_flag_a = 1;
 }

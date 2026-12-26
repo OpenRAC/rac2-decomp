@@ -1,5 +1,6 @@
 /* func_PAL_L00_003B7BB8, the PAL copy of func_L00_003B4198: the same C, where rename func_L00_003B4560 becomes func_PAL_L00_003B7FC0; scale age; scale D_L00_001AF8E0 - 30; rewrap D_L00_001AF8E0. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef unsigned int TI128 __attribute__((mode(TI)));
 
@@ -46,7 +47,6 @@ typedef struct {
 extern Ring g_ring_table[10];
 /* These vectors are outside small data even in this unit's G64 profile. */
 extern Vector g_camera_l00_position __attribute__((section(".data")));    /* the point the quads face */
-extern Vector g_hero_state_block __attribute__((section(".data")));
 extern float g_ring_growth_rate[] __attribute__((sda));     /* [0]: 1 / ring growth time */
 extern int g_effect_lifetime_frames __attribute__((sda));         /* effect lifetime, frames */
 extern int g_ring_start_alpha __attribute__((sda));         /* ring start alpha */
@@ -117,7 +117,7 @@ void draw_timed_quad_effects_pal(Moby *moby)
         FastVecSub(&billboard[0], &g_camera_l00_position, &moby->position);
         vec_scale_to_length(&billboard[0], &billboard[0], 1.0f);
         billboard[3].q = moby->position.q;
-        FastVecScale(&billboard[2], -1.0f, &g_hero_state_block);
+        FastVecScale(&billboard[2], -1.0f, ((Vector *)g_hero.gravity_dir));
         FastVecCross(&billboard[1], &billboard[0], &billboard[2]);
         vec_scale_to_length(&billboard[1], &billboard[1], 1.0f);
         FastVecCross(&billboard[2], &billboard[1], &billboard[0]);

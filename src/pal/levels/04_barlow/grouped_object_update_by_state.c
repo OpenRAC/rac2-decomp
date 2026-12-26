@@ -1,13 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef struct {
-    char reserved00[0x1830];
-    char *player;
-    char reserved1834[0xA60];
-    int mode;
-} L04DispatchGlobals;
-extern L04DispatchGlobals g_hero_state;
+/* The private data of the object, as far as this file uses it. */
+typedef struct GroupedObjectVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ s32 group_index;
+    /* 0x1C */ u8 pad_1C[0xC];
+    /* 0x28 */ f32 unk_28;
+} GroupedObjectVars;
+
 extern int g_grouped_object_slot_counts[8] __attribute__((sda));
 extern short g_grouped_object_short_table[10] __attribute__((sda));
 extern int g_grouped_object_out_value_a __attribute__((sda));
@@ -24,20 +28,20 @@ extern void water_add_splash_entry(void *, float);
 /* Runs the water controller of a grouped object by its state: init and update, update only, or advance (PAL). */
 void grouped_object_update_by_state_pal(Moby *moby)
 {
-    char *state;
-    L04DispatchGlobals *globals = &g_hero_state;
-    char *player = globals->player;
+    GroupedObjectVars *state;
+    Hero *globals = &g_hero;
+    char *player = globals->ship_moby;
     if (player && *(short *)(player + 0xAA) == 0x45 &&
         (unsigned char)player[0x20] != 0xFE && (unsigned char)player[0x20] != 0xFD &&
-        globals->mode == 0x31) return;
+        globals->state.current == HERO_STATE_RIDE) return;
     state = moby->pvars;
     if (state) {
-        int index = *(int *)(state + 0x18);
+        int index = state->group_index;
         int increment = 1;
         if (index != -1) increment = g_grouped_object_slot_counts[index];
         {
             int args[13];
-            increment += *(int *)(state + 0x10);
+            increment += state->unk_10;
             args[0] = 10;
             args[1] = increment;
             args[8] = (int)&g_grouped_object_out_value_a;
@@ -54,7 +58,7 @@ void grouped_object_update_by_state_pal(Moby *moby)
             switch ((unsigned char)(s8)moby->state) {
             case 0:
                 water_init_object_pal(args);
-                water_add_splash_entry(moby, *(float *)(state + 0x28));
+                water_add_splash_entry(moby, state->unk_28);
                 /* Fall through. */
             case 1:
                 water_update_controller_pal(args);

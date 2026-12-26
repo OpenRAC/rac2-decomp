@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L01_003E1648, the PAL copy of func_L01_003DCF40: the same C, where rename func_002A7470 becomes func_PAL_002A7E68. */
 #include "common.h"
+#include "structs/hero.h"
 
 /* Raises the measured flag on every record of the table the object's selector names. */
 /* func_L01_00416A50 is defined in L01_003DA740.c (this unit has no $gp access for it). */
@@ -8,13 +9,6 @@
 typedef unsigned int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(void *,s32,s32);
-typedef struct {
- u8 pad0[0x80]; f32 position[4];
- u8 pad90[0x33C-0x90]; void *platform;
- u8 pad340[0xE]; s16 flag34E;
- u8 pad350[0x229C-0x350]; s32 mode;
-} UpdateHero;
-extern UpdateHero g_hero_state NOT_SDA;
 /* Tilting lift: initializes its height range, moves while the hero rides it,
  * and tilts toward the hero's offset projected on the object's axes. */
 extern s32 FloatToInt(f32);

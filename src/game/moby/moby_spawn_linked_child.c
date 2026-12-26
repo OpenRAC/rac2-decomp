@@ -18,7 +18,7 @@ u8 *moby_spawn_linked_child(u8 *owner, int type) {
         object->parent = owner;
         data[0x57] = type;
         object->collision = 0;
-        object->flags |= 0x41;
+        object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         *(TI128 *)object->position = *(TI128 *)(owner + 0x10);
     }
     return object;

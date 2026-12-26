@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaGfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ f32 unk_2C;
+} JobaGfxDrawVars;
+
 extern void FastVecAdd(f32 *a0, f32 *a1, f32 *a2);
 
 extern f32 FastAddRotations(f32 a0, f32 a1);
@@ -76,13 +82,13 @@ void gfx_draw_random_ribbon(Moby *self) {
     f32 control[10][4];
     s32 count = g_ribbon_l11_point_count;
     Quadword points[count];
-    char *vars = self->pvars;
+    JobaGfxDrawVars *vars = self->pvars;
     s32 texture;
     f32 width, height;
 
     qcopy(control[0], self->position);
     qcopy(control[1], self->position);
-    vec_add_random_offset(control[1], g_ribbon_offset_scale * *(f32 *)(vars + 0x2C));
+    vec_add_random_offset(control[1], g_ribbon_offset_scale * vars->unk_2C);
     vec_random_direction(control[2], g_ribbon_direction_min, g_ribbon_direction_max);
     vec_random_direction(control[3], g_ribbon_direction_min, g_ribbon_direction_max);
     texture = math_random_int_range(16, 64);

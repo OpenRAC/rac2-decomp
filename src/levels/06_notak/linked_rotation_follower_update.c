@@ -1,6 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct NotakLinkedRotationVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 length;
+    /* 0x20 */ s32 voice_index;
+    /* 0x24 */ f32 unk_24;
+} NotakLinkedRotationVars;
+
 extern float g_spark_burst_threshold __attribute__((sda));
 
 extern float g_level_float_param __attribute__((sda));
@@ -58,24 +72,24 @@ extern void actor_start_size_anim(unsigned char *a0, u8 *a1);
 
 /* Turns this part to follow the progress value of the object it is linked to, and plays a sound while it moves. */
 void linked_rotation_follower_update(Moby *moby) {
-    char *vars = moby->pvars;
+    NotakLinkedRotationVars *vars = moby->pvars;
     Moby *other;
     float tmp[4];
     switch (moby->state) {
     case 0:
-        *(float *)(vars + 8) = moby->rot[2];
-        *(float *)(vars + 0x18) = moby->rot[1];
-        *(int *)(vars + 0x10) = 0;
+        vars->unk_08 = moby->rot[2];
+        vars->unk_18 = moby->rot[1];
+        vars->unk_10 = 0;
         func_003514C8(moby, 0, tmp);
         FastVecSub(tmp, tmp, moby->position);
         {
             float length = FastVecLength(tmp);
-            *(float *)(vars + 4) -= length;
-            *(float *)(vars + 0x1C) = length;
+            vars->unk_04 -= length;
+            vars->length = length;
         }
-        if (*(float *)(vars + 0xC) == 0.0f) *(float *)(vars + 0xC) = 1.0f;
+        if (vars->unk_0C == 0.0f) vars->unk_0C = 1.0f;
         chained_segment_spawn(moby);
-        *(float *)(vars + 0x24) = 0;
+        vars->unk_24 = 0;
         moby->state = 1;
         break;
     case 1:
@@ -83,28 +97,28 @@ void linked_rotation_follower_update(Moby *moby) {
             other = g_moby_l06_table + *(int *)vars * 256;
             if (other) {
                 char *link_vars = other->pvars;
-                if (math_fabs(*(float *)(vars + 0xC)) > 0.0f)
-                    *(float *)(vars + 0x14) = *(float *)link_vars * (*(float *)(vars + 0xC) * 3.1415927f);
-                else *(float *)(vars + 0x14) = 0;
-                moby->rot[2] = FastAddRotations(*(float *)(vars + 8), *(float *)(vars + 0x14));
+                if (math_fabs(vars->unk_0C) > 0.0f)
+                    vars->unk_14 = *(float *)link_vars * (vars->unk_0C * 3.1415927f);
+                else vars->unk_14 = 0;
+                moby->rot[2] = FastAddRotations(vars->unk_08, vars->unk_14);
                 if (*(float *)link_vars > 0.6f)
-                    moby->rot[1] = fast_subtract_rotations(*(float *)(vars + 0x18), (*(float *)link_vars - 0.6f) * 0.13089971244335175f);
-                if (*(int *)(vars + 0x10) == 0) {
-                    if (*(float *)link_vars != *(float *)(vars + 0x24) && *(float *)link_vars != 1.0f && *(float *)link_vars != 0.0f) {
-                        if (!snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x20)))
-                            *(int *)(vars + 0x20) = func_003A0948(0, 4, moby);
-                    } else if (snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x20))) {
-                        if (*(int *)(vars + 0x20) != -1) {
-                        char *sound = g_sound_state + *(int *)(vars + 0x20) * 0x70;
-                        if (*(char **)(sound + 0x88) == moby && *(unsigned char *)(sound + 0x74)) snd_stop_voice(*(int *)(vars + 0x20));
+                    moby->rot[1] = fast_subtract_rotations(vars->unk_18, (*(float *)link_vars - 0.6f) * 0.13089971244335175f);
+                if (vars->unk_10 == 0) {
+                    if (*(float *)link_vars != vars->unk_24 && *(float *)link_vars != 1.0f && *(float *)link_vars != 0.0f) {
+                        if (!snd_is_voice_playing_for_owner(moby, vars->voice_index))
+                            vars->voice_index = func_003A0948(0, 4, moby);
+                    } else if (snd_is_voice_playing_for_owner(moby, vars->voice_index)) {
+                        if (vars->voice_index != -1) {
+                        char *sound = g_sound_state + vars->voice_index * 0x70;
+                        if (*(char **)(sound + 0x88) == moby && *(unsigned char *)(sound + 0x74)) snd_stop_voice(vars->voice_index);
                         }
-                        *(int *)(vars + 0x20) = -1;
+                        vars->voice_index = -1;
                     }
                 }
-                *(float *)(vars + 0x24) = *(float *)link_vars;
+                vars->unk_24 = *(float *)link_vars;
             }
         }
-        if (*(int *)(vars + 0x10)) func_003514C8((void *)*(int *)(vars + 0x10), 0, moby->position);
+        if (vars->unk_10) func_003514C8((void *)vars->unk_10, 0, moby->position);
         break;
     }
 }

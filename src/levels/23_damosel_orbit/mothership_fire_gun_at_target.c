@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/mothership.h"
 
 /* The quadword profile preserves the six aligned transfers. The effect-call
  * declaration interleaves typed integer/FP arguments while preserving each EE
@@ -49,7 +50,7 @@ extern void *ribbon_trail_create(char *, float, char *, float, char *, float, un
 
 /* Fires a shot from the gun joint at the next target in the ring, starts the beam effect and plays its sound. */
 void mothership_fire_gun_at_target(Moby *moby) {
-    char *state = moby->pvars;
+    MothershipVars *state = moby->pvars;
     char *obj = g_mothership_crowd_mobys[g_boss_part_index];
     char *p16;
     float backOffset[4];
@@ -61,19 +62,19 @@ void mothership_fire_gun_at_target(Moby *moby) {
 
     mode = moby->state;
     if (mode == 0xC || mode == 0x10)
-        *(int *)(state + 0x598) = g_gun_state_value_b;
+        state->timer_598 = g_gun_state_value_b;
     else
-        *(int *)(state + 0x598) = g_gun_state_value_a;
-    *(int *)(state + 0x59C) = (int)obj;
-    *(int *)(state + 0x590) = *(int *)(state + 0x590) - 1;
-    moby_transform_joint_to_world(moby, *(int *)(state + 0x594) + 0x1E, (char *)jointPos);
+        state->timer_598 = g_gun_state_value_a;
+    state->unk_59C = (int)obj;
+    state->unk_590 = state->unk_590 - 1;
+    moby_transform_joint_to_world(moby, state->unk_594 + 0x1E, (char *)jointPos);
     g_gun_joint_position = *(TI128 *)jointPos;
-    moby_transform_joint_point(moby, *(int *)(state + 0x594) + 0x1E, (char *)jointMatrix);
+    moby_transform_joint_point(moby, state->unk_594 + 0x1E, (char *)jointMatrix);
     FastVecScale((char *)backOffset, (char *)(jointMatrix + 8), -16.0f);
     *(TI128 *)flatPos = *(TI128 *)jointPos;
     mothership_project_point_onto_surface((char *)flatPos, 0.0f);
     p16 = obj + 0x10;
-    FastVecSub((char *)dirVec, (char *)flatPos, state + 0x3E0);
+    FastVecSub((char *)dirVec, (char *)flatPos, state->unk_3E0);
     FastVecScale((char *)dirVec, (char *)dirVec, 2.2f);
     FastVecAdd((char *)backOffset, (char *)backOffset, (char *)dirVec);
     FastVecAdd((char *)jointPos, (char *)jointPos, (char *)backOffset);

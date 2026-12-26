@@ -2,6 +2,7 @@
 /* func_PAL_0030F2B0, the PAL copy of func_0030DE88: the same C, where 15 becomes 12 (the 50 Hz scale of a
  * count), the spread is multiplied by 1.2 (6/5, per-frame speed at 50 Hz), and 0.3f is written in the product. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union {
@@ -10,7 +11,6 @@ typedef union {
 } Vec4;
 
 extern float g_beam_particle_speed __attribute__((sda));
-extern char g_hero_matrix[];
 
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -39,7 +39,7 @@ void spawn_effect_burst_pal(u8 *obj, int count)
         float life;
         vec_random_direction(&spark_vel, 0.0f, g_beam_particle_speed * 1.2f);
         spark_vel.f[0] = math_fabs(spark_vel.f[0]);
-        matrix_mul_vec3(&spark_vel, &spark_vel, g_hero_matrix);
+        matrix_mul_vec3(&spark_vel, &spark_vel, g_hero.basis);
         spin = math_random_int_range(-8, 8);
         size = math_random_float_range(0.2f, 0.6f);
         life = size * 0.3f;

@@ -1,5 +1,6 @@
 /* func_PAL_00303578, the PAL copy of func_00302470: the same C, where rename func_003022A0 becomes func_PAL_003033A8. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int ParticleWord __attribute__((mode(TI)));
 typedef union { ParticleWord word; float f[4]; } ParticleVector;
@@ -13,7 +14,6 @@ extern float g_bolt_pickup_scale_1000 SDATA(ref_00302470_09);
 extern int g_bolt_pickup_light_color SDATA(ref_00302470_01);
 extern ParticleVector g_bolt_spawn_cull_origin __attribute__((nosda));
 extern int g_player_state_shorts[] MACRO_ADDR;
-extern char *g_hero_moby __attribute__((nosda));
 extern float fast_vec_dist(void *, void *);
 extern char *CreateMoby(int);
 extern void euler_rotation_basis(void *, void *);
@@ -122,7 +122,7 @@ BoltSpawnObject *moby_spawn_bolt_pickup_pal(BoltSpawnObject *source, void *posit
     if (flags&2) {
         angle=0.0f;
         if (flags&0x10) angle=math_random_float_range(-30.0f,30.0f)*0.017453294f;
-        pickup_start_fly_to_target_pal((char *)object,g_hero_moby,angle,0.0f);
+        pickup_start_fly_to_target_pal((char *)object,g_hero.moby,angle,0.0f);
     }
     func_002A0F48(object);
     }

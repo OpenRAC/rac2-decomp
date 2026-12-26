@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/homing_bomb.h"
 extern void *moby_get_hit(u8 *, s32, s32);
 extern f32 moby_update_aim_target_strength_pal(u8 *, s32);
 extern f32 ApproachValue(f32 *, f32, f32);
@@ -18,10 +19,10 @@ void homing_bomb_tick_fuse_pal(Moby *moby)
         f32 scale;
         vars->flags = 0;
         scale = g_bomb_scale;
-        moby->scale = *(f32 *)(moby->pclass + 0x24) * scale;
+        moby->scale = moby->pclass->scale * scale;
         moby_set_state(moby, 1, -1);
         moby->collision = 0;
-        moby->flags = (moby->flags | 0x41) & 0xEFFF;
+        moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         return;
     }
     {
@@ -31,7 +32,7 @@ void homing_bomb_tick_fuse_pal(Moby *moby)
     }
     if (vars->angle <= 0.0f)
         moby_set_state(moby, 3, -1);
-    moby->hit_slot = 0xFF;
+    moby->hit_slot = MOBY_NO_HIT;
 }
 
 typedef int SibQuad __attribute__((mode(TI)));
@@ -52,7 +53,7 @@ void homing_bomb_move_to_target_pal(Moby *moby, float *target)
 {
     SibVector offset, velocity, delta, angles, rotation_input;
     float matrix[12] __attribute__((aligned(16)));
-    u8 *vars;
+    HomingBombVars *vars;
     u8 *movement;
     u8 *position = moby->position;
     float rate, elapsed;
@@ -60,12 +61,12 @@ void homing_bomb_move_to_target_pal(Moby *moby, float *target)
     FastVecSub(&offset, target, position);
     rate = g_bomb_rate * (0.00040000002f);
     elapsed = g_bomb_elapsed_param * (0.020000001f);
-    movement = vars + 0x50;
+    movement = (u8 *)vars + 0x50;
     offset.value[2] = 0.0f;
-    math_step_value_toward_target(&moby->position[2], (float *)(vars + 0x5C), *(float *)(vars + 0x60), rate, rate, elapsed);
+    math_step_value_toward_target(&moby->position[2], (float *)((u8 *)vars + 0x5C), vars->rest_yaw, rate, rate, elapsed);
     vec_scale_to_length(&velocity, &offset, elapsed);
     rotation_input.quad = 0;
-    rotation_input.value[2] = *(float *)(vars + 0x64);
+    rotation_input.value[2] = vars->unk_64;
     angles.quad = rotation_input.quad;
     euler_rotation_basis(matrix, &angles);
     matrix_mul_vec3(&velocity, &velocity, matrix);

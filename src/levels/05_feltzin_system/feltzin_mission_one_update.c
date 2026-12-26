@@ -1,5 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MissionOneVars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x28];
+    /* 0x58 */ s32 timer;
+} MissionOneVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } Vector;
 
@@ -37,7 +46,7 @@ void feltzin_mission_one_update(Moby *actor)
     Vector point;
     Vector second_point;
     Vector camera_target;
-    char *vars = actor->pvars;
+    MissionOneVars *vars = actor->pvars;
     char **objects;
     int count;
     int object_count;
@@ -73,9 +82,9 @@ void feltzin_mission_one_update(Moby *actor)
     if (g_feltzin_challenge_state[4] != 0 || g_feltzin_mission_index < 6)
         return;
     if (g_feltzin_challenge_state[5] <= 0) {
-        if (fast_dec_word_timer(vars + 0x58) == 0)
+        if (fast_dec_word_timer(&vars->timer) == 0)
             return;
-        *(int *)(vars + 0x58) = 120;
+        vars->timer = 120;
         ship_start_transition(g_str_feltzin_transition_src, g_str_feltzin_transition_dest, 200);
         point.q = 0;
         second_point.q = 0;
@@ -109,19 +118,19 @@ void feltzin_mission_one_update(Moby *actor)
             } while (--remaining != 0);
         }
     } else if (g_feltzin_no_challenge_flag != 0) {
-        if (fast_dec_word_timer(vars + 0x58) != 0) {
-            *(int *)(vars + 0x58) = 25;
+        if (fast_dec_word_timer((char *)vars + 0x58) != 0) {
+            *(int *)((char *)vars + 0x58) = 25;
             g_feltzin_challenge_data++;
             feltzin_mission_clamp_save_counts();
             MemcardSave(0, -1);
             g_feltzin_challenge_data--;
-            moby_set_flag_bit(g_feltzin_target_mobys + (*(int *)(vars + 0x2C) << 8), 1);
+            moby_set_flag_bit(g_feltzin_target_mobys + (*(int *)((char *)vars + 0x2C) << 8), 1);
             g_feltzin_frame_counter = 0;
             g_feltzin_no_challenge_flag = 0;
             hero_set_state_value_c(1);
             moby_mark_flag_and_append_to_list(6);
         }
-    } else if (fast_dec_word_timer(vars + 0x58) != 0) {
+    } else if (fast_dec_word_timer((char *)vars + 0x58) != 0) {
         UpdateFeltzinMissionReward(actor, 0);
     }
 }

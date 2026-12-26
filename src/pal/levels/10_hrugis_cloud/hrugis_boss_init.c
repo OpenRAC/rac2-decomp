@@ -1,6 +1,21 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct HrugisBossInitVars {
+    /* 0x00 */ u8 pad_00[0x180];
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ u8 pad_184[0x134];
+    /* 0x2B8 */ f32 unk_2B8;
+    /* 0x2BC */ f32 unk_2BC;
+    /* 0x2C0 */ s32 unk_2C0;
+    /* 0x2C4 */ s32 unk_2C4;
+    /* 0x2C8 */ s32 unk_2C8;
+    /* 0x2CC */ s32 unk_2CC;
+    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x2D4 */ u8 pad_2D4[0x10];
+    /* 0x2E4 */ s32 unk_2E4;
+} HrugisBossInitVars;
 
 extern u32 *func_0037BA88(u8 *arg0);
 extern s32 func_003351C0(s32 mode);
@@ -27,23 +42,23 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
 
 /* Sets the Hrugis boss up: its state, health, size and timers (PAL copy of hrugis_boss_init). */
 void hrugis_boss_init_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    HrugisBossInitVars *vars = moby->pvars;
 
     *(s32 *)((u8 *)func_0037BA88(moby) + 0x148) = 0x1E;
     func_0037CCB0(moby, 1);
-    *(f32 *)(vars + 0x180) = 30.0f;
+    vars->unk_180 = 30.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
-    *(f32 *)(vars + 0x2BC) = func_00335320();
-    *(f32 *)(vars + 0x2B8) = moby->position[2];
-    *(s32 *)(vars + 0x2C0) = 0;
-    *(s32 *)(vars + 0x2C4) = 0;
-    *(s32 *)(vars + 0x2C8) = 0;
-    moby->scale = *(f32 *)(moby->pclass + 0x24) * 6.4f;
-    *(s32 *)(vars + 0x2E4) = 0x21C;
-    *(s32 *)(vars + 0x2D0) = 0;
-    *(s32 *)(vars + 0x2CC) = 0;
+    vars->unk_2BC = func_00335320();
+    vars->unk_2B8 = moby->position[2];
+    vars->unk_2C0 = 0;
+    vars->unk_2C4 = 0;
+    vars->unk_2C8 = 0;
+    moby->scale = moby->pclass->scale * 6.4f;
+    vars->unk_2E4 = 0x21C;
+    vars->unk_2D0 = 0;
+    vars->unk_2CC = 0;
     moby->parts_left = 0xFF;
 }
 

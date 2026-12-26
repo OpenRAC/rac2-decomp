@@ -6,6 +6,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobySteerVars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ f32 unk_54;
+} MobySteerVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_vehicle_steer_damping;
@@ -37,12 +44,12 @@ void moby_steer_heading_to_aim(Moby *obj)
     float turn_axis[4] __attribute__((aligned(16)));
     float turn_quat[4] __attribute__((aligned(16)));
     float turn_matrix[12] __attribute__((aligned(16)));
-    char *vars = obj->pvars;
+    MobySteerVars *vars = obj->pvars;
     char *heading, *facing;
     float angle_cos;
 
-    aim[0] = *(float *)(vars + 0x50);
-    aim[1] = *(float *)(vars + 0x54);
+    aim[0] = vars->unk_50;
+    aim[1] = vars->unk_54;
     g_vehicle_steer_damping = g_vehicle_steer_damping * 0.7f;
     aim[2] = 0.0f;
     aim[3] = 0.0f;

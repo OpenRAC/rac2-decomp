@@ -30,7 +30,7 @@ void sliding_object_update(Moby *moby) {
         }
         break;
     case 2:
-        if ((moby->anim_flags & 2) != 0) {
+        if ((moby->anim_flags & MOBY_ANIM_ENDED) != 0) {
             *(L30TI128 *)moby->position = *(L30TI128 *)(vars + 0x100);
             moby_set_state(moby, 1, -1);
             if (moby->next_seq != 0) {
@@ -40,5 +40,5 @@ void sliding_object_update(Moby *moby) {
         }
         break;
     }
-    moby->hit_slot = 0xFF;
+    moby->hit_slot = MOBY_NO_HIT;
 }

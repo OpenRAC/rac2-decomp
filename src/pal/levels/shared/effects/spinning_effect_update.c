@@ -4,7 +4,15 @@
  * and the switch's second distance is scaled by 1.2f. Its own unit, so that func_PAL_L22_004001E8 stays external. */
 #include "common.h"
 #include "structs/moby.h"
-extern u8 g_hero_state[];
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpinningEffectUpdateVars {
+    /* 0x00 */ u8 pad_00[0x2A];
+    /* 0x2A */ s16 unk_2A;
+    /* 0x2C */ f32 dist;
+} SpinningEffectUpdateVars;
+
 extern f32 fast_vec_dist(void *, void *);
 extern void gravity_get_up_direction(void *, void *, int);
 extern int flag_set_first_pending(void *);
@@ -37,7 +45,7 @@ extern void part_update_effect_particles_pal(void *);
 /* Per-frame update for moby class 3642: a spinning, shrinking effect that follows the camera view, throws sparks, kills its particles and removes itself when done. (PAL: 50 Hz timings) */
 void spinning_effect_update_pal(Moby *obj) {
     f32 axis[4] __attribute__((aligned(16)));
-    u8 *vars = obj->pvars;
+    SpinningEffectUpdateVars *vars = obj->pvars;
     f32 dist;
     int i;
     f32 rot[4] __attribute__((aligned(16)));
@@ -58,8 +66,8 @@ void spinning_effect_update_pal(Moby *obj) {
         } collision;
     } scratch __attribute__((aligned(16)));
     if (obj->state == 0x62) return;
-    dist = fast_vec_dist(g_hero_state + 0x80, obj->position);
-    *(f32 *)(vars + 0x2C) = dist;
+    dist = fast_vec_dist(g_hero.motion.pos, obj->position);
+    vars->dist = dist;
     if (g_spinning_effect_far_hero_distance <= dist) obj->alpha = 255;
     gravity_get_up_direction(obj->position, axis, 0);
     if (flag_set_first_pending(obj) && obj->state == 0x10) snd_start_in_slot(0x12, 0, 0);
@@ -107,7 +115,7 @@ void spinning_effect_update_pal(Moby *obj) {
         multiply_matrix3x3(scratch.transform.mat, scratch.transform.scale, scratch.transform.mat);
         multiply_matrix3x3(obj->rot_rows, obj->rot_rows, scratch.transform.mat);
         for (i = 0; i < 8; i++) {
-            void **slot = (void **)(vars + 0x60 + i * 4);
+            void **slot = (void **)((u8 *)vars + 0x60 + i * 4);
             if (*slot) { part_kill(*slot); *slot = 0; }
         }
         if (obj->state_time >= 38) {
@@ -115,7 +123,7 @@ void spinning_effect_update_pal(Moby *obj) {
             return;
         }
         if (obj->state == 0x10) {
-            qcopy(obj->position, g_hero_state + 0x80);
+            qcopy(obj->position, g_hero.motion.pos);
             gravity_get_up_direction(obj->position, axis, 0);
             vec_negate_and_forward(obj->rot_rows, axis, 0);
             vec_scale_to_length(scratch.transform.start, axis, -((f32)obj->state_time * 0.027027028f) * 7.5f);
@@ -130,7 +138,7 @@ void spinning_effect_update_pal(Moby *obj) {
     }
     if (obj->state_time < 65535) (obj->state_time)++;
     else obj->state_time = 0;
-    if (*(s16 *)(vars + 0x2A) != 0 && (obj->state_time & 31) == 0) {
+    if (vars->unk_2A != 0 && (obj->state_time & 31) == 0) {
         FastVecScale(rot, axis, 6.0f);
         FastVecScale(scratch.collision.mat, axis, -3.0f);
         FastVecAdd(rot, rot, obj->position);
@@ -147,7 +155,7 @@ void spinning_effect_update_pal(Moby *obj) {
             FastVecAdd(scratch.collision.start, scratch.collision.start, obj->position);
             FastVecAdd(scratch.collision.end, scratch.collision.end, obj->position);
             if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj->position, g_spinning_effect_fallback_position);
-            *(s16 *)(vars + 0x2A) = 0;
+            vars->unk_2A = 0;
         }
     }
 }

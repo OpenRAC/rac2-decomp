@@ -1,53 +1,5 @@
 #include "common.h"
-typedef struct {
-    char pad80[0x80];
-    float position[4];
-    float rotation[4];
-    char pad1fc[0x15c];
-    short flag;
-    char pad64c[0x44e];
-    float heading;
-    float pitch;
-    char pad6a0[0x4c];
-    float heading2;
-    char pad6a8[0x4];
-    char * target;
-    char pad730[0x84];
-    float matrix[12];
-    float direction[4];
-    float angles[4];
-    char padc2c[0x4ac];
-    int condition;
-    char pade98[0x268];
-    char * slots[2];
-    char * overlay;
-    int pending;
-    char pad11a0[0x2f8];
-    int timer;
-    char pad2290[0x10ec];
-    int resource;
-    char pad229c[0x8];
-    int mode;
-    char pad22b8[0x18];
-    unsigned char enabled;
-    char pad22ba[0x1];
-    unsigned char active;
-    unsigned char dual;
-    char pad22c3[0x7];
-    unsigned char transformed;
-    char pad2490[0x1cc];
-    char * object;
-    char pad24b0[0x1c];
-    int animation;
-    int savedMode;
-    char pad24cc[0x14];
-    int mode2;
-    char pad24ec[0x1c];
-    short flag2;
-    char pad24f4[0x6];
-    short selector;
-} AnimationState;
-extern AnimationState g_hero_state_target_view;
+#include "structs/hero.h"
 extern int hero_get_item_icon_id(int);
 extern void cancel_hero_item_animation(void);
 #define F(p,o) (*(float *)((char *)(p)+(o)))
@@ -68,49 +20,49 @@ void hero_update_status_icon_overlay(void)
     float opacity=1.0f;
     unsigned char *data;
     char *overlay;
-    if(g_hero_state_target_view.object) {
-        data=moby_get_private_value_0(g_hero_state_target_view.object);
+    if(g_hero.look_target) {
+        data=moby_get_private_value_0(g_hero.look_target);
         enabled=1;
         id=0x72;
         if(data[0x2c]) {
             id=hero_get_item_icon_id((unsigned char)data[0x2c]);
-            if(g_hero_state_target_view.mode==1) opacity=0.7f;
+            if(g_hero.state.control_mode==HERO_MODE_RUN) opacity=0.7f;
         }
     }
-    if(g_hero_state_target_view.flag) {
+    if(g_hero.condition_anim_timer) {
         enabled=1;
-        id=hero_get_item_icon_id(g_hero_state_target_view.selector);
+        id=hero_get_item_icon_id(g_hero.unk_24F4);
     }
-    if(g_hero_state_target_view.mode2==1) {
-        int anim=((unsigned char *)g_hero_state_target_view.resource)[0x43];
+    if(g_hero.health.hp==1) {
+        int anim=((unsigned char *)(int)g_hero.moby)[0x43];
         enabled=1;
-        if((anim==0x51 || anim==0x7b || anim==0x57) && !g_hero_state_target_view.condition) enabled=0;
+        if((anim==0x51 || anim==0x7b || anim==0x57) && !g_hero.anim_changing) enabled=0;
         opacity=0.8f; id=0x74;
     }
     mode=hero_slot_item_id(0);
-    if((mode==30 || mode==28 || mode==29) && g_hero_state_target_view.enabled) {
+    if((mode==30 || mode==28 || mode==29) && g_hero.item_anim_active) {
         enabled=1; opacity=0.8f; id=0x6f;
     }
     if(enabled) {
-        if(!g_hero_state_target_view.overlay) {
-            g_hero_state_target_view.overlay=ref_L00_002AEB18_0(g_hero_state_target_view.resource,24);
-            I(g_hero_state_target_view.overlay,8)=0;
+        if(!g_hero.condition_anim_slot) {
+            g_hero.condition_anim_slot=ref_L00_002AEB18_0((int)g_hero.moby,24);
+            I(g_hero.condition_anim_slot,8)=0;
         }
     } else {
-        if(!g_hero_state_target_view.overlay) return;
-        if(ApproachValue((float *)(g_hero_state_target_view.overlay+8),0.0f,0.05f)==0.0f)
-            ref_L00_002AEB18_1(g_hero_state_target_view.resource,&g_hero_state_target_view.overlay);
+        if(!g_hero.condition_anim_slot) return;
+        if(ApproachValue((float *)(((char *)g_hero.condition_anim_slot)+8),0.0f,0.05f)==0.0f)
+            ref_L00_002AEB18_1((int)g_hero.moby,(char **)&g_hero.condition_anim_slot);
     }
-    overlay=g_hero_state_target_view.overlay;
+    overlay=g_hero.condition_anim_slot;
     if(!overlay) return;
     if(!enabled) return;
     {
         ApproachValue((float *)(overlay+8),opacity,0.05f);
-        P(g_hero_state_target_view.overlay,0x38)=g_hero_status_overlay_buffer;
-        P(g_hero_state_target_view.overlay,0x3c)=g_hero_status_overlay_buffer+0x600;
-        if((unsigned char)g_hero_state_target_view.overlay[0x23]!=id)
-            ref_L00_002AEB18_2(g_hero_state_target_view.resource,g_hero_state_target_view.overlay,id,0,8,1);
-        else ref_L00_002AEB18_3(g_hero_state_target_view.resource,g_hero_state_target_view.overlay);
+        P(g_hero.condition_anim_slot,0x38)=g_hero_status_overlay_buffer;
+        P(g_hero.condition_anim_slot,0x3c)=g_hero_status_overlay_buffer+0x600;
+        if((unsigned char)(((char *)g_hero.condition_anim_slot))[0x23]!=id)
+            ref_L00_002AEB18_2((int)g_hero.moby,g_hero.condition_anim_slot,id,0,8,1);
+        else ref_L00_002AEB18_3((int)g_hero.moby,g_hero.condition_anim_slot);
     }
 }
 

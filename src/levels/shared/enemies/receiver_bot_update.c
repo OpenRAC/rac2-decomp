@@ -3,6 +3,8 @@
  * with the matched motion callers and preserves each bank's argument order. */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/receiver_bot.h"
+#include "structs/hero.h"
 
 typedef struct { int q __attribute__((mode(TI))); } Vec4;
 
@@ -10,9 +12,6 @@ extern int g_current_map_index MACRO_ADDR;
 extern u8 g_hero_frame_flag[];
 extern u8 g_sound_state[];
 typedef union { u8 b[0x1000]; s16 h[0x800]; u16 uh[0x800]; s32 i[0x400]; u32 ui[0x400]; f32 f[0x400]; u8 *p[0x400]; } View;
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; f32 f[0x980]; void *p[0x980]; } Hero;
-extern u8 g_hero_state[];
-extern u8 g_hero_position[];
 extern u8 g_subtitle_history[];
 extern u8 g_moby_group_flags[];
 extern u8 g_moby_nibble_table[];
@@ -128,11 +127,11 @@ void receiver_bot_update(Moby *moby) {
                 if (**(s32 **)(vars + 0x3A8) == 0 && **(s32 **)(vars + 0x3AC) < g_receiver_delay_limit) {
                     **(s32 **)(vars + 0x3A8) = math_random_int_range(g_receiver_delay_min, g_receiver_delay_max);
                     moby_acquire_shared_resource(moby);
-                    moby_set_state(moby, 1, 4);
+                    moby_set_state(moby, RECEIVER_BOT_TURNS, RECEIVER_BOT_JUMPS);
                 }
             } else {
                 moby_set_path(moby, ((View *)vars)->i[0x370 / 4], -1);
-                moby_set_state(moby, 1, 3);
+                moby_set_state(moby, RECEIVER_BOT_TURNS, RECEIVER_BOT_WAKES);
             }
         }
         break;
@@ -140,11 +139,11 @@ void receiver_bot_update(Moby *moby) {
         if (((View *)vars)->h[0x392 / 2] == 0) {
             moby_start_or_forward_anim(moby, 3, 0, 5.0f);
             if (((View *)vars)->i[0x370 / 4] != -1) {
-                moby_set_state(moby, 3, 5);
+                moby_set_state(moby, RECEIVER_BOT_NOTICES, RECEIVER_BOT_COMES);
             } else {
                 moby_set_path(moby, ((View *)vars)->i[0x374 / 4], -1);
                 ((View *)vars)->h[0x390 / 2] = math_random_int_range(g_enemy_timer_min, g_enemy_timer_max);
-                moby_set_state(moby, 3, 6);
+                moby_set_state(moby, RECEIVER_BOT_NOTICES, RECEIVER_BOT_FIGHTS);
             }
         }
         break;
@@ -152,10 +151,10 @@ void receiver_bot_update(Moby *moby) {
         if (((View *)vars)->h[0x392 / 2] == 0) {
             ((View *)moby)->b[0x31] = 1;
             ((View *)moby)->uh[0x34 / 2] &= ~1;
-            path_find_best_point_by_id(camera_pos, moby->position, g_hero_position, ((View *)vars)->i[0x368 / 4], 0.0f);
+            path_find_best_point_by_id(camera_pos, moby->position, &g_hero.motion, ((View *)vars)->i[0x368 / 4], 0.0f);
             moby_start_or_forward_anim(moby, 6, 0, 5.0f);
             moby_aim_move_record_at_target(moby, camera_pos, g_receiver_aim_move_speed * 0.0166666675f, g_receiver_aim_turn_rate * 0.000277777785f);
-            moby_set_state(moby, 5, 10);
+            moby_set_state(moby, RECEIVER_BOT_IN_JUMP, RECEIVER_BOT_ENDS);
         }
         break;
     case 5:
@@ -168,13 +167,13 @@ void receiver_bot_update(Moby *moby) {
             || (((View *)vars)->b[0x3B3] != 0 && (((View *)vars)->p[0x230 / 4])[0xBC] == 0)) {
             ((View *)vars)->h[0x390 / 2] = 0;
             moby_start_or_forward_anim(moby, (func_001163B0() & 1) | 4, 0, 10.0f);
-            moby_set_state(moby, 2, 2);
+            moby_set_state(moby, RECEIVER_BOT_STANDS, RECEIVER_BOT_SLEEPS);
         } else if (((View *)vars)->b[0x3B0] == 0 && ((View *)vars)->i[0x368 / 4] != -1 && ((View *)vars)->i[0x3A4 / 4] != -1
                    && coll_point_inside_region(vars + 0x220, ((View *)vars)->i[0x3A4 / 4]) == 0
                    && **(s32 **)(vars + 0x3A8) == 0 && **(s32 **)(vars + 0x3AC) < g_receiver_delay_limit) {
             **(s32 **)(vars + 0x3A8) = math_random_int_range(g_receiver_delay_min, g_receiver_delay_max);
             moby_acquire_shared_resource(moby);
-            moby_set_state(moby, 0, 4);
+            moby_set_state(moby, 0, RECEIVER_BOT_JUMPS);
         }
         break;
     case 9: {
@@ -182,16 +181,16 @@ void receiver_bot_update(Moby *moby) {
 
         if (hit_flags & 1) {
             SetDeathBits(moby, 0, 3);
-            moby_set_state(moby, 12, -1);
+            moby_set_state(moby, RECEIVER_BOT_EXPLODES, -1);
         } else if (hit_flags & 2) {
             ((View *)vars)->h[0x390 / 2] = math_random_int_range(g_enemy_timer_min, g_enemy_timer_max);
             shooter_flag_group(moby, ((View *)moby)->b[0x21]);
             if (((View *)moby)->b[0xBC] == 1) {
                 moby_start_or_forward_anim(moby, 13, 0, 10.0f);
-                moby_set_state(moby, 7, 8);
+                moby_set_state(moby, RECEIVER_BOT_UNDER_CONTROL, RECEIVER_BOT_IS_CONTROLLED);
             } else {
                 moby_start_or_forward_anim(moby, (func_001163B0() & 1) | 4, 0, 10.0f);
-                moby_set_state(moby, 4, 6);
+                moby_set_state(moby, RECEIVER_BOT_MOVES, RECEIVER_BOT_FIGHTS);
             }
         }
         break;
@@ -209,13 +208,13 @@ void receiver_bot_update(Moby *moby) {
                 ((View *)moby)->f[0x2C / 4] = *(float *)(((View *)moby)->p[0x24 / 4] + 0x24);
                 ((View *)moby)->b[0x31] = 1;
                 ((View *)moby)->uh[0x34 / 2] &= ~1;
-                moby_set_state(moby, 0, 12);
+                moby_set_state(moby, 0, RECEIVER_BOT_LEAVES_CARRIER);
             }
         } else {
             ((View *)moby)->b[0x31] = 1;
             ((View *)moby)->uh[0x34 / 2] &= ~1;
             moby_fuse_linked_objects(moby, moby->position, moby->rot, 0, 0);
-            moby_set_state(moby, 0, 14);
+            moby_set_state(moby, 0, RECEIVER_BOT_GROWS);
         }
         break;
     }
@@ -227,7 +226,7 @@ void receiver_bot_update(Moby *moby) {
         if (linked[0xBC] == 2) {
             if (((View *)moby)->b[0x43] != 2)
                 anim_start_blended(moby, 2, 0, 10);
-            moby_set_state(moby, 4, 13);
+            moby_set_state(moby, RECEIVER_BOT_MOVES, RECEIVER_BOT_STEPS_OUT);
         }
         break;
     }
@@ -244,7 +243,7 @@ void receiver_bot_update(Moby *moby) {
                 ((View *)vars)->f[0x100 / 4] = 1.0f;
             if (((View *)moby)->h[0xAA / 2] == MOBY_CLASS_RECEIVER_BOT)
                 ((View *)vars)->f[0x100 / 4] = 1.10000002f;
-            moby_set_state(moby, 2, 2);
+            moby_set_state(moby, RECEIVER_BOT_STANDS, RECEIVER_BOT_SLEEPS);
         }
         break;
     case 14: {
@@ -263,10 +262,10 @@ void receiver_bot_update(Moby *moby) {
             if (((View *)vars)->b[0x3E8] != 0) {
                 if (((View *)moby)->b[0x43] != 13)
                     anim_start_blended(moby, 13, 0, 10);
-                moby_set_state(moby, 0, 1);
+                moby_set_state(moby, 0, RECEIVER_BOT_LIES);
             } else {
                 ((View *)vars)->h[0x392 / 2] = 0;
-                moby_set_state(moby, 2, 2);
+                moby_set_state(moby, RECEIVER_BOT_STANDS, RECEIVER_BOT_SLEEPS);
             }
         }
         break;
@@ -288,18 +287,18 @@ void receiver_bot_update(Moby *moby) {
     have:
         gfx_update_color_fade(moby, vars + 0x50);
         math_approach_target_with_direction_mode(&moby->rot[2],
-                      fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - ((View *)moby)->f[0x10 / 4],
-                                    ((Hero *)g_hero_state)->f[0x84 / 4] - ((View *)moby)->f[0x14 / 4]),
+                      fast_arc_tan(g_hero.motion.pos[0] - ((View *)moby)->f[0x10 / 4],
+                                    g_hero.motion.pos[1] - ((View *)moby)->f[0x14 / 4]),
                       vars + 0x1B4, 0, ((View *)vars)->f[0x114 / 4], ((View *)vars)->f[0x118 / 4], ((View *)vars)->f[0x11C / 4]);
         g_door_trigger_flags[1] = 1;
         qcopy(camera_pos, g_camera_l18_position);
-        ((Hero *)g_hero_state)->h[0x1DC / 2] = 5;
-        ((Hero *)g_hero_state)->h[0x1E0 / 2] = 10;
+        g_hero.invulnerable_frames = 5;
+        g_hero.move_lock_timer = 10;
         if (FastDecTimer(vars + 0x396) != 0) {
             level_store_value_pair(0, hud_draw_timer_bar);
             ((View *)vars)->uh[0x3BC / 2] = ((View *)vars)->uh[0x3BE / 2];
             saved_rot = ((View *)moby)->f[0xF8 / 4];
-            if (((Hero *)g_hero_state)->b[0x22B4] == 4) {
+            if (g_hero.vehicle_mode == 4) {
                 if (g_current_map_index == 0x14)
                     g_hero_frame_flag[0] = 1;
                 hero_detach_from_object(1);
@@ -310,7 +309,7 @@ void receiver_bot_update(Moby *moby) {
             ((View *)vars)->h[0x392 / 2] = 30;
             FastMemSet(g_receiver_flag_buffer, 0, 0x50);
             hero_attach_to_object(4, 0x8D, moby);
-            ((Hero *)g_hero_state)->f[0x98 / 4] = saved_rot;
+            g_hero.motion.rot[2] = saved_rot;
             ((View *)moby)->f[0xF8 / 4] = saved_rot;
             g_door_trigger_flags[1] = 0;
             if (g_current_map_index == 0x13) {
@@ -320,7 +319,7 @@ void receiver_bot_update(Moby *moby) {
                     ((View *)g_subtitle_history)->uh[0x504 / 2] = 0xFFFF;
             }
             g_hero_frozen_flag = 0;
-            moby_set_state(moby, 7, 8);
+            moby_set_state(moby, RECEIVER_BOT_UNDER_CONTROL, RECEIVER_BOT_IS_CONTROLLED);
             effect_index = ((View *)vars)->i[0x3F0 / 4];
             if (effect_index != -1) {
                 u8 *effect = g_sound_state + effect_index * 0x70;
@@ -334,7 +333,7 @@ void receiver_bot_update(Moby *moby) {
             blend = 1.0f;
         else if (blend < 0.0f)
             blend = 0.0f;
-        FastVecSub(temp_vec, g_hero_position, moby->position);
+        FastVecSub(temp_vec, g_hero.motion.pos, moby->position);
         *(Vec4 *)offset_vec = *(Vec4 *)temp_vec;
         offset_vec[2] = 0.0f;
         vec_scale_to_length(offset_vec, offset_vec, g_receiver_targeting_distance);
@@ -355,8 +354,8 @@ void receiver_bot_update(Moby *moby) {
     }
     case 8:
         TryClaimNotice(6, 0, 20);
-        if ((((Hero *)g_hero_state)->b[0x22B4] != 4 || ((Hero *)g_hero_state)->p[0x2290 / 4] != moby) && ((View *)vars)->h[0x392 / 2] == 0) {
-            if (((Hero *)g_hero_state)->b[0x22B4] != 4)
+        if ((g_hero.vehicle_mode != 4 || g_hero.moby != moby) && ((View *)vars)->h[0x392 / 2] == 0) {
+            if (g_hero.vehicle_mode != 4)
                 level_store_value_pair(0, 0);
             g_hero_frozen_flag = 0;
             ((View *)vars)->i[0x13C / 4] = ((View *)vars)->i[0x384 / 4];
@@ -369,7 +368,7 @@ void receiver_bot_update(Moby *moby) {
             enemy_kind = enemy_get_kind_index(moby);
             SpawnExplosionEffects(moby, g_explosion_effect_desc, 0, 2.0f, (float)((View *)vars)->b[0x35], 5, 2, 9, 6.0f, 4.0f, 9.0f, 1.10000002f,
                           enemy_kind, 0.0f, 1, 1, -2, 0, 0x850001);
-            moby_set_state(moby, 11, -1);
+            moby_set_state(moby, RECEIVER_BOT_GOES, -1);
         }
         break;
     }
@@ -384,17 +383,17 @@ void receiver_bot_update(Moby *moby) {
         if (((View *)vars)->h[0x392 / 2] == 0) {
             ((View *)vars)->h[0x392 / 2] = g_receiver_timer_reset;
             moby_start_or_forward_anim(moby, 2, 0, 10.0f);
-            moby_set_state(moby, 4, -1);
+            moby_set_state(moby, RECEIVER_BOT_MOVES, -1);
         }
         break;
     case 3:
         math_approach_target_with_direction_mode(&moby->rot[2],
-                      fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - ((View *)moby)->f[0x10 / 4],
-                                    ((Hero *)g_hero_state)->f[0x84 / 4] - ((View *)moby)->f[0x14 / 4]),
+                      fast_arc_tan(g_hero.motion.pos[0] - ((View *)moby)->f[0x10 / 4],
+                                    g_hero.motion.pos[1] - ((View *)moby)->f[0x14 / 4]),
                       vars + 0x1B4, 0, ((View *)vars)->f[0x114 / 4], ((View *)vars)->f[0x118 / 4], ((View *)vars)->f[0x11C / 4]);
         if (((View *)moby)->b[0x60] & 2) {
             moby_start_or_forward_anim(moby, 2, 0, 10.0f);
-            moby_set_state(moby, 4, -1);
+            moby_set_state(moby, RECEIVER_BOT_MOVES, -1);
         }
         break;
     case 4:
@@ -404,7 +403,7 @@ void receiver_bot_update(Moby *moby) {
         if (hero_adjust_jump_speed_to_target(moby, 7.0f, 32.0f, 37.0f) != 0) {
             if (point_in_path_xy_by_id(moby->position, ((View *)vars)->i[0x380 / 4], 0) != 0) {
                 ((View *)vars)->h[0x392 / 2] = 0;
-                moby_set_state(moby, 0, 4);
+                moby_set_state(moby, 0, RECEIVER_BOT_JUMPS);
             } else {
                 s32 path_index;
 
@@ -412,13 +411,13 @@ void receiver_bot_update(Moby *moby) {
                 path_index = ((View *)vars)->i[0x370 / 4];
                 if (path_index != -1) {
                     moby_set_path(moby, path_index, -1);
-                    moby_set_state(moby, 4, 5);
+                    moby_set_state(moby, RECEIVER_BOT_MOVES, RECEIVER_BOT_COMES);
                 } else {
                     if (((View *)vars)->i[0x374 / 4] != -1)
                         moby_set_path(moby, ((View *)vars)->i[0x374 / 4], -1);
                     else
                         ((View *)vars)->i[0x38C / 4] = -1;
-                    moby_set_state(moby, 4, 6);
+                    moby_set_state(moby, RECEIVER_BOT_MOVES, RECEIVER_BOT_FIGHTS);
                 }
             }
         }

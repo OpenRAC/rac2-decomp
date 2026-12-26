@@ -1,5 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RpsJudgeVars {
+    /* 0x00 */ u8 pad_00[0x2C8];
+    /* 0x2C8 */ s32 unk_2C8;
+    /* 0x2CC */ s32 unk_2CC;
+} RpsJudgeVars;
 
 /* func_L13_002D5ED8 is in the sibling file L13_002D5ED8-decider.c (its own profile). */
 
@@ -55,20 +63,18 @@ extern int IsPointInCuboid(void *, int);
 extern void FadeToBlack(int);
 extern void hero_record_play_counters(void);
 extern void ref_L13_0038C1B8_00(int, int);
-extern char g_hero_position[];
-extern char g_hero_state[];
 
 /* The state byte at +0x20 drives the work: state 0 clears the flag at +0x30 and moves the
  * object to state 1, state 1 walks the sixty-four entries of the table at +0x68 in two
  * halves of thirty-two, and any other state does nothing.  D_00189EA0 is the pointer the
- * entry test hands to func_002ACBC8, and the map selection block D_00189E20 sits 0x80
+ * entry test hands to func_002ACBC8, and the map selection block g_hero sits 0x80
  * before it. */
 /* Checks the listed objects each frame and sends the hero into a new state when the hero reaches one of them. */
 void trigger_list_check_hero(TriggerListMoby *moby)
 {
     Table *table = moby->table;
     int *second_half;
-    unsigned char *hero;
+    Hero *hero;
     unsigned char *hero_state;
     int i;
     int j;
@@ -80,19 +86,19 @@ void trigger_list_check_hero(TriggerListMoby *moby)
         moby->flag = 0xFF;
         break;
     case 1:
-        hero = (unsigned char *)g_hero_state;
+        hero = &g_hero;
         second_half = table->entries + 32;
         for (i = 0; i < 32; i++) {
             cuboid = table->entries[i];
             if (cuboid < 0)
                 continue;
-            if (IsPointInCuboid(g_hero_position, cuboid) == 0)
+            if (IsPointInCuboid(&g_hero.motion, cuboid) == 0)
                 continue;
             if (table->count != 0) {
-                *(float *)(hero + 0x24C8) = 0.25f;
+                hero->glide_boost = 0.25f;
                 continue;
             }
-            hero_state = (unsigned char *)g_hero_position - 0x80;
+            hero_state = (unsigned char *)((char *)&g_hero + 0x80) - 0x80;
             if (hero_state[0x22B4] != 0) {
                 FadeToBlack(10);
                 hero_record_play_counters();
@@ -105,7 +111,7 @@ void trigger_list_check_hero(TriggerListMoby *moby)
             cuboid = second_half[j];
             if (cuboid < 0)
                 continue;
-            if (IsPointInCuboid(g_hero_position, cuboid) == 0)
+            if (IsPointInCuboid(&g_hero.motion, cuboid) == 0)
                 continue;
             FadeToBlack(10);
             hero_record_play_counters();
@@ -132,7 +138,8 @@ extern float FastAddRotations(float, float);
 void levitator_l13_pad_update(Moby *moby)
 {
     char *pvars = moby->pvars;
-    char *hero, *hero_state;
+    Hero *hero;
+    Hero *hero_state;
     int cam_lock, cuboid, glow;
     float turn, pulse;
 
@@ -149,20 +156,20 @@ void levitator_l13_pad_update(Moby *moby)
                 *(int *)pvars = -1;
             }
         }
-        hero = g_hero_state;
-        if (*(char **)(hero + 0x33C) == moby && *(int *)(hero + 0x340) != 0) {
+        hero = &g_hero;
+        if (hero->ground_moby == moby && hero->grounded_frames != 0) {
             if (g_unlocked_item_flags[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x27F7, 1);
-                *(short *)(hero + 0x1F2) = 0xA;
+                hero->levitator_timer = 0xA;
                 turn = *(float *)(pvars + 0xC);
                 if (turn != 0.0f)
-                    *(float *)(hero + 0x5B8) = turn;
+                    hero->levitator_next_power = turn;
             }
         } else {
-            hero_state = g_hero_state;
-            if (*(int *)(hero_state + 0x2294) == 0x82) {
+            hero_state = &g_hero;
+            if (hero_state->state.current == HERO_STATE_LEVITATOR) {
                 cuboid = *(int *)(pvars + 8);
-                if (cuboid >= 0 && IsPointInCuboid(hero_state + 0x80, cuboid) != 0)
+                if (cuboid >= 0 && IsPointInCuboid(&hero_state->motion, cuboid) != 0)
                     ref_L13_003C5908_00(6, 1);
             }
         }
@@ -245,19 +252,19 @@ extern char *g_object_table_base __attribute__((section(".sdata")));
 /* Plays rock-paper-scissors for two creatures and says who wins: 2 is a draw, 1 means this one wins, 0 means it loses. */
 int rps_judge(Moby *object)
 {
-    char *state = object->pvars;
-    Moby *entity = g_object_table_base + (*(int *)(state + 0x2C8) << 8);
+    RpsJudgeVars *state = object->pvars;
+    Moby *entity = g_object_table_base + (state->unk_2C8 << 8);
     int mine;
     int other;
 
     if (entity->oclass == 0xEA3 /* moby class 3747 */) {
-        mine = *(int *)(state + 0x2CC);
+        mine = state->unk_2CC;
         other = *(int *)(entity->pvars + 0x2CC);
     } else if (entity->oclass == 0xEA4 /* moby class 3748 */) {
-        mine = *(int *)(state + 0x2CC);
+        mine = state->unk_2CC;
         other = *(int *)(entity->pvars + 0x2C4);
     } else {
-        other = *(int *)(state + 0x2CC);
+        other = state->unk_2CC;
         mine = other;
     }
 

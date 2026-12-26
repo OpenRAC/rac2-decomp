@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/todano_guard.h"
 extern s32 g_guard_attack_sequence_value __attribute__((sda));
 extern s32 path_is_entry_reachable_pal(void *, s32);
 extern s32 enemy_select_path(void *, s32, s32);
@@ -16,16 +17,16 @@ extern void anim_start_blended_pal(void *, s32, s32, s32);
    and it keeps the held partner object in the right pose (PAL: 50 Hz timings). */
 void guard_update_attack_sequence_pal(Moby *self)
 {
-    u8 *vars=self->pvars;
+    TodanoGuardVars *vars=self->pvars;
     s32 ready=1;
-    if (*(s32 *)(vars+0x2DC)!=-1) ready=path_is_entry_reachable_pal(self,*(s32 *)(vars+0x2DC))!=0;
+    if (vars->unk_2DC!=-1) ready=path_is_entry_reachable_pal(self,vars->unk_2DC)!=0;
     if (ready) {
         switch(self->behavior) {
         case 3:
-            *(s32 *)(vars+0x138)&=~4;
-            if (vars[0x302]&2) vars[0x302]=0;
-            enemy_select_path(self,*(s32 *)(vars+0x2BC),-1);
-            if (vars[0x30E]) {
+            vars->unk_138&=~4;
+            if (((u8 *)vars)[0x302]&2) ((u8 *)vars)[0x302]=0;
+            enemy_select_path(self,vars->path_index_2BC,-1);
+            if (((u8 *)vars)[0x30E]) {
                 guard_switch_animation_pal(self,4,0,math_random_int_range(7,12));
                 moby_set_state(self,4,5);
             } else {
@@ -34,33 +35,33 @@ void guard_update_attack_sequence_pal(Moby *self)
             }
             break;
         case 4:
-            enemy_select_path(self,*(s32 *)(vars+0x2B4),-1);
+            enemy_select_path(self,vars->path_index_2B4,-1);
             moby_set_state(self,5,1);
             break;
         case 5: {
             s32 grab_done=path_toggle_handle_cache(self);
-            if (!vars[0x303] || grab_done) {
+            if (!((u8 *)vars)[0x303] || grab_done) {
                 guard_switch_animation_pal(self,12,0,math_random_int_range(7,12));
                 moby_set_state(self,8,5);
-                *(u16 *)(vars+0x2E4)=((s32)(g_guard_attack_sequence_value) * 5 + 2) / 6;
+                vars->guard_attack_sequence=((s32)(g_guard_attack_sequence_value) * 5 + 2) / 6;
             }
             break;
         }
         case 1:
         case 6:
             path_toggle_handle_cache(self);
-            if(self->anim_flags&2) {
+            if(self->anim_flags&MOBY_ANIM_ENDED) {
                 s32 side=func_001163B0()&1;
                 guard_switch_animation_pal(self,side,0,math_random_int_range(10,20));
                 moby_set_state(self,5,-1);
             }
             break;
         }
-    } else if(vars[0x303] && self->behavior==5) {
-        Moby *helper=*(u8 **)(vars+0x2F8);
-        if(helper && helper->oclass==0x114B /* moby class 4427 */ && helper->state!=0xFE && helper->state!=0xFD) {
-            vars[0x30C]=0;
-            vars[0x30D]=1;
+    } else if(((u8 *)vars)[0x303] && self->behavior==5) {
+        Moby *helper=vars->target;
+        if(helper && helper->oclass==0x114B /* moby class 4427 */ && helper->state!=MOBY_FREE && helper->state!=MOBY_DELETED) {
+            ((u8 *)vars)[0x30C]=0;
+            vars->unk_30D=1;
             if(helper->seq==10) guard_aim_hand_helper_at_target_pal(self);
             else if(helper->next_seq!=10) anim_start_blended_pal(helper,10,0,10);
         }

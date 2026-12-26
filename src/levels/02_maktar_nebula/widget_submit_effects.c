@@ -1,5 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/slot_machine.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct WidgetVars {
+    /* 0x00 */ u8 pad_00[0x4D0];
+    /* 0x4D0 */ s32 unk_4D0;
+    /* 0x4D4 */ s32 unk_4D4;
+    /* 0x4D8 */ f32 unk_4D8;
+} WidgetVars;
 
 extern int g_boss_rising_particle_count __attribute__((sda));
 
@@ -16,11 +26,11 @@ extern void func_2EEFB0(char *, int, char *, char *, int, int, int, int, float);
 
 /* Hands the actor's four widget slots to the effect scheduler. */
 void widget_submit_effects(Moby *moby) {
-    char *vars = moby->pvars;
+    WidgetVars *vars = moby->pvars;
 
-    func_2EEFB0(g_widget_effect_params, 4, vars + 0x2A0, vars + 0x3A0,
-                *(int *)(vars + 0x4D4), *(int *)(vars + 0x4D0), g_widget_effect_arg_a,
-                g_widget_effect_arg_b, *(float *)(vars + 0x4D8));
+    func_2EEFB0(g_widget_effect_params, 4, (char *)vars + 0x2A0, (char *)vars + 0x3A0,
+                vars->unk_4D4, vars->unk_4D0, g_widget_effect_arg_a,
+                g_widget_effect_arg_b, vars->unk_4D8);
 }
 
 /* Rebuild the four widget descriptions from the resident template. */
@@ -96,7 +106,6 @@ extern char *D_L02_001B359C_gp;
 
 extern unsigned short *g_entity_group_lists[];
 
-extern char g_hero_state[];
 
 extern char *moby_get_private_value_2(char *);
 
@@ -115,14 +124,14 @@ void group_reset_moby_hit_points(Moby *moby) {
         entity = D_L02_001B359C_gp + ((*groupEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        entity->collision = *(int *)(entity->pclass + 0x10);
+        entity->collision = entity->pclass->collision;
     }
 }
 
 /* Walks the entities of the actor's group (D_L02_001FC060[actor[0x21]], ids masked with 0x7FFF,
    0x100-byte records at D_L02_001B359C, the list ends after an id with bit 15 set). Each entity
    of class 0xAAF has its effect (func_002AD0B0) handed to func_002AD6F0; the result says whether
-   one of them is the entity D_00189E20 tracks at +0x33C while its flag at +0x340 is set.
+   one of them is the entity g_hero tracks at +0x33C while its flag at +0x340 is set.
 
    The loop condition tests p twice, the second time as the guard of the p[-1] read, as a list
    macro written on top of a pointer check produces. That second test is what makes retail's
@@ -145,11 +154,11 @@ int group_update_effect_mobys(Moby *moby, void *effectArg) {
         if (entity == 0)
             break;
         if (entity->oclass == 0xAAF /* moby class 2735 */) {
-            char *heroBlock = g_hero_state;
+            Hero *heroBlock = &g_hero;
             void *effect;
 
-            if (entity == *(char **)(heroBlock + 0x33C)) {
-                if (*(int *)(heroBlock + 0x340) != 0)
+            if (entity == heroBlock->ground_moby) {
+                if (heroBlock->grounded_frames != 0)
                     result = 1;
             }
             effect = (void *)moby_get_private_value_2(entity);
@@ -162,7 +171,6 @@ int group_update_effect_mobys(Moby *moby, void *effectArg) {
 
 extern unsigned char g_game_flag_table[0x100];
 
-extern int g_request_enabled_flag __attribute__((nosda));
 
 extern int g_player_stats;
 
@@ -186,48 +194,46 @@ extern int math_random_int_range(int, int);
    is built with -frac2-gcse-unsplit-edges (config/cflags.txt), so the two high halves gcse hoists
    sit above that copy as in retail. */
 void slot_machine_roll_result(Moby *moby) {
-    char *vars = moby->pvars;
+    SlotMachineVars *vars = moby->pvars;
     int roll;
     int i;
     int mode;
 
     roll = math_random_int_below(1000);
     STUB_printf(g_str_slot_roll, roll);
-    *(int *)(vars + 0x5C) = 0;
+    vars->mode_5C = 0;
     for (i = 0; i < 6; i++) {
         roll -= g_slot_machine_prize_weights[i];
         if (roll < 0) {
-            *(int *)(vars + 0x5C) = i;
+            vars->mode_5C = i;
             break;
         }
     }
-    if (*(int *)(vars + 0x5C) == 4) {
-        if (g_request_enabled_flag == g_player_stats)
-            *(int *)(vars + 0x5C) = 1;
+    if (vars->mode_5C == 4) {
+        if (g_hero.health.hp == g_player_stats)
+            vars->mode_5C = 1;
     }
     if (g_game_flag_table[0x8F] < 4) {
-        if (*(int *)(vars + 0x5C) == 5)
-            *(int *)(vars + 0x5C) = 1;
+        if (vars->mode_5C == 5)
+            vars->mode_5C = 1;
     }
-    mode = *(int *)(vars + 0x5C);
-    *(int *)(vars + 0x90) = *(int *)(vars + 0x94) = *(int *)(vars + 0x98) = mode;
+    mode = vars->mode_5C;
+    vars->unk_90 = vars->unk_94 = vars->mode_98 = mode;
     STUB_printf(g_str_slot_mode, mode);
-    if (*(int *)(vars + 0x5C) == 0) {
+    if (vars->mode_5C == 0) {
         int thirdRoll;
 
-        *(int *)(vars + 0x90) = math_random_int_range(1, 5);
-        *(int *)(vars + 0x94) = math_random_int_range(1, 5);
+        vars->unk_90 = math_random_int_range(1, 5);
+        vars->unk_94 = math_random_int_range(1, 5);
         do {
             thirdRoll = math_random_int_range(1, 5);
-            *(int *)(vars + 0x98) = thirdRoll;
-        } while (*(int *)(vars + 0x90) == *(int *)(vars + 0x94) &&
-                 *(int *)(vars + 0x90) == thirdRoll);
+            vars->mode_98 = thirdRoll;
+        } while (vars->unk_90 == vars->unk_94 &&
+                 vars->unk_90 == thirdRoll);
     }
 }
 
 extern unsigned char g_barlow_hint_inside_flag;
-extern char g_hero_position[];
-extern unsigned short g_hud_offset_flag[];
 extern int IsPointInCuboid(void *, int);
 extern void hero_trigger_spawn_effect(void);
 extern void moby_set_state(char *, int, int);
@@ -240,13 +246,13 @@ void trigger_l02_update(Moby *moby) {
     case 0:
         moby->update_dist = 0xFF;
         if (g_barlow_hint_inside_flag == 0)
-            g_hud_offset_flag[0] = 1;
+            g_hero.pack_disabled = 1;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         hero_trigger_spawn_effect();
-        if (IsPointInCuboid(g_hero_position, *(int *)vars))
-            *(unsigned short *)(g_hero_position + 0x19A) = 5;
+        if (IsPointInCuboid(&g_hero.motion, *(int *)vars))
+            g_hero.unk_21A = 5;
         break;
     }
 }
@@ -343,7 +349,7 @@ extern float g_hero_puff_scale_min __attribute__((sda));
 
 extern float g_hero_puff_scale_max;
 
-/* Looks for a trigger in the hero block (D_00189E20): its half-word at +0x1490 is 10, its word at
+/* Looks for a trigger in the hero block (g_hero): its half-word at +0x1490 is 10, its word at
    +0x340 is set, and either its words at +0x1B8 and +0x2294 are 1 and 2 (the selector then comes
    from func_002A77E0) or the object at +0x2290 has kind 3 or 4 (byte +0x43), the word at +0xC2C
    is clear and func_L00_002B3998 accepts one of two distances (selector 0 or 1). On a trigger it
@@ -354,20 +360,20 @@ void hero_trigger_spawn_effect(void) {
     int found = 0;
     int selector = 0;
     float puff_pos[4];
-    char *hero;
-    char *hero_for_kind;
-    char *hero_for_effect;
+    Hero *hero;
+    Hero *hero_for_kind;
+    Hero *hero_for_effect;
 
-    hero = g_hero_state;
-    if (*(short *)(hero + 0x1490) == 10 && *(int *)(hero + 0x340) != 0) {
-        if (*(int *)(hero + 0x1B8) == 1 && *(int *)(hero + 0x2294) == 2) {
+    hero = &g_hero;
+    if (hero->ground_type == 10 && hero->grounded_frames != 0) {
+        if (hero->state_timer == 1 && hero->state.current == HERO_STATE_RUN) {
             selector = math_random_int_below(2);
             found = 1;
         } else {
-            hero_for_kind = g_hero_state;
-            switch (*(unsigned char *)(*(char **)(hero_for_kind + 0x2290) + 0x43)) {
+            hero_for_kind = &g_hero;
+            switch (hero_for_kind->moby->next_seq) {
             case 3:
-                if (*(int *)(hero_for_kind + 0xC2C) == 0) {
+                if (hero_for_kind->anim_changing == 0) {
                     if (math_is_below_plane_within_depth(49.5f) != 0) {
                         found = 1;
                         selector = 0;
@@ -379,7 +385,7 @@ void hero_trigger_spawn_effect(void) {
                 }
                 break;
             case 4:
-                if (*(int *)(hero_for_kind + 0xC2C) == 0) {
+                if (hero_for_kind->anim_changing == 0) {
                     if (math_is_below_plane_within_depth(12.5f) != 0) {
                         found = 1;
                         selector = 0;
@@ -394,10 +400,10 @@ void hero_trigger_spawn_effect(void) {
         }
     }
     if (found) {
-        hero_for_effect = g_hero_state;
-        moby_transform_joint_to_world(*(char **)(hero_for_effect + 0x2290), selector + 0x16, (char *)puff_pos);
-        puff_pos[0] += FastCos(*(float *)(hero_for_effect + 0x98)) * 0.15f;
-        puff_pos[1] += FastSin(*(float *)(hero_for_effect + 0x98)) * 0.15f;
+        hero_for_effect = &g_hero;
+        moby_transform_joint_to_world(hero_for_effect->moby, selector + 0x16, (char *)puff_pos);
+        puff_pos[0] += FastCos(hero_for_effect->motion.rot[2]) * 0.15f;
+        puff_pos[1] += FastSin(hero_for_effect->motion.rot[2]) * 0.15f;
         puff_pos[2] = coll_probe_ground_height_below(puff_pos, 0, 0.5f) + 0.04f;
         part_spawn_puff(puff_pos, -1, math_random_float_range(g_hero_puff_scale_min, g_hero_puff_scale_max), 5250.0f);
     }

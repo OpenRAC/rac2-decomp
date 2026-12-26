@@ -7,7 +7,7 @@ extern char *g_chickenbot_l02_moby_base __attribute__((sda));
 /* Goes through every object in this one's group and alerts each Megacorp Chickenbot. */
 void chickenbot_alert_group(Moby *self)
 {
-    if (self->group != 0xFF) {
+    if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_chickenbot_l02_group_lists[self->group];
         if (list != 0) {
             char *base = g_chickenbot_l02_moby_base;
@@ -29,7 +29,7 @@ extern char *g_moby_l04_alert_moby_base __attribute__((sda));
 /* Goes through every object in this one's group and sets the alert flag on each object of one particular kind. */
 void moby_l04_set_group_alert_flag(Moby *self)
 {
-    if (self->group != 0xFF) {
+    if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_l04_alert_group_lists[self->group];
         if (list != 0) {
             char *base = g_moby_l04_alert_moby_base;
@@ -51,7 +51,7 @@ extern char *g_moby_l17_alert_moby_base __attribute__((sda));
 /* Goes through every object in this one's group and sets the alert flag on each object of one particular kind. */
 void moby_l17_set_group_alert_flag(Moby *self)
 {
-    if (self->group != 0xFF) {
+    if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_l17_alert_group_lists[self->group];
         if (list != 0) {
             char *base = g_moby_l17_alert_moby_base;
@@ -73,7 +73,7 @@ extern char *g_moby_l26_alert_moby_base __attribute__((sda));
 /* Goes through every object in this one's group and sets the alert flag on each object of one particular kind. */
 void moby_l26_set_group_alert_flag(Moby *self)
 {
-    if (self->group != 0xFF) {
+    if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_l26_alert_group_lists[self->group];
         if (list != 0) {
             char *base = g_moby_l26_alert_moby_base;

@@ -16,7 +16,7 @@ u8 *moby_create_effect_at_position(TI128 *position, int type) {
         object->parent = object;
         data[0x57] = type;
         object->collision = 0;
-        object->flags |= 0x41;
+        object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         *(TI128 *)object->position = *position;
         vec_clear_128((TI128 *)object->rot);
         euler_rotation_basis(object->rot_rows, object->rot);

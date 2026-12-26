@@ -1,9 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern char g_hero_state[];
+#include "structs/hero.h"
 extern int g_hero_l03_mode MACRO_ADDR;
-extern char g_hero_position[];
 extern void ref_L03_002AD540_00(void);
 extern void AdvanceHeroAnimation_pal(void);
 extern void ref_L03_002AD540_01(void);
@@ -45,30 +44,30 @@ extern void UpdateHeroMobyProbedHeightBounds(void);
 
 /* Runs one frame of the level: updates the hero, camera, effects and every game system, then the sound and the HUD. (PAL: 50 Hz timings) */
 void level_update_frame_pal(void) {
-    char *hero;
+    Hero *hero;
 
-    hero = g_hero_state;
-    *(short *)(hero + 0x2162) = 0;
-    *(short *)(hero + 0x2160) = 0;
-    if (*(unsigned char *)(hero + 0x22B4) != 0) {
+    hero = &g_hero;
+    hero->glow_draw_queued = 0;
+    hero->draw_queue_count = 0;
+    if (hero->vehicle_mode != HERO_AS_RATCHET) {
         ref_L03_002AD540_00();
         return;
     }
     AdvanceHeroAnimation_pal();
     ref_L03_002AD540_01();
     ref_L03_002AD540_02();
-    ref_L03_002AD540_03(hero + 0x80, hero + 0x90, hero + 0x550);
+    ref_L03_002AD540_03(&hero->motion, hero->motion.rot, hero->unk_550);
     ref_L03_002AD540_04();
     ref_L03_002AD540_05();
     if (g_hero_l03_mode == 2 || g_hero_l03_mode == 6) {
-        if (*(unsigned char *)(hero + 0x22B5) != 0)
+        if (hero->hide_hero != 0)
             hero_set_objects_flag_bit();
         else
             hero_clear_objects_flag_bit();
         return;
     }
     RebuildRegionObjectMembership();
-    if (*(unsigned char *)(hero + 0x22B4) != 0)
+    if (hero->vehicle_mode != HERO_AS_RATCHET)
         return;
     UpdateDelayedSounds_pal();
     UpdateHeroEasingTargetsAndPointEffects_pal();
@@ -86,7 +85,7 @@ void level_update_frame_pal(void) {
     hero_update_lock_on_weapon_fire_pal();
     hero_play_voice_line_for_progress_pal();
     hero_update_items_frame();
-    if (*(unsigned char *)(hero + 0x22B5) != 0 || hero_is_action_allowed() != 0)
+    if (hero->hide_hero != 0 || hero_is_action_allowed() != 0)
         hero_set_objects_flag_bit();
     else
         hero_clear_objects_flag_bit();
@@ -97,14 +96,14 @@ void level_update_frame_pal(void) {
     hero_check_targeting_triggers_pal();
     UpdateHeroAimAndTransitions_pal();
     {
-        char *state = g_hero_state;
-        if ((*(int *)(state + 0x229C) != 0x16 && *(int *)(state + 0x229C) != 0x1F
-             && *(int *)(state + 0x2294) != 0x31) || hero_is_in_swing_or_grind_mode() != 0)
-            coll_clear_map_bits_around_pos(g_hero_position);
+        Hero *state = &g_hero;
+        if ((state->state.control_mode != 0x16 && state->state.control_mode != 0x1F
+             && state->state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode() != 0)
+            coll_clear_map_bits_around_pos(&g_hero.motion);
     }
     {
-        char *state = g_hero_state;
-        func_002A677C(*(int *)(state + 0x2290));
+        Hero *state = &g_hero;
+        func_002A677C((int)state->moby);
     }
     ref_L03_002AD540_06();
     UpdateHeroMobyProbedHeightBounds();

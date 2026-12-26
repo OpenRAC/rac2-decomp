@@ -3,16 +3,33 @@
  * func_PAL_ names. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TriggeredVars {
+    /* 0x00 */ u8 pad_00[0x5C];
+    /* 0x5C */ s32 unk_5C;
+    /* 0x60 */ f32 unk_60[4];
+    /* 0x70 */ f32 angle_70;
+    /* 0x74 */ f32 angle_74;
+    /* 0x78 */ f32 angle_78;
+    /* 0x7C */ u8 pad_7C[0x4];
+    /* 0x80 */ s32 unk_80;
+    /* 0x84 */ f32 unk_84;
+    /* 0x88 */ f32 unk_88;
+    /* 0x8C */ s32 unk_8C;
+    /* 0x90 */ u8 pad_90[0x4];
+    /* 0x94 */ s32 unk_94;
+    /* 0x98 */ s32 unk_98;
+} TriggeredVars;
+
 typedef int TI128 __attribute__((mode(TI)));
-#define I(p,o) (*(int *)((u8 *)(p)+(o)))
-#define F(p,o) (*(float *)((u8 *)(p)+(o)))
 #define B(p,o) (*((u8 *)(p)+(o)))
-#define H(p,o) (*(u16 *)((u8 *)(p)+(o)))
 /* A rotation component written through its int/float union: such a store may alias any later load. */
 typedef union { int i; float f; } Word;
 #define R(p,o) (((Word *)((u8 *)(p)+(o)))->f)
 extern int g_current_map_index;
-extern u8 g_moby_group_flags[], g_hero_position[];
+extern u8 g_moby_group_flags[];
 typedef struct { u8 prefix[0x464]; u8 flags[0]; } FlagTable;
 extern FlagTable g_trigger_active_table;
 typedef struct { u8 prefix[0x30]; float position[4]; u8 middle[0x30]; float rotation[4]; } Transform;
@@ -39,79 +56,79 @@ void triggered_move_to_target_update_pal(Moby *obj)
     float old_rotation[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
-    u8 *state = obj->pvars;
+    TriggeredVars *state = obj->pvars;
     float ease;
     *(TI128 *)old_position = *(TI128 *)obj->position;
     *(TI128 *)old_rotation = *(TI128 *)obj->rot;
-    switch (B(obj,0x20)) {
+    switch (B((u8 *)obj,0x20)) {
     case 0:
-        if (I(state,0x80)==-1) {
-            H(obj,0x34)|=2;
+        if (state->unk_80==-1) {
+            obj->flags|=2;
             moby_set_state(obj,4,-1);
             return;
         }
-        I(state,0x88)=0;
-        I(state,0x5C)|=1;
-        *(TI128 *)(state+0x60) = *(TI128 *)obj->position;
-        *(TI128 *)(state+0x70) = *(TI128 *)obj->rot;
-        if (g_trigger_active_table.flags[I(state,0x8C)] ||
-            (B(obj,0xB0)!=255 && B(state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) ||
-            (I(state,0x98)!=-1 && coll_point_inside_region(g_hero_position,I(state,0x98)))) {
-            qcopy_nc(obj->position,g_linked_object_table[I(state,0x80)].position);
-            qcopy_nc(obj->rot,g_linked_object_table[I(state,0x80)].rotation);
-            H(obj,0x34)|=2;
-            if (!B(state,0x91)) { DeleteMoby(obj); return; }
+        state->unk_88=0;
+        state->unk_5C|=1;
+        *(TI128 *)state->unk_60 = *(TI128 *)obj->position;
+        *(TI128 *)&state->angle_70 = *(TI128 *)obj->rot;
+        if (g_trigger_active_table.flags[state->unk_8C] ||
+            (B((u8 *)obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B((u8 *)obj,0xB0)+g_current_map_index*16]&128)) ||
+            (state->unk_98!=-1 && coll_point_inside_region(&g_hero.motion,state->unk_98))) {
+            qcopy_nc(obj->position,g_linked_object_table[state->unk_80].position);
+            qcopy_nc(obj->rot,g_linked_object_table[state->unk_80].rotation);
+            obj->flags|=2;
+            if (!B((u8 *)state,0x91)) { DeleteMoby(obj); return; }
             moby_set_state(obj,3,-1);
         } else moby_set_state(obj,1,-1);
         break;
     case 1:
-        if (!B(obj,0xBC) && !flag_is_third_pending_set(obj) && I(state,0x8C)!=-1 &&
-            B(g_moby_l19_array+I(state,0x8C)*256,0x20)!=254 &&
-            B(g_moby_l19_array+I(state,0x8C)*256,0x20)!=253 &&
-            !(B(obj,0xB0)!=255 && B(state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) &&
-            (I(state,0x98)==-1 || !coll_point_inside_region(g_hero_position,I(state,0x98)))) goto effects;
-        if (I(state,0x94)!=-1) B(g_moby_l19_array+I(state,0x94)*256,0xBC)=1;
-        if (B(state,0x93)) moby_mark_table_entry_flagged(B(obj,0xB0));
+        if (!B((u8 *)obj,0xBC) && !flag_is_third_pending_set(obj) && state->unk_8C!=-1 &&
+            B(g_moby_l19_array+state->unk_8C*256,0x20)!=254 &&
+            B(g_moby_l19_array+state->unk_8C*256,0x20)!=253 &&
+            !(B((u8 *)obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B((u8 *)obj,0xB0)+g_current_map_index*16]&128)) &&
+            (state->unk_98==-1 || !coll_point_inside_region(&g_hero.motion,state->unk_98))) goto effects;
+        if (state->unk_94!=-1) B(g_moby_l19_array+state->unk_94*256,0xBC)=1;
+        if (B((u8 *)state,0x93)) moby_mark_table_entry_flagged(B((u8 *)obj,0xB0));
         moby_set_state(obj,2,-1);
     effects:
-        if (!B(state,0x91) && moby_get_hit(obj,0x40000,0)) {
-            if (I(state,0x94)!=-1) B(g_moby_l19_array+I(state,0x94)*256,0xBC)=1;
+        if (!B((u8 *)state,0x91) && moby_get_hit(obj,0x40000,0)) {
+            if (state->unk_94!=-1) B(g_moby_l19_array+state->unk_94*256,0xBC)=1;
             FastVecAdd(delta,obj->rot_rows[1],obj->rot_rows[2]);
             vec_scale_to_length(delta,delta,0.10000001f);
             FastVecAdd(offset,obj->position,obj->rot_rows[2]);
             SpawnExplosionEffects_pal(obj,delta,offset,0,0,4,2,9,10,3,16,-1,1,1,-1,0,0x810001,1,15);
             part_spawn_masked_debris_pal(obj,31,3,6,3,6,delta,255);
-            H(obj,0x34)|=1;
-            B(obj,0x31)=0;
-            I(obj,0x98)=0;
+            obj->flags|=1;
+            B((u8 *)obj,0x31)=0;
+            obj->collision=0;
             if (obj->oclass==0x10ED) PlayMobySound(0,0,obj);
-            if (B(state,0x93)) moby_mark_table_entry_flagged(B(obj,0xB0));
+            if (B((u8 *)state,0x93)) moby_mark_table_entry_flagged(B((u8 *)obj,0xB0));
             moby_set_state(obj,2,-1);
         }
-        B(obj,0xA8)=255;
+        B((u8 *)obj,0xA8)=255;
         break;
     case 2:
         if (flag_set_first_pending(obj) && (obj->oclass==0xEDB || obj->oclass==0x1146)) PlayMobySound(0,0,obj);
-        F(state,0x88)+=1.0f/((F(state,0x84)*5.0f+2.0f)*0.16666667f);
-        if (F(state,0x88)>1) F(state,0x88)=1;
-        ease=1.0f-FastCos(F(state,0x88)*3.1415927f);
+        state->unk_88+=1.0f/((state->unk_84*5.0f+2.0f)*0.16666667f);
+        if (state->unk_88>1) state->unk_88=1;
+        ease=1.0f-FastCos(state->unk_88*3.1415927f);
         ease*=0.5f;
-        FastVecSub(delta,g_linked_object_table[I(state,0x80)].position,state+0x60);
+        FastVecSub(delta,g_linked_object_table[state->unk_80].position,state->unk_60);
         FastVecScale(delta,delta,ease);
-        FastVecAdd(obj->position,state+0x60,delta);
-        R(obj,0xF8)=math_move_angle_toward_target(F(state,0x78),g_linked_object_table[I(state,0x80)].rotation[2],ease);
-        R(obj,0xF4)=math_move_angle_toward_target(F(state,0x74),g_linked_object_table[I(state,0x80)].rotation[1],ease);
-        R(obj,0xF0)=math_move_angle_toward_target(F(state,0x70),g_linked_object_table[I(state,0x80)].rotation[0],ease);
-        if (F(state,0x88)>=1) moby_set_state(obj,3,-1);
+        FastVecAdd(obj->position,state->unk_60,delta);
+        R((u8 *)obj,0xF8)=math_move_angle_toward_target(state->angle_78,g_linked_object_table[state->unk_80].rotation[2],ease);
+        R((u8 *)obj,0xF4)=math_move_angle_toward_target(state->angle_74,g_linked_object_table[state->unk_80].rotation[1],ease);
+        R((u8 *)obj,0xF0)=math_move_angle_toward_target(state->angle_70,g_linked_object_table[state->unk_80].rotation[0],ease);
+        if (state->unk_88>=1) moby_set_state(obj,3,-1);
         break;
     case 3:
-        if (I(state,0x94)!=-1 && B(g_moby_l19_array+I(state,0x94)*256,0xBC)) break;
-        if (B(state,0x90)) { g_hero_l19_attached_flag=0; hero_detach_from_object_pal(0); }
-        H(obj,0x34)|=2;
+        if (state->unk_94!=-1 && B(g_moby_l19_array+state->unk_94*256,0xBC)) break;
+        if (B((u8 *)state,0x90)) { g_hero_l19_attached_flag=0; hero_detach_from_object_pal(0); }
+        obj->flags|=2;
         break;
     }
-    if (B(obj,0x20)<3) {
+    if (B((u8 *)obj,0x20)<3) {
         FastVecSub(delta,obj->position,old_position);
-        mat_combine_and_store(state+0x20,delta,old_rotation,obj->rot);
+        mat_combine_and_store((u8 *)state+0x20,delta,old_rotation,obj->rot);
     }
 }

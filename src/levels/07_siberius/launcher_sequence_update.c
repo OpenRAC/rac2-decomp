@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L07_003EE708 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -67,12 +67,12 @@ typedef struct {
 void launcher_sequence_update(char *moby_arg)
 {
     static void *cases[6] = {&&c0, &&c1, &&c4, &&c2, &&c3, &&c5};
-    char *moby = moby_arg;
+    Moby *moby = moby_arg;
     L07State *pvars;
     unsigned int state;
 
-    state = *(unsigned char *)(moby + 0x20);
-    pvars = *(L07State **)(moby + 0x68);
+    state = moby->state;
+    pvars = moby->pvars;
     if (state < 6)
         goto *D_L07_002A3380[state];
     goto tail;
@@ -83,10 +83,10 @@ c0:
     }
     pvars->f104 = math_random_angle();
     pvars->f108 = math_random_angle();
-    *(TI128 *)pvars->home_position = *(TI128 *)(moby + 0x10);
+    *(TI128 *)pvars->home_position = *(TI128 *)moby->position;
     moby_set_state(moby, 1, -1);
-    *(int *)(moby + 0x98) = 0;
-    *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
+    moby->collision = 0;
+    moby->flags = (moby->flags | 0x41) & 0xEFFF;
     goto tail;
 c1:
     if (pvars->trigger_cuboid != -1) {
@@ -127,8 +127,8 @@ c3: {
     distance = SteerTowardTarget(moby);
     if (distance < 3.0f) {
         if (pvars->group_ids[pvars->group_index] != -1) {
-            matrix_mul_vec3(launch_pos, &g_launcher_launch_offset, moby + 0xC0);
-            FastVecAdd(launch_pos, launch_pos, moby + 0x10);
+            matrix_mul_vec3(launch_pos, &g_launcher_launch_offset, moby->rot_rows);
+            FastVecAdd(launch_pos, launch_pos, moby->position);
             for (id_ptr = g_moby_l07_group_lists[pvars->group_ids[pvars->group_index]];
                  (pvars->group_ids[pvars->group_index] & 0xFF) != 0xFF &&
                  pvars->group_ids[pvars->group_index] <= g_entity_group_count[0] && id_ptr != 0 &&
@@ -162,14 +162,14 @@ c5: {
     ApproachValue(&pvars->exit_speed, 0.16666667f, 0.00083333335f);
     pvars->exit_progress += pvars->exit_speed;
     if (30.0f < pvars->exit_progress) {
-        if (*(unsigned char *)(moby + 0x31) == 0) {
+        if (moby->in_view == 0) {
             DeleteMoby((int)moby);
             return;
         }
     }
 }
 tail:
-    if (*(unsigned char *)(moby + 0x20) < 2)
+    if (moby->state < 2)
         return;
     if (pvars->f110 != 0)
         return;
@@ -181,12 +181,12 @@ tail:
         hit_slot = moby_get_hit(moby, 0x10000, 0);
         damage = moby_update_aim_target_strength(moby, hit_slot);
         ApproachValue(&pvars->health, 0.0f, damage);
-        *(unsigned char *)(moby + 0xA8) = 0xFF;
+        moby->hit_slot = 0xFF;
         if (pvars->health == 0.0f) {
             part_spawn_masked_debris(moby, 0x7F7, pvars->b60, 0xFF, 5.0f, 10.0f, 5.0f, 10.0f);
-            FastVecSub(blast_dir, g_hero_position_block, moby + 0x10);
+            FastVecSub(blast_dir, g_hero_position_block, moby->position);
             vec_scale_to_length(blast_dir, blast_dir, 1.0f);
-            part_spawn_blast_effect_moby(moby, moby + 0x10, blast_dir, 0.0f);
+            part_spawn_blast_effect_moby(moby, moby->position, blast_dir, 0.0f);
             PlayMobySound(2, 0, moby);
             DeleteMoby((int)moby);
         }

@@ -1,7 +1,7 @@
 #include "common.h"
-extern unsigned char g_hero_state[];
+#include "structs/hero.h"
 /* Measured owner prefix; its complete allocation remains unspecified. */
-struct SetupOwnerView {
+typedef struct SetupOwnerView {
     unsigned char prefix[0x194];
     unsigned char *matrix;
     unsigned char gap198[0x290-0x198];
@@ -10,14 +10,14 @@ struct SetupOwnerView {
     unsigned char value293;
     unsigned char gap294[0x314-0x294];
     int value314;
-};
-extern struct SetupOwnerView g_camera_l00_state;
-struct SetupBlendView {
+} SetupOwnerView;
+extern SetupOwnerView g_camera_l00_state;
+typedef struct SetupBlendView {
     unsigned int word0;
     float value4;
     float value8;
     unsigned int wordC;
-};
+} SetupBlendView;
 
 extern void vec_clear_128(void *);
 extern float FastCos(float);
@@ -31,7 +31,7 @@ void cam_swingshot_init(unsigned char *object)
 {
     unsigned char *vars=*(unsigned char **)(object+0x70);
     unsigned char *part=vars+0x40;
-    unsigned char *hero=g_hero_state;
+    unsigned char *hero=&g_hero;
     unsigned char *updated;
     unsigned char *tracking;
     unsigned char *translation;
@@ -60,7 +60,7 @@ void cam_swingshot_init(unsigned char *object)
     }
     {
         unsigned char *settings=*(unsigned char **)(object+0x70);
-        struct SetupBlendView *blend=(struct SetupBlendView *)(settings+0x30);
+        SetupBlendView *blend=(SetupBlendView *)(settings+0x30);
         blend->value4=0.02f;
         blend->value8=0.2f;
         blend->wordC=0;

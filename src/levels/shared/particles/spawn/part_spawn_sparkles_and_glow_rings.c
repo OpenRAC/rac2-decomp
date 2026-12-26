@@ -8,12 +8,6 @@ typedef union {
     float f[4];
 } Vector;
 
-/* The part of the moby's class that this file reads. */
-typedef struct {
-    u8 unk_00[0x24];
-    /* 0x24 */ f32 scale;
-} MobyClass;
-
 #define PER_FRAME (1.0f / 60.0f) /* the speeds are in units a second */
 #define RING_COUNT 4
 
@@ -95,7 +89,7 @@ void part_spawn_sparkles_and_glow_rings(Moby *moby)
         value = IntToFloat(i);
         part_spawn_fading(ring_position, ring_color, ring_spin, g_sparkle_fade_sprite, g_sparkle_fade_param, 2, 0,
                           (g_sparkle_scale_base + value * g_sparkle_scale_growth)
-                              * (moby->scale / ((MobyClass *)moby->pclass)->scale));
+                              * (moby->scale / moby->pclass->scale));
         FastVecAdd(ring_position, ring_position, ring_step);
     }
 }

@@ -1,5 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ShieldDomeVars {
+    /* 0x00 */ u8 pad_00[0x274];
+    /* 0x274 */ s16 unk_274;
+    /* 0x276 */ u8 pad_276[0xE];
+    /* 0x284 */ f32 unk_284;
+} ShieldDomeVars;
 
 extern unsigned int g_moby_l04_pool;
 
@@ -30,9 +39,9 @@ void hoverbike_race_item_box_update(Moby *moby) {
     }
     if (fast_dec_word_timer(vars) != 0) {
         glow_ring_update_variant(moby);
-        moby->flags &= 0xFFBE;
+        moby->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     } else {
-        moby->flags |= 0x41;
+        moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     }
 }
 
@@ -63,7 +72,7 @@ unsigned char *shield_dome_spawn(Moby *owner, L04_FBD80Quad *pos_in)
 {
     float spawn_pos[4] __attribute__((aligned(16)));
     Moby *dome;
-    unsigned char *owner_vars;
+    ShieldDomeVars *owner_vars;
     L04_FBD80Vars *dome_vars;
     int handle;
     long owner_word;
@@ -86,8 +95,8 @@ unsigned char *shield_dome_spawn(Moby *owner, L04_FBD80Quad *pos_in)
         *(L04_FBD80Quad *)dome->position = *(L04_FBD80Quad *)spawn_pos;
         dome->position[2] += 0.2f;
         *(L04_FBD80Quad *)dome->rot = *(L04_FBD80Quad *)owner->rot;
-        if (*(short *)(owner_vars + 0x274) != 0)
-            dome->rot[1] = *(float *)(owner_vars + 0x284);
+        if (owner_vars->unk_274 != 0)
+            dome->rot[1] = owner_vars->unk_284;
         dome_vars->owner = owner;
         dome_vars->scale = 0.5f;
         dome_vars->timer = 0;
@@ -105,7 +114,7 @@ unsigned char *shield_dome_spawn(Moby *owner, L04_FBD80Quad *pos_in)
 typedef int UpdateQuad __attribute__((mode(TI)));
 typedef float L04_EE090Vec[4] __attribute__((aligned(16)));
 extern int g_game_tick_counter MACRO_ADDR;
-extern L04_EE090Vec g_camera_l04_position, g_hero_position;
+extern L04_EE090Vec g_camera_l04_position;
 extern unsigned char g_effect_default_params[] MACRO_ADDR;
 /* Table of 0x80-byte target records; targets[] below holds indices into it. */
 extern unsigned char *g_linked_record_table __attribute__((sda));
@@ -204,7 +213,7 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
         float best, distance;
 
         moby_start_timed_effect(moby, (unsigned char *)vars);
-        if (moby->next_seq == 1 && (moby->anim_flags & 2))
+        if (moby->next_seq == 1 && (moby->anim_flags & MOBY_ANIM_ENDED))
             anim_start_blended(moby, 0, 0, 5);
         if (!FastDecTimer(&vars->timer))
             break;
@@ -249,7 +258,7 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
                 int id = ((int *)((unsigned char *)vars + 0x90))[i];
                 if (id != -1) {
                     unsigned char *q = g_linked_record_table + id * 128;
-                    distance = fast_vec_dist(g_hero_position, q + 0x30);
+                    distance = fast_vec_dist((*(L04_EE090Vec *)&g_hero.motion), q + 0x30);
                     if (distance < best) {
                         chosen_target = q;
                         best = distance;

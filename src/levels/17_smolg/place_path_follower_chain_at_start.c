@@ -1,6 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdatePathFollowerChainVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 phase;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x8];
+    /* 0x1C */ void *unk_1C;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+} UpdatePathFollowerChainVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern char *g_path_l17_table[];
@@ -142,20 +154,20 @@ int UpdatePathFollowerChain(Moby *obj)
     int flash;
     float fraction, length, phase, angle;
     float low, middle, high;
-    char *vars = obj->pvars;
-    Moby *next_link = *(char **)(vars + 0x1C);
+    UpdatePathFollowerChainVars *vars = obj->pvars;
+    Moby *next_link = vars->unk_1C;
     char *path, *next_vars;
 
     if (*(int *)vars == -1)
         return 0;
     path = g_path_l17_table[*(int *)vars];
     length = IntToFloat(*(int *)path) * *(float *)(path + 0x1C);
-    *(float *)(vars + 0xC) += *(float *)(vars + 0x10) * 0.016666668f;
-    if (length < *(float *)(vars + 0xC))
-        *(float *)(vars + 0xC) = length - *(float *)(vars + 0xC);
-    anim_sample_key_track(*(float *)(vars + 0xC), *(float *)(path + 0x1C),
+    vars->phase += vars->unk_10 * 0.016666668f;
+    if (length < vars->phase)
+        vars->phase = length - vars->phase;
+    anim_sample_key_track(vars->phase, *(float *)(path + 0x1C),
                  path, &index, &fraction, obj->position);
-    phase = *(float *)(vars + 0xC) + *(float *)(vars + 0x28);
+    phase = vars->phase + vars->unk_28;
     if (length < phase)
         phase -= length;
     anim_sample_key_track(phase, *(float *)(path + 0x1C), path, &index, &fraction, &target);
@@ -166,12 +178,12 @@ int UpdatePathFollowerChain(Moby *obj)
     high = 0.052359887f;
     angle = FastAddRotations(fast_arc_tan(target.f[0] - obj->position[0],
                                       target.f[1] - obj->position[1]), 1.5707965f);
-    math_approach_target_with_direction_mode(heading, angle, vars + 0x18, 0, low, middle, high);
+    math_approach_target_with_direction_mode(heading, angle, (char *)vars + 0x18, 0, low, middle, high);
     angle = fast_arc_tan(vec_distance_xy(obj->position, &target),
                          target.f[2] - obj->position[2]);
-    math_approach_target_with_direction_mode(pitch, angle, vars + 0x14, 0, low, middle, high);
+    math_approach_target_with_direction_mode(pitch, angle, (char *)vars + 0x14, 0, low, middle, high);
     qzero_nc(&anchor);
-    anchor.f[1] = *(float *)(vars + 0x24);
+    anchor.f[1] = vars->unk_24;
     matrix_mul_vec3(&anchor, &anchor, obj->rot_rows);
     FastVecAdd(&anchor, &anchor, obj->position);
 
@@ -184,17 +196,17 @@ int UpdatePathFollowerChain(Moby *obj)
         next_link->glow_color = flash ? 0x80FFFFFF : 0x80404040;
         next_vars = next_link->pvars;
         qzero(&other);
-        other.f[1] = -*(float *)(vars + 0x24);
+        other.f[1] = -vars->unk_24;
         nextHeading = &next_link->rot[2];
         nextPitch = &next_link->rot[1];
         matrix_mul_vec3(&other, &other, next_link->rot_rows);
         FastVecAdd(&other, &other, next_link->position);
         FastVecSub(&desired, &other, &anchor);
-        vec_set_length_xy(&desired, &desired, *(float *)(vars + 0x20));
+        vec_set_length_xy(&desired, &desired, vars->unk_20);
         FastVecAdd(&desired, &desired, &anchor);
         desired.f[2] = anchor.f[2];
         FastVecSub(&delta, &desired, next_link->position);
-        vec_scale_to_length(&delta, &delta, FastVecLength(&delta) - *(float *)(vars + 0x24));
+        vec_scale_to_length(&delta, &delta, FastVecLength(&delta) - vars->unk_24);
         FastVecAdd(next_link->position, &delta, next_link->position);
         angle = FastAddRotations(fast_arc_tan(desired.f[0] - next_link->position[0],
                                           desired.f[1] - next_link->position[1]), 1.5707965f);
@@ -205,9 +217,9 @@ int UpdatePathFollowerChain(Moby *obj)
         func_002A05A8(next_link);
         func_002A0F48(next_link);
         *(int *)(next_vars + 0x34) = 1;
-        (s16)next_link->flags |= 4;
+        (s16)next_link->flags |= MOBY_NO_BOUNDS;
         qzero_nc(&anchor);
-        anchor.f[1] = *(float *)(vars + 0x24);
+        anchor.f[1] = vars->unk_24;
         matrix_mul_vec3(&anchor, &anchor, next_link->rot_rows);
         FastVecAdd(&anchor, &anchor, next_link->position);
         next_link = *(char **)(next_vars + 0x1C);

@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "names.h"
 
 
@@ -5,7 +6,6 @@ extern int g_hero_locked_flag __attribute__((sda));
 
 extern int D_L00_001A8FF4_1 __attribute__((sda));
 
-extern char g_hero_state_record[];
 
 extern void set_vector_unit_z(char *a);
 
@@ -22,7 +22,7 @@ extern void func_00282D30_8(char *a, char *b, float f12);
    The direction is flipped unless the flag is set. */
 void gravity_get_up_direction(char *origin, char *outDir, int flag)
 {
-    char *table;
+    Hero *table;
     float sign;
 
     if (g_hero_locked_flag == 0) {
@@ -30,11 +30,11 @@ void gravity_get_up_direction(char *origin, char *outDir, int flag)
     } else if (D_L00_001A8FF4_1 != 0) {
         vec_compute_flat_direction_from_point(origin, outDir, 1);
     } else {
-        table = g_hero_state_record;
+        table = &g_hero;
         sign = 1.0f;
-        if (0.0f < *(float *)(table + 188))
+        if (0.0f < table->motion.gravity_point[3])
             sign = -1.0f;
-        func_00282CF0_5(outDir, table + 176, origin);
+        func_00282CF0_5(outDir, table->motion.gravity_point, origin);
         func_00282F20_4(outDir, outDir, sign);
     }
     if (flag == 0)

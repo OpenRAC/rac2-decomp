@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     char pad[0x284];
     char *target;
@@ -8,10 +9,9 @@ typedef struct {
 } HeroD740;
 extern char *g_moby_l04_pool __attribute__((sda));
 extern char *g_linked_record_table[] __attribute__((sda));
-extern char g_hero_position[], g_sound_state[];
+extern char g_sound_state[];
 extern HeroD740 g_camera_l04_state;
 extern u8 g_moby_group_flags[];
-extern char *g_hero_moby;
 extern int g_current_map_index __attribute__((sda));
 extern int moby_count_group_not_in_state(int, int);
 extern int snd_play_from_class_bank(int, int, void *, int);

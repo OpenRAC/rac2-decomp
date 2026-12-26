@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* Reconstructed from retail; standalone all-placement checks pass in all three releases.
  * The lead must still verify strict linked builds. */
@@ -22,7 +23,6 @@ extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void DeleteMoby(void *);
 extern char *g_blast_moby __attribute__((sda));
-extern char g_hero_moby[];
 
 /* Creates a blast moby (class 3301) at the given spot, stores its direction, turns it to match
    the surface, and replaces the previous blast moby. */
@@ -41,14 +41,14 @@ char *blast_spawn(TI128 *position, TI128 *direction)
         header = 0xFF;
         p->draw_dist = header;
         p->update_dist = header;
-        p->flags |= 0x100;
+        p->flags |= MOBY_OWN_MATRIX;
         p->state = 0;
         point = p->position;
         *(TI128 *)point = *position;
         *(TI128 *)data = *direction;
         basis = p->rot_rows;
         axis = p->rot_rows[2];
-        euler_rotation_basis(basis, *(char **)g_hero_moby + 0xF0);
+        euler_rotation_basis(basis, g_hero.moby->rot);
         gravity_get_up_direction(point, &local.v2, 1);
         vec_scale_to_length(&local.v2, &local.v2, 1.0f);
         FastVecCross(&local.v1, axis, &local.v2);

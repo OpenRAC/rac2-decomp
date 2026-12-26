@@ -2,13 +2,23 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SweepingLaserVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 target[4];
+    /* 0x20 */ u8 pad_20[0x4];
+    /* 0x24 */ s32 sound;
+    /* 0x28 */ s32 handle;
+} SweepingLaserVars;
+
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct { Quad16 vector; int owner,flags; unsigned char enabled,kind; unsigned short id; float distance; int active; } CollisionRequest;
 typedef struct { Vector128 beam; CollisionRequest request; Vector128 closest; } LaserWorkspace;
 extern char g_sound_state[];
 extern char *g_aim_target_moby;
-extern char *g_hero_moby;
 extern char *g_sweeping_laser_target_a MACRO_ADDR;
 extern char *g_sweeping_laser_target_b MACRO_ADDR;
 extern Quad16 g_particle_template MACRO_ADDR;
@@ -32,7 +42,7 @@ extern void global_object_start_pal(char *,int);
 void sweeping_laser_update_pal(Moby *object)
 {
     LaserWorkspace local;
-    char *state=object->pvars;
+    SweepingLaserVars *state=object->pvars;
     Moby *target;
     char *hit_voice,*voice_b,*voice_a;
     int handle;
@@ -43,21 +53,21 @@ void sweeping_laser_update_pal(Moby *object)
         ((float *)&local.beam)[0]=FastCos(FastAddRotations(object->rot[2],1.570796490f))*9.5f;
         ((float *)&local.beam)[1]=FastSin(FastAddRotations(object->rot[2],1.570796490f))*9.5f;
         ((float *)&local.beam)[2]=0.0f;
-        FastVecAdd(state+0x10,((float *)&local.beam),object->position);
-        *(int *)(state+0x24)=-1;
-        *(int *)(state+0x28)=-1;
+        FastVecAdd(state->target,((float *)&local.beam),object->position);
+        state->sound=-1;
+        state->handle=-1;
         moby_set_state((unsigned char *)object,1,-1);
         break;
     case 1:
-        voice_a=g_sound_state+0x70**(int *)(state+0x24);
-        if((*(char **)(voice_a+0x88))!=object || (*(unsigned char *)(voice_a+0x74))==0) *(int *)(state+0x24)=snd_play_from_class_bank(0,4,object,0x113a);
-        vec_spring_to_target(object->position,state+0x10,state+0x20,0.0016000001f,0.0032000002f,0.080000006f);
-        if(vec_distance_xy(object->position,state+0x10)<0.040000003f) moby_set_state((unsigned char *)object,2,-1);
+        voice_a=g_sound_state+0x70*state->sound;
+        if((*(char **)(voice_a+0x88))!=object || (*(unsigned char *)(voice_a+0x74))==0) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
+        vec_spring_to_target(object->position,state->target,(char *)state+0x20,0.0016000001f,0.0032000002f,0.080000006f);
+        if(vec_distance_xy(object->position,state->target)<0.040000003f) moby_set_state((unsigned char *)object,2,-1);
         break;
     case 2:
-        voice_b=g_sound_state+0x70**(int *)(state+0x24);
-        if((*(char **)(voice_b+0x88))!=object || (*(unsigned char *)(voice_b+0x74))==0) *(int *)(state+0x24)=snd_play_from_class_bank(0,4,object,0x113a);
-        vec_spring_to_target(object->position,state,state+0x20,0.0016000001f,0.0032000002f,0.080000006f);
+        voice_b=g_sound_state+0x70*state->sound;
+        if((*(char **)(voice_b+0x88))!=object || (*(unsigned char *)(voice_b+0x74))==0) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
+        vec_spring_to_target(object->position,state,(char *)state+0x20,0.0016000001f,0.0032000002f,0.080000006f);
         if(vec_distance_xy(object->position,state)<0.040000003f) moby_set_state((unsigned char *)object,1,-1);
         break;
     }
@@ -68,13 +78,13 @@ void sweeping_laser_update_pal(Moby *object)
     ((float *)&local.beam)[1]=FastSin(object->rot[2])*25.0f;
     ((float *)&local.beam)[2]=0.0f;
     FastVecAdd(((float *)&local.beam),object->position,((float *)&local.beam));
-    if(CollLine(object->position,((float *)&local.beam),0,object,&local.request)!=0 && g_aim_target_moby==g_hero_moby) {
-        handle=*(int *)(state+0x28);
+    if(CollLine(object->position,((float *)&local.beam),0,object,&local.request)!=0 && g_aim_target_moby==g_hero.moby) {
+        handle=state->handle;
         if(handle!=-1) {
             hit_voice=g_sound_state+handle*0x70;
             if((*(char **)(hit_voice+0x88))==object && (*(unsigned char *)(hit_voice+0x74))!=0) goto sound_ready;
         }
-        *(int *)(state+0x28)=snd_play_from_class_bank(1,0,object,0x113a);
+        state->handle=snd_play_from_class_bank(1,0,object,0x113a);
     }
 sound_ready:
     target=g_sweeping_laser_target_a;

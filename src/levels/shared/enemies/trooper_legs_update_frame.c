@@ -1,9 +1,6 @@
 #include "common.h"
-#define I(p,o) (*(int *)((p)+(o)))
-#define H(p,o) (*(u16 *)((p)+(o)))
-#define S(p,o) (*(short *)((p)+(o)))
-#define F(p,o) (*(float *)((p)+(o)))
-#define P(p,o) (*(u8 **)((p)+(o)))
+#include "structs/moby.h"
+#include "pvars/trooper.h"
 typedef struct __attribute__((packed)) { u64 fields[6]; } AnimationParameters;
 typedef struct { char prefix[0x38]; u8 *owner; char suffix[4]; } TargetSlot;
 extern TargetSlot g_target_slot_table[];
@@ -25,97 +22,100 @@ extern void FastVecScale(void *,void *,float),SetDeathBits(void *,int,int),Delet
  * releases detached effects and propagates the live target slot.
  */
 /* Main per-frame step for the enemy: runs its animation, passes the state on to the torso and removes everything when it dies. */
-void trooper_legs_update_frame(u8 *object)
+void trooper_legs_update_frame(Moby *object)
 {
-    u8 *state = P(object,0x68), *vars, *moved, **effects;
+    TrooperVars *state = object->pvars;
+    TrooperTorsoVars *vars;
+    TrooperTorsoVars *moved;
+    u8 **effects;
     int before, result, i, remove = 0;
-    if (object[0x95] == 0) trooper_legs_init(object);
-    if (object[0x31] && fast_vec_dist(object + 0x10, g_camera_l09_position) < 24.0f) {
-        moby_update_ground_check(object); object[0x6F] = 22;
+    if (object->behavior == TROOPER_STARTS) trooper_legs_init(object);
+    if (object->in_view && fast_vec_dist(object->position, g_camera_l09_position) < 24.0f) {
+        moby_update_ground_check(object); object->shadow_range = 22;
     }
-    if (object[0xA8] == 255) {
-        u8 *child = P(state,0x2F8);
-        if (child && S(child,0xAA) == MOBY_CLASS_MEGACORP_TROOPER_TORSO && child[0x20] != 0xFE && child[0x20] != 0xFD) {
-            if (child[0xA8] != 255) {
-                int index = child[0xA8];
+    if (object->hit_slot == MOBY_NO_HIT) {
+        Moby *child = state->torso;
+        if (child && child->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO && child->state != MOBY_FREE && child->state != MOBY_DELETED) {
+            if (child->hit_slot != MOBY_NO_HIT) {
+                int index = child->hit_slot;
                 TargetSlot *slots = g_target_slot_table;
                 if (slots[index].owner == child) {
-                    object[0xA8] = index;
-                    slots[object[0xA8]].owner = object;
+                    object->hit_slot = index;
+                    slots[object->hit_slot].owner = object;
                 }
             }
         }
     }
-    before = object[0x20];
-    result = moby_apply_damage_to_object(object, state + 0x50, 0);
-    if (g_current_map_index == 9 && S(state,0xC0) != -1) {
-        if (!moby_is_hero_or_special(g_moby_record_table + (S(state,0xC0) << 8))) g_release_busy_flag = 0;
-        S(state,0xC0) = -1;
+    before = object->state;
+    result = moby_apply_damage_to_object(object, &state->reaction, 0);
+    if (g_current_map_index == 9 && state->reaction.attacker_slot != -1) {
+        if (!moby_is_hero_or_special(g_moby_record_table + (state->reaction.attacker_slot << 8))) g_release_busy_flag = 0;
+        state->reaction.attacker_slot = -1;
     }
     if (result) {
-        u8 *child;
+        Moby *child;
         enemy_apply_stored_values_helper(object);
-        child = P(state,0x2F8);
+        child = state->torso;
         if (child) {
             if (result == 4) {
-                H(object,0x34) &= 0xEFFF;
-                H(P(state,0x2F8),0x34) &= 0xEFFF;
-                H(P(state,0x2F8),0x7C) |= 0x300;
-                I(state,0x20) = 0;
-                moved = P(P(state,0x2F8),0x68);
-                *(AnimationParameters *)(moved + 0x20) = *(AnimationParameters *)(state + 0x20);
-                part_spawn_damage_debris(P(state,0x2F8), moved + 0x50, moved + 0x20);
+                object->flags &= ~MOBY_IS_TARGET;
+                state->torso->flags &= 0xEFFF;
+                state->torso->parts_left |= 0x300;
+                state->info.health = 0;
+                moved = state->torso->pvars;
+                *(AnimationParameters *)&moved->info = *(AnimationParameters *)&state->info;
+                part_spawn_damage_debris(state->torso, &moved->parts, &moved->info);
                 TransferStateToNearestEligibleObject(object);
                 part_spawn_small_burst(object,0.4f);
                 moby_destroy_linked(object);
-                if (before >= 4 && !math_random_int_below(2) && !I(state,0x428) &&
-                    I(state,0x2DC) != -1 && I(state,0x2DC) == I(state,0x2B0)) {
-                    if (object[0x43] != 17) anim_start_blended(object,17,0,5);
-                    F(state,0xB0) = (float)*(s8 *)(state + 0xBF);
-                    F(state,0xA4) = (float)*(s8 *)(state + 0xBE);
-                    I(state,0xCC) = -1;
-                    FastVecScale(state + 0xD0,state + 0xD0,0.05f);
-                } else qzero(state + 0xD0);
+                if (before >= 4 && !math_random_int_below(2) && !state->ride_state &&
+                    state->path != -1 && state->path == state->entry_path) {
+                    if (object->next_seq != 17) anim_start_blended(object,17,0,5);
+                    state->reaction.land_anim_time = (float)state->reaction.big_land_time;
+                    state->reaction.top_anim_time = (float)state->reaction.big_top_time;
+                    state->reaction.area_path = -1;
+                    FastVecScale(state->reaction.velocity,state->reaction.velocity,0.05f);
+                } else qzero(state->reaction.velocity);
                 {
                     int j;
-                    effects = (u8 **)(state + 0x2F0);
+                    effects = (u8 **)state->arms;
                 for (j = 0; j < 2; j++) {
                     if (effects[j]) {
-                        H(effects[j],0x34) &= 0xFFFD;
-                        H(effects[j],0x34) &= 0xFFFE;
+                        *(u16 *)((effects[j]) + 0x34) &= 0xFFFD;
+                        *(u16 *)((effects[j]) + 0x34) &= 0xFFFE;
                         effects[j][0x31] = 1;
                         effects[j] = 0;
                     }
                 } }
             } else {
-                vars = P(child,0x68);
-                *(AnimationParameters *)(vars + 0x20) = *(AnimationParameters *)(state + 0x20);
-                part_spawn_damage_debris(P(state,0x2F8),vars + 0x50,vars + 0x20);
-                anim_start_blended(P(state,0x2F8),object[0x43],0,3);
-                F(P(state,0x2F8),0x48) = F(object,0x48);
-                if (!(H(P(state,0x2F8),0x7C) & 0x80)) {
-                    state[0x30F] = 1;
-                    if (object[0x95] != 9) moby_set_state(object,13,8);
+                vars = child->pvars;
+                *(AnimationParameters *)&vars->info = *(AnimationParameters *)&state->info;
+                part_spawn_damage_debris(state->torso,&vars->parts,&vars->info);
+                anim_start_blended(state->torso,object->next_seq,0,3);
+                state->torso->anim_speed = object->anim_speed;
+                if (!(state->torso->parts_left & 0x80)) {
+                    state->is_blind = 1;
+                    if (object->behavior != TROOPER_IS_HIT) moby_set_state(object,TROOPER_SHOOTS_WILDLY,TROOPER_IS_BLIND);
                 }
-                { u8 *target = P(state,0x2F8); if (!(H(target,0x7C) & 0x10)) H(target,0x7C) |= 0x100; }
-                { u8 *target = P(state,0x2F8); if (!(H(target,0x7C) & 0x20)) H(target,0x7C) |= 0x200; }
-                effects = (u8 **)(state + 0x2F0);
+                { u8 *target = state->torso; if (!(*(u16 *)(target + 0x7C) & 0x10)) *(u16 *)(target + 0x7C) |= 0x100; }
+                { u8 *target = state->torso; if (!(*(u16 *)(target + 0x7C) & 0x20)) *(u16 *)(target + 0x7C) |= 0x200; }
+                effects = (u8 **)state->arms;
                 for (i = 0; i < 2; i++) {
-                    if (effects[i] && !((H(P(state,0x2F8),0x7C) >> (i+4)) & 1)) {
-                        H(effects[i],0x34) &= 0xFFFD;
+                    if (effects[i] && !((state->torso->parts_left >> (i+4)) & 1)) {
+                        *(u16 *)((effects[i]) + 0x34) &= 0xFFFD;
                         effects[i] = 0;
                     }
                 }
             }
         }
     }
-    weapon_select_aim_target(object,I(state,0x2D8),0,0,0.0f,0.0f);
+    weapon_select_aim_target(object,state->area,0,0,0.0f,0.0f);
     trooper_compute_aim_target(object);
-    if (state[0x2E] == 2) remove = 1;
+    if (state->info.morph == 2) remove = 1;
     else {
-        u8 *child = P(state,0x2F8);
-        if (child && S(child,0xAA) == MOBY_CLASS_MEGACORP_TROOPER_TORSO && child[0x20] != 0xFE && child[0x20] != 0xFD)
-            remove = P(child,0x68)[0x2E] == 2;
+        Moby *child = state->torso;
+        if (child && child->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO && child->state != MOBY_FREE && child->state != MOBY_DELETED)
+            remove = ((u8 *)child->pvars)[0x2E] == 2;
     }
     if (remove) {
         shared_counter_release(object); moby_destroy_linked(object); TransferStateToNearestEligibleObject(object);

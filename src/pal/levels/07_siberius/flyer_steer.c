@@ -3,6 +3,25 @@
    the 50 Hz scale. */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FlyerVars {
+    /* 0x00 */ u8 pad_00[0x174];
+    /* 0x174 */ s32 unk_174;
+    /* 0x178 */ u8 pad_178[0x268];
+    /* 0x3E0 */ f32 unk_3E0;
+    /* 0x3E4 */ f32 unk_3E4;
+    /* 0x3E8 */ f32 unk_3E8;
+    /* 0x3EC */ u8 pad_3EC[0x2C];
+    /* 0x418 */ void *unk_418;
+    /* 0x41C */ u8 pad_41C[0x4];
+    /* 0x420 */ s32 unk_420;
+    /* 0x424 */ u8 pad_424[0x1C];
+    /* 0x440 */ s32 unk_440;
+    /* 0x444 */ u8 pad_444[0x10];
+    /* 0x454 */ f32 unk_454;
+} FlyerVars;
+
 extern void func_2E4340(void *,void *,void *);
 extern void func_31B090(void *,void *,void *,s32);
 extern void func_313DD8(void *,f32,f32);
@@ -37,44 +56,44 @@ extern Record *g_shooter_mount_table;
 void flyer_steer_pal(Moby *moby)
 {
  f32 offset[4];
- u8 *vars=moby->pvars;
+ FlyerVars *vars=moby->pvars;
  s32 change;
  f32 distance,angle,step;
  if (!moby->behavior) {
-  func_2E4340(offset,vars+0x140,*(u8 **)(vars+0x418)+0x10);
-  func_31B090(*(u8 **)(vars+0x418),offset,offset,0);
-  if (*(s32 *)(vars+0x420)) func_313DD8(vars+0x3e0,offset[0]-g_flyer_offset_range,0.20000002f);
-  else func_313DD8(vars+0x3e0,offset[0]+g_flyer_offset_range,0.20000002f);
-  if (*(f32 *)(vars+0x3e0)>g_flyer_velocity_max) *(f32 *)(vars+0x3e0)=g_flyer_velocity_max;
-  else if (*(f32 *)(vars+0x3e0)<g_boss_move_tier_table) *(f32 *)(vars+0x3e0)=g_boss_move_tier_table;
-  func_313DD8(vars+0x3e4,offset[1],0.20000002f);
-  if (*(f32 *)(vars+0x3e4)>5.0f) *(f32 *)(vars+0x3e4)=5.0f;
-  else if (*(f32 *)(vars+0x3e4)<-5.0f) *(f32 *)(vars+0x3e4)=-5.0f;
+  func_2E4340(offset,(u8 *)vars+0x140,((u8 *)vars->unk_418)+0x10);
+  func_31B090(vars->unk_418,offset,offset,0);
+  if (vars->unk_420) func_313DD8(&vars->unk_3E0,offset[0]-g_flyer_offset_range,0.20000002f);
+  else func_313DD8(&vars->unk_3E0,offset[0]+g_flyer_offset_range,0.20000002f);
+  if (vars->unk_3E0>g_flyer_velocity_max) vars->unk_3E0=g_flyer_velocity_max;
+  else if (vars->unk_3E0<g_boss_move_tier_table) vars->unk_3E0=g_boss_move_tier_table;
+  func_313DD8(&vars->unk_3E4,offset[1],0.20000002f);
+  if (vars->unk_3E4>5.0f) vars->unk_3E4=5.0f;
+  else if (vars->unk_3E4<-5.0f) vars->unk_3E4=-5.0f;
  } else {
-  if (*(s32 *)(vars+0x440)<0) *(s32 *)(vars+0x440)=-*(s32 *)(vars+0x440);
-  else if (func_2E4508(moby->position,vars+0x3e0)<2.0f) {
+  if (vars->unk_440<0) vars->unk_440=-vars->unk_440;
+  else if (func_2E4508(moby->position,&vars->unk_3E0)<2.0f) {
    change=0;
-   distance=func_2E4508(vars+0x140,moby->position);
+   distance=func_2E4508((u8 *)vars+0x140,moby->position);
    if(distance<g_flyer_min_distance) change=1;
    else if(distance>g_flyer_max_distance) change=1;
-   if(func_2E3F80((s32 *)(vars+0x440))) {
+   if(func_2E3F80((s32 *)&vars->unk_440)) {
     change=1;
-    *(s32 *)(vars+0x440)=((s32)(func_2E5470(math_interpolate_between_limits(5,15,(f32)g_flyer_interp_min,(f32)g_flyer_interp_max))) * 5 + 2) / 6;
-    *(s32 *)(vars+0x440)+=((s32)(func_310AD8(0,60)) * 5 + 2) / 6;
+    vars->unk_440=((s32)(func_2E5470(math_interpolate_between_limits(5,15,(f32)g_flyer_interp_min,(f32)g_flyer_interp_max))) * 5 + 2) / 6;
+    vars->unk_440+=((s32)(func_310AD8(0,60)) * 5 + 2) / 6;
    }
    if(change) {
     step=func_310B30(10.0f,40.0f)*0.017453294f;
     angle=func_2E49C8(moby->position[0]-g_hero_l07_state_block.pos[0],moby->position[1]-g_hero_l07_state_block.pos[1]);
     if(func_2E5360(angle,g_hero_l07_state_block.angle)*step>0.0f) step=-step;
     angle=func_2E5318(g_hero_l07_state_block.angle,step);
-    *(f32 *)(vars+0x3e0)=func_2E4900(angle)*g_flyer_l07_speed;
-    *(f32 *)(vars+0x3e4)=func_2E4918(angle)*g_flyer_l07_speed;
-    *(f32 *)(vars+0x3e8)=0.0f;
-    func_2E4310(vars+0x3e0,vars+0x3e0,vars+0x140);
+    vars->unk_3E0=func_2E4900(angle)*g_flyer_l07_speed;
+    vars->unk_3E4=func_2E4918(angle)*g_flyer_l07_speed;
+    vars->unk_3E8=0.0f;
+    func_2E4310(&vars->unk_3E0,&vars->unk_3E0,(u8 *)vars+0x140);
    }
   }
-  *(f32 *)(vars+0x454)=func_2E5318(*(f32 *)(vars+0x454),g_flyer_turn_rate*0.0003490659f);
-  angle=func_2E4918(*(f32 *)(vars+0x454));
-  *(f32 *)(vars+0x3e8)=g_shooter_mount_table[*(s32 *)(vars+0x174)].value+g_flyer_height_offset+g_flyer_height_angle_scale*angle;
+  vars->unk_454=func_2E5318(vars->unk_454,g_flyer_turn_rate*0.0003490659f);
+  angle=func_2E4918(vars->unk_454);
+  vars->unk_3E8=g_shooter_mount_table[vars->unk_174].value+g_flyer_height_offset+g_flyer_height_angle_scale*angle;
  }
 }

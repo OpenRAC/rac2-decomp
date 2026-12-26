@@ -3,10 +3,15 @@
    becomes 0.020000001f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawShrinkingMobyRingsVars {
+    /* 0x00 */ u8 pad_00[0x34];
+    /* 0x34 */ f32 ring_radius;
+} DrawShrinkingMobyRingsVars;
+
 extern void FastVecSub(void *, void *, void *);
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
 typedef int TI __attribute__((mode(TI)));
 typedef float RingVec[4] __attribute__((aligned(16)));
 typedef struct {RingVec v[4]; unsigned c[4]; float uv[4][2]; long g[4];} RingQuad;
@@ -20,7 +25,6 @@ extern float g_shrink_ring_u_table[] SDATA(D_L01_001AF5F8);
 extern float g_shrink_ring_base_height __attribute__((sda));
 extern float g_shrink_ring_height_offset __attribute__((sda));
 extern float g_shrink_ring_v_table[] MACRO_ADDR;
-extern char g_hero_vector_block[];
 extern float g_hero_l01_reach_timer_a;
 extern void copy_matrix_rotation(void *,void *);
 extern long GetEffectTextureDescriptor(int);
@@ -39,7 +43,7 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
     float pos[4];
     float transform[12];
     float rot[4];
-    char *vars=moby->pvars;
+    DrawShrinkingMobyRingsVars *vars=moby->pvars;
     float alpha,ring_height;
     int j,k;
     copy_matrix_rotation(mat,moby->rot_rows);
@@ -54,24 +58,24 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
         quads[j].g[0]=0;
     }
     ring_height=0.1f;
-    alpha=(1.95f-F(vars,0x34))*2.0f;
+    alpha=(1.95f-vars->ring_radius)*2.0f;
     if(alpha>1) alpha=1; else if(alpha<0) alpha=0;
-    if(F(vars,0x34)<1.15f) {
+    if(vars->ring_radius<1.15f) {
         float grow, shrink;
         char *hero;
-        FastVecSub(g_hero_vector_block,moby->position,g_hero_vector_block-0x80);
-        hero=g_hero_vector_block-0x100;
-        I(hero,0x108)=0;
-        vec_clamp_length(g_hero_vector_block,0.020000001f);
-        shrink=F(vars,0x34);
+        FastVecSub(g_hero.motion.platform_delta,moby->position,((char *)&g_hero + 0x100)-0x80);
+        hero=((char *)&g_hero + 0x100)-0x100;
+        *(int *)((u8 *)hero + 0x108)=0;
+        vec_clamp_length(g_hero.motion.platform_delta,0.020000001f);
+        shrink=vars->ring_radius;
         grow=1.15f-shrink; if(grow<0)grow=0;
         {float fade=(0.2f-shrink)*5; if(fade<0)fade=0; g_hero_l01_reach_timer_a=fade;}
         ring_height=grow+0.1f;
-        if(B(moby,0x20)!=7 && B(moby,0x20)!=8) {
+        if(moby->state!=7 && moby->state!=8) {
             if(shrink<0.65f) {
                 float v=shrink*1.5384615659713745f;
                 *(short *)(hero+0x2500)=1;
-                F(hero,0x2024)=v;F(hero,0x2020)=v;F(hero,0x2028)=2-v;
+                *(float *)((u8 *)hero + 0x2024)=v;*(float *)((u8 *)hero + 0x2020)=v;*(float *)((u8 *)hero + 0x2028)=2-v;
             } else *(short *)(hero+0x2500)=0;
         }
     }
@@ -89,7 +93,7 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
             quads[i].c[k]=FastTweenColor(color&0xffffff,color,alpha);
             vec_store_helper(quads[i].v[k]);
             row=(RingQuad *)quads[0].v[k];
-            {float radius=F(vars,0x34); if(i)radius+=0.01f; quads[i].v[k][0]=radius;}
+            {float radius=vars->ring_radius; if(i)radius+=0.01f; quads[i].v[k][0]=radius;}
             if(k&1) {
                 switch(i) {
                 case 0:row[i].v[0][2]+=g_shrink_ring_base_height+ring_height;break;

@@ -1,12 +1,87 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct PartSpawnVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ u8 pad_30[0x20];
+    /* 0x50 */ f32 unk_50;
+} PartSpawnVars;
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SharedCounterVars {
+    /* 0x00 */ u8 pad_00[0x2EB];
+    /* 0x2EB */ u8 unk_2EB;
+    /* 0x2EC */ u8 pad_2EC[0x18];
+    /* 0x304 */ void *counter;
+} SharedCounterVars;
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct Trooper2Vars {
+    /* 0x00 */ u8 pad_00[0x2F8];
+    /* 0x2F8 */ void *parent;
+} Trooper2Vars;
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ProjectileInitVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30[4];
+    /* 0x40 */ u8 pad_40[0x1C];
+    /* 0x5C */ f32 unk_5C;
+} ProjectileInitVars;
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct Projectile2Vars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ f32 unk_30[4];
+    /* 0x40 */ u8 pad_40[0x10];
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ u8 pad_54[0x8];
+    /* 0x5C */ f32 angle;
+} Projectile2Vars;
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct PathAdvanceVars {
+    /* 0x00 */ u8 pad_00[0x78];
+    /* 0x78 */ f32 unk_78;
+    /* 0x7C */ u8 pad_7C[0x9C];
+    /* 0x118 */ s16 unk_118;
+    /* 0x11A */ s16 unk_11A;
+} PathAdvanceVars;
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct PathStartVars {
+    /* 0x00 */ u8 pad_00[0x118];
+    /* 0x118 */ s16 unk_118;
+} PathStartVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyDestroyVars {
+    /* 0x00 */ u8 pad_00[0x2F8];
+    /* 0x2F8 */ s32 unk_2F8;
+} MobyDestroyVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PathIsVars {
+    /* 0x00 */ u8 pad_00[0x134];
+    /* 0x134 */ f32 unk_134;
+    /* 0x138 */ u8 pad_138[0x92];
+    /* 0x1CA */ s16 unk_1CA;
+} PathIsVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct EnemyApplyVars {
+    /* 0x00 */ u8 pad_00[0x308];
+    /* 0x308 */ s32 unk_308;
+} EnemyApplyVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -38,7 +113,6 @@ extern char *g_moby_record_table __attribute__((sda));
 
 extern int moby_get_kind_slot(u8 *object);
 
-extern u8 *g_hero_moby;
 
 extern int path_follow_nodes(char *object, unsigned int entry);
 
@@ -176,7 +250,7 @@ int moby_is_hero_or_special(u8 *object)
 {
     int state;
 
-    if (object == g_hero_moby)
+    if (object == g_hero.moby)
         return 1;
     state = moby_get_kind_slot(object);
     if (state == 255 || state == 10 || state == 18 || state == 53 || state == 14
@@ -269,33 +343,33 @@ int path_step_along_entry(char *object, int index, void *out, int current, int d
 /* Sets up the starting direction and size of a new projectile. */
 void projectile_init_direction(Moby *object)
 {
-    char *vars = object->pvars;
+    ProjectileInitVars *vars = object->pvars;
     char *position = object->position;
 
-    FastVecAdd(vars, position, vars + 0x30);
+    FastVecAdd(vars, position, vars->unk_30);
     FastVecCross(vars, vars, position);
     vec_scale_to_length(vars, vars, 0.25f);
-    *(float *)(vars + 0x5C) = math_random_angle();
+    vars->unk_5C = math_random_angle();
 }
 
 /* rebuilds the object's orientation matrix from its stored angles and hands it to the stage */
 void projectile_update_orientation(Moby *object)
 {
-    char *vars = object->pvars;
+    Projectile2Vars *vars = object->pvars;
     float matrix[4];
     char *position = object->position;
-    char *basis = vars + 0x10;
+    char *basis = &vars->unk_10;
 
-    vec_scale_to_length((char *)matrix, vars + 0x30, 1.0f);
-    math_build_axis_angle_quat(matrix, matrix, *(float *)(vars + 0x5C));
-    FastVecScale(basis, vars, *(float *)(vars + 0x50));
+    vec_scale_to_length((char *)matrix, vars->unk_30, 1.0f);
+    math_build_axis_angle_quat(matrix, matrix, vars->angle);
+    FastVecScale(basis, vars, vars->unk_50);
     vec_rotate_by_quaternion(basis, basis, (char *)matrix);
-    *(float *)(vars + 0x20) = -*(float *)(vars + 0x10);
-    *(float *)(vars + 0x24) = -*(float *)(vars + 0x14);
-    *(float *)(vars + 0x28) = -*(float *)(vars + 0x18);
+    vars->unk_20[0] = -vars->unk_10;
+    vars->unk_20[1] = -vars->unk_14;
+    vars->unk_20[2] = -vars->unk_18;
     FastVecAdd(basis, position, basis);
-    FastVecAdd(vars + 0x20, position, vars + 0x20);
-    *(float *)(vars + 0x5C) = fast_subtract_rotations(*(float *)(vars + 0x5C), 0.3141593039035797f);
+    FastVecAdd(vars->unk_20, position, vars->unk_20);
+    vars->angle = fast_subtract_rotations(vars->angle, 0.3141593039035797f);
     gfx_add_draw_callback_first(g_projectile_draw_callback, object);
 }
 
@@ -307,7 +381,7 @@ void projectile_update_orientation(Moby *object)
 void part_spawn_targeted_spark_quad(Moby *object)
 {
     LOC local;
-    char *frame;
+    PartSpawnVars *frame;
     char *data;
     float len;
     float scale;
@@ -333,7 +407,7 @@ void part_spawn_targeted_spark_quad(Moby *object)
     local.v196 = object->position[1];
     local.v200 = object->position[2];
     local.v204 = 1.0f;
-    scale = math_random_float_range(0.35f, 0.45f) * *(float *)(frame + 0x50);
+    scale = math_random_float_range(0.35f, 0.45f) * frame->unk_50;
     FastVecScale((char *)&local.b0, (char *)&local.b0, scale);
     FastVecScale((char *)&local.b1, (char *)&local.b1, scale);
     FastVecScale((char *)&local.b2, (char *)&local.b2, scale);
@@ -346,17 +420,17 @@ void part_spawn_targeted_trail_sparks(Moby *object)
 {
     LOC local;
     float pos[3];
-    char *frame = object->pvars;
+    PartSpawnVars *frame = object->pvars;
     char *data;
     float len;
     float scale;
     int color;
 
     sprite_reset_large_record(&local);
-    lerp_vector(pos, frame + 0x10, frame + 0x20, math_random_float_range(0.0f, 1.0f));
-    pos[0] += math_random_float_range(-0.1f, 0.1f) * *(float *)(frame + 0x50);
-    pos[1] += math_random_float_range(-0.1f, 0.1f) * *(float *)(frame + 0x50);
-    pos[2] += math_random_float_range(-0.1f, 0.1f) * *(float *)(frame + 0x50);
+    lerp_vector(pos, frame->unk_10, frame->unk_20, math_random_float_range(0.0f, 1.0f));
+    pos[0] += math_random_float_range(-0.1f, 0.1f) * frame->unk_50;
+    pos[1] += math_random_float_range(-0.1f, 0.1f) * frame->unk_50;
+    pos[2] += math_random_float_range(-0.1f, 0.1f) * frame->unk_50;
     local.v120 = GetEffectTextureDescriptor(11);
     local.v128 = 0xFF9000000260LL;
     local.v112 = 0;
@@ -375,7 +449,7 @@ void part_spawn_targeted_trail_sparks(Moby *object)
     local.v196 = pos[1];
     local.v200 = pos[2];
     local.v204 = 1.0f;
-    scale = math_random_float_range(0.05f, 0.15f) * *(float *)(frame + 0x50);
+    scale = math_random_float_range(0.05f, 0.15f) * frame->unk_50;
     FastVecScale(&local.b0, &local.b0, scale);
     FastVecScale(&local.b1, &local.b1, scale);
     FastVecScale(&local.b2, &local.b2, scale);
@@ -402,18 +476,18 @@ void part_spawn_targeted_trail_sparks(Moby *object)
 
 /* steps the run's frame index and hands the sample it lands on to the linked stage */
 int path_advance_index_and_move(Moby *object, int index) {
-    char *frame = object->pvars;
+    PathAdvanceVars *frame = object->pvars;
     char buf[16];
-    short value = *(short *)(frame + 0x118);
-    int dir = value < *(short *)(frame + 0x11A) ? 1 : -1;
+    short value = frame->unk_118;
+    int dir = value < frame->unk_11A ? 1 : -1;
     float distance;
     int off;
     unsigned int base;
 
-    *(short *)(frame + 0x118) =
-        func_L09_0033E8B0_1(object, index, buf, value, dir, *(float *)(frame + 0x78) * 10.0f);
+    frame->unk_118 =
+        func_L09_0033E8B0_1(object, index, buf, value, dir, frame->unk_78 * 10.0f);
     base = g_path_l09_table[index];
-    off = (*(short *)(frame + 0x11A) << 4) + 0x10;
+    off = (frame->unk_11A << 4) + 0x10;
     distance = func_00282E48_2(object->position, base + off);
     return path_move_moby_turn_speed(object, buf, distance);
 }
@@ -424,15 +498,15 @@ int path_advance_index_and_move(Moby *object, int index) {
 int path_start_moby_on_entry(Moby *object, int index, int value)
 {
     unsigned int entry = g_path_l09_table[index];
-    char *vars = object->pvars;
+    PathStartVars *vars = object->pvars;
     int result;
 
     if (entry != 0) {
         result = func_L06_00382850_1(object->position, entry, 0.0f);
         result = func_002B6228_1(object, entry, value, result);
-        return *(short *)(vars + 0x118);
+        return vars->unk_118;
     }
-    *(short *)(vars + 0x118) = 0;
+    vars->unk_118 = 0;
     return -1;
 }
 
@@ -487,27 +561,27 @@ void trooper_torso_update(char *object)
 /* Gives back the shared counter this object was holding, if it had taken one. */
 void shared_counter_release(Moby *object)
 {
-    char *vars = object->pvars;
+    SharedCounterVars *vars = object->pvars;
 
-    if (object->group != 0xFF && *(unsigned char *)(vars + 0x2EB) != 0) {
-        fast_dec_word_timer(*(void **)(vars + 0x304));
+    if (object->group != 0xFF && vars->unk_2EB != 0) {
+        fast_dec_word_timer(vars->counter);
     }
-    *(unsigned char *)(vars + 0x2EB) = 0;
+    vars->unk_2EB = 0;
 }
 
 /* Takes one use of the shared counter if the object does not hold it yet. */
 void shared_counter_acquire(Moby *object)
 {
-    char *vars = object->pvars;
+    SharedCounterVars *vars = object->pvars;
     char *counter;
 
     if (object->group == 0xFF)
         return;
-    if (*(unsigned char *)(vars + 0x2EB) != 0)
+    if (vars->unk_2EB != 0)
         return;
-    counter = *(char **)(vars + 0x304);
+    counter = vars->counter;
     (*(int *)counter)++;
-    *(unsigned char *)(vars + 0x2EB) = 1;
+    vars->unk_2EB = 1;
 }
 
 /* Clears a value on the object and on its parent Megacorp Trooper Torso, unless they are already gone. */
@@ -515,18 +589,18 @@ void trooper_clear_value_self_torso(Moby *object)
 {
     Moby *parent;
 
-    char *vars;
+    Trooper2Vars *vars;
 
     vars = object->pvars;
     object->collision = 0;
-    parent = *(char **)(vars + 0x2F8);
+    parent = vars->parent;
     if (parent == 0)
         return;
     if (parent->oclass != MOBY_CLASS_MEGACORP_TROOPER_TORSO)
         return;
-    if (parent->state == 254)
+    if (parent->state == MOBY_FREE)
         return;
-    if (parent->state != 253)
+    if (parent->state != MOBY_DELETED)
         parent->collision = 0;
 }
 
@@ -539,29 +613,29 @@ void trooper_clear_value_self_torso(Moby *object)
 void trooper_copy_owner_value_self_torso(Moby *moby)
 {
     char *owner;
-    char *vars;
+    Trooper2Vars *vars;
     Moby *linked;
     int linkedOwner;
 
     if (moby == 0)
         return;
-    if (moby->state == 254)
+    if (moby->state == MOBY_FREE)
         return;
-    if (moby->state == 253)
+    if (moby->state == MOBY_DELETED)
         return;
 
     owner = moby->pclass;
     vars = moby->pvars;
     moby->collision = *(int *)(owner + 16);
 
-    linked = *(char **)(vars + 760);
+    linked = vars->parent;
     if (linked == 0)
         return;
     if (linked->oclass != MOBY_CLASS_MEGACORP_TROOPER_TORSO)
         return;
-    if (linked->state == 254)
+    if (linked->state == MOBY_FREE)
         return;
-    if (linked->state == 253)
+    if (linked->state == MOBY_DELETED)
         return;
 
     linkedOwner = (int)linked->pclass;
@@ -582,15 +656,15 @@ void moby_copy_color(char *object, char *target)
 /* Destroys the objects linked to this one and clears the links. */
 void moby_destroy_linked(Moby *object)
 {
-    char *descriptor = object->pvars;
+    MobyDestroyVars *descriptor = object->pvars;
     char *slots;
     int i;
 
-    if (*(int *)(descriptor + 0x2F8) != 0) {
-        DeleteMoby(*(void **)(descriptor + 0x2F8));
-        *(int *)(descriptor + 0x2F8) = 0;
+    if (descriptor->unk_2F8 != 0) {
+        DeleteMoby((void *)descriptor->unk_2F8);
+        descriptor->unk_2F8 = 0;
     }
-    slots = descriptor + 0x2F0;
+    slots = (char *)descriptor + 0x2F0;
     for (i = 0; i < 2; ++i) {
         if (*(int *)(slots + i * 4) != 0) {
             DeleteMoby(*(void **)(slots + i * 4));
@@ -602,14 +676,14 @@ void moby_destroy_linked(Moby *object)
 
 /* reports whether the index still names a reachable entry, or whether the frame moved close enough */
 int path_is_entry_reachable(Moby *object, int index) {
-    char *frame = object->pvars;
+    PathIsVars *frame = object->pvars;
     int entry = path_check_entry_for_moby(object, index);
 
     if (entry == 0 && index != -1) {
-        int off = (*(short *)(frame + 0x1CA) << 4) + 0x10;
+        int off = (frame->unk_1CA << 4) + 0x10;
 
         if (vec_distance_xy(object->position, g_path_l09_table[index] + off) <
-            *(float *)(frame + 0x134))
+            frame->unk_134)
             entry = 1;
     }
     return entry;
@@ -644,10 +718,10 @@ void trooper_flag_legs_in_group(char *unused, int index)
 /* Passes two stored values of the object to a shared helper, one after the other. */
 void enemy_apply_stored_values_helper(Moby *object)
 {
-    char *vars = object->pvars;
+    EnemyApplyVars *vars = object->pvars;
 
     ref_L09_003F8858_00(object, object->group);
-    ref_L09_003F8858_00(object, *(int *)(vars + 0x308));
+    ref_L09_003F8858_00(object, vars->unk_308);
 }
 
 /* func_L09_003F8898 lives in the L09_002B7238-g8.c sibling: its four counters are small data. */

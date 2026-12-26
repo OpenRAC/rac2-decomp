@@ -47,7 +47,7 @@ void gorn_spawn_linked_part_pal(Moby *self, int idx) {
             obj->update_dist = none;
             obj->draw_dist = 0x1FF;
             obj->scale = self->scale;
-            obj->flags |= 0x100;
+            obj->flags |= MOBY_OWN_MATRIX;
             FastVecSub(b, a, pos);
             vec_scale_to_length(b, b, 0.32000002f);
             GornCopyQuad(obj->rot_rows, basis);

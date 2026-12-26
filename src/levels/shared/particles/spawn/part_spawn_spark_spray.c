@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
 typedef int VectorBits __attribute__((mode(TI)));
@@ -6,7 +7,6 @@ typedef int VectorBits __attribute__((mode(TI)));
 #define SPARK_LIFE 60
 
 extern float g_camera_l00_position[4];
-extern float g_camera_position[4];
 /* KEPT: MACRO_ADDR and no array size, so that at -G8 the flag is still loaded from its full address. */
 extern int g_hero_locked_flag[] MACRO_ADDR;
 /* Speeds are in units per second, sizes in parts of PARTICLE_SIZE_ONE. */
@@ -36,7 +36,7 @@ void part_l00_spawn_spark_spray(void *position, int count, float gravity)
         axis[3] = axis[2] = 1.0f;
     } else {
         /* Leaves only the part of to_camera that is square to the view. */
-        FastVecSub(view, position, g_camera_position);
+        FastVecSub(view, position, (g_hero.motion.gravity_point));
         vec_scale_to_length(axis, view, 1.0f);
         FastVecScale(view, axis, FastVecDot(axis, to_camera));
         FastVecSub(to_camera, to_camera, view);

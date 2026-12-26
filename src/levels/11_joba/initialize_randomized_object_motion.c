@@ -31,7 +31,7 @@ void InitializeRandomizedObjectMotion(void *obj, void *velocity, float gravity, 
     pvars = moby->pvars;
     moby_set_state(moby, 3, 0);
     *(float *)(pvars + 0x20) = (float)*(short *)(pvars + 0x24);
-    moby->hit_slot = 255;
+    moby->hit_slot = MOBY_NO_HIT;
     *(unsigned char *)(pvars + 0x2E) = 1;
     *(TI128 *)(pvars + 0x2A0) = *(TI128 *)velocity;
     min_rotation = 0.0f;
@@ -46,7 +46,7 @@ void InitializeRandomizedObjectMotion(void *obj, void *velocity, float gravity, 
     if (math_random_int_below(2) != 0)
         spin_rate = -spin_rate;
     *(float *)(pvars + 0x2D4) = spin_rate;
-    moby->hit_slot = 255;
+    moby->hit_slot = MOBY_NO_HIT;
     ((struct InitObjectFlags *)moby)->flags &= 0xFEFF;
     limit = g_l11_limit_min + (g_l11_limit_max - g_l11_limit_min) * blend;
     duration = g_l11_duration_min + (g_l11_duration_max - g_l11_duration_min) * blend;

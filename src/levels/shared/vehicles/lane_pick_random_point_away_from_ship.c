@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -12,7 +13,6 @@ extern char *g_ship_lane_controller_moby __attribute__((sda));
 
 extern int *g_ship_path_table[];
 
-extern char g_hero_position[];
 
 extern float func_002F3C40(char *, char *);
 
@@ -40,7 +40,7 @@ int lane_pick_random_point_away_from_ship(char *outPoint, int requireAllowed, fl
         lane = g_ship_path_table[*(int *)(slots + (laneIndex << 2))];
         point = (char *)lane + 0x10;
         for (j = 0; j < *lane; j++) {
-            if (func_002F3C40(g_hero_position, point) < best) {
+            if (func_002F3C40(&g_hero.motion, point) < best) {
                 found = 1;
                 break;
             }

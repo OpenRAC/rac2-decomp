@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct { float x,y,z,w; } Vec;
 typedef struct ProjectileObject ProjectileObject;
 typedef struct {
@@ -30,7 +31,6 @@ typedef struct { Vec from,to,velocity; ProjectileObject *object; int *filter; in
 extern int g_megaturret_slot_counter;
 extern float g_megaturret_speed __attribute__((sda)), g_megaturret_sweep_step __attribute__((sda));
 extern ProjectileObject *g_turret_target_moby;
-extern int g_hero_current_state NOT_SDA;
 extern int g_surface_height_tiles __attribute__((sda));
 extern int g_surface_box_count;
 typedef struct { int owners[64]; int active[64]; int extra[8]; int count, flag, limit; } ProjectileManager;
@@ -262,7 +262,7 @@ void megaturret_update_pal(ProjectileObject *self)
     if (self->state == 3 || self->state == 4)
         part_advance_grow_effect_2(self);
     fast_dec_float_timer(&child->timer5c);
-    if (fast_dec_word_timer(&child->timer40) || g_hero_current_state == 0x6f)
+    if (fast_dec_word_timer(&child->timer40) || g_hero.state.current == HERO_STATE_STAND_STILL)
         if (self->state != 9)
             self->state = 8;
     if (self->state == 3 || self->state == 4) {

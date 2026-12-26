@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 
-extern char g_hero_state[];
+extern char g_hero[];
 extern void hero_clear_queued_anim(void);
 extern int hero_l22_set_move_state(int mode, int flag);
 extern int g_pad_pressed_flags;
@@ -88,77 +88,77 @@ void hero_update_effect_slot_pal(void) {
     int available;
     int i;
 
-    if (((Hero *)g_hero_state)->unk1E0)
+    if (((Hero *)g_hero)->unk1E0)
         return;
-    if (((Hero *)g_hero_state)->unk2294 == 1 && PadPressedWithin(16, 6, 0) && !player_slot_has_object(((Hero *)g_hero_state)->unk2290) &&
-        ((Hero *)g_hero_state)->counts->unkC) {
+    if (((Hero *)g_hero)->unk2294 == 1 && PadPressedWithin(16, 6, 0) && !player_slot_has_object(((Hero *)g_hero)->unk2290) &&
+        ((Hero *)g_hero)->counts->unkC) {
         hero_build_relative_point(point, 1, 2.0f, -2.1f, 8.7f);
-        ref_L22_002AA678_00(((Hero *)g_hero_state)->unk2290, point, 1);
-        ((Hero *)g_hero_state)->counts->unkC--;
+        ref_L22_002AA678_00(((Hero *)g_hero)->unk2290, point, 1);
+        ((Hero *)g_hero)->counts->unkC--;
     }
     available = 1;
-    if (!((Hero *)g_hero_state)->counts->unk8 || player_slot_has_object(((Hero *)g_hero_state)->unk2290))
+    if (!((Hero *)g_hero)->counts->unk8 || player_slot_has_object(((Hero *)g_hero)->unk2290))
         available = 0;
-    if ((unsigned)(((Hero *)g_hero_state)->unk2294 - 0x5D) <= 1)
+    if ((unsigned)(((Hero *)g_hero)->unk2294 - 0x5D) <= 1)
         available = 0;
-    if (((Hero *)g_hero_state)->active) {
-        if (!((Hero *)g_hero_state)->counts->unk8) {
-            if (((Hero *)g_hero_state)->effect) {
-                if (((Hero *)g_hero_state)->effect->flags & 2)
-                    ((Hero *)g_hero_state)->fading = 1;
-                if (((Hero *)g_hero_state)->fading) {
-                    if (((Hero *)g_hero_state)->effect->fade == 0) {
-                        release_moby_animation_slot(((Hero *)g_hero_state)->unk2290, &((Hero *)g_hero_state)->effect);
-                        ((Hero *)g_hero_state)->active = 0;
+    if (((Hero *)g_hero)->active) {
+        if (!((Hero *)g_hero)->counts->unk8) {
+            if (((Hero *)g_hero)->effect) {
+                if (((Hero *)g_hero)->effect->flags & 2)
+                    ((Hero *)g_hero)->fading = 1;
+                if (((Hero *)g_hero)->fading) {
+                    if (((Hero *)g_hero)->effect->fade == 0) {
+                        release_moby_animation_slot(((Hero *)g_hero)->unk2290, &((Hero *)g_hero)->effect);
+                        ((Hero *)g_hero)->active = 0;
                         return;
                     }
-                    ApproachValue(&((Hero *)g_hero_state)->effect->fade, 0, 0.08400001f);
+                    ApproachValue(&((Hero *)g_hero)->effect->fade, 0, 0.08400001f);
                 }
             } else
-                ((Hero *)g_hero_state)->active = 0;
+                ((Hero *)g_hero)->active = 0;
         }
     }
-    if (((Hero *)g_hero_state)->active) {
+    if (((Hero *)g_hero)->active) {
         if (!(g_pad_pressed_flags & 0x20) || !available) {
-            if (((Hero *)g_hero_state)->effect) {
-                if (((Hero *)g_hero_state)->effect->flags & 2)
-                    ((Hero *)g_hero_state)->fading = 1;
-                if (((Hero *)g_hero_state)->fading) {
-                    if (((Hero *)g_hero_state)->effect->fade == 0) {
-                        release_moby_animation_slot(((Hero *)g_hero_state)->unk2290, &((Hero *)g_hero_state)->effect);
-                        ((Hero *)g_hero_state)->active = 0;
+            if (((Hero *)g_hero)->effect) {
+                if (((Hero *)g_hero)->effect->flags & 2)
+                    ((Hero *)g_hero)->fading = 1;
+                if (((Hero *)g_hero)->fading) {
+                    if (((Hero *)g_hero)->effect->fade == 0) {
+                        release_moby_animation_slot(((Hero *)g_hero)->unk2290, &((Hero *)g_hero)->effect);
+                        ((Hero *)g_hero)->active = 0;
                         return;
                     }
-                    ApproachValue(&((Hero *)g_hero_state)->effect->fade, 0, 0.08400001f);
+                    ApproachValue(&((Hero *)g_hero)->effect->fade, 0, 0.08400001f);
                 }
             } else
-                ((Hero *)g_hero_state)->active = 0;
-        } else if (((Hero *)g_hero_state)->counts->unk8)
-            ((Hero *)g_hero_state)->fading = 0;
+                ((Hero *)g_hero)->active = 0;
+        } else if (((Hero *)g_hero)->counts->unk8)
+            ((Hero *)g_hero)->fading = 0;
     }
-    if (!((Hero *)g_hero_state)->active && available && PadPressedWithin(32, 7, 0)) {
-        Effect *effect_slot = allocate_moby_animation_slot(((Hero *)g_hero_state)->unk2290, 2);
-        ((Hero *)g_hero_state)->fading = 0;
-        ((Hero *)g_hero_state)->effect = effect_slot;
+    if (!((Hero *)g_hero)->active && available && PadPressedWithin(32, 7, 0)) {
+        Effect *effect_slot = allocate_moby_animation_slot(((Hero *)g_hero)->unk2290, 2);
+        ((Hero *)g_hero)->fading = 0;
+        ((Hero *)g_hero)->effect = effect_slot;
         if (effect_slot) {
-            ((Hero *)g_hero_state)->active = 1;
-            initialize_moby_animation_blend(((Hero *)g_hero_state)->unk2290, effect_slot, 13, 0, 7, 1);
+            ((Hero *)g_hero)->active = 1;
+            initialize_moby_animation_blend(((Hero *)g_hero)->unk2290, effect_slot, 13, 0, 7, 1);
         }
     }
-    if (!((Hero *)g_hero_state)->active || !((Hero *)g_hero_state)->effect || ((Hero *)g_hero_state)->fading)
+    if (!((Hero *)g_hero)->active || !((Hero *)g_hero)->effect || ((Hero *)g_hero)->fading)
         return;
-    ApproachValue(&((Hero *)g_hero_state)->effect->fade, 1, 0.156f);
-    ((Hero *)g_hero_state)->effect->unk28 = 2;
-    AdvanceAndDecodeAnimationFrames(((Hero *)g_hero_state)->unk2290, ((Hero *)g_hero_state)->effect);
-    fast_dec_word_timer(&((Hero *)g_hero_state)->timer);
-    if (((Hero *)g_hero_state)->effect->state == 4 && !((Hero *)g_hero_state)->timer) {
-        ((Hero *)g_hero_state)->timer = 4;
+    ApproachValue(&((Hero *)g_hero)->effect->fade, 1, 0.156f);
+    ((Hero *)g_hero)->effect->unk28 = 2;
+    AdvanceAndDecodeAnimationFrames(((Hero *)g_hero)->unk2290, ((Hero *)g_hero)->effect);
+    fast_dec_word_timer(&((Hero *)g_hero)->timer);
+    if (((Hero *)g_hero)->effect->state == 4 && !((Hero *)g_hero)->timer) {
+        ((Hero *)g_hero)->timer = 4;
         for (i = 0; i < 2; i++) {
-            moby_transform_joint_to_world(((Hero *)g_hero_state)->unk2290, i + 3, point);
-            vec_add_transformed_point(((Hero *)g_hero_state)->unk2290, point, 1.4f, 0, 0);
-            if (((Hero *)g_hero_state)->counts->unk8) {
-                ref_L22_002AA678_01(((Hero *)g_hero_state)->unk2290, point, 0, 0, ((Hero *)g_hero_state)->counts->unk0 != 0);
-                ((Hero *)g_hero_state)->counts->unk8--;
+            moby_transform_joint_to_world(((Hero *)g_hero)->unk2290, i + 3, point);
+            vec_add_transformed_point(((Hero *)g_hero)->unk2290, point, 1.4f, 0, 0);
+            if (((Hero *)g_hero)->counts->unk8) {
+                ref_L22_002AA678_01(((Hero *)g_hero)->unk2290, point, 0, 0, ((Hero *)g_hero)->counts->unk0 != 0);
+                ((Hero *)g_hero)->counts->unk8--;
             }
         }
     }
@@ -172,7 +172,7 @@ void hero_update_effect_slot_pal(void) {
    live across the calls; the three table entries are the routines the tuning
    table points at, whose places differ from level to level. */
 void hero_restart_in_mode_pal(int mode, int entry_id, void *moby_arg) {
-    char *hero = g_hero_state;
+    char *hero = g_hero;
 
     cancel_hero_item_animation();
     hero[0x22B6] = 1;
@@ -186,7 +186,7 @@ void hero_restart_in_mode_pal(int mode, int entry_id, void *moby_arg) {
     hero_clear_tracked_slots();
     attachment_reset_all();
     {
-        char *hero_2 = g_hero_state;
+        char *hero_2 = g_hero;
 
         *(u8 *)(hero_2 + 0x22B4) = (u8)mode;
         *(int *)(hero_2 + 0xC14) = (int)moby_arg;
@@ -201,7 +201,7 @@ void hero_restart_in_mode_pal(int mode, int entry_id, void *moby_arg) {
     }
     hero_l22_update_speed_targets();
     {
-        char *hero_3 = g_hero_state;
+        char *hero_3 = g_hero;
 
         *(f32 *)(hero_3 + 0x250) = *(f32 *)(hero_3 + 0x258);
         *(f32 *)(hero_3 + 0x254) = *(f32 *)(hero_3 + 0x25C);

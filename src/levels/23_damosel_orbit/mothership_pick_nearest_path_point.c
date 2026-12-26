@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/mothership.h"
 
 /* func_L23_00418DC0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
@@ -16,7 +18,6 @@ extern void FastVecAdd(char *, char *, char *);
 
 extern float fast_vec_dist(char *, char *);
 
-extern char g_hero_position[];
 
 extern int *g_path_lists[];
 
@@ -32,15 +33,15 @@ void mothership_pick_nearest_path_point(Moby *moby, s32 onlyAllowed) {
         float b[4];
     } probe;
     char *position = moby->position;
-    char *pvars;
+    MothershipVars *pvars;
     char *piece_ids;
     float best_distance;
     s32 i;
 
     pvars = moby->pvars;
     probe.a = *(TI128 *)position;
-    FastVecSub(probe.b, (float *)position, (float *)g_hero_position);
-    piece_ids = pvars + 0x230;
+    FastVecSub(probe.b, (float *)position, g_hero.motion.pos);
+    piece_ids = (char *)pvars + 0x230;
     best_distance = 30000.0f;
     vec_scale_to_length((char *)probe.b, (char *)probe.b, 4.0f);
     FastVecAdd((char *)&probe.a, (char *)&probe.a, (char *)probe.b);
@@ -57,7 +58,7 @@ void mothership_pick_nearest_path_point(Moby *moby, s32 onlyAllowed) {
             if (distance < best_distance) {
                 best_distance = distance;
                 mothership_push_path_history(moby, i);
-                *(s16 *)(pvars + 0x396) = k;
+                pvars->unk_396 = k;
             }
         }
     }

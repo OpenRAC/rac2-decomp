@@ -4,6 +4,27 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ItemTraderNpcUpdateVars {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ f32 pitch;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x4];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ u8 pad_74[0x74];
+    /* 0xE8 */ f32 unk_E8;
+    /* 0xEC */ u8 pad_EC[0x14];
+    /* 0x100 */ f32 unk_100[4];
+    /* 0x110 */ u8 pad_110[0x4];
+    /* 0x114 */ s32 timer_114;
+    /* 0x118 */ s32 timer_118;
+    /* 0x11C */ u8 pad_11C[0x2];
+    /* 0x11E */ u16 timer_11E;
+    /* 0x120 */ s32 unk_120;
+    /* 0x124 */ s32 unk_124;
+} ItemTraderNpcUpdateVars;
 
 extern void DeleteMoby(void *);
 extern void anim_start_blended(void *, int, int, int);
@@ -41,15 +62,6 @@ extern float FastAddRotations(float, float), fast_subtract_rotations(float, floa
 extern void FastVecSub(void *, void *, void *);
 extern void moby_update_eased_node(void *, void *, int, float, float);
 
-/* The hero: read at 0x80 (centre), 0xE0 (position) and 0x110 (velocity). */
-typedef struct {
-    u8 pad0[0x80];
-    char x80[0x60];
-    f32 pos[4];
-    u8 padF0[0x20];
-    f32 x110[4];
-} L08Hero;
-extern L08Hero g_hero_state;
 
 /* One 0x100-byte entity of the table at D_L08_001B29DC. */
 typedef struct {
@@ -75,9 +87,6 @@ extern int g_mystic_prices[];
 extern u8 g_request_l08_queue[];
 extern char g_str_mystic_debug[];
 
-#define I(p, o) (*(int *)((u8 *)(p) + (o)))
-#define H(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define F(p, o) (*(float *)((u8 *)(p) + (o)))
 
 /* An interaction state machine at byte 0x20: offers an item for its price while
    the quantity at D_001A7A00+0x1A covers it, then buys the remaining quantity back
@@ -87,7 +96,7 @@ void item_trader_npc_update_us2(Moby *self)
     float dest[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    u8 *data = self->pvars;
+    ItemTraderNpcUpdateVars *data = self->pvars;
     int bolt_multiplier, active;
     float speed, yaw, pitch, angle;
     float blend = 0.3f;
@@ -95,12 +104,12 @@ void item_trader_npc_update_us2(Moby *self)
     mystic_handle_entity_list((L08Thing *)self);
     if (g_cutscene_l08_active_flag[0] == 6) {
         self->in_view = 0;
-        H(self, 0x34) |= 1;
-        F(self, 0xF4) = -3.14159274f;
+        self->flags |= 1;
+        self->rot[1] = -3.14159274f;
     } else {
         self->in_view = 1;
-        F(self, 0xF4) = 0;
-        H(self, 0x34) &= 0xFFFE;
+        self->rot[1] = 0;
+        self->flags &= 0xFFFE;
     }
     if (g_frame_l08_counter == 5)
         level_get_saved_count();
@@ -108,9 +117,9 @@ void item_trader_npc_update_us2(Moby *self)
     case 0:
         if (!g_game_flag_table[0x1C])
             moby_disable_object_list_flags();
-        else if (I(data, 0x124) != -1) {
-            DeleteMoby(&g_moby_array[I(data, 0x124)]);
-            I(data, 0x124) = -1;
+        else if (data->unk_124 != -1) {
+            DeleteMoby(&g_moby_array[data->unk_124]);
+            data->unk_124 = -1;
         }
         level_get_saved_count();
         moby_reset_vars_defaults(self);
@@ -140,20 +149,20 @@ void item_trader_npc_update_us2(Moby *self)
     case 2:
         if (g_cutscene_l08_active_flag[0] == 2) {
             self->in_view = 0;
-            H(self, 0x34) |= 1;
+            self->flags |= 1;
         }
-        if (I(data, 0x124) != -1 && g_cutscene_l08_active_flag[0] == 2) {
-            g_moby_array[I(data, 0x124)].x34 |= 1;
-            g_moby_array[I(data, 0x124)].x31 = 0;
+        if (data->unk_124 != -1 && g_cutscene_l08_active_flag[0] == 2) {
+            g_moby_array[data->unk_124].x34 |= 1;
+            g_moby_array[data->unk_124].x31 = 0;
         }
         g_mystic_flag_table[1] = 1;
         if (!game_is_either_mode_two()) {
             g_mystic_flag_table[1] = 0;
             self->in_view = 1;
-            H(self, 0x34) &= 0xFFFE;
-            if (I(data, 0x124) != -1) {
-                g_moby_array[I(data, 0x124)].x34 &= 0xFFFE;
-                g_moby_array[I(data, 0x124)].x31 = 1;
+            self->flags &= 0xFFFE;
+            if (data->unk_124 != -1) {
+                g_moby_array[data->unk_124].x34 &= 0xFFFE;
+                g_moby_array[data->unk_124].x31 = 1;
             }
             if ((*(s16 *)(g_player_stats + 0x1A)) < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
                 moby_set_state(self, 3, -1);
@@ -187,28 +196,28 @@ void item_trader_npc_update_us2(Moby *self)
     case 5:
         if (g_cutscene_l08_active_flag[0] == 2) {
             self->in_view = 0;
-            H(self, 0x34) |= 1;
+            self->flags |= 1;
         }
-        if (I(data, 0x124) != -1 && g_cutscene_l08_active_flag[0] == 2) {
-            DeleteMoby(&g_moby_array[I(data, 0x124)]);
-            I(data, 0x124) = -1;
+        if (data->unk_124 != -1 && g_cutscene_l08_active_flag[0] == 2) {
+            DeleteMoby(&g_moby_array[data->unk_124]);
+            data->unk_124 = -1;
         }
         g_mystic_flag_table[1] = 1;
         if (!game_is_either_mode_two()) {
             g_mystic_flag_table[1] = 0;
             self->in_view = 1;
-            H(self, 0x34) &= 0xFFFE;
-            if (self->group != 0xFF)
+            self->flags &= 0xFFFE;
+            if (self->group != MOBY_NO_GROUP)
                 moby_set_byte_on_group(self->group, 1);
             g_game_flag_table[0x1C] = 1;
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
-            if (I(data, 0x124) != -1) {
-                DeleteMoby(&g_moby_array[I(data, 0x124)]);
-                I(data, 0x124) = -1;
+            if (data->unk_124 != -1) {
+                DeleteMoby(&g_moby_array[data->unk_124]);
+                data->unk_124 = -1;
             }
-            if (I(data, 0x120) != -1)
-                g_moby_array[I(data, 0x120)].xBC = 1;
+            if (data->unk_120 != -1)
+                g_moby_array[data->unk_120].xBC = 1;
             MemcardSave(0, -1);
             if ((*(s16 *)(g_player_stats + 0x1A)) <= 0)
                 moby_set_state(self, 6, -1);
@@ -248,10 +257,10 @@ void item_trader_npc_update_us2(Moby *self)
         }
         break;
     case 8:
-        H(self, 0x96)++;
-        if (H(self, 0x96) > 0x7FF8)
-            H(self, 0x96) = 0x7FF8;
-        if (H(self, 0x96) > 40 && H(self, 0x96) < 90 && H(self, 0x96) % 4 == 0)
+        self->state_time++;
+        if (self->state_time > 0x7FF8)
+            self->state_time = 0x7FF8;
+        if (self->state_time > 40 && self->state_time < 90 && self->state_time % 4 == 0)
             snd_play_from_class_bank(0, 0, self, math_random_int_range(13, 17));
         if (hero_is_reachable_for_count(self, 10, 2.5f))
             text_print_localized_formatted(0x1322, g_saved_entity_count, -1);
@@ -260,46 +269,46 @@ void item_trader_npc_update_us2(Moby *self)
         break;
     }
     if (self->state) {
-        if (self->next_seq == 1 && FastDecTimer(data + 0x11E)) {
-            H(data, 0x11E) = FloatToInt(math_random_float_range(1200, 2400));
+        if (self->next_seq == 1 && FastDecTimer(&data->timer_11E)) {
+            data->timer_11E = FloatToInt(math_random_float_range(1200, 2400));
             if (self->next_seq != 2)
                 anim_start_blended(self, 2, 0, 10);
-        } else if ((self->anim_flags & 2) && self->next_seq != 1)
+        } else if ((self->anim_flags & MOBY_ANIM_ENDED) && self->next_seq != 1)
             anim_start_blended(self, 1, 0, 10);
     }
     speed = 0.02f;
     active = 0;
     if (self->next_seq == 1) {
         active = 1;
-        if (vec_distance_xy(self->position, g_hero_state.x80) < 8 &&
-            FastDiffRots(F(self, 0xF8), fast_arc_tan(g_hero_state.pos[0] - F(self, 0x10),
-                                                       g_hero_state.pos[1] - F(self, 0x14))) < 1.57079649f) {
-            if (FastVecLength(g_hero_state.x110) > 0.01f)
-                I(data, 0x114) = 120;
+        if (vec_distance_xy(self->position, (&g_hero.motion)) < 8 &&
+            FastDiffRots(self->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - self->position[0],
+                                                       g_hero.motion.body_center[1] - self->position[1])) < 1.57079649f) {
+            if (FastVecLength((g_hero.motion.displacement)) > 0.01f)
+                data->timer_114 = 120;
             else
-                fast_dec_word_timer(data + 0x114);
-        } else if (I(data, 0x114)) {
-            I(data, 0x114) = 0;
-            qcopy(data + 0x100, g_hero_state.pos);
+                fast_dec_word_timer(&data->timer_114);
+        } else if (data->timer_114) {
+            data->timer_114 = 0;
+            qcopy(data->unk_100, (g_hero.motion.body_center));
         }
-        if (fast_dec_word_timer(data + 0x118)) {
-            I(data, 0x118) = FloatToInt(math_random_float_range(180, 300));
-            angle = FastAddRotations(F(self, 0xF8), math_random_float_range(-90, 90) * 0.0174532942f);
+        if (fast_dec_word_timer(&data->timer_118)) {
+            data->timer_118 = FloatToInt(math_random_float_range(180, 300));
+            angle = FastAddRotations(self->rot[2], math_random_float_range(-90, 90) * 0.0174532942f);
             pitch = math_random_float_range(0, 30) * 0.0174532942f;
-            vec_build_spherical_offset(data + 0x100, 6, angle, pitch);
-            FastVecAdd(data + 0x100, data + 0x100, self->position);
+            vec_build_spherical_offset(data->unk_100, 6, angle, pitch);
+            FastVecAdd(data->unk_100, data->unk_100, self->position);
         }
-        if (I(data, 0x114)) {
-            qcopy(dest, g_hero_state.pos);
+        if (data->timer_114) {
+            qcopy(dest, (g_hero.motion.body_center));
             speed = 0.04f;
         } else
-            qcopy(dest, data + 0x100);
+            qcopy(dest, data->unk_100);
     }
     if (active) {
         qcopy(pos, self->position);
         pos[2] += 2;
         FastVecSub(delta, dest, pos);
-        yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), F(self, 0xF8));
+        yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), self->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
         if (yaw > 1.57079649f)
             yaw = 1.57079649f;
@@ -309,16 +318,13 @@ void item_trader_npc_update_us2(Moby *self)
             pitch = 0.52359885f;
         else if (pitch < -0.52359885f)
             pitch = -0.52359885f;
-        F(data, 0x64) = pitch;
-        F(data, 0x68) = yaw * 0.6f;
-        F(data, 0xE8) = yaw * 0.4f;
+        data->pitch = pitch;
+        data->unk_68 = yaw * 0.6f;
+        data->unk_E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags[0])
-        F(data, 0x70) = 2.75f;
+        data->unk_70 = 2.75f;
     moby_update_eased_node(self, data, 0, speed, blend);
-    moby_update_eased_node(self, data + 0x80, 1, speed, blend);
+    moby_update_eased_node(self, (u8 *)data + 0x80, 1, speed, blend);
 }
 
-#undef I
-#undef H
-#undef F

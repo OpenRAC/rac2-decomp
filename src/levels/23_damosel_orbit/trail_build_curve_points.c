@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselTrailBuildVars {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ void *unk_20;
+} DamoselTrailBuildVars;
+
 /* func_L23_00425568 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
@@ -32,7 +39,7 @@ void trail_build_curve_points(Moby *obj) {
     TI16 vd;
     TI16 *out;
     TI16 *p;
-    u8 *vars;
+    DamoselTrailBuildVars *vars;
     float spread;
     s32 i;
     s32 j;
@@ -42,28 +49,28 @@ void trail_build_curve_points(Moby *obj) {
     vars = obj->pvars;
     out = &loc[3];
     do {
-        FastVecSub((float *)&loc[0], *(float **)(vars + 0x20), obj->position);
+        FastVecSub((float *)&loc[0], vars->unk_20, obj->position);
         next = i + 1;
         j = 0;
-        p = (TI16 *)(vars + 0x30);
-        spread = FastVecLength((float *)&loc[0]) * *(float *)(vars + 0x1C);
+        p = (TI16 *)((u8 *)vars + 0x30);
+        spread = FastVecLength((float *)&loc[0]) * vars->unk_1C;
         vb = *(TI16 *)obj->position;
-        va = **(TI16 **)(vars + 0x20);
+        va = *((TI16 *)vars->unk_20);
         loc[4] = vb;
         loc[3] = va;
         math_compute_curve_control_point(obj, (float *)&loc[1], &loc[3], &loc[4], spread);
         vc = *(TI16 *)obj->position;
         loc[3] = vc;
-        vd = **(TI16 **)(vars + 0x20);
+        vd = *((TI16 *)vars->unk_20);
         loc[4] = vd;
         math_compute_curve_control_point(obj, (float *)&loc[2], &loc[3], &loc[4], spread);
         do {
             float f = (float)j * 0.2f;
 
             if (j == 4) {
-                *out = **(TI16 **)(vars + 0x20);
+                *out = *((TI16 *)vars->unk_20);
             } else {
-                math_l00_interpolate_cubic_vector(out, obj->position, *(float **)(vars + 0x20), &loc[1], &loc[2], f);
+                math_l00_interpolate_cubic_vector(out, obj->position, vars->unk_20, &loc[1], &loc[2], f);
             }
             *p = *out;
             j++;

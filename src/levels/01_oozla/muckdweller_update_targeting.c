@@ -1,10 +1,33 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct OozlaMuckdwellerVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0x168];
+    /* 0x18C */ s32 unk_18C;
+    /* 0x190 */ u8 pad_190[0x6C];
+    /* 0x1FC */ s32 unk_1FC;
+    /* 0x200 */ u8 pad_200[0xF0];
+    /* 0x2F0 */ void *linked;
+    /* 0x2F4 */ s32 unk_2F4;
+    /* 0x2F8 */ u8 pad_2F8[0xC8];
+    /* 0x3C0 */ s32 unk_3C0;
+    /* 0x3C4 */ u8 pad_3C4[0x34];
+    /* 0x3F8 */ s32 unk_3F8;
+    /* 0x3FC */ s32 *unk_3FC;
+    /* 0x400 */ s32 *unk_400;
+    /* 0x404 */ u8 pad_404[0x4];
+    /* 0x408 */ s32 unk_408;
+    /* 0x40C */ u8 pad_40C[0x10];
+    /* 0x41C */ s32 unk_41C;
+} OozlaMuckdwellerVars;
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword whole; float f[4]; } Vector;
 extern Vector g_camera_l01_position;
-extern struct { unsigned char prefix[0x80]; Vector position; } g_hero_state;
 extern int g_oozla_intro_stage __attribute__((sda));
 extern char *g_moby_l01_table __attribute__((sda));
 extern float fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), level_get_water_height(void);
@@ -16,46 +39,46 @@ extern int GetFirstMobyInGroup(char **, int, int, int), GetNextMobyInGroup(char 
 /* Refresh linked targets and choose the nearest live member of the object's group. */
 void muckdweller_update_targeting(Moby *object)
 {
-    char *state = object->pvars;
+    OozlaMuckdwellerVars *state = object->pvars;
     char *linked;
     Moby *cursor;
     float nearest, distance, floor;
-    object->scale = *(float *)(object->pclass + 0x24) * 1.5f;
+    object->scale = object->pclass->scale * 1.5f;
     if (object->in_view && fast_vec_dist(object->position, &g_camera_l01_position) < 24.0f) {
         moby_update_ground_check(object);
         object->shadow_range = 0x16;
     }
-    if (moby_apply_damage_to_object(object, state + 0x110, 0)) {
-        *(int *)(state + 0x18c) = *(float *)(state + 0x20) <= 0 ? -1 : *(int *)(state + 0x1fc);
+    if (moby_apply_damage_to_object(object, (char *)state + 0x110, 0)) {
+        state->unk_18C = state->unk_20 <= 0 ? -1 : state->unk_1FC;
         muckdweller_alert_group((int)object);
     }
-    weapon_select_aim_target(object, *(int *)(state + 0x3f8), 0, 0, 0, 0);
-    if (*(int *)(state + 0x408) != -1) {
-        linked = g_moby_l01_table + (*(int *)(state + 0x408) << 8);
+    weapon_select_aim_target(object, state->unk_3F8, 0, 0, 0, 0);
+    if (state->unk_408 != -1) {
+        linked = g_moby_l01_table + (state->unk_408 << 8);
         if (linked && *(unsigned char *)(linked + 0x20) != 0xfe && *(unsigned char *)(linked + 0x20) != 0xfd)
-            *(char **)(state + 0x2f0) = linked;
+            state->linked = linked;
     }
-    if (object->behavior >= 3 && (*(int *)(state + 0x2f4) == 1 || *(int *)(state + 0x408) != -1) && *(int *)(state + 0x1fc) != -1) {
-        if (*(int *)(state + 0x41c) != -1) *(int *)(state + 0x3f8) = *(int *)(state + 0x41c);
-        if (*(int *)(state + 0x3c0) != -1) *(int *)(state + 0x1fc) = *(int *)(state + 0x3c0);
-        ((Vector *)(state + 0x390))->whole = ((Vector *)(*(char **)(state + 0x2f0) + 0x10))->whole;
+    if (object->behavior >= 3 && (state->unk_2F4 == 1 || state->unk_408 != -1) && state->unk_1FC != -1) {
+        if (state->unk_41C != -1) state->unk_3F8 = state->unk_41C;
+        if (state->unk_3C0 != -1) state->unk_1FC = state->unk_3C0;
+        ((Vector *)((char *)state + 0x390))->whole = ((Vector *)(((char *)state->linked) + 0x10))->whole;
     }
-    if (object->group != 0xff && **(int **)(state + 0x3fc) != g_oozla_intro_stage) {
-        if (**(int **)(state + 0x400) != -1 && g_oozla_intro_stage - 10 <= **(int **)(state + 0x3fc)) goto ground;
-        **(int **)(state + 0x400) = -1;
+    if (object->group != MOBY_NO_GROUP && *((int *)state->unk_3FC) != g_oozla_intro_stage) {
+        if (*((int *)state->unk_400) != -1 && g_oozla_intro_stage - 10 <= *((int *)state->unk_3FC)) goto ground;
+        *state->unk_400 = -1;
         nearest = 100000.0f;
         GetFirstMobyInGroup(&cursor, object->group, 0, 0);
         while (cursor) {
             if (cursor->oclass == object->oclass) {
-                distance = vec_distance_xy(cursor->position, &g_hero_state.position);
+                distance = vec_distance_xy(cursor->position, (Vector *)g_hero.motion.pos);
                 if (distance < nearest && cursor->behavior == 3 && cursor->state != 4) {
-                    **(int **)(state + 0x400) = cursor->uid;
+                    *state->unk_400 = cursor->uid;
                     nearest = distance;
                 }
             }
             GetNextMobyInGroup(&cursor, cursor, 0, 0);
         }
-        **(int **)(state + 0x3fc) = g_oozla_intro_stage;
+        *state->unk_3FC = g_oozla_intro_stage;
     }
 ground:
     if (object->in_view) {

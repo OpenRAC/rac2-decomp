@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawScrollingTwoLayerRibbonVars {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ s32 unk_24;
+} DrawScrollingTwoLayerRibbonVars;
+
 typedef int Quad98A __attribute__((mode(TI)));
 typedef union {
     Quad98A q;
@@ -33,10 +39,10 @@ void DrawScrollingTwoLayerRibbon(Moby *obj, int count, Vec98A *points, int n)
     Ribbon98A inner, outer;
     Vec98A tangent, view, right, pos, thin, wide;
     int color = 0x80ff4000;
-    char *data = obj->pvars;
+    DrawScrollingTwoLayerRibbonVars *data = obj->pvars;
     float u, v;
 
-    if (*(int *)(data + 0x24))
+    if (data->unk_24)
         color = 0x800040ff;
     inner.texture = GetEffectTextureDescriptor(43);
     inner.mode = 0xff9000000260ULL;

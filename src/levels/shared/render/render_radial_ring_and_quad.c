@@ -1,11 +1,24 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RenderRadialRingAndQuadVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ u8 pad_20[0x8];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ f32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x14];
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ f32 unk_48;
+} RenderRadialRingAndQuadVars;
+
 typedef struct { float x, y, z, w; } EffectVector;
 extern short g_lightning_arc_alphas[] MACRO_ADDR;
 extern char g_lightning_arc_points[], g_scrolling_ribbon_points[];
 extern short g_ribbon_l00_param_a, g_ribbon_l00_param_b;
 extern char g_camera_l00_position[];
-extern char g_strip_axis[];
 extern short g_screen_adjust_offsets[];
 extern float g_scrolling_ribbon_param_a __attribute__((sda)), g_scrolling_ribbon_param_b __attribute__((sda)), g_scrolling_ribbon_param_c __attribute__((sda)), g_scrolling_ribbon_param_d __attribute__((sda));
 extern int g_effect_timer_limit_b __attribute__((sda)), g_effect_timer_limit_a __attribute__((sda));
@@ -36,25 +49,25 @@ void RenderRadialRingAndQuad(Moby *object)
     int point_index, remaining;
     short *indices = g_lightning_arc_alphas;
     char *records = g_lightning_arc_points;
-    char *context = object->pvars;
+    RenderRadialRingAndQuadVars *context = object->pvars;
     float fade;
     float radius, spread;
     for (remaining = 3; remaining >= 0; indices++, records += 0x50, remaining--)
         DrawScrollingRibbonWithFadedEnds(records, *indices, *indices, 5, g_scrolling_ribbon_param_a, g_scrolling_ribbon_param_b, 0.2f);
     DrawScrollingRibbonWithFadedEnds(g_scrolling_ribbon_points, g_ribbon_l00_param_a, g_ribbon_l00_param_a, 5, g_scrolling_ribbon_param_c, g_scrolling_ribbon_param_d, 0.2f);
     DrawScrollingRibbonWithFadedEnds(g_scrolling_ribbon_points + 0x50, g_ribbon_l00_param_b, g_ribbon_l00_param_b, 5, g_scrolling_ribbon_param_c, g_scrolling_ribbon_param_d, 0.2f);
-    qcopy(&position, context + 0x10);
+    qcopy(&position, context->unk_10);
     gravity_get_up_direction(&position, &axis, 1);
     FastVecSub(&direction, g_camera_l00_position, &position);
     fade = 1.0f;
     vec_scale_to_length(&direction, &direction, fade);
-    if (*(int *)(context + 0x44)) {
-        if (*(int *)(context + 0x44) < g_effect_timer_limit_b)
-            fade = IntToFloat(*(int *)(context + 0x44)) * *(float *)(context + 0x48);
+    if (context->unk_44) {
+        if (context->unk_44 < g_effect_timer_limit_b)
+            fade = IntToFloat(context->unk_44) * context->unk_48;
         effect.color = FloatToInt(fade * 64.0f);
         radius = (1.0f - fade) * 10.0f + 0.05f;
         spread = (1.0f - fade) * 0.5f;
-        FastVecScale(&effect.offset, g_strip_axis, (1.0f - fade)* 32.0f);
+        FastVecScale(&effect.offset, g_hero.facing, (1.0f - fade)* 32.0f);
         FastVecAdd(&effect.center, &position, &effect.offset);
         for (point_index = 0; point_index < 20; point_index++) {
             math_build_axis_angle_quat(&effect.rotated, &direction, IntToFloat(point_index)* 0.3141593f);
@@ -65,9 +78,9 @@ void RenderRadialRingAndQuad(Moby *object)
         }
         DrawScrollingRibbonWithFadedEnds(effect.points, effect.color, effect.color, 20, 0.3f, 1.2f, 0.2f);
     }
-    if (*(int *)(context + 0x28)) {
-        if (*(int *)(context + 0x28) < g_effect_timer_limit_a)
-            fade = IntToFloat(*(int *)(context + 0x28)) * *(float *)(context + 0x2C);
+    if (context->unk_28) {
+        if (context->unk_28 < g_effect_timer_limit_a)
+            fade = IntToFloat(context->unk_28) * context->unk_2C;
         else fade = 1.0f;
         gfx_init_quad_packet_state(render, 11, 1, 128);
         color = (FloatToInt(fade * 255.0f) << 24) | 0x808080;

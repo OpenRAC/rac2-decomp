@@ -14,10 +14,9 @@
    func_PAL_L00_002D5680. */
 
 #include "common.h"
+#include "structs/hero.h"
 
-extern char g_hero_state[];
 extern int g_hero_l01_control_mode MACRO_ADDR;
-extern char g_hero_position[];
 
 extern void hero_update_subsystems_pal(void);
 extern void func_2C7CA8(void);
@@ -59,29 +58,29 @@ extern void func_2AB328(void);
 
 /* Runs one frame of hero and game updates: input, ledge probe, easing targets, items, collision and weapon effects (PAL). */
 void game_update_frame_pal(void) {
-    char *hero;
+    Hero *hero;
 
-    hero = g_hero_state;
-    *(short *)(hero + 0x2162) = 0;
-    *(short *)(hero + 0x2160) = 0;
-    if (*(unsigned char *)(hero + 0x22B4) != 0) {
+    hero = &g_hero;
+    hero->glow_draw_queued = 0;
+    hero->draw_queue_count = 0;
+    if (hero->vehicle_mode != HERO_AS_RATCHET) {
         hero_update_subsystems_pal();
         return;
     }
     func_2C7CA8();
     UpdateHeroInputAndHistory_pal();
     hero_read_input_command_flags();
-    ProbeLedgeGrab_pal(hero + 0x80, hero + 0x90, hero + 0x550);
+    ProbeLedgeGrab_pal(&hero->motion, hero->motion.rot, hero->unk_550);
     hero_l01_update_state_transitions_pal();
     if (g_hero_l01_control_mode == 2 || g_hero_l01_control_mode == 6) {
-        if (*(unsigned char *)(hero + 0x22B5) != 0)
+        if (hero->hide_hero != 0)
             func_2C8628();
         else
             hero_clear_objects_flag_bit();
         return;
     }
     func_2AEB80();
-    if (*(unsigned char *)(hero + 0x22B4) != 0)
+    if (hero->vehicle_mode != HERO_AS_RATCHET)
         return;
     func_2B9878();
     UpdateHeroEasingTargetsAndPointEffects_pal();
@@ -99,7 +98,7 @@ void game_update_frame_pal(void) {
     hero_update_lock_on_weapon_fire_pal();
     hero_play_voice_line_for_progress_pal();
     hero_update_items_frame();
-    if (*(unsigned char *)(hero + 0x22B5) != 0 || hero_is_action_allowed() != 0)
+    if (hero->hide_hero != 0 || hero_is_action_allowed() != 0)
         func_2C8628();
     else
         hero_clear_objects_flag_bit();
@@ -110,14 +109,14 @@ void game_update_frame_pal(void) {
     hero_check_targeting_triggers_pal();
     UpdateHeroAimAndTransitions_pal();
     {
-        char *hero_ref = g_hero_state;
-        if ((*(int *)(hero_ref + 0x229C) != 0x16 && *(int *)(hero_ref + 0x229C) != 0x1F
-             && *(int *)(hero_ref + 0x2294) != 0x31) || hero_is_in_swing_or_grind_mode() != 0)
-            coll_clear_map_bits_around_pos(g_hero_position);
+        Hero *hero_ref = &g_hero;
+        if ((hero_ref->state.control_mode != 0x16 && hero_ref->state.control_mode != 0x1F
+             && hero_ref->state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode() != 0)
+            coll_clear_map_bits_around_pos(&g_hero.motion);
     }
     {
-        char *hero_ref = g_hero_state;
-        func_30F444(*(int *)(hero_ref + 0x2290));
+        Hero *hero_ref = &g_hero;
+        func_30F444((int)hero_ref->moby);
     }
     weapon_update_equipped_effect();
     func_2AB328();

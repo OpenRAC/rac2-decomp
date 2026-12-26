@@ -31,7 +31,7 @@ int coll_sweep_from_object(void *owner, void *start, s32 queryMode, s32 first, s
     Moby *object = owner;
     Vector direction;
     CollisionQuery query;
-    if (object->flags & 0x100) {
+    if (object->flags & MOBY_OWN_MATRIX) {
         vec_scale_to_length(&direction, object->rot_rows[2], 0.25f);
         FastVecAdd(&direction, &direction, object->rot_rows);
     } else {

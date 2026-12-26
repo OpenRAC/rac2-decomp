@@ -2,6 +2,17 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FeltzinEnemyCVars {
+    /* 0x00 */ u8 pad_00[0x180];
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ u8 pad_184[0xDC];
+    /* 0x260 */ s32 unk_260;
+    /* 0x264 */ s32 unk_264;
+    /* 0x268 */ s32 unk_268;
+} FeltzinEnemyCVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern void vec_clear_128(char *block);
@@ -36,7 +47,7 @@ extern void feltzin_enemy_init_position_fast_pal(char *obj);
    and runs func_PAL_L05_00421BC0 unless func_00283DB8 returns -1 for the object's position. */
 void feltzin_enemy_c_update_pal(Moby *object)
 {
-    char *state = object->pvars;
+    FeltzinEnemyCVars *state = object->pvars;
     Target05 *motion;
     Vec buf;
 
@@ -48,7 +59,7 @@ void feltzin_enemy_c_update_pal(Moby *object)
         anim_start_blended_pal(object, 1, 0, 0);
         vec_clear_128((char *)&buf);
         object->anim_speed = math_random_float_range(0.9f, 1.1f);
-        if (*(int *)(state + 0x264) != 0) {
+        if (state->unk_264 != 0) {
             char *base;
             int *rec_owner;
             int i;
@@ -75,15 +86,15 @@ void feltzin_enemy_c_update_pal(Moby *object)
         moby_process_collision_hit(object, 0, 0, 0);
         moby_check_player_in_view_and_range(object, one, 64.0f);
         if (motion->mode == one) {
-            if (*(int *)(state + 0x260) != -1) {
+            if (state->unk_260 != -1) {
                 motion->has_target = 1;
-                motion->target = g_feltzin_target_mobys + *(int *)(state + 0x260) * 256;
+                motion->target = g_feltzin_target_mobys + state->unk_260 * 256;
             }
             if (motion->x108 != 0 && motion->x104 != 0)
                 beam_fire_burst_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
-            fast_dec_word_timer(state + 0x268);
+            fast_dec_word_timer(&state->unk_268);
             qcopy(&buf, object->position);
             buf.f[3] = object->bsphere[3] * 0.00097656f;
             if (fast_bsphere_check((char *)&buf, 100.0f) != -1)

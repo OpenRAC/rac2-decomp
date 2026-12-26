@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern u8 *g_moby_l01_table;
 extern u32 g_group_list_table[];
 extern u8 *func_00305EE8(int);
@@ -11,7 +12,7 @@ extern u8 g_moby_group_flags[];
 typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
 extern LevelSaveState g_level_l01_save_state;
 extern LevelSaveState g_level_save_state_backup;
-extern u8 g_sound_state[], g_hero_position[];
+extern u8 g_sound_state[];
 extern u8 g_water_l01_height[] MACRO_ADDR;
 extern int D_001A79F0_gp SDATA(D_001A79F0);
 extern float g_pod_scale_factor_a __attribute__((sda));
@@ -62,7 +63,7 @@ void bursting_pod_update_pal(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (state->persistent && moby->mission != 255) {
+        if (state->persistent && moby->mission != MISSION_NONE) {
             u16 id = (u16)moby->uid;
             int bits;
             if (g_level_save_state_backup.collected[(short)id] ||
@@ -89,21 +90,21 @@ void bursting_pod_update_pal(Moby *moby)
                         anim_start_immediate(moby, 9, 0);
                 }
             }
-            moby->scale = *(float *)(moby->pclass + 0x24) * g_pod_scale_factor_a;
+            moby->scale = moby->pclass->scale * g_pod_scale_factor_a;
             break;
         case 1:
-            moby->scale = *(float *)(moby->pclass + 0x24) * g_pod_scale_factor_b;
+            moby->scale = moby->pclass->scale * g_pod_scale_factor_b;
             anim_start_immediate(moby, 2, 0);
             break;
         case 2:
-            moby->scale = *(float *)(moby->pclass + 0x24) * g_pod_scale_factor_c;
+            moby->scale = moby->pclass->scale * g_pod_scale_factor_c;
             anim_start_immediate(moby, 4, 0);
             if (state->link_index != -1)
                 state->link_count = moby_count_group_not_in_state(state->link_index, -1);
             break;
         case 3:
             moby->collision = 0;
-            moby->scale = *(float *)(moby->pclass + 0x24) * g_pod_scale_factor_d;
+            moby->scale = moby->pclass->scale * g_pod_scale_factor_d;
             anim_start_immediate(moby, 10, 0);
             break;
         }
@@ -123,7 +124,7 @@ void bursting_pod_update_pal(Moby *moby)
         case 1:
             if (state->sound_index == -1 && !math_random_int_below(79))
                 state->sound_index = PlayMobySound(0, 0, moby);
-            if (moby->anim_flags & 2) {
+            if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 if (!math_random_int_below(3)) {
                     if (moby->next_seq != 2)
                         anim_start_blended_pal(moby, 2, 0, math_random_int_range(8, 15));
@@ -141,7 +142,7 @@ void bursting_pod_update_pal(Moby *moby)
             hit = 0;
             if (moby_get_hit(moby, 0x10001, 0))
                 hit = 1;
-            if (IsPointInCuboid(g_hero_position, state->hit_index))
+            if (IsPointInCuboid(&g_hero.motion, state->hit_index))
                 hit = 1;
             if (hit) {
                 state->sound_index = PlayMobySound(0, 0, moby);
@@ -177,11 +178,11 @@ void bursting_pod_update_pal(Moby *moby)
                         anim_start_blended_pal(moby, 11, 0, 15);
                     moby->unk_BC = 1;
                 }
-                moby->hit_slot = 255;
+                moby->hit_slot = MOBY_NO_HIT;
                 break;
             case 1:
                 part_l01_spawn_burst_pal(moby);
-                if (moby->anim_flags & 2) {
+                if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     if (moby->next_seq != 3)
                         anim_start_blended_pal(moby, 3, 0, 15);
                     moby_set_state(moby, 2, -1);
@@ -200,10 +201,10 @@ void bursting_pod_update_pal(Moby *moby)
                     qcopy(moby->rot, parent + 0xF0);
                 }
             }
-            if (IsPointInCuboid(g_hero_position, state->hit_index)) {
+            if (IsPointInCuboid(&g_hero.motion, state->hit_index)) {
                 /* Retail shares state 2's counter and delete tails. */
                 if (state->persistent) {
-                    if (moby->mission != 255) {
+                    if (moby->mission != MISSION_NONE) {
                         if ((persist_id = (u16)moby->uid) & 1)
                             goto persist_high;
                         else
@@ -231,9 +232,9 @@ void bursting_pod_update_pal(Moby *moby)
             color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
             part_spawn_ripple(pos, size, g_water_l01_height, 1.2e+04f, color);
         }
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (state->persistent) {
-                if (moby->mission != 255) {
+                if (moby->mission != MISSION_NONE) {
                     if ((persist_id = (u16)moby->uid) & 1) {
                         u8 *counter;
                         u32 value;
@@ -277,7 +278,7 @@ delete_current:
     }
     if (moby->behavior) {
         if (state->persistent) {
-            if (moby->mission != 255) {
+            if (moby->mission != MISSION_NONE) {
                 if ((u16)moby->uid & 1) {
                     u8 *counter = g_moby_nibble_table + ((moby->uid >> 1) + (D_001A79F0_gp << 10));
                     u32 value = *counter;

@@ -1,23 +1,25 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/joba_arena.h"
+#include "pvars/joba_arena_activate.h"
 
 
 extern u8 *g_moby_l11_table __attribute__((sda));
 extern u8 *g_group_id_lists[];
-extern u8 g_hero_state[] __attribute__((nosda));
 
 /* Walks the state's class list: the count and the sum of the records of the eight
    known classes go to the state's 0x140 and 0x144 words, the level's default to 0x148. */
 /* Counts the arena fighters of the known kinds and adds up their health at the start of a wave. */
 void arena_count_fighters(Moby *obj) {
-    u8 *state = obj->pvars;
-    s32 index = *(s32 *)(state + 0xC0);
+    JobaArenaVars *state = obj->pvars;
+    s32 index = state->unk_C0;
     u16 *cursor;
     u8 *base;
     u8 *list;
 
-    *(s32 *)(state + 0x140) = 0;
-    *(f32 *)(state + 0x144) = 0.0f;
+    state->active = 0;
+    state->unk_144 = 0.0f;
     if (index == 0xFF) {
         return;
     }
@@ -31,18 +33,18 @@ void arena_count_fighters(Moby *obj) {
         u16 value = *cursor;
         Moby *record = base + ((value & 0x7FFF) << 8);
 
-        if (record != 0 && record->state != 0xFE && record->state != 0xFD && record->state != 1) {
+        if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED && record->state != 1) {
             s16 id = record->oclass;
 
             if (id == 0xD98 /* Joba security robot */ || id == 0xDCF /* Joba smasher robot */ || id == 0xDF4 /* moby class 3572 */ || id == 0xDF7 /* moby class 3575 */ ||
                 id == 0xDF9 /* Joba fighter */ || id == 0xD37 /* moby class 3383 */ || id == 0xD4A /* moby class 3402 */ || id == MOBY_CLASS_ARACHNOID) {
-                *(s32 *)(state + 0x140) += 1;
-                *(f32 *)(state + 0x144) += *(f32 *)((u32)record->pvars + 0x20);
+                state->active += 1;
+                state->unk_144 += *(f32 *)((u32)record->pvars + 0x20);
             }
         }
     } while (*(s16 *)cursor++ >= 0);
-    list = g_hero_state;
-    *(f32 *)(state + 0x148) = (f32)*(s32 *)(list + 0x24CC);
+    list = &g_hero;
+    state->unk_148 = (f32)*(s32 *)(list + 0x24CC);
 }
 
 extern s32 arena_place_and_start_fighter(u8 *obj, u8 *record);
@@ -52,8 +54,8 @@ extern s32 arena_add_fighter_to_squad(u8 *obj, u8 *record);
    class list whose identifier matches, and hands it to the class's handler. */
 /* Wakes up the first sleeping fighter of the asked kind and sends it into the arena. */
 s32 arena_activate_fighter_of_class(Moby *obj, s32 id, s32 flag) {
-    u8 *state = obj->pvars;
-    s32 index = *(s32 *)(state + 0xC0);
+    JobaArenaActivateVars *state = obj->pvars;
+    s32 index = state->unk_C0;
     u16 *cursor;
     Moby *record;
     u8 *base;
@@ -71,7 +73,7 @@ s32 arena_activate_fighter_of_class(Moby *obj, s32 id, s32 flag) {
     do {
         record = base + ((*cursor & 0x7FFF) << 8);
 
-        if (record != 0 && record->state != 0xFE && record->state != 0xFD &&
+        if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED &&
             record->oclass == id && record->state == 1) {
             *(u32 *)&record->parent = (u32)obj;
             if (flag != 0) {

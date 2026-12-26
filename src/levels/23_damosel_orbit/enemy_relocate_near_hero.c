@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 /* func_L23_003C1B58 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -13,7 +13,7 @@ extern void FastVecAdd(void *, void *, void *);
 
 extern char g_hero_position[];
 
-extern char g_hero_state[];
+extern char g_hero[];
 
 extern char *g_hero_moby;
 
@@ -42,9 +42,9 @@ extern void moby_play_anim_and_link(char *, int, int, int, int, float);
    level's own jump table (eight code addresses in the level's data at 0x2AB170); `cases` only
    keeps the labels alive. */
 /* Moves the enemy to a random spot near the hero and restarts its attack. The spawn counters go up by one. */
-void enemy_relocate_near_hero(char *moby) {
+void enemy_relocate_near_hero(Moby *moby) {
     static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
-    char *pvars = *(char **)(moby + 0x68);
+    char *pvars = moby->pvars;
     TI128 vec[7];
     unsigned int choice;
 
@@ -68,7 +68,7 @@ c3:
     FastVecScale((char *)&vec[6], g_hero_moby + 0xD0, -50.0f);
     goto tail;
 c4: {
-    char *hero = g_hero_state;
+    char *hero = g_hero;
 
     FastVecScale((char *)&vec[4], *(char **)(hero + 0x2290) + 0xD0, 50.0f);
     FastVecScale((char *)&vec[2], *(char **)(hero + 0x2290) + 0xC0, 50.0f);
@@ -77,7 +77,7 @@ c4: {
     goto tail;
 }
 c5: {
-    char *hero = g_hero_state;
+    char *hero = g_hero;
 
     FastVecScale((char *)&vec[2], *(char **)(hero + 0x2290) + 0xC0, 50.0f);
     FastVecScale((char *)&vec[5], *(char **)(hero + 0x2290) + 0xD0, -50.0f);
@@ -86,7 +86,7 @@ c5: {
     goto tail;
 }
 c6: {
-    char *hero = g_hero_state;
+    char *hero = g_hero;
 
     FastVecScale((char *)&vec[5], *(char **)(hero + 0x2290) + 0xD0, -50.0f);
     FastVecScale((char *)&vec[3], *(char **)(hero + 0x2290) + 0xC0, -50.0f);
@@ -95,7 +95,7 @@ c6: {
     goto tail;
 }
 c7: {
-    char *hero = g_hero_state;
+    char *hero = g_hero;
 
     FastVecScale((char *)&vec[3], *(char **)(hero + 0x2290) + 0xC0, -50.0f);
     FastVecScale((char *)&vec[4], *(char **)(hero + 0x2290) + 0xD0, 50.0f);
@@ -105,9 +105,9 @@ c7: {
 tail:
     FastVecAdd((char *)&vec[0], (char *)&vec[0], (char *)&vec[6]);
     FastVecAdd((char *)&vec[0], (char *)&vec[0], (char *)&vec[1]);
-    boss_find_nearest_path_point(moby + 0x10, (char *)&vec[0], 1);
-    mothership_project_point_onto_surface(moby + 0x10, 0.0f);
-    *(TI128 *)(pvars + 0x290) = *(TI128 *)(moby + 0x10);
+    boss_find_nearest_path_point(moby->position, (char *)&vec[0], 1);
+    mothership_project_point_onto_surface(moby->position, 0.0f);
+    *(TI128 *)(pvars + 0x290) = *(TI128 *)moby->position;
     enemy_reset_calm(moby);
     moby_set_state(moby, 5, 0);
     moby_play_anim_and_link(moby, 3, 0, 0x14, 3, 1.0f);

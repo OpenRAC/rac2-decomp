@@ -1,26 +1,7 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
 
-typedef struct {
-unsigned char pad0[464];
-short cooldown;
-unsigned char pad1d2[146];
-float radius;
-unsigned char pad268[180];
-float groundHeight;
-unsigned char pad320[382];
-unsigned char pastApex;
-unsigned char pad49f[1945];
-float frame;
-unsigned char padc3c[5716];
-void * moby;
-int state;
-unsigned char pad2298[4];
-int control;
-unsigned char pad22a0[20];
-unsigned char vehicle;
-} LedgeProbeResident;
-extern LedgeProbeResident g_hero_state;
 /* Related ledge-probe flow: OpenRAC/rac1-decomp hero_idle_and_animation.c,
  * check_ledge_grab (GPL-3.0); this version uses oriented vector helpers. */
 extern void vec_scale_to_length(void *, void *, float);
@@ -61,32 +42,32 @@ int hero_find_ledge_grab(void *position, void *unused, char *out)
     float step, max;
     float down, fwd, up, top, drop, rise, back, sweep_distance, length;
     if (out) IN(out,0x28)=0;
-    if (g_hero_state.cooldown) return 0;
+    if (g_hero.ledge_probe_cooldown) return 0;
     can_grab=0;
-    if (g_hero_state.vehicle==0) {
-        if ((g_hero_state.control==4 && (g_hero_state.pastApex || cam_get_view_space_height((char *)&g_hero_state+0xf0)<0.05833333730697632f)) || g_hero_state.control==2 || g_hero_state.state==8 || g_hero_state.state==25 || g_hero_state.state==26) can_grab=1;
-        if (g_hero_state.state==14 && g_hero_state.frame<37.0f) can_grab=0;
+    if (g_hero.vehicle_mode==HERO_AS_RATCHET) {
+        if ((g_hero.state.control_mode==HERO_MODE_JUMP && (g_hero.past_jump_apex || cam_get_view_space_height((char *)&g_hero+0xf0)<0.05833333730697632f)) || g_hero.state.control_mode==HERO_MODE_FALL || g_hero.state.current==HERO_STATE_PACK_GLIDE || g_hero.state.current==HERO_STATE_LEDGE_SHIMMY_POSITIVE_YAW || g_hero.state.current==HERO_STATE_LEDGE_SHIMMY_NEGATIVE_YAW) can_grab=1;
+        if (g_hero.state.current==HERO_STATE_DOUBLE_JUMP && g_hero.anim_frame<37.0f) can_grab=0;
     }
-    if (g_hero_state.vehicle==1) {
-        if ((g_hero_state.control==4 && g_hero_state.pastApex) || g_hero_state.control==2 || g_hero_state.state==75 || g_hero_state.state==73 || g_hero_state.state==74) can_grab=1;
+    if (g_hero.vehicle_mode==HERO_AS_CLANK) {
+        if ((g_hero.state.control_mode==HERO_MODE_JUMP && g_hero.past_jump_apex) || g_hero.state.control_mode==HERO_MODE_FALL || g_hero.state.current==HERO_STATE_CLANK_GLIDE || g_hero.state.current==HERO_STATE_CLANK_LEDGE_SHIMMY_YAW_PLUS_90 || g_hero.state.current==HERO_STATE_CLANK_LEDGE_SHIMMY_YAW_MINUS_90) can_grab=1;
     }
-    if (out != (char *)&g_hero_state+0x550) can_grab=1;
+    if (out != g_hero.unk_550) can_grab=1;
     if (!can_grab) return 0;
     down=-0.7f; fwd=0.3f; up=1.5f; top=1.15f; drop=-1.43f; rise=1.8f; back=0.5f;
     found=0;
-    if (g_hero_state.vehicle==1) { down=-0.4f; fwd=0.25f; up=0.725f; top=0.7f; drop=-0.71f; rise=0.7f; back=0.32f; }
+    if (g_hero.vehicle_mode==HERO_AS_CLANK) { down=-0.4f; fwd=0.25f; up=0.725f; top=0.7f; drop=-0.71f; rise=0.7f; back=0.32f; }
     qcopy(probe_base,position);
-    vec_scale_to_length(scratch_offset,(char *)&g_hero_state,g_hero_state.radius);
+    vec_scale_to_length(scratch_offset,&g_hero,g_hero.capsule_radius);
     FastVecAdd(probe_base,probe_base,scratch_offset);
-    vec_scale_to_length(scratch_offset,(char *)&g_hero_state+0x20,up+0.15f);
+    vec_scale_to_length(scratch_offset,&g_hero.rot_matrix[8],up+0.15f);
     FastVecAdd(upper_point,probe_base,scratch_offset);
-    vec_scale_to_length(scratch_offset,(char *)&g_hero_state+0x20,-top);
+    vec_scale_to_length(scratch_offset,&g_hero.rot_matrix[8],-top);
     FastVecAdd(lower_point,probe_base,scratch_offset);
-    vec_scale_to_length(step_offset,(char *)&g_hero_state,fwd*0.25f);
+    vec_scale_to_length(step_offset,&g_hero,fwd*0.25f);
     for(i=0; i<4; i++) {
         FastVecAdd(upper_point,upper_point,step_offset);
         FastVecAdd(lower_point,lower_point,step_offset);
-        if(CollLine(upper_point,lower_point,4,g_hero_state.moby,0)) {
+        if(CollLine(upper_point,lower_point,4,g_hero.moby,0)) {
             kind=GetCollHitMaterial();
             if(kind!=9 && kind!=12 && kind!=0 && cam_get_view_space_angle(g_collision_result.normal)<0.349065899848938f) found=1;
         }
@@ -107,29 +88,29 @@ int hero_find_ledge_grab(void *position, void *unused, char *out)
     qcopy(ledge_point,g_collision_result.position);
     FastVecSub(to_ledge,ledge_point,position);
     if(up<cam_get_view_space_height(to_ledge)) return 0;
-    vec_scale_to_length(above_ledge,(char *)&g_hero_state+0x20,0.005f);
+    vec_scale_to_length(above_ledge,&g_hero.rot_matrix[8],0.005f);
     FastVecAdd(above_ledge,above_ledge,ledge_point);
-    vec_scale_to_length(behind_ledge,(char *)&g_hero_state,-1.0f);
+    vec_scale_to_length(behind_ledge,&g_hero,-1.0f);
     FastVecAdd(behind_ledge,behind_ledge,above_ledge);
-    if(CollLine(behind_ledge,above_ledge,2,g_hero_state.moby,0)) {
+    if(CollLine(behind_ledge,above_ledge,2,g_hero.moby,0)) {
         if(!g_collision_result.moby || g_collision_result.moby!=object) return 0;
     }
     if(out) {
-        vec_scale_to_length(probe_start,(char *)&g_hero_state+0x20,0.6f);
+        vec_scale_to_length(probe_start,&g_hero.rot_matrix[8],0.6f);
         FastVecAdd(probe_start,probe_start,ledge_point);
-        if(coll_test_point(probe_start,4,g_hero_state.moby,0.45f)) IN(out,0x34)|=1;
+        if(coll_test_point(probe_start,4,g_hero.moby,0.45f)) IN(out,0x34)|=1;
         else IN(out,0x34)&=~1;
     }
     height=cam_get_view_space_height(to_ledge);
-    if(height+g_hero_state.groundHeight<rise || height<0.5f) return 0;
+    if(height+g_hero.ground_distance<rise || height<0.5f) return 0;
     *(Quadword *)probe_end=0; FL(probe_end,0)=1.0f; FL(probe_end,8)=down;
-    matrix_mul_vec3(probe_end,probe_end,(char *)&g_hero_state);
+    matrix_mul_vec3(probe_end,probe_end,&g_hero);
     edge=0;
     FastVecAdd(probe_end,probe_end,ledge_point);
     FastVecSub(probe_start,position,probe_end);
     cam_set_view_space_height(probe_start,probe_start,0.0f);
     FastVecAdd(probe_start,probe_start,probe_end);
-    vec_scale_to_length(edge_step,(char *)&g_hero_state+0x20,-down*0.2f);
+    vec_scale_to_length(edge_step,&g_hero.rot_matrix[8],-down*0.2f);
     for(j=0;j<5;j++) {
         if(CollLine(probe_start,probe_end,2,0,0)) {
             vec_scale_to_length(edge_normal,g_collision_result.normal,1.0f);
@@ -141,23 +122,23 @@ int hero_find_ledge_grab(void *position, void *unused, char *out)
         FastVecAdd(probe_end,probe_end,edge_step);
     }
     if(!edge) return 0;
-    length=FastVecDot((char *)&g_hero_state,edge_normal);
+    length=FastVecDot(&g_hero,edge_normal);
     if(!(length<FastCos(1.134464144706726f))) return 0;
     step=0.03f;
     max=2.4f;
     qcopy(sweep_point,ledge_point);
-    vec_scale_to_length(down_offset,(char *)&g_hero_state+0x2c0,-0.05f);
+    vec_scale_to_length(down_offset,g_hero.gravity_dir,-0.05f);
     vec_scale_to_length(far_offset,edge_normal,step);
     FastVecAdd(near_offset,far_offset,down_offset);
     FastVecSub(far_offset,far_offset,down_offset);
     FastVecAdd(sweep_end_a,sweep_point,far_offset);
     FastVecAdd(sweep_end_b,sweep_point,near_offset);
     for(sweep_distance=0.0f;sweep_distance<max;sweep_distance+=step) {
-        if(!CollLine(sweep_end_b,sweep_end_a,4,g_hero_state.moby,0)) {
+        if(!CollLine(sweep_end_b,sweep_end_a,4,g_hero.moby,0)) {
             if(out) {
                 qcopy(out+0x10,sweep_point);
                 vec_scale_to_length(back_offset,edge_normal,back);
-                vec_scale_to_length(out,(char *)&g_hero_state+0x2c0,-drop);
+                vec_scale_to_length(out,g_hero.gravity_dir,-drop);
                 FastVecAdd(out,back_offset,out);
                 FastVecAdd(out,out+0x10,out);
                 FL(out,0x24)=fast_arc_tan(FL(edge_normal,0),FL(edge_normal,4));

@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ObjectPullTowardHeroVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ u8 pad_34[0x1EC];
+    /* 0x220 */ f32 unk_220;
+    /* 0x224 */ u8 pad_224[0xC];
+    /* 0x230 */ f32 unk_230;
+} ObjectPullTowardHeroVars;
+
 /* func_PAL_L04_00453220, the PAL copy of func_L04_0044D860: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale D_L04_001B1898. */
 extern void FastVecSub(char *, char *, char *);
 
@@ -25,7 +35,7 @@ extern float IntToFloat(int);
 /* Pulls the moby toward the hero while it shrinks. Returns 1 when the hero is gone or can no longer be followed (PAL: 50 Hz timings). */
 int object_pull_toward_hero_pal(Moby *moby) {
     float delta[4];
-    u8 *vars = moby->pvars;
+    ObjectPullTowardHeroVars *vars = moby->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
     u8 *target;
     int result;
@@ -39,7 +49,7 @@ int object_pull_toward_hero_pal(Moby *moby) {
         target = g_hero_l04_moby + 0x10;
         moby->rot[2] = angle;
         FastVecSub((char *)delta, (char *)target, moby->position);
-        delta[2] -= *(float *)(vars + 0x220);
+        delta[2] -= vars->unk_220;
         length = FastVecLength(delta);
         if (length != 0.0f) {
             float fraction;
@@ -56,16 +66,16 @@ int object_pull_toward_hero_pal(Moby *moby) {
         }
         decay = IntToFloat((((int)(g_pull_decay_value) * 5 + 2) / 6));
         minimum = g_pull_min_value;
-        moby->scale -= *(float *)(vars + 0x230) / decay;
+        moby->scale -= vars->unk_230 / decay;
         if (moby->scale < minimum)
             moby->scale = minimum;
-        ratio = moby->scale / *(float *)(vars + 0x230);
+        ratio = moby->scale / vars->unk_230;
         if (ratio > 1.0f)
             ratio = 1.0f;
-        scale = g_pull_base_scale + (*(float *)(vars + 0x30) - g_pull_base_scale) * ratio;
+        scale = g_pull_base_scale + (vars->unk_30 - g_pull_base_scale) * ratio;
         {
             u8 *hero = g_hero_l04_moby;
-            *(float *)(vars + 0x220) = scale;
+            vars->unk_220 = scale;
             if (!hero || hero[0x20] == 0x5A || (s8)hero[0x20] < 0)
                 result = 1;
             else

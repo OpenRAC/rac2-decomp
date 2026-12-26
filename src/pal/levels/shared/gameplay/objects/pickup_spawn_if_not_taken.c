@@ -4,6 +4,7 @@
 #include "names.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct ListMoby {
     char pad0[0x28];
@@ -13,7 +14,6 @@ typedef struct ListMoby {
 } ListMoby;
 extern u8 g_level_progress_flags[] MACRO_ADDR;
 extern int g_current_map_index_word;
-extern char *g_hero_moby NOT_SDA;
 extern float g_collectible_spin_x __attribute__((sda));
 extern float g_collectible_spin_y __attribute__((sda));
 extern float g_collectible_spin_z __attribute__((sda));
@@ -38,7 +38,7 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
         float x, y, z, r;
 
         vars = moby->pvars;
-        moby->light = *(long *)(g_hero_moby + 0x38);
+        moby->light = g_hero.moby->light;
         qcopy(moby->position, pos);
         moby->draw_dist = 0x40;
         moby->update_dist = 0x40;

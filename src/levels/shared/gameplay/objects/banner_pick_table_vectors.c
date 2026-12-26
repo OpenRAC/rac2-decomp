@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/banner.h"
 
 /* Every 60th frame draws two new table indices into the state; then combines each table vector with the object matrix and stores the two results in the state. */
 
@@ -22,7 +23,7 @@ extern void spinning_part_update_angles(u8 *);
    transforms both offsets by the moby's matrix, adds the moby's position, stores the points at
    pvars+0x10 and pvars+0xB0, and updates the spinning parts. */
 void banner_pick_table_vectors(Moby *moby) {
-    u8 *pvars;
+    BannerVars *pvars;
     u8 *moby_pos;
     u8 *moby_matrix;
     TI128 point;
@@ -34,18 +35,18 @@ void banner_pick_table_vectors(Moby *moby) {
     if (frame_in_cycle) {
         /* the level's frame counter has not reached its turn yet */
     } else {
-        *(s32 *)(pvars + 0x160) = math_random_int_below(6);
-        *(s32 *)(pvars + 0x164) = math_random_int_below(6);
+        pvars->unk_160 = math_random_int_below(6);
+        pvars->unk_164 = math_random_int_below(6);
     }
     moby_pos = moby->position;
     moby_matrix = moby->rot_rows;
-    i = *(s32 *)(pvars + 0x160);
+    i = pvars->unk_160;
     matrix_mul_vec3(&point, g_emitter_offset_vectors + i * 16, moby_matrix);
     FastVecAdd(&point, moby_pos, &point);
-    *(TI128 *)(pvars + 0x10) = *(TI128 *)&point;
-    i = *(s32 *)(pvars + 0x164);
+    *(TI128 *)((u8 *)pvars + 0x10) = *(TI128 *)&point;
+    i = pvars->unk_164;
     matrix_mul_vec3(&point, g_emitter_offset_vectors + i * 16, moby_matrix);
     FastVecAdd(&point, moby_pos, &point);
-    *(TI128 *)(pvars + 0xB0) = *(TI128 *)&point;
+    *(TI128 *)((u8 *)pvars + 0xB0) = *(TI128 *)&point;
     spinning_part_update_angles(moby);
 }

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_002820D0 (src/game/render/gfx_draw_billboard_quad_with_uv.c) with an explicit facing direction: the same quad
    packet, basis and UV handling, so this unit uses the same -frac2-qcopy profile. */
@@ -13,7 +14,6 @@ typedef struct {
     s64 primitive, texture, mode, flags;
 } QuadPacket;
 
-extern float g_hero_state_block[4];
 extern float g_quad_l18_corner_table[4][4];
 extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -36,7 +36,7 @@ void gfx_draw_lens_flare_quad(LensVector *position, LensVector *direction, s32 o
 
     basis[3].bits = position->bits;
     basis[0].bits = direction->bits;
-    FastVecCross(&basis[1], &basis[0], g_hero_state_block);
+    FastVecCross(&basis[1], &basis[0], (g_hero.gravity_dir));
     vec_scale_to_length(&basis[1], &basis[1], 1.0f);
     FastVecCross(&basis[2], &basis[1], &basis[0]);
     FastVecScale(&offset, &basis[0], distance);

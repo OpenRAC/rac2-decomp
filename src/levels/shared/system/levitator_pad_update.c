@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-extern char g_hero_state[];
 /* Read at +0xC0: a symbol-plus-offset address stays one two-instruction macro load, which reorg
  * cannot move into a branch delay slot. */
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
@@ -21,13 +21,14 @@ extern float FastAddRotations(float, float);
 void levitator_l11_pad_update(Moby *obj)
 {
     char *rig = obj->pvars;
-    char *hero, *other;
+    Hero *hero;
+    Hero *other;
     int word, level, glow;
     float turn, pulse;
 
     switch (obj->state) {
     case 0:
-        obj->flags |= 0x10;
+        obj->flags |= MOBY_GLOWS;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
@@ -38,21 +39,21 @@ void levitator_l11_pad_update(Moby *obj)
                 *(int *)rig = -1;
             }
         }
-        hero = g_hero_state;
-        if (*(char **)(hero + 0x33C) == obj && *(int *)(hero + 0x340) != 0) {
+        hero = &g_hero;
+        if (hero->ground_moby == obj && hero->grounded_frames != 0) {
             if (g_unlocked_item_flags[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x27F7, 1);
-                *(short *)(hero + 0x1F2) = 0xA;
+                hero->levitator_timer = 0xA;
                 turn = *(float *)(rig + 0xC);
                 if (turn != 0.0f)
-                    *(float *)(hero + 0x5B8) = turn;
+                    hero->levitator_next_power = turn;
             }
         } else {
-            other = g_hero_state;
-            if (*(int *)(other + 0x2294) == 0x82) {
+            other = &g_hero;
+            if (other->state.current == HERO_STATE_LEVITATOR) {
                 level = *(int *)(rig + 8);
-                if (level >= 0 && IsPointInCuboid(other + 0x80, level) != 0)
-                    hero_l11_set_move_state(6, 1);
+                if (level >= 0 && IsPointInCuboid(&other->motion, level) != 0)
+                    hero_l11_set_move_state(HERO_STATE_FALL, 1);
             }
         }
         break;

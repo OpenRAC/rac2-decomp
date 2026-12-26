@@ -1,5 +1,46 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BladeBallPalVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x8];
+    /* 0x2E */ u8 unk_2E;
+    /* 0x2F */ u8 pad_2F[0x9];
+    /* 0x38 */ u32 unk_38;
+    /* 0x3C */ u16 unk_3C;
+    /* 0x3E */ u8 pad_3E[0x12];
+    /* 0x50 */ s16 unk_50;
+    /* 0x52 */ u16 unk_52;
+    /* 0x54 */ u8 pad_54[0x138];
+    /* 0x18C */ f32 unk_18C;
+    /* 0x190 */ u8 pad_190[0x10];
+    /* 0x1A0 */ u32 unk_1A0;
+    /* 0x1A4 */ u32 unk_1A4;
+    /* 0x1A8 */ u32 unk_1A8;
+    /* 0x1AC */ u8 pad_1AC[0xC];
+    /* 0x1B8 */ u16 unk_1B8;
+    /* 0x1BA */ u16 wait_threshold;
+} BladeBallPalVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BladeBall3Vars {
+    /* 0x00 */ u8 pad_00[0x184];
+    /* 0x184 */ s32 unk_184;
+    /* 0x188 */ u8 pad_188[0x14];
+    /* 0x19C */ s32 slot;
+    /* 0x1A0 */ u8 pad_1A0[0x18];
+    /* 0x1B8 */ u16 unk_1B8;
+} BladeBall3Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MessageSequenceVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s32 cuboid_index;
+} MessageSequenceVars;
 
 extern void moby_set_state();
 extern void set_moby_color(void *, void *, void *, void *);
@@ -12,27 +53,27 @@ extern u8 g_message_queue[];
 
 /* resets the actor's aim: three records and the two shared limits */
 void blade_ball_wake_pal(Moby *moby, int wait_threshold) {
-    u8 *vars = moby->pvars;
+    BladeBallPalVars *vars = moby->pvars;
 
-    *(u16 *)(vars + 0x1B8) = 0;
-    *(float *)(vars + 0x20) = (float)*(s16 *)(vars + 0x24);
+    vars->unk_1B8 = 0;
+    vars->unk_20 = (float)vars->unk_24;
     moby_set_state(moby, 3, 1);
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 8);
-    moby->collision = *(u32 *)((u32)moby->pclass + 0x10);
-    *(u8 *)(vars + 0x2E) = 1;
+    moby->collision = *(u32 *)((u32)((u8 *)moby->pclass) + 0x10);
+    vars->unk_2E = 1;
     moby->unk_7F = 0;
     moby->in_view = 1;
-    moby->flags = (moby->flags | 0x1000) & 0xFFB8;
-    *(float *)(vars + 0x18C) = math_random_float_range(0.0f, 90.0f) * 0.01745329424738884f;
-    *(u16 *)(vars + 0x1BA) = wait_threshold;
-    *(u16 *)(vars + 0x3C) = 0;
-    *(u32 *)(vars + 0x38) = 0;
-    if (*(s16 *)(vars + 0x50) != 0) {
-        *(u16 *)(vars + 0x50) = 0;
-        set_moby_color(moby, *(u32 *)(vars + 0x1A0), *(u32 *)(vars + 0x1A4),
-                      *(u32 *)(vars + 0x1A8));
-        *(u16 *)(vars + 0x52) = 1;
+    moby->flags = (moby->flags | MOBY_IS_TARGET) & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
+    vars->unk_18C = math_random_float_range(0.0f, 90.0f) * 0.01745329424738884f;
+    vars->wait_threshold = wait_threshold;
+    vars->unk_3C = 0;
+    vars->unk_38 = 0;
+    if (vars->unk_50 != 0) {
+        vars->unk_50 = 0;
+        set_moby_color(moby, vars->unk_1A0, vars->unk_1A4,
+                      vars->unk_1A8);
+        vars->unk_52 = 1;
     }
 }
 
@@ -50,8 +91,8 @@ extern s32 req_launch_queued(u8 *);
    ends the state at +0x1B8 when it is 1 (func_L02_003FC1B0), starts the effect pair when the actor
    is shown (+0x31), then clears the state and the shared fields as func_L02_0040B980 does. */
 void blade_ball_explode_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
-    s32 slot = *(s32 *)(vars + 0x19C);
+    BladeBall3Vars *vars = moby->pvars;
+    s32 slot = vars->slot;
 
     if (slot != -1) {
         u8 *sound_record = (u8 *)g_sound_l02_record_table + slot * 0x70;
@@ -59,26 +100,25 @@ void blade_ball_explode_pal(Moby *moby) {
         if (*(u8 **)(sound_record + 0x88) == moby && sound_record[0x74] != 0)
             snd_stop_voice(slot);
     }
-    *(s32 *)(vars + 0x19C) = -1;
-    if (*(s16 *)(vars + 0x1B8) == 1) {
-        *(u16 *)(vars + 0x1B8) = 0;
+    vars->slot = -1;
+    if ((s16)vars->unk_1B8 == 1) {
+        vars->unk_1B8 = 0;
         IncrementMaktarTypeCounter(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
         SpawnExplosion(moby->position, 0, 0xA, 0x1E, 0, 0xA, 0x2D, 1, 0.3f, 0.0f, 0, 0, 0, 0);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
     }
-    *(u16 *)(vars + 0x1B8) = 0;
-    *(s32 *)(vars + 0x184) = 0;
+    vars->unk_1B8 = 0;
+    vars->unk_184 = 0;
     anim_start_blended(moby, 0, 0, 3);
     func_002A05A8(moby);
     moby_set_state(moby, 1, 0);
     moby->in_view = 0;
     moby->collision = 0;
-    moby->flags = (moby->flags & 0xEFFF) | 0x47;
+    moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
 }
 
-extern char g_hero_position[];
 extern int IsPointInCuboid(void *, int);
 extern int game_is_either_mode_two(void);
 extern void moby_mark_flag_and_append_to_list(int);
@@ -92,7 +132,7 @@ extern void DeleteMoby(u8 *);
    func_002A7750 with 2. Kind 2 runs func_002AD7B8 and func_002AF0A8 with 3 and calls
    func_002A7750 with 3, unless func_002F5D10 answers yes. */
 void message_sequence_update_pal(Moby *moby) {
-    u8 *state = moby->pvars;
+    MessageSequenceVars *state = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -103,7 +143,7 @@ void message_sequence_update_pal(Moby *moby) {
         break;
     case 1:
         if (g_unlock_flag_c == 0 && g_message_sequence_flags[4] == 0 &&
-            IsPointInCuboid(g_hero_position, *(s32 *)(state + 0xC)) != 0 &&
+            IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0 &&
             req_push_queue(g_message_queue, 0x2D) != 0) {
             req_push_queue(g_message_queue, 3);
             req_push_queue(g_message_queue, 0x2E);

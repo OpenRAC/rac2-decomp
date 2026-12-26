@@ -6,6 +6,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern int fast_dec_byte_timer(void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -121,7 +122,6 @@ extern float fast_vec_dist(void *, void *);
 extern char *spark_trail_create_pal(char *, char *, char *, int);
 extern void QueueMobyImpact(int, void *);
 extern int StartAttachedEffect_pal(int, int, char *);
-extern int g_hero_moby;
 extern unsigned char g_ray_weapon_index;
 extern L00AimState g_collision_result;
 extern L00AimEntry g_weapon_l00_table[];
@@ -137,7 +137,7 @@ int beam_trace_and_apply_damage_pal(char *shooter, char *ray_start, char *ray_en
     FastVecSub(hit_info, ray_end, ray_start);
     vec_scale_to_length(hit_info, hit_info, 1.5f);
     *(float *)(hit_info + 0xC) = 5627.9248046875f;
-    if (CollLine(ray_start, ray_end, 0x10, g_hero_moby, 0) != 0) {
+    if (CollLine(ray_start, ray_end, 0x10, (int)g_hero.moby, 0) != 0) {
         FastVecSub(local, ray_end, ray_start);
         vec_scale_to_length(local, local, 1.0f);
         FastVecSub(local, (char *)g_collision_result.vector_20, ray_start);

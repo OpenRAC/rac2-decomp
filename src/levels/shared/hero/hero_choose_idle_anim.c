@@ -6,19 +6,9 @@
  * numerator stays a separate 1.0 that cse2 turns into retail's `mov.s $f13,$f21`.
  */
 #include "common.h"
+#include "structs/hero.h"
 typedef int Vector __attribute__((mode(TI)));
 typedef union { Vector q; float f[4]; } ChoiceVector;
-typedef struct {
-    unsigned char pad0[0xE0]; float origin[4];
-    unsigned char pad1[0x1B8 - 0xF0]; int count;
-    unsigned char pad2[0x208 - 0x1BC]; short gate;
-    unsigned char pad3[0xC28 - 0x20A]; int flags;
-    unsigned char pad4[0x2290 - 0xC2C]; void *object;
-    unsigned char pad5[0x22A4 - 0x2294]; int mode;
-    unsigned char pad6[0x22BB - 0x22A8]; unsigned char byte_22bb;
-    unsigned char pad7[0x24CC - 0x22BC]; int state;
-} HeroChoiceState;
-extern HeroChoiceState g_hero_state;
 extern int g_current_map_index __attribute__((sda));
 extern int g_menu_choice_table __attribute__((sda));
 extern unsigned char g_item_slot_to_record[];
@@ -44,11 +34,11 @@ int hero_choose_idle_anim(int *selected)
     ChoiceRecord *entry;
     ChoiceVector raised, origin;
     float sum, draw, value;
-    if (g_hero_state.gate != 0) return 0;
-    if (g_hero_state.state == 1) {
+    if (g_hero.fidget_cooldown != 0) return 0;
+    if (g_hero.health.hp == 1) {
         *selected = 3;
         if (g_hero_idle_block_flag != 0) return 0;
-        if ((g_hero_state.flags & 2) == 0) return 0;
+        if ((g_hero.anim_flags & 2) == 0) return 0;
         return math_random_float_range(0.0f, 1.0f) < 0.33f;
     }
     entry = g_hero_idle_choice_table;
@@ -60,13 +50,13 @@ int hero_choose_idle_anim(int *selected)
         if (entry->selector != -1 && entry->selector != area) continue;
         if (index == 2) {
             if (g_current_map_index != 7 && g_current_map_index != 0x13) continue;
-            if (g_hero_state.byte_22bb == 2) continue;
-            qcopy(&origin, g_hero_state.origin);
+            if (g_hero.item_hands == 2) continue;
+            qcopy(&origin, g_hero.motion.body_center);
             qcopy(&raised, &origin);
             raised.f[2] += 8.0f;
-            if (CollLine(&origin, &raised, 2, g_hero_state.object, 0)) continue;
+            if (CollLine(&origin, &raised, 2, g_hero.moby, 0)) continue;
         }
-        if (index == 3 && (g_hero_state.mode != 1 || g_hero_state.count > 50 || g_hero_state.state > 1)) continue;
+        if (index == 3 && (g_hero.state.prev_control_mode != HERO_MODE_RUN || g_hero.state_timer > 50 || g_hero.health.hp > 1)) continue;
         choices[count++] = index;
     }
     if (!count) return 0;

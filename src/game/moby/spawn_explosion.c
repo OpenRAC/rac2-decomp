@@ -27,8 +27,6 @@ typedef struct {
 } EffectCamera;
 extern EffectCamera g_active_camera;
 
-#define FLOAT_AT(p,o) (*(float *)((char *)(p)+(o)))
-#define SHORT_AT(p,o) (*(short *)((char *)(p)+(o)))
 
 typedef struct {
     short time, duration, visible, pad6;
@@ -55,10 +53,10 @@ char *SpawnExplosion(EffectVector *position, int shake_camera, int puff_count, i
     if (moby) {
         moby->update_dist=255;
         moby->state=0;
-        SHORT_AT(moby,0x32)=255;
+        moby->draw_dist=255;
         pvars=moby->pvars;
         qcopy(moby->position,position);
-        FLOAT_AT(moby,0x1C)=1.0f;
+        moby->position[3]=1.0f;
         FastVecSub(&delta,&g_active_camera.position,moby->position);
         vec_scale_to_length(&delta,&delta,1.0f);
         gravity_get_up_direction(moby->position,(char *)&radial,1);
@@ -66,7 +64,7 @@ char *SpawnExplosion(EffectVector *position, int shake_camera, int puff_count, i
         FastVecCross(moby->rot_rows[1],moby->rot_rows,&radial);
         vec_scale_to_length(moby->rot_rows[1],moby->rot_rows[1],1.0f);
         FastVecCross(moby->rot_rows[2],moby->rot_rows[1],moby->rot_rows);
-        FLOAT_AT(moby,0xCC)=FLOAT_AT(moby,0xDC)=FLOAT_AT(moby,0xEC)=0.0f;
+        moby->rot_rows[0][3]=moby->rot_rows[1][3]=moby->rot_rows[2][3]=0.0f;
         pvars->values[0]=puff_count;
         pvars->values[1]=puff_count_2;
         pvars->values[2]=puff_count_3;

@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TodanoGfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+} TodanoGfxDrawVars;
+
 typedef unsigned int Q12 __attribute__((mode(TI)));
 typedef struct { float x, y; } UV12;
 extern int g_water_wave_texture_id __attribute__((sda));
@@ -21,7 +28,7 @@ void gfx_draw_water_wave_strips(Moby *obj) {
         UV12 uv[4];
         char pad[0x20];
     } frame;
-    char *ctx = obj->pvars;
+    TodanoGfxDrawVars *ctx = obj->pvars;
     int i, j;
     /* Keep the first pass's table bases live across packet initialization. */
     Q12 *vertices = g_water_wave_matrix;
@@ -34,7 +41,7 @@ void gfx_draw_water_wave_strips(Moby *obj) {
             int vertex = g_water_wave_vertex_indices[i * 12 + j * 3];
             int uv = g_water_wave_face_uvs[i][j][0];
             qcopy(&frame.vertices[j], &vertices[vertex]);
-            frame.uv[j].x = texX[uv].x + *(float *)(ctx + 0x10);
+            frame.uv[j].x = texX[uv].x + ctx->unk_10;
             frame.uv[j].y = texY[uv].x;
         }
         draw_world_quad(&frame, 0, 0);
@@ -46,7 +53,7 @@ void gfx_draw_water_wave_strips(Moby *obj) {
             int vertex = g_water_wave_vertex_indices[i * 12 + j * 3];
             int uv = g_water_wave_face_uvs[i][j][0];
             qcopy(&frame.vertices[j], &g_water_wave_matrix[vertex]);
-            frame.uv[j].x = g_water_wave_uv_x[uv].x + *(float *)(ctx + 0x10);
+            frame.uv[j].x = g_water_wave_uv_x[uv].x + ctx->unk_10;
             frame.uv[j].y = g_water_wave_uv_y[uv].x;
         }
         draw_world_quad(&frame, 0, 0);

@@ -47,7 +47,7 @@ void beam_restore_child_collision(Moby *object) {
                 child = *slot;
                 remaining -= 1;
                 if (child != NULL) {
-                    child->collision = *(s32 *)(child->pclass + 0x10);
+                    child->collision = child->pclass->collision;
                 }
                 slot += 1;
             } while (remaining >= 0);

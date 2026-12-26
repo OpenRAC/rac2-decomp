@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* The bodies that reach a global through $gp live in this -G8 sibling of
    L06_0033BDC0.c; the declarations carry the sda attribute so that cc1 emits
@@ -38,7 +39,7 @@ void spark_burst_on_hit_update(char *moby_in)
     switch (moby->state) {
     case 0:
         if (*(int *)(vars + 4) != 0)
-            moby->flags |= 0x8000;
+            moby->flags |= MOBY_MIRRORED;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -46,7 +47,7 @@ void spark_burst_on_hit_update(char *moby_in)
             if (*(int *)vars == 0)
                 moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces(moby, &g_spark_explode_param_a, &g_spark_explode_param_b, &g_spark_explode_param_c,
@@ -62,7 +63,6 @@ void spark_burst_on_hit_update(char *moby_in)
    level's step, and it is retired when its angle has turned too far */
 extern void oscillating_height_update(char *a0);
 
-extern char *g_hero_moby[];
 extern u8 g_sound_state[];
 extern int snd_is_voice_playing_for_owner(void *, int);
 extern void snd_stop_voice(int);
@@ -72,7 +72,7 @@ extern void snd_stop_voice(int);
 /* Updates a helper object (moby class 2376) that follows its parent's progress and plays or stops a looping sound as that changes. */
 void parent_linked_sound_update(char *moby_in)
 {
-    char *moby = moby_in;
+    Moby *moby = moby_in;
     char *vars;
     char *parent_vars;
     char *parent_moby;
@@ -81,16 +81,16 @@ void parent_linked_sound_update(char *moby_in)
     int sound_handle;
     long long saved_value;
 
-    vars = *(char **)(moby + 0x68);
+    vars = moby->pvars;
     if (vars == 0)
         return;
 
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(float *)(vars + 8) = *(float *)(moby + 0x18);
-        saved_value = *(long long *)(*(char **)g_hero_moby + 0x38);
-        *(unsigned char *)(moby + 0x20) = 1;
-        *(long long *)(moby + 0x38) = saved_value;
+        *(float *)(vars + 8) = moby->position[2];
+        saved_value = *(long long *)(*(char **)((char * *)&g_hero.moby) + 0x38);
+        moby->state = 1;
+        *(long long *)&moby->light = saved_value;
         *(int *)(vars + 0x10) = 0;
         break;
     case 1:
@@ -101,7 +101,7 @@ void parent_linked_sound_update(char *moby_in)
         if (parent_moby == 0)
             break;
         parent_vars = *(char **)(parent_moby + 0x68);
-        *(float *)(moby + 0x18) = *(float *)(parent_vars + 0) * *(float *)(vars + 4)
+        moby->position[2] = *(float *)(parent_vars + 0) * *(float *)(vars + 4)
                                + *(float *)(vars + 8);
         if (*(float *)(parent_vars + 0) != *(float *)(vars + 0x10)) {
             if (*(float *)(parent_vars + 0) == 1.0f || *(float *)(parent_vars + 0) == 0.0f) {
@@ -162,7 +162,7 @@ extern int g_switch_explode_param_c __attribute__((sda));
 
 typedef int TI128 __attribute__((mode(TI)));
 
-#define GROUP (*(unsigned char *)(s1 + 0x21))
+#define GROUP (*(unsigned char *)((u8 *)s1 + 0x21))
 #define FOR_EACH_ID(p) \
     for (p = D_L06_001FB3A0[GROUP]; \
          GROUP != 0xFF && GROUP <= D_L06_001B2838 && p != 0 && \
@@ -173,7 +173,7 @@ typedef int TI128 __attribute__((mode(TI)));
 void group_switch_update(char *moby_in)
 {
     static void *cases[5] = {&&state_init, &&state_armed, &&state_broken, &&done, &&state_wait_exit};
-    char *s1 = moby_in;
+    Moby *s1 = moby_in;
     char *vars;
     unsigned short *member_id;
     char *member;
@@ -185,14 +185,14 @@ void group_switch_update(char *moby_in)
     float spray_velocity[4];
     float spray_position[4];
 
-    state = *(unsigned char *)(s1 + 0x20);
-    vars = *(char **)(s1 + 0x68);
+    state = s1->state;
+    vars = s1->pvars;
     if (state < 5)
         goto *D_L06_002E1DA0[state];
     goto done;
 state_init:
-    *(unsigned char *)(s1 + 0x30) = 0xFE;
-    InitializePathMobyGroup(*(unsigned char *)(s1 + 0x21));
+    s1->update_dist = 0xFE;
+    InitializePathMobyGroup(s1->group);
     goto done;
 state_armed:
     if (*(int *)(vars + 0x64) != -1 && coll_point_inside_region(g_hero_l06_position, *(int *)(vars + 0x64)) != 0) {
@@ -209,32 +209,32 @@ state_armed:
     sound_slot = g_sound_state + *(int *)(vars + 0x54) * 0x70;
     if (*(int *)(sound_slot + 0x88) != (int)s1 || *(unsigned char *)(sound_slot + 0x74) == 0)
         *(int *)(vars + 0x54) = PlayMobySound(0, 4, s1);
-    if (*(unsigned char *)(s1 + 0x31) == 0)
+    if (s1->in_view == 0)
         goto done;
     if (fast_dec_word_timer(vars + 0x44)) {
-        if (*(unsigned short *)(s1 + 0x34) & 0x10) {
-            *(unsigned short *)(s1 + 0x34) &= 0xFFEF;
+        if (s1->flags & MOBY_GLOWS) {
+            s1->flags &= ~MOBY_GLOWS;
             *(int *)(vars + 0x44) = *(int *)(vars + 0x48);
         } else {
-            *(unsigned short *)(s1 + 0x34) |= 0x10;
+            s1->flags |= MOBY_GLOWS;
             *(int *)(vars + 0x44) = 5;
         }
     }
     if (moby_get_hit(s1, 0x4010000, 0)) {
-        variant = *(short *)(s1 + 0xAA) == 0x86B /* moby class 2155 */ ? 2 : 3;
+        variant = s1->oclass == 0x86B /* moby class 2155 */ ? 2 : 3;
         part_explode_object_into_pieces(s1, &g_switch_explode_param_a, &g_switch_explode_param_b, &g_switch_explode_param_c, 0xFFFF, 1, variant, 0, 0xFFFF,
                           0xFF, 0);
-        *(short *)(s1 + 0x7C) = (1 << variant) - 0x8000;
-        SpawnExplosion(s1 + 0x10, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 1, 1.0f, 20.0f, 1, 0, 0, 0);
+        s1->parts_left = (1 << variant) - 0x8000;
+        SpawnExplosion(s1->position, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 1, 1.0f, 20.0f, 1, 0, 0, 0);
         moby_set_state(s1, 2, -1);
         *(int *)(vars + 0x38) = 0;
         *(int *)(vars + 0x14) = 0;
         *(int *)(vars + 0x58) = 0xB4;
-        *(int *)(s1 + 0x98) = 0;
+        s1->collision = 0;
     }
-    *(unsigned char *)(s1 + 0xA8) = 0xFF;
-    *(float *)(s1 + 0xF8) = FastAddRotations(*(float *)(s1 + 0xF8), 3.141593f);
-    euler_rotation_basis(s1 + 0xC0, s1 + 0xF0);
+    s1->hit_slot = MOBY_NO_HIT;
+    s1->rot[2] = FastAddRotations(s1->rot[2], 3.141593f);
+    euler_rotation_basis(s1->rot_rows, s1->rot);
     goto done;
 state_wait_exit:
     if (coll_point_inside_region(g_hero_l06_position, *(int *)(vars + 0x64)) == 0) {
@@ -249,18 +249,18 @@ state_wait_exit:
     }
     goto done;
 state_broken:
-    *(float *)(s1 + 0xF4) = (*(float *)(s1 + 0xF4) - 0.7853982f) * 0.95f + 0.7853982f;
-    euler_rotation_basis(s1 + 0xC0, s1 + 0xF0);
-    *(float *)(s1 + 0x18) = *(float *)(s1 + 0x18) - 0.0200000014f;
-    if (math_random_int_below(4) == 0 && *(short *)(s1 + 0xAA) == 0x86B /* moby class 2155 */) {
+    s1->rot[1] = (s1->rot[1] - 0.7853982f) * 0.95f + 0.7853982f;
+    euler_rotation_basis(s1->rot_rows, s1->rot);
+    s1->position[2] = s1->position[2] - 0.0200000014f;
+    if (math_random_int_below(4) == 0 && s1->oclass == 0x86B /* moby class 2155 */) {
         *(TI128 *)spray_velocity = 0;
         spray_velocity[2] = 0.083333336f;
         moby_compute_local_point(s1, spray_position, -1.5f, 0.0f, 1.0f);
         part_l01_spawn_spark_burst(spray_position, spray_velocity, 1, 0x40F0E0D0, 0, 0.041666668f, 2.0f, 1.02f);
     }
     if (fast_dec_word_timer(vars + 0x58)) {
-        *(unsigned char *)(s1 + 0x31) = 0;
-        *(unsigned short *)(s1 + 0x34) |= 1;
+        s1->in_view = 0;
+        s1->flags |= MOBY_HIDDEN;
         moby_set_state(s1, 3, -1);
     }
 done:

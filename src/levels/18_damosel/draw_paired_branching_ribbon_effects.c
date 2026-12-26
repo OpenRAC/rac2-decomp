@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawPairedBranchingRibbonEffectsVars {
+    /* 0x00 */ u8 pad_00[0x7C8];
+    /* 0x7C8 */ void *unk_7C8;
+    /* 0x7CC */ u8 pad_7CC[0x14];
+    /* 0x7E0 */ f32 unk_7E0;
+    /* 0x7E4 */ u8 pad_7E4[0x22];
+    /* 0x806 */ u16 active;
+} DrawPairedBranchingRibbonEffectsVars;
+
 extern void curve_build_jittered_points_alt(void *, int, void *, float);
 extern void gfx_l18_draw_lightning_ribbon(void *, int, int, int, int, float, float);
 extern void vec_add_random_offset(void *, float);
@@ -26,10 +36,10 @@ typedef struct {
 void DrawPairedBranchingRibbonEffects(Moby *obj) {
     L18ArcControl control __attribute__((aligned(16)));
     float branch[6][4] __attribute__((aligned(16)));
-    u8 *state  =  obj->pvars;
+    DrawPairedBranchingRibbonEffectsVars *state  =  obj->pvars;
     float width  =  0.02f;
-    int active  =  (u16)(*(u16 *)(state + 0x806) - 2) < 3;
-    int strong  =  (u16)(*(u16 *)(state + 0x806) - 2) < 2;
+    int active  =  (u16)(state->active - 2) < 3;
+    int strong  =  (u16)(state->active - 2) < 2;
     int count;
     float (*path)[4];
     int life;
@@ -40,9 +50,9 @@ void DrawPairedBranchingRibbonEffects(Moby *obj) {
     life  =  strong ? math_random_int_range(48, 128) : math_random_int_range(48, 80);
     size  =  strong ? math_random_float_range(0.02f, 0.12f) : math_random_float_range(0.02f, 0.07f);
     speed  =  strong ? math_random_float_range(2.0f, 6.0f) : math_random_float_range(2.0f, 3.0f);
-    curve_build_jittered_points_alt(path, count, state + 0x610, width);
+    curve_build_jittered_points_alt(path, count, (u8 *)state + 0x610, width);
     gfx_l18_draw_lightning_ribbon(path, count, life, 0x60FFFFFF, 0x30FF0000, size, speed);
-    if ((unsigned)(*(u16 *)(state + 0x806) - 2) < 2) {
+    if ((unsigned)(state->active - 2) < 2) {
         qcopy(control.endpoints[0], path[math_random_int_range(count - 6, count - 3)]);
         qcopy(control.endpoints[1], path[count - 2]);
         vec_add_random_offset(control.endpoints[1], 1.0f);
@@ -57,9 +67,9 @@ void DrawPairedBranchingRibbonEffects(Moby *obj) {
     life  =  strong ? math_random_int_range(48, 128) : math_random_int_range(48, 80);
     size  =  strong ? math_random_float_range(0.02f, 0.12f) : math_random_float_range(0.02f, 0.07f);
     speed  =  strong ? math_random_float_range(2.0f, 6.0f) : math_random_float_range(2.0f, 3.0f);
-    curve_build_jittered_points_alt(path, count, state + 0x6B0, width);
+    curve_build_jittered_points_alt(path, count, (u8 *)state + 0x6B0, width);
     gfx_l18_draw_lightning_ribbon(path, count, life, 0x60FFFFFF, 0x30FF0000, size, speed);
-    if ((unsigned)(*(u16 *)(state + 0x806) - 2) < 2) {
+    if ((unsigned)(state->active - 2) < 2) {
         qcopy(control.endpoints[0], path[math_random_int_range(count - 6, count - 3)]);
         qcopy(control.endpoints[1], path[count - 2]);
         vec_add_random_offset(control.endpoints[1], 1.0f);
@@ -71,9 +81,9 @@ void DrawPairedBranchingRibbonEffects(Moby *obj) {
         curve_build_jittered_points_alt(branch, 6, &control, 0.05f);
         gfx_l18_draw_lightning_ribbon(branch, 6, life, 0x60FF3030, 0x30FF0000, size, speed);
     }
-    scale  =  *(float *)(state + 0x7E0) * 2.0f + 1.0f;
-    moby_transform_joint_to_world(*(void **)(state + 0x7C8), 0, control.endpoints[0]);
-    moby_transform_joint_to_world(*(void **)(state + 0x7C8), 1, control.endpoints[1]);
+    scale  =  state->unk_7E0 * 2.0f + 1.0f;
+    moby_transform_joint_to_world(state->unk_7C8, 0, control.endpoints[0]);
+    moby_transform_joint_to_world(state->unk_7C8, 1, control.endpoints[1]);
     half = scale * 0.5f;
     {
         int glowLife = math_random_int_range(80, 96);

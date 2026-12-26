@@ -3,11 +3,11 @@
 
 
 #include "common.h"
+#include "structs/hero.h"
 extern s32 math_random_int_below(s32 a0);
 extern s32 snd_play_from_class_bank(s32 a0, s32 a1, char *a2, s32 a3);
 extern s32 PlayMobySound(s32 a0, s32 a1, char *a2);
 extern int math_random_int_below(int);
-extern u8 *g_hero_moby;
 extern s32 g_trigger_event_list_head __attribute__((sda));
 extern u8 g_unused_level_byte __attribute__((sda));
 extern s32 g_trigger_event_flag __attribute__((sda));
@@ -19,7 +19,6 @@ extern f32 fast_subtract_rotations(f32, f32);
 extern void AttachManipulator(s32, s32, s32);
 extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
 extern f32 g_space_ship_param_y __attribute__((sda));
-extern u8 *g_hero_moby;
 
 /* func_L22_0040C888 is in L22_0040C888-g8.c. */
 

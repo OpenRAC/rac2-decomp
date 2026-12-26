@@ -1,5 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpaceShotVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ void *target;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ void *unk_20;
+    /* 0x24 */ s32 unk_24;
+} SpaceShotVars;
+
 typedef int ProjectileQuad __attribute__((mode(TI)));
 typedef union {
     ProjectileQuad q;
@@ -36,24 +48,24 @@ extern char *part_spawn_trailing_spark(void *,void *,int,int,int,int,float);
 void space_shot_home_and_trail(Moby *obj)
 {
     ProjectileVector old, temp, delta, velocity;
-    char *data = obj->pvars;
+    SpaceShotVars *data = obj->pvars;
     int collision, i;
     float length;
     qcopy(&old, obj->position);
-    if (*(char **)(data+0x10) && *(int *)(moby_get_motion_data(*(char **)(data+0x10))+0x110)==1) {
-        if (*(int *)(data+0x18)<FloatToInt(1.0f / *(float *)(data+0x1c))-4) {
+    if (data->target && *(int *)(moby_get_motion_data(data->target)+0x110)==1) {
+        if (data->timer<FloatToInt(1.0f / data->unk_1C)-4) {
             length=FastVecLength(data);
-            FastVecSub(data,*(char **)(data+0x10)+0x10,obj->position);
+            FastVecSub(data,((char *)data->target)+0x10,obj->position);
             vec_scale_to_length(data,data,length);
         } else {
             float turn = g_turn_rate;
-            if (*(int *)(data+0x24)) {
-                FastVecSub(&temp, *(char **)(data + 0x10) + 0x10, obj->position);
+            if (data->unk_24) {
+                FastVecSub(&temp, ((char *)data->target) + 0x10, obj->position);
                 length = FastVecLength(data);
                 vec_scale_to_length(data, &temp, length);
             } else {
-                moby_build_timer_vectors_from_matrix(obj->position, data, *(char **)(data + 0x10),
-                                   data + 0x14, turn, g_turn_l05_limit, 0.0f);
+                moby_build_timer_vectors_from_matrix(obj->position, data, data->target,
+                                   (char *)data + 0x14, turn, g_turn_l05_limit, 0.0f);
             }
         }
         temp.q = 0;
@@ -64,27 +76,27 @@ void space_shot_home_and_trail(Moby *obj)
         FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows);
     }
     FastVecAdd(obj->position,obj->position,data);
-    if (*(int *)(data+0x24)) {
+    if (data->unk_24) {
         obj->scale+=0.025f;
-        if (obj->scale>*(float *)(obj->pclass+0x24)*0.75f)
-            obj->scale=*(float *)(obj->pclass+0x24)*0.75f;
+        if (obj->scale>obj->pclass->scale*0.75f)
+            obj->scale=obj->pclass->scale*0.75f;
     } else {
         obj->scale+=0.05f;
-        if (obj->scale>*(float *)(obj->pclass+0x24))
-            obj->scale=*(float *)(obj->pclass+0x24);
+        if (obj->scale>*(float *)(((u8 *)obj->pclass)+0x24))
+            obj->scale=obj->pclass->scale;
     }
-    if (fast_dec_word_timer(data+0x18)) goto destroy;
+    if (fast_dec_word_timer(&data->timer)) goto destroy;
     {
         if (obj->position[0]<2.0f || obj->position[0]>1021.0f ||
             obj->position[1]<2.0f || obj->position[1]>1021.0f ||
             obj->position[2]<2.0f || obj->position[2]>1021.0f) goto destroy;
         if (GetCollHitMaterial()!=6) {
             collision = 0;
-            if (coll_test_point(obj->position,16,*(void **)(data+0x20),*(int *)(data+0x24)?g_collision_radius_alt:g_collision_radius_normal)) {
+            if (coll_test_point(obj->position,16,data->unk_20,data->unk_24?g_collision_radius_alt:g_collision_radius_normal)) {
                 collision = 1;
                 qcopy(obj->position, g_projectile_pos_scratch);
             }
-            if (collision || CollLine(&old,obj->position,16,*(void **)(data+0x20),0)) goto impact;
+            if (collision || CollLine(&old,obj->position,16,data->unk_20,0)) goto impact;
         }
     }
     goto emit;
@@ -108,7 +120,7 @@ emit:
         a = math_random_angle();
         b = math_random_angle();
         vec_build_spherical_offset(&velocity,0.01250000111758709f,a,b);
-        if (*(int *)(data+0x24)) {
+        if (data->unk_24) {
             effect=part_spawn_trailing_spark(&temp,&velocity,0x4fff0040,0x1fff0040,10,1,30000.0f);
             if (effect)
                 effect[2] = g_part_tex_l05_by_type[97][7];

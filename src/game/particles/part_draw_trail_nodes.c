@@ -21,24 +21,21 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include "common.h"
+#include "structs/moby.h"
 #include "structs/trail_node.h"
+#include "structs/hero.h"
 
-/* The part of the hero that this file reads. */
-typedef struct {
-    u8 unk_00[0x2290];
-    /* 0x2290 */ Moby *moby;
-} HeroState;
 
 extern void FastVecAdd(void *out, void *a, void *b);
 extern void gfx_draw_facing_sprite_copy(void *position, s32 color, s32 alpha, s32 texture, s32 blend, f32 size,
                                         f32 angle, f32 to_camera);
-extern HeroState g_hero_state;
 
 /* Draws every trail node of an owner as two glowing sprites, a white one and a larger, fainter one in its own
    colour. */
 void part_draw_trail_nodes(Moby *owner) {
     f32 position[4];
-    HeroState *hero = &g_hero_state;
+    Hero *hero = &g_hero;
     s32 i;
 
     for (i = 0; i < TRAIL_NODE_COUNT; i++) {

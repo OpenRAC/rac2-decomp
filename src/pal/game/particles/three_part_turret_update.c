@@ -1,11 +1,12 @@
 /* func_PAL_0031C1B8, the PAL copy of func_0031ABE0 in its own unit: the state
    routine of a hovering enemy, the same C with its timers and blends at 50 Hz.
    The steering target the turn calls read is the hero field at 0x2290 (a
-   struct field of D_00189E20, not a separate symbol): its first read, in
+   struct field of g_hero, not a separate symbol): its first read, in
    state 5, records the hero's split high part in gcse's expression table
    before the position self+0x10, which gives retail's insertion order at
    the head of state 13. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float v[4]; } Vector;
@@ -57,16 +58,7 @@ typedef struct {
     float rot[3];       /* 0xF0 */
 } Object;
 
-typedef struct {
-    u8 pad0000[0x80];
-    float pos[4];       /* 0x80 */
-    u8 pad0090[0x2200];
-    void *f2290;        /* 0x2290 */
-    u8 pad2294[0x208];
-    Object *target;     /* 0x249C */
-} HeroView;
 
-extern HeroView g_hero_state;
 extern char g_str_turret_ticks_debug[];
 
 extern void STUB_printf(const char *, ...);
@@ -195,7 +187,7 @@ void three_part_turret_update_pal(Object *self)
         break;
     case 5:
         vars->ticks++;
-        moby_turn_toward_position(self, g_hero_state.f2290, vars->turn, 0.001f, 0.01f, 0.1f);
+        moby_turn_toward_position(self, g_hero.moby, vars->turn, 0.001f, 0.01f, 0.1f);
         math_spring_float_to_goal((s32)&self->rot[1], 0.0f, (s32)vars->pitch, 0.020000001f, 0.0f, 0.080000006f);
         math_spring_float_to_goal((s32)&self->rot[0], 0.0f, (s32)vars->pitch, 0.020000001f, 0.0f, 0.080000006f);
         {
@@ -214,7 +206,7 @@ void three_part_turret_update_pal(Object *self)
         break;
     case 4:
         vars->ticks++;
-        moby_turn_toward_position(self, g_hero_state.f2290, vars->turn, 0.001f, 0.01f, 0.1f);
+        moby_turn_toward_position(self, g_hero.moby, vars->turn, 0.001f, 0.01f, 0.1f);
         math_spring_float_to_goal((s32)&self->rot[1], 0.0f, (s32)vars->pitch, 0.020000001f, 0.0f, 0.080000006f);
         math_spring_float_to_goal((s32)&self->rot[0], 0.0f, (s32)vars->pitch, 0.020000001f, 0.0f, 0.080000006f);
         ground = coll_probe_ground_height_below(self->pos, 0, 0.5f);
@@ -236,7 +228,7 @@ void three_part_turret_update_pal(Object *self)
     case 7:
         math_spring_float_to_goal((s32)&self->rot[1], 0.0f, (s32)vars->pitch, 0.020000001f, 0.0f, 0.080000006f);
         euler_rotation_basis(self->basis, self->rot);
-        moby_turn_toward_position(self, g_hero_state.f2290, vars->turn, 0.001f, 0.01f, 0.1f);
+        moby_turn_toward_position(self, g_hero.moby, vars->turn, 0.001f, 0.01f, 0.1f);
         ground = coll_probe_ground_height_below(self->pos, 0, 0.5f);
         drop = ground - 3.0f;
         if (self->pos[2] - ground > 0.05f) {
@@ -274,27 +266,27 @@ void three_part_turret_update_pal(Object *self)
         }
         break;
     case 12:
-        if (vec_distance_xy(self->pos, g_hero_state.pos) < 2.8f
-            && FastDiffRots(self->rot[2], fast_arc_tan(g_hero_state.pos[0] - self->pos[0], g_hero_state.pos[1] - self->pos[1])) < 0.38397247f) {
+        if (vec_distance_xy(self->pos, (&g_hero.motion)) < 2.8f
+            && FastDiffRots(self->rot[2], fast_arc_tan(g_hero.motion.pos[0] - self->pos[0], g_hero.motion.pos[1] - self->pos[1])) < 0.38397247f) {
             moby_set_state(self, 13, -1);
             if (self->animNext != 16) anim_start_blended_pal(self, 16, 4, 2);
             vars->hold = 0;
-        } else if (vec_distance_xy(self->pos, g_hero_state.pos) > 2.8f) {
-            moby_turn_toward_target_and_step_pal(self, g_hero_state.pos, vars->range);
+        } else if (vec_distance_xy(self->pos, (&g_hero.motion)) > 2.8f) {
+            moby_turn_toward_target_and_step_pal(self, (&g_hero.motion), vars->range);
         } else {
-            moby_step_controller_pal(self, self->pos, fast_arc_tan(g_hero_state.pos[0] - self->pos[0], g_hero_state.pos[1] - self->pos[1]));
+            moby_step_controller_pal(self, self->pos, fast_arc_tan(g_hero.motion.pos[0] - self->pos[0], g_hero.motion.pos[1] - self->pos[1]));
         }
-        if (vec_distance_xy(self->pos, g_hero_state.pos) > 5.0f && self->anim == 8) {
+        if (vec_distance_xy(self->pos, (&g_hero.motion)) > 5.0f && self->anim == 8) {
             if (self->animNext != 11) anim_start_blended_pal(self, 11, 0, 3);
             moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
         }
         break;
     case 13:
         if (self->flags & 2) {
-            if (g_hero_state.target == self) {
+            if (g_hero.damage_source_moby == self) {
                 moby_set_state(self, 14, -1);
                 if (self->animNext != 17) anim_start_blended_pal(self, 17, 0, 6);
-            } else if (vec_distance_xy(self->pos, g_hero_state.pos) > 4.0f) {
+            } else if (vec_distance_xy(self->pos, (&g_hero.motion)) > 4.0f) {
                 moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
                 moby_set_state(self, 12, -1);
                 if (self->animNext != 11) anim_start_blended_pal(self, 11, 0, 8);
@@ -316,11 +308,11 @@ void three_part_turret_update_pal(Object *self)
                 gfx_record_trail_point(self);
             }
         }
-        moby_step_controller_pal(self, self->pos, fast_arc_tan(g_hero_state.pos[0] - self->pos[0], g_hero_state.pos[1] - self->pos[1]));
+        moby_step_controller_pal(self, self->pos, fast_arc_tan(g_hero.motion.pos[0] - self->pos[0], g_hero.motion.pos[1] - self->pos[1]));
         break;
     case 14:
         if (self->flags & 2) {
-            if (vec_distance_xy(self->pos, g_hero_state.pos) > 4.0f) {
+            if (vec_distance_xy(self->pos, (&g_hero.motion)) > 4.0f) {
                 moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
                 moby_set_state(self, 12, -1);
                 if (self->animNext != 11) anim_start_blended_pal(self, 11, 0, 8);

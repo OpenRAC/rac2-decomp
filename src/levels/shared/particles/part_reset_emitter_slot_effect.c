@@ -159,7 +159,7 @@ void moby_init_effect_from_table(Moby *moby)
     float distance, yaw, pitch;
 
     moby->state = 1;
-    moby->flags = moby->flags | 0x100;
+    moby->flags = moby->flags | MOBY_OWN_MATRIX;
     *(int *)(moby_get_motion_data(moby) + 0x148) = 1;
     moby_init_spawned_sub_object(moby, 1);
     area = g_feltzin_enemy_table + g_feltzin_challenge_state[0];
@@ -325,7 +325,6 @@ typedef struct {
     /* 0x0C */ s32 enabled; /* 0: not drawn */
 } SparkleRing;
 
-#define MOBY_HIDDEN 0x41 /* two bits of Moby.flags: not drawn and not solid (assumed) */
 #define SPARKLE_TEXTURE 19
 
 extern void gfx_add_draw_callback_third(void *draw, void *moby);
@@ -339,7 +338,7 @@ void part_register_draw_if_enabled(Moby *moby)
     if (ring->enabled != 0) {
         gfx_add_draw_callback_third(&ref_L05_00424780_00, moby);
     }
-    moby->flags |= MOBY_HIDDEN;
+    moby->flags |= (MOBY_HIDDEN | MOBY_NO_ANIM);
 }
 
 /* Aliases that are part of the object; which helpers they are is assumed. */

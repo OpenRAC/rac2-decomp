@@ -3,6 +3,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MissionFirstVars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x28];
+    /* 0x58 */ s32 timer;
+} MissionFirstVars;
+
 extern int g_mission_progress_flag __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
 extern void music_Unpause(void);
@@ -54,7 +62,7 @@ void mission_first_update_pal(Moby *object)
 {
     char **all;
     int result;
-    char *st = object->pvars;
+    MissionFirstVars *st = object->pvars;
     char *p;
     int i;
     if (!g_mission_initialized) {
@@ -92,20 +100,20 @@ void mission_first_update_pal(Moby *object)
     if (!result) {
         entry_init_all_registered();
         if (g_no_first_completion_flag) {
-            if (fast_dec_word_timer(st + 0x58)) {
-                *(int *)(st + 0x58) = 8;
+            if (fast_dec_word_timer(&st->timer)) {
+                st->timer = 8;
                 moby_mark_flag_and_append_to_list(12);
                 g_mission_completion_counts++;
                 mission_store_completion_counts();
                 MemcardSave(0,-1);
                 g_mission_completion_counts--;
-                moby_set_flag_bit(g_moby_base_table + *(int *)(st + 0x2C) * 256,1);
+                moby_set_flag_bit(g_moby_base_table + *(int *)((char *)st + 0x2C) * 256,1);
                 g_state_frame_count = 0;
                 g_no_first_completion_flag = 0;
                 hero_set_state_value_c(1);
                 moby_mark_flag_and_append_to_list(12);
             }
-        } else if (fast_dec_word_timer(st + 0x58)) {
+        } else if (fast_dec_word_timer(&st->timer)) {
             hrugis_finish_mission_reward_pal(object,0);
             g_hud_blink_timer_first = 0;
             g_hud_blink_timer_second = 0;

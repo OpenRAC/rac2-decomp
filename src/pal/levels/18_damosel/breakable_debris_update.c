@@ -42,7 +42,7 @@ void breakable_l18_debris_update_pal(Moby *moby) {
             part_explode_object_into_pieces_pal(moby,lower,&g_debris_piece_spread_range,&g_debris_piece_speed_range,65535,-1,g_debris_piece_lifetime,9,2,255,0);
             moby_set_state(moby,2,-1);
         }
-        moby->hit_slot=255;
+        moby->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby,&g_debris_piece_offset,&g_debris_piece_spread_range,&g_debris_piece_speed_range,65535,0,g_debris_piece_lifetime,6,61,255,0);

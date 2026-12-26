@@ -1,10 +1,8 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
-typedef unsigned char u8;
-typedef float f32;
 extern u8 g_music_stream_state[];
-extern u8 g_hero_state[];
 extern f32 fast_vec_dist(void *a0, void *a1);
 extern f32 math_random_float_range(f32 low, f32 high);
 extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,

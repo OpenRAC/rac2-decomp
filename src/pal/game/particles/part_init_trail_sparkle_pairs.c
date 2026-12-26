@@ -1,9 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 #define NULL 0
 extern s8 g_trail_sparkle_points[];
-extern s8 g_hero_state[];
 extern f32 g_trail_sparkle_size __attribute__((sda));
 extern f32 g_trail_sparkle_red_size __attribute__((sda));
 extern void vec_clear_128(void *);
@@ -23,7 +23,7 @@ void part_init_trail_sparkle_pairs_pal(void) {
     s32 color_alpha;
     s8 *point;
     s8 *sparkle;
-    s8 *hero;
+    Hero *hero;
     f32 red_size;
 
     i = 0;
@@ -41,8 +41,8 @@ void part_init_trail_sparkle_pairs_pal(void) {
             *(s8 *)(sparkle + 9) = (s8)(FloatToInt(4.0f) + 0x70);
         }
         i += 1;
-        hero = g_hero_state;
-        moby_get_facing_direction(*(s32 *)(hero + 0x2290) + 0x10, direction);
+        hero = &g_hero;
+        moby_get_facing_direction((s32)hero->moby + 0x10, direction);
         vec_scale_to_length(direction, direction, -0.004f);
         FastVecAdd(point, point, direction);
     } while (i < 0x32);

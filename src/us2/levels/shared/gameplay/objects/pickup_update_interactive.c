@@ -2,6 +2,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct PickupUpdateInteractiveVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s16 unk_0C;
+} PickupUpdateInteractiveVars;
+
 /* Measured purchase-panel layout and pricing records. */
 /* Layouts measured from the selected-item panel. */
 typedef struct { unsigned int word[4]; } PanelColors;
@@ -84,7 +90,7 @@ void pickup_update_interactive_us2(Moby *object) {
     Vector position;
     Vector offset;
     Vector angles;
-    unsigned char *private = object->pvars;
+    PickupUpdateInteractiveVars *private = object->pvars;
     char **slot;
     int i;
     short key;
@@ -93,12 +99,12 @@ void pickup_update_interactive_us2(Moby *object) {
     int available;
     if (!g_game_l00_mode) UpdateEquipmentPieces_us2(object);
     if ((unsigned char)object->in_view) {
-        private[0xE] = (unsigned char)private[0xE] + 2;
+        ((unsigned char *)private)[0xE] = (unsigned char)((unsigned char *)private)[0xE] + 2;
         key = g_pickup_key_ids[(g_equipment_bits >> 4) & 1];
         for (i = 0; g_launch_moby_list[i]; i++) {
             slot = g_launch_moby_list + i;
             if (*(short *)(g_launch_moby_list[i] + 0xAA) == key) {
-                shade = (int)(FastCos(IntToFloat((unsigned char)private[0xE] - 128) * 0.024543693f) * 50.0f) + 140;
+                shade = (int)(FastCos(IntToFloat((unsigned char)((unsigned char *)private)[0xE] - 128) * 0.024543693f) * 50.0f) + 140;
                 *(unsigned int *)(*slot + 0x78) = shade | (shade << 8) | (shade << 16);
                 *(unsigned short *)(*slot + 0x34) |= 0x10;
                 break;
@@ -108,17 +114,17 @@ void pickup_update_interactive_us2(Moby *object) {
         if (vec_distance_xy(object->position, &g_camera_l00_position) < 32.0f)
             gfx_add_draw_callback_first(gfx_draw_ground_shadow, object);
     }
-    if (*(short *)(private + 0xC) != 0) {
+    if (private->unk_0C != 0) {
         if (fast_vec_dist(object->position, &g_hero_position) > 6.1f && !HERO_RIDING_D54())
-            *(short *)(private + 0xC) = 0;
+            private->unk_0C = 0;
     } else {
         if (vec_distance_xy(object->position, &g_hero_position) < 8.0f || HERO_RIDING_D54()) {
             if (fast_vec_dist(object->position, &g_hero_position) < 6.0f || HERO_RIDING_D54())
-                *(short *)(private + 0xC) = 1;
+                private->unk_0C = 1;
         }
     }
-    if (object->flags & 1) *(short *)(private + 0xC) = 0;
-    if (*(short *)(private + 0xC)) {
+    if (object->flags & MOBY_HIDDEN) private->unk_0C = 0;
+    if (private->unk_0C) {
         available = TryClaimNotice(2, 0x12ea, 1) != 0;
         if ((g_pad_held_flags & 0x10) && available) {
             offset.q = 0;

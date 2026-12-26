@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
-extern unsigned char g_hero_state[];
 extern int FastDecTimer(short *);
 extern float FastAddRotations(float, float);
 extern float math_random_signed_float_range(float, float);
@@ -24,7 +24,7 @@ void EmitHeroTimedEffects(void) {
     unsigned int color;
     int alpha, index, firstLife, secondLife;
     float angle, speed, fade, firstAngle, secondAngle;
-    unsigned char *timer = g_hero_state + 0x51E;
+    unsigned char *timer = &g_hero.foot_spark_timer;
     if (FastDecTimer((short *)timer)) {
         unsigned char *base;
         qcopy(&position, timer - 0x49E);
@@ -57,8 +57,8 @@ void EmitHeroTimedEffects(void) {
             part_spawn_scaling(&position, &velocity, color, 0x70F0, 40, firstLife, secondLife, 1);
         }
         {
-            unsigned char *finalBase = g_hero_state;
-            *(short *)(finalBase + 0x51C) = math_random_int_range(3, 7);
+            Hero *finalBase = &g_hero;
+            finalBase->foot_smoke_timer = math_random_int_range(3, 7);
         }
     }
 }

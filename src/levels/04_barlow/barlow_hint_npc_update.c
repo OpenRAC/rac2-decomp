@@ -1,5 +1,24 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct HintNpcVars {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ f32 pitch;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x4];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ u8 pad_74[0x74];
+    /* 0xE8 */ f32 unk_E8;
+    /* 0xEC */ u8 pad_EC[0x14];
+    /* 0x100 */ f32 unk_100[4];
+    /* 0x110 */ u8 pad_110[0x4];
+    /* 0x114 */ s32 timer_114;
+    /* 0x118 */ s32 timer_118;
+    /* 0x11C */ s32 timer_11C;
+    /* 0x120 */ s32 unk_120;
+} HintNpcVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; f32 f[4]; } BarlowVector;
@@ -7,10 +26,6 @@ extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern u8 g_request_l04_queue[];
 extern int g_game_l04_mode MACRO_ADDR;
 extern int g_cutscene_flags[] __attribute__((sda));
-typedef union { u8 b[0x2600]; s32 i[0x980]; f32 f[0x980]; TI128 q[0x260]; } Hero;
-extern u8 g_hero_state[];
-extern BarlowVector g_hero_target_point;
-extern f32 g_hero_zero_vector[4];
 extern u8 g_unlocked_item_flags MACRO_ADDR;
 extern void moby_reset_vars_defaults(void *);
 extern int hero_is_reachable_for_count(void *, int, f32);
@@ -52,7 +67,7 @@ extern int request_begin_slot(int, int, int, int, unsigned char *);
 /* Runs a talking character: waits for the hero to come close, plays the dialogue, then shows a message and sets a game flag, while the head follows the hero. */
 void barlow_hint_npc_update(Moby *object) {
     BarlowVector target, origin, delta;
-    u8 *data = object->pvars;
+    HintNpcVars *data = object->pvars;
     Moby *linked;
     int message;
     f32 rate;
@@ -62,10 +77,10 @@ void barlow_hint_npc_update(Moby *object) {
     conversation_clear_target_on_talk(object);
     switch (object->state) {
     case 0:
-        linked = g_moby_l04_pool + *(int *)(data + 0x120) * 256;
+        linked = g_moby_l04_pool + data->unk_120 * 256;
         linked->collision = 0;
         linked->in_view = 0;
-        linked->flags |= 1;
+        linked->flags |= MOBY_HIDDEN;
         moby_reset_vars_defaults(object);
         if (g_object_state_flags_b & 0x20000000) moby_set_state(object, 4, -1);
         else moby_set_state(object, 1, -1);
@@ -81,16 +96,16 @@ void barlow_hint_npc_update(Moby *object) {
     case 2:
         if (g_game_l04_mode == 2) {
             object->in_view = 0;
-            object->flags |= 1;
+            object->flags |= MOBY_HIDDEN;
         }
         g_cutscene_flags[1] = 1;
         if (!game_is_either_mode_two()) {
             g_cutscene_flags[1] = 0;
             object->in_view = 1;
-            object->flags &= ~1;
+            object->flags &= ~MOBY_HIDDEN;
             vec_scale_to_length(&target, object->rot_rows, 4.0f);
             add_vectors(&origin, &target, object->position);
-            hero_reset_position_and_direction(&target, &((Hero *)g_hero_state)->q[0x90 / 16], 0, 1);
+            hero_reset_position_and_direction(&target, g_hero.motion.rot, 0, 1);
             moby_set_state(object, 3, -1);
         }
         break;
@@ -108,11 +123,11 @@ void barlow_hint_npc_update(Moby *object) {
         break;
     }
     if (object->state != 0) {
-        if (object->next_seq == 0 && fast_dec_word_timer((int *)(data + 0x11C))) {
-            *(int *)(data + 0x11C) = FloatToInt(math_random_float_range(1200.0f, 2400.0f));
+        if (object->next_seq == 0 && fast_dec_word_timer((int *)&data->timer_11C)) {
+            data->timer_11C = FloatToInt(math_random_float_range(1200.0f, 2400.0f));
             if (object->next_seq != 1)
                 anim_start_blended(object, 1, 0, 10);
-        } else if ((object->anim_flags & 2) && object->next_seq != 0) {
+        } else if ((object->anim_flags & MOBY_ANIM_ENDED) && object->next_seq != 0) {
             anim_start_blended(object, 0, 0, 10);
         }
     }
@@ -120,28 +135,28 @@ void barlow_hint_npc_update(Moby *object) {
     look = 0;
     if (object->next_seq == 0) {
         look = 1;
-        if (vec_distance_xy(object->position, &((Hero *)g_hero_state)->q[0x80 / 16]) < 8.0f &&
-            FastDiffRots(object->rot[2], fast_arc_tan(((Hero *)g_hero_state)->f[0xE0 / 4] - object->position[0], ((Hero *)g_hero_state)->f[0xE4 / 4] - object->position[1])) < 1.5707964897155762f) {
-            if (FastVecLength(&((Hero *)g_hero_state)->q[0x110 / 16]) > 0.01f)
-                *(int *)(data + 0x114) = 120;
+        if (vec_distance_xy(object->position, g_hero.motion.pos) < 8.0f &&
+            FastDiffRots(object->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - object->position[0], g_hero.motion.body_center[1] - object->position[1])) < 1.5707964897155762f) {
+            if (FastVecLength(g_hero.motion.displacement) > 0.01f)
+                data->timer_114 = 120;
             else
-                fast_dec_word_timer((int *)(data + 0x114));
-        } else if (*(int *)(data + 0x114)) {
-            *(int *)(data + 0x114) = 0;
-            qcopy((data + 0x100), &((Hero *)g_hero_state)->q[0xE0 / 16]);
+                fast_dec_word_timer((int *)&data->timer_114);
+        } else if (data->timer_114) {
+            data->timer_114 = 0;
+            qcopy(data->unk_100, g_hero.motion.body_center);
         }
-        if (fast_dec_word_timer((int *)(data + 0x118))) {
-            *(int *)(data + 0x118) = FloatToInt(math_random_float_range(180.0f, 300.0f));
+        if (fast_dec_word_timer((int *)&data->timer_118)) {
+            data->timer_118 = FloatToInt(math_random_float_range(180.0f, 300.0f));
             heading = FastAddRotations(object->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.01745329424738884f;
-            vec_build_spherical_offset(data + 0x100, 6.0f, heading, pitch);
-            FastVecAdd(data + 0x100, data + 0x100, object->position);
+            vec_build_spherical_offset(data->unk_100, 6.0f, heading, pitch);
+            FastVecAdd(data->unk_100, data->unk_100, object->position);
         }
-        if (*(int *)(data + 0x114)) {
-            qcopy(&target, &((Hero *)g_hero_state)->q[0xE0 / 16]);
+        if (data->timer_114) {
+            qcopy(&target, g_hero.motion.body_center);
             rate = 0.04f;
         } else {
-            qcopy(&target, (data + 0x100));
+            qcopy(&target, data->unk_100);
         }
     }
     if (look) {
@@ -158,12 +173,12 @@ void barlow_hint_npc_update(Moby *object) {
             pitch = 0.174532949924469f;
         else if (pitch < -0.174532949924469f)
             pitch = -0.174532949924469f;
-        *(f32 *)(data + 0x64) = pitch;
-        *(f32 *)(data + 0x68) = yaw * 0.6f;
-        *(f32 *)(data + 0xE8) = yaw * 0.4f;
+        data->pitch = pitch;
+        data->unk_68 = yaw * 0.6f;
+        data->unk_E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags)
-        *(f32 *)(data + 0x70) = 2.75f;
+        data->unk_70 = 2.75f;
     moby_update_eased_node(object, data, 0, rate, blend);
-    moby_update_eased_node(object, data + 0x80, 1, rate, blend);
+    moby_update_eased_node(object, (u8 *)data + 0x80, 1, rate, blend);
 }

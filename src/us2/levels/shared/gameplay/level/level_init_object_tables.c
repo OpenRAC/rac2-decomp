@@ -77,7 +77,7 @@ void level_init_object_tables_us2(void)
     object = moby_place_fixed_id_object(&position);
     g_object_table_ptrs[0] = object;
     object->collision = 0;
-    object->flags |= 2;
+    object->flags |= MOBY_NO_UPDATE;
     g_fade_level[0] = 0;
     D_L00_001B26B4_1 = 0;
     CollectClass135FObjects();

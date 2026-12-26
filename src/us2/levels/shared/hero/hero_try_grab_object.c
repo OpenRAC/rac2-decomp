@@ -2,32 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef struct {
-    unsigned char pad0[476];
-    short f1dc;
-    unsigned char pad1de[62];
-    short f21c;
-    unsigned char pad21e[1136];
-    short f68e;
-    unsigned char pad690[52];
-    int f6c4;
-    unsigned char pad6c8[3535];
-    unsigned char f1497;
-    unsigned char pad1498[104];
-    int f1500;
-    unsigned char pad1504[3468];
-    char *f2290;
-    int f2294;
-    unsigned char pad2298[4];
-    int f229c;
-    unsigned char pad22a0[20];
-    unsigned char f22b4;
-    unsigned char pad22b5[487];
-    char *f249c;
-    unsigned char pad24a0[44];
-    int f24cc;
-} Root;
-extern Root g_hero_state;
+#include "structs/hero.h"
 extern char g_grab_slot_table[];
 extern int g_game_l00_mode __attribute__((sda));
 extern unsigned char g_contact_hit_flag __attribute__((sda));
@@ -57,19 +32,19 @@ int hero_try_grab_object_us2(int apply)
     int special;
     float scale;
 
-    if (g_hero_state.f229c == 20)
+    if (g_hero.state.control_mode == HERO_MODE_DYING)
         return 0;
-    if (g_hero_state.f229c == 7)
+    if (g_hero.state.control_mode == HERO_MODE_HURT)
         return 0;
-    if (g_hero_state.f2294 == 49)
+    if (g_hero.state.current == HERO_STATE_RIDE)
         return 0;
-    if (g_hero_state.f1dc)
+    if (g_hero.invulnerable_frames)
         return 0;
     if (g_game_l00_mode)
         return 0;
-    g_hero_state.f249c = 0;
-    obj = g_hero_state.f2290;
-    if ((unsigned char)(s8)obj->hit_slot == 255)
+    g_hero.damage_source_moby = 0;
+    obj = g_hero.moby;
+    if ((unsigned char)(s8)obj->hit_slot == MOBY_NO_HIT)
         return 0;
     slot = g_grab_slot_table + (unsigned char)(s8)obj->hit_slot * 64;
     if (*(char **)(slot + 0x38) != obj || !(SI(0x24) & 9))
@@ -78,15 +53,15 @@ int hero_try_grab_object_us2(int apply)
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
-    if (fade_get_value() != 0.0f && !g_hero_state.f22b4) {
+    if (fade_get_value() != 0.0f && !g_hero.vehicle_mode) {
         SF(0x2c) = fade_reduce_value(SF(0x2c));
         if (SF(0x2c) == 0.0f)
             return 0;
     }
-    g_hero_state.f249c = SI(0x20);
-    if (g_hero_state.f229c == 15) {
-        g_hero_state.f6c4 = (int)slot;
-        g_hero_state.f68e = 1;
+    g_hero.damage_source_moby = SI(0x20);
+    if (g_hero.state.control_mode == HERO_MODE_GRIND) {
+        *(int *)&g_hero.unk_6C4 = (int)slot;
+        g_hero.grind_hit = 1;
         return 0;
     }
     if (!apply)
@@ -98,44 +73,44 @@ int hero_try_grab_object_us2(int apply)
         if (SF(0x1c) == 5627.925f)
             special = 1;
     } else if (SI(0x20)) {
-        FastVecSub(v, (char *)&g_hero_state + 0x80,
+        FastVecSub(v, g_hero.motion.pos,
                      *(char **)(slot + 0x20) + 0x10);
     } else {
         hero_build_relative_point(v, 0, -1.0f, 0.0f, 0.0f);
     }
-    switch (g_hero_state.f22b4) {
-    case 0: {
-        p = g_hero_state.f249c;
+    switch (g_hero.vehicle_mode) {
+    case HERO_AS_RATCHET: {
+        p = g_hero.damage_source_moby;
         if (p && (*(short *)(p + 0xaa) == 1259 || *(short *)(p + 0xaa) == 1368)) {
             ref_L00_002B2CC8_0(125, 1);
             return 1;
         }
-        if ((g_hero_state.f2294 == 1 || g_hero_state.f2294 == 29 || g_hero_state.f1500) &&
+        if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) &&
             !(SI(0x24) & 8)) {
-            p = moby_get_hit(g_hero_state.f2290, 1, 0);
+            p = moby_get_hit(g_hero.moby, 1, 0);
             if (p)
                 AdjustPlayerHealth_us2(FloatToInt(*(float *)(p + 0x2c)));
-            if (!g_hero_state.f24cc)
+            if (!g_hero.health.hp)
                 ref_L00_002B2CC8_0(22, 1);
-            g_hero_state.f1dc = 77;
-            if (!g_hero_state.f21c)
-                g_hero_state.f21c = 18;
+            g_hero.invulnerable_frames = 77;
+            if (!g_hero.glow_quads_timer)
+                g_hero.glow_quads_timer = 18;
             hero_play_sound(20, 0);
             return 0;
         }
-        if (g_hero_state.f229c == 18)
+        if (g_hero.state.control_mode == HERO_MODE_WATER_SURFACE)
             ref_L00_002B2CC8_0(114, 1);
-        else if (g_hero_state.f229c == 17)
+        else if (g_hero.state.control_mode == HERO_MODE_SWIM)
             ref_L00_002B2CC8_0(115, 1);
         else if (SI(0x24) & 8)
             ref_L00_002B2CC8_0(140, 1);
         else
             ref_L00_002B2CC8_0(22, 1);
-        if (g_hero_state.f2294 == 140) {
+        if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(v);
         } else {
             scale = 0.055000003f;
-            if (g_hero_state.f1497)
+            if (g_hero.on_magnet_ground)
                 scale = 0.0f;
             hero_flatten_push_vector(v, special, scale, 0.028333336f);
             if (special && (unsigned char)slot[0x28] == 4)
@@ -143,14 +118,14 @@ int hero_try_grab_object_us2(int apply)
         }
         break;
     }
-    case 1: {
+    case HERO_AS_CLANK: {
         ref_L00_002B2CC8_0(66, 1);
         hero_flatten_push_vector(v, special, 0.083333336f, 0.050000004f);
         break;
     }
     }
-    FastVecAdd((char *)&g_hero_state + 0xf0, (char *)&g_hero_state + 0xf0, v);
-    FastVecAdd((char *)&g_hero_state + 0x110, (char *)&g_hero_state + 0x110, v);
+    FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, v);
+    FastVecAdd(g_hero.motion.displacement, g_hero.motion.displacement, v);
     return 1;
 }
 

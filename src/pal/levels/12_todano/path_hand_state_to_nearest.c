@@ -60,7 +60,7 @@ void path_hand_state_to_nearest_pal(Moby *moby)
         nearest = 0;
         nearest_dist = 100000.0f;
         for (list_entry = g_moby_l12_group_lists[moby->group];
-             moby->group != 0xFF && moby->group <= g_moby_l12_group_count && list_entry != 0 &&
+             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_l12_group_count && list_entry != 0 &&
              ((list_entry != 0 && (s16)list_entry[-1] >= 0) || list_entry == g_moby_l12_group_lists[moby->group]);
              list_entry++) {
             other = D_L12_001B2E9C_base[0] + ((*list_entry & 0x7FFF) << 8);

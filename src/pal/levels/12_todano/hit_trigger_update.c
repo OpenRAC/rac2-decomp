@@ -25,7 +25,7 @@ void hit_trigger_update_pal(Moby *moby) {
             moby_set_state(moby, 2, -1);
             PlayMobySound(0, 0, moby);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, &g_fade_in_param_a, &g_fade_in_param_b, &g_fade_in_param_c, 0xFFFF, 0, g_level_effect_param, 0,

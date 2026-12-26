@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_L00_004005B0 is a unit of its own: it needs the opt-in quadword-copy profile and
    its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which
@@ -14,7 +15,6 @@ extern int slot_alloc_for_object(char *a, int b);
 extern void vec_clear_128(char *a);
 extern int part_alloc_effect_slot(char *a, int b, float x, float y, float z);
 extern void func_002A0F48(char *a);
-extern float g_hero_state[];
 extern char *g_global_object_data __attribute__((sda));
 extern int g_object_effect_slot;
 
@@ -39,12 +39,12 @@ char *spider_bot_create(char *position, char *velocity)
         *(TI128 *)rec = *(TI128 *)velocity;
 
         obj->scale = obj->scale * 0.25f;
-        obj->flags = obj->flags | 0x100;
+        obj->flags = obj->flags | MOBY_OWN_MATRIX;
         obj->state = 0;
 
-        obj->rot[0] = g_hero_state[0x24];
-        obj->rot[1] = g_hero_state[0x25];
-        obj->rot[2] = g_hero_state[0x26];
+        obj->rot[0] = g_hero.motion.rot[0];
+        obj->rot[1] = g_hero.motion.rot[1];
+        obj->rot[2] = g_hero.motion.rot[2];
         euler_rotation_basis(obj->rot_rows, obj->rot);
 
         *(int *)(rec + 0x5C) = 0x7F000000;

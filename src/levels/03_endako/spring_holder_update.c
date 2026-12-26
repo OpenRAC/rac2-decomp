@@ -1,6 +1,22 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpringHolderVars {
+    /* 0x00 */ u8 pad_00[0xE8];
+    /* 0xE8 */ s32 unk_E8;
+    /* 0xEC */ u8 pad_EC[0x4];
+    /* 0xF0 */ void *contact;
+    /* 0xF4 */ f32 unk_F4;
+    /* 0xF8 */ f32 unk_F8;
+    /* 0xFC */ f32 length;
+    /* 0x100 */ f32 unk_100;
+    /* 0x104 */ s16 timer;
+    /* 0x106 */ s16 unk_106;
+    /* 0x108 */ s32 unk_108;
+    /* 0x10C */ s32 unk_10C;
+} SpringHolderVars;
+
 extern void moby_set_state(char *, s32, s32);
 extern void DeleteMoby(char *);
 extern s32 PlayMobySound(s32, s32, char *);
@@ -40,24 +56,24 @@ extern void func_002A0F48(char *);
 void spring_holder_update(Moby *moby)
 {
     char buf[0x30] __attribute__((aligned(16)));
-    char *vars = moby->pvars;
+    SpringHolderVars *vars = moby->pvars;
 
     s32 i, landed;
     f32 height, distance, length;
 
-    if (*(char **)(vars + 0xF0)) {
-        *(s32 *)(*(char **)(vars + 0xF0) + 0x98) = 0;
+    if (vars->contact) {
+        *(s32 *)(((char *)vars->contact) + 0x98) = 0;
     }
-    FastDecTimer(vars + 0x104);
+    FastDecTimer(&vars->timer);
     switch (moby->state) {
     case 0:
         g_spring_holder_params[0] = -1.0f;
         moby->ray_collision = 1;
-        moby->flags = (moby->flags | 4) & ~0x400;
-        *(s32 *)(vars + 0x10C) = 0;
-        *(s32 *)(vars + 0x108) = -1;
-        vec_clear_128(vars + 0xE0);
-        *(f32 *)(vars + 0xF8) = moby->position[2];
+        moby->flags = (moby->flags | MOBY_NO_BOUNDS) & ~0x400;
+        vars->unk_10C = 0;
+        vars->unk_108 = -1;
+        vec_clear_128((char *)vars + 0xE0);
+        vars->unk_F8 = moby->position[2];
         qcopy(buf, moby->position);
         *(f32 *)(buf + 8) += 20.0f;
         qcopy(buf + 0x10, moby->position);
@@ -66,9 +82,9 @@ void spring_holder_update(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        *(f32 *)(vars + 0xF4) = g_collision_hit_height[0];
+        vars->unk_F4 = g_collision_hit_height[0];
         for (i = 0; i < 3; i++) {
-            AttachManipulator(moby, i, vars + 0x20 + i * 0x40);
+            AttachManipulator(moby, i, (char *)vars + 0x20 + i * 0x40);
         }
         moby_set_state(moby, 1, -1);
         break;
@@ -76,35 +92,35 @@ void spring_holder_update(Moby *moby)
     case 2: {
         if (moby->state == 2) {
             if (g_pad_held_flags[0] & 0xE0) {
-                if (*(char **)(vars + 0xF0)) {
-                    switch (*(s16 *)((*(char **)(vars + 0xF0)) + 0xAA)) {
+                if (vars->contact) {
+                    switch (*(s16 *)((vars->contact) + 0xAA)) {
                     case 0xB85 /* moby class 2949 */:
                     case 0xCFC /* moby class 3324 */:
-                        moby_start_fall_state(*(char **)(vars + 0xF0), vars + 0xE0);
+                        moby_start_fall_state(vars->contact, (char *)vars + 0xE0);
                         break;
                     case MOBY_CLASS_MEGACORP_LASER_BOT:
-                        laser_bot_set_state_copy_vector(*(char **)(vars + 0xF0), vars + 0xE0);
+                        laser_bot_set_state_copy_vector(vars->contact, (char *)vars + 0xE0);
                         break;
                     }
-                    *(s32 *)(*(char **)(vars + 0xF0) + 0x98) =
-                        *(s32 *)(*(char **)(*(char **)(vars + 0xF0) + 0x24) + 0x10);
-                    *(s16 *)(vars + 0x104) = 30;
-                    *(s32 *)(vars + 0xF0) = 0;
-                    *(s32 *)(vars + 0xE8) = 0;
-                } else if (!*(s16 *)(vars + 0x104) && *(f32 *)(vars + 0xFC) >= -1.5f) {
+                    *(s32 *)(((char *)vars->contact) + 0x98) =
+                        *(s32 *)(*(char **)(((char *)vars->contact) + 0x24) + 0x10);
+                    vars->timer = 30;
+                    *(s32 *)&vars->contact = 0;
+                    vars->unk_E8 = 0;
+                } else if (!vars->timer && vars->length >= -1.5f) {
                     moby_set_state(moby, 3, -1);
                     break;
                 }
-            } else if (*(s16 *)(vars + 0x106)) {
-                *(s16 *)(vars + 0x106) = 0;
-                moby->flags &= ~0x400;
+            } else if (vars->unk_106) {
+                vars->unk_106 = 0;
+                moby->flags &= ~MOBY_HAS_SHADOW;
                 moby_set_state(moby, 1, -1);
             }
         }
-        math_approach_target_with_braking((f32 *)(vars + 0xE8),
-            *(f32 *)(vars + 0xF4) + g_spring_holder_offset - moby->position[2],
+        math_approach_target_with_braking(&vars->unk_E8,
+            vars->unk_F4 + g_spring_holder_offset - moby->position[2],
             0.0027777778f, 0.0027777778f, 0.16666667f);
-        math_step_value_toward_target((f32 *)(vars + 0xFC), (f32 *)(vars + 0x100),
+        math_step_value_toward_target(&vars->length, &vars->unk_100,
             0.0f, 0.0027777778f, 0.0027777778f, 0.33333334f);
         held_platform_move_by_input(moby);
         break;
@@ -112,15 +128,15 @@ void spring_holder_update(Moby *moby)
     case 3: {
         Moby *contact;
 
-        *(f32 *)(vars + 0x100) -= g_spring_holder_decay_rate * 0.00027777778f;
-        *(f32 *)(vars + 0xFC) += *(f32 *)(vars + 0x100);
-        if (!*(s32 *)(vars + 0x10C)) {
+        vars->unk_100 -= g_spring_holder_decay_rate * 0.00027777778f;
+        vars->length += vars->unk_100;
+        if (!vars->unk_10C) {
             PlayMobySound(1, 0, moby);
-            *(s32 *)(vars + 0x10C) = 1;
+            vars->unk_10C = 1;
         }
         held_platform_move_by_input(moby);
         moby_transform_joint_to_world(moby, 2, buf);
-        if (coll_test_point(buf, 0, moby, 1.0f) || *(f32 *)(vars + 0xFC) < g_spring_holder_min_height) {
+        if (coll_test_point(buf, 0, moby, 1.0f) || vars->length < g_spring_holder_min_height) {
             contact = g_collision_hit_result[0];
             landed = 1;
             if (contact) {
@@ -130,8 +146,8 @@ void spring_holder_update(Moby *moby)
                     if (height < *(f32 *)(buf + 8)) {
                         landed = 0;
                     } else {
-                        *(f32 *)(vars + 0xFC) += height - *(f32 *)(buf + 8);
-                        *(char **)(vars + 0xF0) = contact;
+                        vars->length += height - *(f32 *)(buf + 8);
+                        vars->contact = contact;
                     }
                     break;
                 case 0xCFC /* moby class 3324 */: {
@@ -140,9 +156,9 @@ void spring_holder_update(Moby *moby)
                     if (height < *(f32 *)(buf + 8)) {
                         landed = 0;
                     } else {
-                        *(f32 *)(vars + 0xFC) += height - *(f32 *)(buf + 8);
+                        vars->length += height - *(f32 *)(buf + 8);
                         if (contact->state < 2) {
-                            *(char **)(vars + 0xF0) = contact;
+                            vars->contact = contact;
                         }
                     }
                     break;
@@ -152,28 +168,28 @@ void spring_holder_update(Moby *moby)
                     if (height < *(f32 *)(buf + 8)) {
                         landed = 0;
                     } else {
-                        *(f32 *)(vars + 0xFC) += height - *(f32 *)(buf + 8);
+                        vars->length += height - *(f32 *)(buf + 8);
                         moby_set_flag_bit(contact, 1);
-                        *(char **)(vars + 0xF0) = contact;
+                        vars->contact = contact;
                     }
                     break;
                 }
             }
             if (landed) {
-                if (*(char **)(vars + 0xF0)) {
+                if (vars->contact) {
                     moby_set_state(moby, 4, -1);
                 } else {
                     moby_set_state(moby, 2, -1);
                 }
-                *(s32 *)(vars + 0x100) = 0;
-                *(s32 *)(vars + 0x10C) = 0;
+                vars->unk_100 = 0;
+                vars->unk_10C = 0;
             }
         }
         break;
     }
     case 4: {
         f32 height, y;
-        char *held = *(char **)(vars + 0xF0);
+        char *held = vars->contact;
 
         qcopy(buf, held + 0x10);
         switch (*(s16 *)(held + 0xAA)) {
@@ -193,48 +209,48 @@ void spring_holder_update(Moby *moby)
             break;
         }
         moby_transform_joint_to_world(moby, 2, buf + 0x10);
-        *(f32 *)(buf + 0x20) = FastVecLength(vars + 0xE0);
+        *(f32 *)(buf + 0x20) = FastVecLength((char *)vars + 0xE0);
         distance = vec_distance_xy(buf + 0x10, buf);
-        math_approach_target_with_braking((f32 *)(vars + 0x100), *(f32 *)(buf + 8) - *(f32 *)(buf + 0x18),
+        math_approach_target_with_braking(&vars->unk_100, *(f32 *)(buf + 8) - *(f32 *)(buf + 0x18),
             0.0055555557f, 0.0055555557f, 0.16666667f);
-        *(f32 *)(vars + 0xFC) += *(f32 *)(vars + 0x100);
+        vars->length += vars->unk_100;
         math_approach_target_with_braking((f32 *)(buf + 0x20), distance, 0.0055555557f, 0.0055555557f, 0.16666667f);
-        FastVecSub(vars + 0xE0, buf, buf + 0x10);
-        *(s32 *)(vars + 0xE8) = 0;
-        vec_clamp_length(vars + 0xE0, *(f32 *)(buf + 0x20));
-        FastVecAdd(moby->position, moby->position, vars + 0xE0);
+        FastVecSub((char *)vars + 0xE0, buf, buf + 0x10);
+        vars->unk_E8 = 0;
+        vec_clamp_length((char *)vars + 0xE0, *(f32 *)(buf + 0x20));
+        FastVecAdd(moby->position, moby->position, (char *)vars + 0xE0);
         path_push_point_away(*(s32 *)vars, moby->position, moby->position, 1.25f);
         if (fast_vec_dist(buf + 0x10, buf) < 0.01f) {
             moby_set_state(moby, 2, -1);
-            *(s32 *)(vars + 0xE8) = 0;
-            *(s32 *)(vars + 0x100) = 0;
-            switch (*(s16 *)(*(char **)(vars + 0xF0) + 0xAA)) {
+            vars->unk_E8 = 0;
+            vars->unk_100 = 0;
+            switch (*(s16 *)(((char *)vars->contact) + 0xAA)) {
             case 0xB85 /* moby class 2949 */:
             case 0xCFC /* moby class 3324 */:
                 PlayMobySound(2, 0, moby);
-                object_store_mode_release(*(char **)(vars + 0xF0), (s32)moby);
+                object_store_mode_release(vars->contact, (s32)moby);
                 break;
             case MOBY_CLASS_MEGACORP_LASER_BOT:
                 PlayMobySound(2, 0, moby);
-                robot_set_speed_state(*(char **)(vars + 0xF0), moby);
+                robot_set_speed_state(vars->contact, moby);
                 break;
             }
         }
         break;
     }
     }
-    if (*(char **)(vars + 0xF0)) {
-        *(s32 *)(*(char **)(vars + 0xF0) + 0x98) = *(s32 *)(*(char **)(*(char **)(vars + 0xF0) + 0x24) + 0x10);
+    if (vars->contact) {
+        *(s32 *)(((char *)vars->contact) + 0x98) = *(s32 *)(*(char **)(((char *)vars->contact) + 0x24) + 0x10);
     }
     {
         s32 j;
 
         for (j = 0; j < 3; j++) {
-            length = *(f32 *)(vars + 0xFC);
+            length = vars->length;
             if (length < g_spring_holder_length_limits[j]) {
                 length = g_spring_holder_length_limits[j];
             }
-            *(f32 *)(vars + 0x58 + j * 0x40) = length * 1024.0f / moby->scale;
+            *(f32 *)((char *)vars + 0x58 + j * 0x40) = length * 1024.0f / moby->scale;
         }
     }
     func_002A0F48(moby);

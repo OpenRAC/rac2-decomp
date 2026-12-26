@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -9,12 +10,6 @@ typedef struct {
     int fallback;
 } CallbackState;
 
-typedef struct {
-    char reserved00[0x14F8];
-    int first;
-    int reserved14fc;
-    int second;
-} CallbackToggleState;
 
 extern void SetupGifPaging(long);
 
@@ -60,9 +55,7 @@ extern int g_menu_input_flags;
 
 extern int g_menu_toggle_option __attribute__((sda));
 
-extern CallbackToggleState g_hero_state;
 
-extern float g_camera_look_vector[];
 
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 
@@ -302,12 +295,12 @@ return_value:
         switch (g_menu_toggle_option) {
         default:
             g_menu_toggle_option = 0;
-            g_hero_state.second = 0;
-            g_hero_state.first = 0;
+            g_hero.item_mode = 0;
+            g_hero.unk_14F8 = 0;
             break;
         case 0:
             g_menu_toggle_option = 1;
-            vec_scale_to_length(g_camera_look_vector, (char *)g_camera_look_vector - 0x14E0, 1.0f);
+            vec_scale_to_length(((float *)((char *)&g_hero + 0x14E0)), ((char *)&g_hero + 0x14E0) - 0x14E0, 1.0f);
             break;
         }
     }

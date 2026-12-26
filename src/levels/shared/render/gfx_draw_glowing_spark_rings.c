@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -50,7 +51,6 @@ typedef struct {
     void *callback2;
 } L08SpawnBlock;
 
-extern char g_hero_state[];
 extern int g_water_spawn_counts[2] __attribute__((sda));
 /* Kind 7 consumes seven halfwords; the full owner extent remains unknown. */
 extern int g_water_small_spawn_value_a __attribute__((sda));
@@ -58,7 +58,7 @@ extern int g_water_small_spawn_value_b __attribute__((sda));
 extern void water_init_object(L08SpawnBlock *);
 
 /* Runs the shared spawn routines for the object, unless the level's player (the entity at
-   D_00189E20+0x1830, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
+   g_hero.ship_moby, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
    is the state's +0x10 plus an entry of D_L08_001B01B8 picked by +0x18 (1 when -1); state
    0 sets the object up first and then shares state 1's step, state 2 has its own. */
 
@@ -107,7 +107,7 @@ void gfx_draw_glowing_spark_rings(Moby *moby)
             angle_byte = 0xFF - angle_byte;
         part_spawn_fading(&ring, ring_color, angle_byte, g_spark_ring_particle_param, g_spark_fade_param, 2, 0,
                       (IntToFloat(ring_index) + base_size)
-                          * (moby->scale / *(float *)(moby->pclass + 0x24)));
+                          * (moby->scale / *(float *)(((u8 *)moby->pclass) + 0x24)));
         FastVecAdd(&ring, &ring, &ring_step);
     }
 }

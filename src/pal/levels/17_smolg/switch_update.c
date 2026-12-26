@@ -2,6 +2,7 @@
 /* func_PAL_L17_004266C8, the PAL copy of func_L17_00420E08: the same C. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -45,98 +46,14 @@ typedef int Quad __attribute__((mode(TI)));
 #define F(p,o) (*(float *)((u8 *)(p)+(o)))
 
 /* The 0x30-byte record func_L04_0033CB88 fills with its defaults. */
-typedef struct {
-    s32 i00;
-    f32 f04;
-    f32 f08;
-    f32 f0C;
-    u8 pad10[0x14];
-    f32 f24;
-    u8 pad28[8];
-} L17Timer;
 
 /* The object's state record, as far as func_L17_003E41A8 uses it. Its stores are struct
    members, so the sda float D_L17_001B0CA8 (a fixed scalar) is read ahead of them. */
-typedef struct {
-    u8 pad000[0x28];
-    u8 b28;
-    u8 b29;
-    u8 pad02A[6];
-    f32 f30;
-    u8 b34;
-    u8 pad035[0x13];
-    u8 b48;
-    u8 pad049;
-    u8 b4A;
-    u8 pad04B[0x15];
-    u8 ai[0x10];
-    u8 b70;
-    u8 b71;
-    u8 pad072[4];
-    u8 b76;
-    u8 b77;
-    u8 pad078[4];
-    f32 f7C;
-    f32 f80;
-    f32 f84;
-    f32 f88;
-    f32 f8C;
-    f32 f90;
-    f32 f94;
-    u8 pad098[4];
-    f32 f9C;
-    u8 pad0A0[8];
-    s32 iA8;
-    u8 pad0AC[0x20];
-    u8 bCC;
-    u8 bCD;
-    u8 bCE;
-    u8 bCF;
-    u8 pad0D0[2];
-    u8 bD2;
-    u8 bD3;
-    u8 pad0D4[0x1C];
-    s32 iF0;
-    f32 fF4;
-    u8 pad0F8[0x18];
-    Quad v110;
-    f32 f120;
-    u8 pad124[0x1C];
-    L17Timer t140;
-    u8 pad170[0x30];
-    u8 *target;
-    u8 pad1A4[0x16C];
-    u8 *p310;
-    u8 pad314[0x1C];
-    f32 f330;
-    u8 pad334[0xC];
-    f32 f340;
-    u8 pad344[0x8C];
-    union { Quad q; f32 f[4]; } v3D0;
-    u8 pad3E0[0x20];
-    s16 h400;
-    u8 pad402[2];
-    s16 h404;
-    u8 pad406[2];
-    u8 *p408;
-    f32 f40C;
-    u8 pad410[8];
-    s32 i418;
-    s32 i41C;
-    s32 i420;
-    s32 i424;
-    s32 i428;
-    u8 pad42C[4];
-    f32 f430;
-    u8 pad434[0x1C];
-    s32 i450;
-} L17Vars;
 
 extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
 extern u8 g_tether_origin_pos[];
 extern char g_str_returned_null[]; /* "returned null\n" */
-extern u8 *g_hero_moby NOT_SDA;
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void MoveCtl_Init(void *);
 extern int math_random_int_range(int, int);
@@ -150,25 +67,9 @@ extern int weapon_select_aim_target(void *, int, int, int, float, float);
 extern void STUB_printf(void *, ...);
 
 /* Sets the state record up on the first update (the tuning block in field order), then
-   handles damage and keeps a target, falling back to D_0018C0B0 when the record has none. */
+   handles damage and keeps a target, falling back to *(u8 * *)g_hero.moby when the record has none. */
 void grulch_init_state_check_hits(u8 *obj);
 
-/* The player block at D_00189E20, as far as the two updates below use it. */
-typedef struct {
-    u8 pad000[0x80];
-    f32 pos[4];                 /* 0x80: the point IsPointInCuboid tests */
-    u8 pad090[0x162];
-    u16 status;                 /* 0x1F2 */
-    u8 pad1F4[0x148];
-    u8 *target;                 /* 0x33C: compared with the updating object */
-    u8 pad340[0xE];
-    s16 state;                  /* 0x34E */
-    u8 pad350[0x268];
-    f32 speed;                  /* 0x5B8 */
-    u8 pad5BC[0x1CD8];
-    s32 mode;                   /* 0x2294 */
-} L17Player;
-extern L17Player g_hero_state;
 
 /* The level's save record: one collected flag per object id from 0x464. */
 typedef struct { u8 pad[0x464]; u8 collected[0]; } L17SaveState;
@@ -197,13 +98,6 @@ extern void cam_lock_entry(s32);
 extern s32 hero_l13_set_move_state(s32, s32);
 
 /* func_L17_0041EAA8's state record. */
-typedef struct {
-    s32 group;                  /* 0x0: handed to func_L00_00429020 once, then -1 */
-    f32 phase;                  /* 0x4: colour pulse angle */
-    s32 cuboid;                 /* 0x8: IsPointInCuboid index, negative for none */
-    s32 linked;                 /* 0xC: 0x100-byte record at D_L17_001B2C1C, -1 for none */
-    f32 speed;                  /* 0x10: given to the player block when nonzero */
-} L17PadVars;
 
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
@@ -268,7 +162,7 @@ void switch_l17_update_pal(Moby *obj)
 
             obj->glow_color = ((shade << 16) | green) | shade;
         }
-        if ((g_hero_state.target == obj && !g_hero_state.state)
+        if ((g_hero.ground_moby == obj && !g_hero.air_frames)
             || (vars->trigger && (g_moby_group_flags[obj->mission + g_current_map_index * 16] & 0x80))) {
             obj->state = 2;
             obj->unk_BC = 1;

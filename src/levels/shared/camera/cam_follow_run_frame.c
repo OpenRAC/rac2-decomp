@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int InitQuad __attribute__((mode(TI)));
 typedef struct { u8 pad[0xB0]; float scale; } PathView;
@@ -53,8 +55,6 @@ extern float math_step_spring_damper_stored(char *, float, float, float, float, 
 extern float g_camera_target_rotation;
 
 
-/* Measured child block reached at owner->sub + 0x40. */
-typedef struct { char pad[0x4C]; float height; } Part_28CE0;
 
 
 
@@ -78,9 +78,7 @@ extern void func_00282D30_5(char *a0, char *a1, float f);
 
 extern void func_00282CC0_4(char *a0, char *a1, char *a2);
 
-extern char g_hero_state_aim_view[];
 
-extern char g_hero_position[];
 
 extern void vec_spherical_to_vector(char *first, char *second, char *third);
 
@@ -98,7 +96,6 @@ extern void func_L00_00427B40_1(char *p);
 
 extern char D_L00_001B8C80_1[];
 
-extern char g_hero_state_view_a[];
 
 extern float func_00283248_1(float a, float b);
 
@@ -145,15 +142,7 @@ extern char g_cam_object_table_c[] SDA_OBJ;
 
 extern char g_cam_object_table_d[] SDA_OBJ;
 
-typedef struct SmallConditional52Global {
-    unsigned char unknown_00[0x2290];
-    char *ptr_2290;
-    int mode_2294;
-    unsigned char unknown_2298[0x208];
-    int identity_24a0;
-} SmallConditional52Global;
 
-extern SmallConditional52Global g_hero_state_spawn_base;
 
 /* runs a fixed sequence of seven callees on one object handle, passing the address of two stack floats to the third callee and then their values to the fourth */
 /* Runs one frame of the follow camera: sets it up, steers it, hides things in its way and builds the view. */
@@ -181,20 +170,20 @@ void cam_build_aim_from_hero(char *camera)
 {
     char direction[16];
     char scaled[16];
-    char *hero = g_hero_state_aim_view;
+    Hero *hero = &g_hero;
     unsigned char mode;
 
-    func_00282F20_1(direction, (char *)(*(int *)(hero + 8848) + 224), 1.0f);
-    mode = *(unsigned char *)(hero + 8884);
-    if (mode == 2) {
+    func_00282F20_1(direction, (char *)((int)hero->moby + 224), 1.0f);
+    mode = hero->vehicle_mode;
+    if (mode == HERO_AS_GIANT_CLANK) {
         func_00282D30_5(scaled, direction, 9.5f);
-    } else if (mode == 1) {
+    } else if (mode == HERO_AS_CLANK) {
         func_00282D30_5(scaled, direction, 0.75f);
     } else {
         func_00282D30_5(scaled, direction, 1.6f);
     }
-    func_00282CC0_4(camera + 48, g_hero_position, scaled);
-    func_00282CC0_4(camera + 48, g_hero_position + 208, camera + 48);
+    func_00282CC0_4(camera + 48, &g_hero.motion, scaled);
+    func_00282CC0_4(camera + 48, ((char *)&g_hero + 0x80) + 208, camera + 48);
 }
 
 /* func_L00_00426560 is defined in L00_00426560-helpers.c. */
@@ -288,10 +277,10 @@ void cam_choose_state_from_hero_angle(char *camera)
     float dot;
     float angle;
 
-    if (g_hero_state_spawn_base.identity_24a0 == 0x51) {
+    if (g_hero.camera_id == HERO_CAMERA_LOOK_WITH_WEAPON) {
         return;
     }
-    if (g_hero_state_spawn_base.identity_24a0 == 4) {
+    if (g_hero.camera_id == HERO_CAMERA_LOOK) {
         return;
     }
     cam_state = D_L00_001B8C80_1;
@@ -305,9 +294,9 @@ void cam_choose_state_from_hero_angle(char *camera)
     camera_dot = FastVecDot(cam_state + 0x1D0, camera);
     FastVecScale(scaled, cam_state + 0x1D0, camera_dot);
     FastVecSub(camera_vec, camera, scaled);
-    hero_dot = FastVecDot(cam_state + 0x1D0, g_hero_state_spawn_base.ptr_2290 + 0xC0);
+    hero_dot = FastVecDot(cam_state + 0x1D0, g_hero.moby->rot_rows);
     FastVecScale(scaled, cam_state + 0x1D0, hero_dot);
-    FastVecSub(hero_vec, g_hero_state_spawn_base.ptr_2290 + 0xC0, scaled);
+    FastVecSub(hero_vec, g_hero.moby->rot_rows, scaled);
     length_product = FastVecLength(hero_vec);
     if (length_product == 0.0f) {
         goto small;
@@ -394,7 +383,7 @@ void UpdateCameraTransition(char *object)
         }
         fraction = (float)(*(int *)(transition + 4) - *(int *)(saved + 0xE0)) /
                    IntToFloat(*(int *)(transition + 4));
-        cam_compute_direction_angles(saved + 0xE8, target, g_hero_position);
+        cam_compute_direction_angles(saved + 0xE8, target, &g_hero.motion);
         x = fast_subtract_rotations(*(float *)(transition + 8), *(float *)(transition + 0x1C));
         y = fast_subtract_rotations(*(float *)(target + 0x18), g_camera_target_rotation);
         if ((x > 0.3490659f && y < -0.3490659f) ||
@@ -417,7 +406,7 @@ void UpdateCameraTransition(char *object)
             (*(float *)(transition + 0x10) - *(float *)(transition + 0x24)) * blend;
         *(float *)(transition + 0x20) = math_blend_scalar_toward_target(
             *(float *)(transition + 0x20), *(float *)(transition + 0xC), fraction);
-        math_blend_vector_sine_ease(transition + 0x30, transition + 0x30, g_hero_position, fraction);
+        math_blend_vector_sine_ease(transition + 0x30, transition + 0x30, &g_hero.motion, fraction);
         vec_spherical_to_vector(object + 0x30, transition + 0x1C, transition + 0x30);
         math_blend_vec3_sine_ease(object + 0x40, object + 0x40, target + 0x10, fraction);
         goto finish;
@@ -544,14 +533,14 @@ void cam_l00_init_blend_values_2(char *camera)
 void cam_pick_state_from_hero_turn(char *camera)
 {
     char *cam_state = D_L00_001B8C80_1;
-    char *hero = g_hero_state_view_a;
-    float *hero_pos = *(float **)(hero + 8848);
+    Hero *hero = &g_hero;
+    float *hero_pos = hero->moby;
     float value = FastDiffRots(*(float *)(cam_state + 344),
                       func_00283248_1(hero_pos[4] - *(float *)(cam_state + 320),
                               hero_pos[5] - *(float *)(cam_state + 324)));
 
     if (value < 0.5585054f) {
-        value = fast_vec_dist(hero + 128, cam_state + 320);
+        value = fast_vec_dist(hero->motion.pos, cam_state + 320);
         if (value < 8.0f) {
             *(char *)(cam_state + 659) = 0;
             *(short *)(camera + 126) = 2;
@@ -601,8 +590,8 @@ int cam_hook_return_zero_c(void) {
 /* Switches the camera to state 3 if the hero has changed and is not in mode 6. */
 void cam_switch_state_on_hero_change(SmallConditional52Owner *owner)
 {
-    if (g_hero_state_spawn_base.identity_24a0 != owner->identity_86 &&
-        g_hero_state_spawn_base.mode_2294 != 6) {
+    if (g_hero.camera_id != owner->identity_86 &&
+        g_hero.state.current != HERO_STATE_FALL) {
         owner->value_7d = 0;
         owner->value_7e = 3;
     }
@@ -639,14 +628,14 @@ int cam_is_hero_in_trigger(char *camera, char *unused)
     unsigned char *entry = *(unsigned char **)(r1_D_L10_0015F050 + *(short *)(camera + 0x84) * 32 + 0x1C);
 
     if (*(int *)(entry + 0x0C) >= 0) {
-        if (r1_func_00215570(g_hero_position, *(int *)(entry + 0x0C))) return 1;
+        if (r1_func_00215570(&g_hero.motion, *(int *)(entry + 0x0C))) return 1;
     } else if (*(int *)(entry + 0x10) >= 0) {
-        if (r1_func_L00_00260AB0(g_hero_position, *(int *)(entry + 0x10))) return 1;
+        if (r1_func_L00_00260AB0(&g_hero.motion, *(int *)(entry + 0x10))) return 1;
     } else if (*(int *)(entry + 0x08) >= 0) {
-        if (r1_func_L00_00260B68((float *)g_hero_position, *(int *)(entry + 0x08))) return 1;
+        if (r1_func_L00_00260B68(&g_hero.motion, *(int *)(entry + 0x08))) return 1;
     } else if (*(int *)(entry + 0x14) >= 0) {
         int node_index = *(int *)(entry + 0x14);
-        if (r1_func_L00_0025A778((float *)g_hero_position,
+        if (r1_func_L00_0025A778(&g_hero.motion,
                                   (float *)(r1_D_L10_001B0C30[node_index] + 0x10),
                                   *(int *)r1_D_L10_001B0C30[node_index])) return 1;
     } else if (entry[0x38] != 0 && entry[0x39] == 0) {
@@ -735,12 +724,10 @@ void InitPathMotion(u8 *camera)
     qcopy(camera + 0x10, view_matrix + 1);
     qcopy(camera + 0x20, view_matrix + 2);
     if (settings->keep_hero_state == 0)
-        hero_l00_set_move_state(0x6f, 1);
+        hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
     settings->initialized = 1;
 }
 
-extern int g_hero_mode;
-extern int g_hero_current_state;
 extern int cam_is_hero_in_trigger(char *, char *);
 
 /* Decides whether this camera should take over, stay as it is, or give up control. */
@@ -761,10 +748,10 @@ int cam_decide_takeover(char *camera, char *other)
     if (cam_is_hero_in_trigger(camera, other) == 0) {
         return 0;
     }
-    if (*(int *)(entry + 0x48) >= 0 && g_hero_mode != *(int *)(entry + 0x48)) {
+    if (*(int *)(entry + 0x48) >= 0 && g_hero.state.control_mode != *(int *)(entry + 0x48)) {
         return 0;
     }
-    if (*(int *)(entry + 0x44) >= 0 && g_hero_current_state != *(int *)(entry + 0x44)) {
+    if (*(int *)(entry + 0x44) >= 0 && g_hero.state.current != *(int *)(entry + 0x44)) {
         return 0;
     }
     return 1;

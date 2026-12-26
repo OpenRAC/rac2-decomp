@@ -1,15 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
-typedef struct { float heading, pitch; int unused; float speed; } RailAngles;
 extern char *g_launch_path_table[];
 typedef struct { int paths[20]; float velocity[4]; float speed, radius; int initialized, pad6C, count; } RailState;
-typedef struct {
-    char pad00[0x80]; float point[4]; char pad90[0x70]; float velocity[4];
-    char pad110[0xA8]; int advanceState; char pad1BC[0x44]; short timer;
-    char pad202[0x93E]; RailAngles angles; char padB50[0x174C]; int state;
-} RailHero;
-extern RailHero g_hero_state;
 extern float fast_vec_dist(void *, void *);
 extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
 extern int Spline_AdvanceByDistance(void *, void *, int *, float *, int, float);
@@ -48,13 +42,13 @@ void hero_steer_along_rail_paths_pal(Moby *actor) {
         }
         actor->update_dist = 0xFF;
     }
-    if (g_hero_state.state != 16) return;
+    if (g_hero.state.control_mode != HERO_MODE_SLIDE) return;
     best_curve = 0;
     best_distance = 9999.0f;
     for (i = 0; i < state->count; i++) {
         curve = g_launch_path_table[state->paths[i]];
-        find_nearest_path_point(curve, g_hero_state.point, point, &segment, &t, 0, 999.0f, 5.0f, 0.0f);
-        distance = fast_vec_dist(g_hero_state.point, point);
+        find_nearest_path_point(curve, (&g_hero.motion), point, &segment, &t, 0, 999.0f, 5.0f, 0.0f);
+        distance = fast_vec_dist((&g_hero.motion), point);
         if (distance < best_distance) {
             best_curve = curve;
             qcopy(previous, point);
@@ -64,27 +58,27 @@ void hero_steer_along_rail_paths_pal(Moby *actor) {
         }
     }
     if (!best_curve) return;
-    advance = 3.7f - (float)g_hero_state.advanceState * 0.02f;
+    advance = 3.7f - (float)g_hero.state_timer * 0.02f;
     if (advance < 0.7f) advance = 0.7f;
     {
         int result = Spline_AdvanceByDistance(best_curve, point, &best_segment, &best_t, 0, advance);
         if (state->radius < best_distance) return;
         if (!result) {
             FastVecSub(step, point, previous);
-            FastVecSub(delta, point, g_hero_state.point);
-            g_hero_state.angles.pitch = fast_arc_tan(vec_length_xy(step), step[2]);
-            g_hero_state.angles.heading = fast_arc_tan(delta[0], delta[1]);
+            FastVecSub(delta, point, (&g_hero.motion));
+            g_hero.slide_pitch = fast_arc_tan(vec_length_xy(step), step[2]);
+            g_hero.slide_yaw = fast_arc_tan(delta[0], delta[1]);
             delta[2] = 0;
-            ApproachValue(&g_hero_state.angles.speed, state->speed, 0.0052000005f);
+            ApproachValue(&g_hero.slide_speed, state->speed, 0.0052000005f);
             length = FastVecLength(delta);
-            if (length > 0.001f) vec_scale_to_length(g_hero_state.velocity, delta, g_hero_state.angles.speed);
-            g_hero_state.velocity[3] = 0;
-            qcopy(state->velocity, g_hero_state.velocity);
-            if (g_hero_state.timer < 25) g_hero_state.timer = 25;
+            if (length > 0.001f) vec_scale_to_length((g_hero.motion.platform_delta), delta, g_hero.slide_speed);
+            g_hero.motion.platform_delta[3] = 0;
+            qcopy(state->velocity, (g_hero.motion.platform_delta));
+            if (g_hero.slide_timer < 25) g_hero.slide_timer = 25;
         } else {
             FastVecScale(state->velocity, state->velocity, 0.98800004f);
-            qcopy(g_hero_state.velocity, state->velocity);
-            g_hero_state.velocity[3] = 0;
+            qcopy((g_hero.motion.platform_delta), state->velocity);
+            g_hero.motion.platform_delta[3] = 0;
         }
     }
 }

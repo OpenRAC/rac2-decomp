@@ -1,25 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
-typedef struct {
-    u8 pad0[0x160];
-    f32 v160[4];
-    u8 pad170[0x1B4 - 0x170];
-    f32 f1B4;
-    u8 pad1B8[0xE98 - 0x1B8];
-    s32 fE98;
-    u8 padE9C[0xEA4 - 0xE9C];
-    s32 fEA4;
-    u8 padEA8[0x22B8 - 0xEA8];
-    u8 b22B8;
-    u8 pad22B9;
-    u8 b22BA;
-    u8 pad22BB[0x24B0 - 0x22BB];
-    void *f24B0;
-    s32 f24B4;
-    u8 pad24B8[0x24EC - 0x24B8];
-    s16 h24EC;
-} Hero;
 
 typedef struct {
     u8 pad0[0x28];
@@ -27,7 +9,6 @@ typedef struct {
     u8 pad2C[0xE0 - 0x2C];
 } Entry;
 
-extern Hero g_hero_state;
 extern u8 g_item_slot_to_record[];
 extern Entry g_weapon_l00_table[];
 extern s32 hero_slot_item_id(s32);
@@ -39,26 +20,26 @@ extern void vec_clamp_length(float *, float);
 /* Tries to start the hero's grab onto the nearby object, and returns 1 when it started. */
 int hero_try_start_grab(void)
 {
-    Hero *h = &g_hero_state;
+    Hero *h = &g_hero;
     int idx;
     void *moby;
 
-    if (h->b22B8 != 0 && h->b22BA != 0 && h->h24EC == 0) {
+    if (h->item_anim_active != 0 && h->item_anim_held != 0 && h->item_near_wall == 0) {
     idx = hero_slot_item_id(0);
-    if (idx != h->f24B4) {
+    if (idx != h->item_anim_item_id) {
         cancel_hero_item_animation();
         return 0;
     }
     moby = (g_weapon_l00_table + g_item_slot_to_record[idx])->moby;
-    if (hero_l00_set_move_state(0, 0) == 0)
+    if (hero_l00_set_move_state(HERO_STATE_IDLE, 0) == 0)
         return 0;
-    vec_clamp_length(h->v160, 0.0250000015f);
-    if (0.0250000015f < h->f1B4)
-        h->f1B4 = 0.0250000015f;
+    vec_clamp_length((h->motion.momentum), 0.0250000015f);
+    if (0.0250000015f < h->ground_speed)
+        h->ground_speed = 0.0250000015f;
     set_hero_animation(moby, 0, 11.0f);
-    if (h->fE98 != 0)
-        h->fEA4 = 1;
-    h->f24B0 = moby;
+    if ((s32)h->held_item_anim_blend[0] != 0)
+        h->item_anim_fade = 1;
+    *(void * *)&h->item_hold_anim = moby;
     return 1;
     }
     return 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union WeaponRecord {
@@ -43,7 +44,6 @@ extern unsigned char g_game_flag_table[];
 extern int g_weapon_menu_slots[] MACRO_ADDR;
 extern unsigned char g_subtitles_option[] MACRO_ADDR;
 extern unsigned char g_status_flag_b MACRO_ADDR;
-extern unsigned char g_hero_state[];
 extern unsigned char g_memcard_state[];
 extern char g_save_packet_scratch[];
 extern void mem_copy_aligned(void *, void *, int);
@@ -73,7 +73,8 @@ void level_restart_keep_progress(int selected)
     PlayerProgressState *gameState;
     unsigned char *card, *block, *slots;
     int *words;
-    unsigned char *state, *hud;
+    unsigned char *state;
+    Hero *hud;
     card = g_subtitle_history;
     g_player_bolts.keep_progress_restart_count++;
     g_player_bolts.f3a = 1;
@@ -154,8 +155,8 @@ void level_restart_keep_progress(int selected)
             words[16] = (float)first.f.value * (float)words[16] / (float)second.f.value;
         }
     }
-    hud = g_hero_state;
-    *(short *)(hud + 0x24fc) = 1;
+    hud = &g_hero;
+    hud->pack_disabled = 1;
     D_001A7AF0_gp = resident;
     if (selected >= 0) {
         state = g_memcard_state;

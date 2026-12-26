@@ -17,7 +17,7 @@ typedef struct {
 
 #define EIGHTH_TURN 0.785398f /* 45 degrees */
 
-extern HeroState g_hero_state_spawn_base; /* g_hero_state */
+extern HeroState g_hero_state_spawn_base; /* g_hero */
 extern float fast_subtract_rotations(float a, float b);
 /* KEPT: the floats come first; they go to registers of their own. */
 extern Particle *part_spawn_random_tinted_effect(float size, float turn_speed, float *position, float *velocity,

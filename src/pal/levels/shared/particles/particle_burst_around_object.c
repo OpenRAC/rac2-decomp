@@ -7,6 +7,7 @@
    none anyway, being over the scheduler's 100-LUID region limit; this source's first loop is
    only 82. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int EffectVector __attribute__((mode(TI)));
 
@@ -25,16 +26,8 @@ extern void vec_rotate_by_quaternion(void *, void *, void *);
 extern int FloatToInt(float);
 extern void FastVecSub(void *, void *, void *);
 extern void *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
-extern char g_hero_matrix[];
 
-typedef struct {
-    char pad[0x110];
-    float velocity[4];
-    char pad2[0x220];
-    int flag;
-} EffectHero;
 
-extern EffectHero g_hero_state;
 extern float g_burst_rotation_angle __attribute__((sda));
 extern float g_burst_spread __attribute__((sda));
 extern int g_burst_count_min __attribute__((sda));
@@ -61,7 +54,7 @@ void particle_burst_around_object_pal(char *object, int mode)
     matrix_mul_vec3(basis, basis, object + 0xc0);
     angle = 0.0f;
     FastVecAdd(position, object + 0x10, basis);
-    math_apply_axis_rotation_to_quat(basis, g_hero_matrix, g_hero_matrix + 0x10, 0.349065899848938f);
+    math_apply_axis_rotation_to_quat(basis, g_hero.basis, ((char *)&g_hero + 0x730) + 0x10, 0.349065899848938f);
     qcopy(direction, basis);
     for (i = 0; i < mode * 20 + 20; i++) {
         angle = FastAddRotations(angle, math_random_float_range(0.0f, 0.6283186f));
@@ -72,18 +65,18 @@ void particle_burst_around_object_pal(char *object, int mode)
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.2f);
         part_spawn_trail_2(point, offset, life, 0.0032000002f);
         if (math_fabs(angle) > 0.00001f) {
-            math_build_axis_angle_quat(rotation, g_hero_matrix, angle);
+            math_build_axis_angle_quat(rotation, g_hero.basis, angle);
             vec_rotate_by_quaternion(direction, basis, rotation);
         }
     }
 
-    math_apply_axis_rotation_to_quat(basis, g_hero_matrix, g_hero_matrix + 0x10, g_burst_rotation_angle * 0.017453294f);
+    math_apply_axis_rotation_to_quat(basis, g_hero.basis, ((char *)&g_hero + 0x730) + 0x10, g_burst_rotation_angle * 0.017453294f);
     angle = 0.0f;
     qcopy(direction, basis);
     /* Only external calls read this local vector after its clear. */
     qzero_nc(offset);
-    if (g_hero_state.flag)
-        FastVecScale(offset, g_hero_state.velocity, 1.7f);
+    if (g_hero.grounded_frames)
+        FastVecScale(offset, (g_hero.motion.displacement), 1.7f);
     scale = g_burst_scale;
     speed = g_burst_speed;
     spread = g_burst_spread;
@@ -108,7 +101,7 @@ void particle_burst_around_object_pal(char *object, int mode)
         part_spawn_cloud(point, velocity, kind, g_burst_count_min, g_burst_count_max,
                       life2, jitter, speed, g_burst_extra_param, 0.0f, 0.0f);
         if (math_fabs(angle) > 0.00001f) {
-            math_build_axis_angle_quat(rotation, g_hero_matrix, angle);
+            math_build_axis_angle_quat(rotation, g_hero.basis, angle);
             vec_rotate_by_quaternion(direction, basis, rotation);
         }
     }

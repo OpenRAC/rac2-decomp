@@ -2,7 +2,7 @@
 
 
 #include "common.h"
-extern u8 g_hero_state[];
+extern u8 g_hero[];
 extern float vec_distance_xy(void *, void *);
 extern float ApproachValue(float *, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
@@ -13,47 +13,47 @@ void hero_l01_update_blend_channels_pal(void) {
     int state;
     float distance;
 
-    if (g_hero_state[0x22B4] == 0) {
-        *(float *)(g_hero_state + 0x258) = 0.8f;
-        *(float *)(g_hero_state + 0x25C) = 0.7f;
-        *(float *)(g_hero_state + 0x260) = 0.45f;
+    if (g_hero[0x22B4] == 0) {
+        *(float *)(g_hero + 0x258) = 0.8f;
+        *(float *)(g_hero + 0x25C) = 0.7f;
+        *(float *)(g_hero + 0x260) = 0.45f;
     }
 
-    mode = *(int *)(g_hero_state + 0x229C);
+    mode = *(int *)(g_hero + 0x229C);
     if (mode == 4) {
-        if (*(short *)(g_hero_state + 0x4AC) < *(int *)(g_hero_state + 0x1B8)) {
-            if (g_hero_state[0x49E] == 0) {
-                *(float *)(g_hero_state + 0x25C) = *(float *)(g_hero_state + 0x4B8);
+        if (*(short *)(g_hero + 0x4AC) < *(int *)(g_hero + 0x1B8)) {
+            if (g_hero[0x49E] == 0) {
+                *(float *)(g_hero + 0x25C) = *(float *)(g_hero + 0x4B8);
             }
         }
     } else {
-        state = *(int *)(g_hero_state + 0x2294);
+        state = *(int *)(g_hero + 0x2294);
         if (state == 6) {
-            *(float *)(g_hero_state + 0x25C) = 0.5f;
+            *(float *)(g_hero + 0x25C) = 0.5f;
         } else if (state == 4) {
-            *(float *)(g_hero_state + 0x258) = 0.35000002384185791f;
+            *(float *)(g_hero + 0x258) = 0.35000002384185791f;
         } else if (state == 0x7C) {
-            *(float *)(g_hero_state + 0x260) = 0.8f;
+            *(float *)(g_hero + 0x260) = 0.8f;
         }
     }
 
-    if (g_hero_state[0x287] == 0)
+    if (g_hero[0x287] == 0)
         goto slow;
-    if (*(int *)(g_hero_state + 0x22A4) == 0x12)
+    if (*(int *)(g_hero + 0x22A4) == 0x12)
         goto slow;
-    if (*(int *)(g_hero_state + 0x22B0) == 0x12)
+    if (*(int *)(g_hero + 0x22B0) == 0x12)
         goto slow;
-    if (g_hero_state[0x22B4] == 0) {
-        if (*(float *)(g_hero_state + 0x254) < 0.53f)
+    if (g_hero[0x22B4] == 0) {
+        if (*(float *)(g_hero + 0x254) < 0.53f)
             goto slow;
     }
-    if (*(int *)(g_hero_state + 0x229C) == 0x11)
+    if (*(int *)(g_hero + 0x229C) == 0x11)
         goto slow;
-    if (g_hero_state[0x1494] != 0)
+    if (g_hero[0x1494] != 0)
         goto slow;
 
-    distance = vec_distance_xy(g_hero_state + 0x240, g_hero_state + 0x80);
-    if (distance > *(float *)(g_hero_state + 0x264) * 0.5f)
+    distance = vec_distance_xy(g_hero + 0x240, g_hero + 0x80);
+    if (distance > *(float *)(g_hero + 0x264) * 0.5f)
         goto slow;
     return;
 
@@ -61,7 +61,7 @@ slow:
     {
         /* The channel block sits 0x250 into the runtime block; the block pointer
            is taken first and the runtime block is reached back from it. */
-        u8 *channels = g_hero_state + 0x250;
+        u8 *channels = g_hero + 0x250;
         u8 *hero = channels - 0x250;
         float step = 0.024f;
         ApproachValue((float *)channels, *(float *)(hero + 0x258), step);
@@ -77,7 +77,7 @@ slow:
 }
 
 typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; } MovementHero;
-extern u8 g_hero_state[];
+extern u8 g_hero[];
 extern float g_hero_speed_params[] MACRO_ADDR;
 extern void hero_resolve_stick_direction(int, float);
 
@@ -85,8 +85,8 @@ extern void hero_resolve_stick_direction(int, float);
 void hero_refresh_speed_from_timer_pal(void)
 {
     hero_resolve_stick_direction(0, 1.0f);
-    if (0.0f < ((MovementHero *)g_hero_state)->f[0x1b0 / 4])
-        ((MovementHero *)g_hero_state)->f[0x1b0 / 4] = g_hero_speed_params[4] * (((MovementHero *)g_hero_state)->f[0x24b8 / 4] * 0.020000001f);
+    if (0.0f < ((MovementHero *)g_hero)->f[0x1b0 / 4])
+        ((MovementHero *)g_hero)->f[0x1b0 / 4] = g_hero_speed_params[4] * (((MovementHero *)g_hero)->f[0x24b8 / 4] * 0.020000001f);
 }
 
 

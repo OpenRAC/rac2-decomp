@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 
 
@@ -32,7 +33,7 @@ extern s32 PlayMobySound(s32, s32, void *);
 
 extern int FloatToInt(float);
 extern void snd_stop_voice(int);
-extern char g_sound_state[], g_hero_position[];
+extern char g_sound_state[];
 extern int math_random_int_below(int);
 extern float math_random_signed_float_range(float, float);
 extern int func_001163B0(void);
@@ -57,9 +58,6 @@ extern void snd_stop_voice(int);
 
 extern void part_spawn_beam_hit_sparks(char *,int);
 
-typedef struct {
- u8 pad[0x7e4]; u8 *attached; u8 gap[0x1c]; s16 timer, mode;
-} DamoselBeamState;
 
 #undef F
 #undef I

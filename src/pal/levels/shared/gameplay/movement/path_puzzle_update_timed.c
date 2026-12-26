@@ -4,6 +4,21 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PathPuzzleUpdateTimedVars {
+    /* 0x00 */ u8 pad_00[0x52];
+    /* 0x52 */ u16 unk_52;
+    /* 0x54 */ u8 pad_54[0x4];
+    /* 0x58 */ f32 unk_58;
+    /* 0x5C */ u16 unk_5C;
+    /* 0x5E */ u16 unk_5E;
+    /* 0x60 */ u8 pad_60[0x6];
+    /* 0x66 */ u16 unk_66;
+    /* 0x68 */ u8 pad_68[0x14];
+    /* 0x7C */ s32 sound;
+} PathPuzzleUpdateTimedVars;
+
 extern int g_hero_l03_mode, g_current_map_index, g_frame_counter;
 extern int g_pad_held_flags __attribute__((nosda));
 extern u8 g_subtitle_history[], g_sound_state[];
@@ -44,7 +59,7 @@ typedef struct {
 } PathRecord;
 
 void path_puzzle_update_timed_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    PathPuzzleUpdateTimedVars *vars = moby->pvars;
     PathRecord *path = (PathRecord *)vars;
     int i, voice;
     float ratio;
@@ -62,7 +77,7 @@ void path_puzzle_update_timed_pal(Moby *moby) {
         for (i = 0; i < 52; i++)
             snd_stop_voice(i);
         path_puzzle_init_pal(moby);
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         ComputePathPuzzleTurn(moby);
         moby_set_state(moby, g_current_map_index == 11 ? 1 : 3, -1);
         break;
@@ -92,7 +107,7 @@ void path_puzzle_update_timed_pal(Moby *moby) {
         if (!path->unk_56)
             break;
         if (path->pending != -1) {
-            *(u16 *)(vars + 0x52) = *(u16 *)(vars + 0x66);
+            vars->unk_52 = vars->unk_66;
             path->pending = -1;
         } else {
             path_puzzle_choose_next_node(moby);
@@ -113,7 +128,7 @@ void path_puzzle_update_timed_pal(Moby *moby) {
             }
         }
         if (path->length > path->max_length) {
-            path->max_length = *(u16 *)(vars + 0x5E);
+            path->max_length = vars->unk_5E;
             path->timer += ((s32)(g_path_puzzle_limit) * 5 + 2) / 6;
             if (path->timer > ((s32)(g_path_puzzle_timer_max) * 5 + 2) / 6)
                 path->timer = ((s32)(g_path_puzzle_timer_max) * 5 + 2) / 6;
@@ -128,7 +143,7 @@ void path_puzzle_update_timed_pal(Moby *moby) {
     case 4:
         if (path->unk_56) {
             if (path->last != path->current) {
-                *(u16 *)(vars + 0x52) = *(u16 *)(vars + 0x5C);
+                vars->unk_52 = vars->unk_5C;
                 UpdateChoicePath(moby);
                 PlayMobySound(2, 0, moby);
             } else {
@@ -164,22 +179,22 @@ void path_puzzle_update_timed_pal(Moby *moby) {
     if (moby->state != 5 && path->active)
         FastDecTimer(&path->timer);
     if (path->active && path->timer) {
-        u8 *sound_slot = g_sound_state + *(int *)(vars + 0x7C) * 112;
+        u8 *sound_slot = g_sound_state + vars->sound * 112;
         if (*(u8 **)(sound_slot + 0x88) != moby || !sound_slot[0x74])
-            *(int *)(vars + 0x7C) = PlayMobySound(3, 4, moby);
+            vars->sound = PlayMobySound(3, 4, moby);
     } else {
-        int handle = *(int *)(vars + 0x7C);
+        int handle = vars->sound;
         if (handle != -1) {
             int offset = handle * 112;
             u8 *sound_slot = g_sound_state + offset;
             if (*(u8 **)(sound_slot + 0x88) == moby && sound_slot[0x74])
                 snd_stop_voice(handle);
         }
-        *(int *)(vars + 0x7C) = -1;
+        vars->sound = -1;
     }
     path_puzzle_update_glow_color_pal(moby);
-    *(float *)(vars + 0x58) -= g_path_puzzle_drain_rate * 0.020000001f;
-    if (*(float *)(vars + 0x58) < -1.0f)
-        *(float *)(vars + 0x58) += 1.0f;
+    vars->unk_58 -= g_path_puzzle_drain_rate * 0.020000001f;
+    if (vars->unk_58 < -1.0f)
+        vars->unk_58 += 1.0f;
     gfx_add_draw_callback_first(DrawPathPuzzleHud, moby);
 }

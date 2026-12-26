@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
+#include "structs/hero.h"
 
 
 
@@ -34,7 +36,6 @@ extern float fast_vec_dist(char *, char *);
 extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern int g_ground_check_inhibit __attribute__((sda));
-extern int g_hero_moby;
 
 /* Rates how good a target is to aim at: its distance, made worse when it is off to the side, and worse again for the player. */
 float weapon_rate_aim_target(Moby *object, char *target)
@@ -52,7 +53,7 @@ float weapon_rate_aim_target(Moby *object, char *target)
         angle = FastDiffRots(angle, object->rot[2]);
         distance = distance + angle * distance;
     }
-    if (target == (char *)g_hero_moby)
+    if (target == (char *)(int)g_hero.moby)
         distance += 42.0f;
     return distance;
 }
@@ -161,18 +162,18 @@ extern int moby_step_controller(void *, void *, float);
 /* Turns toward the target by a limited angle (with an optional side-to-side swing), then runs the movement step. */
 int moby_turn_toward_target_and_step(Moby *self, float *target, float amount)
 {
-    char *data = moby_get_controller(self);
+    MoveController *data = moby_get_controller(self);
     float angle;
     if (data == 0)
         return 8;
     angle = fast_arc_tan(target[0] - self->position[0],
                          target[1] - self->position[1]);
     angle = FastAddRotations(angle, amount);
-    if (*(float *)(data + 0xDC) != 0.0f) {
-        angle = FastAddRotations(angle, *(float *)(data + 0xDC));
-        if (FastDecTimer((short *)(data + 0xE0))) {
-            *(float *)(data + 0xDC) = -*(float *)(data + 0xDC);
-            *(short *)(data + 0xE0) = math_random_int_range(*(short *)(data + 0xE2), *(short *)(data + 0xE4));
+    if (data->weave_angle != 0.0f) {
+        angle = FastAddRotations(angle, data->weave_angle);
+        if (FastDecTimer((short *)&data->weave_timer)) {
+            data->weave_angle = -data->weave_angle;
+            data->weave_timer = math_random_int_range(data->weave_min_frames, data->weave_max_frames);
         }
     }
     return moby_step_controller(self, target, angle);

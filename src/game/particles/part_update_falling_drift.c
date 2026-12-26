@@ -219,7 +219,7 @@ typedef struct {
     /* 0x74 */ s32 bank_bases[8]; /* where each bank is, 0: not loaded */
 } HudBankTable;
 
-extern HeroState g_hero_state;
+extern HeroState g_hero;
 extern CollisionHit g_collision_hit[];
 extern int g_menu_choice_table[] __attribute__((sda)); /* what the hero had before the menu */
 extern HudBankTable *g_hud_group_size_table;
@@ -257,7 +257,7 @@ void menu_close_and_save_choices(void)
         int selected = ((PauseMenu *)&g_pause_menu_state)->equipped[j];
 
         if (before != selected) {
-            g_hero_state.equip_requests[j] = selected ? selected : EQUIP_NOTHING;
+            g_hero.equip_requests[j] = selected ? selected : EQUIP_NOTHING;
         }
     }
     g_vram_frame_base = ((PauseMenu *)&g_pause_menu_state)->saved_vram_base;

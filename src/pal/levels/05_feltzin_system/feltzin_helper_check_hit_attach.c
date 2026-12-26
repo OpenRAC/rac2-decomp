@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FeltzinHelperCheckVars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ void *unk_50;
+} FeltzinHelperCheckVars;
+
 extern void func_306630(char *dst, char *src, char *src2);
 extern void func_306660(char *dst, char *src, char *src2);
 extern char *func_379CA0(char *object);
@@ -16,14 +23,14 @@ extern char g_camera_l05_state[];
 /* Blends the sub-record into the object's transform once three guards clear. */
 void feltzin_helper_check_hit_attach_pal(Moby *object, char *arg1)
 {
-    char *vars = object->pvars;
+    FeltzinHelperCheckVars *vars = object->pvars;
     char buf[16];
     char buf2[16];
     char *target_rec;
     char *hit_result;
     int hit_object;
 
-    target_rec = func_379CA0(*(char **)(vars + 0x50));
+    target_rec = func_379CA0(vars->unk_50);
     func_329960(object, 0, buf);
     func_306660(buf2, buf, object->position);
     if (func_2F6C50(arg1, buf, 0, object, 0) == 0)

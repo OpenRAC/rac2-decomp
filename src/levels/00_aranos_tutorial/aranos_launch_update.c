@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef unsigned int LaunchQuad __attribute__((mode(TI)));
 typedef union {
@@ -56,13 +57,6 @@ struct LaunchMoby {
     LaunchVec rotation;
 };
 
-typedef struct {
-    char pad00[0x80];
-    char flagBits[0x2214];
-    int state;
-    char pad2298[0x234];
-    int count;
-} AranosLaunchHero;
 
 extern AranosLaunchPose *g_aranos_launch_poses __attribute__((sda));
 extern AranosLaunchPath *g_launch_path_table[];
@@ -78,7 +72,6 @@ extern float g_hero_scalar_transition_value __attribute__((sda));
 extern float g_scene_vector[4] __attribute__((sda));
 extern char g_request_l00_queue[];
 extern char g_str_aranos_launch_message[];
-extern AranosLaunchHero g_hero_state;
 
 extern int game_is_either_mode_two(void);
 extern int flag_is_byte_set(void);
@@ -147,8 +140,8 @@ void aranos_launch_update(LaunchMoby *obj) {
         euler_rotation_basis(ctx->child->matrix, (char *)&ctx->child->rotation);
         ctx->pointIndex = 0;
         obj->f30 = 0xFF;
-        if (!(g_progress_flags_c[0] & 2) && g_hero_state.state != 0x1C && g_hero_state.count > 0 && !g_game_l00_mode &&
-            (ctx->flag == -1 || IsPointInCuboid(g_hero_state.flagBits, ctx->flag))) {
+        if (!(g_progress_flags_c[0] & 2) && g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.health.hp > 0 && !g_game_l00_mode &&
+            (ctx->flag == -1 || IsPointInCuboid(&g_hero.motion, ctx->flag))) {
             req_push_queue(g_request_l00_queue, 0x21);
             req_launch_queued(g_request_l00_queue);
             if (g_frame_l00_counter < 5)

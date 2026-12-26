@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword whole; float f[4]; } Vector;
@@ -10,7 +11,6 @@ extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 extern void lerp_vector(void *, void *, void *, float);
 extern void object_copy_vector_to_selected(void *), cam_set_state_rotation(void *);
 extern char *g_swamp_patrol_positions __attribute__((sda));
-extern struct { unsigned char prefix[0x80]; Vector position; unsigned char unused90[8]; float heading; } g_hero_state;
 
 /* Blend the configured cameras, or orbit the player when either endpoint is absent. */
 void gold_bolt_cam_update(Moby *object)
@@ -24,11 +24,11 @@ void gold_bolt_cam_update(Moby *object)
         value = 170.0f;
     weight = value * 0.0058823530562222003937f;
     if (state[1] == -1 || state[2] == -1) {
-        heading = FastAddRotations(weight * 0.69813179969787597656f - 0.34906589984893798828f, g_hero_state.heading);
+        heading = FastAddRotations(weight * 0.69813179969787597656f - 0.34906589984893798828f, g_hero.motion.rot[2]);
         position.f[0] = FastCos(heading) * 5.0f;
         position.f[1] = FastSin(heading) * 5.0f;
         position.f[2] = 0;
-        FastVecAdd(&position, &position, &g_hero_state.position);
+        FastVecAdd(&position, &position, (Vector *)g_hero.motion.pos);
         position.f[2] += 1.0f;
         vec_clear_128(&rotation);
         rotation.f[2] = FastAddRotations(heading, 3.141590118408203125f);

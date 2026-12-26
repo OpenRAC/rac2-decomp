@@ -20,10 +20,10 @@ void yeedil_destroy_group_protopets(Moby *self) {
     u16 *p;
     u8 *e;
 
-    if (self->group == 0xFF)
+    if (self->group == MOBY_NO_GROUP)
         return;
     for (p = g_group_l20_id_lists[self->group];
-         self->group != 0xFF && self->group <= g_group_count && p != 0 &&
+         self->group != MOBY_NO_GROUP && self->group <= g_group_count && p != 0 &&
          ((p != 0 && (s16)p[-1] >= 0) || p == g_group_l20_id_lists[self->group]);
          p++) {
         e = g_group_l20_member_table[0] + ((*p & 0x7FFF) << 8);

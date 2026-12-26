@@ -1,19 +1,20 @@
 /* func_PAL_L11_0043E660, the PAL copy of func_L11_004390D0: the same C, where expr 0.016666668f becomes 0.020000001f; expr 0.0055555557f becomes 0.008f; rename func_3739C0 becomes func_002E59F8. */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/chain_creature.h"
 extern void func_32E480(char *, char *, int, float, float, float, int, int, int);
 /* A path stores its point count in a 16-byte header, followed by vectors. */
-struct RotorPath {
+typedef struct RotorPath {
     int count;
     char pad04[12];
     float points[0][4];
-};
+} RotorPath;
 
 /* The rotor's state (the object's field 0x68): a 13-point chain, the ten records it drives
    and the path it follows. Only the fields these functions use are named. */
 /* A basis vector whose fourth word is cleared as an integer. */
 /* A rotor moby, and each 256-byte record of the level's table has the same layout. */
-extern struct RotorPath *g_path_l11_table[];
+extern RotorPath *g_path_l11_table[];
 extern char g_sound_state[];
 extern void snd_stop_voice(int);
 extern int PlayMobySound(int, int, char *);
@@ -106,33 +107,33 @@ extern void vec_random_direction(float *, float, float);
 /* Follows the current path, steers toward its next point and releases the sound at the end. */
 int chain_creature_follow_path_pal(Moby *object)
 {
-    char *state = object->pvars;
+    ChainCreatureVars *state = object->pvars;
     float target[4], direction[4], aim[4], old[4];
     float speed, duration;
 
-    if (!*(int *)(state + 0x324)) {
-        if (*(int *)(state + 0x38C) != -1) {
-            char *entry = g_sound_state + *(int *)(state + 0x38C) * 0x70;
+    if (!state->unk_324) {
+        if (state->sound != -1) {
+            char *entry = g_sound_state + state->sound * 0x70;
             if (*(char **)(entry + 0x88) == object && *(unsigned char *)(entry + 0x74))
-                snd_stop_voice(*(int *)(state + 0x38C));
+                snd_stop_voice(state->sound);
         }
-        *(int *)(state + 0x38C) = -1;
+        state->sound = -1;
         return 1;
     }
     {
-        char *entry = g_sound_state + *(int *)(state + 0x38C) * 0x70;
+        char *entry = g_sound_state + state->sound * 0x70;
         if (*(char **)(entry + 0x88) != object || !*(unsigned char *)(entry + 0x74))
-            *(int *)(state + 0x38C) = PlayMobySound(0, 4, object);
+            state->sound = PlayMobySound(0, 4, object);
     }
-    qcopy(target, *(char **)(state + 0x324) + *(short *)(state + 0x370) * 16 + 16);
-    speed = IntToFloat(*(short *)(state + 0x378));
+    qcopy(target, (char *)state->unk_324 + state->unk_370 * 16 + 16);
+    speed = IntToFloat(state->unk_378);
     duration = IntToFloat(8);
     speed = math_lerp_float(15.0f, 20.0f, (speed - 2.0f) / duration);
-    ApproachValue((float *)(state + 0x32C), speed * (0.020000001f), 0.008f);
+    ApproachValue(&state->unk_32C, speed * (0.020000001f), 0.008f);
     FastVecSub(direction, target, object->position);
-    vec_scale_to_length((char *)direction, (char *)direction, *(float *)(state + 0x32C));
+    vec_scale_to_length((char *)direction, (char *)direction, state->unk_32C);
     FastVecAdd(object->position, object->position, (char *)direction);
-    FastVecSub(old, (float *)(state + 0x50), object->position);
+    FastVecSub(old, state->unk_50, object->position);
     vec_scale_to_length((char *)old, (char *)old, 1.0f);
     vec_scale_to_length((char *)direction, (char *)direction, 1.0f);
     if (FastVecDot(direction, old) > 0.707f) {
@@ -145,16 +146,16 @@ int chain_creature_follow_path_pal(Moby *object)
                          0.010053098f, 0.5026549f);
     }
     if (fast_vec_dist(object->position, target) < 4.0f)
-        (*(short *)(state + 0x370))++;
-    if (*(short *)(state + 0x370) < **(int **)(state + 0x324) - 1)
+        (state->unk_370)++;
+    if (state->unk_370 < *(int *)state->unk_324 - 1)
         return 0;
-    *(int *)(state + 0x324) = 0;
-    if (*(int *)(state + 0x38C) != -1) {
-        char *entry = g_sound_state + *(int *)(state + 0x38C) * 0x70;
+    state->unk_324 = 0;
+    if (state->sound != -1) {
+        char *entry = g_sound_state + state->sound * 0x70;
         if (*(char **)(entry + 0x88) == object && *(unsigned char *)(entry + 0x74))
-            snd_stop_voice(*(int *)(state + 0x38C));
+            snd_stop_voice(state->sound);
     }
-    *(int *)(state + 0x38C) = -1;
+    state->sound = -1;
     return 1;
 }
 
@@ -170,7 +171,7 @@ int chain_creature_follow_path_pal(Moby *object)
 
 extern void snd_stop_voice(int a);
 
-extern struct RotorPath *g_path_l11_table[];
+extern RotorPath *g_path_l11_table[];
 extern char g_sound_state[];
 
 /* Releases the object's measured slot and clears the six flags of its record. */

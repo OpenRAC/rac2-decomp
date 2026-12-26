@@ -79,7 +79,7 @@ void boss_update_damage_phases_pal(Moby *object) {
             if (!g_boss_debris_countdown) {
                 DeleteMoby(*cursor.parts);
                 *cursor.parts = 0;
-                object->flags |= 0x41;
+                object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                 SpawnExplosion_pal(object->position, 1, 135, 120, 120, 115, 125, 1, 6.5f, 20.0f, 1, 1, 1, 0);
                 PlayMobySound(12, 0, object);
             } else if (*cursor.parts) {

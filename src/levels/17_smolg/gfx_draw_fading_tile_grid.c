@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SmolgGfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x140];
+    /* 0x140 */ s32 unk_140;
+} SmolgGfxDrawVars;
+
 /* The screen rectangle is one array: an element read with an offset is two instructions and
    never fills a slot. The scroll word's pointer is set outside the inner loop: loop hoists it, it
    gets no register, and reload builds the address beside the load. */
@@ -16,7 +22,7 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned lo
 /* Draws a grid of small square tiles over the whole screen. Each tile fades according to the
    object's timer and shows a random part of the texture. */
 void gfx_draw_fading_tile_grid(Moby *moby) {
-    char *vars = moby->pvars;
+    SmolgGfxDrawVars *vars = moby->pvars;
     float screen_size[2];
     unsigned long packet;
     int columns, rows, i, j;
@@ -37,7 +43,7 @@ void gfx_draw_fading_tile_grid(Moby *moby) {
             cell_pos[0] = (float)(i * 32);
             cell_pos[1] = (float)(j * 32);
             scroll = (float)*scroll_ptr;
-            alpha_num = IntToFloat(*(int *)(vars + 0x140));
+            alpha_num = IntToFloat(vars->unk_140);
             alpha_den = IntToFloat(0x5A);
             color = (FloatToInt(alpha_num * 127.5f / alpha_den) << 24) + 0xFF7F7F;
             tex_u = math_random_int_below(0x20);

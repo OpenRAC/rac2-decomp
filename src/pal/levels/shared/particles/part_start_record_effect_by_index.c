@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -14,7 +15,6 @@ void part_start_record_effect_by_index_pal(int index, int param) {
     }
 }
 
-extern unsigned char g_screen_mode_flag;
 extern void hero_reset_position_and_direction(int a0, int a1, int a2, int a3);
 extern void cam_reset_entry(int arg0);
 
@@ -22,11 +22,11 @@ extern void cam_reset_entry(int arg0);
 void part_start_record_effect_by_level_kind_pal(char *first, char *second, int extra) {
     int variant = 0;
 
-    switch (g_screen_mode_flag) {
-    case 1:
+    switch (g_hero.vehicle_mode) {
+    case HERO_AS_CLANK:
         variant = 0x3F;
         break;
-    case 2:
+    case HERO_AS_GIANT_CLANK:
         variant = 0x56;
         break;
     }

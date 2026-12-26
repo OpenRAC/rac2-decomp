@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L00_00417ED0, the PAL copy of func_L00_00412FF8: the same C, except that D_L00_001B13DC
  * is read as a word, held in a offset across the -1 store, and scaled to 50 Hz. */
@@ -8,7 +9,6 @@
 extern int g_lightning_arc_counter __attribute__((sda));
 extern int g_lightning_arc_value __attribute__((sda));
 extern int g_lightning_arc_flags __attribute__((sda));
-extern char g_hero_turn_rotation[];
 extern char g_lightning_arc_point_buffers[];
 extern char g_lightning_arc_state_buffers[];
 extern void euler_rotation_basis(char *dst, char *src);
@@ -32,7 +32,7 @@ char *lightning_arc_spawn_pal(char *owner)
         arc_flags = g_lightning_arc_flags;
         *(int *)(vars + 0x18) = -1;
         *(unsigned short *)(vars + 0x1E) = ((s32)(arc_flags) * 5 + 2) / 6;
-        euler_rotation_basis(moby->rot_rows, g_hero_turn_rotation);
+        euler_rotation_basis(moby->rot_rows, g_hero.motion.rot);
         counter = g_lightning_arc_counter;
         *(char **)(vars + 0) = g_lightning_arc_point_buffers + counter * 0xA0;
         *(char **)(vars + 4) = g_lightning_arc_state_buffers + counter * 0x140;
@@ -41,8 +41,8 @@ char *lightning_arc_spawn_pal(char *owner)
         g_lightning_arc_counter = (g_lightning_arc_counter + 1) % 4;
         *(int *)(vars + 0x24) = g_lightning_arc_value;
         *(char **)(vars + 0x20) = owner;
-        FastVecScale(offset, *(char **)(g_hero_turn_rotation + 0x2200) + 0xE0, 0.75f);
-        FastVecAdd(moby->position, g_hero_turn_rotation - 0x10, offset);
+        FastVecScale(offset, g_hero.moby->rot_rows[2], 0.75f);
+        FastVecAdd(moby->position, ((char *)&g_hero + 0x90) - 0x10, offset);
         wave_line_reset_effect_pal(moby);
     }
     return moby;

@@ -1,9 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/oozla_swamp_beast.h"
 
-#define F(p,o) (*(float *)((u8 *)(p)+(o)))
-#define I(p,o) (*(int *)((u8 *)(p)+(o)))
-#define P(p,o) (*(int **)((u8 *)(p)+(o)))
 
 extern int g_oozla_intro_stage MACRO_ADDR;
 extern void *g_path_l01_table[];
@@ -26,93 +24,93 @@ extern void *moby_spawn_linked_helper(u8 *,void *,u32,float,float);
 /* Sets up a swimming creature when it appears: fixes its water height, speeds, turn rates and starting animation. */
 void swamp_beast_init_state(Moby *object)
 {
-    u8 *state = object->pvars;
+    OozlaSwampBeastVars *state = object->pvars;
     float height, scale, angularStep, movementStep;
     float acceleration, velocity, angularAcceleration, angularVelocity;
     int handle;
-    if (g_oozla_intro_stage == 0 && object->group != 255) *P(state,0x33C) = 0;
+    if (g_oozla_intro_stage == 0 && object->group != MOBY_NO_GROUP) *state->unk_33C = 0;
     height = level_get_water_height();
-    if (height > 0.0f) F(state,0x34C) = height;
+    if (height > 0.0f) state->height = height;
     if (!(height > 0.0f) && g_oozla_intro_stage < 4) return;
-    I(state,0x378) = 0;
-    if (object->group != 255) {
-        *P(state,0x368) = 0;
-        *P(state,0x36C) = -1;
-        *P(state,0x370) = -1;
+    state->unk_378 = 0;
+    if (object->group != MOBY_NO_GROUP) {
+        *state->unk_368 = 0;
+        *state->unk_36C = -1;
+        *state->unk_370 = -1;
     }
-    qcopy((state+0x2D0), object->position);
-    state[0x48] = FloatToInt(10.0f);
-    state[0x4A] = FloatToInt(8.0f);
-    I(state,0xA8) = 5;
-    F(state,0x9C) = 0.4f;
-    state[0x79] = 1;
-    state[0x70] = 0;
-    F(state,0x90) = 0.5f;
-    F(state,0x94) = 0.5f;
-    if (F(state,0x37C) == 0.0f) F(state,0x37C) = 1.0f;
-    state[0x28] = 3;
-    state[0x2A] = 6;
+    qcopy(state->unk_2D0, object->position);
+    ((u8 *)state)[0x48] = FloatToInt(10.0f);
+    ((u8 *)state)[0x4A] = FloatToInt(8.0f);
+    state->unk_A8 = 5;
+    state->unk_9C = 0.4f;
+    ((u8 *)state)[0x79] = 1;
+    ((u8 *)state)[0x70] = 0;
+    state->unk_90 = 0.5f;
+    state->unk_94 = 0.5f;
+    if (state->unk_37C == 0.0f) state->unk_37C = 1.0f;
+    ((u8 *)state)[0x28] = 3;
+    ((u8 *)state)[0x2A] = 6;
     angularStep = g_swamp_beast_angular_step_param * 0.00029088825f;
     movementStep = g_swamp_beast_move_step_param * 0.016666668f;
-    F(state,0x30) = 0.5f;
-    F(state,0x210) = 1.0f;
-    F(state,0x21C) = 5.0f;
-    F(state,0x220) = 6.0f;
-    F(state,0x218) = angularStep;
-    F(state,0x214) = movementStep;
+    state->unk_30 = 0.5f;
+    state->unk_210 = 1.0f;
+    state->unk_21C = 5.0f;
+    state->unk_220 = 6.0f;
+    state->angular_step = angularStep;
+    state->movement_step = movementStep;
     handle = math_random_int_range(120,0);
-    scale = F(state,0x37C);
+    scale = state->unk_37C;
     acceleration = g_swamp_beast_accel_param*(scale*0.00027777778f);
     velocity = g_swamp_beast_speed_param*(scale*0.016666668f);
     angularAcceleration = g_swamp_beast_angular_accel_param*(scale*0.0000048481375f);
     angularVelocity = g_swamp_beast_angular_speed_param*(scale*0.00029088825f);
-    F(state,0x110) = 1.0f;
-    I(state,0x32C) = handle;
-    F(state,0x114) = 0.2f;
-    F(state,0x118) = 0.25f;
-    F(state,0x120) = 0.52359885f;
-    F(state,0x11C) = 0.25f;
-    F(state,0x140) = 0.52359885f;
-    F(state,0x13C) = 0.005f;
+    state->unk_110 = 1.0f;
+    state->handle = handle;
+    state->unk_114 = 0.2f;
+    state->unk_118 = 0.25f;
+    state->unk_120 = 0.52359885f;
+    state->unk_11C = 0.25f;
+    state->unk_140 = 0.52359885f;
+    state->unk_13C = 0.005f;
     moby_set_controller_speed_limits(object,acceleration,velocity,angularAcceleration,angularVelocity);
-    if (I(state,0x30C) != -1) path_l01_compute_segment_lengths(g_path_l01_table[I(state,0x30C)]);
-    if (I(state,0x364) != -1) path_l01_compute_segment_lengths(g_path_l01_table[I(state,0x364)]);
-    if (I(state,0x308) == -1) {
-        if (I(state,0x374) == 0) goto grounded;
+    if (state->unk_30C != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->unk_30C]);
+    if (state->unk_364 != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->unk_364]);
+    if (state->unk_308 == -1) {
+        if (state->unk_374 == 0) goto grounded;
     } else {
-        path_l01_compute_segment_lengths(g_path_l01_table[I(state,0x308)]);
-        I(state,0x14C) = I(state,0x308);
+        path_l01_compute_segment_lengths(g_path_l01_table[state->unk_308]);
+        state->unk_14C = state->unk_308;
         moby_set_state(object,1,1);
-        F(object,0x18) = F(state,0x34C);
+        object->position[2] = state->height;
     }
-    if (I(state,0x374) != 0) {
+    if (state->unk_374 != 0) {
         moby_set_state(object,5,1);
-        F(object,0x18) = F(state,0x34C) + -2.0f;
+        object->position[2] = state->height + -2.0f;
     }
-    I(object,0x98) = 0;
+    object->collision = 0;
     if (object->next_seq != 4) anim_start_blended(object,4,0,2);
     goto next;
 grounded:
-    F(object,0x18) = coll_probe_ground_height_below(object->position,0,0.5f);
-    if (I(state,0x364) != -1)
-        I(state,0x14C) = I(state,0x364);
+    object->position[2] = coll_probe_ground_height_below(object->position,0,0.5f);
+    if (state->unk_364 != -1)
+        state->unk_14C = state->unk_364;
     else
-        I(state,0x14C) = I(state,0x30C);
+        state->unk_14C = state->unk_30C;
     object->unk_BC = 0;
-    I(state,0x398) = I(state,0x394);
-    F(state,0x39C) = F(state,0x388);
+    state->unk_398 = state->unk_394;
+    state->unk_39C = state->range;
     moby_set_state(object,1,3);
     if (object->next_seq != 0) anim_start_blended(object,0,0,2);
 next:
-    if (I(state,0x380) != -1) {
+    if (state->unk_380 != -1) {
         if (object->next_seq != 20) anim_start_blended(object,20,0,2);
-        I(state,0x14C) = I(state,0x30C);
-        I(state,0x398) = I(state,0x390);
-        F(state,0x39C) = F(state,0x388);
+        state->unk_14C = state->unk_30C;
+        state->unk_398 = state->unk_390;
+        state->unk_39C = state->range;
         moby_set_state(object,6,3);
     }
-    qcopy((state+0x200), object->position);
+    qcopy(state->unk_200, object->position);
     moby_spawn_linked_helper(object,object->position,5,0.2f,2.0f);
-    I(state,0x39C) = 0;
-    I(state,0x398) = I(state,0x390);
+    state->unk_39C = 0;
+    state->unk_398 = state->unk_390;
 }

@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 typedef int Copy128 __attribute__((mode(TI)));
@@ -6,7 +7,6 @@ typedef union { Copy128 q; float f[4]; } Vector16;
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern char g_hero_position[];
 extern void SetDeathBits(char *, int, int);
 extern int PlayMobySound(int, int,char*);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -28,7 +28,7 @@ void dobbo_destroy_with_debris(char *object)
     matrix_mul_vec3(&position, &offset, object + 0xC0);
     FastVecAdd(&position, &position, origin);
     part_spawn_explosion_with_sparks(object, &position, -1, 0.333f, zero);
-    FastVecSub(&impulse, origin, g_hero_position);
+    FastVecSub(&impulse, origin, g_hero.motion.pos);
     impulse.f[2] = zero;
     vec_scale_to_length(&impulse, &impulse, 0.10000001f);
     part_spawn_masked_debris(object, 0x1F, impulse.f, 255, 3.0f, 6.0f, 3.0f, 6.0f);

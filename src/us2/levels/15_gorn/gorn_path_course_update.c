@@ -3,6 +3,17 @@
  * with a materialised por zero (-frac2-zero-ti-por). */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GornPathCourseUpdateVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ u8 pad_24[0xC];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ u8 pad_34[0x30];
+    /* 0x64 */ s32 timer;
+} GornPathCourseUpdateVars;
+
 typedef struct { char pad[0x30]; unsigned char alpha; char pad31; unsigned short colour, flags; } PathObject;
 typedef int PathQuad __attribute__((mode(TI)));
 typedef union { PathQuad q; float f[4]; } PathVector;
@@ -44,7 +55,8 @@ extern int D_L15_001B3698_1 __attribute__((sda));
 void gorn_path_course_update_us2(Moby *moby)
 {
     PathVector up, camera, from_hero, from_camera;
-    char *vars = moby->pvars, *marker, *hero_moby;
+    GornPathCourseUpdateVars *vars = moby->pvars;
+    char *marker, *hero_moby;
     PathRoute *path;
     char **list;
     float hero_dot, camera_dot;
@@ -63,11 +75,11 @@ void gorn_path_course_update_us2(Moby *moby)
         if (g_gorn_path_effect) DeleteMoby(g_gorn_path_effect);
         entry_init_all_registered(); g_gorn_path_effect = 0;
         hero_set_state_value_b(1);
-        g_gorn_challenge_vars.route = *(int *)(vars + 0x30);
+        g_gorn_challenge_vars.route = vars->unk_30;
         hero_set_state_value_a(0);
         list = level_get_object_list(); count = level_get_saved_value();
         for (i = 0; i < count; i++) if (*(short *)(list[i] + 0xAA) == 0xF82) entry_spawn_list_objects_with_flag(list[i], 1);
-        path = g_path_l15_table[*(int *)(vars + 0x30)];
+        path = g_path_l15_table[vars->unk_30];
         while ((!g_gorn_path_first_node || !g_gorn_path_next_node) && g_gorn_course_marker_index != path->pointCount) {
             if (path->point[g_gorn_course_marker_index].f[3] != -1) {
             marker = CreateMoby(0x114A);
@@ -98,17 +110,17 @@ void gorn_path_course_update_us2(Moby *moby)
     if (!g_gorn_path_first_node && !g_gorn_path_next_node && !g_gorn_path_waiting_flag) { gorn_finish_challenge_stage_us2(moby, 3); return; }
     if (level_get_saved_value_b(level_find_object_by_class_id(0xF82))) {
         g_gorn_path_waiting_flag = 1;
-        if (fast_dec_word_timer((int *)(vars + 0x64))) { g_gorn_path_waiting_flag = 0; *(int *)(vars + 0x64) = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
+        if (fast_dec_word_timer((int *)&vars->timer)) { g_gorn_path_waiting_flag = 0; vars->timer = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
         else { pad_set_raw_input_value(10); level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3074), -1); }
     } else if (g_gorn_course_miss_count >= 12) {
         g_gorn_path_waiting_flag = 1;
-        if (!fast_dec_word_timer((int *)(vars + 0x64))) { pad_set_raw_input_value(10); level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3074), -1); }
-        else { g_gorn_path_waiting_flag = 0; *(int *)(vars + 0x64) = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
+        if (!fast_dec_word_timer((int *)&vars->timer)) { pad_set_raw_input_value(10); level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3074), -1); }
+        else { g_gorn_path_waiting_flag = 0; vars->timer = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
     }
     if (g_gorn_path_waiting_flag) return;
     D_L15_001B3698_1 = g_gorn_course_timer + 1;
     if (D_L15_001B3698_1 < 2) return;
-    hero_moby = g_moby_base + (*(int *)(vars + 0x20) << 8);
+    hero_moby = g_moby_base + (vars->unk_20 << 8);
     qcopy(&camera, &g_camera_l15_position);
     FastVecSub(&from_camera, &camera, g_gorn_path_first_node + 0x10);
     vec_scale_to_length(&from_camera, &from_camera, 1);
@@ -117,7 +129,7 @@ void gorn_path_course_update_us2(Moby *moby)
     hero_dot = FastVecDot(g_gorn_path_first_node + 0xC0, &from_hero);
     camera_dot = FastVecDot(g_gorn_path_first_node + 0xC0, &from_camera);
     if ((hero_dot != g_gorn_old_hero_value && hero_dot > 0) || (camera_dot != g_gorn_old_camera_value && camera_dot > 0)) {
-        path = g_path_l15_table[*(int *)(vars + 0x30)];
+        path = g_path_l15_table[vars->unk_30];
         if (fast_vec_dist(&camera, g_gorn_path_first_node + 0x10) <= 1.25f || fast_vec_dist(hero_moby + 0x10, g_gorn_path_first_node + 0x10) <= 1.25f) {
             snd_play_from_class_bank(15, 0, moby, 0xFBF); hero_add_clamped_stat(0.5f);
         } else { hero_add_clamped_stat(-0.75f); g_gorn_course_miss_count++; }

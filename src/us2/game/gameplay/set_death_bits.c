@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_US2_002A7AA8, the USA v2.00 copy of func_002A6C58: the same C, where flag 0x1000 skips the extra-bolts draw. */
 typedef struct {
@@ -22,8 +23,6 @@ extern int g_reward_slot_index __attribute__((sda));
 extern int g_current_map_index;
 extern short g_default_base_reward __attribute__((sda));
 extern RewardMoby *g_reward_moby_slots[2];
-typedef struct { unsigned char pad[0x80]; float position[4]; unsigned char pad90[0x2204]; int state; unsigned char pad2298[0x1C]; unsigned char mode; unsigned char pad22B5[13]; unsigned char option; } PlayerReward;
-extern PlayerReward g_hero_state;
 typedef struct { unsigned char pad[12]; int earned, reserve, extra; unsigned char pad18[26]; unsigned char multiplier; } RewardState;
 extern RewardState g_player_stats MACRO_ADDR;
 extern int g_reward_counts[];
@@ -64,7 +63,7 @@ void SetDeathBits_us2(RewardMoby *moby, int flags, int spawn_arg)
     }
     count = moby->count;
     for (slot = 1; slot >= 0; slot--) if (moby == g_reward_moby_slots[slot]) break;
-    if ((count || g_reward_slot_index != -1) && (unsigned)(g_hero_state.mode - 1) >= 2) {
+    if ((count || g_reward_slot_index != -1) && (unsigned)(g_hero.vehicle_mode - 1) >= 2) {
         bonus = (g_player_stats.reserve + 49) / 50;
         if (g_reward_slot_index != -1 && slot < 0) {
             unsigned short base = g_base_reward_table[g_reward_slot_index];
@@ -130,8 +129,8 @@ void SetDeathBits_us2(RewardMoby *moby, int flags, int spawn_arg)
     if (g_reward_slot_index == -1) bolts *= multiplier;
     bolts += extra;
     dropflags = flags & 0x100 ? 5 : 1;
-    if (g_hero_state.option || (flags & 0x200)) dropflags |= 2;
-    if (g_hero_state.state == 16 && fast_vec_dist(g_hero_state.position, moby->position) < 4.0f) dropflags |= 2;
+    if (g_hero.quick_drops || (flags & 0x200)) dropflags |= 2;
+    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP && fast_vec_dist((&g_hero.motion), moby->position) < 4.0f) dropflags |= 2;
     if (flags & 0x400) dropflags |= 0x10;
     dropflags |= 8;
     if (g_hero_health_percent <= 99) dropflags |= 2;

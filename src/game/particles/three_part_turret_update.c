@@ -1,20 +1,12 @@
-/* KEPT: the hero's moby is read as a field of g_hero_state, not as a symbol of its own: that gives retail's order in
+/* KEPT: the hero's moby is read as a field of g_hero, not as a symbol of its own: that gives retail's order in
    TURRET_STRIKES. */
 #include "structs/three_part_turret.h"
+#include "structs/hero.h"
 #include "names.h"
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float v[4]; } Vector;
 
-/* The parts of the hero that this file reads. */
-typedef struct {
-    u8 unk_0000[0x80];
-    /* 0x0080 */ f32 position[4];
-    u8 unk_0090[0x2200];
-    /* 0x2290 */ Moby *moby;
-    u8 unk_2294[0x208];
-    /* 0x249C */ Moby *target; /* the moby that hit him (assumed) */
-} HeroState;
 
 /* The animations, named after the state that plays them (assumed). */
 enum {
@@ -37,7 +29,6 @@ enum {
 #define WALK_SPEEDS 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f
 #define RUN_SPEEDS 0.0044444446f, 0.13333334f, 0.001163553f, 0.10471977f
 
-extern HeroState g_hero_state;
 extern char g_str_turret_ticks_debug[];
 
 extern void STUB_printf(const char *format, ...);
@@ -193,7 +184,7 @@ void three_part_turret_update(Moby *moby)
         break;
     case TURRET_DROPS:
         vars->ticks++;
-        moby_turn_toward_position(moby, g_hero_state.moby, &vars->yaw_speed, 0.001f, 0.01f, 0.1f);
+        moby_turn_toward_position(moby, g_hero.moby, &vars->yaw_speed, 0.001f, 0.01f, 0.1f);
         math_spring_float_to_goal((s32)&moby->rot[1], 0.0f, (s32)&vars->tilt_speed, 0.016666668f, 0.0f, 0.06666667f);
         math_spring_float_to_goal((s32)&moby->rot[0], 0.0f, (s32)&vars->tilt_speed, 0.016666668f, 0.0f, 0.06666667f);
         {
@@ -218,7 +209,7 @@ void three_part_turret_update(Moby *moby)
         break;
     case TURRET_FALLS:
         vars->ticks++;
-        moby_turn_toward_position(moby, g_hero_state.moby, &vars->yaw_speed, 0.001f, 0.01f, 0.1f);
+        moby_turn_toward_position(moby, g_hero.moby, &vars->yaw_speed, 0.001f, 0.01f, 0.1f);
         math_spring_float_to_goal((s32)&moby->rot[1], 0.0f, (s32)&vars->tilt_speed, 0.016666668f, 0.0f, 0.06666667f);
         math_spring_float_to_goal((s32)&moby->rot[0], 0.0f, (s32)&vars->tilt_speed, 0.016666668f, 0.0f, 0.06666667f);
         ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
@@ -244,7 +235,7 @@ void three_part_turret_update(Moby *moby)
     case TURRET_COMES_DOWN:
         math_spring_float_to_goal((s32)&moby->rot[1], 0.0f, (s32)&vars->tilt_speed, 0.016666668f, 0.0f, 0.06666667f);
         euler_rotation_basis(moby->rot_rows, moby->rot);
-        moby_turn_toward_position(moby, g_hero_state.moby, &vars->yaw_speed, 0.001f, 0.01f, 0.1f);
+        moby_turn_toward_position(moby, g_hero.moby, &vars->yaw_speed, 0.001f, 0.01f, 0.1f);
         ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         goal = ground - 3.0f;
         if (moby->position[2] - ground > 0.05f) {
@@ -290,19 +281,19 @@ void three_part_turret_update(Moby *moby)
         }
         break;
     case TURRET_WALKS:
-        if (vec_distance_xy(moby->position, g_hero_state.position) < 2.8f
-            && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero_state.position[0] - moby->position[0], g_hero_state.position[1] - moby->position[1])) < 0.38397247f /* 22 degrees */) {
+        if (vec_distance_xy(moby->position, g_hero.motion.pos) < 2.8f
+            && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1])) < 0.38397247f /* 22 degrees */) {
             moby_set_state(moby, TURRET_STRIKES, KEEP_BEHAVIOR);
             if (moby->next_seq != ANIM_STRIKE) {
                 anim_start_blended(moby, ANIM_STRIKE, 4, 3);
             }
             vars->unk_280 = 0;
-        } else if (vec_distance_xy(moby->position, g_hero_state.position) > 2.8f) {
-            moby_turn_toward_target_and_step(moby, g_hero_state.position, vars->walk_angle);
+        } else if (vec_distance_xy(moby->position, g_hero.motion.pos) > 2.8f) {
+            moby_turn_toward_target_and_step(moby, g_hero.motion.pos, vars->walk_angle);
         } else {
-            moby_step_controller(moby, moby->position, fast_arc_tan(g_hero_state.position[0] - moby->position[0], g_hero_state.position[1] - moby->position[1]));
+            moby_step_controller(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
         }
-        if (vec_distance_xy(moby->position, g_hero_state.position) > 5.0f && moby->seq == ANIM_WALK) {
+        if (vec_distance_xy(moby->position, g_hero.motion.pos) > 5.0f && moby->seq == ANIM_WALK) {
             if (moby->next_seq != ANIM_RUN) {
                 anim_start_blended(moby, ANIM_RUN, 0, 4);
             }
@@ -311,12 +302,12 @@ void three_part_turret_update(Moby *moby)
         break;
     case TURRET_STRIKES:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            if (g_hero_state.target == moby) {
+            if (g_hero.damage_source_moby == moby) {
                 moby_set_state(moby, TURRET_AFTER_HIT, KEEP_BEHAVIOR);
                 if (moby->next_seq != ANIM_AFTER_HIT) {
                     anim_start_blended(moby, ANIM_AFTER_HIT, 0, 7);
                 }
-            } else if (vec_distance_xy(moby->position, g_hero_state.position) > 4.0f) {
+            } else if (vec_distance_xy(moby->position, g_hero.motion.pos) > 4.0f) {
                 moby_set_controller_speed_limits(moby, RUN_SPEEDS);
                 moby_set_state(moby, TURRET_WALKS, KEEP_BEHAVIOR);
                 if (moby->next_seq != ANIM_RUN) {
@@ -342,11 +333,11 @@ void three_part_turret_update(Moby *moby)
                 gfx_record_trail_point(moby);
             }
         }
-        moby_step_controller(moby, moby->position, fast_arc_tan(g_hero_state.position[0] - moby->position[0], g_hero_state.position[1] - moby->position[1]));
+        moby_step_controller(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
         break;
     case TURRET_AFTER_HIT:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            if (vec_distance_xy(moby->position, g_hero_state.position) > 4.0f) {
+            if (vec_distance_xy(moby->position, g_hero.motion.pos) > 4.0f) {
                 moby_set_controller_speed_limits(moby, RUN_SPEEDS);
                 moby_set_state(moby, TURRET_WALKS, KEEP_BEHAVIOR);
                 if (moby->next_seq != ANIM_RUN) {

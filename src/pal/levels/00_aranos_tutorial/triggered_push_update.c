@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-extern s8 g_hero_position[];
+#include "structs/hero.h"
 extern s32 ref_L00_003CF438_00(s32, s32);
 extern void ref_L00_003CF438_01(s32, s32, void *);
 extern f32 ref_L00_003CF438_02(f32);
@@ -19,7 +19,7 @@ void triggered_push_update_pal(Moby *object) {
     f32 ratio ;
     StackArgs args;
     s32 count;
-    if (*(volatile u8 *)&object->state == 0 && ref_L00_003CF438_00((s32)g_hero_position, state[0]) != 0) {
+    if (*(volatile u8 *)&object->state == 0 && ref_L00_003CF438_00((s32)&g_hero.motion, state[0]) != 0) {
         *(volatile u8 *)&object->state = 1;
         state[1] = 0;
         ref_L00_003CF438_01(0, 0, object);

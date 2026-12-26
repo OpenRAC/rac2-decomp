@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 extern void mat_get_euler_angles(void *, void *);
@@ -8,7 +9,6 @@ extern int PlayMobySound(int, int, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern char g_hero_position[];
 extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_and_set_height(void *, void *, void *, int, float);
 extern void vec_scale_to_length(void *, void *, float);
@@ -33,7 +33,7 @@ void hopping_enemy_play_death_blast_pal(Moby *obj) {
     matrix_mul_vec3(pos, &offset, obj->rot_rows);
     FastVecAdd(pos, pos, obj->position);
     part_spawn_explosion_with_sparks_pal(obj, pos, -1, 0.3330000042915344f, 0.0f);
-    FastVecSub(dir, obj->position, g_hero_position);
+    FastVecSub(dir, obj->position, g_hero.motion.pos);
     vec_transform_and_set_height(obj, dir, dir, 0, 0.0f);
     vec_scale_to_length(dir, dir, 0.120000005f);
     color = g_hero_l12_lock_flag ? math_random_int_below(0xFF) : 0xFF;

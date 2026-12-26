@@ -1,21 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef struct {
-    char pad0[0x760];
-    int axis[4];
-    char pad770[0xad4];
-    int mode;
-    char pad1248[0x1048];
-    char *object;
-    char pad2294[0x258];
-    short alternate;
-} EffectResident;
 
 typedef struct { char pad0[0xc]; short light; short timer; } FlashState;
 typedef struct { float color[4]; float position[4]; } LightRecord;
 
-extern EffectResident g_hero_state;
 extern LightRecord g_light_table[];
 extern float IntToFloat(int);
 extern void FastVecScale(void *, void *, float);
@@ -41,7 +31,7 @@ void light_flash_update(Moby *object, void *origin)
     float scale[4] __attribute__((aligned(16)));
     FlashState *state;
     float *axis;
-    int disabled = g_hero_state.mode == 3;
+    int disabled = g_hero.items[0].state == HERO_ITEM_RELEASED;
     float red, green, blue;
 
     state = object->pvars;
@@ -57,16 +47,16 @@ void light_flash_update(Moby *object, void *origin)
             green = IntToFloat(state->timer) * (inverse * 0.8f);
             blue = IntToFloat(state->timer) * (inverse * 0.5f);
         }
-        if (g_hero_state.alternate) {
+        if (g_hero.item_near_wall) {
             FastVecScale(direction, object->rot_rows[1], -1.0f);
             qcopy(position, origin);
             axis = direction;
         } else {
-            qcopy(direction, g_hero_state.axis);
+            qcopy(direction, g_hero.facing);
             qcopy(position, origin);
             axis = direction;
         }
-        FastVecScale(offset, g_hero_state.object + 0xe0, 0.3f);
+        FastVecScale(offset, g_hero.moby->rot_rows[2], 0.3f);
         FastVecAdd(position, position, offset);
         FastVecScale(scale, axis, 1.75f);
         FastVecAdd(position, position, scale);

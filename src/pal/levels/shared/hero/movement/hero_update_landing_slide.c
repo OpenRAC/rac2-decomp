@@ -1,12 +1,9 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
-typedef unsigned char u8;
-typedef float f32;
-extern u8 D_00189E20_7[];
 extern float math_spring_float_to_goal(f32 *a, f32 *b, f32 c, f32 d, f32 e, f32 f);
 extern f32 func_00282C48_1(f32 v);
-extern char g_hero_state[];
 extern float FastVecLength(char *arg0);
 extern float vec_distance_xy(char *arg0, char *arg1);
 extern float fast_arc_tan(float arg0, float arg1);
@@ -22,47 +19,47 @@ extern float FastSin(float arg0);
  * and they build it a second time for the store, so both spellings are kept here. */
 void hero_update_landing_slide_pal(void)
 {
-    char *p = g_hero_state;
+    Hero *p = &g_hero;
     f32 v;
     f32 dist, range, ang;
 
-    if (*(u8 *)(p + 0x287) != 0) {
-        if (0.0f < *(f32 *)(p + 0x31C)) {
-            if (*(f32 *)(p + 0x170) < 0.060000002f) {
-                dist = FastVecLength(p + 0xF0);
+    if (p->wall_hit != 0) {
+        if (0.0f < p->ground_distance) {
+            if (p->motion.full_speed < 0.060000002f) {
+                dist = FastVecLength(p->motion.velocity);
                 if (dist < 0.060000002f) {
-                    if (*(f32 *)(p + 0x24B8) < 0.2f) {
-                        int state = *(int *)(p + 0x229C);
+                    if (p->stick_magnitude < 0.2f) {
+                        int state = p->state.control_mode;
 
                         if (state == 0 || state == 2 || state == 4 || state == 10
                             || state == 1) {
-                            char *q = g_hero_state;
+                            Hero *q = &g_hero;
 
-                            *(short *)(q + 0x20A) = 4;
+                            q->wall_push_timer = 4;
                         }
                     }
                 }
             }
         }
     }
-    p = g_hero_state;
-    if (*(short *)(p + 0x20A) != 0) {
-        dist = vec_distance_xy(p + 0x80, p + 0x240);
-        range = *(f32 *)(p + 0x264) * 0.9f;
+    p = &g_hero;
+    if (p->wall_push_timer != 0) {
+        dist = vec_distance_xy(p->motion.pos, p->wall_contact_point);
+        range = p->capsule_radius * 0.9f;
         if (dist < range) {
-            f32 dx = *(f32 *)(p + 0x80) - *(f32 *)(p + 0x240);
-            f32 dy = *(f32 *)(p + 0x84) - *(f32 *)(p + 0x244);
+            f32 dx = p->motion.pos[0] - p->wall_contact_point[0];
+            f32 dy = p->motion.pos[1] - p->wall_contact_point[1];
 
             ang = fast_arc_tan(dx, dy);
-            if (dist < *(f32 *)(p + 0x264) * 0.05f)
-                ang = *(f32 *)(p + 0x98);
+            if (dist < p->capsule_radius * 0.05f)
+                ang = p->motion.rot[2];
             v = dist - range;
-            math_spring_float_to_goal(&v, (f32 *)(p + 0x274), 0.0f, 0.0432f, 0.43200004f, 0.056f);
-            *(f32 *)(p + 0x100) = FastCos(ang) * *(f32 *)(p + 0x274);
-            *(f32 *)(p + 0x104) = FastSin(ang) * *(f32 *)(p + 0x274);
-            *(f32 *)(p + 0x108) = 0.0f;
+            math_spring_float_to_goal(&v, (f32 *)((char *)(u8 *)p + 0x274), 0.0f, 0.0432f, 0.43200004f, 0.056f);
+            p->motion.platform_delta[0] = FastCos(ang) * *(f32 *)((char *)(u8 *)p + 0x274);
+            p->motion.platform_delta[1] = FastSin(ang) * *(f32 *)((char *)(u8 *)p + 0x274);
+            p->motion.platform_delta[2] = 0.0f;
         }
     } else {
-        *(int *)(p + 0x274) = 0;
+        *(int *)((char *)(u8 *)p + 0x274) = 0;
     }
 }

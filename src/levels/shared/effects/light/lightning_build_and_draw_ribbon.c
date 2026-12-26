@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct EffectVars {
+    /* 0x00 */ u8 pad_00[0x54];
+    /* 0x54 */ s32 unk_54;
+} EffectVars;
+
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 typedef int Rac2TI128 __attribute__((mode(TI)));
 
@@ -127,7 +133,7 @@ void effect_update_spark_slots(Moby *owner)
         short id;
         char pad_1c[0x14];
     } packet;
-    char *ctx = owner->pvars;
+    EffectVars *ctx = owner->pvars;
     Slot *slot;
     char *other;
     float ratio;
@@ -190,7 +196,7 @@ void effect_update_spark_slots(Moby *owner)
         }
         if (func_00282948_8(&slot->life)) {
             slot->owner = 0;
-            --*(int *)(ctx + 0x54);
+            --ctx->unk_54;
         }
     }
 }

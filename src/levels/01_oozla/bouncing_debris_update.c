@@ -1,5 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BouncingDebrisVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} BouncingDebrisVars;
 
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
@@ -11,7 +20,6 @@ typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
-extern char *g_hero_moby NOT_SDA;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l01_model_id __attribute__((sda));
 extern Collision g_collision_l01_hit;
@@ -40,7 +48,7 @@ void bouncing_l01_debris_update(Moby *object) {
             int enabled;
         } packet;
     } frame;
-    char *vars = object->pvars;
+    BouncingDebrisVars *vars = object->pvars;
     char *position = object->position;
     char *hit;
     Collision *collision;
@@ -56,7 +64,7 @@ void bouncing_l01_debris_update(Moby *object) {
     part_spawn_random_bubble(object);
     frame.packet.moby = object;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0x122)
+    if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_action_table)->material;
@@ -67,14 +75,14 @@ void bouncing_l01_debris_update(Moby *object) {
     frame.packet.class_id = (u16)object->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(vars + 0x14))++;
+    (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, object, &frame.packet)) {
         collision = &g_collision_l01_hit;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) >= 0x122)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0x122)
                 goto finish;
             reread = &g_collision_l01_hit;
             model = reread->hit;
@@ -99,14 +107,14 @@ void bouncing_l01_debris_update(Moby *object) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         object->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (object->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
-        if (*(int *)(vars + 0x14) < 20)
+        table_clear_entry_flag(vars->unk_1C);
+        if (vars->unk_14 < 20)
             part_spawn_big_explosion(object, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(object, &frame.velocity, &frame.normal);

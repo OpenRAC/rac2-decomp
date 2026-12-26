@@ -3,12 +3,13 @@
  * Position and fallback vectors are complete sixteen-byte transfers. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/yeedil_turret.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_turret_health_aim_scale __attribute__((sda));
 
-extern u32 g_hero_state[] __attribute__((nosda));
 
 extern void moby_set_state(char *, int, int);
 
@@ -23,7 +24,7 @@ extern void turret_death_burst(char *);
 
 /* Handles the turret's health and aim target: sets it up on the first frame, takes damage from hits, and blows up when its health reaches zero. */
 void turret_update_health_aim(Moby *moby) {
-    char *state;
+    YeedilTurretVars *state;
     char *hit;
     u32 *hitter;
     short hit_class;
@@ -32,12 +33,12 @@ void turret_update_health_aim(Moby *moby) {
     state = moby->pvars;
     if (moby->state == 0) {
         moby_set_state(moby, 1, -1);
-        moby->flags = (moby->flags | 0x41) & 0xEFFF;
+        moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby->collision = 0;
-        qcopy((state + 0x180), moby->position);
+        qcopy(state->unk_180, moby->position);
         moby->scale =
-            *(float *)((u32)moby->pclass + 0x24) * g_turret_health_aim_scale;
-        *(int *)(state + 0x1B8) = -1;
+            *(float *)((u32)((u8 *)moby->pclass) + 0x24) * g_turret_health_aim_scale;
+        state->unk_1B8 = -1;
     }
     if (moby->state == 1) {
         return;
@@ -53,34 +54,34 @@ void turret_update_health_aim(Moby *moby) {
         }
     }
     damage = moby_update_aim_target_strength(moby, hit);
-    ApproachValue((float *)(state + 0x20), 0.0f, damage);
-    moby->hit_slot = 0xFF;
-    if (*(float *)(state + 0x20) == 0.0f) {
+    ApproachValue(&state->unk_20, 0.0f, damage);
+    moby->hit_slot = MOBY_NO_HIT;
+    if (state->unk_20 == 0.0f) {
         turret_death_burst(moby);
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         moby_set_state(moby, 1, -1);
         moby->collision = 0;
-        moby->flags = (moby->flags | 0x41) & 0xEFFF;
+        moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
     }
     if (moby->state == 5) {
         return;
     }
     {
-    char *owner = *(char **)(state + 0x1B0);
+    char *owner = state->unk_1B0;
     if (owner != 0) {
-        *(u32 *)(state + 0x150) = (u32)owner;
-        qcopy((state + 0x140), (owner + 0x10));
-        *(float *)(state + 0x148) = *(float *)(state + 0x148) + 0.5f;
+        state->owner = (u32)owner;
+        qcopy(state->unk_140, (owner + 0x10));
+        state->unk_140[2] = state->unk_140[2] + 0.5f;
         return;
     }
     }
-    weapon_select_aim_target(moby, *(int *)(state + 0x160), 0, 0, 1024.0f, 37.0f);
-    if (*(u32 *)(state + 0x150) != 0) {
+    weapon_select_aim_target(moby, state->unk_160, 0, 0, 1024.0f, 37.0f);
+    if (state->owner != 0) {
         return;
     }
     {
-        u32 *base = (u32 *)g_hero_state;
-        *(u32 *)(state + 0x150) = base[0x8A4];
-        qcopy((state + 0x140), ((char *)base + 0xD0));
+        u32 *base = (u32 *)((u32 *)&g_hero);
+        state->owner = base[0x8A4];
+        qcopy(state->unk_140, ((char *)base + 0xD0));
     }
 }

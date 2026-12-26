@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarGfxDraw2Us2Vars {
+    /* 0x00 */ u8 pad_00[0x124];
+    /* 0x124 */ s16 unk_124;
+} MaktarGfxDraw2Us2Vars;
 
 extern u16 g_screen_wipe_height_step __attribute__((sda));
 extern s32 g_screen_wipe_band_color_start __attribute__((sda));
@@ -28,7 +33,7 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned lo
    (config/cflags.txt): retail has two nops in front of the division, which the assembler puts after
    a line label, so the division is a statement of its own. */
 void gfx_draw_screen_wipe_us2(Moby *moby) {
-    char *state = moby->pvars;
+    MaktarGfxDraw2Us2Vars *state = moby->pvars;
     s32 color;
     float ratio;
     float height;
@@ -39,11 +44,11 @@ void gfx_draw_screen_wipe_us2(Moby *moby) {
     s32 m;
     short *screen;
 
-    *(u16 *)(state + 0x124) -= g_screen_wipe_height_step;
-    if (*(s16 *)(state + 0x124) < 0)
-        *(s16 *)(state + 0x124) = 0;
+    state->unk_124 -= g_screen_wipe_height_step;
+    if (state->unk_124 < 0)
+        state->unk_124 = 0;
     color = g_screen_wipe_band_color_start;
-    ratio = IntToFloat(*(u16 *)(state + 0x124));
+    ratio = IntToFloat((u16)state->unk_124);
     height = (float)g_screen_adjust_offsets[0xA9];
     ratio = ratio / height;
     ratio = ratio * ratio;
@@ -58,7 +63,7 @@ void gfx_draw_screen_wipe_us2(Moby *moby) {
         AppendScreenRectPacket(0, 0, g_screen_adjust_offsets[0xA8], g_screen_adjust_offsets[0xA9], color, 0);
     VU1_addGSregister(0x42, 0x8000000044LL);
     screen = g_screen_adjust_offsets;
-    AppendScreenRectPacket(0, 0, screen[0xA8], *(s16 *)(state + 0x124), g_screen_wipe_fill_color, 0);
+    AppendScreenRectPacket(0, 0, screen[0xA8], state->unk_124, g_screen_wipe_fill_color, 0);
     id = tex_get_effect_descriptor_us2(0x10);
     color = g_screen_wipe_band_color_end;
     {
@@ -68,7 +73,7 @@ void gfx_draw_screen_wipe_us2(Moby *moby) {
         color |= (s32)(ratio * scale) << 24;
     }
     VU1_addGSregister(0x42, 0x8000000048LL);
-    h = *(s16 *)(state + 0x124);
+    h = state->unk_124;
     n = screen[0xA9] - h;
     if (g_screen_wipe_max_band_height < n)
         n = g_screen_wipe_max_band_height;

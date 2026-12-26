@@ -1,0 +1,128 @@
+#ifndef PVARS_GUARD_H
+#define PVARS_GUARD_H
+
+#include "structs/moby_blocks.h"
+
+/* The hand of a guard that plays rock, paper, scissors: each one beats the one before it (rps_judge_round). */
+enum RpsHand { RPS_HAND_0 = 0, RPS_HAND_1 = 1, RPS_HAND_2 = 2 };
+
+/*
+ * Moby class 3747 (0xEA3), a guard: guard_update, guard_init_check. Areas, paths and points are numbers in the
+ * tables of the level, mobys are places in the moby table; -1 is none.
+ */
+typedef struct GuardVars {
+    /* 0x000 */ MobyBlocks blocks;
+    /* 0x020 */ TargetInfo info;
+    /* 0x050 */ MoveController move;
+    /* 0x140 */ HitReaction reaction;
+    /* 0x1F0 */ AimTarget aim;
+    /* 0x210 */ u8 unk_210[0x20];
+    /* 0x230 */ s32 near_area; /* it attacks what is in here, or within near_range */
+    /* 0x234 */ s32 far_area; /* once it fights it goes on while the target is in here */
+    /* 0x238 */ f32 near_range;
+    /* 0x23C */ f32 far_range;
+    /* 0x240 */ s32 alert_timer;
+    /* 0x244 */ s32 unk_244; /* a timer that nothing here reads */
+    /* 0x248 */ s32 start_delay; /* frames until it attacks */
+    /* 0x24C */ s32 alarmed; /* another guard of its group was hit */
+    /* 0x250 */ s32 target_near;
+    /* 0x254 */ s32 target_far;
+    /* 0x258 */ s32 unk_258;
+    /* 0x25C */ s32 attack_point; /* it runs here before it shoots */
+    /* 0x260 */ s32 warn_area;
+    /* 0x264 */ s32 target_in_warn_area;
+    /* 0x268 */ s32 warn_point; /* where it runs when the target is in warn_area (assumed) */
+    /* 0x26C */ s32 has_noticed;
+    /* 0x270 */ s32 patrol_path; /* it goes along this one when the target is in patrol_area */
+    /* 0x274 */ s32 patrol_area;
+    /* 0x278 */ s32 target_in_patrol_area;
+    /* 0x27C */ s32 patrols;
+    /* 0x280 */ s32 shoots_kneeling; /* it fights with other animations (assumed) */
+    /* 0x284 */ s32 min_shots;
+    /* 0x288 */ s32 shots_to_fire; /* in this round */
+    /* 0x28C */ s32 shots_fired;
+    /* 0x290 */ s32 attack_path; /* it follows this one before it shoots, once */
+    /* 0x294 */ s32 is_hidden; /* until hiding_moby is destroyed */
+    /* 0x298 */ s32 hiding_moby;
+    /* 0x29C */ s32 leave_path; /* from its hiding place */
+    /* 0x2A0 */ s32 on_curved_ground; /* gravity pulls to a centre, as on a small planet */
+    /* 0x2A4 */ s32 unk_2A4;
+    /* 0x2A8 */ s32 on_vehicle; /* it falls to its death from a greater height (assumed) */
+    /* 0x2AC */ s32 vehicle_moby; /* it starts when the guard sees the target */
+    /* 0x2B0 */ s32 walk_path; /* it walks up and down this one while it is calm */
+    /* 0x2B4 */ s32 leave_area; /* a target in here makes it leave its hiding place */
+    /* 0x2B8 */ s32 target_in_leave_area;
+    /* 0x2BC */ s32 follows_shield; /* it walks behind shield_moby (assumed) */
+    /* 0x2C0 */ s32 shield_path;
+    /* 0x2C4 */ s32 plays_rps;
+    /* 0x2C8 */ s32 rps_opponent;
+    /* 0x2CC */ s32 rps_hand; /* RPS_HAND_* */
+    /* 0x2D0 */ s32 starts_absent; /* not there until it is called */
+    /* 0x2D4 */ s32 shield_moby;
+    /* 0x2D8 */ s32 charges; /* it runs at the target when the shield is gone */
+    /* 0x2DC */ f32 charge_angle; /* in degrees, how far beside the target */
+    /* 0x2E0 */ JointTurn head_turn;
+    /* 0x360 */ s32 called_mobys[2]; /* they go to state 4 when it leaves for attack_point */
+    /* 0x368 */ s32 returns; /* it goes back to start_position when it is far from it */
+    /* 0x36C */ s32 area_path; /* it stays in here when a hit throws it */
+    /* 0x370 */ f32 start_position[4];
+} GuardVars;
+
+/* Moby class 3748 (0xEA4), the guard with a weapon of its own moby: guard_alt_update, guard_alt_init_check. */
+typedef struct GuardAltVars {
+    /* 0x000 */ MobyBlocks blocks;
+    /* 0x020 */ TargetInfo info;
+    /* 0x050 */ MoveController move;
+    /* 0x140 */ HitReaction reaction;
+    /* 0x1F0 */ AimTarget aim;
+    /* 0x210 */ u8 unk_210[0x20];
+    /* 0x230 */ s32 near_area;
+    /* 0x234 */ s32 far_area;
+    /* 0x238 */ f32 near_range;
+    /* 0x23C */ f32 far_range;
+    /* 0x240 */ s32 alert_timer;
+    /* 0x244 */ s32 unk_244;
+    /* 0x248 */ s32 start_delay;
+    /* 0x24C */ s32 alarmed;
+    /* 0x250 */ s32 target_near;
+    /* 0x254 */ s32 target_far;
+    /* 0x258 */ s32 unk_258;
+    /* 0x25C */ Moby *weapon; /* class 3753 (0xEA9), on its joint 0 */
+    /* 0x260 */ s32 idle_kind; /* what it does while it is calm: 0, 1 or 2 */
+    /* 0x264 */ s32 linked_moby;
+    /* 0x268 */ s32 attack_point;
+    /* 0x26C */ s32 shots_fired;
+    /* 0x270 */ s32 min_shots;
+    /* 0x274 */ s32 shots_to_fire;
+    /* 0x278 */ s32 patrol_path;
+    /* 0x27C */ s32 patrol_area;
+    /* 0x280 */ s32 target_in_patrol_area;
+    /* 0x284 */ s32 patrols;
+    /* 0x288 */ s32 has_noticed;
+    /* 0x28C */ s32 starts_in_behavior_4;
+    /* 0x290 */ s32 shoots_kneeling;
+    /* 0x294 */ s32 attack_path;
+    /* 0x298 */ s32 is_hidden;
+    /* 0x29C */ s32 hiding_moby;
+    /* 0x2A0 */ s32 leave_path;
+    /* 0x2A4 */ s32 on_curved_ground;
+    /* 0x2A8 */ s32 on_vehicle;
+    /* 0x2AC */ s32 vehicle_moby;
+    /* 0x2B0 */ s32 walk_path;
+    /* 0x2B4 */ s32 leave_area;
+    /* 0x2B8 */ s32 target_in_leave_area;
+    /* 0x2BC */ s32 plays_rps;
+    /* 0x2C0 */ s32 rps_opponent;
+    /* 0x2C4 */ s32 rps_hand;
+    /* 0x2C8 */ s32 starts_absent;
+    /* 0x2CC */ s32 unk_2CC;
+    /* 0x2D0 */ JointTurn head_turn;
+    /* 0x350 */ s32 called_mobys[2];
+    /* 0x358 */ s32 returns;
+    /* 0x35C */ s32 area_path;
+    /* 0x360 */ f32 start_position[4];
+} GuardAltVars;
+
+typedef char GuardVarsSizeCheck[(sizeof(GuardVars) == 0x380 && sizeof(GuardAltVars) == 0x370) ? 1 : -1];
+
+#endif /* PVARS_GUARD_H */

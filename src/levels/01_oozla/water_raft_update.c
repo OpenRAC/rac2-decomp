@@ -18,13 +18,22 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct WaterRaftVars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ f32 rotation_b[4];
+    /* 0x70 */ u8 pad_70[0x10];
+    /* 0x80 */ s32 unk_80;
+    /* 0x84 */ f32 unk_84;
+    /* 0x88 */ u8 pad_88[0x4];
+    /* 0x8C */ s32 unk_8C;
+    /* 0x90 */ u8 pad_90[0x10];
+    /* 0xA0 */ s32 unk_A0;
+} WaterRaftVars;
+
 typedef int Quad __attribute__((mode(TI)));
-#define F(p,o) (*(f32 *)((u8 *)(p)+(o)))
-#define I(p,o) (*(s32 *)((u8 *)(p)+(o)))
-#define H(p,o) (*(s16 *)((u8 *)(p)+(o)))
-typedef struct { u8 pad[0x34E]; s16 mode; } Hero;
-extern Hero g_hero_state NOT_SDA;
-#define HERO ((u8 *)&D_00189E20)
 extern u8 *g_moby_l01_table;
 extern u8 g_str_water_raft_debug[];
 extern f32 g_raft_water_splash_margin __attribute__((sda));
@@ -58,70 +67,70 @@ void water_raft_update(Moby *moby)
     f32 oldAngle[4] __attribute__((aligned(16)));
     f32 oldPos[4] __attribute__((aligned(16)));
     f32 move[4] __attribute__((aligned(16)));
-    u8 *vars = moby->pvars;
+    WaterRaftVars *vars = moby->pvars;
     f32 tilt_scale, height, previous, slope_x, slope_y, pitch, scale, speed, step;
     u8 *linked_moby;
     FastVecScale(delta,moby->position,-1.0f);
     qcopy(rotation,moby->rot);
-    previous=F(moby,0x18);
+    previous=moby->position[2];
     height=level_get_water_height();
-    F(vars,0x84)=height+0.2f;
+    vars->unk_84=height+0.2f;
     switch(moby->state) {
     case 0:
         if(height>0.0f) {
-            I(vars,0x80)=1;
-            qcopy(vars+0x60,moby->rot);
-            qzero_nc(vars+0x70);
-            if(I(vars,0x8C)!=-1) {
-                F(moby,0x18)=F(vars,0x84)-5.0f;
-                F(moby,0xF0)=math_random_float_range(-1.57079637f,1.57079637f);
-                F(moby,0xF4)=math_random_float_range(-1.57079637f,1.57079637f);
+            vars->unk_80=1;
+            qcopy(vars->rotation_b,moby->rot);
+            qzero_nc((u8 *)vars+0x70);
+            if(vars->unk_8C!=-1) {
+                moby->position[2]=vars->unk_84-5.0f;
+                moby->rot[0]=math_random_float_range(-1.57079637f,1.57079637f);
+                moby->rot[1]=math_random_float_range(-1.57079637f,1.57079637f);
                 moby->state=1;
             } else {
-                STUB_printf(g_str_water_raft_debug,H(moby,0xB2),H(moby,0xAA));
+                STUB_printf(g_str_water_raft_debug,moby->uid,moby->oclass);
                 moby->state=2;
             }
         }
         break;
     case 1:
-        linked_moby=g_moby_l01_table+(I(vars,0x8C)<<8);
+        linked_moby=g_moby_l01_table+(vars->unk_8C<<8);
         if(!linked_moby || linked_moby[0x20]==0xFE || linked_moby[0x20]==0xFD) moby->state=2;
         break;
     case 2:
-        if(g_hero_state.mode==0 && *(u8 **)(HERO+0x33C)==moby) {
-            FastVecSub(relative,HERO+0x80,moby->position);
+        if(g_hero.air_frames==0 && g_hero.ground_moby==moby) {
+            FastVecSub(relative,g_hero.motion.pos,moby->position);
             slope_x=FastVecDot(relative,moby->rot_rows);
             slope_y=FastVecDot(relative,moby->rot_rows[1]);
             tilt_scale=g_raft_tilt_scale;
             pitch=-tilt_scale*slope_y;
-            *(Quad *)oldAngle=*(Quad *)(vars+0x60);
+            *(Quad *)oldAngle=*(Quad *)vars->rotation_b;
             *(Quad *)oldPos=*(Quad *)moby->position;
             scale=tilt_scale*slope_x;
-            math_approach_with_velocity(vars+0x60,pitch,vars+0x70,g_raft_tilt_approach_accel,g_raft_tilt_approach_max_speed,g_raft_tilt_approach_damping,0);
-            math_approach_with_velocity(vars+0x64,scale,vars+0x74,g_raft_tilt_approach_accel,g_raft_tilt_approach_max_speed,g_raft_tilt_approach_damping,0);
-            mat_transform_offset_two_matrices(HERO+0x80,move,moby->position,oldAngle,vars+0x60);
-            FastVecSub(HERO+0x100,move,HERO+0x80);
-            F(HERO,0x108)+=F(moby,0x18)-oldPos[2];
+            math_approach_with_velocity(vars->rotation_b,pitch,(u8 *)vars+0x70,g_raft_tilt_approach_accel,g_raft_tilt_approach_max_speed,g_raft_tilt_approach_damping,0);
+            math_approach_with_velocity(&vars->rotation_b[1],scale,(u8 *)vars+0x74,g_raft_tilt_approach_accel,g_raft_tilt_approach_max_speed,g_raft_tilt_approach_damping,0);
+            mat_transform_offset_two_matrices(g_hero.motion.pos,move,moby->position,oldAngle,vars->rotation_b);
+            FastVecSub(g_hero.motion.platform_delta,move,g_hero.motion.pos);
+            g_hero.motion.platform_delta[2]+=moby->position[2]-oldPos[2];
         } else {
             speed=g_raft_speed;
-            step=(F(vars,0x84)-F(moby,0x18))*0.016666668f;
-            F(moby,0x18)=F(moby,0x18)+speed*step;
-            if(F(moby,0x18)<F(vars,0x84)-2.0f) F(moby,0x18)+=speed*0.016666668f;
+            step=(vars->unk_84-moby->position[2])*0.016666668f;
+            moby->position[2]=moby->position[2]+speed*step;
+            if(moby->position[2]<vars->unk_84-2.0f) moby->position[2]+=speed*0.016666668f;
             else {
-                math_approach_with_velocity(vars+0x60,0.0f,vars+0x70,g_raft_level_approach_accel,g_raft_level_approach_max_speed,g_raft_level_approach_damping,0);
-                math_approach_with_velocity(vars+0x64,0.0f,vars+0x74,g_raft_level_approach_accel,g_raft_level_approach_max_speed,g_raft_level_approach_damping,0);
+                math_approach_with_velocity(vars->rotation_b,0.0f,(u8 *)vars+0x70,g_raft_level_approach_accel,g_raft_level_approach_max_speed,g_raft_level_approach_damping,0);
+                math_approach_with_velocity(&vars->rotation_b[1],0.0f,(u8 *)vars+0x74,g_raft_level_approach_accel,g_raft_level_approach_max_speed,g_raft_level_approach_damping,0);
             }
-            if(F(moby,0x18)>F(vars,0x84)) F(moby,0x18)=F(vars,0x84);
-            if(previous<height-g_raft_water_splash_margin && F(moby,0x18)>=height-g_raft_water_splash_margin && !I(vars,0xA0)) {
+            if(moby->position[2]>vars->unk_84) moby->position[2]=vars->unk_84;
+            if(previous<height-g_raft_water_splash_margin && moby->position[2]>=height-g_raft_water_splash_margin && !vars->unk_A0) {
                 PlayMobySound(0,0,moby);
-                I(vars,0xA0)=1;
+                vars->unk_A0=1;
             }
         }
-        moby_scale_owner_words_by_angles(moby,vars+0x90,vars+0x94,0.0200712885708f,0.00727220624685f,0.00901753548533f);
-        F(moby,0xF0)=FastAddRotations(F(vars,0x60),F(moby,0xF0));
-        F(moby,0xF4)=FastAddRotations(F(vars,0x64),F(moby,0xF4));
+        moby_scale_owner_words_by_angles(moby,(u8 *)vars+0x90,(u8 *)vars+0x94,0.0200712885708f,0.00727220624685f,0.00901753548533f);
+        moby->rot[0]=FastAddRotations(vars->rotation_b[0],moby->rot[0]);
+        moby->rot[1]=FastAddRotations(vars->rotation_b[1],moby->rot[1]);
         FastVecAdd(delta,delta,moby->position);
-        mat_combine_and_store(vars+0x20,delta,rotation,moby->rot);
+        mat_combine_and_store((u8 *)vars+0x20,delta,rotation,moby->rot);
         break;
     }
 }

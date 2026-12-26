@@ -2,6 +2,7 @@
 /* func_PAL_L00_0040E9F0, the PAL copy of func_L00_00409E48: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 300 becomes 250. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
@@ -81,7 +82,6 @@ typedef struct PlayerState {
     /* 0x2298 */ char pad2298[0x254];
     /* 0x24EC */ short orientation;
 } PlayerState;
-extern PlayerState g_hero_state;
 
 extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
 extern float g_camera_l00_position[4];    /* camera position */
@@ -119,7 +119,7 @@ char *aimed_projectile_spawn_pal(char *owner, void *position, char *target, void
             qzero(aim);
         }
 
-        if (g_hero_state.mode == 29) {
+        if (((PlayerState *)&g_hero)->mode == 29) {
             qcopy(projectile->forward, g_cam_follow_matrix[0]);
             qcopy(projectile->right, g_cam_follow_matrix[1]);
             qcopy(projectile->up, g_cam_follow_matrix[2]);
@@ -133,33 +133,33 @@ char *aimed_projectile_spawn_pal(char *owner, void *position, char *target, void
             if (target) {
                 FastVecSub(projectile->forward, aim, projectile->position);
                 vec_scale_to_length(projectile->forward, projectile->forward, 1.0f);
-                FastVecCross(projectile->right, projectile->forward, g_hero_state.object + 0xe0);
+                FastVecCross(projectile->right, projectile->forward, ((PlayerState *)&g_hero)->object + 0xe0);
                 vec_scale_to_length(projectile->right, projectile->right, 1.0f);
                 FastVecCross(projectile->up, projectile->right, projectile->forward);
             } else {
                 FastVecScale(trace_end, g_cam_follow_matrix[0], 30.0f);
                 FastVecAdd(trace_end, g_camera_l00_position, trace_end);
-                if (CollLine(g_camera_l00_position, trace_end, 0, g_hero_state.object, 0))
+                if (CollLine(g_camera_l00_position, trace_end, 0, ((PlayerState *)&g_hero)->object, 0))
                     qcopy(trace_end, g_hero_l00_position);
                 FastVecSub(trace_direction, trace_end, projectile->position);
                 vec_scale_to_length(projectile->forward, trace_direction, 1.0f);
-                FastVecCross(projectile->right, projectile->forward, g_hero_state.object + 0xe0);
+                FastVecCross(projectile->right, projectile->forward, ((PlayerState *)&g_hero)->object + 0xe0);
                 vec_scale_to_length(projectile->right, projectile->right, 1.0f);
                 FastVecCross(projectile->up, projectile->right, projectile->forward);
             }
-        } else if (g_hero_state.orientation == 1) {
+        } else if (((PlayerState *)&g_hero)->orientation == 1) {
             vec_scale_to_length(projectile->forward, owner + 0xd0, -1.0f);
             FastVecScale(projectile->right, owner + 0xc0, -1.0f);
             qcopy(projectile->up, owner + 0xe0);
         } else if (target) {
             FastVecSub(projectile->forward, aim, projectile->position);
             vec_scale_to_length(projectile->forward, projectile->forward, 1.0f);
-            FastVecCross(projectile->right, projectile->forward, g_hero_state.object + 0xe0);
+            FastVecCross(projectile->right, projectile->forward, ((PlayerState *)&g_hero)->object + 0xe0);
             vec_scale_to_length(projectile->right, projectile->right, 1.0f);
             FastVecCross(projectile->up, projectile->right, projectile->forward);
         } else {
-            qcopy(projectile->forward, g_hero_state.forward);
-            FastVecCross(projectile->right, projectile->forward, g_hero_state.up);
+            qcopy(projectile->forward, ((PlayerState *)&g_hero)->forward);
+            FastVecCross(projectile->right, projectile->forward, ((PlayerState *)&g_hero)->up);
             vec_scale_to_length(projectile->right, projectile->right, 1.0f);
             FastVecCross(projectile->up, projectile->right, projectile->forward);
         }
@@ -198,7 +198,7 @@ char *aimed_projectile_spawn_pal(char *owner, void *position, char *target, void
         /* Trace from the owner (at the spawn height) to the spawn point. */
         *(Quadword *)offset = *(Quadword *)(owner + 0x10);
         offset[2] = ((float *)position)[2];
-        if (CollLine(offset, position, 0, g_hero_state.object, 0)) {
+        if (CollLine(offset, position, 0, ((PlayerState *)&g_hero)->object, 0)) {
             projectile->hit = 1;
             qcopy(projectile->position, g_hero_l00_position);
         }

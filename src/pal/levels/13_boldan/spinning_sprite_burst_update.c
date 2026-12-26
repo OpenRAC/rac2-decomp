@@ -34,7 +34,7 @@ void spinning_sprite_burst_update_pal(Moby *obj)
     case 1:
         if (moby_get_hit(obj, 0x04010000, 0) != 0 && *rec == 0)
             moby_set_state(obj, 2, -1);
-        obj->hit_slot = 0xFF;
+        obj->hit_slot = MOBY_NO_HIT;
         return;
     case 2:
         PlayMobySound(0, 0, obj);

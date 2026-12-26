@@ -18,11 +18,6 @@ typedef struct {
     int flag;
     char pad24[0xC];
 } Hit;
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
-#define H(p,o) (*(short *)((char *)(p)+(o)))
 typedef struct { int active; unsigned char type; char pad[0x47]; short map; char pad2[0x92]; } Weapon1271;
 typedef struct { float cost,a; int frames; float b; } Effect1271;
 typedef struct { int timer,color,alpha; float zero,a,b; char *object; int state,owner,active; char pad[8]; } Slot1271;
@@ -76,10 +71,10 @@ int weapon_start_health_drain_pal(Moby *object,int id,int owner)
     if(!(g_movie_seen_flags[mapped]&mask)) return 1;
     mode=IsEffect1271(mapped) || IsEffect3_1271(mapped);
     {
-        if(H(P(object,0x24),0x46)!=5) return 1;
+        if(object->pclass->type!=5) return 1;
         if(!(object->flags&0x1000)) return 1;
         if((signed char)object->state<0) return 1;
-        if(!I(object,0x98)) return 1;
+        if(!object->collision) return 1;
         {
             float *health=moby_get_private_value_0(object);
             if(!health || *health<=0.0f) return 1;
@@ -99,8 +94,8 @@ int weapon_start_health_drain_pal(Moby *object,int id,int owner)
                     {
                     int colored=0;
                     if(*(unsigned short *)(slot->object+0x34)&0x20) {
-                        char *tint=P(P(slot->object,0x68),0x10);
-                        if(tint && H(tint,0)) {r=B(tint,4);g=B(tint,5);b=B(tint,6);colored=1;}
+                        char *tint=*(char **)((u8 *)*(char **)((u8 *)slot->object + 0x68) + 0x10);
+                        if(tint && *(short *)((u8 *)tint + 0)) {r=*(unsigned char *)((u8 *)tint + 4);g=*(unsigned char *)((u8 *)tint + 5);b=*(unsigned char *)((u8 *)tint + 6);colored=1;}
                     }
                     if(!colored) get_moby_color(slot->object,&r,&g,&b);
                     }

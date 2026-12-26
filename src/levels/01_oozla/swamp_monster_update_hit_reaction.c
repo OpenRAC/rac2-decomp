@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct {
     char pad0[24];
@@ -38,7 +39,6 @@ extern char *g_swamp_patrol_positions __attribute__((sda));
 extern float g_swamp_monster_hit_angle __attribute__((sda));
 extern float g_swamp_monster_hit_value_a __attribute__((sda));
 extern float g_swamp_monster_hit_value_b __attribute__((sda));
-extern char g_hero_position[];
 
 /* Handles damage taken by the Swamp Monster II and moves its linked parts with it. */
 void swamp_monster_update_hit_reaction(C0obj *moby)
@@ -79,7 +79,7 @@ void swamp_monster_update_hit_reaction(C0obj *moby)
     weapon_select_aim_target(moby, vars->f2f0, 0, 0, 0.0f, 0.0f);
     if (*(char **)((char *)vars + 0x2e4)) {
         FastVecSub(*(char **)((char *)vars + 0x2e4) + 0x20,
-                     (char *)moby + 0x10, g_hero_position);
+                     (char *)moby + 0x10, g_hero.motion.pos);
         (*(char **)((char *)vars + 0x2e4))[0x1f] = 1;
         *(float *)(*(char **)((char *)vars + 0x2e4) + 0x10) =
             g_swamp_monster_hit_angle * 0.017453294f;
@@ -91,7 +91,7 @@ void swamp_monster_update_hit_reaction(C0obj *moby)
             *(int *)(*(char **)((char *)vars + 0x2e4) + 0x34) = 3;
         }
     }
-    if (*(float *)(g_hero_position + 8) < moby->f18 + 20.0f &&
+    if (g_hero.motion.pos[2] < moby->f18 + 20.0f &&
         (unsigned)(moby->f95 - 2) < 5) {
         hud_start_overlay(2, 0, vars->f20 / IntToFloat(vars->f24));
     }

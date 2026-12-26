@@ -41,7 +41,7 @@ void moby_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
     float angle, x, y, duration;
     vec_clear_128(offset);
     ones=0; fives=0; twenties=0; fifties=0; hundreds=0; fivehundreds=0; thousands=0;
-    if (!(flags & 32) && (unsigned char)(s8)object->mission != 255 &&
+    if (!(flags & 32) && (unsigned char)(s8)object->mission != MISSION_NONE &&
         (unsigned int)((u16)object->oclass-500) >= 41)
         {
             unsigned int index=(unsigned char)(s8)object->mission;

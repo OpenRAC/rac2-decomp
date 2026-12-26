@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyExplodeVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+} MobyExplodeVars;
+
 typedef struct {
     float direction[4];
     void *attacker;
@@ -24,7 +31,7 @@ extern int coll_process_hit(void *, int, int, void *, float);
 /* Makes an explosion: hurts every living object in the level except a few excluded ones, then plays the blast effect (PAL). */
 void moby_explode_damage_nearby_pal(Moby *object)
 {
-    unsigned char *state = object->pvars;
+    MobyExplodeVars *state = object->pvars;
     int i;
     Moby *target;
     Impact impact;
@@ -39,12 +46,12 @@ void moby_explode_damage_nearby_pal(Moby *object)
     impact.mode = 2;
     impact.object_class = (u16)object->oclass;
     for (i = 0; (target = g_target_l05_list[i]) != 0; i++) {
-        if (target->in_view != 0 && target != 0 && target->state != 0xFE &&
-            target->state != 0xFD && target->oclass != 0xCBE &&
+        if (target->in_view != 0 && target != 0 && target->state != MOBY_FREE &&
+            target->state != MOBY_DELETED && target->oclass != 0xCBE &&
             target->oclass != 0x110A)
             QueueMobyImpact(target, &impact);
     }
     part_spawn_limited_blast_pal(object->position, object, 0, 50, 30, 30, 30, 40,
                       1, 1, 1, 1, 67, 4.0f);
-    coll_process_hit(object->position, 1, *(int *)(state + 0x20), &impact, g_moby_explode_damage_radius);
+    coll_process_hit(object->position, 1, state->unk_20, &impact, g_moby_explode_damage_radius);
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/maktar_nebula_arena.h"
 
 
 extern void arena_draw_menu_help_prompts(char *, int);
@@ -54,7 +55,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
 void arena_draw_info_panel(Moby *actor) {
     char rect[0x20];
     char lineBuf[0x70];
-    char *state;
+    MaktarNebulaArenaVars *state;
     char *text;
     char *msg;
     float x, scale, half;
@@ -76,13 +77,13 @@ void arena_draw_info_panel(Moby *actor) {
     boxHeight = scaled_coord(g_arena_info_large_box_height, scale, half, one);
     FontSetWindow(rect, boxX, boxY, g_arena_info_window_left, g_arena_info_window_right, g_arena_info_large_window_height, boxHeight,
                   g_arena_info_text_color, 3);
-    if (*(s16 *)(state + 0x118) == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
+    if (state->unk_118 == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
         text = (char *)GetLocalizedString(0x2F46);
         text_draw_window_large(rect, g_arena_info_large_window_id, text, func_001157AC(text));
     } else {
         text = (char *)GetLocalizedString(0x2F62);
         msg = (char *)GetLocalizedString(0x2F5E);
-        sprintf(lineBuf, g_str_arena_panel_format, text, *(int *)(state + 0x110), msg);
+        sprintf(lineBuf, g_str_arena_panel_format, text, state->unk_110, msg);
         text_draw_window_large(rect, g_arena_info_large_window_id, lineBuf, func_001157AC(lineBuf));
     }
     text = (char *)GetLocalizedString(0x2F47);

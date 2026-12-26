@@ -41,7 +41,7 @@ char *CreateTargetedMovingEffect(char *pos, Moby *parent, char *target, float sc
     if (object) {
         state = object->pvars;
         object->update_dist = 255;
-        object->flags = 256;
+        object->flags = MOBY_OWN_MATRIX;
         object->draw_dist = 255;
         object->in_view = 1;
         object->parent = parent;
@@ -72,7 +72,7 @@ char *CreateTargetedMovingEffect(char *pos, Moby *parent, char *target, float sc
         lifetime /= speed;
         *(int *)(state + 0x38) = ref_L00_003E2180_12(lifetime);
         *(float *)(state + 0x3c) = 1.0f / ref_L00_003E2180_13(*(int *)(state + 0x38));
-        object->scale = *(float *)(object->pclass + 0x24) * 6.0f;
+        object->scale = object->pclass->scale * 6.0f;
         object->state = 0;
         *(char **)(state + 0x1c) = target;
         if (target) {

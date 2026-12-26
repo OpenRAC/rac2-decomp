@@ -130,7 +130,7 @@ void dobbo_wandering_init_vars_pal(Moby *obj)
     qcopy((char *)rec + 0x300, obj->position);
     size = math_random_float_range(1.0f, 1.333f);
     rec->f_344 = size;
-    obj->scale = *(float *)(obj->pclass + 0x24) * size;
+    obj->scale = obj->pclass->scale * size;
     rec->f_48 = FloatToInt(15.0f);
     rec->f_4A = FloatToInt(4.0f);
     count = 3;
@@ -162,5 +162,5 @@ void dobbo_wandering_init_vars_pal(Moby *obj)
     if (obj->next_seq != 0)
         anim_start_blended_pal(obj, 0, 0, 0);
     obj->ray_collision = 0xC;
-    obj->flags |= 0x1000;
+    obj->flags |= MOBY_IS_TARGET;
 }

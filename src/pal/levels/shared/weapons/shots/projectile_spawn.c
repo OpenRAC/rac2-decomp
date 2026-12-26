@@ -1,6 +1,7 @@
 /* func_PAL_L09_003B20E8, the PAL copy of func_L09_003AE8C8: the same C, where scale func_00283CF0(ticks). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L09_003B20E8 needs -g (its divisions keep their two-nop hazard pairs). */
 
@@ -19,7 +20,6 @@ typedef struct {
     int a, b;
 } ProjectileState;
 
-extern char g_hero_state_block[];
 extern float g_projectile_spawn_factor __attribute__((sda));
 extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -43,13 +43,13 @@ char *projectile_l09_spawn_pal(void *pos, char *owner, float f, float range, flo
         ProjectileState *st = obj->pvars;
 
         obj->update_dist = 255;
-        obj->flags = 256;
+        obj->flags = MOBY_OWN_MATRIX;
         obj->state = 0;
         qcopy(&st->direction, dir);
         qcopy(obj->position, pos);
         st->range = range;
         qcopy(obj->rot_rows, &st->direction);
-        FastVecCross(obj->rot_rows[1], obj->rot_rows, g_hero_state_block);
+        FastVecCross(obj->rot_rows[1], obj->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], -1.0f);
         FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows);
         length = FastVecLength(dir);
@@ -63,7 +63,7 @@ char *projectile_l09_spawn_pal(void *pos, char *owner, float f, float range, flo
         st->b = b;
         st->inverse_ticks = 1.0f / length;
         st->c = c;
-        obj->scale = *(float *)(obj->pclass + 0x24) * factor;
+        obj->scale = obj->pclass->scale * factor;
         obj->state = 0;
         st->d = d;
         projectile_init_direction(obj);

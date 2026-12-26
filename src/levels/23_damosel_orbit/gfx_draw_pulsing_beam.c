@@ -4,6 +4,15 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselGfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x2A0];
+    /* 0x2A0 */ void *unk_2A0;
+    /* 0x2A4 */ u8 pad_2A4[0x114];
+    /* 0x3B8 */ f32 level;
+    /* 0x3BC */ s16 unk_3BC;
+} DamoselGfxDrawVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern float g_beam_width __attribute__((sda));
@@ -41,7 +50,7 @@ void gfx_draw_pulsing_beam(Moby *moby) {
     TI128 end_point;
     TI128 start_point;
     char packet[0x90] __attribute__((aligned(16)));
-    char *vars = moby->pvars;
+    DamoselGfxDrawVars *vars = moby->pvars;
     TI128 *start_ptr;
     TI128 *forward_ptr;
     char *moby_pos;
@@ -54,28 +63,28 @@ void gfx_draw_pulsing_beam(Moby *moby) {
     float zero;
     long long gif_bits;
 
-    if (*(short *)(vars + 0x3BC) > 0) {
-        level = *(float *)(vars + 0x3B8) + math_random_float_range(g_beam_level_noise_min, g_beam_level_noise_max);
+    if (vars->unk_3BC > 0) {
+        level = vars->level + math_random_float_range(g_beam_level_noise_min, g_beam_level_noise_max);
         limit = g_beam_level_limit_alt;
-        *(float *)(vars + 0x3B8) = level;
+        vars->level = level;
         if (limit < level) {
-            *(float *)(vars + 0x3B8) = limit;
-            *(short *)(vars + 0x3BC) = -1;
+            vars->level = limit;
+            vars->unk_3BC = -1;
         }
     } else {
-        level = *(float *)(vars + 0x3B8) - math_random_float_range(g_beam_level_noise_min, g_beam_level_noise_max);
+        level = vars->level - math_random_float_range(g_beam_level_noise_min, g_beam_level_noise_max);
         limit = (float)g_beam_level_limit;
-        *(float *)(vars + 0x3B8) = level;
+        vars->level = level;
         if (level < limit) {
-            *(float *)(vars + 0x3B8) = limit;
-            *(short *)(vars + 0x3BC) = 1;
+            vars->level = limit;
+            vars->unk_3BC = 1;
         }
     }
     start_ptr = &start_point;
     width = g_beam_width;
     qcopy(start_ptr, moby->position);
     moby_pos = moby->position;
-    FastVecSub(&end_point, *(char **)(vars + 0x2A0) + 0x10, moby_pos);
+    FastVecSub(&end_point, ((char *)vars->unk_2A0) + 0x10, moby_pos);
     FastVecScale(&end_point, &end_point, g_beam_end_scale);
     FastVecAdd(&end_point, &end_point, start_ptr);
     moby_forward = moby->rot_rows[2];
@@ -105,7 +114,7 @@ void gfx_draw_pulsing_beam(Moby *moby) {
     gif_bits |= (long long)g_beam_gif_bits_a << 2;
     gif_bits |= (long long)g_beam_gif_bits_b << 4;
     gif_bits |= (long long)g_beam_gif_bits_c << 6;
-    gif_bits |= (long long)(int)*(float *)(vars + 0x3B8) << 32;
+    gif_bits |= (long long)(int)vars->level << 32;
     *(int *)(packet + 0x54) = 0;
     *(float *)(packet + 0x5C) = 1.0f;
     *(int *)(packet + 0x50) = 0;

@@ -1,9 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; TI128 q[0x260]; } Hero;
-extern char g_hero_state[];
 
 typedef struct {
     u8 pad00[0x10];
@@ -41,6 +40,6 @@ void vehicle_compute_height_limits(Ent *entry)
     }
     if (mount->f1B0 < mount->f1D4) mount->f1B0 = mount->f1D4;
     floor_top = mount->f1B0 + 1.7f;
-    hero = ((Hero *)g_hero_state)->f[0x88 / 4] + 0.1f;
+    hero = g_hero.motion.pos[2] + 0.1f;
     mount->f1B4 = floor_top > hero ? floor_top : hero;
 }

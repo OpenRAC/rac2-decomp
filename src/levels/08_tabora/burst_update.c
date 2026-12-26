@@ -36,7 +36,7 @@ void burst_update(Moby *obj)
             if (*(int *)vars == 0)
                 moby_set_state(obj, 2, -1);
         }
-        obj->hit_slot = 0xFF;
+        obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         *(TI128 *)vec = 0;

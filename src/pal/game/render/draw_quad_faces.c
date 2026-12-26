@@ -4,7 +4,14 @@
  * values fix the order and bucket count of the PRE expressions, which sets the two spill slots. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include <stddef.h>
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawQuadFacesVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ f32 unk_14;
+} DrawQuadFacesVars;
 
 typedef struct {
     float x;
@@ -25,10 +32,6 @@ typedef struct {
     RenderVec matrix[4];
 } RenderPacket;
 
-typedef struct {
-    char pad_000[0xE0];
-    RenderVec pos;
-} HeroPosBlock;
 
 extern void FastVecSub(void *, const void *, const void *);
 extern void vec_scale_to_length(void *, const void *, float);
@@ -42,7 +45,6 @@ extern void draw_world_quad(void *, void *, int);
 extern void moby_get_facing_direction(void *, void *);
 
 extern RenderVec g_camera_eye_state;
-extern HeroPosBlock g_hero_state;
 extern long long g_screen_fade_texture_desc;
 extern int g_quad_packet_tag_bits_base __attribute__((sda));
 extern int g_quad_packet_tag_bits_mid_a __attribute__((sda));
@@ -75,7 +77,7 @@ void DrawQuadFaces_pal(Moby *object)
     RenderPacket packet;
     RenderVec up;
     RenderVec difference;
-    char *state;
+    DrawQuadFacesVars *state;
     int face;
     int corner = 0;
     FaceCorner *quad = 0;
@@ -92,16 +94,16 @@ void DrawQuadFaces_pal(Moby *object)
     packet.tag[3] |= (long long)g_quad_packet_tag_bits_high << 32;
     packet.tag[0] = 0;
 
-    moby_get_facing_direction(&g_hero_state.pos, &up);
-    FastVecSub(&difference, &g_camera_eye_state, &g_hero_state.pos);
+    moby_get_facing_direction((RenderVec *)g_hero.motion.body_center, &up);
+    FastVecSub(&difference, &g_camera_eye_state, (RenderVec *)g_hero.motion.body_center);
     vec_scale_to_length(&packet.matrix[0], &difference, 1.0f);
     FastVecCross(&packet.matrix[1], &packet.matrix[0], &up);
     vec_scale_to_length(&packet.matrix[1], &packet.matrix[1], 1.0f);
     FastVecCross(&packet.matrix[2], &packet.matrix[1], &packet.matrix[0]);
     vec_scale_to_length(&difference, &difference, 2.0f);
-    packet.matrix[3].x = g_hero_state.pos.x + difference.x;
-    packet.matrix[3].y = g_hero_state.pos.y + difference.y;
-    packet.matrix[3].z = g_hero_state.pos.z + difference.z;
+    packet.matrix[3].x = g_hero.motion.body_center[0] + difference.x;
+    packet.matrix[3].y = g_hero.motion.body_center[1] + difference.y;
+    packet.matrix[3].z = g_hero.motion.body_center[2] + difference.z;
     packet.matrix[3].w = 1.0f;
 
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = g_quad_packet_color;
@@ -119,7 +121,7 @@ void DrawQuadFaces_pal(Moby *object)
             for (corner = 0; corner < 4; corner++) {
                 int index = quad[corner].uv;
 
-                FastVecScale(&packet.vertex[corner], &g_distortion_quad_vertices[quad[corner].vertex], *(float *)(state + 0x14) * 4.0f);
+                FastVecScale(&packet.vertex[corner], &g_distortion_quad_vertices[quad[corner].vertex], state->unk_14 * 4.0f);
                 transform_vector(&packet.vertex[corner], &packet.vertex[corner], packet.matrix);
                 gfx_world_to_screen_unit(&packet.vertex[corner], &packet.uv[corner].u, &packet.uv[corner].v);
                 *(float *)u += FastCos(g_blast_uv_angles[index].u) * 0.01f;

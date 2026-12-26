@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BreakableObjectVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 timer;
+} BreakableObjectVars;
+
 extern s32 g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern s32 D_L01_001AEC38_1 __asm__("D_L01_001AEC38");
 extern s32 g_breakable_count SDATA(D_L01_001B3468);
@@ -27,7 +33,7 @@ typedef struct { char pad0[0x31]; u8 active; u16 pad32; u16 flags; char pad36[0x
    still around. */
 void breakable_object_update_basic(Moby *obj)
 {
-    char *vars = obj->pvars;
+    BreakableObjectVars *vars = obj->pvars;
 
     switch (obj->state) {
     case 0:
@@ -40,7 +46,7 @@ void breakable_object_update_basic(Moby *obj)
             g_oozla_intro_timer = D_L01_001AEC38_1 - 1;
             moby_set_state(obj, 2, -1);
         }
-        obj->hit_slot = 0xFF;
+        obj->hit_slot = MOBY_NO_HIT;
         return;
     case 2:
         if (obj->in_view != 0 && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f && g_breakable_count < g_breakable_active_limit)
@@ -60,10 +66,10 @@ void breakable_object_update_basic(Moby *obj)
             retiring->target = 0;
             count = D_L01_001B3468_1;
             retiring->flags = flags | 1;
-            *(int *)(vars + 4) = 0x78;
+            vars->timer = 0x78;
             D_L01_001B3468_1 = count + 1;
         }
-        if (fast_dec_word_timer(vars + 4) != 0) {
+        if (fast_dec_word_timer((char *)vars + 4) != 0) {
             g_breakable_count = g_breakable_count - 1;
             DeleteMoby(obj);
         }

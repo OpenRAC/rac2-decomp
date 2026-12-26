@@ -23,6 +23,6 @@ void moby_init_first_frame_pal(char *object)
     o->state = 1;
     vars[6] = -1;
 
-    o->scale = *(float *)((int)o->pclass + 36) * 0.8f;
+    o->scale = *(float *)((int)((u8 *)o->pclass) + 36) * 0.8f;
 }
 

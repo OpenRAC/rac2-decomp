@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/joba_arena.h"
 
 extern unsigned char g_game_flag_table[0x100];
 
@@ -11,12 +13,7 @@ extern unsigned char g_item_enabled_flags __attribute__((sda));
 
 extern int g_scene_trigger_flag;
 
-typedef struct {
-    char pad0[0x22C8];
-    int w22C8;
-} Hero;
 
-extern Hero g_hero_state;
 
 extern int arena_get_challenge_flag_index(int);
 
@@ -47,26 +44,26 @@ extern int MemcardSave(int, int);
    with the once-only byte clear it sets it, starts func_002E5E58 and raises D_001A903C. */
 /* Starts the scene that follows a finished challenge and records that the challenge was done. */
 void arena_start_challenge_result_scene(Moby *obj, int challengeIndex) {
-    char *state = obj->pvars;
+    JobaArenaVars *state = obj->pvars;
     int saved;
     int score;
 
     if (challengeIndex == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] == 0) {
-        saved = g_hero_state.w22C8;
+        saved = g_hero.pending_item[0];
         arena_queue_voice_line(obj, 1);
         help_unlock_entry(0x13);
         moby_handle_request_slot_state(0x13);
-        g_hero_state.w22C8 = saved;
+        g_hero.pending_item[0] = saved;
     } else if (challengeIndex == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] == 0) {
-        saved = g_hero_state.w22C8;
+        saved = g_hero.pending_item[0];
         arena_queue_voice_line(obj, 3);
         help_unlock_entry(0x33);
-        g_hero_state.w22C8 = saved;
+        g_hero.pending_item[0] = saved;
     } else {
         arena_queue_voice_line(obj, math_random_int_below(2) + 0x1E);
         g_challenge_score_words[1] = g_challenge_score_words[1] + moby_compute_scaled_entry_value_shifted(challengeIndex);
         score = moby_compute_scaled_entry_value(challengeIndex);
-        *(int *)(state + 0x1E0) = score;
+        *(int *)((char *)state + 0x1E0) = score;
         g_player_bolts = g_player_bolts + score;
         module_l00_call_handler_with_arg_4(0x168);
     }

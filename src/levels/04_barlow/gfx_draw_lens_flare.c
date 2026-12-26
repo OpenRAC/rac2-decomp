@@ -1,7 +1,49 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowEnemyTurnVars {
+    /* 0x00 */ u8 pad_00[0x250];
+    /* 0x250 */ void *target;
+    /* 0x254 */ u8 pad_254[0x74];
+    /* 0x2C8 */ f32 angle;
+} BarlowEnemyTurnVars;
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowLinkedPartVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0x26C];
+    /* 0x290 */ void *unk_290;
+} BarlowLinkedPartVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowLinkedChildrenVars {
+    /* 0x00 */ u8 pad_00[0x288];
+    /* 0x288 */ void *child_288;
+    /* 0x28C */ u8 pad_28C[0x4];
+    /* 0x290 */ void *child_290;
+    /* 0x294 */ u8 pad_294[0x18];
+    /* 0x2AC */ void *child_2AC;
+} BarlowLinkedChildrenVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowEnemyWalkVars {
+    /* 0x00 */ u8 pad_00[0x28C];
+    /* 0x28C */ f32 brake;
+    /* 0x290 */ u8 pad_290[0x2B0];
+    /* 0x540 */ s32 collision;
+    /* 0x544 */ u8 pad_544[0x14];
+    /* 0x558 */ f32 unk_558;
+    /* 0x55C */ s32 unk_55C;
+} BarlowEnemyWalkVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowItemPickupVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} BarlowItemPickupVars;
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
@@ -23,7 +65,6 @@ extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_game_flag_table[];
 extern s32 g_game_tick_counter[] __attribute__((sda));
 extern u8 *g_linked_record_table[] __attribute__((sda));
-extern u8 g_hero_position[];
 extern void func_2DFC18(void *a0, void *a1, s32 a2, s32 a3);
 extern s32 func_342228(void *a0, void *a1);
 
@@ -149,8 +190,7 @@ void barlow_lift_update(Moby *object) {
         }
     }
 }
-struct BarlowEntry { u8 bytes[256]; };
-extern u8 g_hero_position[];
+typedef struct BarlowEntry { u8 bytes[256]; } BarlowEntry;
 extern u16 *g_moby_l04_group_lists[];
 extern u8 g_str_linked_groups_debug_a[];
 extern u8 g_str_linked_groups_debug_b[];
@@ -163,21 +203,21 @@ void linked_groups_toggle(Moby *object) {
     int *data = object->pvars;
     int i;
     if (object->state == 0) {
-        if (IsPointInCuboid(g_hero_position, data[4]))
+        if (IsPointInCuboid(&g_hero.motion, data[4]))
             object->state = 1;
     }
     if (object->state == 1) {
         u16 *ids;
-        u8 *entry;
-        struct BarlowEntry *base;
+        Moby *entry;
+        BarlowEntry *base;
         for (i = 0; i < 4; i++) {
             if (g_moby_l04_group_lists[*(int *)((u32)data + (i << 2))] && moby_count_group_not_in_state(*(int *)((u32)data + (i << 2)), -1) >= 2) {
-                base = (struct BarlowEntry *)g_moby_l04_pool;
+                base = (BarlowEntry *)g_moby_l04_pool;
                 ids = g_moby_l04_group_lists[*(int *)((u32)data + (i << 2))];
                 do {
                     entry = base[*ids & 0x7FFF].bytes;
-                    *(u16 *)(entry + 0x34) |= 0x43;
-                    *(int *)(entry + 0x98) = 0;
+                    entry->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
+                    entry->collision = 0;
                 } while ((s16)*ids++ >= 0);
             }
         }
@@ -185,22 +225,22 @@ void linked_groups_toggle(Moby *object) {
         object->state = 2;
     }
     if (object->state == 2) {
-        if (!IsPointInCuboid(g_hero_position, data[4]))
+        if (!IsPointInCuboid(&g_hero.motion, data[4]))
             object->state = 3;
     }
     if (object->state == 3) {
         u16 *ids;
-        u8 *entry;
-        struct BarlowEntry *base;
+        Moby *entry;
+        BarlowEntry *base;
         for (i = 0; i < 4; i++) {
             if (g_moby_l04_group_lists[*(int *)((u32)data + (i << 2))] && moby_count_group_not_in_state(*(int *)((u32)data + (i << 2)), -1) >= 2) {
-                base = (struct BarlowEntry *)g_moby_l04_pool;
+                base = (BarlowEntry *)g_moby_l04_pool;
                 ids = g_moby_l04_group_lists[*(int *)((u32)data + (i << 2))];
                 do {
                     entry = base[*ids & 0x7FFF].bytes;
-                    *(u16 *)(entry + 0x34) &= ~0x41;
-                    *(int *)(entry + 0x98) = *(int *)(*(u8 **)(entry + 0x24) + 0x10);
-                    *(u16 *)(entry + 0x34) &= ~2;
+                    entry->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+                    entry->collision = entry->pclass->collision;
+                    entry->flags &= ~MOBY_NO_UPDATE;
                 } while ((s16)*ids++ >= 0);
             }
         }
@@ -292,17 +332,17 @@ extern f32 func_30FE40(f32 a, f32 b);
 /* Counts the object up, turns it towards the hero and keeps the turn inside
    a sixty degree limit, then hands the result to the frame helpers. */
 void enemy_turn_toward_hero(Moby *object) {
-    u8 *vars = object->pvars;
+    BarlowEnemyTurnVars *vars = object->pvars;
     u8 *target;
     f32 angle, negLimit, deltaX, deltaY, limit;
 
-    func_340BB8(object, vars + 0x50);
-    func_30E9D8(vars + 0x2FC);
-    func_30EA08(vars + 0x302);
+    func_340BB8(object, (u8 *)vars + 0x50);
+    func_30E9D8((u8 *)vars + 0x2FC);
+    func_30EA08((u8 *)vars + 0x302);
     if (object->state_time <= 0xFFFE)
         object->state_time = object->state_time + 1;
     if (object->behavior == 2) {
-        target = *(u8 **)(vars + 0x250);
+        target = vars->target;
         deltaX = *(f32 *)(target + 0x10) - object->position[0];
         deltaY = *(f32 *)(target + 0x14) - object->position[1];
         limit = 1.047197699546814f;
@@ -317,27 +357,27 @@ void enemy_turn_toward_hero(Moby *object) {
         }
         if (object->flags & 0x8000)
             angle = -angle;
-        angle = func_30FE40(angle, *(f32 *)(vars + 0x2C8));
-        *(f32 *)(vars + 0x2C8) = angle;
+        angle = func_30FE40(angle, vars->angle);
+        vars->angle = angle;
         if (limit < angle) {
-            *(f32 *)(vars + 0x2C8) = limit;
+            vars->angle = limit;
         } else {
             negLimit = -limit;
             if (angle < negLimit)
-                *(f32 *)(vars + 0x2C8) = negLimit;
+                vars->angle = negLimit;
         }
     }
-    func_348708(object, vars + 0x260, 1, 1, 2.5f);
+    func_348708(object, (u8 *)vars + 0x260, 1, 1, 2.5f);
 }
 /* Defined in L04_0044D860-g8.c. */
 
 /* subtracts the sub-structure's field from the owner's timer and reports it */
 int linked_part_consume_timer(Moby *object) {
-    char *vars = object->pvars;
-    char *part = func_33E6B0(*(char **)(vars + 0x290), 0x10000, 0);
+    BarlowLinkedPartVars *vars = object->pvars;
+    char *part = func_33E6B0(vars->unk_290, 0x10000, 0);
 
     if (part != 0) {
-        *(f32 *)(vars + 0x20) -= *(f32 *)(part + 0x2C);
+        vars->unk_20 -= *(f32 *)(part + 0x2C);
         return 1;
     }
     return 0;
@@ -345,23 +385,23 @@ int linked_part_consume_timer(Moby *object) {
 
 /* Frees up to three linked child objects and clears the links to them. */
 void linked_children_free(Moby *object) {
-    char *vars = object->pvars;
+    BarlowLinkedChildrenVars *vars = object->pvars;
     void *child;
 
-    child = *(void **)(vars + 0x2AC);
+    child = vars->child_2AC;
     if (child != 0) {
         func_3317E8(child);
-        *(void **)(vars + 0x2AC) = 0;
+        vars->child_2AC = 0;
     }
-    child = *(void **)(vars + 0x288);
+    child = vars->child_288;
     if (child != 0) {
         func_3317E8(child);
-        *(void **)(vars + 0x288) = 0;
+        vars->child_288 = 0;
     }
-    child = *(void **)(vars + 0x290);
+    child = vars->child_290;
     if (child != 0) {
         func_3317E8(child);
-        *(void **)(vars + 0x290) = 0;
+        vars->child_290 = 0;
     }
 }
 /* Defined in L04_004502D0-g8.c. */
@@ -380,7 +420,7 @@ extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int
 int enemy_walk_toward_target(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];
     f32 angle, frameSpeed = 0.0f;
-    u8 *data = object->pvars;
+    BarlowEnemyWalkVars *data = object->pvars;
     int done = 0;
     f32 distance, acceleration;
     FastVecSub(delta, target, object->position);
@@ -388,29 +428,29 @@ int enemy_walk_toward_target(Moby *object, void *target, f32 desiredHeading, f32
     distance = FastVecLength(delta);
     acceleration = speed * 0.0008333333535119891f;
     if (stopDistance < distance) {
-        int collision = *(int *)(data + 0x540);
+        int collision = data->collision;
         angle = 0.0f;
-        ComputeRegionRouteHeading(object->position, target, &angle, data + 0x340, collision, data + 0x550, data + 0x554, margin, 0.4f);
-        math_approach_target_with_direction_mode(&object->rot[2], angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, data + 0x28C, 0);
+        ComputeRegionRouteHeading(object->position, target, &angle, (u8 *)data + 0x340, collision, (u8 *)data + 0x550, (u8 *)data + 0x554, margin, 0.4f);
+        math_approach_target_with_direction_mode(&object->rot[2], angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, &data->brake, 0);
         if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
-            math_step_value_toward_target(&frameSpeed, data + 0x558, distance, acceleration, acceleration, speed * 0.01666666753590107f);
+            math_step_value_toward_target(&frameSpeed, &data->unk_558, distance, acceleration, acceleration, speed * 0.01666666753590107f);
         } else {
-            *(f32 *)(data + 0x558) = 0.0f;
+            data->unk_558 = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, data + 0x28C, 0);
-        ApproachValue((f32 *)(data + 0x558), 0.0f, acceleration);
-        if (*(f32 *)(data + 0x558) == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
-            *(f32 *)(data + 0x28C) = 0.0f;
+        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, &data->brake, 0);
+        ApproachValue(&data->unk_558, 0.0f, acceleration);
+        if (data->unk_558 == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
+            data->brake = 0.0f;
             done = 1;
         }
     }
-    vec_scale_to_length(displacement, object->rot_rows, *(f32 *)(data + 0x558));
+    vec_scale_to_length(displacement, object->rot_rows, data->unk_558);
     FastVecAdd(destination, displacement, object->position);
     if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
-        *(int *)(data + 0x55C) += 1;
-    if (*(int *)(data + 0x55C) >= 30) {
-        *(int *)(data + 0x55C) = 0;
+        data->unk_55C += 1;
+    if (data->unk_55C >= 30) {
+        data->unk_55C = 0;
         done = 1;
     }
     return done;
@@ -463,11 +503,11 @@ void barlow_encounter_trigger_update(Moby *object) {
    func_3317E8. Later, once func_342228 accepts the hero position (D_00189EA0) for
    the object's volume and the item is still owned, sets the byte and does the same. */
 void barlow_item_pickup_trigger_update(Moby *object) {
-    u8 *vars = object->pvars;
+    BarlowItemPickupVars *vars = object->pvars;
     u8 *record;
     if (object->state == 0) {
         if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] == 0 && g_game_tick_counter[0] < 5) {
-            record = g_linked_record_table[0] + (*(s32 *)(vars + 4) << 7);
+            record = g_linked_record_table[0] + (vars->unk_04 << 7);
             func_2DFC18(record + 0x30, record + 0x70, 0, 1);
         } else if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] != 0) {
             func_3317E8(object);
@@ -478,7 +518,7 @@ void barlow_item_pickup_trigger_update(Moby *object) {
         object->update_dist = 0xFF;
     }
     if (object->state == 1) {
-        if (func_342228(g_hero_position, *(void **)vars) != 0) {
+        if (func_342228(&g_hero.motion, *(void **)vars) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
                 g_game_flag_table[0x12] = 1;
                 func_3317E8(object);

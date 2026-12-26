@@ -2,6 +2,22 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct HeroCheckVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ u8 pad_2C[0xC];
+    /* 0x38 */ s32 lock_mode;
+    /* 0x3C */ u8 pad_3C[0x8];
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ void *player;
+    /* 0x4C */ u8 pad_4C[0x8];
+    /* 0x54 */ s32 unk_54;
+} HeroCheckVars;
+
 extern float math_random_angle(void);
 extern float math_random_float_range(float angle, float speed);
 extern float FastCos(float angle);
@@ -54,7 +70,7 @@ extern int stub_empty_30(void);
 void hero_check_under_falling_object_pal(Moby *self)
 {
     unsigned char *target = g_hit_result[0];
-    char *state = self->pvars;
+    HeroCheckVars *state = self->pvars;
     Moby *object;
     unsigned char *obj_state;
     char *object_vars;
@@ -64,14 +80,14 @@ void hero_check_under_falling_object_pal(Moby *self)
     int mode;
 
     if (target == 0) {
-        if (*(int *)(state + 0x38) != 2)
+        if (state->lock_mode != 2)
             return;
     }
-    mode = *(int *)(state + 0x38);
+    mode = state->lock_mode;
     object = target;
     if (mode == 2)
-        object = *(unsigned char **)(state + 0x48);
-    if (*(short *)(object->pclass + 0x46) == 18) {
+        object = state->player;
+    if (object->pclass->type == 18) {
         obj_state = object->pvars;
         if (obj_state != 0) {
             if (*(short *)(obj_state + 0x16) == 0) {
@@ -79,11 +95,11 @@ void hero_check_under_falling_object_pal(Moby *self)
                 if (mode != 2)
                     SampleSurfaceHeightMap(surface_point, unused_hit, self->position[0], self->position[1], self->position[2]);
                 else
-                    SampleSurfaceHeightMap(surface_point, unused_hit, *(float *)(state + 0x20), *(float *)(state + 0x24), *(float *)(state + 0x28));
+                    SampleSurfaceHeightMap(surface_point, unused_hit, state->unk_20, state->unk_24, state->unk_28);
                 object_vars = object->pvars;
                 if (self->position[2] > surface_point[0] && *(float *)(object_vars + 0xC) == 0.0f) {
-                    *(unsigned char **)(state + 0x48) = object;
-                    *(int *)(state + 0x38) = 2;
+                    state->player = object;
+                    state->lock_mode = 2;
                     return;
                 }
                 if (obj_state[0x14] == 0) {
@@ -95,20 +111,20 @@ void hero_check_under_falling_object_pal(Moby *self)
                             if (*(short *)(music + 0x72) == 3 && *(short *)(music + 0x6C) < 6000)
                                 snd_resume_music_stream();
                         }
-                        if (object->group != 255)
+                        if (object->group != MOBY_NO_GROUP)
                             moby_set_byte_on_group(object->group, object->unk_BC);
                     }
                 }
-                *(int *)(state + 0x44) = 0;
+                state->unk_44 = 0;
             } else {
-                *(int *)(state + 0x44) = 1;
+                state->unk_44 = 1;
             }
         } else {
             STUB_printf(g_str_hero_under_falling_debug, object->oclass);
         }
-        *(int *)(state + 0x38) = 1;
+        state->lock_mode = 1;
     } else {
-        *(int *)(state + 0x38) = 0;
+        state->lock_mode = 0;
     }
 }
 

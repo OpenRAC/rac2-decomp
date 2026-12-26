@@ -2,6 +2,16 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct HrugisInitFlyingPieceVars {
+    /* 0x00 */ u8 pad_00[0x180];
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ u8 pad_184[0xE4];
+    /* 0x268 */ s32 unk_268;
+    /* 0x26C */ s32 unk_26C;
+} HrugisInitFlyingPieceVars;
+
 extern u8 *moby_get_motion_data(u8 *);
 extern f32 FastSin(f32);
 extern f32 FastCos(f32);
@@ -51,18 +61,18 @@ extern s32 g_current_map_index[] __attribute__((sda));
 
 /* Sets a flying piece up and places it at a random point around the current spot record (PAL copy of hrugis_init_flying_piece). */
 void hrugis_init_flying_piece_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    HrugisInitFlyingPieceVars *vars = moby->pvars;
     u8 *table;
     f32 radius, yaw, pitch;
 
     moby->state = 1;
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     *(s32 *)((u8 *)func_0037BA88(moby) + 0x148) = 10;
     func_0037CCB0(moby, 1);
     table = g_spot_record_table + *(s32 *)g_mission_state * 128;
-    *(s32 *)(vars + 0x26C) = -1;
-    *(f32 *)(vars + 0x180) = 10.0f;
-    *(s32 *)(vars + 0x268) = 0;
+    vars->unk_26C = -1;
+    vars->unk_180 = 10.0f;
+    vars->unk_268 = 0;
     moby->scale = 0.04f;
     radius = math_random_float_range(0.0f, *(f32 *)table);
     yaw = math_random_angle();

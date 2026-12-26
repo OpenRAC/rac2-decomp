@@ -1,11 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
 typedef float Mat3[12] __attribute__((aligned(16)));
 typedef float Mat4[16] __attribute__((aligned(16)));
-typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; TI128 q[0x260]; } Hero;
+typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; TI128 q[0x260]; } HeroView;
 
 typedef struct {
     float timer;          /* 0x00 */
@@ -41,11 +42,9 @@ typedef struct {
 
 typedef struct { u8 pad0[0x28]; int id; u8 pad2C[0x28]; float rate; u8 pad58[0x18]; float damage; u8 pad74[0x6C]; } WeaponEntry;
 
-extern u8 g_hero_state[];
 extern u8 g_pad_state[];
 extern u8 g_item_slot_to_record[];
 extern u8 g_hero_weapon_id_index NOT_SDA;
-extern float g_strip_axis[4] NOT_SDA;
 extern WeaponEntry g_weapon_l00_table[];
 extern u8 g_spread_weapon_rumble_waves[];
 extern u8 g_default_vector[] MACRO_ADDR;
@@ -130,10 +129,10 @@ void UpdateSpreadWeapon(Moby *self)
         if (FastDecTimer(&vars->cooldown_frames))
             self->state = 1;
     }
-    if (((Hero *)g_hero_state)->i[0x2294 / 4] == 1)
+    if (g_hero.state.current == HERO_STATE_LOOK)
         ref_L00_003D1D28_00(0x1D, 1);
     fast_dec_float_timer(vars);
-    if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x1D) {
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         u32 color;
         if (vars->timer > 0.0f && get_ammo(-1))
             color = 0x600000FF;
@@ -143,7 +142,7 @@ void UpdateSpreadWeapon(Moby *self)
     }
     if (vars->anim_frames != 0 && fast_dec_word_timer(&vars->anim_frames))
         cancel_hero_item_animation();
-    if (self->seq == self->next_seq && (self->anim_flags & 2))
+    if (self->seq == self->next_seq && (self->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(self, 1, 0, 2, 0);
     /* moby/state and turret/shot are copies, and large..none are named constants, that gcse's cprop folds back:
      * they keep the insn count and the PRE expression numbers that give retail's spill slots at 0x23C-0x270. */
@@ -156,15 +155,15 @@ void UpdateSpreadWeapon(Moby *self)
         int variant = 3;
         int none = 0;
         ready = 1;
-        if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x1D) {
-            if (fast_dec_word_timer(&((Hero *)g_hero_state)->i[0x2534 / 4]) == 0)
+        if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+            if (fast_dec_word_timer(&g_hero.weapon_cooldown) == 0)
                 ready = 0;
         } else {
-            ((Hero *)g_hero_state)->i[0x2534 / 4] = 0x28;
+            g_hero.weapon_cooldown = 0x28;
         }
-        if (self->state == 1 && ((Hero *)g_hero_state)->b[0x22BC] == 0 && vars->timer == 0.0f && ((Hero *)g_hero_state)->i[0x1240 / 4] >= 0x17 && ready) {
-            if ((((Hero *)g_pad_state)->i[0x1A0 / 4] & ((Hero *)g_hero_state)->i[0x1230 / 4]) && weapon_spend_ammo(-1, 1)) {
-                if (((Hero *)g_hero_state)->ptr[0x2290 / 4][0x43] == ((WeaponEntry *)((u8 *)g_weapon_l00_table + g_hero_weapon_id_index * 0xE0))->id || ((Hero *)g_hero_state)->i[0x229C / 4] != 0 || ((Hero *)g_hero_state)->h[0x24EC / 2] != 0) {
+        if (self->state == 1 && g_hero.item_use_locked == 0 && vars->timer == 0.0f && g_hero.items[0].ready_frames >= 0x17 && ready) {
+            if ((((HeroView *)g_pad_state)->i[0x1A0 / 4] & g_hero.items[0].button_mask) && weapon_spend_ammo(-1, 1)) {
+                if (g_hero.moby->next_seq == ((WeaponEntry *)((u8 *)g_weapon_l00_table + g_hero_weapon_id_index * 0xE0))->id || g_hero.state.control_mode != HERO_MODE_IDLE || g_hero.item_near_wall != 0) {
                     vars->strong_shake = 1;
                     vars->fire_delay = g_effect_state_param_a;
                 } else {
@@ -187,10 +186,10 @@ void UpdateSpreadWeapon(Moby *self)
                 vars->t44 = g_effect_timer_limit_b;
                 vars->f48 = 1.0f / IntToFloat(vars->t44);
                 vars->t44 += 2;
-            } else if (((Hero *)g_pad_state)->i[0x1A4 / 4] & ((Hero *)g_hero_state)->i[0x1230 / 4]) {
+            } else if (((HeroView *)g_pad_state)->i[0x1A4 / 4] & g_hero.items[0].button_mask) {
                 PlayMobySound(5, 0, self);
             }
-            if (!(((Hero *)g_pad_state)->i[0x1A0 / 4] & ((Hero *)g_hero_state)->i[0x1230 / 4]) || !get_ammo(-1) || ((Hero *)g_hero_state)->b[0x22B8] == 0) {
+            if (!(((HeroView *)g_pad_state)->i[0x1A0 / 4] & g_hero.items[0].button_mask) || !get_ammo(-1) || g_hero.item_anim_active == 0) {
                 if (vars->handle >= 0) {
                     actuator_end_looping_waves(vars->handle);
                     vars->handle = -1;
@@ -212,7 +211,7 @@ void UpdateSpreadWeapon(Moby *self)
             if (FastDecTimer(&shot_state->fire_delay)) {
                 if (cannon[0x20] == 2) {
                     cannon[0x20] = 3;
-                    qcopy(shot_state->shot_direction, g_strip_axis);
+                    qcopy(shot_state->shot_direction, (g_hero.facing));
                     local_pos[0] = g_effect_local_pos_x;
                     local_pos[1] = g_local_pos_y_offset - 0.25f;
                     local_pos[2] = g_local_pos_z_offset;
@@ -295,9 +294,9 @@ void UpdateSpreadWeapon(Moby *self)
                     FastVecAdd(local_pos, local_pos, cannon + 0x10);
                     FastVecScale(world_pos, cannon + 0xC0, 0.275f);
                     FastVecAdd(local_pos, local_pos, world_pos);
-                    nearby_count = coll_process_hit(1.5f, local_pos, 1, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0);
+                    nearby_count = coll_process_hit(1.5f, local_pos, 1, g_hero.moby, 0);
                     for (nearby_index = 0; nearby_index < nearby_count; nearby_index++) {
-                        if (g_area_hit_targets[nearby_index] != ((Hero *)g_hero_state)->ptr[0x2290 / 4]) {
+                        if (g_area_hit_targets[nearby_index] != g_hero.moby) {
                             FastVecScale(hit.pos, cannon + 0xD0, -1.5f);
                             hit.pos[3] = 5627.925f;
                             QueueMobyImpact(g_area_hit_targets[nearby_index], &hit);
@@ -307,16 +306,16 @@ void UpdateSpreadWeapon(Moby *self)
                     euler_to_matrix(rotation_matrix, g_euler_rotation_params);
                     copy_matrix3x4(inv, rotation_matrix);
                     moby_transform_joint_to_world(cannon, 0, origin);
-                    if (((Hero *)g_hero_state)->h[0x24EC / 2] == 1) {
+                    if (g_hero.item_near_wall == 1) {
                         FastVecScale(up, cannon + 0xD0, -1.0f);
                         FastVecScale(side, cannon + 0xC0, -1.0f);
                         FastVecScale(fwd, cannon + 0xE0, 0.1f);
                         multiply_matrix3x3(basis, cannon + 0xC0, inv);
                     } else {
-                        qcopy(up, ((Hero *)g_hero_state)->b + 0x730);
-                        qcopy(side, ((Hero *)g_hero_state)->b + 0x740);
-                        FastVecScale(fwd, ((Hero *)g_hero_state)->b + 0x750, -0.1f);
-                        multiply_matrix3x3(basis, ((Hero *)g_hero_state)->b + 0x730, inv);
+                        qcopy(up, ((HeroView *)&g_hero)->b + 0x730);
+                        qcopy(side, ((HeroView *)&g_hero)->b + 0x740);
+                        FastVecScale(fwd, ((HeroView *)&g_hero)->b + 0x750, -0.1f);
+                        multiply_matrix3x3(basis, ((HeroView *)&g_hero)->b + 0x730, inv);
                     }
                     qcopy(shot_state->shot_direction, up);
                     spread = 1.0471977f;

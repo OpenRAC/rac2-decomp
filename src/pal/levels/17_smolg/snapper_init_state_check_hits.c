@@ -6,6 +6,7 @@
  * and USA v2.00 releases on 14 November 2026; config/fakematch.tsv), built with the same
  * flags (config/cflags.txt). */
 #include "common.h"
+#include "structs/moby.h"
 typedef int Q __attribute__((mode(TI)));
 typedef union { Q q; float f[4]; } Vec;
 typedef struct FighterState {
@@ -92,11 +93,6 @@ typedef struct FighterState {
     int f750;
 
 } FighterState;
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
-#define H(p,o) (*(short *)((char *)(p)+(o)))
-#define U(p,o) (*(u8 *)((char *)(p)+(o)))
 extern char *g_moby_l17_pool;
 extern float g_snapper_init_value __attribute__((sda)),g_snapper_float_param_c __attribute__((sda)),g_snapper_init_value_b __attribute__((sda));
 extern char g_tether_origin_pos[];
@@ -110,9 +106,9 @@ extern char *moby_get_hit(void *,u32,int);
 extern int moby_apply_damage_to_object(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 /* Initializes the fighter's complete parameter groups, then handles proximity and damage. */
-void snapper_init_state_check_hits_pal(char *object)
+void snapper_init_state_check_hits_pal(Moby *object)
 {
-    FighterState *state=(FighterState *)P(object,0x68);
+    FighterState *state=(FighterState *)object->pvars;
     char *hit;
     int index;
     float vf80;
@@ -132,13 +128,13 @@ void snapper_init_state_check_hits_pal(char *object)
     float vf13C;
     float vf30;
     float vf118;float e48;int v;
-    if(!U(object,0x20)) {register float t;float o1, o2, o3, o4, o5, o6; /* FAKEMATCH: `register` keeps t live to the end of its scope (-frac2-register-scope, retail's $f20); no-code copy chain of the 1.0 for state->f30 (tied in local-alloc, deleted by reload); its quantity holds $f2 over the init window like retail */int c1,c7,cE,cD,c8,c9,c3,c20,c12,c4,c6,c60;
-        F(object,0x2c)=F(P(object,0x24),0x24)*0.85f;
+    if(!object->state) {register float t;float o1, o2, o3, o4, o5, o6; /* FAKEMATCH: `register` keeps t live to the end of its scope (-frac2-register-scope, retail's $f20); no-code copy chain of the 1.0 for state->f30 (tied in local-alloc, deleted by reload); its quantity holds $f2 over the init window like retail */int c1,c7,cE,cD,c8,c9,c3,c20,c12,c4,c6,c60;
+        object->scale=object->pclass->scale*0.85f;
         index=state->f6B8;
-        if((unsigned)(index+1)>=2) F(object,0x18)=F(g_moby_l17_pool+index*256,0x18)+1.4f;
-        state->f6C0.q=*(Q *)(object+0x10);
+        if((unsigned)(index+1)>=2) object->position[2]=*(float *)((u8 *)(g_moby_l17_pool+index*256) + 0x18)+1.4f;
+        state->f6C0.q=*(Q *)object->position;
         state->f110=g_snapper_init_value;
-        state->f6C0.f[3]=F(object,0xf8);state->f6E8=0;state->f6EC=0;
+        state->f6C0.f[3]=object->rot[2];state->f6E8=0;state->f6EC=0;
 t=15.0f;state->f48=FloatToInt(t);state->f4A=FloatToInt(12.8f);
 /*BEGIN*/
 o1=1.0f; /* FAKEMATCH: see o1..o6 */
@@ -205,16 +201,16 @@ state->f98=0;
         
         if((unsigned)(state->f6B8+1)<2) moby_set_state(object,3,0);else moby_set_state(object,1,5);
         state->f730=1;state->f720=state->f744;
-        if(state->f744) I(state->f744,0)=-1;
+        if(state->f744) *(int *)((u8 *)state->f744 + 0)=-1;
         state->f750=path_build_route_nodes(object,state->f684,(char *)state+0x280,32);
     }
-    if(U(object,0x31) && fast_vec_dist(object+16,g_tether_origin_pos)<24.0f) {moby_update_ground_check(object);U(object,0x6f)=22;}
+    if(object->in_view && fast_vec_dist(object->position,g_tether_origin_pos)<24.0f) {moby_update_ground_check(object);object->shadow_range=22;}
     hit=moby_get_hit(object,0x10000,1);
-    if(hit && P(hit,0x20) && (H(P(hit,0x20),0xaa)==0x31a || H(P(hit,0x20),0xaa)==0x1256 || H(P(hit,0x20),0xaa)==0x1305)) goto impact;
-    if(U(object,0x20)!=1) moby_apply_damage_to_object(object,(char *)state+0x60,0);
+    if(hit && *(char **)((u8 *)hit + 0x20) && (*(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x31a || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x1256 || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x1305)) goto impact;
+    if(object->state!=1) moby_apply_damage_to_object(object,(char *)state+0x60,0);
     goto damage;
 impact:
-    if(hit) U(object,0xa8)=255;
+    if(hit) object->hit_slot=255;
 damage:;
     state->f69E=weapon_select_aim_target(object,state->f680,0,0,0.0f,0.0f);
     state->f6A4=state->f250;

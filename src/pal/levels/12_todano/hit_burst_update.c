@@ -41,7 +41,7 @@ void hit_l12_burst_update_pal(Moby *moby)
             moby_set_state(moby, 2, -1);
             PlayMobySound(0, 0, (s32)moby);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, g_burst_piece_params_c, g_burst_piece_params_b, g_burst_piece_params_a, 0xFFFF, 0,

@@ -1,6 +1,7 @@
 /* Follow camera swing volume update, shared by levels 06, 12 and 13.
  * A unit of its own because it needs -g and hazard labels, and flags are per file. */
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     f32 swing; u8 pad04[4]; s32 volume_25faf0; s32 clip_volume; s32 volume_25fa38; s32 path; u8 pad18[8];
     f32 pitch; f32 distance; f32 height; s16 type; s16 timer; f32 offset_scale; s16 keep_unk10; s16 check_yaw;
@@ -25,13 +26,12 @@ typedef struct { u8 pad[0x20]; float unk1F0[4]; float unk200; u8 pad224[0x2c]; }
 typedef struct { float unk130[4], unk140[4]; u8 pad180[0xc]; float unk15C, distance; u8 pad194[0x2c]; FollowCamFlags ctl; u8 pad1d4[0x1c]; FollowCamSnap snap; s32 mode; } FollowCamTail;
 typedef struct { u8 pad[4]; float look_height, distance, unk2C, unk30, unk34, unk38; u8 pad3c[4]; } FollowCamReset;
 typedef struct { float position[4]; u8 pad10[0x10]; FollowCamReset reset; u8 pad40[0x20]; FollowCamBlock follow; FollowCamTail tail; } FollowCamState;
-struct UpdateCam { u8 pad0[0x30]; Vec4f pos; u8 pad40[0x30]; void *saved_state; u8 pad74[0x10]; s16 descriptor_index; };
+typedef struct UpdateCam { u8 pad0[0x30]; Vec4f pos; u8 pad40[0x30]; void *saved_state; u8 pad74[0x10]; s16 descriptor_index; } UpdateCam;
 #define FOLLOW_CAM_STATE(cam) ((FollowCamState *)(cam)->saved_state)
 extern char *g_swing_camera_def_table MACRO_ADDR;
 extern char *g_swing_follow_camera_ptr;
 extern char g_swing_camera_state_block[];
 extern float g_swing_camera_yaw, ref_L06_0047A408_04;
-extern char g_hero_position[];
 extern char g_hero_state_block[];
 extern s32 g_pad_pressed_flags[];
 extern PadSt g_pad_state;
@@ -61,10 +61,10 @@ extern void cam_set_turn_speeds_if_nonzero(f32, f32);
 extern int cam_is_hero_in_volume(void *);
 /* Swings the follow camera while the hero is inside a camera volume, easing its distance, height and sideways settings. */
 void volume_camera_swing(char *arg) {
-    struct UpdateCam *cam = (struct UpdateCam *)arg;
+    UpdateCam *cam = (UpdateCam *)arg;
     CameraVec dir;
     SwingCameraParams *params;
-    struct UpdateCam *rec;
+    UpdateCam *rec;
     Vec4f *pos;
     FollowCamState *rig;
     FollowCamState *state;
@@ -81,10 +81,10 @@ void volume_camera_swing(char *arg) {
     f32 blend;
 
     params = ((CamDesc *)g_swing_camera_def_table)[cam->descriptor_index].params;
-    if (params->type == 8 && FOLLOW_CAM_STATE(((struct UpdateCam *)g_swing_follow_camera_ptr))->tail.mode == 0) {
+    if (params->type == 8 && FOLLOW_CAM_STATE(((UpdateCam *)g_swing_follow_camera_ptr))->tail.mode == 0) {
         return;
     }
-    if (params->type == 6 && FOLLOW_CAM_STATE(((struct UpdateCam *)g_swing_follow_camera_ptr))->tail.mode != 0) {
+    if (params->type == 6 && FOLLOW_CAM_STATE(((UpdateCam *)g_swing_follow_camera_ptr))->tail.mode != 0) {
         return;
     }
     if (cam_is_hero_in_volume((void *)cam) == 0) {
@@ -112,13 +112,13 @@ stop:
     }
     if (params->timer == 0) {
         u8 *g = (u8 *)&g_swing_camera_state_block;
-        params->start_lateral_stiffness = FOLLOW_CAM_STATE(*(struct UpdateCam **)(g + 0x190))->follow.lateral_stiffness;
-        params->start_lateral_damping = FOLLOW_CAM_STATE(*(struct UpdateCam **)(g + 0x190))->follow.lateral_damping;
+        params->start_lateral_stiffness = FOLLOW_CAM_STATE(*(UpdateCam **)(g + 0x190))->follow.lateral_stiffness;
+        params->start_lateral_damping = FOLLOW_CAM_STATE(*(UpdateCam **)(g + 0x190))->follow.lateral_damping;
     }
     if (*(s32 *)&params->type == 5) {
         *(s32 *)&params->swing = 0;
-        hero_pos = g_hero_position;
-        rec = ((struct UpdateCam *)g_swing_follow_camera_ptr);
+        hero_pos = &g_hero.motion;
+        rec = ((UpdateCam *)g_swing_follow_camera_ptr);
         rig = FOLLOW_CAM_STATE(rec);
         follow = &rig->follow;
         tail = &rig->tail;
@@ -154,14 +154,14 @@ stop:
     params->timer++;
     if (params->type == 10) {
         cam_set_input_flags();
-        FOLLOW_CAM_STATE(((struct UpdateCam *)g_swing_follow_camera_ptr))->tail.mode = 0x14D;
+        FOLLOW_CAM_STATE(((UpdateCam *)g_swing_follow_camera_ptr))->tail.mode = 0x14D;
     }
     if (params->type == 11) {
         cam_set_input_flags();
-        FOLLOW_CAM_STATE(((struct UpdateCam *)g_swing_follow_camera_ptr))->tail.mode = 2;
+        FOLLOW_CAM_STATE(((UpdateCam *)g_swing_follow_camera_ptr))->tail.mode = 2;
     }
     if (params->type == 2 || params->type == 4) {
-        { FollowCamFlags *ctl = &FOLLOW_CAM_STATE(((struct UpdateCam *)g_swing_follow_camera_ptr))->tail.ctl; ctl->flags |= 3; }
+        { FollowCamFlags *ctl = &FOLLOW_CAM_STATE(((UpdateCam *)g_swing_follow_camera_ptr))->tail.ctl; ctl->flags |= 3; }
         if (params->timer > 200) {
             at_end = 1;
             params->timer = 200;
@@ -228,10 +228,10 @@ stop:
         cam_set_tuning_value(params->unk50 * 0.01745329424738884f);
     }
     if (params->set_flag1 != 0) {
-        { FollowCamFlags *ctl = &FOLLOW_CAM_STATE(((struct UpdateCam *)g_swing_follow_camera_ptr))->tail.ctl; ctl->flags |= 2; }
+        { FollowCamFlags *ctl = &FOLLOW_CAM_STATE(((UpdateCam *)g_swing_follow_camera_ptr))->tail.ctl; ctl->flags |= 2; }
     }
     if (params->set_flag0 != 0) {
-        { FollowCamFlags *ctl = &FOLLOW_CAM_STATE(((struct UpdateCam *)g_swing_follow_camera_ptr))->tail.ctl; ctl->flags |= 1; }
+        { FollowCamFlags *ctl = &FOLLOW_CAM_STATE(((UpdateCam *)g_swing_follow_camera_ptr))->tail.ctl; ctl->flags |= 1; }
     }
     if (params->keep_unk10 == 0) {
         set_follow_camera_orbit_clamp_mode(0);

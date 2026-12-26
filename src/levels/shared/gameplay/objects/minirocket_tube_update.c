@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; char *ptr[0x980]; Quad q[0x260]; } Hero;
 
 typedef struct Moby Moby;
 struct Moby {
@@ -47,8 +47,7 @@ typedef struct { float radius, spread, power, reserved; Vector position; } Muzzl
 typedef struct { u8 pad00[0x54]; float rate; u8 pad58[0x88]; } WeaponEntry;
 typedef struct { int unknown00[6]; Moby *hit; } CollisionResult;
 
-extern u8 g_hero_state[], g_item_slot_to_record[];
-extern Vector g_hero_position;
+extern u8 g_item_slot_to_record[];
 extern u32 g_pad_state[];
 extern int g_game_l00_mode MACRO_ADDR;
 extern int g_minirocket_fire_held MACRO_ADDR;
@@ -112,14 +111,14 @@ void minirocket_tube_update(Moby *moby)
     }
     EmitLayeredSparks(moby);
     fast_dec_float_timer(vars);
-    if (((Hero *)g_hero_state)->i[0x2294 / 4] == 1)
-        hero_l00_set_move_state(0x1D, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK)
+        hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (moby->animation == moby->nextAnimation && (moby->flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
-    if (((Hero *)g_hero_state)->i[0x1450 / 4] != 0)
-        ((Hero *)g_hero_state)->i[0xBF8 / 4] = ((Hero *)g_hero_state)->i[0x1450 / 4];
+    if ((s32)g_hero.lock_target != 0)
+        *(s32 *)&g_hero.unk_BF8 = (s32)g_hero.lock_target;
 
-    if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x1D && (*(u16 *)(((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x34) & 1)) {
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (*(u16 *)(((char *)g_hero.moby) + 0x34) & 1)) {
         unsigned int color;
         if (vars->aiming == 0) {
             vars->target = 0;
@@ -132,26 +131,26 @@ void minirocket_tube_update(Moby *moby)
         else
             color = 0x600FFF0F;
         hud_add_moby_marker(moby, 1.25f, color, 0, 0x27, 0.0f, -1, 90.0f, 4);
-        qcopy(&direction, &((Hero *)g_hero_state)->q[0x760 / 16]);
-        FastVecScale(&origin, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0xE0, 0.75f);
-        FastVecAdd(&origin, &((Hero *)g_hero_state)->q[0x80 / 16], &origin);
+        qcopy(&direction, g_hero.facing);
+        FastVecScale(&origin, ((char *)g_hero.moby) + 0xE0, 0.75f);
+        FastVecAdd(&origin, g_hero.motion.pos, &origin);
     } else {
         vars->aiming = 0;
         horizontal = 0.3141593039f;
         vertical = 0.2967059910f;
-        if (((Hero *)g_hero_state)->h[0x24EC / 2] != 0)
+        if (g_hero.item_near_wall != 0)
             FastVecScale(&direction, &moby->forward, -1.0f);
         else
-            qcopy(&direction, &((Hero *)g_hero_state)->q[0x760 / 16]);
-        FastVecScale(&origin, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0xE0, 0.75f);
-        FastVecAdd(&origin, &((Hero *)g_hero_state)->q[0x80 / 16], &origin);
+            qcopy(&direction, g_hero.facing);
+        FastVecScale(&origin, ((char *)g_hero.moby) + 0xE0, 0.75f);
+        FastVecAdd(&origin, g_hero.motion.pos, &origin);
     }
     candidate = moby_get_or_find_target(&origin, &direction, horizontal, vertical, 75.0f, horizontal, horizontal, 1);
 
     if (vars->target != 0) {
         float *hp = ((float *)moby_get_private_value_0(vars->target));
         if (vars->target == 0 || vars->target->state == 0xFE || vars->target->state == 0xFD ||
-            (hp != 0 && *hp <= 0.0f) || vars->target->alive == 0 || ((Hero *)g_hero_state)->h[0x24EC / 2] != 0) {
+            (hp != 0 && *hp <= 0.0f) || vars->target->alive == 0 || g_hero.item_near_wall != 0) {
             vars->target = 0;
             vars->candidateTimer = 5;
         } else if (candidate != vars->target) {
@@ -169,7 +168,7 @@ void minirocket_tube_update(Moby *moby)
             FastVecScale(&aim, &candidate->up, vars->lockHeight);
             FastVecAdd(&aim, &candidate->position, &aim);
             hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.65f), 0xFF0FFF0F, &aim, 0x26, 0.0f, -1, 90.0f, 4);
-            ((Hero *)g_hero_state)->ptr[0xBF8 / 4] = (char *)candidate;
+            g_hero.unk_BF8 = (char *)candidate;
         }
     } else if (candidate == vars->candidate) {
         if (fast_dec_word_timer(&vars->candidateTimer)) {
@@ -189,15 +188,15 @@ void minirocket_tube_update(Moby *moby)
     candidate = vars->target;
 
     ready = 1;
-    if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x1D) {
-        if (!fast_dec_word_timer(&((Hero *)g_hero_state)->i[0x2534 / 4]))
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer(&g_hero.weapon_cooldown))
             ready = 0;
     }
     else
-        ((Hero *)g_hero_state)->i[0x2534 / 4] = 0x28;
+        g_hero.weapon_cooldown = 0x28;
 
-    if (g_game_l00_mode != 2 && vars->cooldown == 0.0f && ((Hero *)g_hero_state)->b[0x22BC] == 0 && moby->animation < 2 &&
-        (g_pad_state[0x1A0 / 4] & ((Hero *)g_hero_state)->u[0x1230 / 4]) && ((Hero *)g_hero_state)->i[0x1240 / 4] >= 23 && ready) {
+    if (g_game_l00_mode != 2 && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 && moby->animation < 2 &&
+        (g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23 && ready) {
         if (moby->nextAnimation == 0)
             anim_start_blended(moby, 1, 0, 4);
         if (weapon_spend_ammo(-1, 1)) {
@@ -208,7 +207,7 @@ void minirocket_tube_update(Moby *moby)
                 FastVecAdd(&muzzle, &muzzle, &moby->position);
                 FastVecScale(&offset, &moby->right, 0.275f);
                 FastVecAdd(&muzzle, &muzzle, &offset);
-                count = coll_process_hit(1.0f, &muzzle, 1, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0);
+                count = coll_process_hit(1.0f, &muzzle, 1, g_hero.moby, 0);
                 if (count != 0) {
                     for (i = 0; i < count; i++) {
                         Moby *hit = g_area_hit_targets[i];
@@ -243,7 +242,7 @@ void minirocket_tube_update(Moby *moby)
             vars->flash = 15;
             part_spawn_fragment_fan_and_smoke(moby);
             weapon_spawn_muzzle_effect(moby);
-            if (((Hero *)g_hero_state)->i[0x229C / 4] == 0 || (((Hero *)g_hero_state)->i[0x2294 / 4] == 2 && ((Hero *)g_hero_state)->f[0x24B8 / 4] < 0.7f))
+            if (g_hero.state.control_mode == HERO_MODE_IDLE || (g_hero.state.current == HERO_STATE_RUN && g_hero.stick_magnitude < 0.7f))
                 set_hero_animation(0x36, 1, 10.0f);
             else
                 start_equipped_item_animation();
@@ -253,11 +252,11 @@ void minirocket_tube_update(Moby *moby)
                 WeaponEntry *weapon = g_weapon_table_2 + g_item_slot_to_record[0x1B];
                 vars->cooldown = 1.0f / weapon->rate;
             }
-        } else if ((g_pad_state[0x1A4 / 4] & ((Hero *)g_hero_state)->u[0x1230 / 4]) || g_minirocket_fire_held == 1) {
+        } else if ((g_pad_state[0x1A4 / 4] & g_hero.items[0].button_mask) || g_minirocket_fire_held == 1) {
             PlayMobySound(1, 0, moby);
             g_minirocket_fire_held = 0;
         }
-        if (!((g_pad_state[0x1A0 / 4] & ((Hero *)g_hero_state)->u[0x1230 / 4]) && get_ammo(-1) && ((Hero *)g_hero_state)->b[0x22B8]) &&
+        if (!((g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) &&
             vars->sound >= 0) {
             actuator_end_looping_waves(vars->sound);
             vars->sound = -1;
@@ -279,19 +278,19 @@ void minirocket_tube_update(Moby *moby)
             width = IntToFloat(vars->flash) * (scale * 0.8f);
             power = IntToFloat(vars->flash) * (scale * 0.5f);
         }
-        if (((Hero *)g_hero_state)->h[0x24EC / 2] != 0) {
+        if (g_hero.item_near_wall != 0) {
             FastVecScale(&offset, &moby->forward, -1.0f);
             moby_transform_joint_to_world(moby, 0, &muzzle);
             pos = &muzzle;
             off = &offset;
         } else {
-            qcopy(&offset, &((Hero *)g_hero_state)->q[0x760 / 16]);
+            qcopy(&offset, g_hero.facing);
             moby_transform_joint_to_world(moby, 0, &muzzle);
             pos = &muzzle;
             off = &offset;
         }
         FastVecAdd(pos, pos, off);
-        FastVecScale(&lift, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0xE0, 0.3f);
+        FastVecScale(&lift, ((char *)g_hero.moby) + 0xE0, 0.3f);
         FastVecAdd(pos, pos, &lift);
         if (vars->light == -1) {
             vars->light = part_l00_alloc_effect_slot_2(pos, 8.0f, 0.0f, alpha, width, power);

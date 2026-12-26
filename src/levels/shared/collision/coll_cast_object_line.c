@@ -26,7 +26,7 @@ int coll_cast_object_line(void *owner, void *start, void *end, s32 queryMode,
     Moby *object = owner;
     Vector direction;
     CollisionQuery query;
-    if (object->flags & 0x100) {
+    if (object->flags & MOBY_OWN_MATRIX) {
         qcopy(&direction, object->rot_rows);
     } else {
         direction.f[0] = FastCos(object->rot[2]);

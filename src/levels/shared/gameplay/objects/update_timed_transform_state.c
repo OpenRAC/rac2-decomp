@@ -1,6 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
-extern unsigned char g_hero_state[];
 extern char *g_hero_moby_default NOT_SDA;
 extern int g_ship_mode_word;
 extern float g_cam_yaw_param_first __attribute__((sda));
@@ -64,10 +65,10 @@ void UpdateTimedTransformState(char *obj)
     F(input, 16) = pitch_param1;
     F(input, 20) = pitch_param2;
     g_ship_mode_word = 2;
-    if (!g_hero_state[0x22B5]) {
-        I(P(g_hero_state, 0x2290), 0x98) = 0;
+    if (!(char)g_hero.hide_hero) {
+        g_hero.moby->collision = 0;
         hero_set_objects_flag_bit();
-        g_hero_state[0x22B5] = 1;
+        g_hero.hide_hero = 1;
     }
     if (!g_ship_enable_flag) {
         U(g_hero_moby_default, 0x34) |= 0x41;

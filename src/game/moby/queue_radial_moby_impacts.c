@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* -ffast-math gives retail's min.s for the radius; D_001B0954 is reached through $gp. */
 typedef int DamageQuad __attribute__((mode(TI)));
@@ -16,10 +17,6 @@ typedef struct {
     char pad24[12];
 } Damage;
 
-typedef struct {
-    char pad0[0x2290];
-    char *owner;
-} DamageHero;
 
 typedef struct {
     char pad0[0x70];
@@ -29,7 +26,6 @@ typedef struct {
 
 extern float g_shockwave_ring_duration __attribute__((sda));
 extern char *g_nearby_mobys[];
-extern char g_hero_state[];
 extern unsigned char g_item_slot_to_record[];
 extern DamageData g_weapon_table[];
 
@@ -54,8 +50,8 @@ void QueueRadialMobyImpacts(Moby *object)
     count = coll_process_hit(radius < g_shockwave_ring_duration ? radius : g_shockwave_ring_duration, object->position, 0, object, 0);
     for (i = 0; i < count; i++) {
         target = g_nearby_mobys[i];
-        if ((moby_get_private_value_0(target) || (target->flags & 0x4000))
-            && target != ((DamageHero *)g_hero_state)->owner) {
+        if ((moby_get_private_value_0(target) || (target->flags & MOBY_TAKES_HITS))
+            && target != g_hero.moby) {
             FastVecSub(&delta, target->position, object->position);
             vec_scale_to_length(&delta, &delta, 1.0f);
             vec_scale_to_length(&damage, &damage, 1.0f);

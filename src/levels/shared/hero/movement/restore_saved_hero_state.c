@@ -1,17 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
-typedef struct {
-    unsigned char pad00[0x80];
-    Quadword position;
-    Quadword rotation;
-    unsigned char padA0[0x21F0];
-    unsigned char *moby;
-    unsigned char pad2294[0x32];
-    unsigned char state;
-} Hero;
-extern Hero g_hero_state;
 typedef struct {
     unsigned char pad00[0x64];
     int field64;
@@ -58,16 +49,16 @@ void RestoreSavedHeroState(void) {
     Moby *entity;
     int kind;
     int i;
-    g_hero_state.state = 15;
+    g_hero.unk_22C6 = 15;
     if (g_controller_level_state.active == 0) {
         FastMemSet(g_level_work_area, 0, 0xC70);
         return;
     }
     mem_copy_aligned(g_level_work_area, &g_controller_level_state, 0xC70);
-    qcopy(&g_hero_state.position, &g_controller_level_state.position);
-    qcopy(&g_hero_state.rotation, &g_controller_level_state.rotation);
-    *(int *)(g_hero_state.moby + 0x38) = g_controller_level_state.field30;
-    *(int *)(g_hero_state.moby + 0x3C) = g_controller_level_state.field34;
+    qcopy(g_hero.motion.pos, &g_controller_level_state.position);
+    qcopy(g_hero.motion.rot, &g_controller_level_state.rotation);
+    *(int *)&g_hero.moby->light = g_controller_level_state.field30;
+    *(int *)((char *)g_hero.moby + 0x3C) = g_controller_level_state.field34;
     g_sound_state.field64 = g_controller_level_state.field38;
     g_sound_state.field68 = g_controller_level_state.field3C;
     g_sound_state.field69 = g_controller_level_state.field3D;
@@ -103,8 +94,8 @@ void RestoreSavedHeroState(void) {
         }
     }
 done:
-    func_002A0F48(g_hero_state.moby);
-    euler_rotation_basis(g_hero_state.moby + 0xC0, &g_hero_state.rotation);
+    func_002A0F48(g_hero.moby);
+    euler_rotation_basis(g_hero.moby->rot_rows, g_hero.motion.rot);
     cam_reset_default();
     level_apply_data_blocks();
 }

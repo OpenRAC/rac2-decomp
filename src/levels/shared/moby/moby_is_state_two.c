@@ -1,6 +1,25 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyCopyVars {
+    /* 0x00 */ u8 pad_00[0x25];
+    /* 0x25 */ u8 unk_25;
+    /* 0x26 */ u8 pad_26[0x1A];
+    /* 0x40 */ u8 unk_40;
+} MobyCopyVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyIs2Vars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+} MobyIs2Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyRebuildVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30;
+} MobyRebuildVars;
 
 extern void func_0032B890(int, int, int);
 
@@ -43,8 +62,8 @@ int moby_is_state_two(u8 *object) {
 
 /* Copies the sub-object's byte 0x40 down to its byte 0x25. */
 void moby_copy_sub_byte_40_to_25(Moby *object) {
-    u8 *vars = object->pvars;
-    *(u8 *)(vars + 0x25) = *(u8 *)(vars + 0x40);
+    MobyCopyVars *vars = object->pvars;
+    vars->unk_25 = vars->unk_40;
 }
 
 /* Advance the captured child's rising and settling states. */
@@ -117,11 +136,11 @@ void capture_lift_update(Moby *object)
 /* True when the record is in state 1 and its sub-object holds a cleared origin. */
 int moby_is_state_one_cleared_vars(Moby *object) {
     int result;
-    void *vars;
+    MobyIs2Vars *vars;
 
     result = 0;
     vars = object->pvars;
-    if (((object->state) == 1) && ((*(int *)vars) == 0) && ((*(float *)((unsigned char *)vars + 4)) == 0.0f)) {
+    if (((object->state) == 1) && ((*(int *)vars) == 0) && ((vars->unk_04) == 0.0f)) {
         result = 1;
     }
     return result;
@@ -134,13 +153,13 @@ int moby_is_state_one_cleared_vars(Moby *object) {
 
 /* Rebuilds the sub-object's frame from the record's own transform. */
 void moby_rebuild_frame_from_transform(Moby *object) {
-    u8 *vars = object->pvars;
+    MobyRebuildVars *vars = object->pvars;
     u8 *position = object->position;
 
-    func_002F1F70(vars, position, vars + 0x40);
+    func_002F1F70(vars, position, (u8 *)vars + 0x40);
     func_002F20A0(vars, vars, position);
     func_002F2270(vars, vars, 0.25f);
-    *(float *)(vars + 0x30) = func_0031E8D0();
+    vars->unk_30 = func_0031E8D0();
 }
 
 /* func_L02_00422538 is defined in L02_00410450-g8.c (this unit has no $gp access for it). */

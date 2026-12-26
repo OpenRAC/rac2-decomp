@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_L00_002D5940 is here rather than in L00_002D3798.c because its tuning floats are read
    through $gp (-G8). */
@@ -60,7 +61,6 @@ typedef struct {
     int owner;                  /* 0x2290 */
 } Hero5940;
 
-extern Hero5940 g_hero_state;
 extern char g_cam_follow_matrix[], g_camera_l00_position[], g_hero_l00_position[];
 extern Quadword g_hero_saved_vector;
 /* Incomplete sda arrays are read with the assembler's lui/load macro, as in retail. */
@@ -88,11 +88,11 @@ extern int CollLine(void *, void *, int, int, int);
 extern float fast_vec_dist(void *, void *);
 extern void copy_matrix3x4(void *, void *);
 
-/* Places the hero's held object (D_00189E20.object): from the weapon's mount offset and
+/* Places the hero's held object (g_hero.object): from the weapon's mount offset and
    rotation, a turning bob angle, the blend from the transition pose while blend < 1, and a
    ground probe that limits the vertical offset to [-1.5, 0]. */
 void UpdateHeroHeldObject(void) {
-    Moby5940 *obj = g_hero_state.object;
+    Moby5940 *obj = g_hero.items[0].moby;
     char *mount_data;
     float base_matrix[16], mount_rotation[16], offset[4], point[4], a[4], blended_quat[4];
     float bob_speed, height, scale, target;
@@ -101,7 +101,7 @@ void UpdateHeroHeldObject(void) {
     if (!obj)
         return;
     if (obj->oClass == 0x47 /* moby class 71 */) {
-        if (!g_hero_state.visible && !obj->state) {
+        if (!g_hero.items[0].switch_lock && !obj->state) {
             obj->drawn = 0;
             obj->modeBits |= 1;
         } else {
@@ -119,41 +119,41 @@ void UpdateHeroHeldObject(void) {
         return;
     }
 
-    mount_data = level_get_table_entry_address(g_hero_state.weapon);
+    mount_data = level_get_table_entry_address(g_hero.items[0].item_id);
     copy_matrix_rotation(base_matrix, g_cam_follow_matrix);
     qcopy_nc(&base_matrix[12], g_cam_follow_matrix - 0x230);
     base_matrix[15] = 1.0f;
     qcopy_nc(offset, mount_data);
-    offset[0] += g_hero_state.offset;
+    offset[0] += *(float *)((char *)&g_hero + 0x1508);
     if (g_cheat_flags[0] && !hero_is_action_allowed())
         offset[1] = -offset[1];
 
     /* Turn rate in degrees per second (FE4 while moving, FE0 otherwise) to radians per frame. */
-    if (g_hero_state.speed > 0.02f)
+    if (g_hero.motion.flat_speed > 0.02f)
         bob_speed = g_turn_rate_table[0] * 0.0002908882452175021f;
     else
         bob_speed = g_turn_rate_scale * 0.0002908882452175021f;
-    ApproachValue(&g_hero_state.angleVelocity, bob_speed, 0.006981317885220051f);
-    g_hero_state.angle = FastAddRotations(g_hero_state.angle, g_hero_state.angleVelocity);
-    offset[2] += FastSin(g_hero_state.angle) * 0.02f;
+    ApproachValue((float *)((char *)&g_hero + 0x1514), bob_speed, 0.006981317885220051f);
+    *(float *)((char *)&g_hero + 0x1510) = FastAddRotations(((Hero5940 *)&g_hero)->angle, ((Hero5940 *)&g_hero)->angleVelocity);
+    offset[2] += FastSin(*(float *)((char *)&g_hero + 0x1510)) * 0.02f;
 
     transform_vector(obj->position, offset, base_matrix);
     if (!hero_is_action_allowed())
-        FastVecAdd(obj->position, obj->position, g_hero_state.velocity);
+        FastVecAdd(obj->position, obj->position, (g_hero.motion.platform_carry));
     euler_to_matrix(mount_rotation, mount_data + 0x10);
     multiply_matrix3x3(obj->rotMatrix, base_matrix, mount_rotation);
     mat_get_euler_angles(obj->rotMatrix, obj->rotation);
-    mat_build_rotation_from_angles(g_hero_state.rotation, obj->rotation);
+    mat_build_rotation_from_angles(((float *)((char *)&g_hero + 0x14C0)), obj->rotation);
 
-    if (g_hero_state.blend < 1.0f) {
-        math_step_value_toward_target(&g_hero_state.blend, &g_hero_state.blendVelocity, 1.0f,
+    if (g_hero.unk_14F8 < 1.0f) {
+        math_step_value_toward_target(&g_hero.unk_14F8, (float *)((char *)&g_hero + 0x14FC), 1.0f,
                       g_hero_item_time_scale * 0.016666667f, g_hero_item_step_scale * 0.00027777778f,
                       g_hero_item_time_scale * 0.016666667f);
-        matrix_mul_vec3(point, g_hero_state.transitionPos, &g_hero_state);
-        FastVecAdd(point, point, g_hero_state.position);
-        lerp_vector(obj->position, point, obj->position, g_hero_state.blend);
+        matrix_mul_vec3(point, ((float *)((char *)&g_hero + 0x14A0)), ((Hero5940 *)&g_hero));
+        FastVecAdd(point, point, (&g_hero.motion));
+        lerp_vector(obj->position, point, obj->position, g_hero.unk_14F8);
         mat_build_rotation_from_angles(a, obj->rotation);
-        quaternion_nlerp(blended_quat, g_hero_state.transitionRot, a, g_hero_state.blend);
+        quaternion_nlerp(blended_quat, ((float *)((char *)&g_hero + 0x14B0)), a, g_hero.unk_14F8);
         quaternion_to_rotation_basis(blended_quat, obj->rotMatrix);
     }
 
@@ -167,37 +167,35 @@ void UpdateHeroHeldObject(void) {
         FastVecScale(point, obj->bounds, scale);
         vec_scale_to_length(a, obj->rotMatrix[1], height * -1.2f);
         FastVecAdd(a, a, point);
-        if (CollLine(g_camera_l00_position, a, 0, g_hero_state.owner, 0)) {
-            target = (g_hero_state.offset - height) + fast_vec_dist(g_hero_l00_position, point);
-            g_hero_state.offsetTarget = target;
+        if (CollLine(g_camera_l00_position, a, 0, (int)g_hero.moby, 0)) {
+            target = (*(float *)((char *)&g_hero + 0x1508) - height) + fast_vec_dist(g_hero_l00_position, point);
+            *(float *)((char *)&g_hero + 0x150C) = target;
             if (target > 0.0f)
-                g_hero_state.offsetTarget = 0.0f;
+                ((Hero5940 *)&g_hero)->offsetTarget = 0.0f;
             else if (target < -1.5f)
-                g_hero_state.offsetTarget = -1.5f;
+                *(float *)((char *)&g_hero + 0x150C) = -1.5f;
         } else {
-            g_hero_state.offsetTarget = 0;
+            *(float *)((char *)&g_hero + 0x150C) = 0;
         }
     }
 
-    math_step_value_toward_target(&g_hero_state.offset, &g_hero_state.offsetVelocity, g_hero_state.offsetTarget,
+    math_step_value_toward_target((float *)((char *)&g_hero + 0x1508), (float *)((char *)&g_hero + 0x1504), ((Hero5940 *)&g_hero)->offsetTarget,
                   0.0041666669f, 0.0041666669f, 0.083333336f);
-    copy_matrix3x4(g_hero_state.transform, base_matrix);
-    qcopy_nc(&g_hero_state.vector760, base_matrix);
-    qcopy_nc(&g_hero_state.vector770, &g_hero_saved_vector);
+    copy_matrix3x4((g_hero.basis), base_matrix);
+    qcopy_nc((Quadword *)g_hero.facing, base_matrix);
+    qcopy_nc((Quadword *)g_hero.held_pose_rot, &g_hero_saved_vector);
 
     allowed = hero_is_action_allowed();
     if (allowed)
-        g_hero_state.flags |= 5;
+        g_hero.items[0].button_mask |= 5;
     if (obj->update)
         obj->update(obj);
     if (allowed)
-        g_hero_state.flags &= ~5;
+        ((Hero5940 *)&g_hero)->flags &= ~5;
 }
 
 /* func_L00_002D5EB8 */
-extern int g_collection_progress_table[];
 extern unsigned char g_player_stats[] __attribute__((sda));
-extern int g_request_enabled_flag[];
 extern unsigned char g_collection_progress_flags[] MACRO_ADDR;
 extern unsigned char g_item_slot_to_record[];
 extern int g_collection_progress_flag;
@@ -281,7 +279,7 @@ void hero_update_collection_progress(void)
         return;
     count = 4;
     {
-        int *progress_table = g_collection_progress_table;
+        int *progress_table = ((int *)&g_hero.unk_2530);
         math_sum_table_entries_under_limit(progress_table, progress_table - 1, &count);
     }
     for (j = 0; j < 10; j++)
@@ -296,7 +294,7 @@ void hero_update_collection_progress(void)
             value_set_entry_by_index(0x1235, -1);
             snd_play_from_global_bank(6, 0, 0);
         }
-        g_request_enabled_flag[0] = count;
+        g_hero.health.hp = count;
         *(int *)g_player_stats = count;
     }
 
@@ -325,8 +323,8 @@ void hero_update_collection_progress(void)
                 gfx_set_screen_pair_run_effect(item, g_weapon_l00_table[g_item_slot_to_record[item]].value);
                 continue;
             }
-            if (g_hero_state.weapon == item) {
-                if (!g_hero_state.f340)
+            if (g_hero.items[0].item_id == item) {
+                if (!g_hero.grounded_frames)
                     continue;
                 if (g_menu_choice_table[entry->index] != item)
                     continue;

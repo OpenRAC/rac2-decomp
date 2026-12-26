@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L14_00418800, the PAL copy of func_L14_004137F8: the same C. */
 #include "common.h"
+#include "structs/hero.h"
 extern void moby_set_state(void *, int, int);
 extern int math_random_int_range(int, int);
 extern int flag_set_first_pending(void *);
@@ -9,7 +10,6 @@ extern char g_sound_state[];
 extern void gfx_draw_scrolling_surface_quad(void *);
 extern char g_tether_l14_origin_vec[];
 extern float FastSin(float);
-extern char g_hero_position[];
 /* The same entity-base pointer is read both absolutely and through $gp. */
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
 extern int IsPointInCuboid(void *, int);
@@ -84,7 +84,6 @@ extern char g_tether_l14_origin_vec[];
 /* The 0x100-byte entity record (PrisonEntity, declared further down), with only the
    fields this function uses. */
 extern u8 g_moby_group_flags[];
-extern char g_hero_position[];
 extern int g_current_map_index __attribute__((sda));
 extern int IsPointInCuboid(void *, int);
 extern int flag_set_first_pending(void *);

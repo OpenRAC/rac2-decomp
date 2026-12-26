@@ -1,5 +1,30 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ChainedSegmentVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ u8 pad_08[0x4];
+    /* 0x0C */ f32 dir_tag;
+    /* 0x10 */ u8 pad_10[0xC];
+    /* 0x1C */ f32 seg_length;
+} ChainedSegmentVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct NotakProjectileDrawVars {
+    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x48 */ s32 unk_48;
+} NotakProjectileDrawVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct NotakLinkedTriggerVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 first_index;
+    /* 0x08 */ s32 unk_08;
+} NotakLinkedTriggerVars;
+
 extern u8 *g_moby_l06_table MACRO_ADDR;
 extern void cam_lock_entry(int);
 extern short g_trail_active_timers[] __attribute__((sda));
@@ -11,21 +36,12 @@ extern void gfx_l06_draw_facing_glow_sprite(char *);
 
 
 extern float FastAddRotations(float, float);
-typedef struct NotakChild {
-    char pad[0x20];
-    unsigned char state;
-    char pad21[15];
-    unsigned int alpha : 8;
-    unsigned int mode : 8;
-    unsigned int flags : 16;
-} NotakChild;
 extern void func_002A0F48(char *);
 extern void func_003514C8(void *, int, void *);
 
 extern void part_spawn_masked_debris(char *, int, void *, int, float, float, float, float);
 typedef unsigned int NotakQuad __attribute__((mode(TI)));
 extern char g_sound_state[];
-extern char g_hero_position[];
 /* Keep this absolute address as one assembler macro under -G0. */
 extern char g_effect_vector[] __attribute__((sda));
 extern void moby_set_byte_on_group(int, int);
@@ -147,14 +163,14 @@ extern void func_002A0F48(char *);
 /* Spawns a chained segment from the record at +0x68 and recurses while length remains. */
 char *chained_segment_spawn(Moby *moby)
 {
-    char *vars = moby->pvars;
+    ChainedSegmentVars *vars = moby->pvars;
     Moby *segment = 0;
     char *segment_vars;
     float angle;
     float dir_tag;
     float seg_length;
 
-    if (*(float *)(vars + 4) > 0.0f) {
+    if (vars->unk_04 > 0.0f) {
         segment = CreateMoby(0xFE2 /* moby class 4066 */);
         if (segment != 0) {
             segment->in_view = 1;
@@ -166,14 +182,14 @@ char *chained_segment_spawn(Moby *moby)
             segment->light = moby->light;
             *(char **)(segment_vars + 0x10) = moby;
             *(int *)segment_vars = *(int *)vars;
-            seg_length = *(float *)(vars + 0x1C);
+            seg_length = vars->seg_length;
             *(float *)(segment_vars + 0x1C) = seg_length;
-            *(float *)(segment_vars + 4) = *(float *)(vars + 4) - seg_length;
+            *(float *)(segment_vars + 4) = vars->unk_04 - seg_length;
             angle = FastAddRotations(moby->rot[2], 3.1415927f);
             *(float *)(segment_vars + 8) = angle;
             qcopy(segment->rot, moby->rot);
             segment->rot[2] = angle;
-            dir_tag = *(float *)(vars + 0xC);
+            dir_tag = vars->dir_tag;
             if (dir_tag == 0.0001f)
                 *(float *)(segment_vars + 0xC) = 1.0f;
             else if (dir_tag == -0.0001f)
@@ -197,7 +213,7 @@ char *chained_segment_spawn(Moby *moby)
 /* Draws every active ribbon trail of the projectile, then its glowing sprite. */
 void projectile_draw_trails(Moby *moby)
 {
-    char *vars = moby->pvars;
+    NotakProjectileDrawVars *vars = moby->pvars;
     char *trail = g_trail_vertex_buffer;
     short *alpha_timers = g_trail_alpha_timers;
     short *active_timers = g_trail_active_timers;
@@ -208,7 +224,7 @@ void projectile_draw_trails(Moby *moby)
             float alpha_float = IntToFloat(*alpha_timers);
             int alpha = FloatToInt(alpha_float);
 
-            DrawNotakRibbonWithHalo(trail + *(int *)(vars + 0x48) * 0x180, alpha, alpha, 4, 0.025f, 0.5f, 0.2f);
+            DrawNotakRibbonWithHalo(trail + vars->unk_48 * 0x180, alpha, alpha, 4, 0.025f, 0.5f, 0.2f);
         }
         trail += 0x40;
         alpha_timers++;
@@ -648,7 +664,7 @@ void particle_l06_emitter_update(Moby *moby)
         *(int *)(vars + 8) = -1;
         break;
     case 1:
-        if (vec_distance_xy(moby->position, g_hero_position) < 32.0f) {
+        if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
             part_emit_facing(moby);
         }
         if (fast_dec_word_timer(vars + 4)) {
@@ -687,7 +703,7 @@ void particle_l06_emitter_update(Moby *moby)
    state. */
 void linked_trigger_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    NotakLinkedTriggerVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -695,7 +711,7 @@ void linked_trigger_update(Moby *moby)
         moby->state = 1;
         break;
     case 1: {
-        int first_index = *(int *)(vars + 4);
+        int first_index = vars->first_index;
         char *moby_table = (char *)g_moby_l06_table;
         char *first_moby = (char *)(moby_table + (first_index << 8));
         int first_state = *(unsigned char *)(first_moby + 0x20);
@@ -705,7 +721,7 @@ void linked_trigger_update(Moby *moby)
         if (first_state != 2) {
             break;
         }
-        second_index = *(int *)(vars + 8);
+        second_index = vars->unk_08;
         second_moby = (char *)(moby_table + (second_index << 8));
         if (second_moby == 0) {
             break;
@@ -721,7 +737,7 @@ void linked_trigger_update(Moby *moby)
         break;
     }
     case 2: {
-        int first_index = *(int *)(vars + 4);
+        int first_index = vars->first_index;
         char *first_moby = (char *)(g_moby_l06_table + (first_index << 8));
 
         if (*(unsigned char *)(first_moby + 0x20) != 2) {

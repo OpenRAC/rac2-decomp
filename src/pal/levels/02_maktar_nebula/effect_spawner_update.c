@@ -45,7 +45,7 @@ void effect_l02_spawner_update_pal(Moby *moby) {
                 g_hovering_object_count--;
                 moby_set_state(moby, 2, -1);
             }
-            moby->hit_slot = 0xFF;
+            moby->hit_slot = MOBY_NO_HIT;
         }
         break;
     case 2:

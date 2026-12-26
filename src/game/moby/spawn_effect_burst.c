@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union {
@@ -7,7 +8,6 @@ typedef union {
 } Vec4;
 
 extern float g_beam_particle_speed __attribute__((sda));
-extern char g_hero_matrix[];
 
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -37,7 +37,7 @@ void SpawnEffectBurst(u8 *moby, int count)
         float life;
         vec_random_direction(&velocity, 0.0f, g_beam_particle_speed);
         velocity.f[0] = math_fabs(velocity.f[0]);
-        matrix_mul_vec3(&velocity, &velocity, g_hero_matrix);
+        matrix_mul_vec3(&velocity, &velocity, g_hero.basis);
         spin = math_random_int_range(-8, 8);
         inner = 0.3f;
         size = math_random_float_range(0.2f, 0.6f);

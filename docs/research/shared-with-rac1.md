@@ -114,9 +114,29 @@ at 0x01 and 0x09 is not checked here.
 
 ## The hero
 
-The hero's state number is at 0x2084 in RAC1 and at 0x2294 in RAC2 (measured). The record grew, so no
-offset inside it carries over without a check. RAC1's list of states (`include/enums/hero_state.h`)
-is a good lead for the low numbers; which of them kept their meaning is not checked.
+`g_hero` is RAC1's `struct Hero` with new fields put in between, so the order is the same and every offset past 0xD0 is
+different (measured: the code of both games does the same with the named fields). How far each part moved, RAC2's
+offset less RAC1's:
+
+| Part | Moved by |
+|---|---|
+| matrices, position, rotation | 0 |
+| velocity | +0x10 |
+| direction of the move, timers | +0x20 |
+| walls, edges, the collision capsule | +0x30 |
+| feet and ground | +0x40 |
+| ledges | +0x90 |
+| swimming, Swingshot | +0x140 |
+| slide, wrench | +0x170 |
+| attacks, animation | +0x190 |
+| kind of ground | +0x1B0 |
+| ship | +0x240 |
+| eases, histories, stick | +0x290 |
+| state | +0x210 (0x2084 to 0x2294) |
+
+The states kept their order too, but RAC2 dropped some, and the numbers after them moved down: by 1 from 0x18, by 4 from
+0x3B and by 3 from 0x5E (RAC1's numbers). From 0x80 on they are new. The control modes have the same numbers. The kinds of ground
+(`include/enums/ground_type.h`) do too. How the hero works here: [hero.md](../game/hero.md).
 
 ## Moby classes
 

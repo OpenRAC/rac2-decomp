@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_PAL_L12_0041A100, the PAL copy of func_L12_00415128: the same C, with its eleven
    timers and thresholds scaled to 50 Hz (f300 < 5 becomes < 4), the sweep step at 6/5 and
@@ -130,7 +131,6 @@ extern s32 g_guard_color_red MACRO_ADDR;
 extern s32 g_guard_color_green MACRO_ADDR;
 extern s32 g_guard_color_blue MACRO_ADDR;
 extern char *g_path_zone_table[];
-extern char g_hero_position[];
 extern char g_str_guard_debug_a[];
 extern char g_str_guard_alarm_debug[];
 extern char g_str_guard_debug_b[];
@@ -221,7 +221,7 @@ void todano_guard_update_pal(GuardMoby *moby)
         moby->f30 = vars->f31E;
 
     if (vars->f314 != -1 && moby->f95 == 0) {
-        if (coll_point_inside_region(g_hero_position, vars->f314) == 0) {
+        if (coll_point_inside_region(&g_hero.motion, vars->f314) == 0) {
             if (vars->f31D == 0)
                 vars->f31C = -1;
             else

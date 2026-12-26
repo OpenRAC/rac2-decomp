@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/gorn_ship.h"
 typedef int GornQuad __attribute__((mode(TI)));
 extern char *g_path_l15_table[];
 extern char *moby_get_motion_data(unsigned char *);
@@ -46,7 +47,7 @@ extern void gorn_ship_spawn_damage_effects(void *);
 /* Updates the Gorn enemy ship while it flies its route: fires shots, reacts to hits and shows damage as it loses parts. (PAL: 50 Hz timings) */
 void gorn_ship_update_flight_pal(Moby *object, int flag) {
     float up_vec[4], point[4], matrix[16];
-    char *state = object->pvars;
+    GornShipVars *state = object->pvars;
     GornOwner *owner;
     char *spawn, *spawn_motion, *route, *entry;
     int i, j, next_index, damage_level, sound;
@@ -54,10 +55,10 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
     up_vec[2] = 1.0f;
     owner = (GornOwner *)moby_get_motion_data((unsigned char *)object);
     owner->flag11C = 1;
-    owner->target = g_moby_base + (*(int *)(state + 0x260) << 8);
-    if (fast_dec_word_timer(state + 0x444)) {
-        *(int *)(state + 0x444) = 250;
-        for (i = *(int *)(state + 0x440) * 3; i < *(int *)(state + 0x440) * 3 + 3; i++) {
+    owner->target = g_moby_base + (state->unk_260 << 8);
+    if (fast_dec_word_timer(&state->timer_444)) {
+        state->timer_444 = 250;
+        for (i = state->unk_440 * 3; i < state->unk_440 * 3 + 3; i++) {
             qcopy_nc(point, g_ship_route_points + i * 16);
             matrix_mul_vec3(point, point, object->rot_rows);
             FastVecAdd(point, point, object->position);
@@ -65,7 +66,7 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
             if (spawn) {
                 spawn_motion = (char *)moby_get_motion_data((unsigned char *)spawn);
                 qcopy_nc(spawn + 0x10, point);
-                vec_scale_to_length(spawn + 0xC0, object->rot_rows[1], *(int *)(state + 0x440) ? -1.0f : 1.0f);
+                vec_scale_to_length(spawn + 0xC0, object->rot_rows[1], state->unk_440 ? -1.0f : 1.0f);
                 qcopy_nc(spawn_motion + 0x90, spawn + 0xC0);
                 FastVecCross(spawn + 0xD0, spawn + 0xC0, up_vec);
                 vec_scale_to_length(spawn + 0xD0, spawn + 0xD0, 1.0f);
@@ -75,9 +76,9 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
                 *(int *)(spawn_motion + 0x130) = 417;
             }
         }
-        *(int *)(state + 0x440) ^= 1;
+        state->unk_440 ^= 1;
     }
-    if (*(int *)(state + 0x264)) {
+    if (state->unk_264) {
         for (j = 0; j < 6; j++) {
             qcopy_nc(point, g_ship_route_points + j * 16);
             matrix_mul_vec3(point, point, object->rot_rows);
@@ -85,13 +86,13 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
         }
     }
     gorn_ship_aim_parts(object);
-    route = g_path_l15_table[*(int *)(state + 0x448)];
+    route = g_path_l15_table[state->unk_448];
     if (follower_has_reached_target(object)) {
-        next_index = *(int *)(state + 0x44C);
-        *(int *)(state + 0x44C) = next_index + 1;
+        next_index = state->route_index;
+        state->route_index = next_index + 1;
         follower_set_push_vector(object, route + 16 + next_index * 16);
         owner->timer = 1666667;
-        if (*(int *)(state + 0x44C) >= *(int *)route) *(int *)(state + 0x44C) = 0;
+        if (state->route_index >= *(int *)route) state->route_index = 0;
     }
     follower_set_state(object, 2);
     follower_l05_update_pal(object);
@@ -106,53 +107,53 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
     if (!flag && moby_process_collision_hit(object, 1, 1, 1)) {
         object->state = 6;
         PlayMobySound(1, 0, object);
-        sound = *(int *)(state + 0x458);
+        sound = state->sound;
         if (sound != -1) {
             entry = (char *)(g_sound_state + sound * 0x70);
             if (*(char **)(entry + 0x88) == object && *(unsigned char *)(entry + 0x74)) snd_stop_voice(sound);
         }
-        *(int *)(state + 0x458) = -1;
+        state->sound = -1;
         qcopy_nc(matrix, object->rot_rows);
         qcopy_nc(matrix + 4, object->rot_rows[1]);
         qcopy_nc(matrix + 8, object->rot_rows[2]);
-        mat_get_euler_angles(matrix, state + 0x400);
+        mat_get_euler_angles(matrix, state->angles);
     }
     if ((unsigned char)(s8)object->state == 4) {
-        if (*(float *)(state + 0x180) <= 400.0f) {
-            *(int *)(state + 0x268) = 0;
-            if (!*(int *)(state + 0x45C)) {
+        if (state->unk_180 <= 400.0f) {
+            state->unk_268 = 0;
+            if (!state->unk_45C) {
                 PlayMobySound(4, 0, object);
-                *(int *)(state + 0x45C) = 1;
+                state->unk_45C = 1;
             }
-            damage_level = FloatToInt(*(float *)(state + 0x180) * 0.02f);
-            if (damage_level < 7 && damage_level != *(int *)(state + 0x26C)) {
+            damage_level = FloatToInt(state->unk_180 * 0.02f);
+            if (damage_level < 7 && damage_level != state->parts_left) {
                 moby_spawn_large_explosion_pal(object->position, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
                 moby_transform_joint_to_world(object, g_gorn_ship_part_joints[7-damage_level], matrix);
                 moby_spawn_large_explosion_pal(matrix, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
                 gorn_spawn_linked_part_pal(object, damage_level-1);
             }
             gorn_ship_spawn_damage_effects(object);
-            *(int *)(state + 0x26C) = damage_level;
+            state->parts_left = damage_level;
             if (damage_level > 0) object->parts_left = (1 << (damage_level-1)) - 1;
             else object->parts_left = 0;
         }
     }
     else {
-        if (*(float *)(state + 0x180) <= 100.0f) {
-            *(int *)(state + 0x268) = 0;
-            if (!*(int *)(state + 0x45C)) {
+        if (state->unk_180 <= 100.0f) {
+            state->unk_268 = 0;
+            if (!state->unk_45C) {
                 PlayMobySound(4, 0, object);
-                *(int *)(state + 0x45C) = 1;
+                state->unk_45C = 1;
             }
-            damage_level = FloatToInt(*(float *)(state + 0x180) * 0.08f);
-            if (damage_level < 7 && damage_level != *(int *)(state + 0x26C)) {
+            damage_level = FloatToInt(state->unk_180 * 0.08f);
+            if (damage_level < 7 && damage_level != state->parts_left) {
                 moby_spawn_large_explosion_pal(object->position, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
                 moby_transform_joint_to_world(object, g_gorn_ship_part_joints[7-damage_level], matrix);
                 moby_spawn_large_explosion_pal(matrix, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
                 gorn_spawn_linked_part_pal(object, damage_level-1);
             }
             gorn_ship_spawn_damage_effects(object);
-            *(int *)(state + 0x26C) = damage_level;
+            state->parts_left = damage_level;
             if (damage_level > 0) object->parts_left = (1 << (damage_level-1)) - 1;
             else object->parts_left = 0;
         }

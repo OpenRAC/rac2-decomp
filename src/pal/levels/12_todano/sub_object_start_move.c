@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern u8 *g_moby_list_start __attribute__((sda));
 extern u16 *g_moby_l12_group_lists[];
 extern s32 g_tourist_wait_counter __attribute__((sda));
@@ -22,11 +23,8 @@ extern s32 func_31E2E0(s32 arg0, s32 arg1);
 extern u8 *g_tracked_object_ptr __attribute__((sda));
 extern u8 *g_second_tracked_object __attribute__((sda));
 extern u8 g_hero_prev_position[];
-extern u8 *g_hero_moby NOT_SDA;
 extern u8 *g_path_zone_table[];
-extern u8 g_hero_position[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern int g_hero_current_state NOT_SDA;
 
 /* Arms the measured sub-object on the first entry. */
 void sub_object_start_move_pal(Moby *moby, u8 *target_pos, u8 *target_rot, s32 release) {

@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MiniNuke2Vars {
+    /* 0x00 */ u8 pad_00[0x28];
+    /* 0x28 */ s32 unk_28;
+} MiniNuke2Vars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -24,12 +30,12 @@ extern void blast_draw_records(char *object);
 /* Draws the Mini-Nuke blast when it is close to the camera, or removes it if its data is gone. */
 void mini_nuke_blast_draw(Moby *object)
 {
-    char *data;
+    MiniNuke2Vars *data;
     Vec16 local;
     int result;
 
     data = object->pvars;
-    if (save_is_record_value(object->oclass, *(int *)(data + 0x28)) == 0) {
+    if (save_is_record_value(object->oclass, data->unk_28) == 0) {
         blast_clear_state();
         DeleteMoby(object);
         return;

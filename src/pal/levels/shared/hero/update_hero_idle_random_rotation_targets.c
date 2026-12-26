@@ -1,8 +1,8 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
 
-extern unsigned char g_hero_state[];
 extern unsigned char g_hero_item_attach_records[];
 extern int fast_dec_word_timer(int *);
 extern float math_random_signed_float_range(float, float);
@@ -13,7 +13,7 @@ extern int math_random_int_range(int, int);
  * Refreshes four idle rotation targets and copies them to their manipulators.
  */
 void UpdateHeroIdleRandomRotationTargets_pal(void) {
-    char *base = (char *)g_hero_state;
+    char *base = (char *)&g_hero;
     int *q;
     char *g;
     int i, j;
@@ -30,7 +30,7 @@ void UpdateHeroIdleRandomRotationTargets_pal(void) {
             if (i == 0) {
                 int *s;
                 *(float *)(g + 0x11B8) = math_random_signed_float_range(0.174532949924469f, 0.523598849773407f);
-                s = (int *)(g_hero_state + 0x11F0);
+                s = (int *)((char *)&g_hero + 0x11F0);
                 *s = math_random_int_range(0x3A, 0x7D);
             } else if (i == 1) {
                 *(float *)((char *)q - 0x28) = math_random_signed_float_range(0.174532949924469f, 0.523598849773407f);

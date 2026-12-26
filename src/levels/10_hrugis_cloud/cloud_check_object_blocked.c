@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -61,7 +62,6 @@ extern void func_32AF78(void *a0);
 
 /* func_L10_0042B500 is defined in L10_00424028-cloud-g8.c. */
 
-extern u8 *CreateMoby(s32);
 extern f32 FastAddRotations(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
 
@@ -72,39 +72,39 @@ extern f32 fast_subtract_rotations(f32, f32);
    moves the body up 6 (facing pi) or down 6 by the state flag; both states then ease the
    +0xF8 value with one of two helpers and copy the angle, that value and the position to
    the partner. */
-void cloud_body_update(u8 *object)
+void cloud_body_update(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
 
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
-        object[0x20] = 1;
-        *(u16 *)(object + 0x32) = 0x1FF;
-        object[0x30] = 0xFF;
-        *(f32 *)(object + 0x10) = 512.0f;
-        *(f32 *)(object + 0x14) = 512.0f;
-        *(f32 *)(object + 0x18) = 512.0f;
-        *(s32 *)(object + 0x1C) = 0;
-        *(f32 *)(object + 0x2C) = *(f32 *)(*(u8 **)(object + 0x24) + 0x24) * 4.0f;
+        object->state = 1;
+        object->draw_dist = 0x1FF;
+        object->update_dist = 0xFF;
+        object->position[0] = 512.0f;
+        object->position[1] = 512.0f;
+        object->position[2] = 512.0f;
+        object->position[3] = 0;
+        object->scale = object->pclass->scale * 4.0f;
         L10_PARTNER(state) = CreateMoby(0x11CD /* moby class 4557 */);
         L10_PARTNER(state)[0x30] = 0xFF;
         *(u16 *)(L10_PARTNER(state) + 0x32) = 0x1FF;
         *(f32 *)(L10_PARTNER(state) + 0x2C) =
             *(f32 *)(*(u8 **)(L10_PARTNER(state) + 0x24) + 0x24) * 4.0f;
         if (*(s32 *)state != 0) {
-            *(f32 *)(object + 0x18) += 6.0f;
-            *(f32 *)(object + 0xF0) = 3.1415927f;
+            object->position[2] += 6.0f;
+            object->rot[0] = 3.1415927f;
         } else {
-            *(f32 *)(object + 0x18) -= 6.0f;
+            object->position[2] -= 6.0f;
         }
     case 1:
         if (*(s32 *)state != 0)
-            *(f32 *)(object + 0xF8) = FastAddRotations(*(f32 *)(object + 0xF8), 0.0049087391f);
+            object->rot[2] = FastAddRotations(object->rot[2], 0.0049087391f);
         else
-            *(f32 *)(object + 0xF8) = fast_subtract_rotations(*(f32 *)(object + 0xF8), 0.0049087391f);
-        *(f32 *)(L10_PARTNER(state) + 0xF0) = *(f32 *)(object + 0xF0);
-        *(f32 *)(L10_PARTNER(state) + 0xF8) = *(f32 *)(object + 0xF8);
-        qcopy(L10_PARTNER(state) + 0x10, object + 0x10);
+            object->rot[2] = fast_subtract_rotations(object->rot[2], 0.0049087391f);
+        *(f32 *)(L10_PARTNER(state) + 0xF0) = object->rot[0];
+        *(f32 *)(L10_PARTNER(state) + 0xF8) = object->rot[2];
+        qcopy(L10_PARTNER(state) + 0x10, object->position);
         break;
     }
 }

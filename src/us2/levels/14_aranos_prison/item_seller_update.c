@@ -1,5 +1,6 @@
 /* func_US2_L14_00427280, the USA v2.00 copy of func_L14_00425CB0: the same C. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Q __attribute__((mode(TI)));
 typedef union { Q q; float f[4]; } V;
@@ -24,8 +25,6 @@ extern PriceTable g_item_l14_price_table;
 extern s32 g_item_price_low NOT_SDA, g_item_price_high NOT_SDA;
 #define PRICE_LT(m) (D_L14_001A7C88[7] ? (m) < D_L14_0029187C : (m) < D_L14_00291878)
 
-typedef struct { char pad[0x80]; char obj[0x60]; V pos; } HeroRecord;
-extern HeroRecord g_hero_state;
 
 extern void part_spawn_effect_on_matching_things(s32, s32, s32, float);
 extern s8 *moby_get_or_create_linked(s32);
@@ -185,14 +184,14 @@ void item_seller_update_us2(s32 moby) {
     }
 
     speed = .02f;
-    if (vec_distance_xy(moby + 0x10, g_hero_state.obj) < 8.f
-        && FastDiffRots(F(moby, 0xf8), fast_arc_tan(g_hero_state.pos.f[0] - F(moby, 0x10),
-                                                     g_hero_state.pos.f[1] - F(moby, 0x14))) < 1.5707964897155762f) {
-        if (FastVecLength(g_hero_state.obj + 0x90) > .01f) I(vars, 0x114) = 120;
+    if (vec_distance_xy(moby + 0x10, (&g_hero.motion)) < 8.f
+        && FastDiffRots(F(moby, 0xf8), fast_arc_tan(g_hero.motion.body_center[0] - F(moby, 0x10),
+                                                     g_hero.motion.body_center[1] - F(moby, 0x14))) < 1.5707964897155762f) {
+        if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) I(vars, 0x114) = 120;
         else fast_dec_word_timer(vars + 0x114);
     } else if (I(vars, 0x114)) {
         I(vars, 0x114) = 0;
-        qcopy((void *)(vars + 0x100), &g_hero_state.pos);
+        qcopy((void *)(vars + 0x100), (V *)g_hero.motion.body_center);
     }
     if (fast_dec_word_timer(vars + 0x118)) {
         I(vars, 0x118) = FloatToInt(math_random_float_range(180.f, 300.f));
@@ -202,7 +201,7 @@ void item_seller_update_us2(s32 moby) {
         FastVecAdd(vars + 0x100, vars + 0x100, moby + 0x10);
     }
     if (I(vars, 0x114)) {
-        qcopy(&target, &g_hero_state.pos);
+        qcopy(&target, (V *)g_hero.motion.body_center);
         speed = .04f;
     } else {
         qcopy(&target, (void *)(vars + 0x100));

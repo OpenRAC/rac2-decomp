@@ -1,5 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct HeightSeparationVars {
+    /* 0x00 */ u8 pad_00[0x188];
+    /* 0x188 */ void *ground;
+    /* 0x18C */ u8 pad_18C[0xA4];
+    /* 0x230 */ void *unk_230;
+    /* 0x234 */ u8 pad_234[0x30];
+    /* 0x264 */ f32 unk_264;
+    /* 0x268 */ u8 pad_268[0x20];
+    /* 0x288 */ f32 unk_288;
+    /* 0x28C */ u8 pad_28C[0x8];
+    /* 0x294 */ f32 height;
+} HeightSeparationVars;
 
 extern s32 g_max_l09_group_id __attribute__((sda));
 extern u8 *g_moby_record_table MACRO_ADDR;
@@ -12,7 +27,6 @@ extern f32 g_dobbo_height_top_offset __attribute__((sda));
 extern f32 g_dobbo_height_blend_up __attribute__((sda));
 extern f32 g_dobbo_height_blend_down __attribute__((sda));
 extern f32 g_dobbo_separation_range __attribute__((sda));
-extern u8 *g_hero_moby NOT_SDA;
 
 extern void FastVecSub(void *, void *, void *);
 extern f32 FastVecLength(void *);
@@ -25,7 +39,7 @@ extern void moby_scale_owner_words_by_angles(u8 *, void *, void *, f32, f32, f32
 /* Keeps the object at a smooth height above the ground and pushes it away from others in its group. */
 void dobbo_update_height_separation(Moby *obj)
 {
-    u8 *state = obj->pvars;
+    HeightSeparationVars *state = obj->pvars;
     f32 origin[4] __attribute__((aligned(16)));
     f32 push_sum[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
@@ -35,35 +49,35 @@ void dobbo_update_height_separation(Moby *obj)
     f32 limit, current, len, weight;
     f32 height;
 
-    *(f32 *)(state + 0x288) = obj->position[2];
+    state->unk_288 = obj->position[2];
     if (obj->state != 9 && obj->state != 4) {
-        height = *(f32 *)(state + 0x294) - 0.033333335f;
-        *(f32 *)(state + 0x294) = height;
+        height = state->height - 0.033333335f;
+        state->height = height;
         qcopy(origin, obj->position);
         origin[2] = height + (g_dobbo_height_top_offset - g_dobbo_height_base_offset);
-        ground = *(u8 **)(state + 0x188);
-        if (ground == 0 || (ground != g_hero_moby && ground->oclass != 0xD57 /* moby class 3415 */ &&
-                       *(s16 *)(ground->pclass + 0x46) >= 11)) {
-            limit = *(f32 *)(state + 0x288) + g_dobbo_height_base_offset;
-            current = *(f32 *)(state + 0x294);
+        ground = state->ground;
+        if (ground == 0 || (ground != g_hero.moby && ground->oclass != 0xD57 /* moby class 3415 */ &&
+                       ground->pclass->type >= 11)) {
+            limit = state->unk_288 + g_dobbo_height_base_offset;
+            current = state->height;
             if (current < limit)
-                *(f32 *)(state + 0x294) = current + (limit - current) * g_dobbo_height_blend_up;
+                state->height = current + (limit - current) * g_dobbo_height_blend_up;
         }
-        limit = *(f32 *)(state + 0x264) + g_dobbo_height_base_offset;
-        current = *(f32 *)(state + 0x294);
+        limit = state->unk_264 + g_dobbo_height_base_offset;
+        current = state->height;
         if (current < limit)
-            *(f32 *)(state + 0x294) = current + (limit - current) * g_dobbo_height_blend_up;
+            state->height = current + (limit - current) * g_dobbo_height_blend_up;
         if (obj->state >= 6 && obj->state <= 8) {
-            limit = *(f32 *)(*(u8 **)(state + 0x230) + 0x18) + g_dobbo_height_limit_offset;
-            current = *(f32 *)(state + 0x294);
+            limit = *(f32 *)(((u8 *)state->unk_230) + 0x18) + g_dobbo_height_limit_offset;
+            current = state->height;
             if (current < limit)
-                *(f32 *)(state + 0x294) = current + (limit - current) * g_dobbo_height_blend_down;
+                state->height = current + (limit - current) * g_dobbo_height_blend_down;
         }
-        obj->position[2] = *(f32 *)(state + 0x294);
+        obj->position[2] = state->height;
         qzero_nc(push_sum);
         group_list = g_track_entry_table[obj->group];
         for (;
-             obj->group != 0xFF && obj->group <= g_max_l09_group_id && group_list != 0 &&
+             obj->group != MOBY_NO_GROUP && obj->group <= g_max_l09_group_id && group_list != 0 &&
              ((group_list != 0 && (s16)group_list[-1] >= 0) || group_list == g_track_entry_table[obj->group]);
              group_list++) {
             neighbor = g_moby_record_table + ((*group_list & 0x7FFF) << 8);
@@ -81,9 +95,9 @@ void dobbo_update_height_separation(Moby *obj)
             FastVecAdd(push_sum, push_sum, offset);
         }
         FastVecAdd(obj->position, obj->position, push_sum);
-        math_update_wrapped_angle_offset(obj, state + 0x278, state + 0x27C, 0.1f, 0.087266475f, obj->position[2]);
-        moby_scale_owner_words_by_angles(obj, state + 0x280, state + 0x284, 0.13962635f, 0.026179943f, 0.026179943f);
+        math_update_wrapped_angle_offset(obj, (u8 *)state + 0x278, (u8 *)state + 0x27C, 0.1f, 0.087266475f, obj->position[2]);
+        moby_scale_owner_words_by_angles(obj, (u8 *)state + 0x280, (u8 *)state + 0x284, 0.13962635f, 0.026179943f, 0.026179943f);
     } else {
-        *(f32 *)(state + 0x294) = obj->position[2];
+        state->height = obj->position[2];
     }
 }

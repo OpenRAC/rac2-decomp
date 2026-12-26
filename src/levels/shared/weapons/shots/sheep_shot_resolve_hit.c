@@ -1,30 +1,35 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SheepShotVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ void *unk_20;
+} SheepShotVars;
 
-struct Fx {
+typedef struct Fx {
     char pad[0x18];
     u8 kind;
     u8 sub;
     u16 id;
     char pad2[0x14];
-};
+} Fx;
 
-struct Ent {
+typedef struct Ent {
     int used;
     u8 mode;
     char pad[0xDB];
-};
+} Ent;
 
-struct Globals {
+typedef struct Globals {
     char pad[0x18];
     char *hero;
-};
+} Globals;
 
-extern struct Globals g_collision_result;
+extern Globals g_collision_result;
 extern char *g_collision_hero_owner;
 extern u8 g_selected_weapon_index;
-extern struct Ent g_weapon_l00_table[];
+extern Ent g_weapon_l00_table[];
 
 extern int CollLine(void *, void *, int, void *, int);
 extern void vec_scale_to_length(void *, void *, float);
@@ -36,10 +41,10 @@ extern int snd_play_from_class_bank(int, int, void *, int);
 
 /* Checks if a sheep shot hit something on its way. If it did, it hurts the target, makes sparks and starts to blow up. */
 void sheep_shot_resolve_hit(Moby *arg, void *p) {
-    char *st = arg->pvars;
+    SheepShotVars *st = arg->pvars;
     float vec[4];
-    struct Fx fx;
-    struct Ent *e;
+    Fx fx;
+    Ent *e;
     float scale;
     int is2;
     int is3;
@@ -67,7 +72,7 @@ void sheep_shot_resolve_hit(Moby *arg, void *p) {
         fx.kind = 5;
         fx.id = (u16)arg->oclass;
         QueueMobyImpact(g_collision_result.hero, &fx);
-        StartAttachedEffect(g_collision_result.hero, 0x4E, *(int *)(*(char **)(st + 0x20) + 0xB8));
+        StartAttachedEffect(g_collision_result.hero, 0x4E, *(int *)(((char *)st->unk_20) + 0xB8));
         sheep_shot_spawn_hit_sparks(pos, 0xA, 1);
     }
     if (g_collision_result.hero == 0) {

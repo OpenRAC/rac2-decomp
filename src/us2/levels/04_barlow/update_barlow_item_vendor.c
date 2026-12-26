@@ -2,23 +2,37 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateBarlowItemVendorVars {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ f32 pitch;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x4];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ u8 pad_74[0x74];
+    /* 0xE8 */ f32 unk_E8;
+    /* 0xEC */ u8 pad_EC[0x14];
+    /* 0x100 */ f32 unk_100[4];
+    /* 0x110 */ u8 pad_110[0x4];
+    /* 0x114 */ s32 timer_114;
+    /* 0x118 */ s32 timer_118;
+    /* 0x11C */ void *child;
+    /* 0x120 */ s32 cuboid_index;
+    /* 0x124 */ s32 unk_124;
+    /* 0x128 */ s32 unk_128;
+    /* 0x12C */ s32 unk_12C;
+} UpdateBarlowItemVendorVars;
+
 typedef int Quad __attribute__((mode(TI)));
 #define COST ((WeaponSettings *)(D_L04_0027B470 + D_00139568[0x27]*0xE0))->cost
-#define INT(p,o) (*(int *)((char *)(p)+(o)))
-#define FLOAT(p,o) (*(float *)((char *)(p)+(o)))
-#define HALF(p,o) (*(short *)((char *)(p)+(o)))
-#define UHALF(p,o) (*(u16 *)((char *)(p)+(o)))
 extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_unlocked_item_flags;
 extern unsigned g_pad_held_flags NOT_SDA;
 extern u32 g_request_flag_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts[] __attribute__((sda));
-typedef struct {
-    u8 prefix[0x80]; float position[4]; u8 gap90[0x50];
-    float target[4]; u8 gapF0[0x20]; float velocity[4];
-} ResidentPlayerPrefix;
 extern u8 g_moby_nibble_table[];
-extern ResidentPlayerPrefix g_hero_state;
 typedef struct { u8 prefix[0x80]; int cost; u8 tail[0x5C]; } WeaponSettings;
 extern u8 g_item_l04_record_table[];
 extern u8 g_item_slot_to_record[];
@@ -72,7 +86,7 @@ extern int moby_handle_request_slot_state(int);
    linked object's flags. D_L04_001B2224[1] is set while the cutscene runs. */
 void UpdateBarlowItemVendor_us2(Moby *moby)
 {
-    char *vars = moby->pvars;
+    UpdateBarlowItemVendorVars *vars = moby->pvars;
     union { Quad q; float f[4]; } target, rotation, difference;
     float smoothing;
     float blend = 0.3f;
@@ -87,13 +101,13 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             char *other;
             unsigned index;
             int save;
-            other = g_moby_l04_pool[0] + INT(vars,0x124)*256;
+            other = g_moby_l04_pool[0] + vars->unk_124*256;
             other[0x20] = 2;
             (*(OtherVars **)(other+0x68))->x9c = 0;
             save = g_current_map_index<<10;
-            g_slot_flag_view_a.active[HALF(other,0xb2)] = 0;
-            g_slot_flag_view_b.active[HALF(other,0xb2)] = 0;
-            index = UHALF(other,0xb2);
+            g_slot_flag_view_a.active[*(short *)((u8 *)other + 0xb2)] = 0;
+            g_slot_flag_view_b.active[*(short *)((u8 *)other + 0xb2)] = 0;
+            index = *(u16 *)((u8 *)other + 0xb2);
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
                 unsigned flags = *entry;
@@ -101,7 +115,7 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
                 if (index&1) value = flags & 0x8f;
                 *entry = value;
             }
-            if (INT(vars,0x12c) != -1) DeleteMoby(g_moby_l04_pool[0] + INT(vars,0x12c)*256);
+            if (vars->unk_12C != -1) DeleteMoby(g_moby_l04_pool[0] + vars->unk_12C*256);
             DeleteMoby(moby);
             return;
         }
@@ -110,30 +124,30 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             moby_set_state(moby,2,-1);
         }
         moby_reset_vars_defaults(moby);
-        *(char **)(vars+0x11c) = CreateMoby(0xd99);
-        child = *(char **)(vars+0x11c);
+        vars->child = CreateMoby(0xd99);
+        child = vars->child;
         if (child) {
-            (*(char **)(vars+0x11c))[0x30] = (s8)moby->update_dist;
-            UHALF(*(char **)(vars+0x11c),0x32) = UHALF(moby,0x32);
-            (*(char **)(vars+0x11c))[0x31] = 1;
-            func_002A0F48(*(char **)(vars+0x11c));
-            hero_copy_field_to_moby((u8 *)*(char **)(vars+0x11c));
+            (((char *)vars->child))[0x30] = (s8)moby->update_dist;
+            *(u16 *)((u8 *)((char *)vars->child) + 0x32) = *(u16 *)((u8 *)moby + 0x32);
+            (((char *)vars->child))[0x31] = 1;
+            func_002A0F48(vars->child);
+            hero_copy_field_to_moby((u8 *)vars->child);
         }
         moby_set_state(moby,1,-1);
         if (g_request_flag_table[0x38 / sizeof(u32)] & 0x8000000) {
             if (((u8 *)moby)[0x43] != 1) anim_start_blended(moby,1,0,10);
             moby_set_state(moby,4,-1);
-            if (INT(vars,0x12c) != -1)
-                DeleteMoby(g_moby_l04_pool[0] + INT(vars,0x12c)*256);
+            if (vars->unk_12C != -1)
+                DeleteMoby(g_moby_l04_pool[0] + vars->unk_12C*256);
         }
         break;
     }
     case 1: {
-        char *other = g_moby_l04_pool[0] + INT(vars,0x12c)*256;
+        char *other = g_moby_l04_pool[0] + vars->unk_12C*256;
         if (hero_is_reachable_for_count((u8 *)moby,10,4.0f) &&
             (!other || (u8)other[0x20] == 254 || (u8)other[0x20] == 253)) {
             g_level_event_flag = 1;
-            FLOAT(moby,0x48) = 1.0f;
+            *(float *)((u8 *)moby + 0x48) = 1.0f;
             level_apply_index_for_key((int)moby);
             req_push_queue((u8 *)g_request_l04_queue,59);
             req_launch_queued(g_request_l04_queue);
@@ -145,7 +159,7 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
         g_cutscene_flags[1] = 1;
         if (g_game_l04_mode == 2) {
             moby->in_view = 0;
-            UHALF(moby,0x34) |= 1;
+            *(u16 *)((u8 *)moby + 0x34) |= 1;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
@@ -156,7 +170,7 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             hero_reset_position_and_direction(&target,&rotation,0,1);
             g_cutscene_flags[1] = 0;
             moby->in_view = 1;
-            UHALF(moby,0x34) &= 0xfffe;
+            *(u16 *)((u8 *)moby + 0x34) &= 0xfffe;
             if (((u8 *)moby)[0x43] != 1) anim_start_blended(moby,1,0,10);
             if (g_player_bolts[0] < COST) moby_set_state(moby,3,-1);
             else moby_set_state(moby,4,-1);
@@ -174,7 +188,7 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
         if (g_player_bolts[0] < COST) {
             module_call_table_handler(180);
             moby_set_state(moby,3,-1);
-        } else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f) && IsPointInCuboid(g_hero_state.position,INT(vars,0x120))) {
+        } else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f) && IsPointInCuboid((&g_hero.motion),vars->cuboid_index)) {
             module_call_table_handler(180);
             text_print_localized_formatted(0x12F1,COST,-1);
             level_apply_index_for_key((int)moby);
@@ -192,7 +206,7 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
         g_cutscene_flags[1] = 1;
         if (g_game_l04_mode == 2) {
             moby->in_view = 0;
-            UHALF(moby,0x34) |= 1;
+            *(u16 *)((u8 *)moby + 0x34) |= 1;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
@@ -203,7 +217,7 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             hero_reset_position_and_direction(&target,&rotation,0,1);
             g_cutscene_flags[1] = 0;
             moby->in_view = 1;
-            UHALF(moby,0x34) &= 0xfffe;
+            *(u16 *)((u8 *)moby + 0x34) &= 0xfffe;
             if (((u8 *)moby)[0x21] != 255) moby_set_byte_on_group(((u8 *)moby)[0x21],1);
             if (!g_skill_point_zone_flag) {
                 g_player_bolts[0] = g_player_bolts[0] - COST;
@@ -212,14 +226,14 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
                 moby_handle_request_slot_state(39);
                 value_set_entry_by_index_us2(0x122a,-1);
             }
-            if (INT(vars,0x128) != -1) g_moby_l04_pool[0][INT(vars,0x128)*256+0xbc] = 1;
-            other = g_moby_l04_pool[0] + INT(vars,0x124)*256;
+            if (vars->unk_128 != -1) g_moby_l04_pool[0][vars->unk_128*256+0xbc] = 1;
+            other = g_moby_l04_pool[0] + vars->unk_124*256;
             other[0x20] = 2;
             (*(OtherVars **)(other+0x68))->x9c = 0;
             save = g_current_map_index<<10;
-            g_slot_flag_view_a.active[HALF(other,0xb2)] = 0;
-            g_slot_flag_view_b.active[HALF(other,0xb2)] = 0;
-            index = UHALF(other,0xb2);
+            g_slot_flag_view_a.active[*(short *)((u8 *)other + 0xb2)] = 0;
+            g_slot_flag_view_b.active[*(short *)((u8 *)other + 0xb2)] = 0;
+            index = *(u16 *)((u8 *)other + 0xb2);
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
                 unsigned flags = *entry;
@@ -238,57 +252,57 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
     smoothing = 0.02f;
     facing = 0;
     if ((u8)(s8)moby->state >= 2) {
-        FLOAT(moby,0xf0) = 0.0f;
+        *(float *)((u8 *)moby + 0xf0) = 0.0f;
         if (((u8 *)moby)[0x43] == 1) {
             float distance, angle;
             facing = 1;
-            distance = vec_distance_xy(moby->position,g_hero_state.position);
+            distance = vec_distance_xy(moby->position,(&g_hero.motion));
             if (distance < 8.0f) {
-                angle = fast_arc_tan(g_hero_state.target[0]-FLOAT(moby,0x10),g_hero_state.target[1]-FLOAT(moby,0x14));
-                if (FastDiffRots(FLOAT(moby,0xf8),angle) < 1.5707964897155762f) {
-                    if (FastVecLength(g_hero_state.velocity) > 0.01f) INT(vars,0x114) = 120;
-                    else fast_dec_word_timer((int *)(vars+0x114));
+                angle = fast_arc_tan(g_hero.motion.body_center[0]-*(float *)((u8 *)moby + 0x10),g_hero.motion.body_center[1]-*(float *)((u8 *)moby + 0x14));
+                if (FastDiffRots(*(float *)((u8 *)moby + 0xf8),angle) < 1.5707964897155762f) {
+                    if (FastVecLength((g_hero.motion.displacement)) > 0.01f) vars->timer_114 = 120;
+                    else fast_dec_word_timer((int *)&vars->timer_114);
                 } else goto stopTracking;
             } else {
 stopTracking:
-                if (INT(vars,0x114)) {
-                    INT(vars,0x114) = 0;
-                    qcopy((vars+0x100), (g_hero_state.target));
+                if (vars->timer_114) {
+                    vars->timer_114 = 0;
+                    qcopy(vars->unk_100, ((g_hero.motion.body_center)));
                 }
             }
-            if (fast_dec_word_timer((int *)(vars+0x118))) {
+            if (fast_dec_word_timer((int *)&vars->timer_118)) {
                 float turn = 0.01745329424738884f;
-                INT(vars,0x118) = FloatToInt(math_random_float_range(180.0f,300.0f));
-                angle = FastAddRotations(FLOAT(moby,0xf8),math_random_float_range(-90.0f,90.0f)*turn);
-                vec_build_spherical_offset((float *)(vars+0x100),6.0f,angle,math_random_float_range(0.0f,30.0f)*turn);
-                FastVecAdd(vars+0x100,vars+0x100,moby->position);
+                vars->timer_118 = FloatToInt(math_random_float_range(180.0f,300.0f));
+                angle = FastAddRotations(*(float *)((u8 *)moby + 0xf8),math_random_float_range(-90.0f,90.0f)*turn);
+                vec_build_spherical_offset(vars->unk_100,6.0f,angle,math_random_float_range(0.0f,30.0f)*turn);
+                FastVecAdd(vars->unk_100,vars->unk_100,moby->position);
             }
-            if (INT(vars,0x114) != 0) {
-                qcopy(&target, (g_hero_state.target));
+            if (vars->timer_114 != 0) {
+                qcopy(&target, ((g_hero.motion.body_center)));
                 smoothing = 0.04f;
-            } else qcopy(&target, (vars+0x100));
+            } else qcopy(&target, vars->unk_100);
         }
     } else {
-        FLOAT(moby,0x48) = 0.0f;
-        FLOAT(moby,0xf0) = -0.0872664749622345f;
+        *(float *)((u8 *)moby + 0x48) = 0.0f;
+        *(float *)((u8 *)moby + 0xf0) = -0.0872664749622345f;
     }
     if (facing) {
         float yaw, pitch;
         qcopy(&rotation, moby->position);
         rotation.f[2] += 2.0f;
         FastVecSub(&difference,&target,&rotation);
-        yaw = fast_subtract_rotations(fast_arc_tan(difference.f[0],difference.f[1]),FLOAT(moby,0xf8));
+        yaw = fast_subtract_rotations(fast_arc_tan(difference.f[0],difference.f[1]),*(float *)((u8 *)moby + 0xf8));
         pitch = -fast_arc_tan(vec_length_xy(&difference),difference.f[2]);
         if (yaw > 1.5707964897155762f) yaw = 1.5707964897155762f;
         else if (yaw < -1.5707964897155762f) yaw = -1.5707964897155762f;
         if (pitch > 0.523598849773407f) pitch = 0.523598849773407f;
         else if (pitch < -0.523598849773407f) pitch = -0.523598849773407f;
-        FLOAT(vars,100) = pitch;
-        FLOAT(vars,0x68) = yaw*0.6f;
-        FLOAT(vars,0xe8) = yaw*0.4f;
+        vars->pitch = pitch;
+        vars->unk_68 = yaw*0.6f;
+        vars->unk_E8 = yaw*0.4f;
     }
-    if (g_unlocked_item_flags) FLOAT(vars,0x70) = 2.75f;
+    if (g_unlocked_item_flags) vars->unk_70 = 2.75f;
     moby_update_eased_node(moby,vars,0,smoothing,blend);
-    moby_update_eased_node(moby,vars+0x80,1,smoothing,blend);
-    if (INT(vars,0x11c)) moby_copy_joint_transform_to_object(moby,*(char **)(vars+0x11c),2,0);
+    moby_update_eased_node(moby,(char *)vars+0x80,1,smoothing,blend);
+    if ((int)vars->child) moby_copy_joint_transform_to_object(moby,vars->child,2,0);
 }

@@ -2,13 +2,12 @@
 /* func_PAL_L00_003F3210, the PAL copy of func_L00_003EEE90: the same C, where rename func_L00_003EF560 becomes func_PAL_L00_003F38E0; rename func_0032D758 becomes func_PAL_0032F0B8; expr 0.6666667f becomes 0.8000001f; expr 0.16666667f becomes 0.20000002f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int TI4BF0 __attribute__((mode(TI)));
 typedef float Vec4BF0[4] __attribute__((aligned(16)));
 typedef struct { char prefix[0x74]; float damage; char tail[0x68]; } Weapon4BF0;
 extern Weapon4BF0 g_weapon_l00_table[] __attribute__((nosda));
 extern unsigned char g_item_slot_to_record[];
-typedef struct { char pad[0x2290]; char *target; } Hero4BF0;
-extern Hero4BF0 g_hero_state;
 typedef struct { char pad[0x160]; float amount; int unused, timer, state; } Camera4BF0;
 extern Camera4BF0 g_camera_l00_state;
 extern char *g_blast_alloc_base __attribute__((sda));
@@ -96,7 +95,7 @@ void blast_l00_update_pal(Moby *object)
         scale*=6.0f;
         count=coll_process_hit(object->position,0,object,0,scale+0.001f);
         for(i=0;i<count;i++) {
-            if((moby_get_private_value_0(g_area_hit_targets[i]) || (*(unsigned short *)(g_area_hit_targets[i]+0x34)&0x4000)) && g_area_hit_targets[i]!=g_hero_state.target && *(short *)(g_area_hit_targets[i]+0xAA)!=0xA5A) {
+            if((moby_get_private_value_0(g_area_hit_targets[i]) || (*(unsigned short *)(g_area_hit_targets[i]+0x34)&0x4000)) && g_area_hit_targets[i]!=g_hero.moby && *(short *)(g_area_hit_targets[i]+0xAA)!=0xA5A) {
                 FastVecSub(direction,g_area_hit_targets[i]+0x10,object->position);
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);

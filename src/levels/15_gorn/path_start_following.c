@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GornPathStartVars {
+    /* 0x00 */ u8 pad_00[0x268];
+    /* 0x268 */ s32 unk_268;
+    /* 0x26C */ s32 unk_26C;
+} GornPathStartVars;
+
 extern char *moby_get_motion_data(char *);
 extern void follower_set_push_vector(char *, char *);
 extern void FastVecSub(char *, char *, char *);
@@ -13,15 +20,15 @@ void path_start_following(Moby *moby)
 {
     char *pos = moby->position;
     char *ent;
-    char *rec;
+    GornPathStartVars *rec;
     char *src;
     char *mat;
 
     rec = moby->pvars;
     ent = moby_get_motion_data(moby);
-    *(int *)(rec + 0x26C) = 0;
-    src = (char *)g_path_pointer_table[*(int *)(rec + 0x268)];
-    *(int *)(rec + 0x26C) = 1;
+    rec->unk_26C = 0;
+    src = (char *)g_path_pointer_table[rec->unk_268];
+    rec->unk_26C = 1;
     qcopy(pos, src + 0x10);
     follower_set_push_vector(moby, src + 0x20);
     mat = ent + 0x90;

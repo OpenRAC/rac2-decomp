@@ -1,10 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
-typedef struct { char pad[0x80]; Vec position; } LiftHero;
-extern LiftHero g_hero_state;
 typedef struct { char head[0x10]; Vec position; char tail[0xD0]; Vec rotation; } LiftMoby;
 typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; char *owner; } LiftSound;
 extern unsigned char g_sound_state[];
@@ -130,7 +129,7 @@ void UpdateAranosVerticalLift_pal(LiftMoby *moby) {
                 SetCamera5Pose(&g_camera_l00_state.from, &g_camera_l00_state.to, 2, 100, 0);
                 frame.camera.f[0] = 246.85f;
                 frame.camera.f[1] = 198.19f;
-                frame.camera.f[2] = g_hero_state.position.f[2] + 1.5f;
+                frame.camera.f[2] = g_hero.motion.pos[2] + 1.5f;
                 frame.delta.f[2] = 1.5707965f;
                 frame.delta.f[0] = 0;
                 frame.delta.f[1] = 0;
@@ -145,12 +144,12 @@ void UpdateAranosVerticalLift_pal(LiftMoby *moby) {
             F(ctx->camera, 4) = 1.5f;
             ctx->release = 1;
         }
-        if (math_fabs(F(obj, 0x18) - g_hero_state.position.f[2]) > 12.0f && !ctx->direction) {
+        if (math_fabs(F(obj, 0x18) - g_hero.motion.pos[2]) > 12.0f && !ctx->direction) {
             START_SOUND(0);
             moby_set_state(obj, 3, -1);
             I(ctx->child, 0x78) = 0x8000DF2A;
             I(ctx->child, 0x98) = 0;
-        } else if (math_fabs(F(obj, 0x18) - g_hero_state.position.f[2]) > 12.0f && ctx->direction == 1) {
+        } else if (math_fabs(F(obj, 0x18) - g_hero.motion.pos[2]) > 12.0f && ctx->direction == 1) {
             START_SOUND(1);
             moby_set_state(obj, 2, -1);
             ctx->velocity = 0.0f;
@@ -165,7 +164,7 @@ void UpdateAranosVerticalLift_pal(LiftMoby *moby) {
             math_step_value_toward_target(obj + 0x18, &ctx->velocity, frame.delta.f[2], 0.0028000001f, 0.0024f,
                           0.120000005f);
             ++ctx->counter;
-        } else if (vec_distance_xy(&moby->position, &g_hero_state.position) > 1.2f) {
+        } else if (vec_distance_xy(&moby->position, (Vec *)g_hero.motion.pos) > 1.2f) {
             RELEASE();
             ctx->direction = 0;
             STOP_SOUND();
@@ -178,14 +177,14 @@ void UpdateAranosVerticalLift_pal(LiftMoby *moby) {
             RELEASE();
             STOP_SOUND();
         }
-        if (math_fabs(F(obj, 0x18) - g_hero_state.position.f[2]) > 3.0f
-            && g_hero_state.position.f[2] < F(obj, 0x18))
+        if (math_fabs(F(obj, 0x18) - g_hero.motion.pos[2]) > 3.0f
+            && g_hero.motion.pos[2] < F(obj, 0x18))
             moby_set_state(obj, 3, -1);
         break;
     case 3:
         if (F(obj, 0x18) > ctx->otherTarget) {
-            if (IsPointInCuboid(&g_hero_state.position, ctx->trigger)) {
-                if (F(obj, 0x18) - g_hero_state.position.f[2] < 1.8f && g_hero_state.position.f[2] < F(obj, 0x18))
+            if (IsPointInCuboid((Vec *)&g_hero.motion, ctx->trigger)) {
+                if (F(obj, 0x18) - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < F(obj, 0x18))
                     break;
                 math_spring_float_to_goal(obj + 0x18, &ctx->velocity, ctx->otherTarget, 0.02f, 0.3f, 0.120000005f);
                 ++ctx->counter;
@@ -193,7 +192,7 @@ void UpdateAranosVerticalLift_pal(LiftMoby *moby) {
                 F(obj, 0x18) -= 0.08f;
                 ++ctx->counter;
             }
-        } else if (vec_distance_xy(&moby->position, &g_hero_state.position) > 1.0f) {
+        } else if (vec_distance_xy(&moby->position, (Vec *)g_hero.motion.pos) > 1.0f) {
             PlayMobySound(1, 0, obj);
             RELEASE();
             ctx->direction = 1;
@@ -216,7 +215,7 @@ void UpdateAranosVerticalLift_pal(LiftMoby *moby) {
     if (*(short *)(g_camera_l00_state.camera + 0x86) == 5) {
         frame.camera.f[0] = 246.85f;
         frame.camera.f[1] = 198.19f;
-        frame.camera.f[2] = g_hero_state.position.f[2] + 1.5f;
+        frame.camera.f[2] = g_hero.motion.pos[2] + 1.5f;
         object_copy_vector_to_selected(&frame.camera);
         if (vec_distance_xy(g_camera_l00_state.camera + 0x30, &frame.camera) < 0.5f)
             cam_set_mode_state(1);

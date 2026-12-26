@@ -1,12 +1,12 @@
 #include "names.h"
 /* func_PAL_L07_003FB840, the PAL copy of func_L07_003F7048: the same C, where rename func_L07_003F7BF0 becomes func_PAL_L07_003FC408; rename func_L07_003F8780 becomes func_PAL_L07_003FCFE0; rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L07_003F80B8 becomes func_PAL_L07_003FC8D0; rename func_L07_003F9028 becomes func_PAL_L07_003FD928; rename func_L07_003F8908 becomes func_PAL_L07_003FD168; rename func_L07_003F9088 becomes func_PAL_L07_003FD988; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_L07_003F8CD0 becomes func_PAL_L07_003FD5D0; rename func_002A7470 becomes func_PAL_002A7E68; rename func_002A6C58 becomes func_PAL_002A7650; rename func_L07_003F8D90 becomes func_PAL_L07_003FD690; .... */
 #include "common.h"
+#include "structs/hero.h"
 
 #define W(p,o) (*(s32 *)((p)+(o)))
 #define P(p,o) (*(u8 **)((p)+(o)))
 #define F(p,o) (*(f32 *)((p)+(o)))
 #define H(p,o) (*(u16 *)((p)+(o)))
-extern u8 g_hero_position[] NOT_SDA;
 extern u8 g_boss_started_flag NOT_SDA;
 extern u8 g_boss_request_queue[] NOT_SDA;
 typedef struct { u8 pad[0x30]; f32 pos[4]; u8 rest[0x40]; } PathRec;
@@ -16,8 +16,6 @@ extern f32 g_boss_l07_turn_rate_2;
 extern s32 g_boss_active_flag;
 extern s32 g_boss_frame_offset;
 extern s32 g_game_l07_mode_state;
-extern f32 g_boss_float_param NOT_SDA;
-extern s32 g_hero_mode NOT_SDA;
 extern void UpdatePhasedDamageState_pal(u8 *);
 extern void boss_setup_screen_effect_pal(u8 *);
 extern void cam_end_override(u8 *);
@@ -79,7 +77,7 @@ void boss_update_pal(u8 *moby)
     }
     switch (moby[0x20]) {
     case 1:
-        if (IsPointInCuboid(g_hero_position,W(vars,0x170))) {
+        if (IsPointInCuboid(&g_hero.motion,W(vars,0x170))) {
             g_boss_active_flag=1;
             if (!g_boss_started_flag) {
                 if (req_push_queue(g_boss_request_queue,0x4f)) {
@@ -183,7 +181,7 @@ start_path:
         }
         boss_move_toward_target_pal(moby,-1.0f);
         if (F(vars,0x20)<=0.0f) {
-            g_boss_float_param=40.0f;
+            g_hero.reach_distance=40.0f;
             coll_sweep_from_object(moby,g_shooter_mount_table[0][W(vars,0x174)].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
         }
         if (moby[0x60]&2) {
@@ -211,7 +209,7 @@ start_path:
     case 14:
         if (((H(moby,0x34)^1)&1) && g_game_l07_mode_state==2) boss_reset_with_children(moby);
         coll_sweep_from_object(moby,g_shooter_mount_table[0][W(vars,0x174)].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
-        if (!game_is_either_mode_two() && g_game_l07_mode_state!=2 && g_game_l07_mode_state!=1 && g_hero_mode!=20) {
+        if (!game_is_either_mode_two() && g_game_l07_mode_state!=2 && g_game_l07_mode_state!=1 && g_hero.state.control_mode!=HERO_MODE_DYING) {
             moby_mark_flag_and_append_to_list(8);
             data_set_small_value_and_refresh(8,1);
         }

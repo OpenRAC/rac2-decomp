@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -20,7 +21,6 @@ extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void DeleteMoby(void *);
 extern char *g_mini_nuke_blast_moby __attribute__((sda));
-extern char g_hero_moby[];
 
 /* Creates the Mini-Nuke blast object at a position, turns it to face along the given direction, and replaces any earlier blast. */
 char *mini_nuke_blast_create(TI128 *position, TI128 *direction)
@@ -38,14 +38,14 @@ char *mini_nuke_blast_create(TI128 *position, TI128 *direction)
         header = 0xFF;
         blast->draw_dist = header;
         blast->update_dist = header;
-        blast->flags |= 0x100;
+        blast->flags |= MOBY_OWN_MATRIX;
         blast->state = 0;
         point = blast->position;
         *(TI128 *)point = *position;
         *(TI128 *)data = *direction;
         basis = blast->rot_rows;
         axis = blast->rot_rows[2];
-        euler_rotation_basis(basis, *(char **)g_hero_moby + 0xF0);
+        euler_rotation_basis(basis, g_hero.moby->rot);
         gravity_get_up_direction(point, &local.v2, 1);
         vec_scale_to_length(&local.v2, &local.v2, 1.0f);
         FastVecCross(&local.v1, axis, &local.v2);

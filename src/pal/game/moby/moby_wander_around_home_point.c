@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 extern int math_random_int_range(int, int);
@@ -13,11 +15,6 @@ extern float FastCos(float);
 extern float FastSin(float);
 extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(char *, char *);
-typedef struct {
-    char reserved_000[0x80];
-    float pos[4];
-} GameState;
-extern GameState g_hero_state;
 
 /* Runs the timer state, then integrates a copied position vector through two sine helpers
    and applies the result to the object's 0x24 field, either from the target position or from
@@ -26,44 +23,44 @@ extern GameState g_hero_state;
 void moby_wander_around_home_point_pal(char *moby, char *home, float speed, float max_step)
 {
     Moby *obj = moby;
-    char *st = home;
+    WanderState *st = home;
     Quadword *pos;
     float v[4];
     float f;
     float limit;
     int r;
 
-    if (*(short *)(st + 0x28) == 0) {
-        *(float *)(st + 0x24) = *(float *)(st + 0x24) + math_random_signed_float_range(0.78539824f, 2.6179941f);
-        *(short *)(st + 0x2A) = math_random_int_range(*(short *)(st + 0x2C), *(short *)(st + 0x2E));
-        *(short *)(st + 0x28) = 1;
+    if (st->turning == 0) {
+        st->yaw = st->yaw + math_random_signed_float_range(0.78539824f, 2.6179941f);
+        st->turn_timer = math_random_int_range(st->min_frames, st->max_frames);
+        st->turning = 1;
     } else {
-        StepAngleTowardTarget(&obj->rot[2], 0, *(float *)(st + 0x24), *(float *)(st + 0x18));
-        if (FastDecTimer(st + 0x2A) != 0)
-            *(short *)(st + 0x28) = 0;
+        StepAngleTowardTarget(&obj->rot[2], 0, st->yaw, st->turn_speed);
+        if (FastDecTimer((u8 *)st + 0x2A) != 0)
+            st->turning = 0;
     }
     pos = (Quadword *)obj->position;
     *(Quadword *)v = *pos;
-    v[0] = v[0] + FastCos(obj->rot[2]) * *(float *)(st + 0x14);
-    v[1] = v[1] + FastSin(obj->rot[2]) * *(float *)(st + 0x14);
-    r = moby_move_over_ground(obj, (char *)pos, v, 0, speed, *(float *)(st + 0x10), max_step, 0.52359885f);
+    v[0] = v[0] + FastCos(obj->rot[2]) * st->speed;
+    v[1] = v[1] + FastSin(obj->rot[2]) * st->speed;
+    r = moby_move_over_ground(obj, (char *)pos, v, 0, speed, st->height, max_step, 0.52359885f);
     obj->position[2] = coll_probe_ground_height_below((char *)pos, 0, 0.5f);
     f = vec_distance_xy((char *)pos, st);
-    if (r == 0 || *(float *)(st + 0x1C) < f) {
-        *(float *)(st + 0x24) = fast_arc_tan(*(float *)(st + 0x0) - obj->position[0],
-                                              *(float *)(st + 0x4) - obj->position[1]);
-        *(short *)(st + 0x2A) = math_random_int_range(25, 75);
-        *(short *)(st + 0x28) = 1;
+    if (r == 0 || st->home_radius < f) {
+        st->yaw = fast_arc_tan(st->home[0] - obj->position[0],
+                                              st->home[1] - obj->position[1]);
+        st->turn_timer = math_random_int_range(25, 75);
+        st->turning = 1;
     } else {
         float t;
 
-        f = vec_distance_xy((char *)pos, g_hero_state.pos);
-        limit = *(float *)(st + 0x20);
+        f = vec_distance_xy((char *)pos, (&g_hero.motion));
+        limit = st->hero_radius;
         if (f < limit) {
             t = f / limit;
-            *(float *)(st + 0x24) = math_move_angle_toward_target(*(float *)(st + 0x24),
-                    fast_arc_tan(obj->position[0] - g_hero_state.pos[0],
-                                  obj->position[1] - g_hero_state.pos[1]), t);
+            st->yaw = math_move_angle_toward_target(st->yaw,
+                    fast_arc_tan(obj->position[0] - g_hero.motion.pos[0],
+                                  obj->position[1] - g_hero.motion.pos[1]), t);
         }
     }
 }

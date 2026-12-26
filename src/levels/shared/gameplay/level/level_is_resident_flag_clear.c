@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct TargetVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x48];
+    /* 0x60 */ void *unk_60;
+    /* 0x64 */ u8 pad_64[0xC];
+    /* 0x70 */ s16 seg;
+} TargetVars;
+
 extern unsigned int g_arena_state_words;
 
 /* Report whether the resident flag word is still clear. */
@@ -55,11 +65,11 @@ extern void func_002A0F48(void *e);
    the debris (func_L00_0032A258, func_002ABBB8); a live one tilts toward its turning speed
    (func_002AA2E8) and runs the level's two update calls. */
 void target_update_moving_on_path(Moby *moby) {
-    unsigned char *vars = moby->pvars;
-    int *path = *(int **)(vars + 0x60);
+    TargetVars *vars = moby->pvars;
+    int *path = vars->unk_60;
     float range = (float)*path;
-    float step = *(float *)(vars + 0x14);
-    int seg = *(short *)(vars + 0x70);
+    float step = vars->unk_14;
+    int seg = vars->seg;
     float rate = g_target_spin_rate * 0.00029088825f;
     unsigned short *q;
     Moby *target;
@@ -68,7 +78,7 @@ void target_update_moving_on_path(Moby *moby) {
     float h;
 
     q = (unsigned short *)g_entity_group_lists[moby->group];
-    while (moby->group != 0xFF && moby->group <= g_group_max_index && q != 0 &&
+    while (moby->group != MOBY_NO_GROUP && moby->group <= g_group_max_index && q != 0 &&
            ((q != 0 && (short)q[-1] >= 0) || q == (unsigned short *)g_entity_group_lists[moby->group])) {
         target = (unsigned char *)(g_moby_l02_pool + ((*q & 0x7FFF) << 8));
         if (target == 0)
@@ -113,7 +123,7 @@ void target_update_moving_on_path(Moby *moby) {
                               15.0f, 1, 10, -1, 0, 0x810001);
             }
         }
-        target->hit_slot = 0xFF;
+        target->hit_slot = MOBY_NO_HIT;
         if (target->in_view != 0) {
             if ((target->flags ^ 1) & 1) {
                 h = -fast_subtract_rotations(target->rot[2], prev) * 50.0f;

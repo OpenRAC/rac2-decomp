@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* The one body of L08_003D3928.c whose retail bytes reach 8_tabora's data through $gp:
    a store in ordinary flow, which only the small-data profile (-G8, from this file's
@@ -51,15 +52,7 @@ typedef struct {
     u8 pad30[0x10];
 } L08Marker;
 
-/* The resident player state: the vehicle at 0x1830, the movement mode at 0x2294. */
-typedef struct {
-    u8 pad0[0x1830];
-    u8 *vehicle;
-    u8 pad1834[0x2294 - 0x1834];
-    s32 mode;
-} L08Player;
 
-extern L08Player g_hero_state;
 extern L08Marker *g_lock_on_marker __attribute__((sda));
 extern s32 g_lock_on_hold_frames __attribute__((sda));
 extern float g_lock_on_offset_radius __attribute__((sda));
@@ -122,15 +115,15 @@ void lock_on_target_tracker_update(Moby *moby)
     }
     if (*vars != -1 && IsPointInCuboid(&g_hero_position_vec, *vars))
         g_lock_on_state = 2;
-    if (g_hero_state.mode == 0x31 && (vehicle = g_hero_state.vehicle) != 0) {
+    if (g_hero.state.current == HERO_STATE_RIDE && (vehicle = g_hero.ship_moby) != 0) {
         vec_build_spherical_offset(offset, g_lock_on_offset_radius, *(float *)(vehicle + 0xF8), -*(float *)(vehicle + 0xF4) * 0.5f);
-        FastVecAdd(&g_lock_on_targets[0].pos, offset, g_hero_state.vehicle + 0x10);
+        FastVecAdd(&g_lock_on_targets[0].pos, offset, g_hero.ship_moby->position);
         if (g_lock_on_marker == 0) {
             g_lock_on_marker = cam_alloc_override_slot(5);
             if (g_lock_on_marker == 0)
                 goto shift;
         }
-        if (*(s16 *)(g_hero_state.vehicle + 0xAA) == MOBY_CLASS_GLIDER) {
+        if (g_hero.ship_moby->oclass == MOBY_CLASS_GLIDER) {
             g_lock_on_marker->x0 = g_lock_on_marker_x_a;
             g_lock_on_marker->xC = -1.0f;
             g_lock_on_marker->x8 = -1.0f;

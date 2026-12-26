@@ -53,7 +53,7 @@ u8 *fast_shot_create_child(u8 *parent, TI128 *direction, TI128 *position, s32 hi
         euler_rotation_basis(obj->rot_rows, obj->rot);
         obj->alpha = 0x80;
         obj->scale = g_fast_shot_child_param;
-        obj->flags |= 0x100;
+        obj->flags |= MOBY_OWN_MATRIX;
         *(s32 *)(payload + 0x24) = 0;
         particleRandom = math_random_float_range(8.0f, 10.0f);
         trail = g_fast_shot_trail_id;

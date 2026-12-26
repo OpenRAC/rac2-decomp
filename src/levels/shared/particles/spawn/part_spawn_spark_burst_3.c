@@ -4,6 +4,7 @@
 #include "structs/particle.h"
 #include "structs/particles/fading_puff.h"
 #include "structs/world_quad.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
 #define SPARK_COUNT 20
@@ -73,7 +74,6 @@ extern char D_L00_001A8F20_1[] __attribute__((sda)); /* g_default_vector: 0, 0, 
 extern char g_default_vector[] __attribute__((sda));
 extern char *g_blast_owned_piece_pool __attribute__((sda)); /* BlastPiece[BLAST_PIECE_COUNT] */
 extern FadeEntry g_fading_moby_list[];
-extern char g_hero_state_block[]; /* up (assumed) */
 extern char g_camera_l00_position[];
 extern unsigned char *g_effect_param_pointer_b; /* a picture */
 extern u8 *g_part_tex_l00_by_type[]; /* the pictures of each PARTICLE_* type */
@@ -115,7 +115,7 @@ void part_l00_spawn_spark_burst_3(float *position, int unused, int has_flash)
     FastVecSub(to_camera, g_camera_l00_position, position);
     camera_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
     for (i = SPARK_COUNT - 1; i >= 0; i--) {
-        FastVecScale(velocity, g_hero_state_block, -(math_random_float_range(0.2f, 3.0f) * 0.016666668f));
+        FastVecScale(velocity, g_hero.gravity_dir, -(math_random_float_range(0.2f, 3.0f) * 0.016666668f));
         spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         size = math_random_float_range(0.3f, 0.75f) * PARTICLE_SIZE_ONE;
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);

@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -26,15 +27,7 @@ extern Quadword g_hero_l00_position;
 /* The input at +0x230 and the lower vector share this measured data block. */
 extern char g_camera_l00_position[0x240];
 
-/* The level's own data: the vector block the reach is measured against and the
-   pointer the shared test takes. */
-typedef struct {
-    unsigned char pad000[0x760];
-    unsigned char f760[0x1b30];
-    void *f2290;
-} Data;
 
-extern Data g_hero_state;
 
 /* Works out a smooth aim direction from the level's stored vectors, bending it toward a fixed direction when it is close, or straight to it otherwise. */
 void math_compute_aim_direction(char *result, char *target, float blend, float lookAhead, float maxAngle)
@@ -47,14 +40,14 @@ void math_compute_aim_direction(char *result, char *target, float blend, float l
     vec_scale_to_length(probe, origin, lookAhead);
     origin -= 0x230;
     FastVecAdd(probe, probe, origin);
-    if (CollLine(origin, probe, 0, g_hero_state.f2290, 0) != 0)
+    if (CollLine(origin, probe, 0, g_hero.moby, 0) != 0)
         *(Quadword *)probe = g_hero_l00_position;
     FastVecSub(result, probe, target);
     vec_scale_to_length(result, result, 1.0f);
-    alignment = FastVecDot(result, g_hero_state.f760);
+    alignment = FastVecDot(result, (g_hero.facing));
     if (alignment < FastCos(maxAngle)) {
-        FastVecCross(axis, result, g_hero_state.f760);
-        math_apply_axis_rotation_to_quat(result, g_hero_state.f760, axis, maxAngle);
+        FastVecCross(axis, result, (g_hero.facing));
+        math_apply_axis_rotation_to_quat(result, (g_hero.facing), axis, maxAngle);
         vec_scale_to_length(result, result, blend);
     } else {
         FastVecScale(result, result, blend);

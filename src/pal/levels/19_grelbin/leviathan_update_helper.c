@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct GrelbinMoby {
     u8 pad0[0x10];
     float position[4];
@@ -38,7 +39,6 @@ typedef struct GrelbinMoby {
 #define I(p,o) (*(int *)((p)+(o)))
 #define F(p,o) (*(float *)((p)+(o)))
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_hero_position[];
 typedef struct { u8 pad0[0x464]; u8 active[0]; } GrelbinEntityFlags;
 extern GrelbinEntityFlags g_trigger_active_table;
 extern GrelbinMoby *g_moby_l19_array __attribute__((sda));
@@ -61,16 +61,6 @@ extern int FastDecTimer(void *);
 extern float moby_update_aim_target_strength_pal(void *,void *);
 extern void gfx_start_color_fade_pal(void *,void *);
 extern int g_active_yeti_count MACRO_ADDR;
-typedef struct {
-    u8 pad0[0x80];
-    float position[4];
-    u8 pad90[0x40];
-    float previousPosition[4];
-    u8 padE0[0x21B0];
-    GrelbinMoby *object;
-    int mode;
-} GrelbinPlayer;
-extern GrelbinPlayer g_hero_state;
 extern GrelbinMoby *g_leviathan_other_moby MACRO_ADDR;
 extern int weapon_select_aim_target(void *,int,float,int,float,int);
 extern float vec_distance_xy(void *,void *);
@@ -248,8 +238,8 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
             if(target && target->classId==MOBY_CLASS_YETI) {
                 g_active_yeti_count=g_active_yeti_count-1;
                 DeleteMoby(target);
-                state->target=g_hero_state.object;
-                state->targetSet=1;qcopy(state->targetPosition,g_hero_state.previousPosition);
+                state->target=g_hero.moby;
+                state->targetSet=1;qcopy(state->targetPosition,(g_hero.motion.near_ground_point));
             }
         }
         moby->bA8=255;
@@ -260,11 +250,11 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
     if(moby->b95) {
         state->w2F8=weapon_select_aim_target(moby,state->w2F4,state->f214*1.5f,0,0.f,0);
         if(state->w2F4==-1) {
-            if(vec_distance_xy(moby->position,g_hero_position)<32.f) state->w2F8=1;
+            if(vec_distance_xy(moby->position,g_hero.motion.pos)<32.f) state->w2F8=1;
             else state->w2F8=0;
         }
     }
-    if(g_hero_state.mode==49) qcopy(state->targetPosition,g_hero_state.position);
+    if(g_hero.state.current==HERO_STATE_RIDE) qcopy(state->targetPosition,(&g_hero.motion));
     other=g_leviathan_other_moby;
     while(other) {
         if(((GrelbinMoby *)other)->classId==MOBY_CLASS_YETI && moby->state!=4 && moby->state!=9 && moby->state!=8 && state->health>0.f) {

@@ -19,7 +19,7 @@ char *equipment_spawn_part_moby(char *owner, char *mirror, int kind, f32 size_sc
         part->update_dist = 0xFF;
         part->draw_dist = 0xFF;
         part->in_view = 1;
-        part->flags |= 0x100;
+        part->flags |= MOBY_OWN_MATRIX;
         part->state = 0;
         *(char **)part_vars = owner;
         qcopy(part->position, owner + 0x10);
@@ -31,7 +31,7 @@ char *equipment_spawn_part_moby(char *owner, char *mirror, int kind, f32 size_sc
             src_row += 16;
             dst_row += 16;
         }
-        part->scale = *(f32 *)(part->pclass + 0x24) * size_scale;
+        part->scale = part->pclass->scale * size_scale;
         *(char **)(part_vars + 4) = mirror;
         func_002A0F48(part);
     }

@@ -30,13 +30,13 @@ char *part_spawn_spark_moby_pal(Moby *moby, void *position, void *velocity, int 
         *(float *)(vars + 0x18) = 0;
         vec_scale_to_length(vars + 0x10, vars + 0x10, 1.0f);
         if (!kind) {
-            obj->flags &= ~1;
+            obj->flags &= ~MOBY_HIDDEN;
             obj->alpha = 0x50;
             obj->in_view = 1;
             obj->parts_left = (1 << math_random_int_below(4)) - 0x8000;
         } else {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
             vars[0x4E] = 0x44;
             vars[0x4F] = 0x46;
             obj->alpha = 0x7F;

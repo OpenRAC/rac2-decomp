@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/yeedil_turret.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -73,21 +74,21 @@ extern char g_camera_l20_position[] __attribute__((nosda));
 
 /* Turns the turret to face its target and eases its yaw and pitch toward the aimed angles. */
 void turret_turn_toward_target(Moby *moby) {
-    char *state = moby->pvars;
+    YeedilTurretVars *state = moby->pvars;
     char *angles = &moby->rot[2];
-    float delta_x = *(float *)(state + 0x140) - moby->position[0];
-    float delta_y = *(float *)(state + 0x144) - moby->position[1];
+    float delta_x = state->unk_140[0] - moby->position[0];
+    float delta_y = state->unk_140[1] - moby->position[1];
     float small_step = g_turret_small_turn_step * 4.84813745e-06f;
     float turn_step = g_turret_turn_step * 0.000290888245f;
     float heading;
 
     heading = fast_arc_tan(delta_x, delta_y);
-    math_approach_target_with_direction_mode(angles, state + 0x1A4, 0, heading, small_step, small_step, turn_step);
+    math_approach_target_with_direction_mode(angles, (char *)state + 0x1A4, 0, heading, small_step, small_step, turn_step);
     turn_step = turn_step * 4.0f;
-    ApproachValue(moby->rot, *(float *)(state + 0x1A8), turn_step);
-    *(float *)(state + 0x1A8) = 0.0f;
-    ApproachValue(&moby->rot[1], *(float *)(state + 0x1AC), turn_step);
-    *(float *)(state + 0x1AC) = 0.0f;
+    ApproachValue(moby->rot, state->yaw, turn_step);
+    state->yaw = 0.0f;
+    ApproachValue(&moby->rot[1], state->pitch, turn_step);
+    state->pitch = 0.0f;
 }
 
 /* Makes the object vanish with an impact effect and puts it back into its resting state. */
@@ -100,7 +101,7 @@ void moby_vanish_with_effect(Moby *moby) {
     coll_sweep_from_object(moby, moby->position, 0x10000, 0, 6.0f, g_vanish_sweep_radius, 2.0f,
                   1, 0);
     moby->collision = 0;
-    moby->flags = (moby->flags | 0x41) & 0xEFFF;
+    moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
     moby_set_state(moby, 1, -1);
 }
 

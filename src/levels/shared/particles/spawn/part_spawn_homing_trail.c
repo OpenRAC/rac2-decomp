@@ -1,6 +1,7 @@
 /* KEPT: built with -G8 (config/cflags.txt), because retail reads the scale and the aim limit as small data. */
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef int Quad __attribute__((mode(TI)));
@@ -87,14 +88,6 @@ struct ProjectileData {
     /* 0x30 */ Quad direction;
 };
 
-/* The part of the hero's record that this file reads. */
-typedef struct {
-    u8 unk_0000[0x188C];
-    /* 0x188C */ void *aim;
-    u8 unk_1890[0xA00];
-    /* 0x2290 */ ProjectileObject *moby;
-    /* 0x2294 */ s32 state;
-} HeroState;
 
 #define NO_TARGET_AIM_STATE 0x5B /* HeroState.state in which a shot without a target flies straight (assumed) */
 #define AIMS_STRAIGHT ((ProjectileObject *)1) /* ProjectileData.target */
@@ -120,7 +113,6 @@ extern f32 g_homing_projectile_scale __attribute__((sda));
 extern f32 g_homing_dot_threshold __attribute__((sda));
 /* KEPT: an array without a size, because retail reads it by its address and not through $gp. */
 extern ProjectileObject *g_homing_fallback_target[] __attribute__((sda));
-extern HeroState g_hero_state;
 extern Quad g_homing_projectile_aim __attribute__((sda));
 
 /* Creates a homing shot (moby class 256) that points the way its owner does. It follows the given target, else the
@@ -167,7 +159,7 @@ ProjectileObject *homing_projectile_spawn(ProjectileObject *owner, Quad *positio
                 data->mode = 0;
             }
         }
-        if (owner == g_hero_state.moby) {
+        if (owner == g_hero.moby) {
             data->is_from_hero = 1;
         }
         if (!data->mode && data->target) {
@@ -191,18 +183,18 @@ ProjectileObject *homing_projectile_spawn(ProjectileObject *owner, Quad *positio
             }
             qcopy(&facing, &shot->rot_rows[0]);
             dot = ref_L22_0039CDC0_10(&direction, &facing);
-            if (((owner == g_hero_state.moby) && !data->target->in_view) || (dot < g_homing_dot_threshold)
+            if (((owner == g_hero.moby) && !data->target->in_view) || (dot < g_homing_dot_threshold)
                 || (distance > 50.0f) || is_too_steep) {
                 data->target = 0;
             }
-            if (owner == g_hero_state.moby) {
+            if (owner == g_hero.moby) {
                 if (data->target) {
-                    g_hero_state.aim = &data->direction;
-                } else if (g_hero_state.state == NO_TARGET_AIM_STATE) {
+                    g_hero.unk_188C = &data->direction;
+                } else if (g_hero.state.current == NO_TARGET_AIM_STATE) {
                     /* Straight down, seen from the owner. */
                     qcopy(&g_homing_projectile_aim, &owner->rot_rows[2]);
                     ref_L22_0039CDC0_2(&g_homing_projectile_aim, &g_homing_projectile_aim, -1.0f);
-                    g_hero_state.aim = &g_homing_projectile_aim;
+                    g_hero.unk_188C = &g_homing_projectile_aim;
                     qcopy(&data->direction, &g_homing_projectile_aim);
                     data->mode = 0;
                     data->target = AIMS_STRAIGHT;

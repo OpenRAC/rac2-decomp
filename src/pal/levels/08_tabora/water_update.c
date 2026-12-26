@@ -2,6 +2,18 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct WaterVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u8 pad_1C[0xC];
+    /* 0x28 */ f32 unk_28;
+} WaterVars;
+
 typedef struct {
     int kind;
     int count;
@@ -17,7 +29,6 @@ typedef struct {
     void *callback;
     void *callback2;
 } L08SpawnBlock;
-extern char g_hero_state[];
 extern char g_water_spawn_table_zero[];
 extern char g_water_spawn_table_one[];
 extern char g_water_spawn_table_two[];
@@ -35,28 +46,28 @@ extern void water_advance_controller_state(L08SpawnBlock *);
 extern void water_update_ripple_patches(L08SpawnBlock *);
 
 /* Runs the shared spawn routines for the object, unless the level's player (the entity at
-   D_00189E20+0x1830, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
+   g_hero.ship_moby, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count
    is the state's +0x10 plus an entry of D_L08_001B01B8 picked by +0x18 (1 when -1); state
    0 sets the object up first and then shares state 1's step, state 2 has its own. */
 void water_update_pal(Moby *object)
 {
     L08SpawnBlock block;
-    char *level = g_hero_state;
-    char *player = *(char **)(level + 0x1830);
-    char *state;
+    Hero *level = &g_hero;
+    char *player = level->ship_moby;
+    WaterVars *state;
     int count;
 
     if (player != 0 && *(short *)(player + 0xAA) == 0x45 &&
         *(unsigned char *)(player + 0x20) != 0xFE && *(unsigned char *)(player + 0x20) != 0xFD &&
-        *(int *)(level + 0x2294) == 0x31)
+        level->state.current == HERO_STATE_RIDE)
         return;
     state = object->pvars;
     if (state == 0)
         return;
     count = 1;
-    if (*(int *)(state + 0x18) != -1)
-        count = g_water_spawn_counts[*(int *)(state + 0x18)];
-    count += *(int *)(state + 0x10);
+    if (state->unk_18 != -1)
+        count = g_water_spawn_counts[state->unk_18];
+    count += state->unk_10;
     block.kind = 7;
     block.count = count;
     block.small1 = &g_water_small_spawn_value_a;
@@ -73,7 +84,7 @@ void water_update_pal(Moby *object)
     switch (object->state) {
     case 0:
         water_init_object_pal(&block);
-        water_add_splash_entry(object, *(float *)(state + 0x28));
+        water_add_splash_entry(object, state->unk_28);
     case 1:
         water_update_controller_pal(&block);
         break;

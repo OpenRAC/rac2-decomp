@@ -7,6 +7,7 @@
  * nops before the strip's div.s. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef struct { float x,y,z,w; } Vec4f;
 extern void FastVecAdd(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
@@ -50,7 +51,6 @@ extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float IntToFloat(int);
 extern void part_draw_glint_effect(int, void *, void *, void *, int);
-extern int g_hero_current_state __attribute__((nosda));
 extern int g_current_map_index MACRO_ADDR;
 extern char g_fog_state[];
 extern int g_water_sheet_disable MACRO_ADDR;
@@ -89,7 +89,7 @@ void water_sheet_draw(Moby *moby) {
     float x;
     float y;
 
-    if (g_hero_current_state != 0x1C && g_water_sheet_disable == 0) {
+    if (g_hero.state.current != HERO_STATE_VISIBOMB && g_water_sheet_disable == 0) {
         ((Fog *)g_fog_state)->f228 = 255.0f;
         ((Fog *)g_fog_state)->f22C = 249.9f;
     }

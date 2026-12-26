@@ -27,7 +27,7 @@ void hover_init_defaults_pal(Moby *moby) {
     qcopy(vars + 0x170, moby->position);
     *(float *)(vars + 0x208) = moby->rot[2];
     moby_update_ground_probe(moby);
-    if (moby->group != 255 && **(int **)(vars + 0x200) != 0x4CB2F) {
+    if (moby->group != MOBY_NO_GROUP && **(int **)(vars + 0x200) != 0x4CB2F) {
         **(int **)(vars + 0x1FC) = 0;
         **(int **)(vars + 0x1F8) = 0;
         **(int **)(vars + 0x200) = 0x4CB2F;
@@ -86,14 +86,14 @@ void hover_init_defaults_pal(Moby *moby) {
         *(u8 *)(vars + 0x20C) += 1;
     }
     qcopy(vars + 0x170, moby->position);
-    moby->flags &= 0xEFFF;
+    moby->flags &= ~MOBY_IS_TARGET;
     moby_set_state(moby, 1, -1);
     if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 2);
     moby->collision = 0;
     moby->in_view = 0;
-    moby->flags |= 1;
+    moby->flags |= MOBY_HIDDEN;
     *(u8 *)(vars + 0x20E) = moby->draw_dist < *(u8 *)(vars + 0x20E) ? *(u8 *)(vars + 0x20E) : moby->draw_dist;
-    if (moby->group != 255) {
+    if (moby->group != MOBY_NO_GROUP) {
         if (*(u8 *)(vars + 0x20D) < **(int **)(vars + 0x1FC)) *(u8 *)(vars + 0x20D) = **(u8 **)(vars + 0x1FC);
         **(int **)(vars + 0x1FC) += 1;
     }

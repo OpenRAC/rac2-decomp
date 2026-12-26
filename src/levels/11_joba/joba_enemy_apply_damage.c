@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 
@@ -82,7 +83,7 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
             }
         }
     }
-    moby->hit_slot = 0xFF;
+    moby->hit_slot = MOBY_NO_HIT;
     part_spawn_damage_debris(moby, vars + 0x50, vars + 0x20);
     if (moby->state >= 2 && *(u8 *)(vars + 0x2E) == 2) {
         *(s32 *)(vars + 0x20) = 0;
@@ -136,7 +137,6 @@ extern void path_mover_reset(u8 *a0, s32 a1);
 
 extern u32 g_joba_child_offset_step __attribute__((sda));
 
-extern u8 g_hero_state[];
 
 /* Places the measured point on the state's three vertices, then walks them: each one gets
    its angle to the shared origin and the class call its identifier names. */
@@ -145,7 +145,7 @@ void joba_place_child_mobys(u8 *moby_arg) {
     Moby *moby = moby_arg;
     u8 *vars = moby->pvars;
     u8 *part;
-    u8 *hero;
+    Hero *hero;
     f32 local_point[4];
     s32 offset_total;
     s32 i;
@@ -176,7 +176,7 @@ void joba_place_child_mobys(u8 *moby_arg) {
         *(f32 *)(*(u8 **)(vars + 0x18) + 0x1C) = local_point[3];
     }
 
-    hero = g_hero_state;
+    hero = &g_hero;
     part = *(u8 **)(vars + 0x10);
     offset_total = 0;
     for (i = 0; i < 3; i++) {
@@ -191,8 +191,8 @@ void joba_place_child_mobys(u8 *moby_arg) {
         }
         *(s32 *)(part + 0xF0) = 0;
         *(f32 *)(part + 0xF4) = 0.0f;
-        *(f32 *)(part + 0xF8) = fast_arc_tan(*(f32 *)(hero + 0x80) - *(f32 *)(part + 0x10),
-                                          *(f32 *)(hero + 0x84) - *(f32 *)(part + 0x14));
+        *(f32 *)(part + 0xF8) = fast_arc_tan(hero->motion.pos[0] - *(f32 *)(part + 0x10),
+                                          hero->motion.pos[1] - *(f32 *)(part + 0x14));
         *(s32 *)(part + 0xFC) = 0;
         euler_rotation_basis(part + 0xC0, part + 0xF0);
         switch (*(s16 *)(part + 0xAA)) {

@@ -52,7 +52,7 @@ void BindVendorPreviewModel(void) {
         object->update_dist = 0;
         object->alpha = 0;
         object->state = 0;
-        if (*(unsigned char *)(object->pclass + 0xC) > 1) {
+        if (object->pclass->seq_count > 1) {
             object->seq = 1;
             object->next_seq = 1;
             update_moby_animation_state(object);
@@ -87,7 +87,7 @@ void BindVendorPreviewModel(void) {
         object->update_dist = 0;
         object->alpha = 0;
         object->state = 0;
-        if (*(unsigned char *)(object->pclass + 0xC) > 1) {
+        if (object->pclass->seq_count > 1) {
             object->seq = 1;
             object->next_seq = 1;
             update_moby_animation_state(object);

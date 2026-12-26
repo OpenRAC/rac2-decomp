@@ -4,6 +4,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/joba_arena_activate.h"
 
 extern u8 *g_group_id_lists[];
 
@@ -16,8 +17,8 @@ extern void rotor_reset_group(u8 *);
 /* Finds the first free boss of the given class (chain creature or arachnoid) in the object's group,
    hands it to the object and starts it. */
 u8 *arena_activate_boss_of_class_pal(Moby *obj, s32 id) {
-    u8 *state = obj->pvars;
-    s32 index = *(s32 *)(state + 0xC0);
+    JobaArenaActivateVars *state = obj->pvars;
+    s32 index = state->unk_C0;
     u16 *cursor;
     Moby *record;
     u8 *list;
@@ -34,17 +35,17 @@ u8 *arena_activate_boss_of_class_pal(Moby *obj, s32 id) {
         u16 value = *cursor & 0x7FFF;
         record = g_moby_l11_table + (value << 8);
 
-        if (record != 0 && record->state != 0xFE && record->state != 0xFD &&
+        if (record != 0 && record->state != MOBY_FREE && record->state != MOBY_DELETED &&
             record->oclass == id && record->state == 1) {
             *(u32 *)&record->parent = (u32)obj;
             switch (id) {
             case 0xD4A:
                 rotor_reset_group(record);
-                *(s32 *)(state + 0x118) += 1;
+                state->unk_118 += 1;
                 return record;
             case MOBY_CLASS_ARACHNOID:
                 joba_rail_reset_pal(record);
-                *(s32 *)(state + 0x11C) += 1;
+                state->unk_11C += 1;
                 return record;
             }
         }

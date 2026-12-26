@@ -1,6 +1,44 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "include_asm.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct WaveLineVars {
+    /* 0x00 */ void *unk_00;
+    /* 0x04 */ void *unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s16 unk_1C;
+    /* 0x1E */ u8 pad_1E[0x2];
+    /* 0x20 */ void *child;
+    /* 0x24 */ u8 pad_24[0xC];
+    /* 0x30 */ f32 unk_30[4];
+} WaveLineVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ParentedExplosionVars {
+    /* 0x00 */ u8 pad_00[0x3C];
+    /* 0x3C */ s32 unk_3C;
+} ParentedExplosionVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkRecordsVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ void *unk_08;
+} SparkRecordsVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct EffectWithVars {
+    /* 0x00 */ u8 pad_00[0x3C];
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ u8 pad_40[0x4];
+    /* 0x44 */ void *unk_44;
+} EffectWithVars;
 
 typedef unsigned int QuadWord __attribute__((mode(TI)));
 typedef union { QuadWord word; float v[4]; } Vector;
@@ -12,7 +50,6 @@ typedef struct {
     long f70, f78, f80, flags;
 } RenderPacket;
 
-extern Vector g_hero_state_block;
 extern Vector g_billboard_corner_table[4];
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void FastVecAdd(void *, void *, void *);
@@ -151,9 +188,7 @@ typedef struct {
 
 extern EffectRecord g_spark_l00_records[24];
 
-extern char g_hero_state[];
 extern char g_sound_state[];
-typedef union { unsigned char b[0x2600]; int i[0x980]; float f[0x980]; char *ptr[0x980]; } EffectHero;
 typedef struct { char bytes[0x70]; } EffectReleaseSlot;
 extern int FastDecTimer(void *);
 extern void DeleteMoby(char *);
@@ -177,30 +212,30 @@ extern void ref_L00_004170A8_00(void (*)(char *), char *);
 /* Updates the wave line effect (moby class 4501). It follows the hero and its target, and lets go of its sound when it stops. */
 void wave_line_update(Moby *object)
 {
-    char *state = object->pvars;
+    WaveLineVars *state = object->pvars;
     char local[32];
     char *child;
     int code, index;
     float *child_data;
-    if (FastDecTimer(state + 0x1E) != 0) {
+    if (FastDecTimer((char *)state + 0x1E) != 0) {
         DeleteMoby(object);
         return;
     }
-    FastVecScale(local, ((EffectHero *)g_hero_state)->ptr[2212] + 0xE0, 0.75f);
-    FastVecAdd(object->position, &((EffectHero *)g_hero_state)->f[32], local);
-    if (*(char **)(state + 0x20) != 0) {
-        code = *(unsigned char *)(*(char **)(state + 0x20) + 0x20);
+    FastVecScale(local, g_hero.moby->rot_rows[2], 0.75f);
+    FastVecAdd(object->position, g_hero.motion.pos, local);
+    if (state->child != 0) {
+        code = *(unsigned char *)(((char *)state->child) + 0x20);
         if (code == 254)
-            *(char **)(state + 0x20) = 0;
+            state->child = 0;
         else if (code == 253)
-            *(char **)(state + 0x20) = 0;
-        child = *(char **)(state + 0x20);
+            state->child = 0;
+        child = state->child;
         if (child != 0) {
-            qcopy(state + 0x30, child + 0x10);
+            qcopy(state->unk_30, child + 0x10);
             child_data = moby_get_private_value_0(child);
             if (child_data != 0) {
-                FastVecScale(local + 16, *(char **)(state + 0x20) + 0xE0, child_data[4]);
-                FastVecAdd(state + 0x30, state + 0x30, local + 16);
+                FastVecScale(local + 16, ((char *)state->child) + 0xE0, child_data[4]);
+                FastVecAdd(state->unk_30, state->unk_30, local + 16);
             }
         }
     }
@@ -208,7 +243,7 @@ void wave_line_update(Moby *object)
         func_L00_00414018_1(object);
         UpdateWaveLineEffect(object);
     } else {
-        index = *(int *)(state + 0x18);
+        index = state->unk_18;
         if (index >= 0) {
             if (index != -1) {
                 EffectReleaseSlot *entry = &((EffectReleaseSlot *)g_sound_state)[index];
@@ -216,7 +251,7 @@ void wave_line_update(Moby *object)
                     *(unsigned char *)((char *)entry + 0x74) != 0)
                     snd_stop_voice(index);
             }
-            *(int *)(state + 0x18) = -1;
+            state->unk_18 = -1;
         }
     }
 }
@@ -225,28 +260,28 @@ void wave_line_update(Moby *object)
 /* Clears the two point lists of the wave line effect and resets its counters. */
 void wave_line_reset_effect(Moby *object)
 {
-    char *state = object->pvars;
+    WaveLineVars *state = object->pvars;
     int i;
 
     for (i = 0; i < 10; i++) {
-        *(int *)(*(char **)(state + 0) + i * 16 + 0) = 0;
-        *(int *)(*(char **)(state + 0) + i * 16 + 4) = 0;
-        *(int *)(*(char **)(state + 0) + i * 16 + 8) = 0;
-        *(float *)(*(char **)(state + 0) + i * 16 + 12) = 1.0f;
+        *(int *)(((char *)state->unk_00) + i * 16 + 0) = 0;
+        *(int *)(((char *)state->unk_00) + i * 16 + 4) = 0;
+        *(int *)(((char *)state->unk_00) + i * 16 + 8) = 0;
+        *(float *)(((char *)state->unk_00) + i * 16 + 12) = 1.0f;
     }
 
     for (i = 0; i < 20; i++) {
-        *(int *)(*(char **)(state + 4) + i * 16 + 0) = 0;
-        *(int *)(*(char **)(state + 4) + i * 16 + 4) = 0;
-        *(int *)(*(char **)(state + 4) + i * 16 + 8) = 0;
-        *(float *)(*(char **)(state + 4) + i * 16 + 12) = 1.0f;
+        *(int *)(((char *)state->unk_04) + i * 16 + 0) = 0;
+        *(int *)(((char *)state->unk_04) + i * 16 + 4) = 0;
+        *(int *)(((char *)state->unk_04) + i * 16 + 8) = 0;
+        *(float *)(((char *)state->unk_04) + i * 16 + 12) = 1.0f;
     }
 
-    *(int *)(state + 0xC) = 0;
-    *(short *)(state + 0x1C) = 6;
-    *(int *)(state + 0x10) = 0;
-    *(int *)(state + 0x14) = 0;
-    *(int *)(state + 0x8) = 0;
+    state->unk_0C = 0;
+    state->unk_1C = 6;
+    state->unk_10 = 0;
+    state->unk_14 = 0;
+    state->unk_08 = 0;
 }
 
 /* Empty callback that does nothing. */
@@ -328,14 +363,14 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
 /* Forwards the cached sub-object into the pair update when it is present, then releases the handle pair or re-arms the module callback. */
 void parented_explosion_update(Moby *object)
 {
-    char *handle = object->pvars;
+    ParentedExplosionVars *handle = object->pvars;
 
-    if (*(int *)(handle + 0x3C) != 0)
-        func_00320DE0(object, *(int *)(handle + 0x3C), object->position, object->rot,
+    if (handle->unk_3C != 0)
+        func_00320DE0(object, handle->unk_3C, object->position, object->rot,
                       object->position, object->rot);
 
     if (func_002EDD78(handle) == 0) {
-        func_002EDD78(handle + 4);
+        func_002EDD78((char *)handle + 4);
         func_002E6EF8(ref_L00_00414350_00, object);
     } else {
         func_00310440(object);
@@ -378,7 +413,7 @@ void gfx_l00_draw_jittered_billboard_quad(Vector *position, float size, float of
     qcopy(&frame.position, position);
     FastVecSub((char *)&frame.row[0], (char *)(g_camera_l00_state + 0x140), (char *)&frame.position);
     vec_scale_to_length((char *)&frame.row[0], (char *)&frame.row[0], 1.0f);
-    FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], (char *)&g_hero_state_block);
+    FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], g_hero.gravity_dir);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
     FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], (char *)&frame.row[0]);
     if (roll != 0.0f) {
@@ -577,7 +612,7 @@ void gfx_draw_jittered_billboard_quad_copy(Vector *position, float size, float o
     qcopy(&frame.position, position);
     FastVecSub((char *)&frame.row[0], (char *)(g_camera_l00_state + 0x140), (char *)&frame.position);
     vec_scale_to_length((char *)&frame.row[0], (char *)&frame.row[0], 1.0f);
-    FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], (char *)&g_hero_state_block);
+    FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], g_hero.gravity_dir);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
     FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], (char *)&frame.row[0]);
     if (roll != 0.0f) {
@@ -728,7 +763,7 @@ void part_spawn_drifting_particles(char *object)
 void spark_records_update(Moby *object)
 {
     Vector delta, transformed, offset;
-    char *state = object->pvars;
+    SparkRecordsVars *state = object->pvars;
     int i;
 
     for (i = 0; i < 24; ++i) {
@@ -742,15 +777,15 @@ void spark_records_update(Moby *object)
         record->start.v[1] += math_random_float_range(-0.1f, 0.1f);
         record->start.v[2] += math_random_float_range(-0.1f, 0.1f);
         FastVecSub(&delta, &record->end, &record->start);
-        if (*(int *)(state + 4) == 0) {
+        if (state->unk_04 == 0) {
             qcopy(&record->start, object->position);
         } else {
             offset.word = 0;
             offset.v[0] = -0.15f;
             offset.v[1] = -0.8f;
             offset.v[3] = 1.0f;
-            matrix_mul_vec3(&transformed, &offset, *(char **)(state + 8) + 0xC0);
-            FastVecAdd(&transformed, &transformed, *(char **)(state + 8) + 0x10);
+            matrix_mul_vec3(&transformed, &offset, ((char *)state->unk_08) + 0xC0);
+            FastVecAdd(&transformed, &transformed, ((char *)state->unk_08) + 0x10);
             qcopy(&record->start, &transformed);
         }
         FastVecAdd(&record->end, &record->start, &delta);
@@ -778,7 +813,7 @@ void spark_records_update(Moby *object)
         ratio = IntToFloat(record->time);
         ratio /= IntToFloat(record->duration);
         blend = 1.0f - ratio;
-        if (*(int *)(state + 4) == 0)
+        if (state->unk_04 == 0)
             lerp_vector(&record->point, &record->start, &record->end, blend);
         else
             lerp_vector(&record->point, &record->start, &record->end, 0.75f);
@@ -918,13 +953,13 @@ void explosion_release_handle(Moby *object)
    when the timer at 0x3C is zero or the sphere test accepts the record at 0x30. */
 void effect_with_child_update(Moby *object)
 {
-    char *handle = object->pvars;
-    char *child = *(char **)(handle + 0x44);
+    EffectWithVars *handle = object->pvars;
+    char *child = handle->unk_44;
 
     if (child != 0 && *(signed char *)(child + 0x20) < 0) {
         func_00310440(object);
-    } else if (*(float *)(handle + 0x3C) == 0.0f ||
-               fast_bsphere_check(handle + 0x30, (float)object->draw_dist) != 0) {
+    } else if (handle->unk_3C == 0.0f ||
+               fast_bsphere_check((char *)handle + 0x30, (float)object->draw_dist) != 0) {
         func_002E6EF8(ref_L00_004195C8_00, object);
     }
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 /* func_PAL_L03_003C70B8, the PAL copy of func_L03_003C3220: the same C, where D_001A7390, D_L03_001AFEFC and the tilt timer
    are scaled to 50 Hz and the frame counts and turn_step are PAL's literals. */
 typedef int Quad __attribute__((mode(TI)));
@@ -76,13 +77,6 @@ typedef struct {
 } TargetMoby;
 extern u32 g_frame_counter;
 extern int g_current_map_index;
-typedef struct {
-    u8 padding_0[0x80];
-    float position[4];
-    u8 padding_90[0x2454];
-    int command;
-} TargetHero;
-extern TargetHero g_hero_state;
 /* Level statistics block. L03 reads and writes ints at +0, +4 and +8 from other functions, then
    these five halfwords. Every counter sits at a nonzero offset, so its macro access stays two words. */
 typedef struct {
@@ -283,7 +277,7 @@ void update_commanded_moby_pal(u8 *object)
             g_subtitle_history[97].flags = (g_subtitle_history[97].flags | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
-    if (mob->state != 1 && vec_distance_xy(mob->position, g_hero_state.position) < 16.0f) {
+    if (mob->state != 1 && vec_distance_xy(mob->position, (&g_hero.motion)) < 16.0f) {
         g_target_counters.near_player++;
         switch (mob->type) {
         case MOBY_CLASS_BRIDGEBOT: g_target_counters.near_940++; break;
@@ -292,16 +286,16 @@ void update_commanded_moby_pal(u8 *object)
         }
     }
     permitted = 1;
-    if (g_hero_state.command == 0 || mob->state == 1 || mob->state == 13 || mob->mode == 7)
+    if (g_hero.antenna_flash_request == 0 || mob->state == 1 || mob->state == 13 || mob->mode == 7)
         permitted = 0;
     else if (vars->command_cooldown) permitted = 0;
-    else if (mob->mode == 4 && g_hero_state.command != 6) permitted = 0;
-    else if (mob->mode == 5 && g_hero_state.command != 5) permitted = 0;
+    else if (mob->mode == 4 && g_hero.antenna_flash_request != 6) permitted = 0;
+    else if (mob->mode == 5 && g_hero.antenna_flash_request != 5) permitted = 0;
     if (!permitted) return;
-    switch (g_hero_state.command) {
+    switch (g_hero.antenna_flash_request) {
     case 1:
         if (mob->mode == 1) return;
-        distance = vec_distance_xy(mob->position, g_hero_state.position);
+        distance = vec_distance_xy(mob->position, (&g_hero.motion));
         if (distance > g_bot_chase_distance) {
             moby_set_state(object, 3, 1);
             if (mob->animation == 2) return;

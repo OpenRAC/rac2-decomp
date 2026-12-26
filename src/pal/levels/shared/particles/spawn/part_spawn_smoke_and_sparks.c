@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -16,7 +17,6 @@ extern char *part_spawn_spinning_spark_pal(char *p, float fa, float fb, float fc
 extern char *part_spawn_cloud_pal(float *out, float *dir, int a, int b, unsigned int color, int id,
                             float fa, float fb, float fc, float fd, float fe);
 extern char g_camera_l00_position[];
-extern char g_hero_state_block[];
 extern char g_part_tex_by_type[];
 
 /* Throws out a puff of grey smoke and bright sparks at a point. The sparks are red when the flag is set and green otherwise. (PAL: 50 Hz timings) */
@@ -47,7 +47,7 @@ void part_spawn_smoke_and_sparks_pal(float *position, int unused, int flag)
 
     for (i = 19; i >= 0; i--) {
         random_value = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)dir, g_hero_state_block, -(random_value * 0.020000001f));
+        FastVecScale((char *)dir, g_hero.gravity_dir, -(random_value * 0.020000001f));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         random_value = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         out[0] = position[0] + math_random_signed_float_range(0.0f, 0.2f);

@@ -13,6 +13,8 @@
  * local (retail keeps them in different registers), and func_00272198 takes 7.0f.
  */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128_00618 __attribute__((mode(TI)));
 typedef union { TI128_00618 q; float f[4]; int i[4]; } Vec00618;
@@ -178,7 +180,6 @@ extern LoadCtx00618 g_level_load_context;
 extern Boot00618 g_copy_setup_data;
 typedef struct { int stage, busy; int *archive0; int archive1; } ArchiveLoad;
 extern ArchiveLoad g_loader_archives MACRO_ADDR;
-extern char g_hero_state[];
 extern char g_camera_l00_state[];
 extern char g_level_clear_area_a[];
 extern int g_is_pal_video MACRO_ADDR;
@@ -320,7 +321,6 @@ extern float coll_probe_ground_height_below(void *, int, float);
 extern void func_002A0F48(void *);
 extern void gfx_pack_render_command_fields(void *, u64, u64, u64, u64);
 extern void level_store_value_in_table_slot(void *, int);
-extern Moby00618 *CreateMoby(int);
 extern void counter_clear_group(void);
 extern void InitializeHero_pal(void);
 extern void hero_reset_start_aim_speed(void);
@@ -356,7 +356,7 @@ char *LoadLevelData_pal(int reload)
     FlushCache(0);
     fast_decompress_pal((void *)g_loader_archives.archive1, hdr);
     FlushCache(0);
-    FastMemSet(g_hero_state, 0, 0x2540);
+    FastMemSet(&g_hero, 0, 0x2540);
     FastMemSet(g_camera_l00_state, 0, 0x410);
     FastMemSet(g_level_clear_area_a, 0, 0x180);
     moby_clear_object_slots();
@@ -1755,9 +1755,9 @@ char *LoadLevelData_pal(int reload)
     g_render_state_word = 0xE0;
     if (g_hero_moby_default.hero) {
         Moby00618 *m = g_hero_moby_default.hero;
-        char *hero = g_hero_state;
+        Hero *hero = &g_hero;
 
-        *(long long *)((char *)m + 0x38) = *(long long *)(*(char **)(hero + 0x2290) + 0x38);
+        *(long long *)((char *)m + 0x38) = *(long long *)&hero->moby->light;
     }
     cam_set_transition_frames(7.0f);
     switch (g_current_map_index) {

@@ -72,7 +72,7 @@ void rotating_parts_update_us2(Moby *moby)
         }
         if (!vars->mode) {
             vars->update = 1;
-            moby->flags |= 0x104;
+            moby->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
             euler_rotation_basis(moby->rot_rows, moby->rot);
         }
         vars->start_z = moby->position[2];

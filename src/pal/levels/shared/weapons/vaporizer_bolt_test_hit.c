@@ -2,6 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/vaporizer_bolt.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct {
     TI128 direction;
@@ -16,7 +18,6 @@ typedef struct {
 extern unsigned char g_beam_weapon_index;
 typedef struct { char prefix[0x50]; float speed; char gap[0x1c]; float distance; char rest[0x6c]; } Tuning;
 extern Tuning g_weapon_l00_table[];
-extern char *g_hero_moby;
 extern char g_collision_result[];
 typedef struct { char prefix[0x18]; char *object; char gap[4]; TI128 position; } HitResultView;
 extern void vec_scale_to_length(void *,void *,float);
@@ -32,7 +33,7 @@ int vaporizer_bolt_test_hit_pal(Moby *object,char *source)
     Tuning *settings = g_weapon_l00_table + settingsIndex;
     CollisionRequest5238 request;
     TI128 position;
-    char *state = object->pvars;
+    VaporizerBoltVars *state = object->pvars;
     request.flags = 0x10000;
     request.owner = object;
     request.active = 1;
@@ -43,9 +44,9 @@ int vaporizer_bolt_test_hit_pal(Moby *object,char *source)
     *(float *)((char *)&request.direction + 12) = 5627.9248f;
     request.enabled = 1;
     request.kind = 1;
-    if (*(int *)(state + 0x28) == 1) qcopy(&position,state + 0x40);
+    if (state->unk_28 == 1) qcopy(&position,state->unk_40);
     else qcopy(&position,object->position);
-    if (CollLine(source,&position,0,g_hero_moby,&request) != 0) {
+    if (CollLine(source,&position,0,g_hero.moby,&request) != 0) {
         char *hitPosition = g_collision_result + 0x20;
         HitResultView *result;
         ApplyAreaHitOrEmitParticles_pal(object,hitPosition);

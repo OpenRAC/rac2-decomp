@@ -3,6 +3,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilEnemyFireVars {
+    /* 0x00 */ u8 pad_00[0x36];
+    /* 0x36 */ u8 unk_36;
+} YeedilEnemyFireVars;
+
 /* func_L20_0043F318 defined in L20_0043F318-g8.c. */
 
 /* func_L20_0043F460 is defined in L20_0043ECB0-g8.c (it reaches a global through $gp). */
@@ -73,7 +79,7 @@ extern char *yeedil_projectile_spawn_pal(char *, char *, char *, float, int, flo
 
 /* Fires a new projectile along the enemy aim with a random lifetime. (PAL: 50 Hz timings) */
 char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
-    char *state = moby->pvars;
+    YeedilEnemyFireVars *state = moby->pvars;
     TI128 position;
     TI128 velocity;
     float aim_angle;
@@ -84,7 +90,7 @@ char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
     yeedil_boss_compute_shot_launch_pal(moby, (char *)&position, (char *)&velocity, &aim_angle);
     spread = aim_angle;
     frames = (((int)(math_random_int_range(0x12C, 0x258)) * 5 + 2) / 6);
-    return yeedil_projectile_spawn_pal(moby, (char *)&position, (char *)&velocity, spread, frames, (float)*(unsigned char *)(state + 0x36));
+    return yeedil_projectile_spawn_pal(moby, (char *)&position, (char *)&velocity, spread, frames, (float)state->unk_36);
 }
 
 /* func_L20_00443DF0 is defined in L20_00443DF0.c (it needs -frac2-hazard-labels). */

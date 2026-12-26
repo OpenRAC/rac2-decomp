@@ -31,7 +31,7 @@ char *large_spark_trail_create_pal(char *origin, char *direction, Quadword *posi
         vars = object->pvars;
         object->draw_dist = 0xFF;
         object->in_view = 1;
-        object->flags |= 0x41;
+        object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         object->state = 0;
         velocity = (char *)vars + 0x20;
         object_pos = object->position;

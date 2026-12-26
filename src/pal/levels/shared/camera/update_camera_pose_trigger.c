@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TileTextureFadeDrawVars {
+    /* 0x00 */ u8 pad_00[0x140];
+    /* 0x140 */ s32 unk_140;
+} TileTextureFadeDrawVars;
 
 /* func_PAL_L01_00397578, the PAL copy of func_L01_00394240 (L01_002A7248-cam.c): the same
    C, where switching the camera on rescales its timer to 50 Hz, and the trigger taken
@@ -18,7 +25,6 @@ typedef union { float vars[4]; MotionQuad q; } MotionVec;
 typedef struct { MotionVec forward[4]; MotionVec inverse[4]; } MotionPath;
 extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
 extern char g_camera_l01_position[];
-extern char g_hero_position[];
 extern void part_flash_matching_things(void *); /* the parameter is unused */
 
 typedef int CamQuad __attribute__((mode(TI)));
@@ -36,7 +42,6 @@ extern u8 g_moby_group_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 extern struct { u8 header[0x464]; u8 collected[0]; } g_level_save_state_backup;
-extern int g_controller_active NOT_SDA;
 extern int ref_L01_00394240_00 MACRO_ADDR;
 extern int g_camera_lock_flag[] __attribute__((sda));
 extern struct {
@@ -92,11 +97,11 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
                 break;
             }
         }
-        if ((IsPointInCuboid(g_hero_position, vars->trigger) || moby->active == 1) &&
-            (!vars->require_hero || *(int *)(g_hero_position + 0x2C0))) {
+        if ((IsPointInCuboid(&g_hero.motion, vars->trigger) || moby->active == 1) &&
+            (!vars->require_hero || g_hero.grounded_frames)) {
             qcopy(&position, g_camera_l01_position);
             qcopy(&rotation, g_camera_l01_position + 16);
-            if (vars->source == -1) hero_reset_position_and_direction_pal(g_hero_position, g_hero_position + 0x10, 0x6F, 1);
+            if (vars->source == -1) hero_reset_position_and_direction_pal(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10, 0x6F, 1);
             else hero_reset_position_and_direction_pal(&g_swamp_patrol_positions[0][vars->source].forward[3],
                                   &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);
@@ -111,11 +116,11 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
             qcopy(&vars->rotation, &base[camera].inverse[3]); }
         }
         if (g_current_map_index[0] == 19 &&
-            (IsPointInCuboid(g_hero_position, vars->trigger) || moby->active == 1 || flag_is_third_pending_set(moby)) &&
-            (!vars->require_hero || g_controller_active)) {
+            (IsPointInCuboid(&g_hero.motion, vars->trigger) || moby->active == 1 || flag_is_third_pending_set(moby)) &&
+            (!vars->require_hero || g_hero.grounded_frames)) {
             qcopy(&position, g_camera_l01_position);
             qcopy(&rotation, g_camera_l01_position + 16);
-            if (vars->source == -1) hero_reset_position_and_direction_pal(g_hero_position, g_hero_position + 0x10, 0x6F, 1);
+            if (vars->source == -1) hero_reset_position_and_direction_pal(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10, 0x6F, 1);
             else hero_reset_position_and_direction_pal(&g_swamp_patrol_positions[0][vars->source].forward[3],
                                   &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);
@@ -182,7 +187,7 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, s64, u64);
 
 /* Tiles an alpha-blended texture over the current viewport. */
 void tile_texture_fade_draw_pal(Moby *moby) {
-    char *state = moby->pvars;
+    TileTextureFadeDrawVars *state = moby->pvars;
     u64 texture;
     int color;
     int columns, rows, row, column, next_row;
@@ -203,7 +208,7 @@ void tile_texture_fade_draw_pal(Moby *moby) {
             pos[0] = (float)(row << 5);
             pos[1] = (float)(column << 5);
             phase = (float)*p;
-            tick = IntToFloat(*(int *)(state + 0x140));
+            tick = IntToFloat(state->unk_140);
             limit = IntToFloat(75);
             opacity = (tick * 127.5f) / limit;
             color = (FloatToInt(opacity) << 24) + 0x00FF7F7F;

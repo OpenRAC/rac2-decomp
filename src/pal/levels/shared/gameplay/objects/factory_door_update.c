@@ -28,14 +28,14 @@ void factory_door_update_pal(Moby *object)
             moby_set_state(object, 2, -1);
             anim_start_immediate(object, 1, 0);
             object->collision = 0;
-            initial = object->scale / *(f32 *)(object->pclass + 0x24);
+            initial = object->scale / object->pclass->scale;
             position.q = 0;
             position.f[2] = initial * 0.06953642f;
             door_spawn_debris_piece(object, object->position, &position, 0x32);
         }
         break;
     case 2:
-        if ((object->anim_flags & 2) != 0) {
+        if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             moby_set_state(object, 3, -1);
             if (object->next_seq != 2)
                 anim_start_blended_pal(object, 2, 0, 1);
@@ -45,7 +45,7 @@ void factory_door_update_pal(Moby *object)
         if (flag_is_third_pending_set(object) == 0) {
             moby_set_state(object, 4, -1);
             anim_start_immediate(object, 3, 0);
-            scale = object->scale / *(f32 *)(object->pclass + 0x24);
+            scale = object->scale / object->pclass->scale;
             position.q = 0;
             position.f[2] = scale * 3.5f;
             FastVecAdd(&position, &position, object->position);
@@ -53,11 +53,11 @@ void factory_door_update_pal(Moby *object)
             scale *= 0.06953642f;
             velocity.f[2] = scale;
             door_spawn_debris_piece(object, &position, &velocity, 0x32);
-            object->collision = *(s32 *)(object->pclass + 0x10);
+            object->collision = object->pclass->collision;
         }
         break;
     case 4:
-        if ((object->anim_flags & 2) != 0) {
+        if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             moby_set_state(object, 1, -1);
             if (object->next_seq != 0)
                 anim_start_blended_pal(object, 0, 0, 1);

@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct { u8 pad0[0x20]; f32 f20; u16 f24; u8 pad26[0xA]; f32 f30;
     u8 pad34[0x1C]; f32 f50, f54, f58, f5c, f60;
@@ -14,8 +15,6 @@ typedef struct { u8 pad0[0x20]; f32 f20; u16 f24; u8 pad26[0xA]; f32 f30;
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags, g_wanderer_flag_table;
 extern u8 g_moby_nibble_table[], g_moby_group_flags[], g_hero_prev_position[], g_wanderer_ground_hit[];
 extern u8 g_collected_item_flags[] __attribute__((sda));
-typedef struct { u8 pad[0x80]; f32 pos[4]; u8 pad90[0x530]; u8 *target; } PlayerState;
-extern PlayerState g_hero_state;
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 D_001A79F0_gp SDATA(D_001A79F0);
 extern u8 *g_moby_list_start MACRO_ADDR;
@@ -72,10 +71,10 @@ void path_wandering_enemy_update_pal(Moby *self)
         moby_update_ground_check(self); self->shadow_range=22;
     }
     if (!self->behavior) {
-        if (self==g_hero_state.target) {
+        if (self==g_hero.lock_moby) {
             moby_set_state(self,5,1); qcopy(vars+0x150,self->position);
         } else {
-            if (vec_distance_xy(self->position,g_hero_state.pos)<SF(vars,0x178)) SH(self,0x34)|=0x1000;
+            if (vec_distance_xy(self->position,(&g_hero.motion))<SF(vars,0x178)) SH(self,0x34)|=0x1000;
             else SH(self,0x34)&=0xefff;
         }
     }
@@ -145,7 +144,7 @@ void path_wandering_enemy_update_pal(Moby *self)
         if(dot< -0.040000003f) { if(self->next_seq!=10) anim_start_blended_pal(self,10,0,8); }
         else if(dot>0.040000003f) { if(self->next_seq!=9) anim_start_blended_pal(self,9,0,8); }
         else { if(self->next_seq!=7) anim_start_blended_pal(self,7,0,8); }
-        moby_start_effect_from_entry(self,fast_arc_tan(g_hero_state.pos[0]-SF(self,0x10),g_hero_state.pos[1]-SF(self,0x14)));
+        moby_start_effect_from_entry(self,fast_arc_tan(g_hero.motion.pos[0]-SF(self,0x10),g_hero.motion.pos[1]-SF(self,0x14)));
         if(helper_has_live_object(g_moby_list_start+(SI(vars,0x2c4)<<8))) had_helper0=1;
         if(helper_has_live_object(g_moby_list_start+(SI(vars,0x2c8)<<8))) had_helper1=1;
         if(SI(vars,0x2c4)!=-1) beam_restore_child_collision(g_moby_list_start+(SI(vars,0x2c4)<<8));
@@ -153,12 +152,12 @@ void path_wandering_enemy_update_pal(Moby *self)
         pushable_moby_update_pal(self,vars+0x140,0.7f,0.5f,0.1f,SI(vars,0x360));
         spark_timer_restart_sound_pal(self);
         if(flag_is_third_pending_set(self)) moby_set_state(self,6,-1);
-        else if(self!=g_hero_state.target) { moby_set_state(self,3,0); goto choose_path; }
+        else if(self!=g_hero.lock_moby) { moby_set_state(self,3,0); goto choose_path; }
         break;
     }
     case 6:
         if(flag_set_first_pending(self)) { if(self->next_seq!=10) anim_start_blended_pal(self,10,0,8); }
-        moby_start_effect_from_entry(self,fast_arc_tan(g_hero_state.pos[0]-SF(self,0x10),g_hero_state.pos[1]-SF(self,0x14)));
+        moby_start_effect_from_entry(self,fast_arc_tan(g_hero.motion.pos[0]-SF(self,0x10),g_hero.motion.pos[1]-SF(self,0x14)));
         spark_timer_restart_sound_pal(self);
         break;
     case 8:

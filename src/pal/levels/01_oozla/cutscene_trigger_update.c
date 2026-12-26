@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L01_003D2EF0, the PAL copy of func_L01_003CEDA0: the same C, where the turn rate takes
    6/5, the subtitle timer's 180 frames and each read of the frame counter take the 5/6 scale. */
@@ -9,7 +10,6 @@ extern void moby_set_state(void *a0, s32 a1, s32 a2);
 extern u8 *g_moby_l01_table __attribute__((sda));
 extern u8 g_swamp_cutscene_flag __attribute__((sda));
 extern u8 g_subtitle_history[];
-extern u8 g_hero_position[];
 extern u8 g_cutscene_vars[];
 extern u8 *g_swamp_patrol_positions __attribute__((sda));
 extern int g_hero_l01_control_mode __attribute__((sda));
@@ -43,12 +43,12 @@ void cutscene_trigger_update_pal(Moby *moby)
             break;
         }
         moby->position[2] += 0.75f;
-        moby->scale = *(float *)(moby->pclass + 0x24) * 1.5f;
+        moby->scale = moby->pclass->scale * 1.5f;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2], 0.094247796f);
-        if (IsPointInCuboid(g_hero_position, *(int *)(vars + 4))) {
+        if (IsPointInCuboid(&g_hero.motion, *(int *)(vars + 4))) {
             vars = g_cutscene_vars;
             if (req_push_queue(vars, 0x26)) {
                 req_launch_queued(vars);
@@ -63,7 +63,7 @@ void cutscene_trigger_update_pal(Moby *moby)
         (moby->state_time)++;
         if (screen_mode == 2) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (game_is_either_mode_two())
             break;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef unsigned int QuadWord __attribute__((mode(TI)));
 typedef union { QuadWord word; float v[4]; } Vector;
 typedef struct { Vector row[3]; Vector position; } Frame;
@@ -11,7 +12,6 @@ typedef struct {
     long f70, f78, f80, flags;
 } RenderPacket;
 
-extern Vector g_hero_state_block;
 extern Vector g_stream_billboard_quad_corners[4];
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void FastVecAdd(void *, void *, void *);
@@ -104,7 +104,6 @@ extern char *g_ship_encounter_table;
 
 extern char *g_moby_pool_base;
 
-extern char g_hero_state[];
 
 extern char g_moby_group_flags[];
 
@@ -130,9 +129,9 @@ char *stream_spawn_piece(char *position, char *rotation, float scale, float phas
         moby->update_dist = 0xFF;
         moby->draw_dist = 0x1FF;
         moby->in_view = 1;
-        moby->scale = *(float *)(moby->pclass + 0x24) * scale;
+        moby->scale = moby->pclass->scale * scale;
         moby->flags =
-            (moby->flags & 0xFFF8) | 0x100;
+            (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS)) | 0x100;
         vars = moby->pvars;
         qcopy(moby->position, position);
         func_3073E0(rotation, moby->rot_rows);
@@ -197,7 +196,7 @@ void gfx_l05_draw_jittered_billboard_quad(Vector *position, float size, float of
     qcopy(&frame.position, position);
     FastVecSub((char *)&frame.row[0], (char *)(g_stream_billboard_camera_block + 0x140), (char *)&frame.position);
     vec_scale_to_length((char *)&frame.row[0], (char *)&frame.row[0], 1.0f);
-    FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], (char *)&g_hero_state_block);
+    FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], g_hero.gravity_dir);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
     FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], (char *)&frame.row[0]);
     if (roll != 0.0f) {

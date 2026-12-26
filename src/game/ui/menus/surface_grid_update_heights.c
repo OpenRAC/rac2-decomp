@@ -23,10 +23,10 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 extern s8 g_surface_grid_points[];
 extern s8 g_surface_grid_noise_table[];
-extern s8 g_hero_position[];
 extern s32 IsPointInCuboid(s32 noise_ptr, s32 index);
 
 /* Sets the height of each surface grid point from its base height plus the wave noise. */
@@ -42,7 +42,7 @@ void surface_grid_update_heights(void *object) {
 
     state = (*(void **)((s8 *)(object) + (0x68)));
     index = (*(s32 *)((s8 *)(state) + (0x44)));
-    if (index != -1 && IsPointInCuboid((s32)g_hero_position, index) != 0 && !((*(u32 *)((s8 *)(state) + (0x4C))) & 4)) {
+    if (index != -1 && IsPointInCuboid((s32)&g_hero.motion, index) != 0 && !((*(u32 *)((s8 *)(state) + (0x4C))) & 4)) {
         table_offset = (*(s32 *)((s8 *)(state) + (0x40))) << 10;
         table_ptr = (s8 *)g_surface_grid_points;
         table_ptr += 8;

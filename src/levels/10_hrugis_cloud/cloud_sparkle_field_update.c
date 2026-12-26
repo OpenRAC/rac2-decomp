@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct CloudSparkleVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} CloudSparkleVars;
+
 typedef int CloudQuad __attribute__((mode(TI)));
 typedef union { struct { float x,y,z,w; } v; CloudQuad q; } CloudVec;
 extern int g_cloud_sparkle_list_count[] MACRO_ADDR;
@@ -40,7 +47,7 @@ void cloud_sparkle_field_update(Moby *moby) {
         struct { CloudVec temp, visible, direction, position, offset; } update;
     } scratch;
     CloudVec points[18], temp;
-    char *vars = moby->pvars;
+    CloudSparkleVars *vars = moby->pvars;
     int point_count, k = 0;
     unsigned short *entry = 0;
     char *prim = 0, *transform = 0;
@@ -60,8 +67,8 @@ void cloud_sparkle_field_update(Moby *moby) {
         float angle1 = 2.094395399093628f;
         float angle2;
         int alpha=255;
-        *(float *)(vars+4) = 0.0f;
-        *(float *)(vars+8) = step;
+        vars->unk_04 = 0.0f;
+        vars->unk_08 = step;
         angle2=-2.094395399093628f;
         scratch.init.rotations[0].q=0; scratch.init.rotations[1].q=0; scratch.init.rotations[2].q=0;
         scratch.init.rotations[0].v.z=angle0;
@@ -115,7 +122,7 @@ void cloud_sparkle_field_update(Moby *moby) {
     }
     case 1: {
         int i;
-        *(float *)(vars+4)+=*(float *)(vars+8);
+        vars->unk_04+=vars->unk_08;
         for(i=0;i<1056;i++) {
             qcopy(&scratch.update.temp,g_cloud_sparkle_points+i);
             func_00308B78(&scratch.update.visible,&scratch.update.temp,g_view_origin_vec);
@@ -124,10 +131,10 @@ void cloud_sparkle_field_update(Moby *moby) {
             float one=1.0f, lower=1.396263599395752f, lowEnd, highStart, upper;
             weight=0.0f;
             lowEnd=1.466076731681824f;
-            yaw=func_00339730(*(float *)(vars+4)*0.392699122f);
+            yaw=func_00339730(vars->unk_04*0.392699122f);
             highStart=1.65806293f;
             upper=2.26892829f;
-            pitch=func_00339730(*(float *)(vars+4)*0.581194639f);
+            pitch=func_00339730(vars->unk_04*0.581194639f);
             cos_pitch=func_00309138(pitch);
             scratch.update.direction.v.x=cos_pitch*func_00309120(yaw);
             scratch.update.direction.v.y=cos_pitch*func_00309138(yaw);

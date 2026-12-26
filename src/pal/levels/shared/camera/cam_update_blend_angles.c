@@ -1,35 +1,13 @@
 /* func_PAL_L00_002AB0C0, the PAL copy of func_L00_002AB1D8: the same C, where 0.05f becomes
    0.072000004f; 0.3f becomes 0.43200004f. */
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
-typedef unsigned char u8;
 
 #ifndef RAC2_T_RESIDENTSTATE_FD160FB9C
-typedef struct {
-    u8 pad000[0x1b8];
-    int f1B8;
-    u8 pad1bc[0x222 - 0x1bc];
-    short s222;
-    u8 pad224[0xc2c - 0x224];
-    int fC2C;
-    u8 padc30[0x149d - 0xc30];
-    u8 b149D;
-    u8 pad149e[0x2290 - 0x149e];
-    u8 *p2290;
-    int f2294;
-    u8 pad2298[0x22b8 - 0x2298];
-    u8 b22B8;
-    u8 pad22b9[0x22bb - 0x22b9];
-    u8 b22BB;
-    u8 pad22bc[0x22bf - 0x22bc];
-    u8 b22BF;
-    u8 pad22c0[0x24ec - 0x22c0];
-    short s24EC;
-} ResidentState;
 #endif
 
-extern ResidentState g_hero_state_fields;
 
 extern float fast_vec_dist(void *source, void *table);
 
@@ -46,7 +24,6 @@ typedef struct {
 } HeroBlock;
 #endif
 
-extern HeroBlock g_hero_position;
 
 extern short D_L00_001BF220_2[];
 
@@ -77,21 +54,21 @@ void cam_update_blend_angles_pal(void)
     float reach_gap, pitch_angle, yaw_angle, reach_scale;
     int item_id;
 
-    g_hero_state_fields.s24EC = 0;
+    g_hero.item_near_wall = 0;
 
-    if (g_hero_state_fields.b22BB == 0)
+    if (g_hero.item_hands == 0)
         return;
 
-    if (g_hero_state_fields.s222 != 0)
+    if (g_hero.unk_222 != 0)
         return;
 
-    if (g_hero_state_fields.b22BF != 0)
+    if (g_hero.hide_item != 0)
         return;
 
-    if (hero_test_reach_blend(0, g_hero_state_fields.b22B8 != 0 ? 0.7f : 0.57f, 1.3f) == 0)
+    if (hero_test_reach_blend(0, g_hero.item_anim_active != 0 ? 0.7f : 0.57f, 1.3f) == 0)
         return;
 
-    if (g_hero_state_fields.b22B8 != 0 && g_hit_l00_result != 0) {
+    if (g_hero.item_anim_active != 0 && g_hit_l00_result != 0) {
         if (moby_is_in_special_class_range(g_hit_l00_result) != 0)
             return;
     }
@@ -99,8 +76,8 @@ void cam_update_blend_angles_pal(void)
     D_L00_0025BE10_1.f6D4 = 0.072000004f;
     D_L00_0025BE10_1.f6D8 = 0.43200004f;
 
-    distance = fast_vec_dist(&g_hero_position, D_L00_001BF220_2);
-    reach_gap = 1.3f - (distance - g_hero_position.f1E4);
+    distance = fast_vec_dist(((HeroBlock *)&g_hero.motion), D_L00_001BF220_2);
+    reach_gap = 1.3f - (distance - g_hero.capsule_radius);
     reach_scale = reach_gap * 0.9615385f;
     pitch_angle = reach_scale * (-70.0f * 0.017453294f);
     if (-30.0f * 0.017453294f < pitch_angle)
@@ -121,12 +98,12 @@ void cam_update_blend_angles_pal(void)
     D_L00_0025BE10_1.f694 = pitch_angle;
     D_L00_0025BE10_1.f690 = yaw_angle;
 
-    if (g_hero_state_fields.b22BB == 2) {
+    if (g_hero.item_hands == 2) {
         D_L00_0025BE10_1.f624 = D_L00_0025BE10_1.f6D4;
         D_L00_0025BE10_1.f628 = D_L00_0025BE10_1.f6D8;
         D_L00_0025BE10_1.f5E4 = pitch_angle;
         D_L00_0025BE10_1.f5E0 = yaw_angle;
     }
 
-    g_hero_state_fields.s24EC = 1;
+    g_hero.item_near_wall = 1;
 }

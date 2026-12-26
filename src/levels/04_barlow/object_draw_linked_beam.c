@@ -1,6 +1,25 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowObjectReleaseVars {
+    /* 0x00 */ u8 pad_00[0x2AC];
+    /* 0x2AC */ void *unk_2AC;
+} BarlowObjectReleaseVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ProximityLoopVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 sound_id;
+} ProximityLoopVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowObjectSetVars {
+    /* 0x00 */ u8 pad_00[0x2AC];
+    /* 0x2AC */ void *unk_2AC;
+} BarlowObjectSetVars;
 
 extern int FastDecTimer(void *);
 extern void set_moby_color(void *, int, int, int);
@@ -82,12 +101,12 @@ void object_update_age_timer(Moby *moby)
 /* Releases the linked object and clears the link to it. */
 void object_release_linked(Moby *moby)
 {
-    char *vars = moby->pvars;
+    BarlowObjectReleaseVars *vars = moby->pvars;
 
-    if (*(char **)(vars + 0x2AC) != 0) {
-        anim_start_blended(*(char **)(vars + 0x2AC), 9, 0, 3);
-        *(int *)(*(char **)(*(char **)(vars + 0x2AC) + 0x68) + 0x27C) = 0;
-        *(char **)(vars + 0x2AC) = 0;
+    if (vars->unk_2AC != 0) {
+        anim_start_blended(vars->unk_2AC, 9, 0, 3);
+        *(int *)(*(char **)(((char *)vars->unk_2AC) + 0x68) + 0x27C) = 0;
+        vars->unk_2AC = 0;
     }
 }
 
@@ -98,7 +117,6 @@ void group_run_shared_routine(void)
 }
 
 extern u8 g_sound_state[];
-extern char g_hero_position[];
 extern s32 func_00342228(void *, s32);
 extern s32 func_00382FF0(s32, s32, void *);
 extern s32 func_0033D168(s32, s32);
@@ -109,34 +127,34 @@ extern f32 func_0030EFA8(void *, void *);
 /* Keeps a sound playing for the object while the player is close, and stops it when the player moves away or the object ends. */
 void proximity_loop_sound_update(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    ProximityLoopVars *vars = moby->pvars;
 
-    if (func_00342228(g_hero_position, *(s32 *)vars) != 0) {
-        u8 *sound = g_sound_state + *(s32 *)(vars + 8) * 0x70;
+    if (func_00342228(&g_hero.motion, *(s32 *)vars) != 0) {
+        u8 *sound = g_sound_state + vars->sound_id * 0x70;
         if (*(u8 **)(sound + 0x88) != moby || *(u8 *)(sound + 0x74) == 0) {
-            *(s32 *)(vars + 8) = func_00382FF0(0x17, 4, moby);
+            vars->sound_id = func_00382FF0(0x17, 4, moby);
         }
     }
-    if (func_0033D168(*(s32 *)(vars + 4), -1) < 7) {
-        s32 soundId = *(s32 *)(vars + 8);
+    if (func_0033D168(vars->unk_04, -1) < 7) {
+        s32 soundId = vars->sound_id;
         if (soundId != -1) {
             u8 *sound = g_sound_state + soundId * 0x70;
             if (*(u8 **)(sound + 0x88) == moby && *(u8 *)(sound + 0x74) != 0)
                 func_00382AF8(soundId);
         }
-        *(s32 *)(vars + 8) = -1;
+        vars->sound_id = -1;
         func_003317E8(moby);
     } else {
-        u8 *sound = g_sound_state + *(s32 *)(vars + 8) * 0x70;
+        u8 *sound = g_sound_state + vars->sound_id * 0x70;
         if (*(u8 **)(sound + 0x88) == moby && *(u8 *)(sound + 0x74) != 0) {
-            if (func_0030EFA8(moby->position, g_hero_position) > 50.0f) {
-                s32 soundId = *(s32 *)(vars + 8);
+            if (func_0030EFA8(moby->position, &g_hero.motion) > 50.0f) {
+                s32 soundId = vars->sound_id;
                 if (soundId != -1) {
                     u8 *sound = g_sound_state + soundId * 0x70;
                     if (*(u8 **)(sound + 0x88) == moby && *(u8 *)(sound + 0x74) != 0)
                         func_00382AF8(soundId);
                 }
-                *(s32 *)(vars + 8) = -1;
+                vars->sound_id = -1;
             }
         }
     }
@@ -147,11 +165,11 @@ void proximity_loop_sound_update(Moby *moby)
 /* Switches the object, and its linked object if it has one, to new states. */
 void object_set_linked_states(Moby *moby, int stateA, int stateB, int arg3, int arg4)
 {
-    char *vars = moby->pvars;
+    BarlowObjectSetVars *vars = moby->pvars;
 
-    if (*(char **)(vars + 0x2AC) != 0) {
+    if (vars->unk_2AC != 0) {
         anim_start_blended(moby, stateA, arg3, arg4);
-        anim_start_blended(*(char **)(vars + 0x2AC), stateB, arg3, arg4);
+        anim_start_blended(vars->unk_2AC, stateB, arg3, arg4);
     } else if (moby->next_seq != stateA) {
         anim_start_blended(moby, stateA, arg3, arg4);
     }

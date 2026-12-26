@@ -2,6 +2,7 @@
 /* func_PAL_L17_00424618, the PAL copy of func_L17_0041ED58: the same C, where rename func_002B0A18 becomes func_PAL_002B1588; rename func_00288E18 becomes func_PAL_00289730. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern s32 g_moby_l17_pool __attribute__((sda));
 
@@ -9,19 +10,7 @@ extern s32 g_moby_l17_pool __attribute__((sda));
 
 /* A 16-byte vector: the engine'vars helpers take and return these, and the copies between
    them are quadword moves. */
-/* Turns the vector at a1 into the object'vars frame, then into the world with the matrix at
-   a0 + 0xC0, and reports whether both of the first two coordinates stay below the two
-   bounds. */
-typedef struct {
-    u8 pad00[0x80];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad8C[0x340 - 0x8C];
-    s32 w340;
-} L17Player;
 
-extern L17Player g_hero_state;
 extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
 /* `sda` on an array of unknown size: cc1 emits the one-instruction load, which the assembler
    expands absolute (`lui $r` / `lw $r,%lo($r)`), as retail has it in this -G0 unit; the limit
@@ -49,7 +38,6 @@ extern int g_current_map_index SDATA(D_001A79F0);
 typedef struct { unsigned char pad[0x20]; unsigned char state; unsigned char rest[0xDF]; } Entity;
 extern Entity *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
 extern Entity *entity_base_gp SDATA(D_L17_001B2C1C);
-extern char g_hero_position[];
 extern float FastAddRotations(float,float), math_random_float_range(float,float), math_random_angle(void), math_random_signed_float_range(float,float);
 extern int math_random_int_below(int);
 extern void vec_build_spherical_offset(void *,float,float,float);
@@ -95,7 +83,7 @@ void proximity_pickup_update_pal(Moby *moby)
                 part_spawn_ground_effect(pos,2,0x208020ff,0,sign,vel,size*0.1f,size,0.006f,0);
                 part_spawn_ground_effect(pos,2,0x20ffffff,1,-sign,vel,size*0.03f,size*0.3f,0.006f,0);
             } while(--pass>=0);
-            if(vec_distance_xy(position,g_hero_position)<1.5f) {
+            if(vec_distance_xy(position,g_hero.motion.pos)<1.5f) {
                 unsigned short pickupId;
                 unsigned char *counter;
                 g_grulch_reachable_flag=1;

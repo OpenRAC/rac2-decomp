@@ -3,6 +3,7 @@
  * Own unit for the same reasons as the USA one: -G8 and -frac2-gcse-unsplit-edges.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 extern int flag_set_first_pending(u8 *);
 extern int math_random_int_below(int);
@@ -26,8 +27,6 @@ extern void SetDeathBits_pal(u8 *, int, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void DeleteMoby(u8 *);
 extern void protopet_reset_to_start_anim(u8 *);
-extern int g_hero_current_state NOT_SDA;
-extern u8 g_hero_position[];
 extern u8 g_explosion_effect_desc[] __attribute__((sda));
 extern u16 *g_condition_target_lists[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
@@ -87,7 +86,7 @@ void robot_update_behavior_pal(u8 *object)
         break;
     case 5:
         if (flag_set_first_pending(object)) {
-            if (WORD(state, 0x714) == -1 || g_hero_current_state == 0x6F) {
+            if (WORD(state, 0x714) == -1 || g_hero.state.current == HERO_STATE_STAND_STILL) {
                 goto enter_pause;
             }
             object[0xBC] = 0;
@@ -97,7 +96,7 @@ void robot_update_behavior_pal(u8 *object)
             HALF(state, 0x760) = path_measure_moby_against_entry(object+0x10, WORD(state, 0x714), 0.0f);
         } else if (object[0xBC] == 0) {
             path_advance_waypoint_index(object, state+0x700, WORD(state, 0x714), 4.0f, (s16 *)(state+0x760), HALF(state, 0x76C));
-            if (g_hero_current_state == 0x6F || (UHALF(object, 0x96) % 180 == 0 && math_random_int_below(4) == 0)) {
+            if (g_hero.state.current == HERO_STATE_STAND_STILL || (UHALF(object, 0x96) % 180 == 0 && math_random_int_below(4) == 0)) {
 enter_pause:
                 object[0xBC] = 1;
                 if (object[0x43] != math_random_int_below(2) + 4)
@@ -113,7 +112,7 @@ enter_pause:
             else moby_set_state(object, 2, -1);
         } else if (WORD(state, 0x754) != -1) {
             if (point_in_path_xy_by_id(object+0x10, WORD(state, 0x754), 0) &&
-                point_in_path_xy_by_id(g_hero_position, WORD(state, 0x754), 0) &&
+                point_in_path_xy_by_id(&g_hero.motion, WORD(state, 0x754), 0) &&
                 protopet_try_use_counter(WORD(object, 0xB8)))
                 moby_set_state(object, 6, -1);
         } else if (protopet_try_use_counter(WORD(object, 0xB8)))
@@ -130,11 +129,11 @@ enter_pause:
             if (object[0x43] != math_random_int_below(2)+6)
                 anim_start_blended_pal(object, math_random_int_below(2)+6, 0, 8);
         } else if (object[0xBC] == 1) {
-            qcopy(state+0x700, g_hero_position);
+            qcopy(state+0x700, g_hero.motion.pos);
             HALF(state, 0x76A) = 1;
             if (WORD(state, 0x754) != -1 &&
                 (!point_in_path_xy_by_id(object+0x10, WORD(state, 0x754), 0) ||
-                 !point_in_path_xy_by_id(g_hero_position, WORD(state, 0x754), 0))) {
+                 !point_in_path_xy_by_id(&g_hero.motion, WORD(state, 0x754), 0))) {
                 protopet_increment_counter(WORD(object, 0xB8));
                 moby_set_state(object, 5, -1);
             } else if (vec_distance_squared_xy(object+0x10, state+0x700) < FLOAT(state, 0x72C)*FLOAT(state, 0x72C)) {

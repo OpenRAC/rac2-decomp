@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern unsigned char g_hero_state[];
+#include "structs/hero.h"
 extern void FastVecAdd(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(float *, float *, float);
@@ -12,45 +12,6 @@ typedef int MovementQuadword __attribute__((mode(TI)));
 typedef struct {
     float x, y, z, w;
 } MovementVector;
-typedef struct {
-    unsigned char pad_0[0x80];
-    float position[4];
-    float rotation[4];
-    unsigned char pad_a0[0x50];
-    float velocity[4];
-    MovementVector surface_motion;
-    MovementVector displacement;
-    float resolved_velocity[4];
-    float resolved_velocity_xy[4];
-    float resolved_velocity_planar[4];
-    MovementVector surface_displacement;
-    unsigned char pad_160[0x10];
-    float speed;
-    float planar_speed;
-    float forward_speed;
-    float slope;
-    float vertical_speed;
-    float surface_speed;
-    unsigned char pad_188[0x68];
-    short air_frames;
-    unsigned char pad_1f2[0x72];
-    float speed_limit;
-    unsigned char pad_268[0x4];
-    int collision_count;
-    unsigned char pad_270[0x17];
-    unsigned char collision_flag;
-    unsigned char pad_288[0x94];
-    float fall_speed_limit;
-    unsigned char pad_320[0x268];
-    int collision_mode;
-    unsigned char pad_58c[0x4d4];
-    float move_impulse[4];
-    unsigned char pad_a70[0x1824];
-    int state;
-    unsigned char pad_2298[0x4];
-    int control_mode;
-} MovementHero;
-#define MOVE_HERO (*(MovementHero *)&D_00189E20)
 extern void UpdateHeroAttachment_pal(int, void *, void *);
 extern float cam_get_view_space_vector_length(void *);
 extern float cam_get_view_space_height(void *);
@@ -69,116 +30,116 @@ extern float hero_get_speed_along_forward(void *);
 void ApplyHeroMotionAndResolveCollisions_pal(void) {
     float old[4], horizontal[4], flat[4];
 
-    qcopy(old, &MOVE_HERO.position);
-    UpdateHeroAttachment_pal(MOVE_HERO.collision_mode, &MOVE_HERO.surface_motion,
-                      &MOVE_HERO.rotation);
-    if (MOVE_HERO.state == 0x14 || MOVE_HERO.state == 0x5B ||
-        MOVE_HERO.state == 0x58 || MOVE_HERO.state == 0x81) {
-        if (MOVE_HERO.air_frames == 0) {
-            if (cam_get_view_space_vector_length(&MOVE_HERO.velocity) > MOVE_HERO.speed_limit - 0.02f) {
-                cam_set_view_space_vector_length(&MOVE_HERO.velocity, &MOVE_HERO.velocity,
-                                  MOVE_HERO.speed_limit - 0.02f);
+    qcopy(old, g_hero.motion.pos);
+    UpdateHeroAttachment_pal((int)g_hero.ledge_moby, (MovementVector *)g_hero.motion.platform_delta,
+                      g_hero.motion.rot);
+    if (g_hero.state.current == HERO_STATE_WRENCH_SLAM || g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP ||
+        g_hero.state.current == HERO_STATE_GIANT_CLANK_FALL || g_hero.state.current == HERO_STATE_BOUNCE_JUMP) {
+        if (g_hero.collision_off_frames == 0) {
+            if (cam_get_view_space_vector_length(g_hero.motion.velocity) > g_hero.capsule_radius - 0.02f) {
+                cam_set_view_space_vector_length(g_hero.motion.velocity, g_hero.motion.velocity,
+                                  g_hero.capsule_radius - 0.02f);
             }
         }
-        if (cam_get_view_space_height(&MOVE_HERO.velocity) < -MOVE_HERO.fall_speed_limit) {
-            float x = -MOVE_HERO.fall_speed_limit - 0.02f;
+        if (cam_get_view_space_height(g_hero.motion.velocity) < -g_hero.ground_distance) {
+            float x = -g_hero.ground_distance - 0.02f;
             if (x > 0.0f) x = 0.0f;
-            cam_set_view_space_height(&MOVE_HERO.velocity, &MOVE_HERO.velocity, x);
+            cam_set_view_space_height(g_hero.motion.velocity, g_hero.motion.velocity, x);
         }
-    } else if (MOVE_HERO.control_mode == 15) {
-        if (MOVE_HERO.air_frames == 0) {
-            if (vec_length_xy(&MOVE_HERO.velocity) > MOVE_HERO.speed_limit - 0.02f) {
-                vec_set_length_xy(&MOVE_HERO.velocity, &MOVE_HERO.velocity,
-                             MOVE_HERO.speed_limit - 0.02f);
+    } else if (g_hero.state.control_mode == HERO_MODE_GRIND) {
+        if (g_hero.collision_off_frames == 0) {
+            if (vec_length_xy(g_hero.motion.velocity) > g_hero.capsule_radius - 0.02f) {
+                vec_set_length_xy(g_hero.motion.velocity, g_hero.motion.velocity,
+                             g_hero.capsule_radius - 0.02f);
             }
         }
     } else {
-        if (MOVE_HERO.control_mode == 13) goto integrate;
-        if (MOVE_HERO.control_mode == 14) goto integrate;
-        if (MOVE_HERO.state == 68) goto integrate;
-        if (MOVE_HERO.air_frames != 0) goto integrate;
-        if (FastVecLength(&MOVE_HERO.velocity) > MOVE_HERO.speed_limit - 0.02f) {
-            vec_scale_to_length((float *)&MOVE_HERO.velocity, (float *)&MOVE_HERO.velocity,
-                          MOVE_HERO.speed_limit - 0.02f);
+        if (g_hero.state.control_mode == HERO_MODE_GRAPPLE) goto integrate;
+        if (g_hero.state.control_mode == HERO_MODE_GRAPPLE_SWING) goto integrate;
+        if (g_hero.state.current == 68) goto integrate;
+        if (g_hero.collision_off_frames != 0) goto integrate;
+        if (FastVecLength(g_hero.motion.velocity) > g_hero.capsule_radius - 0.02f) {
+            vec_scale_to_length((float *)g_hero.motion.velocity, (float *)g_hero.motion.velocity,
+                          g_hero.capsule_radius - 0.02f);
         }
     }
 integrate:
-    FastVecAdd(&MOVE_HERO.position, &MOVE_HERO.position, &MOVE_HERO.velocity);
-    FastVecAdd(&MOVE_HERO.position, &MOVE_HERO.position, &MOVE_HERO.move_impulse);
-    vec_clear_128(&MOVE_HERO.move_impulse);
-    MOVE_HERO.collision_flag = 0;
-    MOVE_HERO.collision_count = 0;
-    if (FastVecLength(&MOVE_HERO.surface_motion) <= 0.0001f) {
+    FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, g_hero.motion.velocity);
+    FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, g_hero.move_impulse);
+    vec_clear_128(g_hero.move_impulse);
+    g_hero.wall_hit = 0;
+    *(int *)&g_hero.coll_hit_moby = 0;
+    if (FastVecLength((MovementVector *)g_hero.motion.platform_delta) <= 0.0001f) {
         hero_resolve_collision_with_rewind();
         hero_l00_update_ground_contact();
-        FastVecSub((float *)&MOVE_HERO.displacement, (float *)&MOVE_HERO.position, old);
+        FastVecSub((float *)(MovementVector *)g_hero.motion.displacement, (float *)g_hero.motion.pos, old);
         EaseHeroPositionToGoal_pal();
     } else {
         hero_l00_update_ground_contact();
     }
-    FastVecSub((float *)&MOVE_HERO.resolved_velocity, (float *)&MOVE_HERO.position, old);
-    qcopy(&MOVE_HERO.resolved_velocity_planar, &MOVE_HERO.resolved_velocity);
-    qcopy(&MOVE_HERO.resolved_velocity_xy, &MOVE_HERO.resolved_velocity);
-    vec_scale_to_length((float *)&MOVE_HERO.resolved_velocity,
-                  (float *)&MOVE_HERO.resolved_velocity, 1.0f);
+    FastVecSub((float *)g_hero.motion.resolved_velocity, (float *)g_hero.motion.pos, old);
+    qcopy(g_hero.motion.resolved_velocity_xy, g_hero.motion.resolved_velocity);
+    qcopy(g_hero.motion.resolved_velocity_z, g_hero.motion.resolved_velocity);
+    vec_scale_to_length((float *)g_hero.motion.resolved_velocity,
+                  (float *)g_hero.motion.resolved_velocity, 1.0f);
     {
-        float x = FastVecDot(&MOVE_HERO.resolved_velocity, &MOVE_HERO.velocity);
+        float x = FastVecDot(g_hero.motion.resolved_velocity, g_hero.motion.velocity);
         if (x < 0.0f) x = 0.0f;
-        vec_scale_to_length((float *)&MOVE_HERO.resolved_velocity, (float *)&MOVE_HERO.velocity, x);
+        vec_scale_to_length((float *)g_hero.motion.resolved_velocity, (float *)g_hero.motion.velocity, x);
     }
-    qcopy(horizontal, &MOVE_HERO.velocity);
+    qcopy(horizontal, g_hero.motion.velocity);
     cam_project_vector_onto_view_plane(horizontal, horizontal);
-    cam_project_vector_onto_view_plane(&MOVE_HERO.resolved_velocity_planar, &MOVE_HERO.resolved_velocity_planar);
-    vec_scale_to_length((float *)&MOVE_HERO.resolved_velocity_planar,
-                  (float *)&MOVE_HERO.resolved_velocity_planar, 1.0f);
+    cam_project_vector_onto_view_plane(g_hero.motion.resolved_velocity_xy, g_hero.motion.resolved_velocity_xy);
+    vec_scale_to_length((float *)g_hero.motion.resolved_velocity_xy,
+                  (float *)g_hero.motion.resolved_velocity_xy, 1.0f);
     {
-        float x = FastVecDot(&MOVE_HERO.resolved_velocity_planar, horizontal);
+        float x = FastVecDot(g_hero.motion.resolved_velocity_xy, horizontal);
         if (x < 0.0f) x = 0.0f;
-        vec_scale_to_length((float *)&MOVE_HERO.resolved_velocity_planar, horizontal, x);
+        vec_scale_to_length((float *)g_hero.motion.resolved_velocity_xy, horizontal, x);
     }
-    qcopy(flat, &MOVE_HERO.velocity);
+    qcopy(flat, g_hero.motion.velocity);
     cam_set_view_space_vector_length(flat, flat, 0.0f);
-    cam_set_view_space_vector_length(&MOVE_HERO.resolved_velocity_xy, &MOVE_HERO.resolved_velocity_xy, 0.0f);
-    vec_scale_to_length((float *)&MOVE_HERO.resolved_velocity_xy,
-                  (float *)&MOVE_HERO.resolved_velocity_xy, 1.0f);
+    cam_set_view_space_vector_length(g_hero.motion.resolved_velocity_z, g_hero.motion.resolved_velocity_z, 0.0f);
+    vec_scale_to_length((float *)g_hero.motion.resolved_velocity_z,
+                  (float *)g_hero.motion.resolved_velocity_z, 1.0f);
     {
-        float x = FastVecDot(&MOVE_HERO.resolved_velocity_xy, flat);
+        float x = FastVecDot(g_hero.motion.resolved_velocity_z, flat);
         if (x < 0.0f) x = 0.0f;
-        vec_scale_to_length((float *)&MOVE_HERO.resolved_velocity_xy, flat, x);
+        vec_scale_to_length((float *)g_hero.motion.resolved_velocity_z, flat, x);
     }
-    MOVE_HERO.speed = FastVecLength(&MOVE_HERO.resolved_velocity);
-    MOVE_HERO.planar_speed = cam_get_view_space_vector_length(&MOVE_HERO.resolved_velocity);
-    *(MovementQuadword *)horizontal = *(MovementQuadword *)&MOVE_HERO.resolved_velocity;
-    MOVE_HERO.forward_speed = hero_get_speed_along_forward(horizontal);
-    MOVE_HERO.vertical_speed = cam_get_view_space_height(&MOVE_HERO.resolved_velocity);
-    if (MOVE_HERO.forward_speed < 0.0f) MOVE_HERO.forward_speed = 0.0f;
-    qcopy(horizontal, &MOVE_HERO.position);
-    if (FastVecLength(&MOVE_HERO.surface_motion) > 0.0001f) {
+    g_hero.motion.full_speed = FastVecLength(g_hero.motion.resolved_velocity);
+    g_hero.motion.flat_speed = cam_get_view_space_vector_length(g_hero.motion.resolved_velocity);
+    *(MovementQuadword *)horizontal = *(MovementQuadword *)g_hero.motion.resolved_velocity;
+    g_hero.motion.forward_speed = hero_get_speed_along_forward(horizontal);
+    g_hero.motion.vertical_speed = cam_get_view_space_height(g_hero.motion.resolved_velocity);
+    if (g_hero.motion.forward_speed < 0.0f) g_hero.motion.forward_speed = 0.0f;
+    qcopy(horizontal, g_hero.motion.pos);
+    if (FastVecLength((MovementVector *)g_hero.motion.platform_delta) > 0.0001f) {
         float x;
-        FastVecAdd(&MOVE_HERO.position, &MOVE_HERO.position, &MOVE_HERO.surface_motion);
-        x = MOVE_HERO.surface_motion.w;
-        vec_clear_128(&MOVE_HERO.surface_motion);
-        MOVE_HERO.surface_motion.w = x;
+        FastVecAdd(g_hero.motion.pos, g_hero.motion.pos, (MovementVector *)g_hero.motion.platform_delta);
+        x = g_hero.motion.platform_delta[3];
+        vec_clear_128((MovementVector *)g_hero.motion.platform_delta);
+        g_hero.motion.platform_delta[3] = x;
         hero_resolve_collision_with_rewind();
         hero_l00_update_ground_contact();
-        FastVecSub((float *)&MOVE_HERO.displacement, (float *)&MOVE_HERO.position, old);
+        FastVecSub((float *)(MovementVector *)g_hero.motion.displacement, (float *)g_hero.motion.pos, old);
         EaseHeroPositionToGoal_pal();
     }
-    FastVecSub((float *)&MOVE_HERO.surface_displacement, (float *)&MOVE_HERO.position,
+    FastVecSub((float *)(MovementVector *)g_hero.motion.platform_carry, (float *)g_hero.motion.pos,
                   horizontal);
-    MOVE_HERO.surface_speed = FastVecLength(&MOVE_HERO.surface_displacement);
-    MOVE_HERO.surface_displacement.w = MOVE_HERO.surface_motion.w;
-    MOVE_HERO.surface_motion.w = 0.0f;
-    FastVecSub((float *)&MOVE_HERO.displacement, (float *)&MOVE_HERO.position, old);
-    MOVE_HERO.slope = 0.0f;
-    if (MOVE_HERO.planar_speed > 0.004f) {
-        MOVE_HERO.slope = MOVE_HERO.displacement.z / MOVE_HERO.planar_speed;
-        if (MOVE_HERO.slope > 0.5f) MOVE_HERO.slope = 0.5f;
-        else if (MOVE_HERO.slope < -0.5f) MOVE_HERO.slope = -0.5f;
+    g_hero.motion.platform_speed = FastVecLength((MovementVector *)g_hero.motion.platform_carry);
+    g_hero.motion.platform_carry[3] = g_hero.motion.platform_delta[3];
+    g_hero.motion.platform_delta[3] = 0.0f;
+    FastVecSub((float *)(MovementVector *)g_hero.motion.displacement, (float *)g_hero.motion.pos, old);
+    g_hero.motion.move_slope = 0.0f;
+    if (g_hero.motion.flat_speed > 0.004f) {
+        g_hero.motion.move_slope = g_hero.motion.displacement[2] / g_hero.motion.flat_speed;
+        if (g_hero.motion.move_slope > 0.5f) g_hero.motion.move_slope = 0.5f;
+        else if (g_hero.motion.move_slope < -0.5f) g_hero.motion.move_slope = -0.5f;
     }
-    if (MOVE_HERO.speed > 1.0400001f) {
-        FastVecScale(&MOVE_HERO.displacement, &MOVE_HERO.displacement,
-                      1.0400001f / MOVE_HERO.speed);
-        MOVE_HERO.speed = 1.0400001f;
+    if (g_hero.motion.full_speed > 1.0400001f) {
+        FastVecScale((MovementVector *)g_hero.motion.displacement, (MovementVector *)g_hero.motion.displacement,
+                      1.0400001f / g_hero.motion.full_speed);
+        g_hero.motion.full_speed = 1.0400001f;
     }
 }

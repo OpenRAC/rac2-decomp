@@ -4,6 +4,7 @@
    RAC1's order (texture, flags, mode, primitive), the colours last: sched1 and local-alloc
    then give retail's store order and registers. */
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     float points[4][4];
     int colours[4];
@@ -17,7 +18,6 @@ extern float g_beam_quad_offset_scale __attribute__((sda));
 extern int g_beam_l00_quad_color __attribute__((sda));
 extern char g_sheepinator_beam_points[];
 extern char g_camera_l00_position[];
-extern char g_hero_state_block[];
 extern u64 GetEffectTextureDescriptor(int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void func_002EE108(void *, void *, void *);
@@ -48,7 +48,7 @@ void DrawTwoPassCameraQuad(char *object)
     func_002EE108(basis[3], g_sheepinator_beam_points, offset);
     FastVecSub(offset, g_camera_l00_position, basis[3]);
     vec_scale_to_length(basis[0], offset, 1.0f);
-    FastVecCross(basis[1], basis[0], g_hero_state_block);
+    FastVecCross(basis[1], basis[0], g_hero.gravity_dir);
     vec_scale_to_length(basis[1], basis[1], -1.0f);
     FastVecCross(basis[2], basis[1], basis[0]);
     for (i = 3; i >= 0; i--) {

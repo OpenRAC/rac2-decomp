@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SwayUpdatePiecesVars {
+    /* 0x00 */ u8 pad_00[0x80];
+    /* 0x80 */ s32 unk_80;
+    /* 0x84 */ s32 unk_84;
+    /* 0x88 */ f32 unk_88;
+    /* 0x8C */ f32 unk_8C;
+    /* 0x90 */ s32 timer;
+} SwayUpdatePiecesVars;
+
 extern s32 func_002F3220(char *, float);
 extern int fast_dec_word_timer(void *);
 extern s32 func_003D77F8(char *);
@@ -29,7 +39,7 @@ extern s32 moby_get_busy_flag(char *);
    which multiplies the 64-byte records of D_L02_001B3B00 that the entries of the list at +0x40 name,
    for each bit set in the mask at +0x84. */
 void sway_update_pieces_pal(Moby *moby) {
-    char *state = moby->pvars;
+    SwayUpdatePiecesVars *state = moby->pvars;
     float matrix[12];
     float angle_copy[4];
     float angle_vec[4];
@@ -38,31 +48,31 @@ void sway_update_pieces_pal(Moby *moby) {
 
     if (g_frame_l02_counter & 1)
         sway_update_piece_mask(moby);
-    if (fast_dec_word_timer(state + 0x90) != 0) {
-        ApproachValue((float *)(state + 0x88), *(float *)(state + 0x8C), 0.0012566373f);
-        if ((*(float *)(state + 0x88) >= *(float *)(state + 0x8C) && *(float *)(state + 0x8C) >= 0.0f) ||
-            (*(float *)(state + 0x88) <= *(float *)(state + 0x8C) && *(float *)(state + 0x8C) <= 0.0f)) {
-            *(s32 *)(state + 0x90) = ((s32)(math_random_int_range(0x1E, 0x5A)) * 5 + 2) / 6;
-            if (0.0f < *(float *)(state + 0x8C))
-                *(float *)(state + 0x8C) =
+    if (fast_dec_word_timer((char *)state + 0x90) != 0) {
+        ApproachValue(&state->unk_88, state->unk_8C, 0.0012566373f);
+        if ((state->unk_88 >= state->unk_8C && state->unk_8C >= 0.0f) ||
+            (state->unk_88 <= state->unk_8C && state->unk_8C <= 0.0f)) {
+            state->timer = ((s32)(math_random_int_range(0x1E, 0x5A)) * 5 + 2) / 6;
+            if (0.0f < state->unk_8C)
+                state->unk_8C =
                     -(math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 0.0003490659f);
             else
-                *(float *)(state + 0x8C) =
+                state->unk_8C =
                     math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 0.0003490659f;
         }
     } else {
-        ApproachValue((float *)(state + 0x88), 0.0f, 0.0012566373f);
+        ApproachValue(&state->unk_88, 0.0f, 0.0012566373f);
     }
     *(TI128 *)angle_vec = 0;
-    angle_vec[2] = *(float *)(state + 0x88);
+    angle_vec[2] = state->unk_88;
     *(TI128 *)angle_copy = *(TI128 *)angle_vec;
     euler_rotation_basis(matrix, angle_copy);
-    for (i = 0; i < *(s32 *)(state + 0x80); i++) {
+    for (i = 0; i < state->unk_80; i++) {
         char *piece_record;
         s32 is_skipped;
 
-        piece_index_ptr = (s16 *)(state + 0x40 + i * 2);
-        is_skipped = ((*(s32 *)(state + 0x84) >> i) & 1) == 0;
+        piece_index_ptr = (s16 *)((char *)state + 0x40 + i * 2);
+        is_skipped = ((state->unk_84 >> i) & 1) == 0;
         if (is_skipped)
             continue;
         piece_record = g_sway_piece_table + *piece_index_ptr * 64;

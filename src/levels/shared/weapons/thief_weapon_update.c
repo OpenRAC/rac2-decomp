@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ThiefWeaponVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+} ThiefWeaponVars;
+
+
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
@@ -29,12 +36,12 @@ extern void part_emit_colored_burst(void);
 /* Update step for an effect object: it keeps ticking a timer, registers its draw routine, and finishes the object when the timer runs out. */
 void thief_weapon_update(Moby *self)
 {
-    char *vars = self->pvars;
+    ThiefWeaponVars *vars = self->pvars;
 
     if (self->state == 1) {
-        func_31D8A0(vars, 1.0f, *(float *)(vars + 4));
+        func_31D8A0(vars, 1.0f, vars->unk_04);
         func_2E6CF0((void *)part_emit_colored_burst, self);
-        if (func_2EDD48(vars + 8) != 0) {
+        if (func_2EDD48((char *)vars + 8) != 0) {
             func_31A658(self, 0, -1);
         }
     }

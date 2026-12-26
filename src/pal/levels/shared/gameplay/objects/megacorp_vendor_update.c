@@ -1,25 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 #define BI(p, o) (*(int *)((p) + (o)))
 #define BS(p, o) (*(short *)((p) + (o)))
 #define BU(p, o) (*(unsigned short *)((p) + (o)))
 #define BF(p, o) (*(float *)((p) + (o)))
 #define BP(p, o) (*(unsigned char **)((p) + (o)))
-typedef struct {
-    unsigned char pad[0x80];
-    float x, y, z, w;
-    float rest[2];
-    float angle;
-    unsigned char pad2[0x2294 - 0x9C];
-    int state;
-    int unknown;
-    int mode;
-    unsigned char pad3[0x22B4 - 0x22A0];
-    unsigned char locked;
-} PlayerInteractionView;
-extern unsigned char g_hero_state[];
-#define PLAYER ((PlayerInteractionView *)D_00189E20)
 extern int g_frame_counter_4;
 extern int g_current_map_index __attribute__((section(".sdata")));
 extern unsigned char g_pad_held_flags[];
@@ -82,7 +69,7 @@ case 1:
         if(BF(vars,0x90)>0) BF(vars,0x90)-=0.1f;
         if(BF(vars,0x90)<=0) BU(BP(vars,0xC),0x34)|=1;
         if(!(g_frame_counter_4&7)) {
-            hero=(unsigned char *)&PLAYER->x;
+            hero=(unsigned char *)&g_hero.motion;
             if(vec_distance_xy(moby+0x10,hero)<=16.0f && math_fabs(BF(moby,0x18)-BF(hero,8))<=8.0f) {
                 moby[0x20]=2;BU(BP(vars,0xC),0x34)&=0xFFFE;
                 if(BI(vars,0x94)==2) save_mark_matching_level_slots();
@@ -103,7 +90,7 @@ case 1:
         break;
 case 2:
         if(BF(vars,0x90)<1) BF(vars,0x90)+=0.1f;
-        near_hero=(unsigned char *)&PLAYER->x;
+        near_hero=(unsigned char *)&g_hero.motion;
         distance=vec_distance_xy(moby+0x10,near_hero);
         height=math_fabs(BF(moby,0x18)-BF(near_hero,8));
         if(!(g_frame_counter_4&7) && (distance>18.0f || height>10.0f)) {moby[0x20]=1;return;}
@@ -120,11 +107,11 @@ case 2:
             func_002A0F48(BP(vars,0xC));
         }
         can_use=1;show=1;
-        if(PLAYER->mode!=0 && PLAYER->state!=3 && PLAYER->mode!=1) {can_use=0;show=0;}
-        if(PLAYER->state==28 || PLAYER->state==49) {can_use=0;show=0;}
-        if(PLAYER->locked) {can_use=0;show=0;}
+        if(g_hero.state.control_mode!=HERO_MODE_IDLE && g_hero.state.current!=HERO_STATE_STOP && g_hero.state.control_mode!=HERO_MODE_RUN) {can_use=0;show=0;}
+        if(g_hero.state.current==HERO_STATE_VISIBOMB || g_hero.state.current==HERO_STATE_RIDE) {can_use=0;show=0;}
+        if(g_hero.vehicle_mode) {can_use=0;show=0;}
         if(distance>4.0f || height>2.0f) {can_use=0;show=0;}
-        if(FastDiffRots(PLAYER->angle,fast_arc_tan(BF(moby,0x10)-PLAYER->x,BF(moby,0x14)-PLAYER->y))>1.5707964f) {can_use=0;show=0;}
+        if(FastDiffRots(g_hero.motion.rot[2],fast_arc_tan(BF(moby,0x10)-g_hero.motion.pos[0],BF(moby,0x14)-g_hero.motion.pos[1]))>1.5707964f) {can_use=0;show=0;}
         accepted=0;
         if(show) {
             int text=0x12EB;

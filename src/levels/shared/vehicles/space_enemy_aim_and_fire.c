@@ -5,9 +5,23 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpaceEnemyVars {
+    /* 0x00 */ u8 pad_00[0x260];
+    /* 0x260 */ s32 unk_260;
+    /* 0x264 */ s32 unk_264;
+    /* 0x268 */ u8 pad_268[0x18];
+    /* 0x280 */ f32 unk_280[4];
+    /* 0x290 */ u8 pad_290[0x30];
+    /* 0x2C0 */ f32 unk_2C0[4];
+    /* 0x2D0 */ u8 pad_2D0[0x20];
+    /* 0x2F0 */ s32 sound_2F0;
+    /* 0x2F4 */ s32 sound_2F4;
+} SpaceEnemyVars;
+
 /* The record func_002ED688 hands back for an object (func_L05_0037B948 sets 0x104 and 0x108
    from its tests on the target). */
-struct Sub {
+typedef struct Sub {
     /* 0x000 */ char pad000[0x104];
     /* 0x104 */ int f104;
     /* 0x108 */ int f108;
@@ -16,7 +30,7 @@ struct Sub {
     /* 0x114 */ int pad114[2];
     /* 0x11C */ int targetMode;
     /* 0x120 */ char *target;
-};
+} Sub;
 
 /* The table of live objects, 0x100 bytes each. */
 extern char *g_feltzin_target_mobys MACRO_ADDR;
@@ -24,7 +38,7 @@ extern char *g_feltzin_target_mobys MACRO_ADDR;
 extern char g_sound_state[];
 
 extern void *state_get_stored_pointer_value(char *);
-extern struct Sub *moby_get_motion_data(char *);
+extern Sub *moby_get_motion_data(char *);
 extern void moby_init_state_and_position(char *);
 extern void vec_clear_128(void *);
 extern void level_append_object(char *, void *, int, int);
@@ -53,8 +67,8 @@ extern void space_draw_exhaust_trails(char *);
 /* Runs the object each frame, aiming at its target, firing and keeping its looping sound alive. */
 void space_enemy_aim_and_fire(Moby *obj)
 {
-    char *state = obj->pvars;
-    struct Sub *sub;
+    SpaceEnemyVars *state = obj->pvars;
+    Sub *sub;
     float tmp[4];
     int one, mode;
 
@@ -64,10 +78,10 @@ void space_enemy_aim_and_fire(Moby *obj)
             return;
         moby_init_state_and_position(obj);
         vec_clear_128(tmp);
-        if (*(int *)(state + 0x264))
+        if (state->unk_264)
             level_append_object(obj, blast_hook_empty, 0, 0);
-        AttachManipulator(obj, 2, state + 0x270);
-        AttachManipulator(obj, 3, state + 0x2b0);
+        AttachManipulator(obj, 2, (char *)state + 0x270);
+        AttachManipulator(obj, 3, (char *)state + 0x2b0);
         return;
     }
     sub = moby_get_motion_data(obj);
@@ -79,28 +93,28 @@ void space_enemy_aim_and_fire(Moby *obj)
     moby_check_player_in_view_and_range(obj, 1, 32.0f);
     mode = sub->mode;
     if (mode == one) {
-        if (*(int *)(state + 0x260) != -1) {
+        if (state->unk_260 != -1) {
             sub->targetMode = mode;
-            sub->target = g_feltzin_target_mobys + (*(int *)(state + 0x260) << 8);
+            sub->target = g_feltzin_target_mobys + (state->unk_260 << 8);
             if (fast_vec_dist(sub->target + 0x10, obj->position) < 10.0f) {
-                char *sound1 = g_sound_state + *(int *)(state + 0x2f4) * 0x70;
+                char *sound1 = g_sound_state + state->sound_2F4 * 0x70;
 
                 if ((*(char **)(sound1 + 0x88) != obj || !*(unsigned char *)(sound1 + 0x74))
                     && !math_random_int_below(750))
-                    *(int *)(state + 0x2f4) = snd_play_from_class_bank(14, 0, obj, 0xfbf);
+                    state->sound_2F4 = snd_play_from_class_bank(14, 0, obj, 0xfbf);
             }
         }
-        vec_clear_128(state + 0x280);
-        vec_clear_128(state + 0x2c0);
+        vec_clear_128(state->unk_280);
+        vec_clear_128(state->unk_2C0);
         if (follower_get_state(obj) == 8) {
-            *(float *)(state + 0x284) = FastSin(0.78539824f);
-            *(float *)(state + 0x28c) = FastCos(0.78539824f);
-            *(float *)(state + 0x2c4) = FastSin(0.78539824f);
-            *(float *)(state + 0x2cc) = FastCos(0.78539824f);
+            state->unk_280[1] = FastSin(0.78539824f);
+            state->unk_280[3] = FastCos(0.78539824f);
+            state->unk_2C0[1] = FastSin(0.78539824f);
+            state->unk_2C0[3] = FastCos(0.78539824f);
             if (sub->f108)
                 moby_spawn_effect_after_guards(obj);
         } else {
-            *(float *)(state + 0x2cc) = *(float *)(state + 0x28c) = 1.0f;
+            state->unk_2C0[3] = state->unk_280[3] = 1.0f;
             if (sub->f108 && sub->f104)
                 moby_spawn_effect_after_guards(obj);
         }
@@ -111,13 +125,13 @@ void space_enemy_aim_and_fire(Moby *obj)
                 moby_l05_set_state_value(obj, 1);
             moby_start_movement_state(obj);
         }
-        fast_dec_word_timer(state + 0x268);
+        fast_dec_word_timer((char *)state + 0x268);
         space_draw_exhaust_trails(obj);
     }
     {
-        char *sound2 = g_sound_state + *(int *)(state + 0x2f0) * 0x70;
+        char *sound2 = g_sound_state + state->sound_2F0 * 0x70;
 
         if (*(char **)(sound2 + 0x88) != obj || !*(unsigned char *)(sound2 + 0x74))
-            *(int *)(state + 0x2f0) = snd_play_from_class_bank(1, 6, obj, 0x97c);
+            state->sound_2F0 = snd_play_from_class_bank(1, 6, obj, 0x97c);
     }
 }

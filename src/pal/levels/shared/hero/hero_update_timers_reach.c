@@ -3,76 +3,8 @@
    func_PAL_L18_002E01E0; 120 becomes 100; 0.016666668f becomes 0.020000001f; func_L00_002C3838
    becomes func_PAL_L00_002C39D8; func_L00_002B30E8 becomes func_PAL_L00_002B3000. */
 #include "common.h"
-typedef struct {
-    unsigned char pad_0[0x88];
-    float field_88;
-    unsigned char pad_8C[0xE4];
-    float field_170;
-    unsigned char pad_174[0x10];
-    float field_184;
-    unsigned char pad_188[0x30];
-    int state_frames;
-    int control_mode_frames;
-    int step_frames;
-    int animation_frames;
-    int stick_held_frames;
-    int stick_idle_frames;
-    unsigned char pad_1D0[0x8];
-    int item_animation_frames;
-    unsigned char pad_1DC[0x4];
-    short field_1E0;
-    unsigned char pad_1E2[0x6];
-    int field_1E8;
-    unsigned char pad_1EC[0x16];
-    short still_frames;
-    unsigned char pad_204[0x8];
-    short field_20C;
-    unsigned char pad_20E[0xE];
-    short field_21C;
-    unsigned char pad_21E[0x6];
-    short field_224;
-    unsigned char pad_226[0x2];
-    short field_228;
-    short field_22A;
-    unsigned char pad_22C[0xF0];
-    float field_31C;
-    unsigned char pad_320[0x1C];
-    unsigned char * field_33C;
-    int field_340;
-    unsigned char pad_344[0xA];
-    short field_34E;
-    unsigned char pad_350[0x270];
-    unsigned char * field_5C0;
-    unsigned char pad_5C4[0xC84];
-    int field_1248;
-    unsigned char pad_124C[0x208];
-    short field_1454;
-    unsigned char pad_1456[0xE3A];
-    int field_2290;
-    int field_2294;
-    unsigned char pad_2298[0x4];
-    int field_229C;
-    unsigned char pad_22A0[0x14];
-    unsigned char mode;
-    unsigned char pad_22B5[0x3];
-    unsigned char item_animation_active;
-    unsigned char pad_22B9[0x4];
-    unsigned char tilt_disabled;
-    unsigned char pad_22BE[0x5];
-    unsigned char field_22C3;
-    unsigned char pad_22C4[0x100];
-    int pos_history_index;
-    int pos_history_count;
-    unsigned char pad_23CC[0xD8];
-    float reach_distance;
-    float reach_height;
-    unsigned char pad_24AC[0x20];
-    int field_24CC;
-    unsigned char pad_24D0[0xC];
-    float current_path_dist;
-} HeroTimerState;
+#include "structs/hero.h"
 
-extern HeroTimerState g_hero_state;
 extern int g_frame_l18_counter;
 
 #define BS(p, o) (*(short *)((p)+(o)))
@@ -112,151 +44,151 @@ void hero_update_timers_reach_pal(void) {
     unsigned char *moby, *moby_position, *hero_position;
     float sum[4], delta[4];
     int i, count, history_index, first_index, second_index;
-    if (!g_hero_state.tilt_disabled) hero_ease_lean_to_upright_pal();
+    if (!g_hero.tilt_disabled) hero_ease_lean_to_upright_pal();
     {
-        int state = g_hero_state.state_frames+1;
-        int control = g_hero_state.control_mode_frames+1;
-        int step = g_hero_state.step_frames+1;
-        int animation = g_hero_state.animation_frames+1;
-        g_hero_state.state_frames = state;
-        g_hero_state.control_mode_frames = control;
-        g_hero_state.step_frames = step;
-        g_hero_state.animation_frames = animation;
+        int state = g_hero.state_timer+1;
+        int control = g_hero.control_mode_timer+1;
+        int step = g_hero.step_frames+1;
+        int animation = g_hero.anim_seq_frames+1;
+        g_hero.state_timer = state;
+        g_hero.control_mode_timer = control;
+        g_hero.step_frames = step;
+        g_hero.anim_seq_frames = animation;
     }
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1E0);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1DC);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1D2);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1E4);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1F8);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1FE);
-    fast_dec_word_timer(((unsigned char *)&g_hero_state)+0x1D4);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x210);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1D0);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1F4);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1F6);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x204);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x206);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1F0);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1EC);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1EE);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x208);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x200);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x20E);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x20A);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x214);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x212);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1FC);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x216);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1FA);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x218);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1F2);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x21A);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x21C);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1DE);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x1E6);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x222);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x224);
-    FastDecTimer(((unsigned char *)&g_hero_state)+0x226);
+    FastDecTimer(&g_hero.move_lock_timer);
+    FastDecTimer(&g_hero.invulnerable_frames);
+    FastDecTimer(&g_hero.item_select_unlock_timer);
+    FastDecTimer(&g_hero.long_jump_lockout);
+    FastDecTimer(&g_hero.jump_lockout_timer);
+    FastDecTimer(&g_hero.dive_lockout);
+    fast_dec_word_timer(&g_hero.wall_jump_window);
+    FastDecTimer(&g_hero.ledge_ahead_timer);
+    FastDecTimer(&g_hero.ledge_probe_cooldown);
+    FastDecTimer(&g_hero.rail_grab_lockout);
+    FastDecTimer(&g_hero.rail_catch_grace);
+    FastDecTimer(&g_hero.rail_grab_cooldown);
+    FastDecTimer(&g_hero.grapple_lockout_timer);
+    FastDecTimer(&g_hero.collision_off_frames);
+    FastDecTimer(&g_hero.item_release_timer);
+    FastDecTimer(&g_hero.jump_buffer_lockout);
+    FastDecTimer(&g_hero.fidget_cooldown);
+    FastDecTimer(&g_hero.slide_timer);
+    FastDecTimer(&g_hero.hurt_glow_timer);
+    FastDecTimer(&g_hero.wall_push_timer);
+    FastDecTimer(&g_hero.carried_timer);
+    FastDecTimer(&g_hero.jump_lock_timer);
+    FastDecTimer(&g_hero.condition_anim_timer);
+    FastDecTimer(&g_hero.path_push_timer);
+    FastDecTimer(&g_hero.item_hold_up_timer);
+    FastDecTimer(&g_hero.ground_tilt_timer);
+    FastDecTimer(&g_hero.levitator_timer);
+    FastDecTimer(&g_hero.unk_21A);
+    FastDecTimer(&g_hero.glow_quads_timer);
+    FastDecTimer(&g_hero.grab_lockout);
+    FastDecTimer(&g_hero.unk_1E6);
+    FastDecTimer(&g_hero.unk_222);
+    FastDecTimer(&g_hero.charge_hit_timer);
+    FastDecTimer(&g_hero.unk_226);
 
-    if (!(g_pad_state.held&4)) g_hero_state.field_20C = 0;
-    if (g_hero_state.field_21C) hero_queue_glow_draw_routine();
-    if (g_hero_state.item_animation_active) g_hero_state.item_animation_frames++;
-    else g_hero_state.item_animation_frames = 0;
+    if (!(g_pad_state.held&4)) g_hero.unk_20C = 0;
+    if (g_hero.glow_quads_timer) hero_queue_glow_draw_routine();
+    if (g_hero.item_anim_active) (g_hero.item_anim_frames)++;
+    else g_hero.item_anim_frames = 0;
     if (g_pad_state.no_direction) {
-        g_hero_state.stick_held_frames = 0;
-        g_hero_state.stick_idle_frames++;
+        g_hero.stick_held_frames = 0;
+        (g_hero.stick_idle_frames)++;
     }
     else {
-        g_hero_state.stick_idle_frames = 0;
-        g_hero_state.stick_held_frames++;
+        g_hero.stick_idle_frames = 0;
+        (g_hero.stick_held_frames)++;
     }
-    if (g_hero_state.field_22C3 && !g_hero_state.field_229C && g_hero_state.field_340 && g_hero_state.field_170<0.002f && g_hero_state.field_184<0.002f) qcopy(((unsigned char *)&g_hero_state)+0x80, ((unsigned char *)&g_hero_state)+0x2030);
-    if (g_hero_state.field_1454) g_hero_state.field_1E8 = 0;
-    else g_hero_state.field_1E8++;
-    if (g_hero_state.field_24CC && !D_L18_001A8F00_abs && g_hero_state.mode == 4 && g_hero_state.field_2294 != 0x6F && (g_pad_state.pressed&0x10)) {
-        g_hero_state.field_1E0 = 0;
-        g_hero_state.field_24CC = 0;
-        hero_l18_set_move_state_pal(0x91, 1);
+    if (g_hero.gravity_mode && !g_hero.state.control_mode && g_hero.grounded_frames && g_hero.motion.full_speed<0.002f && g_hero.motion.platform_speed<0.002f) qcopy(g_hero.motion.pos, (char *)&g_hero+0x2030);
+    if (g_hero.locked_on) g_hero.not_locked_on_frames = 0;
+    else (g_hero.not_locked_on_frames)++;
+    if (g_hero.health.hp && !D_L18_001A8F00_abs && g_hero.vehicle_mode == 4 && g_hero.state.current != HERO_STATE_STAND_STILL && (g_pad_state.pressed&0x10)) {
+        g_hero.move_lock_timer = 0;
+        g_hero.health.hp = 0;
+        hero_l18_set_move_state_pal(HERO_STATE_DEATH_145, 1);
     }
     if (!D_L18_001A8F00_abs) {
-        if (g_hero_l18_reach_timer_b>0) g_hero_state.field_22A++;
-        else g_hero_state.field_22A = 0;
-        if (g_hero_state.field_22A>100) {
+        if (g_hero_l18_reach_timer_b>0) (g_hero.left_reach_frames)++;
+        else g_hero.left_reach_frames = 0;
+        if (g_hero.left_reach_frames>100) {
             g_hero_l18_reach_timer_b = 0;
-            g_hero_state.field_22A = 0;
+            g_hero.left_reach_frames = 0;
         }
-        if (g_hero_l18_reach_timer_a>0) g_hero_state.field_228++;
-        else g_hero_state.field_228 = 0;
-        if (g_hero_state.field_228>100) {
-            g_hero_state.field_228 = 0;
+        if (g_hero_l18_reach_timer_a>0) (g_hero.right_reach_frames)++;
+        else g_hero.right_reach_frames = 0;
+        if (g_hero.right_reach_frames>100) {
+            g_hero.right_reach_frames = 0;
             g_hero_l18_reach_timer_a = 0;
         }
     }
-    if (g_hero_state.field_224) {
+    if (g_hero.charge_hit_timer) {
         for (i = 0;(moby = g_active_target_mobys[i]) != 0;i++) {
             if (moby_is_in_special_class_range(moby) || (moby && BP(moby, 0x24) && BS(BP(moby, 0x24), 0x46) == 22)) {
                 if ((g_frame_l18_counter&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
-                    hero_position = (unsigned char *)&g_hero_state+0x80;
+                    hero_position = &g_hero.motion;
                     moby_position = moby+0x10;
                     if (fast_vec_dist(hero_position, moby_position)<15.37f) {
                         FastVecSub(sum, moby_position, hero_position);
                         vec_scale_to_length(sum, sum, 1.7f);
-                        moby_queue_hit(moby, g_hero_state.field_2290, 0x4000000, hero_position, sum, 1.0f);
+                        moby_queue_hit(moby, (int)g_hero.moby, 0x4000000, hero_position, sum, 1.0f);
                     }
                 }
             }
         }
     }
     for (i = 0;i<4;i++) fast_dec_word_timer(g_item_timer_records+i*0x70);
-    g_hero_state.current_path_dist = 9999.0f;
-    if (g_hero_state.field_34E && cam_get_view_space_height(((unsigned char *)&g_hero_state)+0xF0)<0) {
-        if (g_hero_state.pos_history_count != 32) goto history_done;
+    g_hero.current_path_dist = 9999.0f;
+    if (g_hero.air_frames && cam_get_view_space_height((char *)&g_hero+0xF0)<0) {
+        if (g_hero.pos_history_count != 32) goto history_done;
         vec_clear_128(sum);
         count = 8;
         for (i = 0;i<count;) {
-            history_index = g_hero_state.pos_history_index-i;
+            history_index = g_hero.pos_history_index-i;
             first_index = (history_index+31)%32;
             second_index = (history_index+30)%32;
-            FastVecSub(delta, ((unsigned char *)&g_hero_state)+0x1D90+first_index*16, ((unsigned char *)&g_hero_state)+0x1D90+second_index*16);
+            FastVecSub(delta, (char *)&g_hero+0x1D90+first_index*16, (char *)&g_hero+0x1D90+second_index*16);
             i++;
             FastVecAdd(sum, sum, delta);
         }
         FastVecScale(sum, sum, 1.0f/(float)count);
         if (FastVecLength(sum)<0.020000001f) {
-            g_hero_state.still_frames++;
+            (g_hero.still_frames)++;
             goto history_done;
         }
     }
-    g_hero_state.still_frames = 0;
+    g_hero.still_frames = 0;
 history_done:
     hero_update_landing_slide_pal();
-    if (g_hero_state.mode == 4) hero_build_relative_point((unsigned char *)&g_hero_state+0xE0, 1, 0, 0, 0.4f);
-    else hero_build_relative_point((unsigned char *)&g_hero_state+0xE0, 1, 0, 0, 0.7f);
+    if (g_hero.vehicle_mode == 4) hero_build_relative_point(g_hero.motion.body_center, 1, 0, 0, 0.4f);
+    else hero_build_relative_point(g_hero.motion.body_center, 1, 0, 0, 0.7f);
     if (!(g_frame_l18_counter&3)) {
-        if (g_hero_state.mode == 4) {
-            g_hero_state.reach_distance = 2.125f;
-            g_hero_state.reach_height = 1.25f;
+        if (g_hero.vehicle_mode == 4) {
+            g_hero.reach_distance = 2.125f;
+            g_hero.reach_height = 1.25f;
         }
         else if (g_hero_event_flags[0x8F]) {
-            g_hero_state.reach_distance = 14;
-            g_hero_state.reach_height = 4.5f;
+            g_hero.reach_distance = 14;
+            g_hero.reach_height = 4.5f;
         }
         else {
-            g_hero_state.reach_distance = 4.25f;
-            g_hero_state.reach_height = 2.25f;
+            g_hero.reach_distance = 4.25f;
+            g_hero.reach_height = 2.25f;
         }
     }
-    if (g_hero_state.field_31C<4) {
-        qcopy(((unsigned char *)&g_hero_state)+0xD0, ((unsigned char *)&g_hero_state)+0x2D0);
-        hero_apply_mode_transform_reversed(((unsigned char *)&g_hero_state)+0xD0, ((unsigned char *)&g_hero_state)+0xD0, 0.5f);
+    if (g_hero.ground_distance<4) {
+        qcopy(g_hero.motion.near_ground_point, g_hero.ground_point);
+        hero_apply_mode_transform_reversed(g_hero.motion.near_ground_point, g_hero.motion.near_ground_point, 0.5f);
     }
-    else qcopy(((unsigned char *)&g_hero_state)+0xD0, ((unsigned char *)&g_hero_state)+0xE0);
+    else qcopy(g_hero.motion.near_ground_point, g_hero.motion.body_center);
     {
-        unsigned char *heldMoby = g_hero_state.field_5C0;
+        unsigned char *heldMoby = g_hero.lock_moby;
         if (heldMoby) {
-            if (!(BU(heldMoby, 0x34)&0x1000) || heldMoby == g_hero_state.field_33C) g_hero_state.field_5C0 = 0;
-            if (g_hero_state.field_5C0 && g_hero_state.field_1248 != 46) g_hero_state.field_5C0 = 0;
+            if (!(BU(heldMoby, 0x34)&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
+            if (g_hero.lock_moby && g_hero.items[0].item_id != 46) g_hero.lock_moby = 0;
         }
     }
-    if (g_hero_state.field_88<1) hero_record_play_counters_pal();
+    if (g_hero.motion.pos[2]<1) hero_record_play_counters_pal();
 }

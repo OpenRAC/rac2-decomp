@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/vaporizer_bolt.h"
 
 typedef int MovingEffectWord128 __attribute__((mode(TI)));
 typedef union { MovingEffectWord128 word; float values[4]; } MovingEffectVector;
@@ -19,11 +20,11 @@ extern int fast_dec_word_timer(void *);
 /* Updates a Vaporizer bolt moby (class 3319). It moves each frame, leaves a trail and sparks
    behind it, and ends when it hits something, leaves the map, or runs out of time. */
 void vaporizer_bolt_update(Moby *object) {
-    char *state = object->pvars;
+    VaporizerBoltVars *state = object->pvars;
     MovingEffectVector previous, point;
     int i;
     float *position;
-    if (!save_is_record_value(MOBY_CLASS_VAPORIZER, *(short *)(state + 0x1A))) {
+    if (!save_is_record_value(MOBY_CLASS_VAPORIZER, state->unk_1A)) {
         DeleteMoby(object);
         return;
     }
@@ -33,14 +34,14 @@ void vaporizer_bolt_update(Moby *object) {
         vaporizer_update_passes(object);
         break;
     default:
-    if (*(int *)(state + 0x28) == 1)
-        qcopy(&previous,state + 0x40);
+    if (state->unk_28 == 1)
+        qcopy(&previous,state->unk_40);
     else
         qcopy(&previous,object->position);
     position = object->position;
     FastVecAdd(position, position, state);
-    if (*(int *)(state + 0x28) == 1)
-        FastVecAdd(state + 0x40, state + 0x40, state + 0x30);
+    if (state->unk_28 == 1)
+        FastVecAdd(state->unk_40, state->unk_40, state->unk_30);
     if ((unsigned char)object->state == 0)
         object->state = 1;
     for (i = 0; i < 4; i++) {
@@ -63,7 +64,7 @@ void vaporizer_bolt_update(Moby *object) {
             if (object->position[2] > hi) object->position[2] = hi;
         }
         object->state = 2;
-    } else if (vaporizer_bolt_test_hit(object, &previous) || fast_dec_word_timer(state + 0x10)) {
+    } else if (vaporizer_bolt_test_hit(object, &previous) || fast_dec_word_timer((char *)state + 0x10)) {
         object->state = 2;
     } else {
         vaporizer_update_passes(object);

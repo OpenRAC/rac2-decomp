@@ -32,34 +32,34 @@ extern void flock_release_member(char *, char *);
 /* Known prefix only; no complete owner-state extent is inferred. */
 typedef struct { Vector velocity; char *owner; char *successor; short timeout; unsigned char handoff, cooldown; } FlockStatePrefix;
 /* Move a small flock member, separating it from walls and its live siblings. */
-void flock_member_update(char *object)
+void flock_member_update(Moby *object)
 {
-    FlockStatePrefix *state = *(FlockStatePrefix **)(object + 0x68);
+    FlockStatePrefix *state = object->pvars;
     struct { Vector old_position, probe, separation; } work;
     Moby *other;
     char **siblings;
     int i;
     float distance;
     fast_dec_byte_timer((unsigned char *)state + 0x1b);
-    qcopy(&work.old_position, object + 0x10);
-    switch (*(unsigned char *)(object + 0x20)) {
+    qcopy(&work.old_position, object->position);
+    switch (object->state) {
     case 0:
-        *(float *)(object + 0x2c) += (*(float *)(*(char **)(object + 0x24) + 0x24) - *(float *)(object + 0x2c)) * 0.05f;
-        FastVecAdd(object + 0x10, object + 0x10, state);
+        object->scale += (object->pclass->scale - object->scale) * 0.05f;
+        FastVecAdd(object->position, object->position, state);
         vec_scale_to_length(&work.probe, state, 0.2f);
-        FastVecAdd(&work.probe, &work.probe, object + 0x10);
-        *(int *)(object + 0x98) = 0;
+        FastVecAdd(&work.probe, &work.probe, object->position);
+        object->collision = 0;
         *(int *)(state->owner + 0x98) = 0;
         if (CollLine(&work.old_position, &work.probe, 4, object, 0)) {
             FastVecSub(&work.probe, &COLLISION.point, &work.probe);
             vec_scale_to_length(&work.probe, &work.probe, 0.215f);
-            FastVecAdd(object + 0x10, object + 0x10, &work.probe);
+            FastVecAdd(object->position, object->position, &work.probe);
             if (COLLISION.polygon >= 0) {
                 reflect_vector(state, state, &COLLISION.normal);
                 if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
                     FastVecScale(state, state, 0.5f);
                     if (FastVecLength(state) < 0.025f)
-                        *(unsigned char *)(object + 0x20) = 1;
+                        object->state = 1;
                 }
             } else {
                 if (*(short *)(COLLISION.object + 0xaa) != 0x75e /* moby class 1886 */) {
@@ -75,16 +75,16 @@ void flock_member_update(char *object)
                 state->cooldown = 12;
             }
         }
-        if (coll_test_point((object + 0x10), 4, object, 0.2f)) {
+        if (coll_test_point(object->position, 4, object, 0.2f)) {
             FastVecSub(&work.probe, &COLLISION.point, &COLLISION.offset);
             vec_scale_to_length(&work.probe, &work.probe, 0.015f);
-            FastVecAdd((object + 0x10), &COLLISION.offset, &work.probe);
+            FastVecAdd(object->position, &COLLISION.offset, &work.probe);
             if (COLLISION.object == 0) {
                 reflect_vector(state, state, &COLLISION.normal);
                 if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
                     FastVecScale(state, state, 0.5f);
                     if (FastVecLength(state) < 0.025f)
-                        *(unsigned char *)(object + 0x20) = 1;
+                        object->state = 1;
                 }
             } else if (*(short *)(COLLISION.object + 0xaa) != 0x75e /* moby class 1886 */) {
                 reflect_vector(state, state, &COLLISION.normal);
@@ -102,56 +102,56 @@ void flock_member_update(char *object)
         for (i = 0; i < 20; i++, siblings++) {
             other = *siblings;
             if (other != object && other != 0 && other->oclass == 0x75e /* moby class 1886 */ && other->state != 0xfe && other->state != 0xfd) {
-                FastVecSub(&work.separation, (object + 0x10), other->position);
+                FastVecSub(&work.separation, object->position, other->position);
                 work.separation.f[2] = 0;
                 distance = FastVecLength(&work.separation);
                 if (distance < 1.8f) {
                     FastVecScale(&work.separation, &work.separation, (1.8f - distance) * 0.5f);
-                    FastVecAdd((object + 0x10), (object + 0x10), &work.separation);
+                    FastVecAdd(object->position, object->position, &work.separation);
                 }
             }
         }
         if (FastDecTimer((unsigned char *)state + 0x18))
-            *(unsigned char *)(object + 0x20) = 2;
-        *(float *)(object + 0xf0) = math_wrap_angle_to_pi(state->velocity.f[0]);
-        *(float *)(object + 0xf4) = math_wrap_angle_to_pi(state->velocity.f[1]);
-        *(int *)(object + 0x98) = *(int *)(*(char **)(object + 0x24) + 0x10);
+            object->state = 2;
+        object->rot[0] = math_wrap_angle_to_pi(state->velocity.f[0]);
+        object->rot[1] = math_wrap_angle_to_pi(state->velocity.f[1]);
+        object->collision = object->pclass->collision;
         *(int *)(state->owner + 0x98) = *(int *)(*(char **)(state->owner + 0x24) + 0x10);
         state->velocity.f[2] -= 0.0027222223579883575439f;
-        *(float *)(object + 0xf0) += 0.01f;
-        *(float *)(object + 0xf4) += 0.02f;
+        object->rot[0] += 0.01f;
+        object->rot[1] += 0.02f;
         break;
     case 1:
-        *(float *)(object + 0x18) = coll_probe_ground_height_below(object + 0x10, 0, 0.5f) + 0.2f;
-        *(int *)(object + 0x1c) = 0;
-        work.probe.whole = ((Vector *)(object + 0x10))->whole;
+        object->position[2] = coll_probe_ground_height_below(object->position, 0, 0.5f) + 0.2f;
+        object->position[3] = 0;
+        work.probe.whole = ((Vector *)object->position)->whole;
         state->successor = SpawnSpawnerChild(state->owner, &work.probe);
-        *(unsigned char *)(object + 0x20) = 2;
+        object->state = 2;
         break;
     case 2: {
         Moby *successor;
-        *(float *)(object + 0x2c) -= *(float *)(object + 0x2c) * 0.05f;
+        object->scale -= object->scale * 0.05f;
         successor = state->successor;
         if (successor != 0 && state->handoff != 0)
-            successor->scale += (*(float *)(successor->pclass + 0x24) - successor->scale) * 0.05f;
-        if (*(float *)(object + 0x2c) < *(float *)(*(char **)(object + 0x24) + 0x24) * 0.05f) {
-            *(float *)(object + 0x2c) = 0.0001f;
+            successor->scale += (successor->pclass->scale - successor->scale) * 0.05f;
+        if (object->scale < object->pclass->scale * 0.05f) {
+            object->scale = 0.0001f;
             successor = state->successor;
-            if (successor == 0 || successor->state == 0xfe || successor->state == 0xfd || state->handoff == 0 || successor->scale >= *(float *)(successor->pclass + 0x24) - 0.01f)
+            if (successor == 0 || successor->state == 0xfe || successor->state == 0xfd || state->handoff == 0 || successor->scale >= successor->pclass->scale - 0.01f)
                 flock_release_member(object, (char *)state);
         }
         break;
     }
     }
-    part_queue_ground_shadow(object, (*(float *)(object + 0x2c) * 0.3f) / *(float *)(*(char **)(object + 0x24) + 0x24));
-    if (*(float *)(object + 0x18) < 5.0f || *(float *)(object + 0x18) > 500.0f) {
+    part_queue_ground_shadow(object, (object->scale * 0.3f) / object->pclass->scale);
+    if (object->position[2] < 5.0f || object->position[2] > 500.0f) {
         flock_release_member(object, (char *)state);
     } else {
-        if (*(float *)(object + 0x10) < 5.0f) *(float *)(object + 0x10) = 5.0f;
-        if (*(float *)(object + 0x10) > 1018.0f) *(float *)(object + 0x10) = 1018.0f;
-        if (*(float *)(object + 0x14) < 5.0f) *(float *)(object + 0x14) = 5.0f;
-        if (*(float *)(object + 0x14) > 1018.0f) *(float *)(object + 0x14) = 1018.0f;
-        if (*(float *)(object + 0x18) < 5.0f) *(float *)(object + 0x18) = 5.0f;
-        if (*(float *)(object + 0x18) > 1018.0f) *(float *)(object + 0x18) = 1018.0f;
+        if (object->position[0] < 5.0f) object->position[0] = 5.0f;
+        if (object->position[0] > 1018.0f) object->position[0] = 1018.0f;
+        if (object->position[1] < 5.0f) object->position[1] = 5.0f;
+        if (object->position[1] > 1018.0f) object->position[1] = 1018.0f;
+        if (object->position[2] < 5.0f) object->position[2] = 5.0f;
+        if (object->position[2] > 1018.0f) object->position[2] = 1018.0f;
     }
 }

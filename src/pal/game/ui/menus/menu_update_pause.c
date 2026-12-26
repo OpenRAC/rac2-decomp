@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_002CB710, the PAL copy of func_002CA8A8: the same C, where rename func_002DDEC8 becomes func_PAL_002DECA0; rename func_002CAB00 becomes func_PAL_002CB968; rename func_002CADB0 becomes func_PAL_002CBC18; rename func_002E4AC8 becomes func_PAL_002E5898; rename func_002CA5D0 becomes func_PAL_002CB410. */
 #include "common.h"
+#include "structs/hero.h"
 
 extern int g_frame_counter_3 MACRO_ADDR __attribute__((sda));
 extern int g_screen_height MACRO_ADDR __attribute__((sda));
@@ -68,7 +69,6 @@ extern char g_pause_menu_state[];
 /* func_PAL_002CB968 is defined in 002CAB00-g8.c. */
 
 extern int request_begin_slot(int, int, int, int, void *);
-extern short g_menu_command_flag[];
 /* The menu entries are 0x50 apart; D_001B1680 holds the selection and D_001A8B84
  * whether it is enabled. Both scalars and the enable flags are small data: the
  * -G0 compiler addresses them absolutely, and $gp-relative only in delay slots. */
@@ -175,7 +175,7 @@ void menu_update_pause_pal(void)
     case 5:
         menu_handle_pause_fade_timer_pal();
         UpdateSoundVoices_pal();
-        g_menu_command_flag[0] = 8;
+        g_hero.move_lock_timer = 8;
         g_weapon_wheel_slot_seven[1] = 0;
         return;
     }

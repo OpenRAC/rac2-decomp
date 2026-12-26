@@ -32,7 +32,7 @@ char *shot_moby_create_pal(void *position, void *direction,
         *(void **)(data + 0x50) = owner;
         *(int *)(data + 0x54) = 0;
         object->scale = 0.015f;
-        object->flags |= 0x100;
+        object->flags |= MOBY_OWN_MATRIX;
         *(float *)(data + 0x60) = speed;
         *(float *)(data + 0x68) = param_68;
         *(float *)(data + 0x70) = param_70;

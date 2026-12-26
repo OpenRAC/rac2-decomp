@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
-extern char g_hero_state[];
 extern int ref_L04_00418A58_01;
 extern int g_pad_pressed_flags[];
 extern int ref_L04_00418A58_04[];
@@ -34,14 +34,14 @@ void hoverbike_update_rider_entry_state_pal(char *obj, char *aux) {
         }
         ref_L04_00418A58_00 = 0;
     }
-    FLD(g_hero_state, int, 0x24A0) = 26;
+    g_hero.camera_id = 26;
     ref_L04_00418A58_04[0] = 0;
-    FLD(g_hero_state, u8, 0x22B7) = 1;
-    FLD(g_hero_state, u8, 0x22B5) = 1;
-    FLD(FLD(g_hero_state, char *, 0x2290), int, 0x98) = 0;
-    FLD(g_hero_state, u8, 0x22C2) = 1;
+    g_hero.item_select_blocked = 1;
+    g_hero.hide_hero = 1;
+    FLD((char *)g_hero.moby, int, 0x98) = 0;
+    g_hero.quick_drops = 1;
     FLD(obj, float, 0x2C) = FLD(FLD(obj, char *, 0x24), float, 0x24) * 0.25f;
-    rec = FLD(g_hero_state, char *, 0x2290);
+    rec = g_hero.moby;
     FLD(rec, float, 0x2C) = FLD(FLD(rec, char *, 0x24), float, 0x24) * 0.25f;
     ref_L04_00418A58_05(obj, aux);
     ref_L04_00418A58_06(obj, aux);

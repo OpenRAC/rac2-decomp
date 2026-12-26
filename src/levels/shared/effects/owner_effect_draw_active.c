@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* Sound fields measured at 0x38/0x3A in the 0xE0-byte resource entries. */
 typedef struct {
@@ -92,7 +93,6 @@ extern void anim_start_blended(void *object, int kind, int value, int extra);
 
 extern int PlayMobySound(int index, int value, void *object);
 
-extern char g_hero_position[];
 
 extern long long GetEffectTextureDescriptor(int);
 
@@ -264,7 +264,7 @@ void proximity_trigger_update(char *object)
     Moby *self = object;
 
     if (self->state == 0) {
-        if (vec_distance_xy(self->position, g_hero_position) < 6.0f) {
+        if (vec_distance_xy(self->position, g_hero.motion.pos) < 6.0f) {
             self->state = 1;
             self->glow_color = 0x24C102;
             if (self->next_seq != 1) {
@@ -275,7 +275,7 @@ void proximity_trigger_update(char *object)
         }
     }
     if (self->state == 1) {
-        if (self->anim_flags & 2) {
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
             self->state = 2;
             self->glow_color = 0x224C1;
             if (self->next_seq != 2) {

@@ -1,5 +1,5 @@
+#include "structs/hero.h"
 #include "names.h"
-extern unsigned char g_hero_state[];
 extern unsigned char g_hero_item_attach_records[];
 extern int fast_dec_word_timer(int *);
 extern float math_random_signed_float_range(float, float);
@@ -11,7 +11,7 @@ extern int math_random_int_range(int, int);
  */
 /* Picks new random turn targets for four idle body parts when their timers run out, then applies them. */
 void UpdateHeroIdleRandomRotationTargets(void) {
-    char *base = (char *)g_hero_state;
+    char *base = (char *)&g_hero;
     int *timers;
     char *heroBase;
     int i, jointIndex;
@@ -28,7 +28,7 @@ void UpdateHeroIdleRandomRotationTargets(void) {
             if (i == 0) {
                 int *firstTimer;
                 *(float *)(heroBase + 0x11B8) = math_random_signed_float_range(0.174532949924469f, 0.523598849773407f);
-                firstTimer = (int *)(g_hero_state + 0x11F0);
+                firstTimer = (int *)((char *)&g_hero + 0x11F0);
                 *firstTimer = math_random_int_range(0x46, 0x96);
             } else if (i == 1) {
                 *(float *)((char *)timers - 0x28) = math_random_signed_float_range(0.174532949924469f, 0.523598849773407f);

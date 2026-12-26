@@ -77,7 +77,7 @@ void spawn_particles_and_draw_glow_rings_pal(Moby *obj)
             b = 0xFF - b;
         part_spawn_fading(&ring, color, b, g_seesaw_ring_size_param, g_seesaw_ring_fade_param, 2, 0,
                       (IntToFloat(k) + 3.0f)
-                          * (obj->scale / *(float *)(obj->pclass + 0x24)));
+                          * (obj->scale / *(float *)(((u8 *)obj->pclass) + 0x24)));
         FastVecAdd(&ring, &ring, &ring_step);
     }
 }

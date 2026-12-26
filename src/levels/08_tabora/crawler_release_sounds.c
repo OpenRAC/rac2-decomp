@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -55,7 +56,6 @@ extern void moby_transform_joint_to_world(void *, int, void *);
 extern unsigned char *effect_create_timed(void *, void *, int, int, int, int, int, float);
 extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, float, float);
 extern float FastAddRotations(float, float);
-extern int g_hero_mode;
 
 /* the level's object-handle table entry: 0x100 bytes, indexed by the handle */
 typedef struct {
@@ -157,8 +157,6 @@ extern void func_2F9E20(void *, void *, void *);
 extern void func_2FA0B8(void *, void *, f32);
 extern void sandfly_pick_flight_target(Ent *);
 extern f32 g_ground_height_result;
-extern f32 g_hero_height_limit;
-extern char g_hero_position[];
 
 extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 extern void vehicle_compute_height_limits(Ent *);
@@ -270,15 +268,6 @@ typedef struct {
     char pad2C[12];
     float upper;
 } HeightGate;
-typedef struct {
-    u8 pad0[0x80];
-    V4 position;
-    u8 pad90[0x40];
-    V4 other;
-    u8 padE0[0x21B0];
-    int handle;
-} HeroTarget;
-extern HeroTarget g_hero_state;
 extern HeightGate g_init_context;
 extern char g_collision_aim_vector[];
 extern int GetCollHitMaterial(void);
@@ -353,9 +342,9 @@ void crawler_update_hits_aim(u8 *object)
     }
     if (object[0x20] == 8 && !object[0x95]) {
         moby_transform_joint_to_world(object, 1, point);
-        if (*(int *)(state + 0x250) == g_hero_state.handle) {
-            qcopy(state + 0x210, &g_hero_state.position);
-            qcopy(state + 0x230, &g_hero_state.other);
+        if (*(int *)(state + 0x250) == (int)g_hero.moby) {
+            qcopy(state + 0x210, g_hero.motion.pos);
+            qcopy(state + 0x230, g_hero.motion.near_ground_point);
         }
         pointY = point[1];
         pointX = point[0];
@@ -401,7 +390,7 @@ void crawler_spawn_spit_effect(char *object)
     qcopy_nc(start,origin);
     vec_scale_to_length(end,matrix,3.0f);
     if (*(int *)(state+0x250)) {
-        if ((unsigned)(g_hero_mode-17)<2) end[2]=*(float *)(state+0x218)-start[2];
+        if ((unsigned)(g_hero.state.control_mode-17)<2) end[2]=*(float *)(state+0x218)-start[2];
         else end[2]=*(float *)(state+0x248)-start[2];
         if (end[2]>1.2f) end[2]=1.2f;
         else if(end[2]<-1.2f) end[2]=-1.2f;
@@ -578,7 +567,7 @@ void glider_update(u8 *self) {
         break;
     case 1:
         *(float *)(self + 0xF8) = FastAddRotations(*(float *)(self + 0xF8), 0.07853982597589493f);
-        if (IsPointInCuboid(g_hero_position, *(s32 *)(vars + 4)) != 0) {
+        if (IsPointInCuboid(&g_hero.motion, *(s32 *)(vars + 4)) != 0) {
             if (req_push_queue(g_request_l08_queue, 0x5B) != 0) {
                 req_launch_queued(g_request_l08_queue);
                 self[0x20] = 2;
@@ -806,11 +795,11 @@ void sandfly_pick_flight_target(Ent *object) {
                 float y = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
                 *(float *)(state + 0x168) = 0;
                 *(float *)(state + 0x164) = y;
-                FastVecAdd(state + 0x160, state + 0x160, g_hero_position);
+                FastVecAdd(state + 0x160, state + 0x160, g_hero.motion.pos);
             }
             *(float *)(state + 0x168) += 1.7f;
         }
-        if (*(short *)(state + 0x1BC) && vec_distance_xy(state + 0x160, g_hero_position) < 3.0f) {
+        if (*(short *)(state + 0x1BC) && vec_distance_xy(state + 0x160, g_hero.motion.pos) < 3.0f) {
             float offset = math_random_float_range(3.0f, 5.0f);
             float value = *(float *)(state + 0x160);
             *(float *)(state + 0x160) = (func_001163B0() & 1) ? value - offset : value + offset;
@@ -847,7 +836,7 @@ void sandfly_pick_random_target(Ent *moby)
     func_2F9DF0((char *)vars + 0x160, (char *)vars + 0x160, (char *)vars + 0x150);
     vars->f168 = vars->f168 + 1.7f;
     if (vars->f1BC != 0) {
-        func_2F9E20(&local, (char *)vars + 0x160, (void *)g_hero_position);
+        func_2F9E20(&local, (char *)vars + 0x160, &g_hero.motion);
         *(s32 *)((char *)&local + 8) = 0;
         func_2FA0B8(&local, &local, 8.0f);
         func_2F9DF0((char *)vars + 0x160, (char *)vars + 0x160, &local);

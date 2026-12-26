@@ -1,16 +1,35 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SurfaceGridVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ u8 pad_08[0x2C];
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ u8 pad_38[0x8];
+    /* 0x40 */ s32 surface;
+    /* 0x44 */ s32 cuboid;
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ u32 unk_4C;
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ s32 unk_58;
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ f32 unk_60;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ s32 unk_68;
+    /* 0x6C */ f32 unk_6C;
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ u8 pad_74[0x1C];
+    /* 0x90 */ s32 unk_90;
+    /* 0x94 */ s32 unk_94;
+    /* 0x98 */ s32 unk_98;
+} SurfaceGridVars;
 
 typedef struct { float x, y, z, w; } V4;
 extern s32 log2dim(s32 value);
-typedef struct {
-    u8 pad00[0x80]; float position[4];
-    u8 pad90[0x288]; float previousHeight;
-    u8 pad31C[0x1514]; char *field1830;
-    u8 pad1834[0xA5C]; char *field2290; int state;
-    u8 pad2298[0x1C]; u8 field22B4;
-} SurfacePlayer;
-extern SurfacePlayer g_hero_state;
 extern char g_default_effect_vector[] __attribute__((sda));
 typedef struct {
     u8 pad000[0x140]; float position[4];
@@ -37,48 +56,48 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int,
 /* Resolve the player onto the surface grid and blend their height into it. */
 void surface_grid_update_pal(Moby *object)
 {
-    char *state=object->pvars;
+    SurfaceGridVars *state=object->pvars;
     float center, ceiling, blend;
     int index;
-    if (*(int *)(state+0x98)==-1) {
-        if (FindSurfaceGridCell(object,g_hero_state.position,(int *)(state+0x90),(int *)(state+0x94))) {
-            *(int *)(state+0x98)=0;
+    if (state->unk_98==-1) {
+        if (FindSurfaceGridCell(object,(&g_hero.motion),(int *)&state->unk_90,(int *)&state->unk_94)) {
+            state->unk_98=0;
             moby_set_state((u8 *)object,5,-1);
         }
     }
-    if (*(int *)(state+0x98)>=0) {
-        center=*(float *)(state+0x70)+*(float *)(state+4);
-        ceiling=center+*(float *)(state+0x34)+1.0f;
-        if (g_active_camera.position[2]<=ceiling && center-*(float *)(state+0x34)-1.0f<=g_active_camera.position[2])
+    if (state->unk_98>=0) {
+        center=state->unk_70+state->unk_04;
+        ceiling=center+state->unk_34+1.0f;
+        if (g_active_camera.position[2]<=ceiling && center-state->unk_34-1.0f<=g_active_camera.position[2])
             g_active_camera.heightOffset=ceiling-g_active_camera.position[2];
-        { SurfacePlayer *player = &g_hero_state;
-        if (player->state!=0x38 && player->state!=0x79 &&
-            (player->state!=0x39 || *(int *)(*(char **)(player->field2290+0x24)+0x1f0)) &&
-            player->state!=0x7a) {
-            if (player->state==0x31) {
-                SpawnExplosionEffects_pal(player->field1830, g_default_effect_vector, 0, 0.0f, 0.0f, 10, 3, 16,
+        { Hero *player = &g_hero;
+        if (player->state.current!=HERO_STATE_BURN_JUMP && player->state.current!=HERO_STATE_BURN_DEATH &&
+            (player->state.current!=HERO_STATE_DYING || *(int *)(((char *)player->moby->pclass)+0x1f0)) &&
+            player->state.current!=HERO_STATE_CLANK_BURN_DEATH) {
+            if (player->state.current==HERO_STATE_RIDE) {
+                SpawnExplosionEffects_pal(player->ship_moby, g_default_effect_vector, 0, 0.0f, 0.0f, 10, 3, 16,
                     4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x00810001);
                 ref_00302DA0_00(0x88,0,0.0f);
-                player->field1830=0;
+                player->ship_moby=0;
                 ref_00302DA0_01(0,1);
                 ref_00302DA0_02();
-                player->previousHeight=player->position[2];
+                player->ground_z=player->motion.pos[2];
             }
-            if (player->field22B4)
+            if (player->vehicle_mode)
                 ref_00302DA0_01(0x7a,1);
-            else if (*(int *)(*(char **)(player->field2290+0x24)+0x1f0))
+            else if (*(int *)(((char *)player->moby->pclass)+0x1f0))
                 ref_00302DA0_01(0x79,1);
             else ref_00302DA0_01(0x39,1);
         }
         }
-        if (g_hero_state.state==0x31 && *(int *)(state+0x98)>5)
+        if (g_hero.state.current==HERO_STATE_RIDE && state->unk_98>5)
             ref_00302DA0_03();
-        blend=(float)*(int *)(state+0x98)*0.05f;
+        blend=(float)state->unk_98*0.05f;
         if (blend>1.0f) blend=1.0f;
-        index=*(int *)(state+0x40)*64+*(int *)(state+0x94)*8+*(int *)(state+0x90);
-        g_hero_state.position[2]=math_lerp_float(g_hero_state.position[2],
-            g_surface_grid_height_points[index].z-(float)*(int *)(state+0x98)*0.020000001f,blend);
-        ++*(int *)(state+0x98);
+        index=state->surface*64+state->unk_94*8+state->unk_90;
+        g_hero.motion.pos[2]=math_lerp_float(g_hero.motion.pos[2],
+            g_surface_grid_height_points[index].z-(float)state->unk_98*0.020000001f,blend);
+        ++state->unk_98;
     }
 }
 

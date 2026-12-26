@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct FlyingObjectVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} FlyingObjectVars;
 
 extern unsigned char g_bouncing_weapon_index;
 extern void gravity_get_up_direction(void *, void *, int);
@@ -12,7 +22,6 @@ typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 extern unsigned char g_item_slot_to_record[];
-extern char *g_hero_moby NOT_SDA;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_flying_model_id __attribute__((sda));
 extern int g_ripple_param_a __attribute__((sda)), g_ripple_param_b __attribute__((sda));
@@ -43,7 +52,6 @@ extern void part_spawn_big_explosion(void *, void *, void *);
 /* func_L03_002CCB70 is in the sibling file L03_002CCB70-decider.c (its own profile). */
 
 
-extern char g_hero_movement_mode_fields[];
 extern void FastVecScale(void *, const void *, float);
 extern void FastVecAdd(void *, const void *, const void *);
 extern void FastVecSub(void *, const void *, const void *);
@@ -86,16 +94,16 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
     float end[4], direction[4], curve[4], start[4];
     float root0a, root0b, root1a, root1b, root2a, root2b;
     float speed, position;
-    char *state = g_hero_movement_mode_fields;
-    switch (*(unsigned char *)(state + 0x22C3)) {
-    case 0: {
+    Hero *state = &g_hero;
+    switch (state->gravity_mode) {
+    case HERO_GRAVITY_WORLD_DOWN: {
         float half;
         if (height < 0.0f) {
-            char *pos = state + 0x80;
-            FastVecScale(end, state + 0xF0, time);
+            char *pos = &state->motion;
+            FastVecScale(end, state->motion.velocity, time);
             end[2] -= (time * time + time) * (acceleration * 0.5f);
             FastVecAdd(end, end, pos);
-            *(MotionQuad *)direction = *(MotionQuad *)(state + 0x80);
+            *(MotionQuad *)direction = *(MotionQuad *)&state->motion;
             coll_push_vector_from_negative_axes(direction, end);
             qcopy(direction, pos);
             if (CollLine(direction, end, 0xD22, 0, 0)) {
@@ -104,23 +112,23 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
             }
         }
         if (height > 0.0f) {
-            char *root = g_hero_movement_mode_fields;
+            Hero *root = &g_hero;
             half = acceleration * -0.5f;
             if (math_solve_quadratic(&root0a, &root0b, half,
-                    *(float *)(root + 0xF8) - half,
-                    *(float *)(root + 0x88) - height) > 0
+                    root->motion.velocity[2] - half,
+                    root->motion.pos[2] - height) > 0
                     && root0a > 0.0f)
                 return root0a;
         }
         break;
-    } case 1: {
+    } case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL: {
         float half;
         char *velocity;
         char *pos;
-        qcopy(direction, state + 0x2A0);
-        velocity = state + 0xF0;
+        qcopy(direction, state->ground_normal);
+        velocity = state->motion.velocity;
         vec_scale_to_length(direction, direction, acceleration);
-        pos = state + 0x80;
+        pos = &state->motion;
         FastVecScale(direction, direction, -1.0f);
         FastVecScale(end, velocity, time);
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
@@ -138,10 +146,10 @@ float hero_solve_motion_collision_time(float time, float acceleration, float hei
                 return root1a;
         }
         break;
-    } case 2: {
+    } case HERO_GRAVITY_TOWARD_REFERENCE_POINT: {
         float half;
-        char *velocity = state + 0xF0;
-        char *pos = state + 0x80;
+        char *velocity = state->motion.velocity;
+        char *pos = &state->motion;
         curve[2] = 100.0f;
         curve[1] = 100.0f;
         curve[0] = 100.0f;
@@ -295,7 +303,8 @@ void flying_object_update_splash(Moby *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *ctx = obj->pvars, *position = obj->position;
+    FlyingObjectVars *ctx = obj->pvars;
+    char *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -305,14 +314,14 @@ void flying_object_update_splash(Moby *obj) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, ctx, position);
-    part_steer_effect_direction(*(int *)(ctx + 0x1C), ctx, 0);
+    part_steer_effect_direction(ctx->unk_1C, ctx, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(ctx, ctx);
     vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
     part_emit_sparkle(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(ctx + 0x18) < 0x122)
+    if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material =
@@ -325,14 +334,14 @@ void flying_object_update_splash(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, (int)&frame.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(ctx + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_param_a, g_ripple_param_b, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
-            *(int *)(ctx + 0x14) = 1;
+            ctx->unk_14 = 1;
             vec_clear_128(ctx);
-            *(float *)(ctx + 8) = -0.025000002f;
+            ctx->unk_08 = -0.025000002f;
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_hero_ground_collision.point.f[2];
@@ -360,7 +369,7 @@ void flying_object_update_splash(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(ctx + 0x18) > 0x121)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer > 0x121)
                     goto finish;
                 reread = &g_hero_ground_collision;
                 model = reread->hit;
@@ -381,13 +390,13 @@ void flying_object_update_splash(Moby *obj) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(ctx + 0x1C));
+        table_clear_entry_flag(ctx->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
@@ -407,7 +416,7 @@ void flying_object_update_bounce(Moby *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = obj->pvars;
+    FlyingObjectVars *ctx = obj->pvars;
     char *position = obj->position;
     char *hit;
     Collision *collision;
@@ -423,7 +432,7 @@ void flying_object_update_bounce(Moby *obj) {
     part_spawn_random_bubble(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(ctx + 0x18) < 0x122)
+    if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_item_l03_record_table)->material;
@@ -434,14 +443,14 @@ void flying_object_update_bounce(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(ctx + 0x14))++;
+    (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_hero_ground_collision;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(ctx + 0x18) >= 0x122)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer >= 0x122)
                 goto finish;
             reread = &g_hero_ground_collision;
             model = reread->hit;
@@ -466,14 +475,14 @@ void flying_object_update_bounce(Moby *obj) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(ctx + 0x1C));
-        if (*(int *)(ctx + 0x14) < 20)
+        table_clear_entry_flag(ctx->unk_1C);
+        if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);

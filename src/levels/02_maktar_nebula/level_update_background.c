@@ -1,5 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/armed_enemy.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GrabTargetVars {
+    /* 0x00 */ u8 pad_00[0xC4];
+    /* 0xC4 */ s32 cuboid_index;
+    /* 0xC8 */ u8 pad_C8[0x14];
+    /* 0xDC */ s32 unk_DC;
+} GrabTargetVars;
 
 extern void gfx_resident_table_reset(void);
 
@@ -33,7 +43,6 @@ extern void timer_start_countdown(int a0, float a1);
 
 extern void hero_reset_position_and_direction(int a0, int a1, int a2, int a3);
 
-extern char g_hero_position[];
 
 extern char g_camera_l02_position[];
 
@@ -58,24 +67,24 @@ void level_update_background(void) {
 
 /* Flags the actor's target when its record is on screen, and refreshes it afterwards. */
 void grab_target_update_highlight(Moby *self) {
-    char *state = self->pvars;
+    GrabTargetVars *state = self->pvars;
     float offset[4];
 
-    if (*(int *)(state + 0xDC) == 0) {
-        if (IsPointInCuboid(g_hero_position, *(int *)(state + 0xC4)) != 0) {
+    if (state->unk_DC == 0) {
+        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
             FastVecSub(offset, (float *)g_camera_l02_position,
-                          (float *)(g_matrix_l02_record_table + (*(int *)(state + 0xC4) << 7) + 0x30));
-            matrix_mul_vec3(offset, offset, (float *)(g_matrix_l02_record_table + (*(int *)(state + 0xC4) << 7) + 0x40));
+                          (float *)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x30));
+            matrix_mul_vec3(offset, offset, (float *)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x40));
             if (offset[0] > 0.0f) {
-                *(int *)(state + 0xDC) = 1;
+                state->unk_DC = 1;
                 timer_start_countdown(1, 10.0f);
             }
         }
     } else {
         if (g_grab_highlight_level >= 1.0f) {
-            hero_reset_position_and_direction((int)g_hero_position,
-                              (int)(g_matrix_l02_record_table + (*(int *)(state + 0xC4) << 7) + 0x70), 0, 1);
-            *(short *)(g_hero_position + 0x160) = 10;
+            hero_reset_position_and_direction((int)&g_hero.motion,
+                              (int)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x70), 0, 1);
+            g_hero.move_lock_timer = 10;
         }
     }
 }
@@ -91,7 +100,7 @@ int armed_enemy_has_partner_in_group(Moby *self) {
     unsigned short *entry;
     Moby *entity;
 
-    if (self->group == 0xFF)
+    if (self->group == MOBY_NO_GROUP)
         return 0;
     groupList = g_entity_group_lists[self->group];
     if (groupList == 0)
@@ -99,7 +108,7 @@ int armed_enemy_has_partner_in_group(Moby *self) {
     entry = groupList;
     do {
         entity = g_moby_l02_pool + ((*entry & 0x7FFF) << 8);
-        if (entity != 0 && entity->state != 0xFE && entity->state != 0xFD && entity->oclass == 0x9CA /* moby class 2506 */ &&
+        if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED && entity->oclass == 0x9CA /* moby class 2506 */ &&
             entity->behavior == 6 && *(short *)(entity->pvars + 0x2F6) == 1)
             return 1;
     } while (*(short *)entry++ >= 0);
@@ -121,7 +130,7 @@ extern float vec_distance_xy(void *, void *);
    `state` one reference short, and global.c then gives `self` the lower saved register. The
    two early stores are in the reverse of retail's order (the scheduler swaps them). */
 void armed_enemy_find_partner(Moby *self) {
-    char *state = self->pvars;
+    ArmedEnemyVars *state = self->pvars;
     Moby *partner;
     unsigned short *entry;
     Moby *entity;
@@ -129,43 +138,43 @@ void armed_enemy_find_partner(Moby *self) {
     float nearestDist;
 
     if (self->state < 4) {
-        *(short *)(state + 0x2F6) = 0;
-        *(int *)(state + 0x2E0) = 0;
+        state->unk_2F6 = 0;
+        *(int *)&state->partner = 0;
         return;
     }
-    if (*(short *)(state + 0x2F6) == 1) {
-        *(short *)(state + 0x2FA) =
-            weapon_select_aim_target(self, *(int *)(state + 0x2F0), 100.0f, 100.0f, 0, 0);
-        *(int *)(state + 0x2E0) = *(int *)(state + 0x200);
+    if (state->unk_2F6 == 1) {
+        state->unk_2FA =
+            weapon_select_aim_target(self, state->unk_2F0, 100.0f, 100.0f, 0, 0);
+        *(int *)&state->partner = state->unk_200;
     } else if (arena_take_enemy_quota((int)self->parent, self->oclass) != 0) {
-        *(short *)(state + 0x2F6) = 1;
-        *(short *)(state + 0x2FA) =
-            weapon_select_aim_target(self, *(int *)(state + 0x2F0), 100.0f, 100.0f, 0, 0);
-        *(int *)(state + 0x2E0) = *(int *)(state + 0x200);
-    } else if (*(short *)(state + 0x2F6) == 2 && *(char **)(state + 0x2E0) != 0) {
+        state->unk_2F6 = 1;
+        state->unk_2FA =
+            weapon_select_aim_target(self, state->unk_2F0, 100.0f, 100.0f, 0, 0);
+        *(int *)&state->partner = state->unk_200;
+    } else if (state->unk_2F6 == 2 && state->partner != 0) {
         char *partnerState;
 
-        partner = *(unsigned char **)(state + 0x2E0);
+        partner = state->partner;
         partnerState = partner->pvars;
-        if (partner->state != 0xFE) {
-            if (partner->state != 0xFD) {
+        if (partner->state != MOBY_FREE) {
+            if (partner->state != MOBY_DELETED) {
                 if (partner->behavior != 0) {
                     if (partner->behavior != 1 && *(short *)(partnerState + 0x2F6) == 2 &&
                         *(char **)(partnerState + 0x2E0) == self) {
-                        *(short *)(state + 0x2FA) = 2;
+                        state->unk_2FA = 2;
                         *(short *)(partnerState + 0x2FA) = 2;
                         return;
                     }
                 }
             }
         }
-        *(int *)(state + 0x2E0) = 0;
-        *(short *)(state + 0x2F6) = 0;
+        *(int *)&state->partner = 0;
+        state->unk_2F6 = 0;
     } else {
         nearestDist = 1000.0f;
         nearestEntity = 0;
         for (entry = g_entity_group_lists[self->group];
-             self->group != 0xFF &&
+             self->group != MOBY_NO_GROUP &&
              self->group <= g_group_max_index && entry != 0 &&
              ((entry != 0 && (short)entry[-1] >= 0) ||
               entry == g_entity_group_lists[self->group]);
@@ -173,8 +182,8 @@ void armed_enemy_find_partner(Moby *self) {
             entity = g_moby_l02_pool + ((*entry & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            if (entity->state != 0xFE) {
-                if (entity->state != 0xFD && entity != (unsigned char *)self && entity->state >= 3 &&
+            if (entity->state != MOBY_FREE) {
+                if (entity->state != MOBY_DELETED && entity != (unsigned char *)self && entity->state >= 3 &&
                     entity->oclass == 0x9CA /* moby class 2506 */ &&
                     *(short *)(entity->pvars + 0x2F6) == 0) {
                     if (vec_distance_xy(self->position, entity->position) < nearestDist) {
@@ -187,15 +196,15 @@ void armed_enemy_find_partner(Moby *self) {
         if (nearestEntity != 0) {
             char *bestState;
 
-            *(unsigned char **)(state + 0x2E0) = nearestEntity;
-            *(short *)(state + 0x2F6) = 2;
-            *(short *)(state + 0x2FA) = 2;
+            state->partner = nearestEntity;
+            state->unk_2F6 = 2;
+            state->unk_2FA = 2;
             bestState = *(char **)(nearestEntity + 0x68);
             *(short *)(bestState + 0x2F6) = 2;
             *(char **)(bestState + 0x2E0) = self;
             *(short *)(bestState + 0x2FA) = 2;
         } else {
-            *(short *)(state + 0x2F6) = 0;
+            state->unk_2F6 = 0;
         }
     }
 }

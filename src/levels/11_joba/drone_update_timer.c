@@ -1,5 +1,21 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/joba_drone.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FighterVars {
+    /* 0x00 */ u8 pad_00[0x220];
+    /* 0x220 */ s32 unk_220;
+    /* 0x224 */ u8 pad_224[0xC];
+    /* 0x230 */ f32 unk_230[4];
+    /* 0x240 */ s32 unk_240;
+    /* 0x244 */ u8 pad_244[0x8];
+    /* 0x24C */ s32 unk_24C;
+    /* 0x250 */ u8 pad_250[0x4];
+    /* 0x254 */ s16 unk_254;
+    /* 0x256 */ s16 unk_256;
+} FighterVars;
 
 /* The actor object: position, stage and flags at fixed offsets, its state block behind `state`. */
 typedef struct {
@@ -79,17 +95,9 @@ typedef struct {
     float fA4;
 } JobaRingState;
 
-/* The resident player block: its position and the player object. */
-typedef struct {
-    u8 pad00[0x80];
-    float position[4];
-    u8 pad90[0x2290 - 0x90];
-    JobaObject *player;
-} PlayerBlock;
 
 extern int coll_process_hit(int, int, void *, int, float);
 extern void moby_queue_hit(void *, void *, int, float, float *, float *);
-extern PlayerBlock g_hero_state;
 extern JobaObject *g_damage_target_list[];
 extern int FloatToInt(float);
 extern HitRecord *moby_get_hit(void *, int, int);
@@ -152,7 +160,6 @@ extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
 extern float FastAddRotations(float, float);
 extern void FastVecScale(void *, void *, float);
 extern void *part_spawn_object_relative_particle(char *, void *, void *, void *, int);
-extern char g_hero_position[];
 extern int g_l11_companion_record_index[] NOT_SDA __attribute__((sda));
 /* 64-byte records indexed by D_L11_001B089C[0]. */
 typedef struct { int unused; int flags; char pad[56]; } Entry61308;
@@ -223,17 +230,17 @@ extern void joba_ring_effect_draw_sprites(void);
 /* Keeps the actor's timer going: re-arms its effect once a timer reaches zero, and counts the frames it has lived. */
 void drone_update_timer(Moby *moby)
 {
-    char *vars = moby->pvars;
+    JobaDroneVars *vars = moby->pvars;
     unsigned short frame_count;
 
-    gfx_update_color_fade(moby, vars + 0x50);
-    if (*(short *)(vars + 0x50) == 0) {
-        if (*(short *)(vars + 0x1FE) == 0) {
-            set_moby_color(moby, *(int *)(vars + 0x1F0), *(int *)(vars + 0x1F4), *(int *)(vars + 0x1F8));
-            *(short *)(vars + 0x1FE) = 1;
+    gfx_update_color_fade(moby, &vars->unk_50);
+    if (vars->unk_50 == 0) {
+        if (vars->unk_1FE == 0) {
+            set_moby_color(moby, vars->unk_1F0, vars->unk_1F4, vars->unk_1F8);
+            vars->unk_1FE = 1;
         }
     } else {
-        *(short *)(vars + 0x1FE) = 0;
+        vars->unk_1FE = 0;
     }
     frame_count = moby->state_time;
     if (frame_count <= 0xFFFE)
@@ -246,24 +253,24 @@ extern int func_002B3BA8_4b60(void *, u32, float, float, int, int);
 /* Same body as func_L02_0040CF68, with this function's own callees. */
 /* Checks whether the actor still has a target to lock on to, and sends it back to patrolling when it loses it. */
 void drone_update_lock_on(Moby *moby) {
-    u8 *vars = moby->pvars;
+    JobaDroneVars *vars = moby->pvars;
 
     if (moby->state < 4) {
-        *(u16 *)(vars + 0x1EC) = 0;
-        *(s32 *)(vars + 0x1C4) = 0;
+        vars->unk_1EC = 0;
+        *(s32 *)&vars->unk_1C4 = 0;
     } else {
-        if (*(s16 *)(vars + 0x1EC) == 1) {
-            *(s16 *)(vars + 0x1EA) = func_002B3BA8_4b60(moby, *(u32 *)(vars + 0x1E4), 100.0f, 100.0f, 0, 0);
-            *(s32 *)(vars + 0x1C4) = *(s32 *)(vars + 0x160);
+        if (vars->unk_1EC == 1) {
+            vars->unk_1EA = func_002B3BA8_4b60(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
+            *(s32 *)&vars->unk_1C4 = vars->unk_160;
         } else {
             if (moby->in_view != 0 && arena_consume_waiting_fighter(moby->parent, moby->oclass) != 0) {
-                *(u16 *)(vars + 0x1EC) = 1;
-                *(s16 *)(vars + 0x1EA) = func_002B3BA8_4b60(moby, *(u32 *)(vars + 0x1E4), 100.0f, 100.0f, 0, 0);
-                *(s32 *)(vars + 0x1C4) = *(s32 *)(vars + 0x160);
+                vars->unk_1EC = 1;
+                vars->unk_1EA = func_002B3BA8_4b60(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
+                *(s32 *)&vars->unk_1C4 = vars->unk_160;
             } else {
-                *(u16 *)(vars + 0x1EC) = 0;
+                vars->unk_1EC = 0;
                 if (moby->state == 0xB || moby->state == 8) {
-                    if (*(s32 *)(vars + 0x1C0) != -1)
+                    if (vars->unk_1C0 != -1)
                         func_002A7750_4b60(moby, 7, 3);
                     else
                         func_002A7750_4b60(moby, 5, 2);
@@ -277,17 +284,17 @@ void drone_update_lock_on(Moby *moby) {
 /* Aims the object's stage, re-arms its effect and stores the new heading. */
 void drone_init_state(Moby *moby, int delay, int mode)
 {
-    char *vars = moby->pvars;
+    JobaDroneVars *vars = moby->pvars;
     char *definition;
     unsigned short flags;
     int cache;
     float value;
 
-    value = (float)*(short *)(vars + 0x24);
-    *(short *)(vars + 0x1FC) = mode;
-    *(short *)(vars + 0x1EC) = 0;
-    *(unsigned char *)(vars + 0x2E) = 1;
-    *(float *)(vars + 0x20) = value;
+    value = (float)vars->unk_24;
+    vars->mode = mode;
+    vars->unk_1EC = 0;
+    vars->unk_2E = 1;
+    vars->unk_20 = value;
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 10);
     flags = moby->flags;
@@ -296,7 +303,7 @@ void drone_init_state(Moby *moby, int delay, int mode)
     definition = moby->pclass;
     cache = *(int *)(definition + 0x10);
     moby->collision = cache;
-    if (*(short *)(vars + 0x1FC) != 0) {
+    if (vars->mode != 0) {
         moby_set_state(moby, 7, 3);
         moby->flags |= 0x100;
         moby_spawn_linked(moby, 0, 2.0f, 2.0f);
@@ -305,22 +312,22 @@ void drone_init_state(Moby *moby, int delay, int mode)
         moby->in_view = 1;
         moby->flags &= 0xFEFE;
     }
-    vec_clear_128(vars + 0x1B0);
+    vec_clear_128(vars->unk_1B0);
     value = math_random_float_range(20.0f, 30.0f) * 0.017453294f;
-    *(short *)(vars + 0x1EE) = delay;
-    *(float *)(vars + 0x1CC) = value;
-    if (*(short *)(vars + 0x50) != 0) {
-        *(short *)(vars + 0x50) = 0;
-        set_moby_color(moby, *(int *)(vars + 0x1F0), *(int *)(vars + 0x1F4), *(int *)(vars + 0x1F8));
-        *(short *)(vars + 0x52) = 1;
+    vars->delay = delay;
+    vars->unk_1CC = value;
+    if (vars->unk_50 != 0) {
+        vars->unk_50 = 0;
+        set_moby_color(moby, vars->unk_1F0, vars->unk_1F4, vars->unk_1F8);
+        vars->unk_52 = 1;
     }
 }
 
 /* Releases the object's slot in the shared table and drops it to the idle flag block. */
 void drone_reset_to_idle(Moby *moby)
 {
-    char *vars = moby->pvars;
-    int slot = *(int *)(vars + 0x1DC);
+    JobaDroneVars *vars = moby->pvars;
+    int slot = vars->slot;
     char *entry;
 
     if (slot != -1) {
@@ -328,9 +335,9 @@ void drone_reset_to_idle(Moby *moby)
         if (*(char **)(entry + 0x88) == moby && *(unsigned char *)(entry + 0x74) != 0)
             snd_stop_voice(slot);
     }
-    *(int *)(vars + 0x1DC) = -1;
-    if (*(short *)(vars + 0x1EC) == 1) {
-        *(short *)(vars + 0x1EC) = 0;
+    vars->slot = -1;
+    if (vars->unk_1EC == 1) {
+        vars->unk_1EC = 0;
         arena_add_waiting_fighter(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
@@ -343,8 +350,8 @@ void drone_reset_to_idle(Moby *moby)
     moby->flags = (moby->flags & 0xEFFF) | 0x47;
     moby->collision = 0;
     moby->in_view = 0;
-    *(short *)(vars + 0x1EC) = 0;
-    *(int *)(vars + 0x1C4) = 0;
+    vars->unk_1EC = 0;
+    *(int *)&vars->unk_1C4 = 0;
 }
 
 /* func_L11_00454F18 lives in L11_00454F18-g8.c. */
@@ -418,42 +425,42 @@ extern int func_002B3BA8_6378(char *, int, float, float, int, int);
 /* Same body as func_L02_003F16F0, with this function's own callees. */
 /* Starts or stops the lock-on on the target depending on the object's state. */
 void fighter_update_lock_on(Moby *moby) {
-    char *state = moby->pvars;
+    FighterVars *state = moby->pvars;
 
     if (moby->state < 4) {
-        *(int *)(state + 0x240) = 0;
+        state->unk_240 = 0;
         goto done;
     }
 
-    if (*(short *)(state + 0x256) == 1) {
-        *(short *)(state + 0x254) =
-            func_002B3BA8_6378(moby, *(int *)(state + 0x24C), 100.0f, 100.0f, 0, 0);
-        *(int *)(state + 0x240) = *(int *)(state + 0x220);
+    if (state->unk_256 == 1) {
+        state->unk_254 =
+            func_002B3BA8_6378(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
+        state->unk_240 = state->unk_220;
     } else {
         if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == 0)
             goto done;
-        *(short *)(state + 0x256) = 1;
-        *(short *)(state + 0x254) =
-            func_002B3BA8_6378(moby, *(int *)(state + 0x24C), 100.0f, 100.0f, 0, 0);
-        *(int *)(state + 0x240) = *(int *)(state + 0x220);
+        state->unk_256 = 1;
+        state->unk_254 =
+            func_002B3BA8_6378(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
+        state->unk_240 = state->unk_220;
     }
     return;
 
 done:
-    *(short *)(state + 0x256) = 0;
+    state->unk_256 = 0;
 }
 
 
 /* Retires the state's counter and drops the object to its idle flag block. */
 void fighter_reset_to_idle(Moby *moby)
 {
-    char *vars = moby->pvars;
+    FighterVars *vars = moby->pvars;
 
-    if (*(short *)(vars + 0x256) == 1) {
+    if (vars->unk_256 == 1) {
         arena_add_waiting_fighter(moby->parent, 0xDF9 /* moby class 3577 */);
     }
-    *(short *)(vars + 0x256) = 0;
-    *(int *)(vars + 0x240) = 0;
+    vars->unk_256 = 0;
+    vars->unk_240 = 0;
     anim_start_blended(moby, 0, 0, 3);
     func_002A05A8(moby);
     moby_set_state(moby, 1, 0);
@@ -465,7 +472,7 @@ void fighter_reset_to_idle(Moby *moby)
 /* Same body as func_L02_003F1A88, with this function's own callees. */
 /* Picks a random goal spot about eight units from the target and stores it. */
 void fighter_pick_goal_near_target(Moby *moby, char *target_pos) {
-    char *state;
+    FighterVars *state;
     float angle;
     float radius;
 
@@ -474,9 +481,9 @@ void fighter_pick_goal_near_target(Moby *moby, char *target_pos) {
     angle += math_random_float_range(-0.78539824f, 0.78539824f);
     radius = math_random_float_range(-2.0f, 2.0f) + 8.0f;
     state = moby->pvars;
-    qcopy(state + 0x230, target_pos);
-    *(float *)(state + 0x230) += radius * FastCos(angle);
-    *(float *)(state + 0x234) += radius * FastSin(angle);
+    qcopy(state->unk_230, target_pos);
+    state->unk_230[0] += radius * FastCos(angle);
+    state->unk_230[1] += radius * FastSin(angle);
 }
 
 /* func_L11_004566C0 lives in L11_00453358-aim-g8.c. */
@@ -494,7 +501,7 @@ void joba_damage_objects_in_radius(JobaObject *source, int kind, float radius, f
     float *impulse;
     int count = coll_process_hit(kind, 0, source, 0, radius);
     JobaObject **entry;
-    PlayerBlock *resident;
+    Hero *resident;
     int remaining;
     JobaObject *target;
     float *point;
@@ -503,15 +510,15 @@ void joba_damage_objects_in_radius(JobaObject *source, int kind, float radius, f
     if (count != 0) {
         if (count > 0) {
             impulse = impulseStorage;
-            resident = &g_hero_state;
+            resident = &g_hero;
             entry = g_damage_target_list;
             remaining = count;
             do {
                 target = *entry;
-                if (target == resident->player) {
+                if (target == resident->moby) {
                     if (playerDamage <= 0.0f)
                         goto next;
-                    qcopy(pos, resident->position);
+                    qcopy(pos, (&resident->motion));
                     scale = playerScale;
                     z = playerZ;
                     damage = playerDamage;

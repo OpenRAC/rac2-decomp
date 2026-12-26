@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/moby_blocks.h"
 
 /* Resolve up to eight movement/collision steps, preserving the input position.
  * Shared quadword helpers express the real position snapshot and controller clear;
@@ -8,26 +10,7 @@
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vec4Q;
 
-typedef struct {
-    char pad0[0x10];
-    float pos[4];                       /* 0x10 */
-} Self;
 
-typedef struct {
-    char pad0[0x28];
-    float f28;                          /* 0x28 */
-    char pad1[0x60 - 0x2C];
-    Quadword q60;                  /* 0x60: cleared */
-    char out70[0x10];                   /* 0x70: movement of this step (func_00282CF0 output) */
-    int w80;                            /* 0x80 */
-    int w84;                            /* 0x84: cleared */
-    char pad2[0x90 - 0x88];
-    float f90;                          /* 0x90 */
-    char pad3[0xA0 - 0x94];
-    float vel[4];                       /* 0xA0 */
-
-    float speed;                        /* 0xB0 */
-} Ctl;
 
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -41,17 +24,17 @@ extern int coll_resolve_object(void *, void *);
  * keep the slot explicit so its C interface agrees with those callers.
  */
 /* Moves the object by its speed and then pushes it out of walls and objects, trying up to eight times, and updates the speed. */
-void coll_apply_velocity_and_resolve(Self *self, Ctl *ctl, float *target, void *unused_output)
+void coll_apply_velocity_and_resolve(Moby *self, MoveController *ctl, float *target, void *unused_output)
 {
     Vec4Q saved;
-    Quadword *position = (Quadword *)self->pos;
+    Quadword *position = (Quadword *)self->position;
     int changed, i, r;
     float len;
 
-    FastVecAdd(position, position, ctl->vel);
+    FastVecAdd(position, position, ctl->velocity);
     qcopy(&saved, position);
-    ctl->w84 = 0;
-    qzero(&ctl->q60);
+    *(int *)&ctl->wall_moby = 0;
+    qzero(ctl->wall_point);
     changed = 0;
     for (i = 0; i < 8; i++) {
         r = coll_resolve_wall_floor(self, ctl);
@@ -61,24 +44,24 @@ void coll_apply_velocity_and_resolve(Self *self, Ctl *ctl, float *target, void *
             break;
     }
     if (changed) {
-        FastVecSub(ctl->vel, self->pos, target);
-        len = vec_length_xy(ctl->vel);
+        FastVecSub(ctl->velocity, self->position, target);
+        len = vec_length_xy(ctl->velocity);
         if (ctl->speed < len)
-            vec_set_length_xy(ctl->vel, ctl->vel, ctl->speed);
+            vec_set_length_xy(ctl->velocity, ctl->velocity, ctl->speed);
         else
             ctl->speed = len;
-        if (self->pos[2] <= ctl->f90) {
-            if (self->pos[2] < target[2])
-                self->pos[2] = target[2];
-            if (ctl->vel[2] < 0.0f)
-                ctl->vel[2] = 0.0f;
+        if (self->position[2] <= ctl->ground_height) {
+            if (self->position[2] < target[2])
+                self->position[2] = target[2];
+            if (ctl->velocity[2] < 0.0f)
+                ctl->velocity[2] = 0.0f;
         }
-        if (ctl->speed < ctl->f28 * 0.5f)
-            ctl->w80 += 1;
+        if (ctl->speed < ctl->max_speed * 0.5f)
+            ctl->blocked_frames += 1;
         else
-            fast_dec_word_timer(&ctl->w80);
+            fast_dec_word_timer(&ctl->blocked_frames);
     } else {
-        fast_dec_word_timer(&ctl->w80);
+        fast_dec_word_timer(&ctl->blocked_frames);
     }
-    FastVecSub(ctl->out70, self->pos, &saved);
+    FastVecSub(ctl->last_step, self->position, &saved);
 }

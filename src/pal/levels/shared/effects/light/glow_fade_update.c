@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GlowFadeUpdateVars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ u32 unk_50;
+} GlowFadeUpdateVars;
+
 extern int math_random_int_below(int);
 extern void DeleteMoby(char *);
 extern void moby_set_state(char *, int, int);
@@ -17,7 +24,7 @@ extern void set_moby_color(char *, int, int, int);
 /* Fades the glow object in and out: opens it when its trigger fires, retires it after two ticks of its counter, and keeps its colour pulsing. */
 void glow_fade_update_pal(Moby *obj)
 {
-    char *rig = obj->pvars;
+    GlowFadeUpdateVars *rig = obj->pvars;
     float shade;
     unsigned int base;
     int color, green, blue;
@@ -46,7 +53,7 @@ void glow_fade_update_pal(Moby *obj)
     } else if (math_random_int_below(0x2D) == 0) {
         obj->state_time = 0x14;
     }
-    base = *(unsigned int *)(rig + 0x50);
+    base = rig->unk_50;
     if ((base >> 24) != 0)
         shade = shade * 0.8f;
     color = FastTweenColor(base, -1, shade);

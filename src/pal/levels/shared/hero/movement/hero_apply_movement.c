@@ -1,40 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
-#define V(offset) ((char *)&D_00189E20+(offset))
-typedef struct {
-char pad0[268];
-float field10c;
-char pad110[8];
-float field118;
-char pad11c[64];
-float field15c;
-char pad160[16];
-float field170;
-float field174;
-float field178;
-float field17c;
-float field180;
-float field184;
-char pad188[104];
-s16 field1f0;
-char pad1f2[114];
-float field264;
-char pad268[4];
-int field26c;
-char pad270[23];
-u8 field287;
-char pad288[148];
-float field31c;
-char pad320[616];
-int field588;
-char pad58c[7432];
-int field2294;
-char pad2298[4];
-int field229c;
-} Resident;
-extern Resident g_hero_state;
 extern void UpdateHeroAttachment_pal(int,void *,void *);
 extern float cam_get_view_space_vector_length(char *);
 extern float cam_get_view_space_height(char *);
@@ -61,94 +29,94 @@ void hero_apply_movement_pal(void)
 {
     float old_position[4],horizontal[4],vertical[4];
     float limit,saved;
-    qcopy(old_position,V(0x80));
-    UpdateHeroAttachment_pal(g_hero_state.field588,V(0x100),V(0x90));
-    if (g_hero_state.field2294==0x14 || g_hero_state.field2294==0x5B || g_hero_state.field2294==0x58 || g_hero_state.field2294==0x81) {
-        if (g_hero_state.field1f0==0 && cam_get_view_space_vector_length(V(0xF0))>g_hero_state.field264-0.02f)
-            cam_set_view_space_vector_length(V(0xF0),V(0xF0),g_hero_state.field264-0.02f);
-        if (cam_get_view_space_height(V(0xF0)) < -g_hero_state.field31c) {
-            limit=-g_hero_state.field31c-0.02f;
+    qcopy(old_position,g_hero.motion.pos);
+    UpdateHeroAttachment_pal((int)g_hero.ledge_moby,g_hero.motion.platform_delta,g_hero.motion.rot);
+    if (g_hero.state.current==HERO_STATE_WRENCH_SLAM || g_hero.state.current==HERO_STATE_GIANT_CLANK_JUMP || g_hero.state.current==HERO_STATE_GIANT_CLANK_FALL || g_hero.state.current==HERO_STATE_BOUNCE_JUMP) {
+        if (g_hero.collision_off_frames==0 && cam_get_view_space_vector_length(g_hero.motion.velocity)>g_hero.capsule_radius-0.02f)
+            cam_set_view_space_vector_length(g_hero.motion.velocity,g_hero.motion.velocity,g_hero.capsule_radius-0.02f);
+        if (cam_get_view_space_height(g_hero.motion.velocity) < -g_hero.ground_distance) {
+            limit=-g_hero.ground_distance-0.02f;
             if (limit>0.0f) limit=0.0f;
-            cam_set_view_space_height((Quad *)V(0xF0),(Quad *)V(0xF0),limit);
+            cam_set_view_space_height((Quad *)g_hero.motion.velocity,(Quad *)g_hero.motion.velocity,limit);
         }
-    } else if (g_hero_state.field229c==15) {
-        if (g_hero_state.field1f0==0 && vec_length_xy(V(0xF0))>g_hero_state.field264-0.02f)
-            vec_set_length_xy(V(0xF0),V(0xF0),g_hero_state.field264-0.02f);
+    } else if (g_hero.state.control_mode==HERO_MODE_GRIND) {
+        if (g_hero.collision_off_frames==0 && vec_length_xy(g_hero.motion.velocity)>g_hero.capsule_radius-0.02f)
+            vec_set_length_xy(g_hero.motion.velocity,g_hero.motion.velocity,g_hero.capsule_radius-0.02f);
     } else {
-        if (g_hero_state.field229c==13) goto moved;
-        if (g_hero_state.field229c==14) goto moved;
-        if (g_hero_state.field1f0==0 && FastVecLength(V(0xF0))>g_hero_state.field264-0.02f)
-            vec_scale_to_length(V(0xF0),V(0xF0),g_hero_state.field264-0.02f);
+        if (g_hero.state.control_mode==HERO_MODE_GRAPPLE) goto moved;
+        if (g_hero.state.control_mode==HERO_MODE_GRAPPLE_SWING) goto moved;
+        if (g_hero.collision_off_frames==0 && FastVecLength(g_hero.motion.velocity)>g_hero.capsule_radius-0.02f)
+            vec_scale_to_length(g_hero.motion.velocity,g_hero.motion.velocity,g_hero.capsule_radius-0.02f);
     }
 moved:
-    FastVecAdd(V(0x80),V(0x80),V(0xF0));
-    FastVecAdd(V(0x80),V(0x80),V(0xA60));
-    vec_clear_128((Quad *)V(0xA60));
-    g_hero_state.field287=0;
-    g_hero_state.field26c=0;
-    if (FastVecLength(V(0x100))<=0.0001f) {
+    FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,g_hero.motion.velocity);
+    FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,g_hero.move_impulse);
+    vec_clear_128((Quad *)g_hero.move_impulse);
+    g_hero.wall_hit=0;
+    *(int *)&g_hero.coll_hit_moby=0;
+    if (FastVecLength(g_hero.motion.platform_delta)<=0.0001f) {
         hero_resolve_collision_with_rewind();
         hero_probe_ground();
-        FastVecSub(V(0x110),V(0x80),old_position);
+        FastVecSub(g_hero.motion.displacement,g_hero.motion.pos,old_position);
         EaseHeroPositionToGoal_pal();
     } else hero_probe_ground();
-    FastVecSub(V(0x120),V(0x80),old_position);
-    qcopy(V(0x140),V(0x120));
-    qcopy(V(0x130),V(0x120));
-    vec_scale_to_length(V(0x120),V(0x120),1.0f);
+    FastVecSub(g_hero.motion.resolved_velocity,g_hero.motion.pos,old_position);
+    qcopy(g_hero.motion.resolved_velocity_xy,g_hero.motion.resolved_velocity);
+    qcopy(g_hero.motion.resolved_velocity_z,g_hero.motion.resolved_velocity);
+    vec_scale_to_length(g_hero.motion.resolved_velocity,g_hero.motion.resolved_velocity,1.0f);
     { float dot;
-    dot=FastVecDot(V(0x120),V(0xF0));
+    dot=FastVecDot(g_hero.motion.resolved_velocity,g_hero.motion.velocity);
     if (dot<0.0f) dot=0.0f;
-    vec_scale_to_length(V(0x120),V(0xF0),dot);
+    vec_scale_to_length(g_hero.motion.resolved_velocity,g_hero.motion.velocity,dot);
     }
-    qcopy(horizontal,V(0xF0));
+    qcopy(horizontal,g_hero.motion.velocity);
     cam_project_vector_onto_view_plane((char *)horizontal,(char *)horizontal);
-    cam_project_vector_onto_view_plane(V(0x140),V(0x140));
-    vec_scale_to_length(V(0x140),V(0x140),1.0f);
+    cam_project_vector_onto_view_plane(g_hero.motion.resolved_velocity_xy,g_hero.motion.resolved_velocity_xy);
+    vec_scale_to_length(g_hero.motion.resolved_velocity_xy,g_hero.motion.resolved_velocity_xy,1.0f);
     { float dot;
-    dot=FastVecDot(V(0x140),horizontal);
+    dot=FastVecDot(g_hero.motion.resolved_velocity_xy,horizontal);
     if (dot<0.0f) dot=0.0f;
-    vec_scale_to_length(V(0x140),horizontal,dot);
+    vec_scale_to_length(g_hero.motion.resolved_velocity_xy,horizontal,dot);
     }
-    qcopy(vertical,V(0xF0));
+    qcopy(vertical,g_hero.motion.velocity);
     cam_set_view_space_vector_length((char *)vertical,(char *)vertical,0.0f);
-    cam_set_view_space_vector_length(V(0x130),V(0x130),0.0f);
-    vec_scale_to_length(V(0x130),V(0x130),1.0f);
+    cam_set_view_space_vector_length(g_hero.motion.resolved_velocity_z,g_hero.motion.resolved_velocity_z,0.0f);
+    vec_scale_to_length(g_hero.motion.resolved_velocity_z,g_hero.motion.resolved_velocity_z,1.0f);
     { float dot;
-    dot=FastVecDot(V(0x130),vertical);
+    dot=FastVecDot(g_hero.motion.resolved_velocity_z,vertical);
     if (dot<0.0f) dot=0.0f;
-    vec_scale_to_length(V(0x130),vertical,dot);
+    vec_scale_to_length(g_hero.motion.resolved_velocity_z,vertical,dot);
     }
-    g_hero_state.field170=FastVecLength(V(0x120));
-    g_hero_state.field174=cam_get_view_space_vector_length(V(0x120));
-    *(Quad *)horizontal=*(Quad *)V(0x120);
-    g_hero_state.field178=hero_get_speed_along_forward(horizontal);
-    g_hero_state.field180=cam_get_view_space_height(V(0x120));
-    if (g_hero_state.field178<0.0f) g_hero_state.field178=0.0f;
-    qcopy(horizontal,V(0x80));
-    if (FastVecLength(V(0x100))>0.0001f) {
-        FastVecAdd(V(0x80),V(0x80),V(0x100));
-        saved=g_hero_state.field10c;
-        vec_clear_128((Quad *)V(0x100));
-        g_hero_state.field10c=saved;
+    g_hero.motion.full_speed=FastVecLength(g_hero.motion.resolved_velocity);
+    g_hero.motion.flat_speed=cam_get_view_space_vector_length(g_hero.motion.resolved_velocity);
+    *(Quad *)horizontal=*(Quad *)g_hero.motion.resolved_velocity;
+    g_hero.motion.forward_speed=hero_get_speed_along_forward(horizontal);
+    g_hero.motion.vertical_speed=cam_get_view_space_height(g_hero.motion.resolved_velocity);
+    if (g_hero.motion.forward_speed<0.0f) g_hero.motion.forward_speed=0.0f;
+    qcopy(horizontal,g_hero.motion.pos);
+    if (FastVecLength(g_hero.motion.platform_delta)>0.0001f) {
+        FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,g_hero.motion.platform_delta);
+        saved=g_hero.motion.platform_delta[3];
+        vec_clear_128((Quad *)g_hero.motion.platform_delta);
+        g_hero.motion.platform_delta[3]=saved;
         hero_resolve_collision_with_rewind();
         hero_probe_ground();
-        FastVecSub(V(0x110),V(0x80),old_position);
+        FastVecSub(g_hero.motion.displacement,g_hero.motion.pos,old_position);
         EaseHeroPositionToGoal_pal();
     }
-    FastVecSub(V(0x150),V(0x80),horizontal);
-    g_hero_state.field184=FastVecLength(V(0x150));
-    g_hero_state.field15c=g_hero_state.field10c;
-    g_hero_state.field10c=0.0f;
-    FastVecSub(V(0x110),V(0x80),old_position);
-    g_hero_state.field17c=0.0f;
-    if (g_hero_state.field174>0.004f) {
-        g_hero_state.field17c=g_hero_state.field118/g_hero_state.field174;
-        if (g_hero_state.field17c>0.5f) g_hero_state.field17c=0.5f;
-        else if (g_hero_state.field17c<-0.5f) g_hero_state.field17c=-0.5f;
+    FastVecSub(g_hero.motion.platform_carry,g_hero.motion.pos,horizontal);
+    g_hero.motion.platform_speed=FastVecLength(g_hero.motion.platform_carry);
+    g_hero.motion.platform_carry[3]=g_hero.motion.platform_delta[3];
+    g_hero.motion.platform_delta[3]=0.0f;
+    FastVecSub(g_hero.motion.displacement,g_hero.motion.pos,old_position);
+    g_hero.motion.move_slope=0.0f;
+    if (g_hero.motion.flat_speed>0.004f) {
+        g_hero.motion.move_slope=g_hero.motion.displacement[2]/ g_hero.motion.flat_speed;
+        if (g_hero.motion.move_slope>0.5f) g_hero.motion.move_slope=0.5f;
+        else if (g_hero.motion.move_slope<-0.5f) g_hero.motion.move_slope=-0.5f;
     }
-    if (g_hero_state.field170>1.0400001f) {
-        FastVecScale(V(0x110),V(0x110),1.0400001f/g_hero_state.field170);
-        g_hero_state.field170=1.0400001f;
+    if (g_hero.motion.full_speed>1.0400001f) {
+        FastVecScale(g_hero.motion.displacement,g_hero.motion.displacement,1.0400001f/ g_hero.motion.full_speed);
+        g_hero.motion.full_speed=1.0400001f;
     }
 }

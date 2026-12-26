@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -9,7 +10,6 @@ extern void moby_set_state(void *, int, int);
 extern int flag_set_first_pending(void *);
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
-extern char g_hero_position[];
 extern long g_pad_pressed_flags;
 extern char g_str_tweak_toggle_label[];
 extern char g_str_tweak_value_label_a[];
@@ -41,7 +41,7 @@ void UpdateMuseumExplosionTester_us2(char *obj) {
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (*(int *)(st + 0x3C) != -1 && IsPointInCuboid(g_hero_position, *(int *)(st + 0x3C))) {
+        if (*(int *)(st + 0x3C) != -1 && IsPointInCuboid(&g_hero.motion, *(int *)(st + 0x3C))) {
             ForceClaimNotice(1, 0x1338, 1);
             buttons = g_pad_pressed_flags;
             buttons &= 3;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/siberius_ship.h"
 typedef int SibQuad __attribute__((mode(TI)));
 
 typedef struct {
@@ -19,7 +20,7 @@ extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, 
 void ship_build_joint_pointers(Moby *moby)
 {
     SibQuad saved[2];
-    u8 *vars = moby->pvars;
+    SiberiusShipVars *vars = moby->pvars;
     SibRecord128 *records;
     int index;
     u8 *joint_out;
@@ -29,12 +30,12 @@ void ship_build_joint_pointers(Moby *moby)
     u8 tag;
     qcopy(&saved[0], moby->position);
     qcopy(&saved[1], moby->rot);
-    index = *(int *)(vars + 0xC8);
+    index = vars->unk_C8;
     records = g_shooter_mount_table;
     qcopy(moby->position, &records[index].position);
     qcopy(moby->rot, &records[index].rotation);
     euler_rotation_basis(moby->rot_rows, moby->rot);
-    BuildObjectAttachmentTransforms(moby, vars + 0x1B0, 0x40, -1, *(int *)(vars + 0xCC), -1, 7, 0);
+    BuildObjectAttachmentTransforms(moby, (u8 *)vars + 0x1B0, 0x40, -1, vars->tie_group, -1, 7, 0);
     cursor = vars;
     tag = g_ship_joint_tag;
     end = cursor + 0x1400;

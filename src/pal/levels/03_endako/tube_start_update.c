@@ -3,6 +3,7 @@
    and rates become their 50 Hz values (0x27A9 becomes 0x12FB), and the particle life is scaled
    by 5/6. -g gives the division its line label, which is what keeps retail's two nops. */
 #include "common.h"
+#include "structs/hero.h"
 
 extern void get_moby_color(void *, int *, int *, int *);
 extern void moby_set_state(void *, int, int);
@@ -40,22 +41,6 @@ extern void FastVecAdd(void *, void *, void *);
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void tube_start_draw_effect(void *);
-typedef struct {
-    char pad00[0x80];
-    float position[4];
-    char pad90[0x60];
-    float velocity[4];
-    char pad100[0x23C];
-    char *interaction;
-    int interaction_active;
-    char pad344[0x1CDC];
-    float scale[3];
-    char pad202C[0x28B];
-    unsigned char interaction_lock;
-    char pad22B8[0x248];
-    unsigned short transform;
-} PlayerState;
-extern PlayerState g_hero_state;
 extern unsigned char g_tube_start_flags[];
 extern int g_pad_held_flags[];
 extern char *g_linked_effect_records MACRO_ADDR;
@@ -104,8 +89,8 @@ void tube_start_update_pal(char *actor)
         } else moby_set_state(actor,1,-1);
         break;
     case 1:
-        if (g_hero_state.interaction==actor && g_hero_state.interaction_active
-            && vec_distance_xy(actor+0x10,g_hero_state.position)<2.0f) {
+        if (g_hero.ground_moby==actor && g_hero.grounded_frames
+            && vec_distance_xy(actor+0x10,(&g_hero.motion))<2.0f) {
             TryClaimNotice(8,0x12FB,1);
             if (hero_is_allowed_for_mode(8) && (g_pad_held_flags[0]&0x10)) {
                 PlayMobySound(0,0,actor);
@@ -121,17 +106,17 @@ void tube_start_update_pal(char *actor)
         }
         break;
     case 2:
-        g_hero_state.interaction_lock=1;
+        g_hero.item_select_blocked=1;
         if (hero_get_target_state_kind()==2) {
             moby_set_state(actor,3,-1);
-            hero_l03_set_move_state(0x6F,1);
+            hero_l03_set_move_state(HERO_STATE_STAND_STILL,1);
         } else {
             timer = H(actor,0x96);
             old_timer = timer++;
             H(actor,0x96) = timer;
             if (old_timer < 0x97) break;
-            FastVecSub(pos,g_hero_state.position,actor+0x10);
-            if (FastVecDot(pos,g_hero_state.velocity)<0.0f) qzero(g_hero_state.velocity);
+            FastVecSub(pos,(&g_hero.motion),actor+0x10);
+            if (FastVecDot(pos,(g_hero.motion.velocity))<0.0f) qzero((g_hero.motion.velocity));
             if (H(actor,0x96)>=0x12D) {
                 moby_set_state(actor,1,-1);
                 hero_start_loader_state(0);
@@ -141,11 +126,11 @@ void tube_start_update_pal(char *actor)
     case 3:
         if (flag_set_first_pending(actor)) { I(state,0x1C)=0; B(actor,0x30)=255; }
         H(actor,0x96)++;
-        g_hero_state.interaction_lock=1;
+        g_hero.item_select_blocked=1;
         ApproachValue(state+0x1C,1.57079649f,0.12566373f);
-        g_hero_state.transform=1;
-        g_hero_state.scale[0]=g_hero_state.scale[1]=1.0f-FastSin(F(state,0x1C));
-        g_hero_state.scale[2]=2.0f-FastCos(F(state,0x1C));
+        g_hero.scale_sequence_step=1;
+        *(float *)((char *)&g_hero + 0x2020)=*(float *)((char *)&g_hero + 0x2024)=1.0f-FastSin(F(state,0x1C));
+        *(float *)((char *)&g_hero + 0x2028)=2.0f-FastCos(F(state,0x1C));
         if (H(actor,0x96)==0x28) {
             qcopy(pos,g_linked_effect_records+I(state,0)*128+0x30);
             pos[2]=coll_probe_ground_height_below(pos,0,0.5f);
@@ -158,13 +143,13 @@ void tube_start_update_pal(char *actor)
     case 4:
         if (flag_set_first_pending(actor) && I(state,0xC)) g_tube_start_flags[0]=1;
         ApproachValue(state+0x1C,0.0f,0.12566373f);
-        g_hero_state.transform=1;
-        g_hero_state.scale[0]=g_hero_state.scale[1]=1.0f-FastSin(F(state,0x1C));
-        g_hero_state.scale[2]=2.0f-FastCos(F(state,0x1C));
-        g_hero_state.interaction_lock=1;
+        g_hero.scale_sequence_step=1;
+        *(float *)((char *)&g_hero + 0x2020)=*(float *)((char *)&g_hero + 0x2024)=1.0f-FastSin(F(state,0x1C));
+        *(float *)((char *)&g_hero + 0x2028)=2.0f-FastCos(F(state,0x1C));
+        g_hero.item_select_blocked=1;
         if (F(state,0x1C)<=0.0f) {
             B(actor,0x30)=B(actor,0x32);
-            g_hero_state.interaction_lock=0;
+            g_hero.item_select_blocked=0;
             moby_set_state(actor,1,-1);
         }
         break;

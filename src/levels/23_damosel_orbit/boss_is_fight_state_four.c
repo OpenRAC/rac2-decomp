@@ -1,9 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/damosel_orbit_boss_part.h"
 
-
-
-
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselTrailDrawVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 outer_color;
+    /* 0x08 */ u8 pad_08[0x8];
+    /* 0x10 */ f32 width;
+    /* 0x14 */ f32 extend;
+    /* 0x18 */ f32 unk_18;
+} DamoselTrailDrawVars;
 
 /* the selected state object, and the two candidate pointers beside it */
 extern u8 *g_mothership_boss_moby __attribute__((sda));
@@ -15,7 +23,6 @@ extern s32 g_enemy_charged_shot_moby __attribute__((sda));
 
 extern s32 g_hero_charged_shot_moby __attribute__((sda));
 
-extern s32 g_hero_moby __attribute__((nosda));
 
 extern s32 g_counter_effect_active __attribute__((sda));
 
@@ -84,7 +91,7 @@ void charged_shot_release(s32 key, s32 flag) {
     Moby *obj;
     u8 *vars;
 
-    if (key == g_hero_moby) {
+    if (key == (s32)g_hero.moby) {
         handle = g_hero_charge_sound_handle;
         slot = &g_hero_charged_shot_moby;
         if (handle != -1) {
@@ -125,7 +132,7 @@ void charged_shot_release(s32 key, s32 flag) {
 s32 charged_shot_get_for_owner(s32 key) {
     s32 *word = &g_enemy_charged_shot_moby;
 
-    if (key == g_hero_moby) {
+    if (key == (s32)g_hero.moby) {
         word = &g_hero_charged_shot_moby;
     }
     return *word;
@@ -233,12 +240,7 @@ typedef struct {
 
 extern L23Block1F90 g_hud_counters;
 
-typedef struct {
-    u8 pad[0x1874];
-    s32 f1874;
-} D00189E20_View;
 
-extern D00189E20_View g_hero_state;
 
 extern s32 math_random_int_below(s32);
 
@@ -249,11 +251,11 @@ s32 boss_pick_random_ready_attack(void) {
     L23Table3 table = g_boss_attack_table;
     s32 count = 0;
 
-    if (g_hero_state.f1874 < *(s16 *)(obj + 0x2F4) - 5) {
+    if (g_hero.vehicle_hud_time < *(s16 *)(obj + 0x2F4) - 5) {
         table.v[0] = 0;
         count = 1;
     }
-    if (count == 0 || !(g_hero_state.f1874 < *(s16 *)(obj + 0x2F4) / 2)) {
+    if (count == 0 || !(g_hero.vehicle_hud_time < *(s16 *)(obj + 0x2F4) / 2)) {
         if (g_hud_counters.f18 < *(s16 *)(obj + 0x2FA)) {
             table.v[count++] = 1;
         }
@@ -302,7 +304,7 @@ u8 *charged_shot_create(u8 *owner, TI16 *position) {
 
     obj = CreateMoby(0x1190 /* moby class 4496 */);
     word = &g_enemy_charged_shot_moby;
-    if (owner == (u8 *)g_hero_moby) {
+    if (owner == (u8 *)(s32)g_hero.moby) {
         word = &g_hero_charged_shot_moby;
     }
     if (obj != 0 && *word == 0) {
@@ -385,15 +387,15 @@ extern float g_mothership_max_health __attribute__((sda));
    shared timer when it is set and moves to state 2; both then run the per-frame handler */
 /* Starts the object's life: sets its health, then runs its hit handler every frame. */
 void boss_part_init_health(Moby *moby) {
-    u8 *vars = moby->pvars;
+    DamoselOrbitBossPartVars *vars = moby->pvars;
     u8 state = moby->state;
 
     if (state == 0) {
         moby->draw_dist = 0xFF;
         moby->update_dist = 0xFF;
         moby->flags = moby->flags | 0x100;
-        *(float *)(vars + 0x20) = 2000.0f;
-        *(s16 *)(vars + 0x24) = 2000;
+        vars->health_ratio = 2000.0f;
+        vars->unk_24 = 2000;
         moby->parts_left = 0x3FF;
         moby_set_state(moby, 1, 0);
         moby->flags = moby->flags | 0x4000;
@@ -401,8 +403,8 @@ void boss_part_init_health(Moby *moby) {
         float t = g_mothership_max_health;
 
         if (t != 0.0f) {
-            *(float *)(vars + 0x20) = t;
-            *(s16 *)(vars + 0x24) = (s16)t;
+            vars->health_ratio = t;
+            vars->unk_24 = (s16)t;
         }
         moby_set_state(moby, 2, 0);
     }
@@ -428,24 +430,24 @@ extern void DrawColoredRibbonWithHalo(void *obj, s32 a, s32 b, s32 c, float x, f
 /* draws the record twice: once plain (or with the override word when byte 0x2B is set), once scaled */
 /* Draws the energy ribbon of a trail object, once normally and once larger as a glow. */
 void trail_draw_ribbon(Moby *moby) {
-    u8 *vars = moby->pvars;
+    DamoselTrailDrawVars *vars = moby->pvars;
 
-    if (vars[0x2A] == 0) {
-        DrawColoredRibbonWithHalo(vars + 0x30, vars[0x28], vars[0x29], 5,
-                          *(float *)(vars + 0x10), *(float *)(vars + 0x14), *(float *)(vars + 0x18),
-                          *(s32 *)vars, *(s32 *)(vars + 4));
+    if (((u8 *)vars)[0x2A] == 0) {
+        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], 5,
+                          vars->width, vars->extend, vars->unk_18,
+                          *(s32 *)vars, vars->outer_color);
         return;
     }
-    if (vars[0x2B] != 0) {
-        DrawColoredRibbonWithHalo(vars + 0x30, vars[0x28], vars[0x29], 5,
-                          *(float *)(vars + 0x10), *(float *)(vars + 0x14), *(float *)(vars + 0x18),
+    if (((u8 *)vars)[0x2B] != 0) {
+        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], 5,
+                          vars->width, vars->extend, vars->unk_18,
                           g_trail_ribbon_halo_value, g_trail_ribbon_halo_value);
     } else {
-        DrawColoredRibbonWithHalo(vars + 0x30, vars[0x28], vars[0x29], 5,
-                          *(float *)(vars + 0x10), *(float *)(vars + 0x14), *(float *)(vars + 0x18),
-                          *(s32 *)vars, *(s32 *)(vars + 4));
+        DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28], ((u8 *)vars)[0x29], 5,
+                          vars->width, vars->extend, vars->unk_18,
+                          *(s32 *)vars, vars->outer_color);
     }
-    DrawColoredRibbonWithHalo(vars + 0x30, vars[0x28] * g_trail_ribbon_color_scale_a, vars[0x29] * g_trail_ribbon_color_scale_b, 5,
-                      *(float *)(vars + 0x10) * g_trail_ribbon_width_scale_a, *(float *)(vars + 0x14) * g_trail_ribbon_width_scale_b,
-                      *(float *)(vars + 0x18) * g_trail_ribbon_width_scale_c, *(s32 *)vars, *(s32 *)(vars + 4));
+    DrawColoredRibbonWithHalo((u8 *)vars + 0x30, ((u8 *)vars)[0x28] * g_trail_ribbon_color_scale_a, ((u8 *)vars)[0x29] * g_trail_ribbon_color_scale_b, 5,
+                      vars->width * g_trail_ribbon_width_scale_a, vars->extend * g_trail_ribbon_width_scale_b,
+                      vars->unk_18 * g_trail_ribbon_width_scale_c, *(s32 *)vars, vars->outer_color);
 }

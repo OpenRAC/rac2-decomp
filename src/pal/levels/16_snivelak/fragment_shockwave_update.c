@@ -2,6 +2,20 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FragmentShockwaveUpdateVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x14];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ u8 pad_28[0x4];
+    /* 0x2C */ f32 radius;
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+} FragmentShockwaveUpdateVars;
+
 typedef int quad __attribute__((mode(TI)));
 extern char g_aim_target_position[];
 extern f32 g_shockwave_growth_rate __attribute__((sda));
@@ -21,7 +35,7 @@ extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 /* Moves a fragment until impact and runs its fading shock-wave effect. */
 void fragment_shockwave_update_pal(Moby *self) {
     quad previous;
-    char *vars = self->pvars;
+    FragmentShockwaveUpdateVars *vars = self->pvars;
 
     switch (self->state) {
     case 0: {
@@ -29,11 +43,11 @@ void fragment_shockwave_update_pal(Moby *self) {
         char *position = self->position;
         qcopy(old,position);
         FastVecAdd(position, position, vars);
-        *(f32 *)(vars + 8) -= *(f32 *)(vars + 0x24);
+        vars->unk_08 -= vars->unk_24;
         part_spawn_spinning_fragment_pal(self);
         if (CollLine(old, position, 0, (s32)self->parent, 0)) {
             qcopy(position ,g_aim_target_position);
-            if (*(s32 *)(vars + 0x20)) moby_set_state(self, 2, -1);
+            if (vars->unk_20) moby_set_state(self, 2, -1);
             else moby_set_state(self, 1, -1);
         }
         break;
@@ -49,20 +63,20 @@ void fragment_shockwave_update_pal(Moby *self) {
         if (flag_set_first_pending(self)) {
             SpawnExplosion_pal(self->position, 0.6660000085830688f, 20.0f, 0, 20, 15, 15, 15, 35, 1, 1, 0, 0, 0);
             self->collision = 0;
-            self->flags = (self->flags | 0x41) & 0xEFFF;
+            self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             self->position[2] += 0.5f;
-            *(f32 *)(vars + 0x30) = 1.0f;
+            vars->unk_30 = 1.0f;
         }
-        *(f32 *)(vars + 0x34) += 0.080000006f;
-        if (*(f32 *)(vars + 0x34) > 1.0f) *(f32 *)(vars + 0x34) -= 1.0f;
-        { f32 radius = *(f32 *)(vars + 0x2C);
+        vars->unk_34 += 0.080000006f;
+        if (vars->unk_34 > 1.0f) vars->unk_34 -= 1.0f;
+        { f32 radius = vars->radius;
           f32 growth = g_shockwave_growth_rate * 0.020000001f;
           f32 limit = g_shockwave_radius_limit;
           radius += growth;
-          *(f32 *)(vars + 0x2C) = radius;
-        if (radius >= limit) ApproachValue((f32 *)(vars + 0x30), 0.0f, 0.080000006f);
+          vars->radius = radius;
+        if (radius >= limit) ApproachValue(&vars->unk_30, 0.0f, 0.080000006f);
         }
-        if (*(f32 *)(vars + 0x30) <= 0.0f) DeleteMoby(self);
+        if (vars->unk_30 <= 0.0f) DeleteMoby(self);
         else gfx_add_draw_callback_first(SweepAndDrawRibbonRing, self);
         break;
     }

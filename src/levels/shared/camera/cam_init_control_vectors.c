@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_zero_five_words(char *p);
 extern void vec_copy5_blend_first(char *dst, char *src, f32 x);
 extern void cam_l00_init_blend_values_2(char *p);
 
-extern char g_hero_position[];
 
 /* Installs two aligned control vectors, raises the first Z component and
  * copies it into the saved state before clearing and refreshing the blend. */
@@ -17,9 +17,9 @@ void cam_init_control_vectors(char *camera)
     {
         char *initial = *(char **)(camera + 0x70);
         char *block = initial + 0xB0;
-        qcopy(block, g_hero_position);
+        qcopy(block, g_hero.motion.pos);
         *(f32 *)(block + 8) += 2.0f;
-        qcopy(initial + 0xC0, g_hero_position + 0x10);
+        qcopy(initial + 0xC0, ((char *)&g_hero + 0x80) + 0x10);
         state = *(char **)(camera + 0x70);
         qcopy(state + 0x80, block);
     }

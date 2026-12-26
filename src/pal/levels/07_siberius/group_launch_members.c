@@ -32,6 +32,7 @@ void group_launch_members_pal(char *moby)
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/siberius_boss.h"
 extern u8 g_flag_block __attribute__((sda));
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern s32 g_entity_group_count[] __attribute__((sda));
@@ -44,9 +45,9 @@ extern u8 g_moby_update_inhibit_flag __attribute__((sda));
 /* Picks the boss's idle animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
 void boss_select_idle_anim_pal(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    SiberiusBossVars *vars = moby->pvars;
 
-    if (*(u32 *)(vars + 0x420) == 0) {
+    if (vars->tier == 0) {
         if (moby->next_seq != 2) {
             anim_start_blended(moby, 2, 0, 8);
         }
@@ -60,9 +61,9 @@ void boss_select_idle_anim_pal(Moby *moby)
 /* Picks the boss's attack animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
 void boss_select_attack_anim_pal(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    SiberiusBossVars *vars = moby->pvars;
 
-    if (*(u32 *)(vars + 0x420) == 0) {
+    if (vars->tier == 0) {
         if (moby->next_seq != 3) {
             anim_start_blended(moby, 3, 0, 8);
         }

@@ -106,7 +106,7 @@ void endako_boss_update_damage_pal(Moby *entity) {
         qcopy(&state->home, entity->position);
         qcopy(&state->start, entity->position);
         entity->collision = 0;
-        entity->flags = (entity->flags | 0x41) & 0xEFFF;
+        entity->flags = (entity->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby_set_state(entity, 1, 0);
         if (entity->next_seq) {
             anim_start_blended_pal(entity, 0, 0, 0);
@@ -126,7 +126,7 @@ void endako_boss_update_damage_pal(Moby *entity) {
         moby_set_flag_bit(g_moby_record_base[0] + (state->spawn_record << 8), 1);
         endako_boss_process_group(entity);
     }
-    entity->scale = *(float *)(entity->pclass + 0x24) * g_endako_boss_damage_scale;
+    entity->scale = entity->pclass->scale * g_endako_boss_damage_scale;
 
     hit = moby_get_hit(entity, 0x10000, 0);
     if (hit && *(u8 **)(hit + 0x20) && *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == 0x9DF) {
@@ -175,5 +175,5 @@ void endako_boss_update_damage_pal(Moby *entity) {
     }
     state->hit_mode = 1;
     endako_boss_play_voice_lines_pal(entity);
-    entity->hit_slot = 255;
+    entity->hit_slot = MOBY_NO_HIT;
 }

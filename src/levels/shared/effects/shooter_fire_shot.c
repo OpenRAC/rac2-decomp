@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ShooterFireVars {
+    /* 0x00 */ u8 pad_00[0x228];
+    /* 0x228 */ f32 unk_228;
+} ShooterFireVars;
+
 /* Built with -frac2-keep-block-order (config/cflags.txt): the shared `return 0`
    block stays behind the projectile arm, as in retail. */
 
@@ -30,7 +36,7 @@ extern char *receiver_bot_spawn_streak_projectile(void *, void *, void *, int, i
    launches a projectile along the facing, aimed at the target's height unless the
    byte at 0xBC is set. */
 u8 *shooter_fire_shot(Moby *moby, int side) {
-    unsigned char *pvars = moby->pvars;
+    ShooterFireVars *pvars = moby->pvars;
     float range = g_shot_range_default;
     float speed = g_shot_speed_default;
     int mask;
@@ -47,10 +53,10 @@ u8 *shooter_fire_shot(Moby *moby, int side) {
     mask = 1;
     if (!moby->unk_BC)
         mask = 0x10000;
-    if (func_00336F00(moby, muzzle_pos, mask, 1, 3, 0, 0.35f, (float)pvars[0x34], g_shot_hit_height)) {
+    if (func_00336F00(moby, muzzle_pos, mask, 1, 3, 0, 0.35f, (float)((unsigned char *)pvars)[0x34], g_shot_hit_height)) {
         hit.owner = moby;
         hit.flags = 0x810001;
-        hit.value = (float)pvars[0x34];
+        hit.value = (float)((unsigned char *)pvars)[0x34];
         hit.one = 1;
         qzero_nc(hit.vec);
         hit.vec[2] = g_shot_hit_height;
@@ -64,10 +70,10 @@ u8 *shooter_fire_shot(Moby *moby, int side) {
         speed *= 0.016666668f;
         func_00308BD8(hit.vec, moby->rot_rows, speed);
         if (!moby->unk_BC) {
-            float flight_frames = func_00308AD0(muzzle_pos, pvars + 0x220) / speed;
-            hit.vec[2] = (*(float *)(pvars + 0x228) - muzzle_pos[2]) / flight_frames;
+            float flight_frames = func_00308AD0(muzzle_pos, (unsigned char *)pvars + 0x220) / speed;
+            hit.vec[2] = (pvars->unk_228 - muzzle_pos[2]) / flight_frames;
         }
-        return receiver_bot_spawn_streak_projectile(muzzle_pos, moby, hit.vec, 1, 3, (float)pvars[0x34], range, g_shot_hit_height);
+        return receiver_bot_spawn_streak_projectile(muzzle_pos, moby, hit.vec, 1, 3, (float)((unsigned char *)pvars)[0x34], range, g_shot_hit_height);
     }
     return 0;
 }

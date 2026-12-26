@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-extern char g_hero_state[];
+#include "structs/hero.h"
 extern char *g_area_hit_targets[];
 extern int PlayMobySound(int index, int mode, void *object);
 extern void hero_apply_mode_transform_reversed(void *dst, void *src, float scale);
@@ -22,13 +22,13 @@ void part_emit_effects_at_nearby_mobys_pal(void *object, int count)
     char **slot;
     int type;
     int remaining;
-    char *base;
+    Hero *base;
 
     if (count != 0) {
-        base = g_hero_state;
-        if (*(short *)(base + 0xbfe) == 0) {
+        base = &g_hero;
+        if (base->wrench_hit_latch == 0) {
             PlayMobySound(1, 0, object);
-            *(short *)(base + 0xbfe) = 1;
+            base->wrench_hit_latch = 1;
         }
         if (count > 0) {
             remaining = count;

@@ -2,6 +2,15 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ChargeVars {
+    /* 0x00 */ u8 pad_00[0x1A];
+    /* 0x1A */ s16 alpha;
+    /* 0x1C */ u8 pad_1C[0x4];
+    /* 0x20 */ f32 unk_20;
+} ChargeVars;
+
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern float FastSin(float);
@@ -27,18 +36,18 @@ extern int g_item_ammo_counts[];
 void charge_draw_glow_sprites_pal(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));
-    char *state = object->pvars;
+    ChargeVars *state = object->pvars;
     float fraction, size;
     int alpha, count, grade_limit, i;
     unsigned int color;
-    fraction = IntToFloat(*(short *)(state + 0x1a));
+    fraction = IntToFloat(state->alpha);
     fraction /= IntToFloat(75);
     if (fraction > 1.0f) fraction = 1.0f;
     size = g_charge_glow_size_start + (g_charge_glow_size_end - g_charge_glow_size_start) * fraction;
-    alpha = *(short *)(state + 0x1a) << 2;
+    alpha = state->alpha << 2;
     if (alpha >= 97) alpha = 96;
-    alpha = (unsigned int)(FloatToInt(FastSin(*(float *)(state + 0x20)) * 32.0f) + alpha) << 24;
-    *(float *)(state + 0x20) = FastAddRotations(*(float *)(state + 0x20), 0.139626354f);
+    alpha = (unsigned int)(FloatToInt(FastSin(state->unk_20) * 32.0f) + alpha) << 24;
+    *(float *)((char *)state + 0x20) = FastAddRotations(state->unk_20, 0.139626354f);
     color = alpha | g_charge_glow_color;
     count = g_item_ammo_counts[g_weapon_slot];
     grade_limit = object_value_to_grade_pal(object);

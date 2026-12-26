@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -15,7 +16,6 @@ extern char *CreateMoby(int);
 extern int g_extras_menu_cursor __attribute__((sda));
 extern int g_extras_menu_enabled_flags[5] __attribute__((sda));
 extern short g_sequence_active_flag[];
-extern char g_hero_position[];
 extern int g_extras_list_value_a[], g_extras_list_value_b[], g_extras_list_value_c[];
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
@@ -71,7 +71,7 @@ finish:
                         *(unsigned char *)(obj + 0x30) = 0xFF;
                         {
                             TI128 *dst = (TI128 *)(obj + 0x10);
-                            TI128 *src = (TI128 *)g_hero_position;
+                            TI128 *src = (TI128 *)&g_hero.motion;
                             *dst = *src;
                         }
                         result = 1;

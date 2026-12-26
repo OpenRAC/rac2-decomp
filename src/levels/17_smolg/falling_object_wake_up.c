@@ -16,11 +16,11 @@ void falling_object_wake_up(char *moby)
     if (self->oclass == 0x929 /* moby class 2345 */ && self->state == 0) {
         part_spawn_effect_burst(self, 0x931, 0, 0x931, 4, 6, 0, g_effect_color_params);
         PlayMobySound(0, 0, self);
-        self->flags = self->flags | 0x41;
+        self->flags = self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM);
         self->collision = 0;
         if (self != 0) {
-            if (self->state != 0xFE) {
-                if (self->state != 0xFD)
+            if (self->state != MOBY_FREE) {
+                if (self->state != MOBY_DELETED)
                     self->state = 1;
             }
         }

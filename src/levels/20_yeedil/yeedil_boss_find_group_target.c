@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/yeedil_boss.h"
 
 extern int moby_is_first_state(char *);
 extern unsigned int moby_get_targeted_flag(char *);
@@ -16,8 +17,8 @@ extern int g_group_count __attribute__((sda));
 /* Chooses a target for the enemy. It keeps its current one if that is still good, otherwise the nearest valid object of its group within 200 units. */
 char *yeedil_boss_find_group_target(Moby *object)
 {
-    char *state = object->pvars;
-    char *candidate = g_group_l20_member_table + (*(int *)(state + 0x238) << 8);
+    YeedilBossVars *state = object->pvars;
+    char *candidate = g_group_l20_member_table + (state->unk_238 << 8);
     char *best;
     unsigned short *p;
     char *e;
@@ -28,9 +29,9 @@ char *yeedil_boss_find_group_target(Moby *object)
     }
     best = 0;
     closest = 200.0f;
-    for (p = g_group_l20_id_lists[*(int *)(state + 0x218)];
-         (*(int *)(state + 0x218) & 0xFF) != 0xFF && *(int *)(state + 0x218) <= g_group_count && p != 0 &&
-         ((p != 0 && (short)p[-1] >= 0) || p == g_group_l20_id_lists[*(int *)(state + 0x218)]);
+    for (p = g_group_l20_id_lists[state->unk_218];
+         (state->unk_218 & 0xFF) != 0xFF && state->unk_218 <= g_group_count && p != 0 &&
+         ((p != 0 && (short)p[-1] >= 0) || p == g_group_l20_id_lists[state->unk_218]);
          p++) {
         e = g_group_l20_member_table + ((*p & 0x7FFF) << 8);
         if (e == 0)

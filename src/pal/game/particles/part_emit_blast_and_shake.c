@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_0032F7C8, the PAL copy of func_0032DD40: the same C at 50 Hz, with scaled rates, life spans and frame counts.
  * Its first two loops take separate counters. Uses -G8 small data and -g to retain the retail loop scheduling. */
@@ -13,7 +14,7 @@ typedef struct {
     int flag;
 } BurstCamera;
 extern BurstCamera g_active_camera;
-extern char g_hero_state_block[], g_part_tex_l00_by_type[];
+extern char g_part_tex_l00_by_type[];
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
@@ -143,7 +144,7 @@ void part_emit_blast_and_shake_pal(Moby *self)
             int kind, count;
             char *particle, *sub;
 
-            FastVecScale(velocity, g_hero_state_block, -(math_random_float_range(g_blast_back_speed_min, g_blast_back_speed_max) * 0.020000001f));
+            FastVecScale(velocity, g_hero.gravity_dir, -(math_random_float_range(g_blast_back_speed_min, g_blast_back_speed_max) * 0.020000001f));
             kind = ((s32)math_random_int_range(g_blast_kind_alt_min, g_blast_kind_alt_max) * 5 + 2) / 6;
             count = FloatToInt(math_random_signed_float_range(1, 2));
             energy = math_random_float_range(g_blast_energy_min, g_blast_energy_max) * 210000;

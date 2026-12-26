@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "names.h"
 /* Special map coordinates for the current level. The absolute aliases name
  * the same adjoining float blocks as the GP scalars; offset accesses retain
@@ -15,12 +16,7 @@ extern float g_map_point_x_default_a __attribute__((sda));
 extern int g_map_point_flag __attribute__((section(".sdata")));
 extern int g_current_map_index __attribute__((section(".sdata")));
 extern int g_map_mode __attribute__((nosda));
-typedef struct {
-    unsigned char reserved00[0x80];
-    float x, y, z;
-} MapPlayerView;
 
-extern MapPlayerView g_hero_state;
 extern float g_map_point_x_default_b __attribute__((sda));
 extern float g_map_variant_point_x[8] __attribute__((sda));
 extern float g_map_variant_point_y[] __attribute__((section(".sdata")));
@@ -54,10 +50,10 @@ int GetSpecialMapCoordinates(float unused_x, float unused_y, float *x, float *y,
             *x = g_map_point_x_default_c;
             *y = absolute_D_001A9680[1];
         } else if (g_map_mode == 0) {
-            if (g_hero_state.x >= g_map_bounds_x && g_hero_state.y <= absolute_D_001A9410[1] &&
-                g_hero_state.x <= absolute_D_001A9410[2] && g_hero_state.y >= absolute_D_001A9410[3]) {
+            if (g_hero.motion.pos[0] >= g_map_bounds_x && g_hero.motion.pos[1] <= absolute_D_001A9410[1] &&
+                g_hero.motion.pos[0] <= absolute_D_001A9410[2] && g_hero.motion.pos[1] >= absolute_D_001A9410[3]) {
                 found = 1;
-                map_convert_world_to_map_position(g_hero_state.x, g_hero_state.y, x, y, 20);
+                map_convert_world_to_map_position(g_hero.motion.pos[0], g_hero.motion.pos[1], x, y, 20);
                 *x += g_map_point_x_offset;
                 *y += absolute_D_001A9410[5];
             }

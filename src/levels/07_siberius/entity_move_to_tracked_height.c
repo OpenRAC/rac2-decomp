@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/hero.h"
 
-typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; } Hero;
 
 typedef struct {
     u8 pad000[0x1C8];
@@ -21,7 +21,6 @@ typedef struct {
     f32 rot[4];
 } MobyView;
 
-extern char g_hero_state[];
 extern f32 g_group_entity_accel_step __attribute__((sda));
 extern f32 g_group_entity_speed_limit __attribute__((sda));
 extern f32 g_tracked_height_offset __attribute__((sda));
@@ -46,7 +45,7 @@ float entity_move_to_tracked_height(MobyView *moby, float *goal_pos, float turn_
     }
     lo = home_pos[2] - 2.0f;
     hi = lo + 5.0f;
-    h = ((Hero *)g_hero_state)->f[0x2D8 / 4] + g_tracked_height_offset;
+    h = g_hero.ground_point[2] + g_tracked_height_offset;
     if (hi < h) h = hi;
     else if (h < lo) h = lo;
     floor = coll_probe_ground_height_below(moby->pos, 0, 0.5f) + g_tracked_height_offset;

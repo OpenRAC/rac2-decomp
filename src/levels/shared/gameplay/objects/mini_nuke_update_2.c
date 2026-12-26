@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/mini_nuke.h"
 
 /* func_L04_003EE7C0: the level-04 copy of func_L00_003C2FC8 (aim-assist target query),
  * over level 04's tuning block and tables. Same -g unit reasons as the twin. */
@@ -7,18 +9,16 @@ typedef int AimWord128 __attribute__((mode(TI)));
 typedef union { AimWord128 word; float f[4]; } AimVector;
 typedef struct { unsigned int words[5]; } AimQueryConfig;
 typedef struct { char prefix[0x54]; float cooldown; char suffix[0xE0-0x58]; } AimTuning;
-typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; unsigned char *ptr[0x980]; } Hero;
-#define H ((Hero *)D_00189E20)
-#define PAD ((Hero *)D_00138180)
-struct RumbleWave {
+typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; unsigned char *ptr[0x980]; } HeroView;
+#define PAD ((HeroView *)D_00138180)
+typedef struct RumbleWave {
     unsigned char b0,b1,b2,b3;
     unsigned short s4,s6,s8,s10,s12;
     unsigned char e,f;
-};
+} RumbleWave;
 extern AimQueryConfig g_nuke_l04_aim_query_config;
 extern AimTuning g_item_l04_record_table[];
-extern struct RumbleWave g_mini_nuke_l04_rumble_waves[];
-extern unsigned char g_hero_state[];
+extern RumbleWave g_mini_nuke_l04_rumble_waves[];
 extern unsigned char g_pad_state[];
 extern unsigned char g_gravity_bomb_weapon_index[];
 extern float g_nuke_launch_param_b __attribute__((sda));
@@ -35,7 +35,7 @@ extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void 
 extern void cancel_hero_item_animation(void);
 extern int weapon_spend_ammo(int, int);
 extern void start_equipped_item_animation(void);
-extern int actuator_play_waves(struct RumbleWave *);
+extern int actuator_play_waves(RumbleWave *);
 extern int PlayMobySound(int, int, char *);
 extern char *mini_nuke_projectile_spawn(int, char *, char *);
 extern int get_ammo(int);
@@ -46,7 +46,7 @@ extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
 /* Updates the player's Mini-Nuke: finds an aim target and, when the fire button is pressed, launches the shot and starts its sound. */
 void mini_l04_nuke_update(Moby *moby) {
-    unsigned char *vars = moby->pvars;
+    MiniNukeVars *vars = moby->pvars;
     unsigned char *aimTarget;
     char *targetInfo;
     AimVector position;
@@ -54,63 +54,63 @@ void mini_l04_nuke_update(Moby *moby) {
     AimVector scratch;
     int allowed;
     moby_transform_joint_to_world((char *)moby, 0, (char *)&position);
-    if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
+    if (moby->seq == moby->next_seq && (moby->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     aimTarget = 0;
-    if (H->ptr[0x1450 / 4] && H->ptr[0x1450 / 4][0x20] != 0xFE && H->ptr[0x1450 / 4][0x20] != 0xFD) {
-        targetInfo = (char *)moby_get_private_value_0(H->ptr[0x1450 / 4]);
+    if (g_hero.lock_target && g_hero.lock_target->state != 0xFE && g_hero.lock_target->state != 0xFD) {
+        targetInfo = (char *)moby_get_private_value_0(g_hero.lock_target);
         if (targetInfo && *(float *)targetInfo > 0.0f)
-            aimTarget = H->ptr[0x1450 / 4];
+            aimTarget = g_hero.lock_target;
     }
     allowed = 1;
-    if (H->i[0x2294 / 4] == 0x1D || H->i[0x2294 / 4] == 1) {
-        if (fast_dec_word_timer(&H->i[0x2534 / 4]) == 0)
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.state.current == HERO_STATE_LOOK) {
+        if (fast_dec_word_timer(&g_hero.weapon_cooldown) == 0)
             allowed = 0;
     } else {
-        H->i[0x2534 / 4] = 0x28;
+        g_hero.weapon_cooldown = 0x28;
         if (!aimTarget) {
             config = g_nuke_l04_aim_query_config;
-            aimTarget = SelectBestTargetInCone(&position, &H->b[0x760], &scratch, 0.392699093f, 0.785398185f,
+            aimTarget = SelectBestTargetInCone(&position, g_hero.facing, &scratch, 0.392699093f, 0.785398185f,
                                   0, 0, 0, 11.1f, 0.0f, 0.0f, 0, &config);
         }
     }
     CalculateAimedLaunchVelocity(&config, &position, aimTarget, 0, g_nuke_launch_param_a, g_nuke_launch_param_b,
                    g_nuke_launch_height * 0.016666668f, g_nuke_l04_launch_speed * 0.00027777778f);
-    *(int *)(vars + 0x24) = coll_trace_projectile_to_impact(&position, &config, vars, vars + 0x10, moby, 0, 0,
+    vars->unk_24 = coll_trace_projectile_to_impact(&position, &config, vars, vars->normal, moby, 0, 0,
                                           g_nuke_l04_launch_speed * 0.00027777778f);
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        *(int *)(vars + 0x2C) = -1;
-        *(float *)(vars + 0x20) = 0.0f;
-        *(int *)(vars + 0x28) = 0;
+        vars->unk_2C = -1;
+        vars->timer = 0.0f;
+        vars->unk_28 = 0;
     case 1:
-        if (H->i[0x1D8 / 4] >= 21)
+        if (g_hero.item_anim_frames >= 21)
             cancel_hero_item_animation();
-        if (allowed && *(float *)(vars + 0x20) == 0.0f && !H->b[0x22BC] && (PAD->u[0x1A0 / 4] & H->u[0x1230 / 4]) && H->i[0x1240 / 4] >= 23) {
+        if (allowed && vars->timer == 0.0f && !g_hero.item_use_locked && (PAD->u[0x1A0 / 4] & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23) {
             if (weapon_spend_ammo(-1, 1)) {
                 g_nuke_pressed_flag = 1;
                 start_equipped_item_animation();
-                *(int *)(vars + 0x2C) = actuator_play_waves(g_mini_nuke_l04_rumble_waves);
+                vars->unk_2C = actuator_play_waves(g_mini_nuke_l04_rumble_waves);
                 anim_start_blended_with_flags(moby, 2, 0, 2, 0);
                 mini_nuke_projectile_spawn((int)moby, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, (char *)moby);
                 {
                 AimTuning *tuning = &g_item_l04_record_table[g_gravity_bomb_weapon_index[0]];
-                *(float *)(vars + 0x20) = 1.0f / tuning->cooldown;
+                vars->timer = 1.0f / tuning->cooldown;
             }
-            } else if ((PAD->u[0x1A4 / 4] & H->u[0x1230 / 4]) || g_nuke_pressed_flag == 1) {
+            } else if ((PAD->u[0x1A4 / 4] & g_hero.items[0].button_mask) || g_nuke_pressed_flag == 1) {
                 PlayMobySound(1, 0, (char *)moby);
                 g_nuke_pressed_flag = 0;
             }
-            if (!(PAD->u[0x1A0 / 4] & H->u[0x1230 / 4]) || !get_ammo(-1) || !H->b[0x22B8]) {
-                if (*(int *)(vars + 0x2C) >= 0) {
-                    actuator_end_looping_waves(*(int *)(vars + 0x2C));
-                    *(int *)(vars + 0x2C) = -1;
+            if (!(PAD->u[0x1A0 / 4] & g_hero.items[0].button_mask) || !get_ammo(-1) || !g_hero.item_anim_active) {
+                if (vars->unk_2C >= 0) {
+                    actuator_end_looping_waves(vars->unk_2C);
+                    vars->unk_2C = -1;
                 }
             }
         }
     }
-    fast_dec_float_timer(vars + 0x20);
+    fast_dec_float_timer(&vars->timer);
     gfx_add_draw_callback_third(moby_apply_active_effect, moby);
 }

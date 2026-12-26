@@ -2,6 +2,8 @@
 /* func_PAL_L00_0042C190, the PAL copy of func_L00_00426C78: the same C, where the count limit
    7 becomes 6, the timer 30 becomes 25, and the time record is scaled to 50 Hz. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 extern float FastVecDot(char *, char *);
 extern float FastVecLength(char *);
 extern float FastCos(float);
@@ -17,14 +19,8 @@ typedef struct { char *table; } Table_b0898;
 extern Table_b0898 g_camera_def_table[] __attribute__((section(".sdata")));
 extern int g_cam_trigger_skip_once __attribute__((sda));
 extern char *g_follow_camera_object __attribute__((section(".data")));
-extern char g_hero_position[];
 extern unsigned int g_frame_counter[] __attribute__((section(".sdata")));
 extern int g_current_map_index[] __attribute__((section(".sdata")));
-typedef struct {
- char pad[0x98]; float angle; char pad9c[0x2290-0x9C]; char *owner;
- char pad2294[0x24A0-0x2294]; int identity;
-} Global_6C78;
-extern Global_6C78 D_00189E20_6C78;
 typedef struct { char pad[0x190]; char *owner; char pad194[0x3C]; char axis[16]; } Global_6C78B;
 extern Global_6C78B D_L00_001B8C80_6C78;
 typedef struct { char pad[0x198]; unsigned short count; char pad19a[2]; unsigned int time; unsigned int flags; } Global_6C78C;
@@ -46,16 +42,16 @@ int cam_check_trigger_hit_pal(char *trigger, char *other)
     int otherType, ownerType;
     float len, dot;
     if (g_cam_trigger_skip_once) { g_cam_trigger_skip_once = 0; return 0; }
-    type = D_00189E20_6C78.identity;
+    type = g_hero.camera_id;
     { int identity = *(short *)(trigger + 0x86);
     g_cam_trigger_skip_once = 0;
-    if (type == identity || type == 0x51) {
+    if (type == identity || type == HERO_CAMERA_LOOK_WITH_WEAPON) {
         owner = g_follow_camera_object;
         otherType = *(short *)(other + 0x86);
         if (!(otherType == 0 || otherType == 10 || otherType == 14 || otherType == 2)) goto clear;
         ownerType = *(short *)(owner + 0x86);
         if (!(ownerType == 0 || ownerType == 10 || ownerType == 14 || ownerType == 2)) goto clear;
-        *(CameraQuad *)temp = *(CameraQuad *)g_hero_position;
+        *(CameraQuad *)temp = *(CameraQuad *)&g_hero.motion;
         hit = FindIntersectingGridPrimitive((char *)temp, 0.25f);
         if (hit && (*(int *)(hit + 0x18) & 1)) return 0;
         trans->timer = 0;
@@ -65,8 +61,8 @@ int cam_check_trigger_hit_pal(char *trigger, char *other)
             if (*(short *)(owner + 0x86) == 0) *(char *)(trigger + 0x7C) = 5;
             return 1;
         }
-        temp[0] = FastCos(D_00189E20_6C78.angle);
-        temp[1] = FastSin(D_00189E20_6C78.angle);
+        temp[0] = FastCos(g_hero.motion.rot[2]);
+        temp[1] = FastSin(g_hero.motion.rot[2]);
         temp[2] = 0;
         cam_set_strength_and_steer((char *)temp, 0.06981317698955536f, temp[2]);
         goto timer;
@@ -86,9 +82,9 @@ clear:
     dot = FastVecDot(D_L00_001B8C80_6C78.axis, D_L00_001B8C80_6C78.owner);
     FastVecScale((char *)temp, D_L00_001B8C80_6C78.axis, dot);
     FastVecSub(v1, D_L00_001B8C80_6C78.owner, (char *)temp);
-    dot = FastVecDot(D_L00_001B8C80_6C78.axis, D_00189E20_6C78.owner + 0xC0);
+    dot = FastVecDot(D_L00_001B8C80_6C78.axis, g_hero.moby->rot_rows);
     FastVecScale((char *)temp, D_L00_001B8C80_6C78.axis, dot);
-    FastVecSub(v2, D_00189E20_6C78.owner + 0xC0, (char *)temp);
+    FastVecSub(v2, g_hero.moby->rot_rows, (char *)temp);
     len = FastVecLength(v2);
     if (len != 0.0f) {
         len *= FastVecLength(v1);
@@ -101,8 +97,8 @@ clear:
 timer:
     if (trans->timer) {
         FastDecTimer((char *)&trans->timer);
-        temp[0] = FastCos(D_00189E20_6C78.angle);
-        temp[1] = FastSin(D_00189E20_6C78.angle);
+        temp[0] = FastCos(g_hero.motion.rot[2]);
+        temp[1] = FastSin(g_hero.motion.rot[2]);
         temp[2] = 0;
         cam_set_strength_and_steer((char *)temp, 0.13962635397911072f, temp[2]);
     }

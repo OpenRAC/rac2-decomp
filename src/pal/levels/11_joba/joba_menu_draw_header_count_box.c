@@ -2,6 +2,14 @@
 #include "structs/moby.h"
 #include "include_asm.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaMenuDrawVars {
+    /* 0x00 */ u8 pad_00[0x1E0];
+    /* 0x1E0 */ s32 unk_1E0;
+    /* 0x1E4 */ u8 pad_1E4[0x4];
+    /* 0x1E8 */ s16 unk_1E8;
+} JobaMenuDrawVars;
+
 /* func_PAL_L11_0044B0B0, the PAL copy of func_L11_004456A0: the same C, where the text ids and
  * func_0027F640 change and the x coordinate D_L11_001B1810 becomes a table of six ints indexed by
  * the byte D_PAL_001A7C3C. The table is reached through $gp, so this unit's threshold has to cover
@@ -59,7 +67,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
 void joba_menu_draw_header_count_box_pal(Moby *object) {
     char buf1[0x20];
     char buf2[0x70];
-    char *state;
+    JobaMenuDrawVars *state;
     char *text;
     char *msg;
     float x, s, half;
@@ -81,16 +89,16 @@ void joba_menu_draw_header_count_box_pal(Moby *object) {
     r3 = scaled_coord(g_header_box_a_height, s, half, one);
     FontSetWindow(buf1, r1, r2, g_header_box_window_left, g_header_box_window_right, g_header_box_a_window_arg, r3,
                   g_header_box_window_last_arg, 3);
-    if (*(s16 *)(state + 0x1E8) == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] < 2) {
+    if (state->unk_1E8 == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] < 2) {
         text = (char *)GetLocalizedString(0xebb);
         text_draw_window_large(buf1, g_header_box_large_window_color, text, func_001157AC(text));
-    } else if (*(s16 *)(state + 0x1E8) == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] < 2) {
+    } else if (state->unk_1E8 == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] < 2) {
         text = (char *)GetLocalizedString(0xebc);
         text_draw_window_large(buf1, g_header_box_large_window_color, text, func_001157AC(text));
     } else {
         text = (char *)GetLocalizedString(0xe87);
         msg = (char *)GetLocalizedString(0xe83);
-        sprintf(buf2, g_str_count_line_format, text, *(int *)(state + 0x1E0), msg);
+        sprintf(buf2, g_str_count_line_format, text, state->unk_1E0, msg);
         text_draw_window_large(buf1, g_header_box_large_window_color, buf2, func_001157AC(buf2));
     }
     text = (char *)GetLocalizedString(0xe6c);

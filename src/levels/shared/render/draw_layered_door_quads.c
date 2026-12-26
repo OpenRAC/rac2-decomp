@@ -46,7 +46,7 @@ void DrawLayeredDoorQuads(Moby *moby)
 {
     float view_dir[4] __attribute__((aligned(16)));
     float from_hero[4] __attribute__((aligned(16)));
-    float radius = moby->scale * 8.0f / *(float *)(moby->pclass + 0x24);
+    float radius = moby->scale * 8.0f / moby->pclass->scale;
     float width = radius + radius;
     float quad_z = moby->position[2] + g_flare_z_offset;
     u8 *vars = moby->pvars;
@@ -114,7 +114,7 @@ void DrawLayeredDoorQuads(Moby *moby)
     for (i = 0; i < g_flare_quad_count; i++) {
         u8 *position;
         moby = g_moby_pointer_table[i];
-        radius = moby->scale * 8.0f / *(float *)(moby->pclass + 0x24);
+        radius = moby->scale * 8.0f / moby->pclass->scale;
         quad_z = moby->position[2] + g_flare_z_offset;
         vars = moby->pvars;
         {
@@ -139,7 +139,7 @@ void DrawLayeredDoorQuads(Moby *moby)
     for (i = 0; i < g_flare_quad_count; i++) {
         u8 *position;
         moby = g_moby_pointer_table[i];
-        radius = moby->scale * 8.0f / *(float *)(moby->pclass + 0x24);
+        radius = moby->scale * 8.0f / moby->pclass->scale;
         quad_z = moby->position[2] + g_flare_z_offset;
         vars = moby->pvars;
         {
@@ -162,7 +162,7 @@ void DrawLayeredDoorQuads(Moby *moby)
     }
     for (i = 0; i < g_flare_quad_count; i++) {
         moby = g_moby_pointer_table[i];
-        radius = moby->scale * 8.0f / *(float *)(moby->pclass + 0x24);
+        radius = moby->scale * 8.0f / moby->pclass->scale;
         quad_z = moby->position[2] + g_flare_z_offset;
         vars = moby->pvars;
         qcopy(g_effect_quad_packets_a[0].p[0], moby->position);
@@ -182,7 +182,7 @@ void DrawLayeredDoorQuads(Moby *moby)
         return;
     for (i = 0; i < g_flare_quad_count; i++) {
         moby = g_moby_pointer_table[i];
-        radius = moby->scale * 8.0f / *(float *)(moby->pclass + 0x24);
+        radius = moby->scale * 8.0f / moby->pclass->scale;
         quad_z = moby->position[2] + g_flare_z_offset;
         qcopy(g_effect_quad_packets_b[0].p[0], moby->position);
         g_effect_quad_packets_b[0].p[0][2] = quad_z;

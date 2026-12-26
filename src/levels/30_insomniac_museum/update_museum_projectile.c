@@ -1,5 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateMuseumProjectileVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ void *unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0xC];
+    /* 0x24 */ s32 unk_24;
+} UpdateMuseumProjectileVars;
+
 extern float g_beam_l30_spin_degrees __attribute__((sda));
 extern char *g_hit_l30_result NOT_SDA;
 extern int coll_sweep_from_object(void *, float, void *, float, int, float, int, int, int);
@@ -24,29 +34,29 @@ void UpdateMuseumProjectile(Moby *moby) {
     struct Packet { Vec v; void *owner; int mode; unsigned char kind, active; unsigned short id; float distance; int enabled; } packet;
     Vec velocity;
     struct Packet query;
-    char *vars = moby->pvars;
+    UpdateMuseumProjectileVars *vars = moby->pvars;
     if (!moby->unk_BC) {
-        if (++*(int *)(vars + 0x24) > 240) {
+        if (++vars->unk_24 > 240) {
             if (!moby->unk_BC) {
-                coll_sweep_from_object(moby, 0.6f, moby->position, *(float *)(vars + 0x14), 0x10003, 0.0f, 0, 1, 0);
+                coll_sweep_from_object(moby, 0.6f, moby->position, vars->unk_14, 0x10003, 0.0f, 0, 1, 0);
                 moby_set_state(moby, 1, -1);
             }
         }
         switch (moby->state) {
         case 0: {
             FastVecAdd(pos, moby->position, vars);
-            make_hit_descriptor(&packet, moby, 3, *(float *)(vars + 0x14), vars);
+            make_hit_descriptor(&packet, moby, 3, vars->unk_14, vars);
             packet.id = (u16)moby->oclass;
             if (CollLine(moby->position, pos, 0, moby, &packet) || coll_test_point(moby->position, 0, moby, 0.3f)) {
                 /* Two full copies of the response: cross-jumping merges their tails after reload,
                    and each copy's velocity pointer stays local to its block, in $s0. */
                 if (g_hit_l30_result) {
-                    if (g_hit_l30_result == *(char **)(vars + 0x10)) goto move; /* An owner hit continues normal movement. */
+                    if (g_hit_l30_result == vars->unk_10) goto move; /* An owner hit continues normal movement. */
                     qcopy(&velocity, vars);
                     FastVecScale(&velocity, &velocity, 1.5f);
                     velocity.f[2] = 1.0f;
                     velocity.f[3] = 5627.9248046875f;
-                    make_hit_descriptor(&query, moby, 0x10003, *(float *)(vars + 0x14), &velocity);
+                    make_hit_descriptor(&query, moby, 0x10003, vars->unk_14, &velocity);
                     query.active = 1;
                     query.id = (u16)moby->oclass;
                     query.kind = 0;
@@ -58,7 +68,7 @@ void UpdateMuseumProjectile(Moby *moby) {
                 FastVecScale(&velocity, &velocity, 3.0f);
                 velocity.f[2] = 1.0f;
                 velocity.f[3] = 5627.9248046875f;
-                make_hit_descriptor(&query, moby, 0x10003, *(float *)(vars + 0x14), &velocity);
+                make_hit_descriptor(&query, moby, 0x10003, vars->unk_14, &velocity);
                 query.active = 1;
                 query.id = (u16)moby->oclass;
                 query.kind = 0;

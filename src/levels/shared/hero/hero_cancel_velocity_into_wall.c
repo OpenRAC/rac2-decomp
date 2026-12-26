@@ -1,42 +1,42 @@
 #include "common.h"
+#include "structs/hero.h"
 /* Projects the horizontal velocity onto a copied direction before reducing its Z component. */
 extern float vec_length_xy(char *);
 extern float fast_arc_tan(float, float);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern void func_001290E0(int *, int *);
-extern unsigned char g_hero_state_byte_view[];
 
 /* When the hero runs into a wall, takes away the part of the hero speed that goes into it and slows the hero down a little. */
 void hero_cancel_velocity_into_wall(void)
 {
-    char *hero = (char *)g_hero_state_byte_view;
+    Hero *hero = &g_hero;
     float distance;
     float angle;
     float push_amount;
     float vector[4] __attribute__((aligned(16)));
 
-    if (*(short *)(hero + 0x34E) == 0)
+    if (hero->air_frames == 0)
         return;
-    if (!(*(float *)(hero + 0x31C) < 0.15f))
+    if (!(hero->ground_distance < 0.15f))
         return;
-    if (!(0.0f < *(float *)(hero + 0x118)))
+    if (!(0.0f < hero->motion.displacement[2]))
         return;
-    if (*(unsigned char *)(hero + 0x287) == 0)
+    if (hero->wall_hit == 0)
         return;
-    if (!(0.0f < *(float *)(hero + 0x238)))
+    if (!(0.0f < hero->wall_contact_normal[2]))
         return;
-    distance = vec_length_xy(hero + 0x230);
-    angle = fast_arc_tan(*(float *)(hero + 0x238), distance);
+    distance = vec_length_xy(hero->wall_contact_normal);
+    angle = fast_arc_tan(hero->wall_contact_normal[2], distance);
     if (!(angle >= 0.8726646900177002f))
         return;
-    qcopy(vector, hero + 0x230);
+    qcopy(vector, hero->wall_contact_normal);
     vector[2] = 0.0f;
     func_001290E0((int *)vector, (int *)vector);
-    push_amount = -*(float *)(hero + 0xF0) * vector[0] - *(float *)(hero + 0xF4) * vector[1];
+    push_amount = -hero->motion.velocity[0] * vector[0] - hero->motion.velocity[1] * vector[1];
     if (push_amount > 0.0f) {
         FastVecScale((char *)vector, (char *)vector, push_amount);
-        FastVecAdd(hero + 0xF0, hero + 0xF0, (char *)vector);
-        *(float *)(hero + 0xF8) -= 0.030000001192092896f;
+        FastVecAdd(hero->motion.velocity, hero->motion.velocity, (char *)vector);
+        hero->motion.velocity[2] -= 0.030000001192092896f;
     }
 }

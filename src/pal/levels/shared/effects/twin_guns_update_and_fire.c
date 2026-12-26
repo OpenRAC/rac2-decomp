@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
@@ -22,7 +23,6 @@ extern void vec_clear_128(void *);
 extern int slot_alloc_for_object(unsigned char *, unsigned int);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
 
-extern char *g_hero_moby[];
 extern unsigned char g_miniturret_weapon_index[];
 extern int g_megaturret_shot_value __attribute__((sda));
 extern int g_miniturret_shot_value __attribute__((sda));
@@ -34,36 +34,7 @@ typedef struct {
 } TrailEntry;
 extern TrailEntry g_weapon_l00_table[];
 
-typedef struct {
-    Quadword velocity;
-    Quadword basis[3];
-    int f40, f44, handle;
-    short f4C;
-    signed char f4E;
-    unsigned char f4F;
-    int f50;
-    int pad54;
-    float f58;
-    int pad5C;
-    int f60, f64;
-    void *owner;
-    int pad6C;
-    int f70;
-} TrailWork;
 
-typedef struct {
-    char pad00[0x10];
-    Quadword position;
-    unsigned char state;
-    char pad21[0xB];
-    float scale;
-    unsigned char alpha;
-    char pad31;
-    unsigned short drawMask;
-    unsigned short flags;
-    char pad36[0x32];
-    TrailWork *work;
-} TrailMoby;
 
 /* Fields of objects whose layouts are not identified yet. */
 #define FIELD(type, p, off) (*(type *)((char *)(p) + (off)))

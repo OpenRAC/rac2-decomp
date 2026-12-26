@@ -1,10 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SnivelakPathFollowerVars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ s32 unk_60;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ s32 unk_6C;
+} SnivelakPathFollowerVars;
+
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { Vector128 position,angles,delta; } MovingPathWorkspace;
 extern char *g_path_l16_table[];
 extern char g_str_path_missing_warning[];
-extern float g_hero_state[];
 extern void STUB_printf(const char *,...);
 extern void moby_set_state(unsigned char *,int,int);
 extern void FastVecSub(void *,void *,void *);
@@ -18,7 +28,7 @@ extern void mat_combine_and_store(void *,void *,void *,void *);
 void path_l16_follower_update(Moby *object)
 {
     MovingPathWorkspace local;
-    char *state=object->pvars;
+    SnivelakPathFollowerVars *state=object->pvars;
     char *path,*point;
     int index;
     qcopy(&local.position,object->position);
@@ -26,11 +36,11 @@ void path_l16_follower_update(Moby *object)
     switch(object->state) {
     case 0: {
         char *initialPath;
-        index=*(int *)(state+0x60);
+        index=state->unk_60;
         initialPath=g_path_l16_table[index];
         qcopy(object->position,(initialPath+0x10));
-        *(int *)(state+0x6c)=0;
-        *(float *)(state+0x68)*=0.016666668f;
+        state->unk_6C=0;
+        state->unk_68*=0.016666668f;
         if(index==-1) STUB_printf(g_str_path_missing_warning,object->oclass,object->uid);
         moby_set_state((unsigned char *)object,1,-1);
         break;
@@ -39,31 +49,31 @@ void path_l16_follower_update(Moby *object)
         if(object->unk_BC!=0) moby_set_state((unsigned char *)object,2,-1);
         break;
     case 2:
-        path=g_path_l16_table[*(int *)(state+0x60)];
-        point=path+0x20+*(int *)(state+0x6c)*0x10;
+        path=g_path_l16_table[state->unk_60];
+        point=path+0x20+state->unk_6C*0x10;
         FastVecSub(&local.delta,point,object->position);
-        vec_scale_to_length(&local.delta,&local.delta,*(float *)(state+0x68));
+        vec_scale_to_length(&local.delta,&local.delta,state->unk_68);
         FastVecAdd(object->position,object->position,&local.delta);
-        if(fast_vec_dist(object->position,path+0x20+*(int *)(state+0x6c)*0x10)<=*(float *)(state+0x68)*0.88f) (*(int *)(state+0x6c))++;
-        if(*(int *)(state+0x6c)>=*(int *)path-1) moby_set_state((unsigned char *)object,3,-1);
+        if(fast_vec_dist(object->position,path+0x20+state->unk_6C*0x10)<=state->unk_68*0.88f) (state->unk_6C)++;
+        if(state->unk_6C>=*(int *)path-1) moby_set_state((unsigned char *)object,3,-1);
         break;
     case 3:
-        if(*(int *)(state+0x64)<=object->state_time) moby_set_state((unsigned char *)object,4,-1);
+        if(state->unk_64<=object->state_time) moby_set_state((unsigned char *)object,4,-1);
         break;
     case 4:
-        path=g_path_l16_table[*(int *)(state+0x60)];
+        path=g_path_l16_table[state->unk_60];
 
-        if(g_hero_state[34]<object->position[2]) {
-            if(vec_distance_xy(object->position,g_hero_state+32)<3.0f && math_fabs(object->position[2]-g_hero_state[34])<2.5f) goto skipMovement;
+        if(g_hero.motion.pos[2]<object->position[2]) {
+            if(vec_distance_xy(object->position,((float *)&g_hero)+32)<3.0f && math_fabs(object->position[2]-g_hero.motion.pos[2])<2.5f) goto skipMovement;
         }
         {
-            FastVecSub(&local.delta,path+*(int *)(state+0x6c)*0x10,object->position);
-            vec_scale_to_length(&local.delta,&local.delta,*(float *)(state+0x68));
+            FastVecSub(&local.delta,path+state->unk_6C*0x10,object->position);
+            vec_scale_to_length(&local.delta,&local.delta,state->unk_68);
             FastVecAdd(object->position,object->position,&local.delta);
         }
         skipMovement:
-        if(fast_vec_dist(object->position,path+*(int *)(state+0x6c)*0x10)<=*(float *)(state+0x68)*0.88f) (*(int *)(state+0x6c))--;
-        if(*(int *)(state+0x6c)<=0) {
+        if(fast_vec_dist(object->position,path+state->unk_6C*0x10)<=state->unk_68*0.88f) (state->unk_6C)--;
+        if(state->unk_6C<=0) {
             object->unk_BC=0;
             moby_set_state((unsigned char *)object,1,-1);
         }
@@ -71,5 +81,5 @@ void path_l16_follower_update(Moby *object)
     }
     ((s16)object->state_time)++;
     FastVecSub(&local.delta,object->position,&local.position);
-    mat_combine_and_store(state+0x20,&local.delta,&local.angles,object->rot);
+    mat_combine_and_store((char *)state+0x20,&local.delta,&local.angles,object->rot);
 }

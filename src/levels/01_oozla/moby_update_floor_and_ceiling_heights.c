@@ -1,9 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; TI128 q[0x260]; } Hero;
-extern char g_hero_position[];
 
 typedef struct {
     u8 pad00[0x10];
@@ -42,6 +41,6 @@ void moby_update_floor_and_ceiling_heights(Ent *moby)
     }
     if (mount->f224 < mount->f27C) mount->f224 = mount->f27C;
     top = mount->f224 + 1.7f;
-    hero_top = ((Hero *)g_hero_position)->f[8 / 4] + 0.1f;
+    hero_top = g_hero.motion.pos[2] + 0.1f;
     mount->f228 = top > hero_top ? top : hero_top;
 }

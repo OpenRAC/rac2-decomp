@@ -1,6 +1,25 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/blade_ball.h"
+#include "pvars/flamethrower_robot.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MessageSequenceVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s32 cuboid_index;
+} MessageSequenceVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarBeamEmitterVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ s32 sound;
+} MaktarBeamEmitterVars;
 
 extern void object_reset_type_and_free(void);
 extern void moby_set_state();
@@ -73,7 +92,7 @@ extern void func_002B60B0_1(void *, float, float, float, float);
    five-argument prototype. */
 /* Common per-frame work for the flamethrower robot: sets its starting values on the first frame, makes it glow when the player is close and checks what hit it. */
 void flamethrower_robot_update_common(Moby *moby) {
-    u8 *vars = moby->pvars;
+    FlamethrowerRobotVars *vars = moby->pvars;
     float matrix[16];
     float turnRate;
     u8 *glowPoint;
@@ -82,30 +101,30 @@ void flamethrower_robot_update_common(Moby *moby) {
     short hitClass;
 
     if (moby->state == 0) {
-        *(u8 **)(vars + 0x18) = vars + 0x100;
-        vars[0x48] = FloatToInt(15.0f);
-        vars[0x4A] = FloatToInt(12.0f);
+        vars->unk_18 = &vars->unk_100;
+        ((u8 *)vars)[0x48] = FloatToInt(15.0f);
+        ((u8 *)vars)[0x4A] = FloatToInt(12.0f);
         turnRate = math_random_float_range(15.0f, 40.0f) * 0.01745329424738884f;
         if (math_random_int_below(2) != 0)
             turnRate = -turnRate;
-        *(float *)(vars + 0x2D8) = turnRate;
+        vars->unk_2D8 = turnRate;
         if (math_random_int_below(2) == 1)
             moby->flags = moby->flags | 0x8000;
-        vars[0x60] = 8;
-        *(float *)(vars + 0x80) = 0.5f;
-        *(float *)(vars + 0x84) = 0.5f;
-        *(float *)(vars + 0x8C) = 0.4f;
-        *(int *)(vars + 0x98) = 4;
-        *(float *)(vars + 0x100) = 0.8f;
-        *(float *)(vars + 0x104) = 0.5f;
-        *(float *)(vars + 0x108) = 0.4f;
-        *(float *)(vars + 0x10C) = 0.4f;
-        *(float *)(vars + 0x110) = 1.5707965f;
-        *(float *)(vars + 0x130) = 0.52359885f;
-        *(float *)(vars + 0x12C) = 0.0055555557f;
+        ((u8 *)vars)[0x60] = 8;
+        vars->unk_80 = 0.5f;
+        vars->unk_84 = 0.5f;
+        vars->unk_8C = 0.4f;
+        vars->unk_98 = 4;
+        vars->unk_100 = 0.8f;
+        vars->unk_104 = 0.5f;
+        vars->unk_108 = 0.4f;
+        vars->unk_10C = 0.4f;
+        vars->unk_110 = 1.5707965f;
+        vars->unk_130 = 0.52359885f;
+        vars->unk_12C = 0.0055555557f;
         func_002B60B0_1(moby, 0.004444444552063942f, 0.13333334028720856f,
                         0.0011635529808700085f, 0.10471977293491364f);
-        vars[0x28] = 3;
+        ((u8 *)vars)[0x28] = 3;
         flamethrower_robot_knock_out(moby);
     }
     if (moby->in_view != 0) {
@@ -114,13 +133,13 @@ void flamethrower_robot_update_common(Moby *moby) {
             moby->shadow_range = 0x16;
         }
     }
-    moby_transform_joint_to_world(moby, 1, vars + 0x290);
-    glowPoint = vars + 0x2B0;
-    moby_transform_joint_to_world(moby, 2, vars + 0x2A0);
+    moby_transform_joint_to_world(moby, 1, (u8 *)vars + 0x290);
+    glowPoint = &vars->unk_2B0;
+    moby_transform_joint_to_world(moby, 2, (u8 *)vars + 0x2A0);
     moby_transform_joint_point(moby, 3, matrix);
     vec_clear_128(glowPoint);
-    *(float *)(vars + 0x2B0) = 0.25f;
-    *(int *)(vars + 0x2B8) = 0;
+    vars->unk_2B0 = 0.25f;
+    vars->unk_2B8 = 0;
     transform_vector(glowPoint, glowPoint, matrix);
     FastVecAdd(glowPoint, glowPoint, matrix + 12);
     if (moby->in_view != 0 && moby->state >= 3) {
@@ -133,14 +152,14 @@ void flamethrower_robot_update_common(Moby *moby) {
                     *(int *)(hitRecord + 0x2C) = 0;
             }
         }
-        if (moby_apply_damage_to_object(moby, vars + 0x50, 0) == 5) {
-            *(int *)(vars + 0xE0) = 0;
-            *(float *)(vars + 0xE4) = 0.8377582f;
+        if (moby_apply_damage_to_object(moby, &vars->unk_50, 0) == 5) {
+            vars->unk_E0 = 0;
+            vars->unk_E4 = 0.8377582f;
         }
-        if (moby->state >= 2 && vars[0x2E] == 2)
+        if (moby->state >= 2 && vars->unk_2E == 2)
             flamethrower_robot_knock_out(moby);
-        *(s16 *)(vars + 0x2E0) = weapon_select_aim_target(moby, *(u32 *)(vars + 0x2DC), 100.0f, 100.0f, 0, 0);
-        *(int *)(vars + 0x2D4) = *(int *)(vars + 0x200);
+        vars->unk_2E0 = weapon_select_aim_target(moby, vars->unk_2DC, 100.0f, 100.0f, 0, 0);
+        *(int *)&vars->unk_2D4 = vars->unk_200;
     }
 }
 
@@ -170,47 +189,47 @@ void flamethrower_robot_draw_glow_trails(Moby *moby) {
 /* brings the actor into its armed state */
 /* Wakes the robot up: restores its health and puts it in its active state. */
 void flamethrower_robot_wake(Moby *moby, int alertDelay) {
-    u8 *vars = moby->pvars;
+    FlamethrowerRobotVars *vars = moby->pvars;
     int one = 1;
     u32 flags;
 
-    *(float *)(vars + 0x20) = (float)*(s16 *)(vars + 0x24);
-    *(u16 *)(vars + 0x2E2) = one;
+    vars->unk_20 = (float)vars->unk_24;
+    vars->unk_2E2 = one;
     moby_set_controller_speed_limits(moby, 0.004444444552063942f, 0.13333334028720856f,
                   0.0011635529808700085f, 0.10471977293491364f);
     moby_set_state(moby, 3, 1);
     if (moby->next_seq != 2)
         anim_start_blended(moby, 2, 0, 0);
-    moby->collision = *(u32 *)((u32)moby->pclass + 0x10);
-    *(u8 *)(vars + 0x6A) = 0;
-    *(u8 *)(vars + 0x2E) = one;
+    moby->collision = *(u32 *)((u32)((u8 *)moby->pclass) + 0x10);
+    vars->unk_6A = 0;
+    vars->unk_2E = one;
     moby->in_view = one;
     flags = moby->flags;
     moby->unk_7F = 0;
     moby->flags = (flags | 0x1000) & 0xFFB8;
-    *(u16 *)(vars + 0x2E8) = alertDelay;
-    *(u16 *)(vars + 0x88) = 0;
-    if (*(s16 *)(vars + 0x50) != 0) {
-        *(u16 *)(vars + 0x50) = 0;
-        set_moby_color(moby, *(u8 *)(vars + 0x54), *(u8 *)(vars + 0x55), *(u8 *)(vars + 0x56));
-        *(u16 *)(vars + 0x52) = one;
+    vars->alert_delay = alertDelay;
+    vars->unk_88 = 0;
+    if (vars->unk_50 != 0) {
+        vars->unk_50 = 0;
+        set_moby_color(moby, vars->unk_54, vars->unk_55, vars->unk_56);
+        vars->unk_52 = one;
     }
 }
 
 /* arms the actor: its two effect tracks, then the shared state resets */
 /* Knocks the robot out: plays the blast effect and sound, then puts it back in its idle state. */
 void flamethrower_robot_knock_out(Moby *moby) {
-    u8 *vars = moby->pvars;
+    FlamethrowerRobotVars *vars = moby->pvars;
     float burstVelocity[3];
 
-    *(u16 *)(vars + 0x2E2) = 0;
-    *(u32 *)(vars + 0x2D4) = 0;
+    vars->unk_2E2 = 0;
+    *(u32 *)&vars->unk_2D4 = 0;
     if (moby->in_view) {
         SpawnExplosion(moby->position, 0, 5, 5, 0x19, 0x14, 0xA, 1, 0.5f, 0.0f,
                       1, 0, 0, 0);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
         vec_random_direction(burstVelocity, 0.083333335816860199f, 0.11666667461395264f);
-        FastVecAdd(burstVelocity, burstVelocity, vars + 0xD0);
+        FastVecAdd(burstVelocity, burstVelocity, vars->unk_D0);
         part_spawn_masked_debris(moby, 0xFF, burstVelocity, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     anim_start_blended(moby, 0, 0, 3);
@@ -227,10 +246,10 @@ void flamethrower_robot_knock_out(Moby *moby) {
 /* records the actor's two shot counters, then arms it */
 /* Remembers what the robot was doing, then makes it turn around. */
 void flamethrower_robot_save_state_turn(Moby *moby) {
-    u8 *vars = moby->pvars;
+    FlamethrowerRobotVars *vars = moby->pvars;
 
-    *(u16 *)(vars + 0x2E4) = moby->state;
-    *(u16 *)(vars + 0x2E6) = moby->behavior;
+    vars->unk_2E4 = moby->state;
+    vars->unk_2E6 = moby->behavior;
     func_31E6A0(moby, 6, 3);
 }
 
@@ -241,17 +260,17 @@ void flamethrower_robot_save_state_turn(Moby *moby) {
 /* steps the actor's state machine, then raises its counter */
 /* Updates the blade ball's hit reaction and counts up its frame timer. */
 void blade_ball_update_hit_reaction(Moby *moby) {
-    u8 *vars = moby->pvars;
+    BladeBallVars *vars = moby->pvars;
 
-    gfx_update_color_fade(moby, vars + 0x50);
-    if (*(s16 *)(vars + 0x50) == 0) {
-        if (*(u32 *)(vars + 0x1AC) == 0) {
-            set_moby_color(moby, *(u32 *)(vars + 0x1A0), *(u32 *)(vars + 0x1A4),
-                          *(u32 *)(vars + 0x1A8));
-            *(u32 *)(vars + 0x1AC) = 1;
+    gfx_update_color_fade(moby, &vars->unk_50);
+    if (vars->unk_50 == 0) {
+        if (vars->unk_1AC == 0) {
+            set_moby_color(moby, vars->unk_1A0, vars->unk_1A4,
+                          vars->unk_1A8);
+            vars->unk_1AC = 1;
         }
     } else {
-        *(u32 *)(vars + 0x1AC) = 0;
+        vars->unk_1AC = 0;
     }
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
@@ -263,24 +282,24 @@ void blade_ball_update_hit_reaction(Moby *moby) {
    picks one of two states by the word at +0x180. */
 /* Checks whether the blade ball may chase its target. If not, it goes back to patrolling. */
 void blade_ball_update_targeting(Moby *moby) {
-    u8 *vars = moby->pvars;
+    BladeBallVars *vars = moby->pvars;
 
     if (moby->state < 4) {
-        *(u16 *)(vars + 0x1B8) = 0;
-        *(s32 *)(vars + 0x184) = 0;
+        vars->unk_1B8 = 0;
+        *(s32 *)&vars->unk_184 = 0;
     } else {
-        if (*(s16 *)(vars + 0x1B8) == 1) {
-            *(s16 *)(vars + 0x1B6) = weapon_select_aim_target(moby, *(u32 *)(vars + 0x1B0), 100.0f, 100.0f, 0, 0);
-            *(s32 *)(vars + 0x184) = *(s32 *)(vars + 0x160);
+        if ((s16)vars->unk_1B8 == 1) {
+            vars->unk_1B6 = weapon_select_aim_target(moby, vars->unk_1B0, 100.0f, 100.0f, 0, 0);
+            *(s32 *)&vars->unk_184 = vars->unk_160;
         } else {
             if (moby->in_view != 0 && arena_take_enemy_quota(moby->parent, moby->oclass) != 0) {
-                *(u16 *)(vars + 0x1B8) = 1;
-                *(s16 *)(vars + 0x1B6) = weapon_select_aim_target(moby, *(u32 *)(vars + 0x1B0), 100.0f, 100.0f, 0, 0);
-                *(s32 *)(vars + 0x184) = *(s32 *)(vars + 0x160);
+                vars->unk_1B8 = 1;
+                vars->unk_1B6 = weapon_select_aim_target(moby, vars->unk_1B0, 100.0f, 100.0f, 0, 0);
+                *(s32 *)&vars->unk_184 = vars->unk_160;
             } else {
-                *(u16 *)(vars + 0x1B8) = 0;
+                vars->unk_1B8 = 0;
                 if (moby->state == 0xB || moby->state == 8) {
-                    if (*(s32 *)(vars + 0x180) != -1)
+                    if (vars->unk_180 != -1)
                         moby_set_state(moby, 7, 3);
                     else
                         moby_set_state(moby, 5, 2);
@@ -293,27 +312,27 @@ void blade_ball_update_targeting(Moby *moby) {
 /* resets the actor's aim: three records and the two shared limits */
 /* Wakes the blade ball up: restores its health and puts it in its active state. */
 void blade_ball_wake(Moby *moby, int alertDelay) {
-    u8 *vars = moby->pvars;
+    BladeBallVars *vars = moby->pvars;
 
-    *(u16 *)(vars + 0x1B8) = 0;
-    *(float *)(vars + 0x20) = (float)*(s16 *)(vars + 0x24);
+    vars->unk_1B8 = 0;
+    vars->unk_20 = (float)vars->unk_24;
     moby_set_state(moby, 3, 1);
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 10);
-    moby->collision = *(u32 *)((u32)moby->pclass + 0x10);
-    *(u8 *)(vars + 0x2E) = 1;
+    moby->collision = *(u32 *)((u32)((u8 *)moby->pclass) + 0x10);
+    vars->unk_2E = 1;
     moby->unk_7F = 0;
     moby->in_view = 1;
     moby->flags = (moby->flags | 0x1000) & 0xFFB8;
-    *(float *)(vars + 0x18C) = math_random_float_range(0.0f, 90.0f) * 0.01745329424738884f;
-    *(u16 *)(vars + 0x1BA) = alertDelay;
-    *(u16 *)(vars + 0x3C) = 0;
-    *(u32 *)(vars + 0x38) = 0;
-    if (*(s16 *)(vars + 0x50) != 0) {
-        *(u16 *)(vars + 0x50) = 0;
-        set_moby_color(moby, *(u32 *)(vars + 0x1A0), *(u32 *)(vars + 0x1A4),
-                      *(u32 *)(vars + 0x1A8));
-        *(u16 *)(vars + 0x52) = 1;
+    vars->unk_18C = math_random_float_range(0.0f, 90.0f) * 0.01745329424738884f;
+    vars->alert_delay = alertDelay;
+    vars->unk_3C = 0;
+    vars->unk_38 = 0;
+    if (vars->unk_50 != 0) {
+        vars->unk_50 = 0;
+        set_moby_color(moby, vars->unk_1A0, vars->unk_1A4,
+                      vars->unk_1A8);
+        vars->unk_52 = 1;
     }
 }
 
@@ -322,8 +341,8 @@ void blade_ball_wake(Moby *moby, int alertDelay) {
    is shown (+0x31), then clears the state and the shared fields as func_L02_0040B980 does. */
 /* Blows up the blade ball: stops its sound, plays the blast effect and puts it back in its idle state. */
 void blade_ball_explode(Moby *moby) {
-    u8 *vars = moby->pvars;
-    s32 slot = *(s32 *)(vars + 0x19C);
+    BladeBallVars *vars = moby->pvars;
+    s32 slot = vars->slot;
 
     if (slot != -1) {
         u8 *soundRecord = (u8 *)g_sound_l02_record_table + slot * 0x70;
@@ -331,17 +350,17 @@ void blade_ball_explode(Moby *moby) {
         if (*(u8 **)(soundRecord + 0x88) == moby && soundRecord[0x74] != 0)
             snd_stop_voice(slot);
     }
-    *(s32 *)(vars + 0x19C) = -1;
-    if (*(s16 *)(vars + 0x1B8) == 1) {
-        *(u16 *)(vars + 0x1B8) = 0;
+    vars->slot = -1;
+    if ((s16)vars->unk_1B8 == 1) {
+        vars->unk_1B8 = 0;
         IncrementMaktarTypeCounter(moby->parent, moby->oclass);
     }
     if (moby->in_view != 0) {
         SpawnExplosion(moby->position, 0, 0xA, 0x1E, 0, 0xA, 0x2D, 1, 0.3f, 0.0f, 0, 0, 0, 0);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
     }
-    *(u16 *)(vars + 0x1B8) = 0;
-    *(s32 *)(vars + 0x184) = 0;
+    vars->unk_1B8 = 0;
+    *(s32 *)&vars->unk_184 = 0;
     anim_start_blended(moby, 0, 0, 3);
     func_002A05A8(moby);
     moby_set_state(moby, 1, 0);
@@ -355,7 +374,6 @@ void blade_ball_explode(Moby *moby) {
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
-extern char g_hero_position[];
 extern int IsPointInCuboid(void *, int);
 extern s32 req_push_queue(u8 *, s32);
 extern s32 req_launch_queued(u8 *);
@@ -372,7 +390,7 @@ extern void DeleteMoby(u8 *);
    func_002A7750 with 3, unless func_002F5D10 answers yes. */
 /* Waits for the player to reach a certain point, then plays a short series of messages once. */
 void message_sequence_update(Moby *moby) {
-    u8 *state = moby->pvars;
+    MessageSequenceVars *state = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -383,7 +401,7 @@ void message_sequence_update(Moby *moby) {
         break;
     case 1:
         if (g_unlock_flag_c == 0 && g_message_sequence_flags[4] == 0 &&
-            IsPointInCuboid(g_hero_position, *(s32 *)(state + 0xC)) != 0 &&
+            IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0 &&
             req_push_queue(g_message_queue, 0x2D) != 0) {
             req_push_queue(g_message_queue, 3);
             req_push_queue(g_message_queue, 0x2E);
@@ -435,7 +453,7 @@ extern void DrawWavyBeamToTarget(u8 *);
    from the one in the state-2 arm (retail keeps them in different registers). */
 /* A floating object that bobs up and down and draws a wavy beam to another object. It stops when something of a certain kind touches it. */
 void beam_emitter_update(Moby *moby) {
-    u8 *vars = moby->pvars;
+    MaktarBeamEmitterVars *vars = moby->pvars;
     u8 *hitRecord;
     u8 *hitOwner;
     s32 slot;
@@ -447,31 +465,31 @@ void beam_emitter_update(Moby *moby) {
             DeleteMoby(moby);
             return;
         }
-        moby->scale = *(float *)(moby->pclass + 0x24) * 2.0f;
+        moby->scale = moby->pclass->scale * 2.0f;
         if (math_random_int_below(2))
             moby->flags |= 0x8000;
         else
             moby->flags &= 0x7FFF;
         moby_set_state(moby, 1, -1);
-        *(float *)(vars + 8) = moby->position[2];
-        *(float *)(vars + 4) = math_random_angle();
-        *(float *)(vars + 0x14) = math_random_angle();
+        vars->unk_08 = moby->position[2];
+        vars->unk_04 = math_random_angle();
+        vars->unk_14 = math_random_angle();
         break;
     case 1:
         if (moby->in_view != 0)
             part_throw_front_sparks(moby);
         {
-            u8 *soundRecord = (u8 *)g_sound_l02_record_table + *(s32 *)(vars + 0x18) * 0x70;
+            u8 *soundRecord = (u8 *)g_sound_l02_record_table + vars->sound * 0x70;
 
             if (*(u8 **)(soundRecord + 0x88) != moby || soundRecord[0x74] == 0)
-                *(s32 *)(vars + 0x18) = PlayMobySound(0, 4, moby);
+                vars->sound = PlayMobySound(0, 4, moby);
         }
         value = vec_distance_xy(moby->position, g_camera_l02_position);
         if (value > 64.0f)
-            ApproachValue((float *)(vars + 0xC), 0.0f, 0.016666668f);
+            ApproachValue(&vars->unk_0C, 0.0f, 0.016666668f);
         else
-            ApproachValue((float *)(vars + 0xC), 1.0f, 0.016666668f);
-        if (*(float *)(vars + 0xC) != 0.0f)
+            ApproachValue(&vars->unk_0C, 1.0f, 0.016666668f);
+        if (vars->unk_0C != 0.0f)
             gfx_add_draw_callback_first((void *)DrawWavyBeamToTarget, moby);
         hitRecord = moby_get_hit(moby, 0x10000, 0);
         if (hitRecord != 0) {
@@ -482,14 +500,14 @@ void beam_emitter_update(Moby *moby) {
                 moby_set_state(moby, 2, -1);
                 moby->flags = (moby->flags | 0x41) & 0xEFFF;
                 moby->collision = 0;
-                slot = *(s32 *)(vars + 0x18);
+                slot = vars->sound;
                 if (slot != -1) {
                     u8 *heldRecord = (u8 *)g_sound_l02_record_table + slot * 0x70;
 
                     if (*(u8 **)(heldRecord + 0x88) == moby && heldRecord[0x74] != 0)
                         snd_stop_voice(slot);
                 }
-                *(s32 *)(vars + 0x18) = -1;
+                vars->sound = -1;
             }
         }
         moby->hit_slot = 0xFF;
@@ -497,15 +515,15 @@ void beam_emitter_update(Moby *moby) {
     case 2:
         break;
     }
-    *(float *)(vars + 4) = FastAddRotations(*(float *)(vars + 4), 0.05817765f);
-    *(float *)(vars + 0x14) = FastAddRotations(*(float *)(vars + 0x14), -0.10471977f);
-    moby->position[2] = FastSin(*(float *)(vars + 4)) * 0.5f + *(float *)(vars + 8);
-    value = *(float *)(vars + 0x10) + -0.06666667f;
-    *(float *)(vars + 0x10) = value;
+    vars->unk_04 = FastAddRotations(vars->unk_04, 0.05817765f);
+    vars->unk_14 = FastAddRotations(vars->unk_14, -0.10471977f);
+    moby->position[2] = FastSin(vars->unk_04) * 0.5f + vars->unk_08;
+    value = vars->unk_10 + -0.06666667f;
+    vars->unk_10 = value;
     if (value > 1.0f)
-        *(float *)(vars + 0x10) = value - 1.0f;
+        vars->unk_10 = value - 1.0f;
     else if (value < -1.0f)
-        *(float *)(vars + 0x10) = value + 1.0f;
+        vars->unk_10 = value + 1.0f;
 }
 
 /* The effect's tuning, four resident tables copied onto the stack: the spread and fall speed of
@@ -614,13 +632,13 @@ void part_throw_spark_burst(u8 *moby, float lo, float hi) {
     } while (--i >= 0);
 }
 
-struct Pair {
+typedef struct Pair {
     float a;
     float b;
-};
+} Pair;
 
-extern const struct Pair g_spark_pod_sizes_a;
-extern const struct Pair g_spark_pod_sizes_b;
+extern const Pair g_spark_pod_sizes_a;
+extern const Pair g_spark_pod_sizes_b;
 extern const TI128 g_spark_pod_colors[2];
 extern s32 g_hovering_object_count __attribute__((sda));
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, unsigned char, s32);
@@ -633,8 +651,8 @@ extern void part_throw_spark_fan(u8 *, float, float);
 /* A small object that waits to be hit. When it is hit it bursts with a flash and sparks, and then goes away. */
 void spark_pod_update(Moby *moby) {
     u8 *state = moby->pvars;
-    struct Pair sizesA = g_spark_pod_sizes_a;
-    struct Pair sizesB = g_spark_pod_sizes_b;
+    Pair sizesA = g_spark_pod_sizes_a;
+    Pair sizesB = g_spark_pod_sizes_b;
     TI128 colors[2];
     float localOffset[4] __attribute__((aligned(16)));
     float flashPoint[4] __attribute__((aligned(16)));

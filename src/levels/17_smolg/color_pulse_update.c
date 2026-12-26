@@ -1,6 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ClaimNearestObjectSlotVars {
+    /* 0x00 */ u8 pad_00[0x240];
+    /* 0x240 */ f32 unk_240[4];
+    /* 0x250 */ u8 pad_250[0x4D0];
+    /* 0x720 */ s32 *unk_720;
+    /* 0x724 */ u8 pad_724[0x24];
+    /* 0x748 */ s32 *unk_748;
+    /* 0x74C */ void *nearest;
+} ClaimNearestObjectSlotVars;
 
 extern s32 g_path_l17_table[];
 
@@ -74,16 +85,7 @@ s32 coll_is_point_inside_bounds(u8 *moby, TI128 *point, f32 limit_y, f32 limit_x
     return 0;
 }
 
-typedef struct {
-    u8 pad00[0x80];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad8C[0x340 - 0x8C];
-    s32 w340;
-} L17Player;
 
-extern L17Player g_hero_state;
 extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
 extern f32 fast_arc_tan(f32, f32);
 extern f32 FastDiffRots(f32, f32);
@@ -109,26 +111,26 @@ void fan_l17_update(Moby *moby)
     case 1:
         break;
     case 2:
-        if (!(g_hero_state.z < moby->position[2])) {
+        if (!(g_hero.motion.pos[2] < moby->position[2])) {
             break;
         }
         if (!(FastDiffRots(moby->rot[2],
-                          fast_arc_tan(g_hero_state.x - moby->position[0],
-                                      g_hero_state.y - moby->position[1])) < 1.5707965f)) {
+                          fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
+                                      g_hero.motion.pos[1] - moby->position[1])) < 1.5707965f)) {
             break;
         }
-        if (g_hero_state.w340 != 0) {
+        if (g_hero.grounded_frames != 0) {
             break;
         }
         moby->state = 3;
         vars[3] = 0;
         /* fall through */
     case 3:
-        if (g_hero_state.w340 != 0) {
+        if (g_hero.grounded_frames != 0) {
             moby->state = 1;
             break;
         }
-        here = *(TI128 *)&g_hero_state.x;
+        here = *(TI128 *)&g_hero.motion;
         if (coll_is_point_inside_bounds(moby, &here, 60.0f, 2.5f)) {
             ApproachValue(vars + 3, vars[2] * (1.0f / 60.0f), vars[2] * 0.0011111112544313073f);
         } else {
@@ -137,12 +139,12 @@ void fan_l17_update(Moby *moby)
         dir[0] = FastCos(moby->rot[2]) * vars[3];
         dir[1] = FastSin(moby->rot[2]) * vars[3];
         dir[2] = 0;
-        add_vectors(&here, (u8 *)&g_hero_state + 0x100, dir);
+        add_vectors(&here, g_hero.motion.platform_delta, dir);
         break;
     }
     if (moby->state != 3) {
-        if (moby->position[2] <= g_hero_state.z) {
-            *(TI128 *)dir = *(TI128 *)&g_hero_state.x;
+        if (moby->position[2] <= g_hero.motion.pos[2]) {
+            *(TI128 *)dir = *(TI128 *)&g_hero.motion;
             if (coll_is_point_inside_bounds(moby, (TI128 *)dir, vars[0], vars[1])) {
                 moby->state = 2;
                 return;
@@ -222,38 +224,38 @@ int ClaimNearestObjectSlot(Moby *object)
 {
     char *base = (char *)g_moby_l17_pool;
     int index = ((char *)object - base) >> 8;
-    char *state = object->pvars;
+    ClaimNearestObjectSlotVars *state = object->pvars;
     int other;
     char *target;
     float *nearest;
     float *best;
     float distance;
 
-    if (object->group == 0xFF)
+    if (object->group == MOBY_NO_GROUP)
         return 1;
-    other = **(int **)(state + 0x720);
+    other = *((int *)state->unk_720);
     if (other == -1 || (target = base + (other << 8)) == 0
         || *(u8 *)(target + 0x20) == 0xFE || *(u8 *)(target + 0x20) == 0xFD) {
-        **(int **)(state + 0x720) = index;
-        **(int **)(state + 0x748) = 1;
-        nearest = *(float **)(state + 0x74C);
-        *nearest = fast_vec_dist(object->position, state + 0x240);
+        *state->unk_720 = index;
+        *state->unk_748 = 1;
+        nearest = state->nearest;
+        *nearest = fast_vec_dist(object->position, state->unk_240);
         return 0;
     }
-    if (**(int **)(state + 0x748) == 1) {
+    if (*((int *)state->unk_748) == 1) {
         if (index == other) {
-            **(int **)(state + 0x748) = 2;
+            *state->unk_748 = 2;
             return 1;
         }
-        distance = fast_vec_dist(object->position, state + 0x240);
-        best = *(float **)(state + 0x74C);
+        distance = fast_vec_dist(object->position, state->unk_240);
+        best = state->nearest;
         if (distance < *best) {
-            **(int **)(state + 0x720) = index;
+            *state->unk_720 = index;
             *best = distance;
             return 0;
         }
     }
-    if (**(int **)(state + 0x748) == 2 && **(int **)(state + 0x720) == index)
+    if (*((int *)state->unk_748) == 2 && *((int *)state->unk_720) == index)
         return 1;
     return 0;
 }
@@ -315,7 +317,6 @@ extern int g_current_map_index SDATA(D_001A79F0);
 typedef struct { unsigned char pad[0x20]; unsigned char state; unsigned char rest[0xDF]; } Entity;
 extern Entity *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
 extern Entity *entity_base_gp SDATA(D_L17_001B2C1C);
-extern char g_hero_position[];
 extern float FastAddRotations(float,float), math_random_float_range(float,float), math_random_angle(void), math_random_signed_float_range(float,float);
 extern int math_random_int_below(int);
 extern void vec_build_spherical_offset(void *,float,float,float);
@@ -361,7 +362,7 @@ void UpdateProximityPickup(Moby *moby)
                 part_spawn_ground_effect(pos,3,0x208020ff,0,sign,vel,size*0.1f,size,0.006f,0);
                 part_spawn_ground_effect(pos,3,0x20ffffff,1,-sign,vel,size*0.03f,size*0.3f,0.006f,0);
             } while(--pass>=0);
-            if(vec_distance_xy(position,g_hero_position)<1.5f) {
+            if(vec_distance_xy(position,g_hero.motion.pos)<1.5f) {
                 unsigned short pickupId;
                 unsigned char *counter;
                 g_grulch_reachable_flag=1;

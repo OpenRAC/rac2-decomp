@@ -37,7 +37,7 @@ char *homing_l20_shot_spawn_pal(char *template, char *position, char *direction,
         dst = homing_shot->position;
         qcopy(dst, position);
         homing_shot->scale =
-            *(float *)((u32)homing_shot->pclass + 0x24) * g_homing_shot_speed_scale;
+            *(float *)((u32)((u8 *)homing_shot->pclass) + 0x24) * g_homing_shot_speed_scale;
         state = homing_shot->pvars;
         qcopy(state, direction);
         *(float *)(state + 0x20) = speed;

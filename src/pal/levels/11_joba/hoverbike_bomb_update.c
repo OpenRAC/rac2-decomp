@@ -4,6 +4,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct HoverbikeBombVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+} HoverbikeBombVars;
+
 extern f32 g_bomb_fall_rate __attribute__((sda));
 extern f32 g_bomb_velocity_scale __attribute__((sda));
 extern f32 g_bomb_explosion_size __attribute__((sda));
@@ -21,14 +28,14 @@ extern void moby_set_state(void *, int, int);
    after 0x65 frames. */
 void hoverbike_bomb_update_pal(Moby *moby) {
     u8 vec[16] __attribute__((aligned(16)));
-    u8 *vars = moby->pvars;
+    HoverbikeBombVars *vars = moby->pvars;
     s32 flag = 0;
     u8 state = moby->state;
 
     switch (state) {
     case 0:
         FastVecAdd(vec, moby->position, vars);
-        *(f32 *)(vars + 8) = *(f32 *)(vars + 8) - *(f32 *)(vars + 0xC);
+        vars->unk_08 = vars->unk_08 - vars->unk_0C;
         if (CollLine(moby->position, vec, 2, 0, 0) != 0) {
             qcopy(moby->position, g_aim_position);
             moby->position[2] = moby->position[2] + g_bomb_fall_rate * g_bomb_velocity_scale;

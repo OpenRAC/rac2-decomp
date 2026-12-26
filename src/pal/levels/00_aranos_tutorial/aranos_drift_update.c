@@ -4,6 +4,15 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RandomTurnerUpdateVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ s32 timer;
+} RandomTurnerUpdateVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union {
     Quad q;
@@ -42,7 +51,6 @@ typedef struct AranosMoby {
     Vec rotation;
 } AranosMoby;
 extern AranosMoby *cam_moby_create(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
-extern char g_hero_position[];
 extern int IsPointInCuboid(char *, unsigned int);
 extern void DeleteMoby(void *);
 extern int PlayMobySound(int, int, void *);
@@ -65,7 +73,7 @@ void aranos_drift_update_pal(AranosMoby *obj) {
 
     ctx = obj->ctx;
     if (obj->state == 0) {
-        result = IsPointInCuboid(g_hero_position, ctx->flag);
+        result = IsPointInCuboid(&g_hero.motion, ctx->flag);
         if (result != 0) {
             obj->state = 1;
             ctx->frames = 0;
@@ -96,14 +104,14 @@ extern float math_spring_float_to_goal(float *, float *, float, float, float, fl
 
 /* Slowly turns the object to random angles and pauses between turns (PAL copy). */
 void random_turner_update_pal(Moby *obj) {
-    char *ctx;
+    RandomTurnerUpdateVars *ctx;
     float limit;
     ctx = obj->pvars;
     if (obj->state == 0) {
-        *(float *)(ctx + 8) = math_random_signed_float_range(5.0f, 15.0f);
+        ctx->unk_08 = math_random_signed_float_range(5.0f, 15.0f);
         obj->state = 1;
-        *(int *)(ctx + 0x0C) = math_random_int_range(0x3C, 0x78);
-        limit = *(float *)(ctx + 8) * 0.017453294f;
+        ctx->timer = math_random_int_range(0x3C, 0x78);
+        limit = ctx->unk_08 * 0.017453294f;
         if (obj->rot[0] < limit) {
             PlayMobySound(0, 0, obj);
         } else {
@@ -111,13 +119,13 @@ void random_turner_update_pal(Moby *obj) {
         }
     }
     if (obj->state != 1) return;
-    limit = *(float *)(ctx + 8) * 0.017453294f;
+    limit = ctx->unk_08 * 0.017453294f;
     math_spring_float_to_goal(obj->rot, (float *)ctx, limit,
         0.0010471977f, 0.0010471977f, 0.0052359886f);
     euler_rotation_basis(obj->rot_rows, obj->rot);
-    if (fast_dec_word_timer(ctx + 0x0C) != 0) {
+    if (fast_dec_word_timer((char *)ctx + 0x0C) != 0) {
         obj->state = 0;
-    } else if (obj->rot[0] == *(float *)(ctx + 8) * 0.017453294f) {
+    } else if (obj->rot[0] == ctx->unk_08 * 0.017453294f) {
         obj->state = 0;
     }
 }

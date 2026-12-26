@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw17Vars {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ u8 pad_10[0x24];
+    /* 0x34 */ s32 unk_34;
+} GfxDraw17Vars;
+
 /* func_PAL_L06_004046D8, the PAL copy of func_L06_004009B8: the same C, where the
  * 60 Hz divisor D_L06_001AFF20 * 60.0f becomes (ref * 300.0f + 2.0f) / 6, ref being
  * this function's own 0.45f: a different variable from the 0.45f that
@@ -10,8 +20,6 @@
  * Corresponds to RAC1 render_data_processor_linked_effect; the packet layout,
  * loop lifetimes and matrix copies follow the measured RAC2 body.
  */
-#define RI(p,o) (*(s32 *)((char *)(p)+(o)))
-#define RF(p,o) (*(float *)((char *)(p)+(o)))
 typedef int QuadWord __attribute__((mode(TI)));
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) RenderVec;
 typedef struct { RenderVec points[4]; u32 colors[4]; float uv[4][2]; u64 r70,texture,flags,blend; } RenderQuad;
@@ -46,9 +54,9 @@ void gfx_draw_ripple_grid_pal(Moby *obj)
 {
     RenderQuad quad[2];
     RenderVec rotation[4];
-    char *data = obj->pvars;
-    char *mesh = *(char **)(g_moby_l06_table + RI(data,0xC)*256+0x68);
-    char *matrices = __builtin_alloca((u32)(RI(data,4)<<9)>>3);
+    GfxDraw17Vars *data = obj->pvars;
+    char *mesh = *(char **)(g_moby_l06_table + data->unk_0C*256+0x68);
+    char *matrices = __builtin_alloca((u32)(data->unk_04<<9)>>3);
     float fade;
     float distance;
     s32 n,uv_index,i,j,k;
@@ -69,17 +77,17 @@ void gfx_draw_ripple_grid_pal(Moby *obj)
     distance = fast_vec_dist(obj->position,g_hero_l06_position);
     if (distance>48.0f) fade=(80.0f-distance)*0.03125f;
     else fade=1.0f;
-    set_scale_matrix(rotation,RF(data,0)*0.5f);
+    set_scale_matrix(rotation,data->unk_00*0.5f);
     uv0=&quad[0].uv[0][0];
     uv1=&quad[1].uv[0][0];
     v0=uv0+1;
     v1=uv1+1;
-    for (matrix_index=0;matrix_index<RI(data,4);matrix_index++) {
+    for (matrix_index=0;matrix_index<data->unk_04;matrix_index++) {
         char *matrix=matrices+matrix_index*64;
         euler_to_matrix(matrix,obj->rot);
         multiply_matrix(matrix,matrix,rotation);
         *(QuadWord *)(matrix+0x30) = *(QuadWord *)obj->position;
-        RF(matrix,0x38)+=IntToFloat(matrix_index+1)*RF(data,8);
+        *(float *)((u8 *)matrix + 0x38)+=IntToFloat(matrix_index+1)*data->unk_08;
     }
     texture=GetEffectTextureDescriptor(14);
     blend=(u64)g_ripple_blend_a | ((u64)g_ripple_blend_b<<2);
@@ -109,19 +117,19 @@ void gfx_draw_ripple_grid_pal(Moby *obj)
             if(scroll>1.0f) scroll-=1.0f;
             next_row=j+1;
             for(uv_index=0;uv_index<4;uv_index++) {
-                float uv=g_ripple_uv_table[uv_index*2]+scroll+RF(mesh,0x12DE0);
+                float uv=g_ripple_uv_table[uv_index*2]+scroll+*(float *)((u8 *)mesh + 0x12DE0);
                 uv0[uv_index*2]=uv1[uv_index*2]=uv;
             }
-            for(n=0;n<RI(data,4);n=next) {
+            for(n=0;n<data->unk_04;n=next) {
                 s32 offset;
                 float progress;
                 float alpha;
                 s32 time;
-                order=(u8 *)data+0x10;
+                order=(char *)data+0x10;
                 group_age=i*120;
                 age_base=mesh+0x10000;
                 ages=age_base+0x2C00;
-                time=RI(ages,order[n]*4+group_age);
+                time=*(s32 *)((u8 *)ages + (order[n]*4+group_age));
                 group_vertices=i*0x2580;
                 if(time>g_ripple_grid_fade_start) progress=IntToFloat(time-g_ripple_grid_fade_start)/IntToFloat(g_ripple_grid_duration-g_ripple_grid_fade_start);
                 else progress=1.0f-IntToFloat(time)/IntToFloat(g_ripple_grid_fade_start);
@@ -130,7 +138,7 @@ void gfx_draw_ripple_grid_pal(Moby *obj)
                 opacity=FloatToInt(fade*fade*alpha);
                 color=(color&0xFFFFFF)+(opacity<<24);
                 if((u8)(s8)obj->state==2) {
-                    alpha=IntToFloat(opacity)*IntToFloat(RI(data,0x34));
+                    alpha=IntToFloat(opacity)*IntToFloat(data->unk_34);
                     color=(color&0xFFFFFF)+(FloatToInt(alpha/((ref_PAL_L06_004046D8_00*300.0f+2.0f)*0.16666667f))<<24);
                 }
                 k=0;

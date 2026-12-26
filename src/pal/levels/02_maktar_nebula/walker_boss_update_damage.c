@@ -2,6 +2,7 @@
 /* func_PAL_L02_003DD308, the PAL copy of func_L02_003D91A0: the same C, where rename func_002A96A0 becomes func_PAL_002AA108; rename func_002AB800 becomes func_PAL_002AC290; rename func_L02_003D9728 becomes func_PAL_L02_003DD890; rename func_L02_003D9E68 becomes func_PAL_L02_003DDFD0. */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/walker_boss.h"
 
 extern int g_moby_l02_pool[] __attribute__((sda));
 /* Read-only view: these loads may pass the state stores, as in retail. */
@@ -23,17 +24,17 @@ extern void walker_boss_update_movement_shake_pal(char *);
 extern void twin_muzzle_turret_update_pal(char *);
 
 /* Field-at-use prefix only; the full state allocation is not inferred. */
-struct InitPrefix {
+typedef struct InitPrefix {
     u8 reserved00[0x28]; u8 mode, ready; u8 reserved2A[6];
     float radius; u8 reserved34[0x14]; u8 flag; u8 reserved49; u8 limit;
     u8 reserved4B[5]; int enabled; float gain, weight, scale, turn;
     u8 reserved64[0x18]; float rate, maximum, epsilon; int phase;
     u8 reserved8C[0x98]; float blend; u8 reserved128[0x11]; u8 active;
-};
+} InitPrefix;
 
 /* Sets up a Maktar walker boss on its first frame, then handles damage taken, its health, and hit reactions every frame. */
 void walker_boss_update_damage_pal(Moby *self) {
-    char *state = self->pvars;
+    WalkerBossVars *state = self->pvars;
     char *entry;
     char *part;
     char *owner;
@@ -42,7 +43,7 @@ void walker_boss_update_damage_pal(Moby *self) {
     Moby *source;
     float amount;
     if (self->state == 0) {
-        struct InitPrefix *initial = (struct InitPrefix *)state;
+        InitPrefix *initial = (InitPrefix *)state;
         initial->flag = FloatToInt(15.0f);
         initial->limit = FloatToInt(24.0f);
         initial->active = 1;
@@ -61,18 +62,18 @@ void walker_boss_update_damage_pal(Moby *self) {
         initial->enabled = 0;
         entry = (char *)((*(int *)(self->pvars + 0x244) << 8) + D_L02_001B359C_1[0]);
         *(unsigned short *)(entry + 0x34) |= 6;
-        *(short *)(state + 0x286) = 50;
-        get_moby_color(self, state + 0x270, state + 0x274, state + 0x278);
-        FastMemSet(state + 0x170, 0, 0x40);
-        FastMemSet(state + 0x1B0, 0, 0x40);
+        state->unk_286 = 50;
+        get_moby_color(self, (char *)state + 0x270, (char *)state + 0x274, (char *)state + 0x278);
+        FastMemSet((char *)state + 0x170, 0, 0x40);
+        FastMemSet((char *)state + 0x1B0, 0, 0x40);
         brawler_switch_off_actor(self);
         *(char **)((*(int *)(self->pvars + 0x244) << 8) + g_moby_l02_pool[0] + 0xB8) = self;
-        *(int *)(state + 0x250) = 0x40FF00EA;
-        *(int *)(state + 0x258) = 0x40FF00EA;
-        *(int *)(state + 0x264) = 0;
-        *(short *)(state + 0x280) = 0;
-        *(int *)(state + 0x254) = 0x40FF00EA;
-        *(short *)(state + 0x282) = 0;
+        state->unk_250 = 0x40FF00EA;
+        state->unk_258 = 0x40FF00EA;
+        *(int *)&state->hit_source = 0;
+        state->unk_280 = 0;
+        state->unk_254 = 0x40FF00EA;
+        state->unk_282 = 0;
         return;
     }
     damage = moby_get_hit(self, 0x10000, 0);
@@ -85,42 +86,42 @@ void walker_boss_update_damage_pal(Moby *self) {
     if (amount > 0.0f) {
         if (self->state >= 5 && self->state != 10 &&
             self->state != 11) {
-            *(float *)(state + 0x20) -= amount;
-            { int at = *(unsigned char *)(state + 0x37) * 4 + 0xE0; *(int *)((char *)g_boss_damage_totals + at) += (int)(amount * 32.0f); }
-            if (*(short *)(state + 0x140) == 0)
-                gfx_start_color_fade_pal((int)self, state + 0x140);
+            state->unk_20 -= amount;
+            { int at = state->unk_37 * 4 + 0xE0; *(int *)((char *)g_boss_damage_totals + at) += (int)(amount * 32.0f); }
+            if (state->unk_140 == 0)
+                gfx_start_color_fade_pal((int)self, &state->unk_140);
             if (amount > 3.0f && self->state == 6 && self->seq == 7) {
-                *(short *)(state + 0x28A) = self->state;
+                state->unk_28A = self->state;
                 attacker = (char *)((*(int *)(self->pvars + 0x244) << 8) + D_L02_001B359C_1[0]);
-                *(short *)(state + 0x28C) =
+                state->unk_28C =
                     *(unsigned char *)(attacker + 0x43) != 255 ? *(unsigned char *)(attacker + 0x43)
                                                                : *(unsigned char *)(attacker + 0x42);
-                *(short *)(state + 0x28E) = self->unk_BC;
+                state->unk_28E = self->unk_BC;
                 moby_set_state(self, 9, -1);
-                *(float *)(state + 0x24C) = 0.27925274f;
+                state->unk_24C = 0.27925274f;
             }
-            if (*(float *)(state + 0x20) <= 0.0f) {
-                *(float *)(state + 0x24C) = 0.5585055f;
+            if (state->unk_20 <= 0.0f) {
+                state->unk_24C = 0.5585055f;
                 moby_set_state(self, 10, -1);
             }
         }
     }
-    self->hit_slot = 255;
+    self->hit_slot = MOBY_NO_HIT;
     *(unsigned char *)((*(int *)(self->pvars + 0x244) << 8) + g_moby_l02_pool[0] + 0xA8) = 255;
     owner = (char *)(g_moby_l02_pool[0] + (*(int *)(self->pvars + 0x244) << 8));
     if (owner && *(char **)(self->pvars + 0x260))
         moby_copy_joint_transform_to_object(owner, *(char **)(self->pvars + 0x260), 4, 0);
-    *(short *)(state + 0x284) = weapon_select_aim_target(self, *(int *)(state + 0x268), 0, 0, 100.0f, 100.0f);
-    part = *(char **)(state + 0x160);
-    *(char **)(state + 0x240) = part;
+    state->unk_284 = weapon_select_aim_target(self, state->unk_268, 0, 0, 100.0f, 100.0f);
+    part = state->body_part_160;
+    state->body_part_240 = part;
     if (self->state != 3)
-        qcopy(state + 0x230, part + 0x10);
-    if (*(unsigned char *)(state + 0x2E) == 2) {
-        source = *(char **)(state + 0x264);
-        if (source && source->state != 254 && source->state != 253 &&
+        qcopy(state->unk_230, part + 0x10);
+    if (state->unk_2E == 2) {
+        source = state->hit_source;
+        if (source && source->state != MOBY_FREE && source->state != MOBY_DELETED &&
             source->state >= 3) {
-            chainblade_advance_health_phase(*(char **)(state + 0x264));
-            arena_set_current_boss(self->parent, *(void **)(state + 0x264));
+            chainblade_advance_health_phase(state->hit_source);
+            arena_set_current_boss(self->parent, state->hit_source);
         }
         brawler_switch_off_actor(self);
     }

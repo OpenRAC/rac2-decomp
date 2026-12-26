@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ProjectileL05UpdateRedVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ void *unk_20;
+} ProjectileL05UpdateRedVars;
+
 typedef int Quad __attribute__((mode(TI)));
 extern Quad g_projectile_pos_scratch;
 extern unsigned char g_part_tex_l05_by_type[];
@@ -20,7 +26,7 @@ extern char *part_spawn_trailing_spark(char *, char *, unsigned int, unsigned in
 /* Move a directed effect, resolve contact and leave paired trail particles. */
 void projectile_l05_update_red_pal(Moby *object) {
     struct { Quad previous, point, step, velocity; } local;
-    char *state = object->pvars;
+    ProjectileL05UpdateRedVars *state = object->pvars;
     char *particle;
     unsigned char *textures;
     float size, limit, first, second;
@@ -29,20 +35,20 @@ void projectile_l05_update_red_pal(Moby *object) {
     FastVecAdd(object->position, object->position, state);
     size = object->scale + 0.07f;
     object->scale = size;
-    limit = *(float *)(object->pclass + 0x24);
+    limit = object->pclass->scale;
     if (limit < size) object->scale = limit;
-    if (!fast_dec_word_timer((int *)(state + 0x18)) &&
+    if (!fast_dec_word_timer((int *)((char *)state + 0x18)) &&
         !(object->position[0] < 2.0f) && !(1021.0f < object->position[0]) &&
         !(object->position[1] < 2.0f) && !(1021.0f < object->position[1]) &&
         !(object->position[2] < 2.0f) && !(1021.0f < object->position[2])) {
-        if (!fast_dec_word_timer((int *)(state + 0x28))) {
+        if (!fast_dec_word_timer((int *)((char *)state + 0x28))) {
             if (GetCollHitMaterial() == 6) goto trail;
             contact = 0;
-            if (coll_test_point(object->position, 16, 1.0f, *(char **)(state + 0x20))) {
+            if (coll_test_point(object->position, 16, 1.0f, state->unk_20)) {
                 contact = 1;
                 *(Quad *)object->position = g_projectile_pos_scratch;
             }
-            if (!contact && !CollLine(&local.previous, object->position, 16, *(char **)(state + 0x20), 0)) goto trail;
+            if (!contact && !CollLine(&local.previous, object->position, 16, state->unk_20, 0)) goto trail;
 
         }
         moby_explode_damage_nearby_pal(object);

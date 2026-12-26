@@ -1,5 +1,25 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct KilonoidVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ u8 pad_24[0x8];
+    /* 0x2C */ s32 kilonoid_state;
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ u8 pad_34[0x4];
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ u8 pad_3C[0x4];
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ u8 pad_44[0x2];
+    /* 0x46 */ s16 unk_46;
+    /* 0x48 */ f32 unk_48;
+    /* 0x4C */ f32 unk_4C;
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ f32 unk_54;
+} KilonoidVars;
 
 /* Kilonoid update. The four active slots require -G16. This unit also uses
  * the qualified copy, expression-order and unsplit-GCSE profiles. */
@@ -12,24 +32,6 @@ extern int g_kilonoid_state_value __attribute__((sda)), g_kilonoid_fade_frames _
 extern float g_kilonoid_vector_scale __attribute__((sda)), g_kilonoid_float_min __attribute__((sda)), g_kilonoid_float_max __attribute__((sda)), g_kilonoid_effect_size __attribute__((sda));
 /* The creator scans four pointer slots (003D3E54: index < 4). */
 extern unsigned char *g_kilonoid_slots[4] __attribute__((sda));
-typedef struct {
-    unsigned char pad000[0x80];
-    float position[4];
-    unsigned char pad090[0x90];
-    float displacement[4];
-    unsigned char pad130[0x20];
-    float velocity[4];
-    unsigned char pad160[0x1dc];
-    char *attached;
-    unsigned char pad340[0x1f50];
-    char *moby;
-    int state;
-    int pad2298;
-    int mode;
-    unsigned char pad22a0[0x14];
-    unsigned char flag;
-} KilonoidHeroView;
-extern KilonoidHeroView g_hero_state __attribute__((nosda));
 extern unsigned char g_sound_state[] __attribute__((nosda));
 extern void ref_L00_003D4A20_00(char *, int, int, int);
 extern int ref_L00_003D4A20_01(int, int, char *);
@@ -88,7 +90,8 @@ void kilonoid_update(Moby *moby)
 {
     float scratch[4];
     KilonoidQuad zero;
-    char *vars, *hero_moby;
+    KilonoidVars *vars;
+    char *hero_moby;
     int displaced, r, g, b, color, spin_direction, n;
     float f;
     if (!moby)
@@ -97,97 +100,97 @@ void kilonoid_update(Moby *moby)
     if (!vars)
         return;
     if (g_game_l00_mode) {
-        *(short *)(vars+0x46) = 1;
+        vars->unk_46 = 1;
         ((KilonoidObjectView *)moby)->flags |= 0x41;
         return;
     }
-    if (*(short *)(vars+0x46) == 1) ((KilonoidObjectView *)moby)->flags &= 0xffbe;
-    moby->scale += (*(float *)(moby->pclass+0x24)-moby->scale)*0.1f;
+    if (vars->unk_46 == 1) ((KilonoidObjectView *)moby)->flags &= 0xffbe;
+    moby->scale += (moby->pclass->scale-moby->scale)*0.1f;
     switch (moby->state) {
     case 0:
         qzero_nc(vars);
-        qzero_nc(vars+0x10);
-        vars[0x26] = 0;
-        *(int *)(vars+0x20) = 0;
-        *(short *)(vars+0x46) = 0;
+        qzero_nc((char *)vars+0x10);
+        ((char *)vars)[0x26] = 0;
+        vars->unk_20 = 0;
+        vars->unk_46 = 0;
         if (moby->next_seq) ref_L00_003D4A20_00(moby, 0, 0, 10);
         moby->update_dist = 255;
         moby->draw_dist = 255;
-        vars[0x25] = 0;
-        *(int *)(vars+0x30) = 0;
-        *(int *)(vars+0x2c) = g_kilonoid_state_value;
-        *(KilonoidQuad *)(vars+0x60) = *(KilonoidQuad *)g_hero_state.position;
+        ((char *)vars)[0x25] = 0;
+        vars->unk_30 = 0;
+        vars->kilonoid_state = g_kilonoid_state_value;
+        *(KilonoidQuad *)((char *)vars + 0x60) = *(KilonoidQuad *)&g_hero.motion;
         {
-            unsigned char *current = g_sound_state + (signed char)vars[0x27] * 0x70;
+            unsigned char *current = g_sound_state + (signed char)((char *)vars)[0x27] * 0x70;
             if (*(unsigned char **)(current+0x88) != moby || !current[0x74]) {
                 unsigned char *fallback = g_sound_state - 0x70;
-                vars[0x27] = -1;
+                ((char *)vars)[0x27] = -1;
                 if (*(unsigned char **)(fallback+0x88) != moby || !fallback[0x74])
-                    vars[0x27] = ref_L00_003D4A20_01(1, 4, moby);
+                    ((char *)vars)[0x27] = ref_L00_003D4A20_01(1, 4, moby);
             }
         }
-        qzero_nc(vars+0x10);
-        *(float *)(vars+0x48) = ref_L00_003D4A20_02();
-        *(float *)(vars+0x4c) = ref_L00_003D4A20_02();
-        *(float *)(vars+0x54) = ref_L00_003D4A20_02();
-        *(int *)(vars+0x50) = 0;
+        qzero_nc((char *)vars+0x10);
+        vars->unk_48 = ref_L00_003D4A20_02();
+        vars->unk_4C = ref_L00_003D4A20_02();
+        vars->unk_54 = ref_L00_003D4A20_02();
+        vars->unk_50 = 0;
         moby->state = 1;
         break;
     case 1:
         if ((moby->anim_flags&2) && moby->next_seq != 1) ref_L00_003D4A20_00(moby, 1, 0, 10);
         {
-            unsigned char *current = g_sound_state + (signed char)vars[0x27] * 0x70;
+            unsigned char *current = g_sound_state + (signed char)((char *)vars)[0x27] * 0x70;
             if (*(unsigned char **)(current+0x88) != moby || !current[0x74]) {
                 unsigned char *fallback = g_sound_state - 0x70;
-                vars[0x27] = -1;
+                ((char *)vars)[0x27] = -1;
                 if (*(unsigned char **)(fallback+0x88) != moby || !fallback[0x74])
-                    vars[0x27] = ref_L00_003D4A20_01(1, 4, moby);
+                    ((char *)vars)[0x27] = ref_L00_003D4A20_01(1, 4, moby);
             }
         }
         displaced = 0;
-        if (g_hero_state.state != 129 && ref_L00_003D4A20_03(vars+0x60, g_hero_state.position)>400.0f) displaced = 1;
+        if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03((char *)vars+0x60, &g_hero.motion)>400.0f) displaced = 1;
         if (displaced) {
-            if (g_current_map_index == 7 && g_hero_state.attached && *(short *)(g_hero_state.attached+0xaa) == 0x11d9 /* moby class 4569 */) {
-                ref_L00_003D4A20_04(scratch, g_hero_state.position, vars+0x60);
+            if (g_current_map_index == 7 && g_hero.ground_moby && g_hero.ground_moby->oclass == 0x11d9 /* moby class 4569 */) {
+                ref_L00_003D4A20_04(scratch, &g_hero.motion, (char *)vars+0x60);
                 ref_L00_003D4A20_05(moby->position, moby->position, scratch);
             } else {
-                ReleaseSound((signed char)vars[0x27], moby);
-                vars[0x27] = -1;
+                ReleaseSound((signed char)((char *)vars)[0x27], moby);
+                ((char *)vars)[0x27] = -1;
                 moby->alpha = 128;
-                qzero_nc(vars+0x10);
+                qzero_nc((char *)vars+0x10);
                 goto destroy;
             }
         }
-        *(KilonoidQuad *)(vars+0x60) = *(KilonoidQuad *)g_hero_state.position;
-        if (*(int *)(vars+0x20)>20 && (moby->anim_flags&2)) {
+        *(KilonoidQuad *)((char *)vars + 0x60) = *(KilonoidQuad *)&g_hero.motion;
+        if (vars->unk_20>20 && (moby->anim_flags&2)) {
             if (moby->next_seq != 1) ref_L00_003D4A20_00(moby, 1, 0, ref_L00_003D4A20_07(7, 12));
             moby->anim_speed = ref_L00_003D4A20_08(0.95f, 1.05f);
         }
-        if ((unsigned char)vars[0x25]<*(int *)(vars+0x40) && g_hero_state.mode != 22 && g_hero_state.mode != 20 && !g_hero_state.flag) {
+        if ((unsigned char)((char *)vars)[0x25]<vars->unk_40 && g_hero.state.control_mode != 22 && g_hero.state.control_mode != HERO_MODE_DYING && !g_hero.vehicle_mode) {
             ref_L00_003D4A20_09(moby, vars);
             ref_L00_003D4A20_10(moby, vars);
         } else {
-            qzero_nc(vars+0x10);
-            *(int *)(vars+0x20) = g_kilonoid_fade_frames;
-            ReleaseSound((signed char)vars[0x27], moby);
-            vars[0x27] = -1;
+            qzero_nc((char *)vars+0x10);
+            vars->unk_20 = g_kilonoid_fade_frames;
+            ReleaseSound((signed char)((char *)vars)[0x27], moby);
+            ((char *)vars)[0x27] = -1;
             ref_L00_003D4A20_01(2, 0, moby);
             moby->state = 2;
         }
         ref_L00_003D4A20_11(moby, vars);
         break;
     case 2:
-        ReleaseSound((signed char)vars[0x27], moby);
-        vars[0x27] = -1;
-        if (ref_L00_003D4A20_12(vars+0x20)) {
-            ReleaseSound((signed char)vars[0x27], moby);
-            vars[0x27] = -1;
+        ReleaseSound((signed char)((char *)vars)[0x27], moby);
+        ((char *)vars)[0x27] = -1;
+        if (ref_L00_003D4A20_12(&vars->unk_20)) {
+            ReleaseSound((signed char)((char *)vars)[0x27], moby);
+            ((char *)vars)[0x27] = -1;
             moby->alpha = 128;
-            qzero_nc(vars+0x10);
+            qzero_nc((char *)vars+0x10);
 destroy:
             ((KilonoidObjectView *)moby)->flags &= 0xfdff;
-            if (*(int *)(vars+0x38) != -1)
-                g_kilonoid_slots[*(int *)(vars+0x38)] = 0;
+            if (vars->unk_38 != -1)
+                g_kilonoid_slots[vars->unk_38] = 0;
             ref_L00_003D4A20_13(moby);
             return;
         }
@@ -201,7 +204,7 @@ destroy:
         r |= b << 16;
         color = r | (g_kilonoid_color_alpha << 24);
         spin_direction = func_001163B0()%2;
-        if (*(int *)(vars+0x20)&1) spin_direction = -spin_direction;
+        if (vars->unk_20&1) spin_direction = -spin_direction;
         n = ref_L00_003D4A20_07(g_kilonoid_random_min, g_kilonoid_random_max);
         f = ref_L00_003D4A20_08(g_kilonoid_float_min, g_kilonoid_float_max);
         ref_L00_003D4A20_15(scratch, n, color, 2, spin_direction, &zero, 0, f, 0.001f, g_kilonoid_effect_size*0.00027777778f);
@@ -214,9 +217,9 @@ destroy:
     {
         unsigned char *position = moby->position;
         if (!g_active_tether_object) {
-            if (g_hero_state.state == 39) ref_L00_003D4A20_05(position, position, g_hero_state.displacement);
+            if (g_hero.state.current == HERO_STATE_GRIND) ref_L00_003D4A20_05(position, position, g_hero.motion.resolved_velocity);
             else {
-                ref_L00_003D4A20_05(scratch, position, g_hero_state.velocity);
+                ref_L00_003D4A20_05(scratch, position, g_hero.motion.platform_carry);
                 ref_L00_003D4A20_17(position, position, scratch, 0.4f);
                 ref_L00_003D4A20_18(position, position, scratch, 0.625f);
             }
@@ -226,12 +229,12 @@ destroy:
         ref_L00_003D4A20_21(moby, vars);
     }
 basis:
-    hero_moby = g_hero_state.moby;
+    hero_moby = g_hero.moby;
     /* Take the hero's orientation, then turn it by the angles at +0xF0 to +0xF8. */
     qcopy(moby->rot_rows, hero_moby+0xc0);
     qcopy(moby->rot_rows[1], hero_moby+0xd0);
     qcopy(moby->rot_rows[2], hero_moby+0xe0);
-    if (g_hero_state.mode == 15) {
+    if (g_hero.state.control_mode == HERO_MODE_GRIND) {
         qcopy(moby->rot_rows, hero_moby+0xd0);
         ref_L00_003D4A20_22(moby->rot_rows[1], hero_moby+0xc0, -1.0f);
     }

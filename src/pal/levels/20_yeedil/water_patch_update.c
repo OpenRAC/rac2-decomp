@@ -2,13 +2,18 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef struct {
-    u8 prefix[0x1830];
-    u8 *controller;
-    u8 gap[0x2294 - 0x1834];
-    int state;
-} ResidentWaterView;
-extern ResidentWaterView g_hero_state;
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct WaterPatchVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u8 pad_1C[0xC];
+    /* 0x28 */ f32 unk_28;
+} WaterPatchVars;
+
 extern int g_water_patch_slot_counts[] SDATA(D_L20_001B2330);
 extern u16 g_water_patch_masks[] SDATA(D_L20_001B2338);
 extern int g_water_patch_slot_count __attribute__((sda));
@@ -45,8 +50,8 @@ typedef struct {
 void water_patch_update_pal(Moby *object)
 {
     WaterContext context;
-    u8 *state;
-    u8 *controller = g_hero_state.controller;
+    WaterPatchVars *state;
+    u8 *controller = g_hero.ship_moby;
     int count;
     int remaining;
     int *child;
@@ -54,15 +59,15 @@ void water_patch_update_pal(Moby *object)
 
     if (controller != 0 && *(s16 *)(controller + 0xAA) == 0x45 &&
         controller[0x20] != 0xFE && controller[0x20] != 0xFD &&
-        g_hero_state.state == 0x31)
+        g_hero.state.current == HERO_STATE_RIDE)
         return;
     state = object->pvars;
     if (state == 0)
         return;
     count = 1;
-    if (*(int *)(state + 0x18) != -1)
-        count = g_water_patch_slot_counts[*(int *)(state + 0x18)];
-    count += *(int *)(state + 0x10);
+    if (state->unk_18 != -1)
+        count = g_water_patch_slot_counts[state->unk_18];
+    count += state->unk_10;
     context.count = 6;
     context.active_count = count;
     context.slotCount = &g_water_patch_slot_count;
@@ -79,17 +84,17 @@ void water_patch_update_pal(Moby *object)
     switch (object->state) {
     case 0:
         water_init_object_pal((u8 *)&context);
-        water_add_splash_entry((u32)object, *(float *)(state + 0x28));
+        water_add_splash_entry((u32)object, state->unk_28);
     case 1:
         water_update_controller_pal((char *)&context);
         break;
     case 2:
         absent = -1;
         water_advance_controller_state((u8 *)&context);
-        child = (int *)(state + 0x30);
+        child = (int *)((u8 *)state + 0x30);
         for (remaining = 3; remaining >= 0; --remaining, ++child) {
             if (*child != absent)
-                moby_set_flag_bit(g_group_l20_member_table + (*child << 8), state[0x14]);
+                moby_set_flag_bit(g_group_l20_member_table + (*child << 8), ((u8 *)state)[0x14]);
         }
         break;
     }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct {
     float v[4];
@@ -15,7 +16,6 @@ typedef struct {
 extern int g_frame_l00_counter;
 extern char *g_moby_l00_list_head __attribute__((sda));
 extern float g_blast_message_radius __attribute__((sda));
-extern char *g_hero_moby[];
 extern void vec_clear_128(void *);
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern float fast_vec_dist(void *, void *);
@@ -38,7 +38,7 @@ void blast_broadcast_area_message(Moby *object)
         vec_clear_128(&msg);
         msg.v[3] = 5627.9248f;
         msg.arg20 = 0;
-        coll_process_hit(object->position, g_blast_message_radius, 0, g_hero_moby[0], &msg);
+        coll_process_hit(object->position, g_blast_message_radius, 0, g_hero.moby, &msg);
         if (g_frame_l00_counter & 1) {
             cursor = g_moby_l00_list_head;
             while (cursor) {

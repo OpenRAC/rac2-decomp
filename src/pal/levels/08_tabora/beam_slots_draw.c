@@ -3,6 +3,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BeamSlotsDrawVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} BeamSlotsDrawVars;
+
 extern float g_beam_phases[] __attribute__((sda));
 extern int g_beam_slot_key[] __attribute__((sda));
 extern int g_beam_slot_state[] __attribute__((sda));
@@ -17,7 +24,7 @@ extern void gfx_append_vectors_to_packet(int, int, u64, int, u64);
 /* The spawner's per-frame draw callback: each live slot past state 1 scrolls its phase
    (wrapping at -8) and has its two 0x140-byte strips drawn. */
 void beam_slots_draw_pal(Moby *moby) {
-    char *vars = moby->pvars;
+    BeamSlotsDrawVars *vars = moby->pvars;
     int i;
 
     VU1_addGSregister(0x47, 0x51001);
@@ -35,8 +42,8 @@ void beam_slots_draw_pal(Moby *moby) {
         }
         p = g_slot_pane_points + k * 0x140;
         DrawGlowBillboardPair(g_beam_slot_key[i], i);
-        y = *(int *)(vars + 4) + 63;
-        x = *(int *)vars + 63;
+        y = vars->unk_04 + 63;
+        x = *(int *)(char *)vars + 63;
         DrawRibbonStrips(y, x, g_slot_pane_points + j * 0x140, 128, 64, i, -1);
         DrawRibbonStrips(y, x, p, 48, 16, i, math_random_int_range(1, 20));
     }

@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } Vec __attribute__((aligned(16)));
@@ -55,7 +57,6 @@ typedef struct {
 } PlayerView;
 
 extern PlayerView D_00189E20_view __asm__("D_00189E20");   /* the player record, as func_L16_002B59A0 reads it */
-#define PLAYER (&D_00189E20_view)
 extern int g_hero_l16_block_flag __attribute__((sda));
 
 extern void vec_clear_128(void *);
@@ -73,51 +74,7 @@ extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
 
 typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword word; float f[4]; } Vector;
-/* Partial resident view. Field offsets and widths follow the retail accesses. */
-typedef struct {
-    u8 prefix[0x80];
-    Vector position;
-    u8 pad90[0xf0 - 0x90];
-    Vector velocity, pad100, motion;
-    u8 pad120[0x1dc - 0x120];
-    short timer, inputLock;
-    u8 pad1e0[0x21c - 0x1e0];
-    short soundTimer;
-    u8 pad21e[0x31c - 0x21e];
-    float elapsed;
-    u8 pad320[0x334 - 0x320];
-    float jumpTime;
-    u8 pad338[8];
-    int busy;
-    u8 pad344[4];
-    short pendingJump;
-    u8 pad34a[2];
-    short jumpCount;
-    u8 pad34e[0x49e - 0x34e];
-    u8 animationDone;
-    u8 pad49f[0x1490 - 0x49f];
-    short command;
-    u8 pad1492[3];
-    u8 attack, jump, jumpPressed, pad1498[2], hover, cancel, pad149c, saved;
-    u8 pad149e[0x1500 - 0x149e];
-    int interrupted;
-    u8 pad1504[0x2290 - 0x1504];
-    u8 *object;
-    int state, phase, movement;
-    u8 pad22a0[0x22b4 - 0x22a0];
-    u8 mode;
-    u8 pad22b5[0x22b9 - 0x22b5];
-    u8 request;
-    u8 pad22ba[3];
-    u8 disabled;
-    u8 pad22be[0x249c - 0x22be];
-    u8 *contact;
-    u8 pad24a0[0x24cc - 0x24a0];
-    int health;
-} PlayerInputView;
 
-extern PlayerInputView g_hero_state;
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_special_enter_flag __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
@@ -129,55 +86,55 @@ extern int hero_l16_set_move_state(int, int);
 /* Reads the controller command for the player and starts the attack, jump or hover state it asks for. */
 void hero_read_command_start_action(void)
 {
-    short command = g_hero_state.command;
-    u8 saved = g_hero_state.saved;
+    short command = g_hero.ground_type;
+    u8 saved = g_hero.ground_sound_class;
     int active;
 
-    FastMemZero16(&g_hero_state.command, 16);
-    g_hero_state.command = command;
-    g_hero_state.saved = saved;
-    g_hero_state.request = 0;
-    g_hero_state.pendingJump = 0;
-    if (g_hero_state.disabled) return;
+    FastMemZero16((short *)&g_hero.ground_type, 16);
+    g_hero.ground_type = command;
+    g_hero.ground_sound_class = saved;
+    g_hero.wading = 0;
+    g_hero.magnet_mode = 0;
+    if (g_hero.tilt_disabled) return;
     active = 0;
-    if (g_hero_state.busy || (g_hero_state.state == 0x7b && g_hero_state.elapsed < 0.4f)) active = 1;
+    if (g_hero.grounded_frames || (g_hero.state.current == HERO_STATE_CHARGE_BOOTS && g_hero.ground_distance < 0.4f)) active = 1;
     if (command == -1) return;
-    if (command == 2 && !g_hero_state.inputLock &&
-        (!g_hero_state.jumpCount || g_hero_state.elapsed < 2.5f)) {
-        g_hero_state.jumpPressed = 1;
-        if (!g_hero_state.mode && g_hero_input_enabled) g_hero_state.pendingJump = 1;
+    if (command == GROUND_MAGNET && !g_hero.grab_lockout &&
+        (!g_hero.frames_off_ground || g_hero.ground_distance < 2.5f)) {
+        g_hero.on_magnet_ground = 1;
+        if (!g_hero.vehicle_mode && g_hero_input_enabled) g_hero.magnet_mode = 1;
     }
-    if (command == 3) g_hero_state.jump = 1;
-    if (command == 11) g_hero_state.cancel = 1;
-    if (command == 1) g_hero_state.attack = 1;
-    if (command == 8) g_hero_state.hover = 1;
-    if (command == 12) g_hero_state.hover = 1;
-    if (g_hero_state.attack) {
-        if (g_hero_state.attack && active &&
-            (g_hero_state.state != 0x38 || g_hero_state.animationDone)) {
-            if (g_hero_state.health) { hero_l16_set_move_state(0x38,1); return; }
-            if (g_current_map_index == 2 && g_hero_special_enter_flag) { hero_l16_set_move_state(0x7d,1); return; }
-            if (*(int *)(*(u8 **)(g_hero_state.object + 0x24) + 0x1f0)) { hero_l16_set_move_state(0x79,1); return; }
-            hero_l16_set_move_state(0x39,1); return;
+    if (command == GROUND_QUICKSAND) g_hero.on_quicksand = 1;
+    if (command == GROUND_DEADLY) g_hero.on_deadly_ground = 1;
+    if (command == GROUND_BURNING) g_hero.on_burning_ground = 1;
+    if (command == GROUND_SLIPPERY) g_hero.on_slip_ground = 1;
+    if (command == GROUND_SLIPPERY_NO_LEDGE) g_hero.on_slip_ground = 1;
+    if (g_hero.on_burning_ground) {
+        if (g_hero.on_burning_ground && active &&
+            (g_hero.state.current != HERO_STATE_BURN_JUMP || g_hero.past_jump_apex)) {
+            if (g_hero.health.hp) { hero_l16_set_move_state(HERO_STATE_BURN_JUMP,1); return; }
+            if (g_current_map_index == 2 && g_hero_special_enter_flag) { hero_l16_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
+            if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_l16_set_move_state(HERO_STATE_BURN_DEATH,1); return; }
+            hero_l16_set_move_state(HERO_STATE_DYING,1); return;
         }
     }
-    if (g_hero_state.jump && g_hero_state.state != 0x65 && g_hero_state.state != 0x78 &&
-        math_fabs(g_hero_state.jumpTime-(g_hero_state.position.f[2]+0.25f)) < 1.0f &&
-        g_hero_state.jumpTime-g_hero_state.position.f[2] > 0.0f &&
-        (g_hero_state.state != 0x66 || g_hero_state.animationDone) &&
-        (g_hero_state.motion.f[2] < 0.0f || g_hero_state.state == 0x7b)) {
-        if (!g_hero_state.health) { hero_l16_set_move_state(0x78,1); return; }
-        hero_l16_set_move_state(0x65,1); return;
+    if (g_hero.on_quicksand && g_hero.state.current != HERO_STATE_QUICKSAND_STUCK && g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
+        math_fabs(g_hero.sink_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f &&
+        g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f &&
+        (g_hero.state.current != HERO_STATE_QUICKSAND_JUMP || g_hero.past_jump_apex) &&
+        (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
+        if (!g_hero.health.hp) { hero_l16_set_move_state(HERO_STATE_DEADLY_GROUND_SINK,1); return; }
+        hero_l16_set_move_state(HERO_STATE_QUICKSAND_STUCK,1); return;
     }
-    if (!g_hero_state.cancel || g_hero_state.state == 0x78 || g_hero_state.state == 0x74) return;
-    if (!(math_fabs(g_hero_state.jumpTime-(g_hero_state.position.f[2]+0.25f)) < 1.0f)) return;
-    if (!(g_hero_state.jumpTime-g_hero_state.position.f[2] > 0.0f)) return;
-    if (!(g_hero_state.motion.f[2] < 0.0f) && g_hero_state.state != 0x7b) return;
+    if (!g_hero.on_deadly_ground || g_hero.state.current == HERO_STATE_DEADLY_GROUND_SINK || g_hero.state.current == HERO_STATE_FATAL_FALL) return;
+    if (!(math_fabs(g_hero.sink_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f)) return;
+    if (!(g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f)) return;
+    if (!(g_hero.motion.displacement[2] < 0.0f) && g_hero.state.current != HERO_STATE_CHARGE_BOOTS) return;
     if (g_current_map_index == 13) {
-        hero_l16_set_move_state(0x74, 1);
+        hero_l16_set_move_state(HERO_STATE_FATAL_FALL, 1);
         return;
     }
-    hero_l16_set_move_state(0x78, 1);
+    hero_l16_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
 }
 
 
@@ -189,45 +146,45 @@ int hero_l16_push_out_of_collision(int mode)
     float extent;
     int facingUp, iteration, hit;
 
-    if (PLAYER->collision_off_frames) return 1;
-    qcopy(&previous, &PLAYER->position);
+    if ((&D_00189E20_view)->collision_off_frames) return 1;
+    qcopy(&previous, &(&D_00189E20_view)->position);
     vec_clear_128(&offset);
-    if (PLAYER->path_constrain_pending) {
+    if ((&D_00189E20_view)->path_constrain_pending) {
         hero_check_timed_condition();
-        PLAYER->path_constrain_pending = 0;
+        (&D_00189E20_view)->path_constrain_pending = 0;
     }
     facingUp = 0;
-    if (FastVecDot(&PLAYER->basis, &PLAYER->up) > -0.92f) facingUp = 1;
-    switch (PLAYER->control_mode) {
+    if (FastVecDot(&(&D_00189E20_view)->basis, &(&D_00189E20_view)->up) > -0.92f) facingUp = 1;
+    switch ((&D_00189E20_view)->control_mode) {
     case 17:
         break;
     case 15:
         vec_clear_128(&offset);
         offset.z = 0.8f;
-        matrix_mul_vec3(&offset, &offset, PLAYER->moby + 0xc0);
+        matrix_mul_vec3(&offset, &offset, (&D_00189E20_view)->moby + 0xc0);
         break;
     default:
-        if (PLAYER->gravity_mode || PLAYER->timer || facingUp) {
-            if (PLAYER->state == 2) {
+        if ((&D_00189E20_view)->gravity_mode || (&D_00189E20_view)->timer || facingUp) {
+            if ((&D_00189E20_view)->state == 2) {
                 cam_offset_point_in_view_space((Quad *)&offset, (Quad *)&offset, 5.0f);
-            } else if (PLAYER->gravity_mode == 1 || PLAYER->timer) {
+            } else if ((&D_00189E20_view)->gravity_mode == 1 || (&D_00189E20_view)->timer) {
                 hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, 0.6f);
             } else if (g_hero_l16_block_flag) {
                 cam_offset_point_in_view_space((Quad *)&offset, (Quad *)&offset, 0.77f);
             } else {
-                hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, PLAYER->capsule_bottom);
+                hero_build_relative_point(&offset.x, 0, 0.0f, 0.0f, (&D_00189E20_view)->capsule_bottom);
             }
         } else {
-            offset.z = PLAYER->capsule_bottom;
+            offset.z = (&D_00189E20_view)->capsule_bottom;
         }
         break;
     }
-    FastVecAdd(&PLAYER->position, &PLAYER->position, &offset);
+    FastVecAdd(&(&D_00189E20_view)->position, &(&D_00189E20_view)->position, &offset);
     for (iteration = 0; iteration < 8; ++iteration) {
-        if (PLAYER->control_mode == 15) {
-            if (!coll_test_point(0.45f, &PLAYER->position, 0x324, PLAYER->moby)) break;
+        if ((&D_00189E20_view)->control_mode == 15) {
+            if (!coll_test_point(0.45f, &(&D_00189E20_view)->position, 0x324, (&D_00189E20_view)->moby)) break;
         } else {
-            PlayerView *player = PLAYER;
+            PlayerView *player = (&D_00189E20_view);
             if (player->gravity_mode || facingUp) {
                 hit = coll_test_point(player->capsule_radius, &player->position, 0x324, player->moby);
                 if (!player->locked)
@@ -243,15 +200,15 @@ int hero_l16_push_out_of_collision(int mode)
                 if (!hit) break;
             }
         }
-        qcopy(&PLAYER->position, &HIT->position);
-        qcopy(&PLAYER->wall_contact_normal, &HIT->normal);
-        qcopy(&PLAYER->wall_contact_point, &HIT->point);
-        PLAYER->wall_hit = 1;
-        PLAYER->coll_hit_moby = HIT->moby;
+        qcopy(&(&D_00189E20_view)->position, &HIT->position);
+        qcopy(&(&D_00189E20_view)->wall_contact_normal, &HIT->normal);
+        qcopy(&(&D_00189E20_view)->wall_contact_point, &HIT->point);
+        (&D_00189E20_view)->wall_hit = 1;
+        (&D_00189E20_view)->coll_hit_moby = HIT->moby;
     }
-    FastVecSub(&PLAYER->position, &PLAYER->position, &offset);
-    FastVecSub(&displacement, &PLAYER->position, &previous);
-    if (FastVecLength(&displacement) > PLAYER->capsule_radius * 1.5f) {
+    FastVecSub(&(&D_00189E20_view)->position, &(&D_00189E20_view)->position, &offset);
+    FastVecSub(&displacement, &(&D_00189E20_view)->position, &previous);
+    if (FastVecLength(&displacement) > (&D_00189E20_view)->capsule_radius * 1.5f) {
         if (mode == 15) {
             if (displacement.x > 512.0f) displacement.x = 512.0f;
             else if (displacement.x < -512.0f) displacement.x = -512.0f;
@@ -259,8 +216,8 @@ int hero_l16_push_out_of_collision(int mode)
             else if (displacement.y < -512.0f) displacement.y = -512.0f;
             if (displacement.z > 512.0f) displacement.z = 512.0f;
             else if (displacement.z < -512.0f) displacement.z = -512.0f;
-            vec_scale_to_length(&displacement, &displacement, PLAYER->capsule_radius);
-            FastVecAdd(&PLAYER->position, &previous, &displacement);
+            vec_scale_to_length(&displacement, &displacement, (&D_00189E20_view)->capsule_radius);
+            FastVecAdd(&(&D_00189E20_view)->position, &previous, &displacement);
         }
         return -1;
     }

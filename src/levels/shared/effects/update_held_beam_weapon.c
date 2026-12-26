@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef unsigned int UpdateQuad __attribute__((mode(TI)));
 typedef union { UpdateQuad q; float f[4]; } UpdateVector;
@@ -17,16 +19,6 @@ typedef struct { unsigned char pad[0x514]; int active; unsigned char tail[0x18];
 typedef struct { unsigned char pad[0x70]; float value; unsigned char tail[0x6C]; } UpdateMaterial;
 typedef struct { unsigned char pad[0x74]; unsigned char active; unsigned char gap[0x13]; unsigned char *owner; } UpdateSound;
 
-typedef struct {
-    unsigned char pad0[0xBF8]; unsigned char *camera;
-    unsigned char padBFC[0x1230-0xBFC]; int mask;
-    unsigned char pad1234[0x1244-0x1234]; int mode;
-    unsigned char pad1248[0x1450-0x1248]; unsigned char *view;
-    unsigned char pad1454[0x2290-0x1454]; unsigned char *object; int weapon;
-    unsigned char pad2298[0x22BC-0x2298]; unsigned char disabled;
-    unsigned char pad22BD[0x2534-0x22BD]; int timer;
-} UpdatePlayer;
-extern UpdatePlayer g_hero_state;
 typedef struct { unsigned char pad[0x1A0]; int held, pressed; } UpdateInput;
 extern UpdateInput g_pad_state;
 typedef struct { unsigned char pad[0x1D]; unsigned char material; } UpdateSettings;
@@ -44,7 +36,6 @@ extern int AcquireEntitySlot(void *, int, void *);
 extern unsigned char *level_get_slot_body(int, int);
 extern unsigned char *mem_align_up_sixteen_alt(void *);
 extern void snd_stop_voice(int);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int fast_dec_word_timer(void *);
 extern int get_ammo(int);
@@ -90,7 +81,7 @@ void UpdateHeldBeamWeapon(unsigned char *object)
     int count;
     unsigned char **targets;
 
-    if (g_hero_state.mode == 3 && g_update_arc_list) {
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED && g_update_arc_list) {
         for (; i < 35; i++) {
             unsigned char *entry = g_update_arc_list + i * 0x40;
             if (UI(entry, 0x38) >= 0) {
@@ -128,7 +119,7 @@ void UpdateHeldBeamWeapon(unsigned char *object)
         object[0x20] = 1;
         UI(data, 0x38) = -1;
     }
-    if (g_hero_state.mode == 3) {
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
         int index = UI(data, 0x38);
         if (index != -1 && ((UpdateSound *)(g_sound_state + index * 0x70))->owner == object && ((UpdateSound *)(g_sound_state + index * 0x70))->active)
             snd_stop_voice(index);
@@ -139,11 +130,11 @@ void UpdateHeldBeamWeapon(unsigned char *object)
     if (object[0x42] == object[0x43] && (object[0x60] & 2))
         anim_start_blended_with_flags(object, 1, 0, 2, 0);
     allowed = 1;
-    if (g_hero_state.weapon == 0x1D) {
-        if (!fast_dec_word_timer(&g_hero_state.timer)) allowed = 0;
-    } else g_hero_state.timer = 40;
-    if ((g_pad_state.held & g_hero_state.mask) && allowed &&
-        get_ammo(-1) && !g_hero_state.disabled) {
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) allowed = 0;
+    } else g_hero.weapon_cooldown = 40;
+    if ((g_pad_state.held & g_hero.items[0].button_mask) && allowed &&
+        get_ammo(-1) && !g_hero.item_use_locked) {
         math_spring_float_to_goal((float *)(data + 0x50), (float *)(data + 0x54), 10.0f, 0.0075f, 0.002f, 10.0f);
         if (UI(data, 0x60) % 10 == 0) weapon_spend_ammo(-1, 1);
         UI(data, 0x60)++;
@@ -156,7 +147,7 @@ void UpdateHeldBeamWeapon(unsigned char *object)
             targets = g_hit_object_list;
             remaining = count;
             do {
-                if (*targets != g_hero_state.object) {
+                if (*targets != g_hero.moby) {
                     FastVecSub(&delta, *targets + 0x10, object + 0x10);
                     vec_scale_to_length(&delta, &delta, 1.0f);
                     vec_scale_to_length(&request, &request, 1.0f);
@@ -180,29 +171,29 @@ void UpdateHeldBeamWeapon(unsigned char *object)
         if (index != -1 && ((UpdateSound *)(g_sound_state + index * 0x70))->owner == object && ((UpdateSound *)(g_sound_state + index * 0x70))->active)
             snd_stop_voice(index);
         UI(data, 0x38) = -1;
-        if ((g_pad_state.pressed & g_hero_state.mask) && !get_ammo(-1) && !g_hero_state.disabled)
+        if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked)
             PlayMobySound(2, 0, object);
         math_spring_float_to_goal((float *)(data + 0x50), (float *)(data + 0x54), 0.0f, 0.06f, 0.01f, 0.125f);
         UI(data, 0x60) = 0;
     }
-    if (g_hero_state.weapon == 1) hero_l07_set_move_state(0x1D, 1);
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_l07_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
     moby_transform_joint_to_world(object, 0, data);
     vec_clear_128(&vector);
     vector.f[1] = -1.0f;
     matrix_mul_vec3(&vector, &vector, object + 0xC0);
     vector.f[2] += 0.02f;
     vec_scale_to_length(&vector, &vector, UF(data, 0x50) * 0.05f);
-    if (g_hero_state.view) {
-        g_hero_state.camera = g_hero_state.view;
-        vec_compute_object_to_target(g_hero_state.view, data, &vector, UF(data, 0x50) * 0.05f);
+    if (g_hero.lock_target) {
+        g_hero.unk_BF8 = g_hero.lock_target;
+        vec_compute_object_to_target(g_hero.lock_target, data, &vector, UF(data, 0x50) * 0.05f);
         if (g_hero_l07_lock_flag) {
             FastVecScale(&delta, object + 0xE0, 0.02f);
             FastVecAdd(&vector, &vector, &delta);
         } else vector.f[2] += 0.02f;
     }
     qcopy(data + 0x10, data);
-    if (g_hero_state.weapon)
-        math_apply_axis_rotation_to_quat(&vector, &vector, g_hero_state.object + 0xD0, -0.098174773f);
+    if (g_hero.state.current)
+        math_apply_axis_rotation_to_quat(&vector, &vector, g_hero.moby->rot_rows[1], -0.098174773f);
     if (UF(data, 0x50) != 0.0f) AppendVectorRingEntry(object, data, &vector, 40);
     UF(data, 0x58) -= 0.1f;
     if (UF(data, 0x58) <= -8.0f) UF(data, 0x58) += 8.0f;

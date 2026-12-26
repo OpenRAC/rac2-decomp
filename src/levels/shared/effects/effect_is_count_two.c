@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "include_asm.h"
 
 extern int g_effect_moby_count __attribute__((sda));
@@ -56,7 +57,6 @@ void trail_effect_clear_pointer(void)
     g_trail_owner = 0;
 }
 
-extern char g_hero_moby[];
 
 extern float fade_get_value(void);
 
@@ -82,7 +82,7 @@ void trail_effect_update_draw(Moby *moby)
         return;
     if (g_tesla_hit_counter == 0x28)
         return;
-    moby_transform_joint_to_world(*(char **)g_hero_moby, 0xA, vars + 0x30);
+    moby_transform_joint_to_world(g_hero.moby, 0xA, vars + 0x30);
     electric_ribbons_update(moby);
     gfx_draw_glow_sphere(moby);
     effect_draw_trails(moby);
@@ -91,15 +91,6 @@ void trail_effect_update_draw(Moby *moby)
 
 extern char g_item_slot_to_record[];
 
-typedef struct {
-    char prefix[0x760];
-    float vector[4];
-    char pad770[0xBF8 - 0x770];
-    int mode;
-    char padBFC[0x24EC - 0xBFC];
-    short state;
-} Player37;
-extern Player37 g_hero_state_shot_view;
 
 extern char g_weapon_l00_table[];
 
@@ -140,17 +131,17 @@ void moby_fire_shot(Moby *moby, char *shot)
     class_record = g_weapon_l00_table + (unsigned char)g_item_slot_to_record[0x19] * 0xE0;
     value = *(float *)(class_record + 0x50);
     speed = value * 0.016666667f;
-    mode = g_hero_state_shot_view.state;
+    mode = g_hero.item_near_wall;
     if (mode == 1)
         vec_scale_to_length(velocity, moby->rot_rows[1], -speed);
     else
-        vec_scale_to_length(velocity, g_hero_state_shot_view.vector, speed);
+        vec_scale_to_length(velocity, (g_hero.facing), speed);
 
     class_record2 = g_weapon_l00_table + (unsigned char)g_item_slot_to_record[0x19] * 0xE0;
     second_value = *(float *)(class_record2 + 0x70);
     part_l00_spawn_spark_shower(moby, shot, velocity);
 
-    mode = g_hero_state_shot_view.mode;
+    mode = (int)g_hero.unk_BF8;
     if (mode != 0)
         vec_compute_object_to_target(mode, shot, velocity, speed);
 

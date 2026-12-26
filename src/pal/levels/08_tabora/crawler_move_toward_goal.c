@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern u8 g_hero_position_vec[];
 extern f32 fast_vec_dist(void *, void *);
 extern f32 IntToFloat(int);
@@ -18,7 +19,6 @@ extern f32 func_3278F0(f32, f32);
 extern f32 func_2FA3C8(f32);
 extern f32 func_2FA3E0(f32);
 extern f32 g_ground_height_result;
-extern f32 g_hero_height_limit;
 extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern int fast_dec_word_timer(void *);
@@ -182,7 +182,6 @@ extern int coll_test_hit_at_bone(void *, int, int, int, int, int, float, float, 
 extern void copy_matrix_rotation(void *, void *);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern int g_hero_mode;
 extern void FastVecAdd(void *, void *, void *);
 extern unsigned char *effect_create_timed(void *, void *, int, int, int, int, int, float);
 extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, float, float);
@@ -209,7 +208,7 @@ void crawler_spawn_spit_effect_pal(char *object)
     qcopy_nc(start,origin);
     vec_scale_to_length(end,matrix,3.0f);
     if (*(int *)(state+0x250)) {
-        if ((unsigned)(g_hero_mode-17)<2) end[2]=*(float *)(state+0x218)-start[2];
+        if ((unsigned)(g_hero.state.control_mode-17)<2) end[2]=*(float *)(state+0x218)-start[2];
         else end[2]=*(float *)(state+0x248)-start[2];
         if (end[2]>1.2f) end[2]=1.2f;
         else if(end[2]<-1.2f) end[2]=-1.2f;

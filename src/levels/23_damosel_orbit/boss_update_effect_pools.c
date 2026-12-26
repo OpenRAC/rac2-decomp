@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_L23_0041CD58 is a unit of its own: it reads $gp data and needs the opt-in quadword-copy
    profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt).
@@ -9,7 +10,6 @@
 typedef int TI128 __attribute__((mode(TI)));
 
 extern char *g_mothership_boss_moby __attribute__((sda));
-extern char g_hero_state[];
 extern s32 g_effect_pools[3][60];
 extern s32 g_effect_pool_counts[3] __attribute__((sda));
 extern s32 g_effect_pool_total MACRO_ADDR;
@@ -53,7 +53,7 @@ void boss_update_effect_pools(char *object) {
         remaining = 49;
         do {
             if (*slot && *(float *)(state + 0x20) > 0.0f) {
-                char *hero = g_hero_state;
+                char *hero = &g_hero;
 
                 if ((*(unsigned char **)(hero + 0x2290))[0x43] != 6 && fast_vec_dist(*slot + 0x10, hero + 0x80) < 12.0f) {
                     if (boss_raise_stat_by_step(object, (int)*slot, group, 1)) {

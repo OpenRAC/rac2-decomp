@@ -1,5 +1,28 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/electric_orb.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilMobySet2Vars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ f32 scaled_speed;
+} YeedilMobySet2Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilEnemyVars {
+    /* 0x00 */ u8 pad_00[0x34];
+    /* 0x34 */ u8 unk_34;
+} YeedilEnemyVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct CollectableVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 next_state;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 cuboid_index;
+    /* 0x2C */ s32 group_id;
+} CollectableVars;
 
 /* This unit is built with -G8: every body here reaches a global through $gp.
    The markers below are the functions of L20_0039C448.c whose retail bodies access
@@ -17,8 +40,8 @@ extern float D_L20_001B29E0_1;
 
 /* Scales a speed value by 1.2 and caps a stored scale at 1.0 when it gets higher. */
 void moby_set_scaled_speed_capped(Moby *moby) {
-    char *state = moby->pvars;
-    float scaledSpeed = *(float *)(state + 0xC) * 1.2f;
+    YeedilMobySet2Vars *state = moby->pvars;
+    float scaledSpeed = state->scaled_speed * 1.2f;
 
     g_hero_timer_trigger_a = scaledSpeed;
     if (scaledSpeed > 1.0f) {
@@ -60,7 +83,7 @@ void yeedil_enemy_update(Moby *moby)
     char bufA[0x10];
     char bufB[0x40];
     char bufC[0x10];
-    char *state;
+    YeedilEnemyVars *state;
 
     state = moby->pvars;
     object_life_timer_update(moby);
@@ -82,7 +105,7 @@ void yeedil_enemy_update(Moby *moby)
             moby_transform_joint_to_world(moby, 2, bufA);
             moby_transform_joint_point(moby, 2, bufB);
             vec_scale_to_length(bufC, bufB, g_yeedil_enemy_speed * 0.016666668f);
-            projectile_l09_spawn(bufA, moby, bufC, 1, 1, (float)*(u8 *)(state + 0x34),
+            projectile_l09_spawn(bufA, moby, bufC, 1, 1, (float)state->unk_34,
                               g_yeedil_enemy_scale, 1.0f, 1.0f);
         }
         if (moby->in_view == 0 || moby->state_time >= 0xB5)
@@ -91,7 +114,7 @@ void yeedil_enemy_update(Moby *moby)
     case 4:
         if (flag_set_first_pending(moby) != 0 && moby->next_seq != 2)
             anim_start_blended(moby, 2, 0, 0xA);
-        if (moby->anim_flags & 0x2)
+        if (moby->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(moby, 2, -1);
         break;
     case 5:
@@ -198,32 +221,32 @@ extern int g_electric_orb_color_d;
 
 /* Makes a glowing orb pulse: it spins the angle, blends two colours with a wave and fades the colour, then queues the orb to be drawn. */
 void electric_orb_update(Moby *moby) {
-    char *state = moby->pvars;
+    ElectricOrbVars *state = moby->pvars;
 
     if (fast_dec_word_timer(state) != 0) {
         DeleteMoby(moby);
     } else {
-        f32 angle = *(f32 *)(state + 0x8);
+        f32 angle = state->angle;
         f32 newAngle, wave;
         int blendColour, mixedColour, rgbPart, alphaPart;
 
-        if (*(int *)(state + 0xC) != 0) {
+        if (state->unk_0C != 0) {
             newAngle = FastAddRotations(angle, (f32)g_electric_orb_spin_rate * 0.0002908882452f);
-            *(f32 *)(state + 0x8) = newAngle;
+            state->angle = newAngle;
             wave = FastSin(newAngle);
             blendColour = FastTweenColor(wave * 0.5f + 0.5f, g_electric_orb_color_a, g_electric_orb_color_b);
         } else {
             newAngle = FastAddRotations(angle, (f32)g_electric_orb_spin_rate * 0.0002908882452f);
-            *(f32 *)(state + 0x8) = newAngle;
+            state->angle = newAngle;
             wave = FastSin(newAngle);
             blendColour = FastTweenColor(wave * wave * 0.5f + 0.5f, g_electric_orb_color_c, g_electric_orb_color_d);
         }
-        mixedColour = FastTweenColor(0.15f, *(int *)(state + 0x10) | *(int *)(state + 0x4), blendColour);
+        mixedColour = FastTweenColor(0.15f, state->unk_10 | state->unk_04, blendColour);
         rgbPart = mixedColour & 0xFFFFFF;
         alphaPart = mixedColour & 0xFF000000;
-        *(int *)(state + 0x10) = alphaPart;
-        *(int *)(state + 0x4) = rgbPart;
-        *(f32 *)(state + 0x14) = IntToFloat(alphaPart >> 24) * 0.00390625f;
+        state->unk_10 = alphaPart;
+        state->unk_04 = rgbPart;
+        state->unk_14 = IntToFloat(alphaPart >> 24) * 0.00390625f;
         gfx_add_draw_callback_first(electric_orb_draw, moby);
     }
 }
@@ -240,7 +263,6 @@ extern int moby_count_group_not_in_state(int, int);
 extern int IsPointInCuboid(void *, int);
 extern void moby_set_group_enabled(int, int);
 
-extern char g_hero_state[] __attribute__((nosda));
 extern u8 g_moby_group_flags[] __attribute__((nosda));
 extern u8 g_collectable_group_flags[] __attribute__((nosda));
 extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags;
@@ -249,11 +271,11 @@ extern s32 g_current_map_index __attribute__((sda));
 
 /* Once its conditions are met, marks this collectable as picked up in the level save tables and then removes it or moves it to its next state. */
 void collectable_update(Moby *moby) {
-    char *state = moby->pvars;
+    CollectableVars *state = moby->pvars;
     s32 *slot = (s32 *)state;
     s32 count;
     s32 nextState;
-    char *hero;
+    Hero *hero;
 
     for (count = 0; count < 8; count++) {
         if (*slot != -1) {
@@ -263,22 +285,22 @@ void collectable_update(Moby *moby) {
             slot++;
         }
     }
-    hero = g_hero_state;
-    if (*(s32 *)(hero + 0x2294) == 0x31) {
+    hero = &g_hero;
+    if (hero->state.current == HERO_STATE_RIDE) {
         return;
     }
-    if (*(s32 *)(state + 0x28) != -1 && IsPointInCuboid(hero + 0x80, *(s32 *)(state + 0x28)) == 0) {
+    if (state->cuboid_index != -1 && IsPointInCuboid(&hero->motion, state->cuboid_index) == 0) {
         return;
     }
-    if (*(s32 *)(state + 0x24) != -1) {
-        moby->unk_BC = *(u8 *)(state + 0x24);
+    if (state->unk_24 != -1) {
+        moby->unk_BC = *(u8 *)&state->unk_24;
     }
-    nextState = *(s32 *)(state + 0x20);
+    nextState = state->next_state;
     if (nextState == 0xFF) {
         u8 group;
 
         g_collected_l20_flags.collected[moby->uid] = moby->mission + 2;
-        if (moby->mission == 0xFF) {
+        if (moby->mission == MISSION_NONE) {
             goto record;
         }
         group = moby->mission;
@@ -290,10 +312,10 @@ void collectable_update(Moby *moby) {
         return;
     }
     if (nextState != -1) {
-        moby->state = *(u8 *)(state + 0x20);
+        moby->state = *(u8 *)&state->next_state;
     }
-    if (*(s32 *)(state + 0x2C) != -1) {
-        moby_set_group_enabled(*(s32 *)(state + 0x2C), 1);
+    if (state->group_id != -1) {
+        moby_set_group_enabled(state->group_id, 1);
     }
 }
 

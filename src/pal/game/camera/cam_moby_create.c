@@ -46,7 +46,7 @@ char *cam_moby_create_pal(Moby *parent, int mode, int type, int index,
             *(float *)(obj + 0x2c) =
                 *(float *)(*(char **)(obj + 0x24) + 0x24) *
                 (parent->scale /
-                 *(float *)(parent->pclass + 0x24));
+                 *(float *)(((u8 *)parent->pclass) + 0x24));
         }
         func_002A10E8(obj);
         *(unsigned short *)(obj + 0x34) = (*(unsigned short *)(obj + 0x34) | 0x100) & ~0x20;

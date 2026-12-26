@@ -1,5 +1,22 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowConversationNpcUpdateVars {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x4];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ u8 pad_74[0x74];
+    /* 0xE8 */ f32 unk_E8;
+    /* 0xEC */ u8 pad_EC[0x14];
+    /* 0x100 */ f32 unk_100[4];
+    /* 0x110 */ u8 pad_110[0x4];
+    /* 0x114 */ s32 timer_114;
+    /* 0x118 */ s32 timer_118;
+    /* 0x11C */ s32 timer_11C;
+} BarlowConversationNpcUpdateVars;
 
 /* func_PAL_L04_00427F88, the PAL copy of func_L04_00423258: the same C with 50 Hz timers,
  * and the rate and blend scaled by 1.44 (1.2 squared) at each call. */
@@ -10,8 +27,6 @@ extern u8 g_request_l04_queue[];
 extern int g_game_l04_mode;
 /* Shared conversation flags, as in func_L04_00439950. */
 extern int g_cutscene_flags[] __attribute__((sda));
-typedef union { u8 b[0x2600]; s32 i[0x980]; f32 f[0x980]; TI128 q[0x260]; } Hero;
-extern u8 g_hero_state[];
 extern u8 g_unlocked_item_flags;
 extern void moby_reset_vars_defaults(void *);
 extern int hero_is_reachable_for_count(void *, int, f32);
@@ -58,7 +73,7 @@ extern void DeleteMoby(void *);
  * hero or a periodically chosen idle target. */
 void barlow_conversation_npc_update_pal(Moby *moby) {
     BarlowVector target, origin, delta;
-    u8 *vars = moby->pvars;
+    BarlowConversationNpcUpdateVars *vars = moby->pvars;
     unsigned int state;
     f32 rate, heading, yaw, pitch;
     f32 blend;
@@ -88,12 +103,12 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
     g_cutscene_flags[1] = 1;
     if (g_game_l04_mode == 2) {
         moby->in_view = 0;
-        moby->flags |= 1;
+        moby->flags |= MOBY_HIDDEN;
     }
     if (!game_is_either_mode_two()) {
         g_cutscene_flags[1] = 0;
         moby->in_view = 1;
-        moby->flags &= ~1;
+        moby->flags &= ~MOBY_HIDDEN;
         level_set_flag();
         moby_set_state(moby, 3, -1);
     }
@@ -114,20 +129,20 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
     g_cutscene_flags[1] = 1;
     if (g_game_l04_mode == 2) {
         moby->in_view = 0;
-        moby->flags |= 1;
+        moby->flags |= MOBY_HIDDEN;
     }
     if (!game_is_either_mode_two()) {
         g_cutscene_flags[1] = 0;
         moby->in_view = 1;
-        moby->flags &= ~1;
+        moby->flags &= ~MOBY_HIDDEN;
         moby_mark_flag_and_append_to_list(5);
         help_unlock_entry(0x30);
         snd_play_indexed_pal(5);
-        if (moby->mission != 0xFF) {
+        if (moby->mission != MISSION_NONE) {
             int channel = moby->mission;
             if (!(g_moby_group_flags[channel + g_current_map_index * 16] & 0x80))
                 moby_mark_table_entry_flagged(channel);
-            level_capture_checkpoint_state(&((Hero *)g_hero_state)->q[0x80 / 16], &((Hero *)g_hero_state)->q[0x90 / 16]);
+            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
         } else {
             MemcardSave(0, -1);
         }
@@ -137,9 +152,9 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
     }
 stateDone:
     if (moby->state != 0) {
-        if (moby->next_seq == 0 && fast_dec_word_timer((int *)(vars + 0x11C))) {
-            *(int *)(vars + 0x11C) = FloatToInt(((math_random_float_range(1200.0f, 2400.0f)) * 5.0f + 2.0f) * 0.16666667f);
-        } else if ((moby->anim_flags & 2) && moby->next_seq != 0) {
+        if (moby->next_seq == 0 && fast_dec_word_timer((int *)&vars->timer_11C)) {
+            vars->timer_11C = FloatToInt(((math_random_float_range(1200.0f, 2400.0f)) * 5.0f + 2.0f) * 0.16666667f);
+        } else if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 0) {
             anim_start_blended_pal(moby, 0, 0, 8);
         }
     }
@@ -148,29 +163,29 @@ stateDone:
     look = 0;
     if (moby->next_seq == 0) {
         look = 1;
-        if (vec_distance_xy(moby->position, &((Hero *)g_hero_state)->q[0x80 / 16]) < 8.0f &&
-            FastDiffRots(moby->rot[2], fast_arc_tan(((Hero *)g_hero_state)->f[0xE0 / 4] - moby->position[0], ((Hero *)g_hero_state)->f[0xE4 / 4] - moby->position[1])) < 1.5707964897155762f) {
-            if (FastVecLength(&((Hero *)g_hero_state)->f[0x110 / 4]) > 0.01f)
-                *(int *)(vars + 0x114) = 100;
+        if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f &&
+            FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0], g_hero.motion.body_center[1] - moby->position[1])) < 1.5707964897155762f) {
+            if (FastVecLength(g_hero.motion.displacement) > 0.01f)
+                vars->timer_114 = 100;
             else
-                fast_dec_word_timer((int *)(vars + 0x114));
-        } else if (*(int *)(vars + 0x114)) {
-            *(int *)(vars + 0x114) = 0;
-            qcopy((vars + 0x100), &((Hero *)g_hero_state)->q[0xE0 / 16]);
+                fast_dec_word_timer((int *)&vars->timer_114);
+        } else if (vars->timer_114) {
+            vars->timer_114 = 0;
+            qcopy(vars->unk_100, g_hero.motion.body_center);
         }
-        if (fast_dec_word_timer((int *)(vars + 0x118))) {
-            *(int *)(vars + 0x118) = FloatToInt(((math_random_float_range(180.0f, 300.0f)) * 5.0f + 2.0f) * 0.16666667f);
+        if (fast_dec_word_timer((int *)&vars->timer_118)) {
+            vars->timer_118 = FloatToInt(((math_random_float_range(180.0f, 300.0f)) * 5.0f + 2.0f) * 0.16666667f);
             heading = FastAddRotations(moby->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.01745329424738884f;
-            vec_build_spherical_offset(vars + 0x100, 6.0f, heading, pitch);
-            FastVecAdd(vars + 0x100, vars + 0x100, moby->position);
+            vec_build_spherical_offset(vars->unk_100, 6.0f, heading, pitch);
+            FastVecAdd(vars->unk_100, vars->unk_100, moby->position);
         }
-        if (*(int *)(vars + 0x114)) {
-            qcopy(&target, &((Hero *)g_hero_state)->q[0xE0 / 16]);
+        if (vars->timer_114) {
+            qcopy(&target, g_hero.motion.body_center);
             rate = 0.04f;
             blend = 0.3f;
         } else {
-            qcopy(&target, (vars + 0x100));
+            qcopy(&target, vars->unk_100);
         }
     }
     if (look) {
@@ -188,11 +203,11 @@ stateDone:
             pitch = 0.523598849773407f;
         else if (pitch < -0.523598849773407f)
             pitch = -0.523598849773407f;
-        *(f32 *)(vars + 0x68) = yaw * 0.6f;
-        *(f32 *)(vars + 0xE8) = yaw * 0.4f;
+        vars->unk_68 = yaw * 0.6f;
+        vars->unk_E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags)
-        *(f32 *)(vars + 0x70) = 2.75f;
+        vars->unk_70 = 2.75f;
     moby_update_eased_node(moby, vars, 0, rate * 1.44f, blend * 1.44f);
-    moby_update_eased_node(moby, vars + 0x80, 1, rate * 1.44f, blend * 1.44f);
+    moby_update_eased_node(moby, (u8 *)vars + 0x80, 1, rate * 1.44f, blend * 1.44f);
 }

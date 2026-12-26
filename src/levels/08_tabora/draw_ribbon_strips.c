@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef unsigned int TaboraTI __attribute__((mode(TI)));
 typedef float TaboraVec[4] __attribute__((aligned(16)));
@@ -32,7 +33,6 @@ extern char *g_beam_slot_key[] MACRO_ADDR;
 extern TaboraVec g_beam_targets[] MACRO_ADDR;
 extern TaboraVec g_slot_pane_matrices[][4];
 extern TaboraVec g_hero_position_vec;
-extern TaboraVec g_hero_state_block;
 extern char g_ribbon_base_data[];
 
 /* Draws a pair of ribbon strips between the supplied endpoints, with occasional
@@ -94,7 +94,7 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
     qcopy(basis[3], g_slot_pane_matrices[slot][3]);
     FastVecSub(tangent, g_beam_targets[slot], basis[3]);
     vec_scale_to_length(basis[0], tangent, 1);
-    FastVecCross(basis[1], basis[0], g_hero_state_block);
+    FastVecCross(basis[1], basis[0], (*(TaboraVec *)g_hero.gravity_dir));
     vec_scale_to_length(basis[1], basis[1], -1);
     FastVecCross(basis[2], basis[1], basis[0]);
     qcopy(quad.pos[0], offsets[0]);

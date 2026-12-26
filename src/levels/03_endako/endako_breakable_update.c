@@ -46,7 +46,7 @@ void endako_breakable_update(Moby *moby) {
             --g_arc_effect_count;
             moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 255;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces(moby, g_breakable_piece_lifetimes, g_breakable_piece_spin, g_breakable_piece_speeds, 127, 0, g_breakable_flag_bit, 1, 65535, 255, 0);

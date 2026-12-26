@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_L07_0040E198's state machine. A unit of its own: $gp data, a jump table and float
  * constants, with the copy and gcse options it needs (config/cflags.txt). */
@@ -105,11 +106,9 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 extern int g_ship_update_pending_flag __attribute__((sda));
 extern int g_cutscene_l07_active_flag NOT_SDA;
 extern int g_ship_update_done_flag;
-extern u8 g_ship_flag_byte NOT_SDA;
 extern u8 g_moby_update_inhibit_flag;
 extern int g_current_map_index;
 extern u8 g_moby_group_flags[][16];
-extern void *g_platform_actor_ref[3] NOT_SDA;
 extern float g_ship_fade_amount;
 extern GameStatus g_music_state;
 extern int g_ship_hit_flag NOT_SDA;
@@ -170,7 +169,7 @@ void siberius_ship_update(ShipObject *ship)
         }
         break;
     case 1:
-        g_ship_flag_byte = 1;
+        g_hero.quick_drops = 1;
         g_ship_update_done_flag = 1;
         ship_move_riders_along_path(ship);
         ship_run_sequence_events(ship);
@@ -184,7 +183,7 @@ void siberius_ship_update(ShipObject *ship)
             ship->flags |= 2;
             break;
         }
-        if (g_platform_actor_ref[0] == ship) {
+        if (g_hero.ground_moby == ship) {
             if (vars->f110 >= 0.5f)
                 PlayMobySound(1, 0, ship);
             math_approach_target_with_direction_mode(&vars->f110, &vars->f118, -1.0f, 0.0017453294713050127f,

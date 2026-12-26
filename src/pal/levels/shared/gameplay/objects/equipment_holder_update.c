@@ -1,12 +1,12 @@
 #include "names.h"
 /* func_PAL_L05_0041CA40, the PAL copy of func_L05_00417D48: the same C. */
 #include "common.h"
+#include "structs/hero.h"
 
 extern void moby_start_forward_light(void *);
 extern void vec_clear_128(char *);
 extern unsigned int g_equipment_bits MACRO_ADDR;
 /* A pointer table whose slot 0 holds the active object (L30_003B3F70-g8.c also reads it as an array). */
-extern void *g_held_object_ptr[] __attribute__((nosda));
 extern char g_light_spot_sum[] MACRO_ADDR;
 extern char g_light_spot_position[] MACRO_ADDR;
 extern float g_light_spot_count;
@@ -120,7 +120,7 @@ void equipment_holder_update_pal(ObjectView *obj)
         obj->mode_bits |= 0x100;
         moby_start_forward_light(obj);
         vec_clear_128(g_light_spot_sum);
-        g_held_object_ptr[0] = obj;
+        g_hero.ship_moby = obj;
         selector = g_equipment_bits & 3;
         g_light_spot_count = 0;
         obj->mode_bits |= 0x41;

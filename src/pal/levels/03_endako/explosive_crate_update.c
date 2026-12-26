@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern void moby_set_state(char *,s32,s32);
 extern void FastVecSub(char *,char *,char *);
@@ -13,13 +14,6 @@ typedef struct {
 } Node7E20;
 extern Node7E20 *g_linked_effect_records MACRO_ADDR;
 extern s32 g_frame_l03_counter MACRO_ADDR;
-typedef struct {
-    char pad[0x26C]; char *object26C; char *object270;
-    char pad274[0xC8]; char *object33C;
-    char pad340[0x248]; char *object588;
-} HeroContacts7E20;
-extern HeroContacts7E20 g_hero_state;
-extern s32 g_hero_current_state[];
 extern char g_camera_pose_buffer[];
 typedef struct {
     char pad[0x160]; f32 f160; char pad164[4]; s32 i168, i16C;
@@ -103,10 +97,10 @@ void explosive_crate_update_pal(Moby *object)
                     vars->delay=1;
                 else vars->delay=8;
             }
-            if (g_hero_state.object26C==object || g_hero_state.object33C==object ||
-                g_hero_state.object270==object || g_hero_state.object588==object)
+            if (g_hero.coll_hit_moby==object || g_hero.ground_moby==object ||
+                g_hero.moby_ahead==object || g_hero.ledge_moby==object)
                 moby_set_state(object,4,-1);
-        } else if (vars->pending && g_hero_current_state[0]!=0x31) {
+        } else if (vars->pending && g_hero.state.current!=HERO_STATE_RIDE) {
             vars->pending=0;
             if (IsPointInCuboid((char *)actor->position,vars->index)) {
                 qcopy((char *)actor->position,g_linked_effect_records[vars->index].position);
@@ -193,7 +187,7 @@ void explosive_crate_update_pal(Moby *object)
                 moby_set_state(object,1,-1);
                 actor->drawFlags=vars->drawFlags;
                 actor->flags=(actor->flags&~0x41)|0x1000;
-                actor->collision=*(s32 *)(object->pclass+0x10);
+                actor->collision=object->pclass->collision;
                 moby_fuse_linked_objects(object,(char *)&vars->home,(char *)actor->rotation,0,0);
                 actor->alpha=255;
             } else vars->respawnDelay=25;

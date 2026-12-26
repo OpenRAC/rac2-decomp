@@ -25,9 +25,9 @@ int moby_pick_random_matching_pal(Moby *owner, int match_id, int *out_index,
     u8 *record;
 
     match_count = 0;
-    count = *(u8 *)((int)owner->pclass + 12);
+    count = *(u8 *)((int)((u8 *)owner->pclass) + 12);
     if (count != 0) {
-        int *table_ptr = (int *)((int)owner->pclass + 72);
+        int *table_ptr = (int *)((int)((u8 *)owner->pclass) + 72);
         u8 *slot_data;
         remaining = count;
         do {
@@ -57,8 +57,8 @@ found:
 
 second:
     pick = F9a90bcc4_FUN_002A77E0(match_count);
-    for (i = 0; i < *(u8 *)((int)owner->pclass + 12); i++) {
-        char *table = (char *)((int)owner->pclass + 72);
+    for (i = 0; i < *(u8 *)((int)((u8 *)owner->pclass) + 12); i++) {
+        char *table = (char *)((int)((u8 *)owner->pclass) + 72);
         char *slot = *(char **)(table + i * 4);
         record = *(u8 **)(slot + 20);
         if (record == 0 || *record != match_id)

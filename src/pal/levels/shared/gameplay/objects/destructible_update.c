@@ -41,7 +41,7 @@ void destructible_update_pal(Moby *moby, char *vars_in)
                 *(u8 *)(vars + 0x57) = 0x78;
             }
         } else {
-            moby->flags &= 0xEFFF;
+            moby->flags &= ~MOBY_IS_TARGET;
             *(u8 *)(vars + 0x57) = 0xFA;
             moby->state = 4;
             *(float *)(vars + 0x78) = 0.22000001f;
@@ -57,7 +57,7 @@ void destructible_update_pal(Moby *moby, char *vars_in)
         }
         gfx_start_color_fade_pal(moby, vars + 0x50);
     }
-    moby->hit_slot = 0xFF;
+    moby->hit_slot = MOBY_NO_HIT;
     gfx_update_color_fade_pal(moby, vars + 0x50);
 }
 

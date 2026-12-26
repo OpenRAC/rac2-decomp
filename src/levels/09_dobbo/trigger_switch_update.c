@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct TriggerSwitchVars {
+    /* 0x00 */ u8 pad_00[0xBE];
+    /* 0xBE */ s8 unk_BE;
+} TriggerSwitchVars;
+
 extern s32 g_frame_l09_counter MACRO_ADDR;
 extern char g_dobbo_target_point[];
 extern char g_camera_l09_position[];
@@ -13,7 +19,7 @@ typedef int Quadword __attribute__((mode(TI)));
    of two positions; state 1: always) and, when that changed or +0x20 is still clear, records it
    and passes it to the ids of both of its lists. */
 void trigger_switch_update(Moby *obj) {
-    char *vars;
+    TriggerSwitchVars *vars;
     s32 *second_list;
     s32 i;
     s32 flag;
@@ -25,7 +31,7 @@ void trigger_switch_update(Moby *obj) {
         vars = obj->pvars;
         obj->update_dist = 0xFF;
         flag = 0;
-        if (*(s8 *)(vars + 0xBE) != 0) {
+        if (vars->unk_BE != 0) {
             qcopy(&buf, g_camera_l09_position);
         } else {
             qcopy(&buf, g_dobbo_target_point);
@@ -63,9 +69,9 @@ update:
         else
             obj->unk_BC = 0;
         obj->state = obj->unk_BC + 1;
-        second_list = (s32 *)(vars + 0x84);
+        second_list = (s32 *)((char *)vars + 0x84);
         for (i = 0; i < 29; i++) {
-            s32 id = ((s32 *)(vars + 0x10))[i];
+            s32 id = ((s32 *)((char *)vars + 0x10))[i];
             if (id != -1) {
                 dobbo_apply_setting_group(obj, vars, id, flag);
             }

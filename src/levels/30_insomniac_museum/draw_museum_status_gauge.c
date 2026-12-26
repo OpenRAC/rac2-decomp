@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 extern unsigned char g_gauge_mode_base __attribute__((sda));
 extern unsigned char g_gauge_mode_flag_a __attribute__((sda));
@@ -29,13 +30,7 @@ extern float g_vehicle_turn_speed __attribute__((sda));
 extern unsigned char g_gauge_palette_ptr[4] __attribute__((sda));
 extern int g_low_health_blink_timer __attribute__((sda));
 
-typedef struct {
-    char pad[0x183C];
-    float current;
-    float maximum;
-} GaugeState;
 
-extern GaugeState g_hero_state;
 extern int g_screen_height;
 extern unsigned g_palette_copy[];
 extern void gfx_append_vectors_to_packet(int, int, unsigned long, int, unsigned long);
@@ -96,14 +91,14 @@ void DrawMuseumStatusGauge(char *vehicle) {
     angle = FastAddRotations(g_gauge_angle_offset_scale * deg_to_rad, magnitude);
     AppendRotatedSpriteQuad(g_gauge_l30_screen_x + 64.0f + 32.0f, (float)(g_screen_height - 48),
            32.0f, 32.0f, angle, 32, 32, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
-    health_step = g_hero_state.current - *(float *)(vars + 0x94);
+    health_step = g_hero.ship_hp - *(float *)(vars + 0x94);
     health_step *= 0.2f;
     magnitude = math_fabs(health_step);
     if (magnitude > 1.0f) {
         health_step /= magnitude;
     }
     *(float *)(vars + 0x94) += health_step;
-    fill = FloatToInt(*(float *)(vars + 0x94) * 251.0f / g_hero_state.maximum) + 2;
+    fill = FloatToInt(*(float *)(vars + 0x94) * 251.0f / g_hero.ship_hp_max) + 2;
     if (fill > 253) {
         fill = 253;
     }
@@ -126,7 +121,7 @@ void DrawMuseumStatusGauge(char *vehicle) {
     tex = GetEffectTextureDescriptor(*(int *)(vars + 0x64) + g_effect_texture_offset_alt);
     DrawTexturedQuad(368, g_screen_height - 144, 128, 128, 0, 0, 128, 128, 0x70808080, tex);
     *(int *)(vars + 0x98) = fill;
-    if (g_hero_state.current < g_hero_state.maximum * 0.1f && ((g_low_health_blink_timer / 90) & 1)) {
+    if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f && ((g_low_health_blink_timer / 90) & 1)) {
         text_draw_centered_medium(256, 370, 0x80000080, GetLocalizedString(0x1149), 100);
     }
     gfx_append_vectors_to_packet(2, 0x47, 0x5340B, 0x42, 0x8000000044UL);

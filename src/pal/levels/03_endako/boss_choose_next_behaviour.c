@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/endako_boss.h"
 
 /* func_PAL_L03_003FAB20, the PAL copy of func_L03_003F62C8: the same C, where scale D_L03_001B1058. */
 
@@ -23,46 +24,46 @@ extern int math_random_int_below(int id);
  * negative; else the state's own counters do, each one running down as it is
  * used.  Every behaviour sets up its timers and calls. */
 void boss_choose_next_behaviour_pal(Moby *entity) {
-    u8 *state = entity->pvars;
+    EndakoBossVars *state = entity->pvars;
     s32 behaviour;
 
     if (g_endako_boss_forced_behaviour >= 0) {
         behaviour = g_endako_boss_forced_behaviour;
-    } else if (state[0x30A] != 0) {
-        state[0x30A]--;
+    } else if (((u8 *)state)[0x30A] != 0) {
+        ((u8 *)state)[0x30A]--;
         behaviour = 1;
-    } else if (state[0x309] != 0) {
-        state[0x309]--;
+    } else if (((u8 *)state)[0x309] != 0) {
+        ((u8 *)state)[0x309]--;
         behaviour = 0;
-    } else if (state[0x30B] != 0) {
-        state[0x30B]--;
+    } else if (((u8 *)state)[0x30B] != 0) {
+        ((u8 *)state)[0x30B]--;
         behaviour = 2;
     } else {
-        behaviour = math_random_int_below(state[0x308] + 1);
+        behaviour = math_random_int_below(((u8 *)state)[0x308] + 1);
     }
 
     switch (behaviour) {
     case 0:
         moby_set_state(entity, 7, 3);
-        if (state[0x308] >= 2) {
-            *(float *)(state + 0x2F8) = 0.6981318f;
-            *(float *)(state + 0x2FC) = -0.6981318f;
+        if (((u8 *)state)[0x308] >= 2) {
+            state->unk_2F8 = 0.6981318f;
+            state->unk_2FC = -0.6981318f;
         } else if (math_random_int_below(2) != 0) {
-            *(float *)(state + 0x2F8) = 0.6981318f;
+            state->unk_2F8 = 0.6981318f;
         } else {
-            *(float *)(state + 0x2FC) = -0.6981318f;
+            state->unk_2FC = -0.6981318f;
         }
-        state[0x30B] = 1;
+        ((u8 *)state)[0x30B] = 1;
         break;
     case 1:
-        *(u32 *)(state + 0x2E4) = 250;
+        state->timer_2E4 = 250;
         moby_set_state(entity, 9, 4);
-        state[0x309] = math_random_int_below(2) + 1;
+        ((u8 *)state)[0x309] = math_random_int_below(2) + 1;
         break;
     case 2:
-        *(u32 *)(state + 0x2E4) = (((int)(g_endako_boss_initial_timer) * 5 + 2) / 6);
+        state->timer_2E4 = (((int)(g_endako_boss_initial_timer) * 5 + 2) / 6);
         moby_set_state(entity, 12, 5);
-        state[0x309] = 1;
+        ((u8 *)state)[0x309] = 1;
         break;
     }
 }

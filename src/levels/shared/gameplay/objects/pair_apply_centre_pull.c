@@ -2,6 +2,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct PairGameVars {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ s32 unk_68;
+} PairGameVars;
+
 extern float g_pair_game_centre_pull __attribute__((sda));
 
 typedef struct OBJ2 {
@@ -140,10 +146,10 @@ extern char g_default_vector[] MACRO_ADDR;
 void pair_game_spawn_background_particles(Moby *object)
 {
     union { Quad q; float f[4]; } vectors[2];
-    char *state = object->pvars;
+    PairGameVars *state = object->pvars;
     int saved = func_001163B0();
     int i = 0;
-    func_001163A0(*(int *)(state + 0x68));
+    func_001163A0(state->unk_68);
     while (i < g_background_particle_count) {
         float speed, blend;
         int color;

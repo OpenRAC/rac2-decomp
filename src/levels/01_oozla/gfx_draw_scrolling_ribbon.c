@@ -15,6 +15,17 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct OozlaGfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ f32 unk_60[4];
+    /* 0x70 */ u8 pad_70[0x3C];
+    /* 0xAC */ f32 unk_AC;
+    /* 0xB0 */ u8 pad_B0[0x4];
+    /* 0xB4 */ s32 unk_B4;
+    /* 0xB8 */ f32 unk_B8;
+} OozlaGfxDrawVars;
+
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { Vec p[4]; int color[4]; float uv[4][2]; long gs[4]; } Quad;
 extern long GetEffectTextureDescriptor(int);
@@ -61,12 +72,12 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
     Quad quad;
     Vec origin,step_along,cursor_pos,half_side,edge_offset;
     float whole_scroll;
-    u8 *pvars = moby->pvars;
+    OozlaGfxDrawVars *pvars = moby->pvars;
     float segment_length, progress_step, progress, texture_v, fade, start_offset, scroll;
     long alpha_blend;
     int color;
     int pass;
-    quad.gs[1] = GetEffectTextureDescriptor(*(int *)(pvars+0xB4)+0x3F);
+    quad.gs[1] = GetEffectTextureDescriptor(pvars->unk_B4+0x3F);
     segment_length = g_ribbon_length / g_ribbon_l01_segment_count;
     scroll = (g_ribbon_scroll_rate * (1.0f/60.0f)) / segment_length;
     start_offset = -(g_ribbon_length*0.5f);
@@ -77,9 +88,9 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
     alpha_blend |= (long)g_ribbon_blend_fix << 32;
     quad.gs[3] = alpha_blend;
     quad.gs[0] = 0;
-    *(float *)(pvars+0xB8) -= scroll;
+    pvars->unk_B8 -= scroll;
     vec_scale_to_length(origin,moby->rot_rows,start_offset);
-    FastVecAdd(origin,origin,pvars+0x60);
+    FastVecAdd(origin,origin,pvars->unk_60);
     vec_scale_to_length(step_along,moby->rot_rows,segment_length);
     vec_scale_to_length(half_side,moby->rot_rows[1],-(g_ribbon_width*0.5f));
     vec_scale_to_length(edge_offset,moby->rot_rows[1],g_ribbon_width*((1.0f-g_ribbon_texture_repeat)*0.5f));
@@ -92,13 +103,13 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
             qcopy(cursor_pos,origin);
             color=gfx_pack_color_floats(g_ribbon_color_a_red,g_ribbon_color_a_green,g_ribbon_color_a_blue,0.0f);
             quad.color[2]=quad.color[3]=color;
-            texture_v=SplitFloatFraction(&whole_scroll,*(float *)(pvars+0xB8));
+            texture_v=SplitFloatFraction(&whole_scroll,pvars->unk_B8);
             break;
         case 1:
             qcopy(cursor_pos,origin);
             color=gfx_pack_color_floats(g_ribbon_color_b_red,g_ribbon_color_b_green,g_ribbon_color_b_blue,0.0f);
             quad.color[2]=quad.color[3]=color;
-            texture_v=SplitFloatFraction(&whole_scroll,*(float *)(pvars+0xB8)+0.5f);
+            texture_v=SplitFloatFraction(&whole_scroll,pvars->unk_B8+0.5f);
             break;
         case 2:
             origin[2]+=g_ribbon_height_offset;
@@ -109,10 +120,10 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
             segment_length*=g_ribbon_texture_repeat;
             progress_step*=g_ribbon_texture_repeat;
             vec_scale_to_length(step_along,moby->rot_rows,segment_length);
-            texture_v=SplitFloatFraction(&whole_scroll,(g_ribbon_scroll_speed_a * *(float *)(pvars+0xB8))/g_ribbon_texture_repeat);
+            texture_v=SplitFloatFraction(&whole_scroll,(g_ribbon_scroll_speed_a * pvars->unk_B8)/g_ribbon_texture_repeat);
             break;
         case 3:
-            texture_v=SplitFloatFraction(&whole_scroll,(g_ribbon_scroll_speed_b * *(float *)(pvars+0xB8))/g_ribbon_texture_repeat);
+            texture_v=SplitFloatFraction(&whole_scroll,(g_ribbon_scroll_speed_b * pvars->unk_B8)/g_ribbon_texture_repeat);
             color=gfx_pack_color_floats(g_ribbon_color_d_red,g_ribbon_color_d_green,g_ribbon_color_d_blue,0.0f);
             quad.color[2]=quad.color[3]=color;
             FastVecAdd(cursor_pos,origin,edge_offset);
@@ -133,7 +144,7 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
             int rgb = 0xFFFFFF;
             fade=math_ease_out_quad(FastSin(progress*3.14159274f))*128.0f;
             quad.color[0]=quad.color[1]=quad.color[2];
-            color=FloatToInt((g_ribbon_alpha_scale*fade)* *(float *)(pvars+0xAC));
+            color=FloatToInt((g_ribbon_alpha_scale*fade)* pvars->unk_AC);
             quad.color[2]=quad.color[3]=(quad.color[0]&rgb)|(color<<24);
             qcopy(quad.p[0],quad.p[2]);
             qcopy(quad.p[1],quad.p[3]);

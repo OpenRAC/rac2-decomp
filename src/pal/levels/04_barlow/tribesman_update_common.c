@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 #define I(p,o) (*(int *)((p)+(o)))
 #define P(p,o) (*(u8 **)((p)+(o)))
@@ -8,8 +9,6 @@ typedef int Quad __attribute__((mode(TI)));
 #define H(p,o) (*(u16 *)((p)+(o)))
 extern u8 *g_moby_l04_pool;
 extern u16 *g_moby_l04_group_lists[] NOT_SDA;
-struct Resident502D0 { u8 pad[0x2290]; u8 *target; };
-extern struct Resident502D0 g_hero_state NOT_SDA;
 extern u8 g_str_tribesman_debug_format[] NOT_SDA, g_str_tribesman_update[] NOT_SDA, g_camera_l04_position[] NOT_SDA;
 extern int g_tribesman_group_limit;
 extern float coll_probe_ground_height_below(void *, int, float);
@@ -147,7 +146,7 @@ int tribesman_update_common_pal(u8 *moby) {
         I(vars,0x258)=weapon_select_aim_target(moby,P(vars,0x250),F(vars,0x268),10.0f,0,0);
         old_target=P(vars,0x240);
         I(vars,0x25C)=weapon_select_aim_target(moby,P(vars,0x254),F(vars,0x26C),10.0f,0,0);
-        if (old_target!=g_hero_state.target && P(vars,0x240)==g_hero_state.target) {
+        if (old_target!=g_hero.moby && P(vars,0x240)==g_hero.moby) {
             P(vars,0x240)=old_target; *(Quad *)(vars+0x230)=*(Quad *)(old_target+0x10);
         }
     }

@@ -1,6 +1,14 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct WallArcVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+} WallArcVars;
+
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern int g_arc_effect_count;
@@ -21,19 +29,19 @@ extern void SpawnTintedEffects(void *,void *,int,int,float,float,float,float,voi
 
 /* Per-frame update of a wall arc effect moby: lays down light beams, then smoke and sparks, then waits to be removed. */
 void wall_arc_effect_update(Moby *moby) {
-    u8 *vars=moby->pvars;
+    WallArcVars *vars=moby->pvars;
     Vec p,a,b,burst_offset_min,burst_offset_max,burst_velocity_min,burst_velocity_max;
     switch(moby->state) {
     case 0:
-        if(!*(int *)(vars+4)) {
+        if(!vars->unk_04) {
             /* One beam on each side; a and b are its two ends. */
             vec_local_offset_to_world(moby,&a,12,-10,20);
             vec_local_offset_to_world(moby,&b,12,-25,20);
             a.f[3]=0.5f; b.f[3]=1.5f;
-            moby_create_configured(&a,&b,0x50285050,moby,5,*(int *)(vars+8)!=0);
+            moby_create_configured(&a,&b,0x50285050,moby,5,vars->unk_08!=0);
             vec_local_offset_to_world(moby,&a,-12,-10,20);
             vec_local_offset_to_world(moby,&b,-12,-25,20);
-            moby_create_configured(&a,&b,0x50285050,moby,5,*(int *)(vars+8)!=0);
+            moby_create_configured(&a,&b,0x50285050,moby,5,vars->unk_08!=0);
         }
         if(*(int *)vars) g_arc_effect_count--;
         moby_set_state(moby,1,-1);
@@ -42,7 +50,7 @@ void wall_arc_effect_update(Moby *moby) {
         if(moby_get_hit(moby,0x4010000,0) && !*(int *)vars) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
-        moby->hit_slot=255;
+        moby->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces(moby,g_wall_arc_piece_lifetimes,g_wall_arc_piece_spin,g_wall_arc_piece_speeds,63,0,g_wall_arc_flag_bit,0,65535,255,0);

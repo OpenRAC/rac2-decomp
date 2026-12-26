@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 typedef struct { char pad[0x5c]; u8 *texture; } ParticleResources;
 extern ParticleResources g_part_tex_l00_by_type;
-extern char g_hero_state_block[];
 extern s32 FloatToInt(float);
 extern f32 IntToFloat(s32);
 extern void vec_scale_to_length(float *, float *, float);
@@ -50,7 +50,7 @@ void SpawnLineParticles(Moby *self, Vector *origin)
     for (i = 0; i < count; i++) {
         spin = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
         speed = -(math_random_float_range(0.2f, 1.0f) * 0.016666668f);
-        FastVecScale((float *)&velocity, g_hero_state_block, speed);
+        FastVecScale((float *)&velocity, g_hero.gravity_dir, speed);
         life = math_random_int_range(30, 50);
         size = math_random_float_range(200.0f, 1000.0f);
         if (func_001163B0() & 2) {

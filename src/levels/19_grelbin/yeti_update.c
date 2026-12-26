@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/hero.h"
 
-extern int g_hero_current_state NOT_SDA;
 extern int g_active_yeti_count __attribute__((sda));
 extern int g_max_active_yetis __attribute__((sda));
 extern char *g_moby_l19_array __attribute__((sda));
@@ -67,7 +67,7 @@ void yeti_update(char *obj)
     float vec[4] __attribute__((aligned(16)));
     float distance, angle;
     int ai_mode, path_result;
-    if (!moby_is_in_selected_zone(obj+0x10) || g_hero_current_state==111) return;
+    if (!moby_is_in_selected_zone(obj+0x10) || g_hero.state.current==HERO_STATE_STAND_STILL) return;
     data=*(char **)(obj+0x68);
     if (yeti_init_stats(obj)) { DeleteMoby(obj); return; }
     if(B(obj,0x20)==1) H(obj)&=0xEFFF;

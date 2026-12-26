@@ -2,6 +2,14 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawRadialQuadEffectVars {
+    /* 0x00 */ u8 pad_00[0xDC];
+    /* 0xDC */ f32 angle;
+    /* 0xE0 */ f32 unk_E0;
+} DrawRadialQuadEffectVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 extern float IntToFloat(int), FastCos(float), FastSin(float), FastAddRotations(float, float);
 extern float math_random_float_range(float, float), math_random_angle(void);
@@ -39,8 +47,8 @@ void DrawRadialQuadEffect_pal(Moby *moby) {
     float center[4], inner[4], outer[4], axis[4], ni[4], no[4];
     struct { float v[4][4]; unsigned color[4]; float uv[4][2]; char rest[32]; } quad;
     float temp[4];
-    char *state=moby->pvars;
-    float angle=*(float *)(state + 0xDC);
+    DrawRadialQuadEffectVars *state=moby->pvars;
+    float angle=state->angle;
     float step=6.283185482025146484375f / IntToFloat(g_spark_segment_count);
     float alpha, size, half_size;
     unsigned color;
@@ -66,7 +74,7 @@ void DrawRadialQuadEffect_pal(Moby *moby) {
         color=(g_spark_base_color & 0xFFFFFF) | ((int)(alpha*(float)(int)((unsigned)g_spark_base_color>>24))<<24);
         quad.color[0]=quad.color[1]=quad.color[2]=quad.color[3]=color;
         for (j = 0; j < 4; j++) {
-            quad.uv[j][0]=g_spark_quad_uv_table[j*2]+*(float *)(state + 0xE0);
+            quad.uv[j][0]=g_spark_quad_uv_table[j*2]+state->unk_E0;
             quad.uv[j][1]=g_spark_quad_uv_v_table[j*2];
         }
         FastVecSub(temp, inner, ni);
@@ -102,9 +110,9 @@ void DrawRadialQuadEffect_pal(Moby *moby) {
         gfx_draw_aimed_effect_packet(inner, g_spark_outer_effect_param, size, alpha, kind, 0xB, 2);
         angle=FastAddRotations(angle, step);
     }
-    *(float *)(state + 0xE0)+=g_spark_uv_scroll_step;
-    if (*(float *)(state + 0xE0)>1.0f) *(float *)(state + 0xE0)-=2.0f;
-    if (*(float *)(state + 0xE0)<-1.0f) *(float *)(state + 0xE0)+=2.0f;
-    *(float *)(state + 0xDC)+=g_spark_rotation_speed*0.0003490659f;
-    if (*(float *)(state + 0xDC)>step) *(float *)(state + 0xDC)=0;
+    state->unk_E0+=g_spark_uv_scroll_step;
+    if (state->unk_E0>1.0f) state->unk_E0-=2.0f;
+    if (state->unk_E0<-1.0f) state->unk_E0+=2.0f;
+    state->angle+=g_spark_rotation_speed*0.0003490659f;
+    if (state->angle>step) state->angle=0;
 }

@@ -6,7 +6,7 @@ extern void matrix_mul_vec3(void *, void *, void *);
 extern char g_action_table[];
 extern float FastAddRotations(float f12, float f13);
 typedef int HeroQuad __attribute__((mode(TI)));
-extern char g_hero_state[];
+extern char g_hero[];
 extern unsigned char g_item_slot_to_record[];
 extern char g_hero_attached_moby_buffers[];
 extern int get_ammo(int);
@@ -82,7 +82,7 @@ typedef struct HeroState {
     int weapon_id;                
 } HeroState;
 extern void cancel_hero_item_animation_pal(void);
-extern char g_hero_state[];
+extern char g_hero[];
 
 /* For the hero's two attached mobys: point them at their buffers, start the animation the
    current item's table entry names, fade them in or out (removing one that has faded out),
@@ -96,11 +96,11 @@ void hero_update_attached_mobys_pal(void)
     int weapon_id, animation;
     int i;
 
-    hero = (HeroState *)g_hero_state;
+    hero = (HeroState *)g_hero;
     if (hero->f22B8 && hero->f22BA && !get_ammo(-1))
         cancel_hero_item_animation_pal();
     for (i = 0; i < 2; i++) {
-        HeroState *player = (HeroState *)g_hero_state;
+        HeroState *player = (HeroState *)g_hero;
         Moby **slot = &player->attached[i];
 
         if (*slot) {
@@ -118,7 +118,7 @@ void hero_update_attached_mobys_pal(void)
                 }
             }
             {
-                HeroState *owner = (HeroState *)g_hero_state;
+                HeroState *owner = (HeroState *)g_hero;
 
                 AdvanceAndDecodeAnimationFrames(owner->moby, *slot);
                 if (owner->attached_mode) {
@@ -126,7 +126,7 @@ void hero_update_attached_mobys_pal(void)
                         ApproachValue(&(*slot)->fade, 0.0f, 0.3f);
                     else
                         ApproachValue(&(*slot)->fade, 0.0f, 0.08400001f);
-                    hero = (HeroState *)g_hero_state;
+                    hero = (HeroState *)g_hero;
                     if ((*slot)->fade == 0.0f) {
                         release_moby_animation_slot(hero->moby, slot);
                         return;
@@ -143,8 +143,8 @@ void hero_update_attached_mobys_pal(void)
             }
         }
     }
-    matrix = ((HeroState *)g_hero_state)->matrix;
-    state = (HeroState *)g_hero_state;
+    matrix = ((HeroState *)g_hero)->matrix;
+    state = (HeroState *)g_hero;
     {
         Moby *moby = state->moby;
 

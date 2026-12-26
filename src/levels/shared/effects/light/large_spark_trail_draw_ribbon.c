@@ -1,6 +1,18 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct LargeSparkVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ u8 pad_34[0x4];
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ u8 pad_40[0x10];
+    /* 0x50 */ f32 unk_50[4];
+} LargeSparkVars;
+
 typedef int EffectVectorWord __attribute__((mode(TI)));
 typedef union { float v[4]; EffectVectorWord word; } EffectVector;
 typedef struct {
@@ -51,7 +63,7 @@ void large_spark_trail_draw_ribbon(Moby *object) {
     EffectVector segment;
     EffectVector midpoint;
     EffectVector normal;
-    char *state = object->pvars;
+    LargeSparkVars *state = object->pvars;
     char *position;
     float life;
     float alpha;
@@ -61,7 +73,7 @@ void large_spark_trail_draw_ribbon(Moby *object) {
 
     /* Frames left times pvars +0x3C, probably the fraction of life remaining; it fades the
        ribbon. */
-    life = IntToFloat(*(int *)(state + 0x38)) * *(float *)(state + 0x3C);
+    life = IntToFloat(state->unk_38) * state->unk_3C;
     gfx_init_quad_packet_state(&packet.header, 23, 0, 0x80);
     alpha = life * 128.0f;
     COLORS(packet)[0] = COLORS(packet)[1] = COLORS(packet)[2] = COLORS(packet)[3] =
@@ -71,14 +83,14 @@ void large_spark_trail_draw_ribbon(Moby *object) {
     UV(packet)[0] = 0.0f; UV(packet)[1] = 0.0f; UV(packet)[2] = 0.0f; UV(packet)[3] = 1.0f;
     UV(packet)[4] = 1.0f; UV(packet)[5] = 0.0f; UV(packet)[6] = 1.0f; UV(packet)[7] = 1.0f;
     for (i = 0; i < 4; i++) {
-        UV(packet)[i * 2] -= *(float *)(state + 0x30);
+        UV(packet)[i * 2] -= state->unk_30;
         if (UV(packet)[i * 2] <= 7.0f) UV(packet)[i * 2] += 7.0f;
     }
-    *(float *)(state + 0x30) -= 0.1f;
-    if (*(float *)(state + 0x30) <= 4.0f) *(float *)(state + 0x30) += 4.0f;
+    state->unk_30 -= 0.1f;
+    if (state->unk_30 <= 4.0f) state->unk_30 += 4.0f;
     position = object->position;
     FastVecSub(&camera_delta, position, g_camera_l00_position);
-    FastVecSub(&segment, state + 0x50, position);
+    FastVecSub(&segment, state->unk_50, position);
     FastVecScale(&segment, &segment, 0.5f);
     FastVecAdd(&midpoint, position, &segment);
     FastVecCross(&normal, &camera_delta, &segment);

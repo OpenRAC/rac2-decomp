@@ -2,13 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern s32  func_32AB10(char *a0);
 extern s32  func_360A80(s32 a0, s32 a1, char *a2);
 extern f32  func_31BAE8(f32 a0, f32 a1);
 extern f32  func_2F0000(f32 a0, f32 a1);
 extern s32  func_312898(s32 a0, s32 a1, void *a2);
 extern u8  *g_moby_record_base;
-extern f32  g_hero_state_object_view;
 extern u8   g_clank_scene_done_flag;
 extern u8   g_remote_view_done_flag;
 extern u8   g_barlow_hint_inside_flag;

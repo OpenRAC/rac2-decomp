@@ -2,11 +2,11 @@
 
 
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
-typedef union { char b[0x2600]; char *ptr[0x980]; } Hero;
 typedef struct { float dir[4]; float spin; float speed; int life; void *owner; float scale; char pad24[0xC]; } Debris;
 extern Debris g_debris_pieces[];
-extern char g_hero_state[];
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
@@ -33,8 +33,8 @@ void part_claim_debris_piece_pal(void *owner)
             debris->speed = math_random_signed_float_range(1200.0f, 1400.0f) * 0.0003490659f;
             debris->life = 0x1F;
             debris->scale = math_random_float_range(0.3f, 0.4f);
-            moby_get_facing_direction(((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10, out);
-            qcopy(&pos, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10);
+            moby_get_facing_direction(g_hero.moby->position, out);
+            qcopy(&pos, g_hero.moby->position);
             FastVecAdd(&delta, &pos, out);
             FastVecCross(&pos, &pos, &delta);
             vec_scale_to_length(debris->dir, (float *)&pos, debris->scale);

@@ -1,5 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TargetFollowerVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 follower_initial;
+    /* 0x10 */ void *target;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ f32 unk_18;
+} TargetFollowerVars;
+
 extern float g_attached_effect_scale __attribute__((sda)), g_follower_scale_max __attribute__((sda)), g_follower_near_distance __attribute__((sda)), g_follower_target_range __attribute__((sda)), g_follower_initial_value __attribute__((sda));
 extern float g_follower_base_height __attribute__((sda)), g_follower_delta_x __attribute__((sda)), g_follower_delta_y __attribute__((sda)), g_follower_delta_z __attribute__((sda));
 extern float g_follower_scale_step __attribute__((sda)), g_follower_float_param_a __attribute__((sda)), g_follower_angle_degrees __attribute__((sda));
@@ -24,22 +36,22 @@ void target_l08_follower_update(Moby *moby)
     float base[4] __attribute__((aligned(16)));
     float endpoint[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    u8 *vars = moby->pvars;
+    TargetFollowerVars *vars = moby->pvars;
     u8 *target;
     float distance;
     float limit, scale;
     int result;
-    moby->scale = *(float *)(moby->pclass+0x24) *
-        (g_attached_effect_scale + (g_follower_scale_max-g_attached_effect_scale)* *(float *)(vars+0x18));
+    moby->scale = moby->pclass->scale *
+        (g_attached_effect_scale + (g_follower_scale_max-g_attached_effect_scale)* vars->unk_18);
     moby->alpha = g_follower_moby_flag;
-    target = *(u8 **)(vars+0x10);
+    target = vars->target;
     if (!target || target[0x20]==0xFE || target[0x20]==0xFD) {
         DeleteMoby(moby);
         return;
     }
     distance = vec_distance_xy(target+0x10, vars);
     limit = g_follower_target_range;
-    *(float *)(vars+0xC) = g_follower_initial_value;
+    vars->follower_initial = g_follower_initial_value;
     result = fast_bsphere_check(vars,limit);
     qcopy(base, vars);
     base[2] += g_follower_base_height;
@@ -50,16 +62,16 @@ void target_l08_follower_update(Moby *moby)
     FastVecAdd(endpoint,delta,g_hero_l08_matrix-140);
     if (distance < g_follower_near_distance) UpdateNearestTarget(moby,vars);
     if (distance < g_follower_target_range && (result > 0 || distance < g_hud_l08_bar_threshold[0]))
-        *(float *)(vars+0x18) += g_follower_scale_step;
-    else *(float *)(vars+0x18) -= g_follower_scale_step;
-    if (*(float *)(vars+0x18)>1.0f) *(float *)(vars+0x18)=1.0f;
-    else if (*(float *)(vars+0x18)<0.0f) *(float *)(vars+0x18)=0.0f;
+        vars->unk_18 += g_follower_scale_step;
+    else vars->unk_18 -= g_follower_scale_step;
+    if (vars->unk_18>1.0f) vars->unk_18=1.0f;
+    else if (vars->unk_18<0.0f) vars->unk_18=0.0f;
     FastVecSub(delta,base,endpoint);
-    FastVecScale(delta,delta,*(float *)(vars+0x18));
+    FastVecScale(delta,delta,vars->unk_18);
     FastVecAdd(moby->position,endpoint,delta);
-    moby->rot[2] = fast_arc_tan(*(float *)vars-moby->position[0],*(float *)(vars+4)-moby->position[1]);
+    moby->rot[2] = fast_arc_tan(*(float *)vars-moby->position[0],vars->unk_04-moby->position[1]);
     distance = vec_distance_xy(moby->position,vars);
-    distance = fast_arc_tan(distance,*(float *)(vars+8)-moby->position[2]);
+    distance = fast_arc_tan(distance,vars->unk_08-moby->position[2]);
     scale = g_follower_angle_degrees*0.00029088825f;
     moby->rot[1] = -distance;
     moby->rot[0] = FastAddRotations(moby->rot[0],scale);

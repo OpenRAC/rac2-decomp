@@ -1,6 +1,26 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GroupIsVars {
+    /* 0x00 */ u8 pad_00[0x358];
+    /* 0x358 */ s32 unk_358;
+} GroupIsVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyVars {
+    /* 0x00 */ u8 pad_00[0x58];
+    /* 0x58 */ void *unk_58;
+} MobyVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct EntityAgeVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 unk_10[4];
+} EntityAgeVars;
 
 typedef struct {
     u32 field00;
@@ -15,7 +35,6 @@ extern f32 g_timer_tick_step __attribute__((sda));
 /* The group count is read through $gp here; the group table and the resident word are
    absolute, and the entity base (D_L03_001B2A1C in the -G0 sibling) is the bare `lui`/`lw` pair,
    a second name sized over 8 bytes with `sda` in this -G8 unit. */
-extern int g_platform_actor_ref __attribute__((nosda));
 
 extern int g_object_group_count __attribute__((sda));
 
@@ -68,11 +87,11 @@ void entity_stun_in_front(u8 *obj, float value) {
 /* Answers 1 when the resident word at 0x18A15C equals the object's state word at +0x358, or
    when the state of an entity of the object's group holds it at +0x198; 0 otherwise. */
 int group_is_state_word_matching(Moby *obj) {
-    u8 *vars = obj->pvars;
+    GroupIsVars *vars = obj->pvars;
     unsigned short *idPtr;
     Moby *entity;
 
-    if (g_platform_actor_ref == *(int *)(vars + 0x358))
+    if ((int)g_hero.ground_moby == vars->unk_358)
         return 1;
     if (obj->group == 0xFF)
         return 0;
@@ -83,7 +102,7 @@ int group_is_state_word_matching(Moby *obj) {
         entity = D_L03_001B2A1C_1[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (*(int *)(entity->pvars + 0x198) == *(int *)(vars + 0x358))
+        if (*(int *)(entity->pvars + 0x198) == vars->unk_358)
             return 1;
     }
     return 0;
@@ -94,7 +113,7 @@ extern float vec_distance_xy(u8 *, u8 *);
 /* Answers 0 when another entity of the object's group, whose state holds the same word at
    +0x358, is nearer to a1 than the object is; 1 otherwise. */
 int group_is_nearest_to_target(Moby *obj, u8 *target) {
-    u8 *vars = obj->pvars;
+    GroupIsVars *vars = obj->pvars;
     float ownDist;
     unsigned short *idPtr;
     Moby *entity;
@@ -109,7 +128,7 @@ int group_is_nearest_to_target(Moby *obj, u8 *target) {
             break;
         if (entity == obj)
             continue;
-        if (*(int *)(entity->pvars + 0x358) == *(int *)(vars + 0x358) &&
+        if (*(int *)(entity->pvars + 0x358) == vars->unk_358 &&
             vec_distance_xy(entity->position, target) < ownDist)
             return 0;
     }
@@ -145,14 +164,14 @@ void moby_compute_opposite_points(u8 *obj, u8 *outA, u8 *outB) {
 
 /* Moves the attached child object to a fixed spot, runs its callback if it has one, then refreshes it. */
 void moby_update_attached_child(Moby *obj) {
-    u8 *vars = obj->pvars;
-    u8 *child = *(u8 **)(vars + 0x58);
+    MobyVars *vars = obj->pvars;
+    u8 *child = vars->unk_58;
 
     vec_scale_to_length(child + 0x10, g_moby_basis_matrix, g_attached_child_speed);
     FastVecAdd(child + 0x10, child + 0x10, g_moby_basis_matrix - 0x230);
     if (*(u32 *)(child + 0x64) != 0)
-        (*(void (**)(u8 *))(*(u8 **)(vars + 0x58) + 0x64))(child);
-    func_002A0F48(*(u8 **)(vars + 0x58));
+        (*(void (**)(u8 *))(((u8 *)vars->unk_58) + 0x64))(child);
+    func_002A0F48(vars->unk_58);
 }
 
 /* updates the registered countdown state and clears its original completion flags */
@@ -196,16 +215,16 @@ extern void DeleteMoby(u8 *);
    the entity's own 1/240 timer, blends two matrix columns and then the three angles, and
    releases the entity when its 0xBC countdown runs out. */
 void entity_age_and_blend(Moby *obj) {
-    u8 *vars = obj->pvars;
+    EntityAgeVars *vars = obj->pvars;
     u8 *owner = obj->pclass;
 
     obj->scale = *(f32 *)(owner + 0x24) * g_moby_hit_radius_scale;
-    *(f32 *)(vars + 0x8) = *(f32 *)(vars + 0x8) - 0.0041666669f;
+    vars->unk_08 = vars->unk_08 - 0.0041666669f;
     FastVecAdd(obj->position, obj->position, vars);
-    FastVecAdd(obj->rot, obj->rot, vars + 0x10);
-    obj->rot[0] = FastAddRotations(obj->rot[0], *(f32 *)(vars + 0x10));
-    obj->rot[1] = FastAddRotations(obj->rot[1], *(f32 *)(vars + 0x14));
-    obj->rot[2] = FastAddRotations(obj->rot[2], *(f32 *)(vars + 0x18));
+    FastVecAdd(obj->rot, obj->rot, vars->unk_10);
+    obj->rot[0] = FastAddRotations(obj->rot[0], vars->unk_10[0]);
+    obj->rot[1] = FastAddRotations(obj->rot[1], vars->unk_10[1]);
+    obj->rot[2] = FastAddRotations(obj->rot[2], vars->unk_10[2]);
     obj->unk_BC = obj->unk_BC - 1;
     if (obj->unk_BC == 0)
         DeleteMoby(obj);

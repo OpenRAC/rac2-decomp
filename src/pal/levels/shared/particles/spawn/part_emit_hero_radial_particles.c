@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     u8 pad000[0x264];
     float f264;
@@ -8,7 +9,6 @@ typedef struct {
     float f334;
 } ResidentState_A220;
 extern void vec_build_spherical_offset(char *, float, float, float);
-extern char g_hero_position[];
 extern int g_current_map_index __attribute__((sda));
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
@@ -21,7 +21,7 @@ extern char *part_spawn_scaling(void *, void *, unsigned, int, int, int, int, in
 void part_emit_hero_radial_particles_pal(void)
 {
     float pos[4], vec[4];
-    char *origin = g_hero_position;
+    char *origin = &g_hero.motion;
     ResidentState_A220 *state = (ResidentState_A220 *)(origin - 0x80);
     int i;
     int life, fade;

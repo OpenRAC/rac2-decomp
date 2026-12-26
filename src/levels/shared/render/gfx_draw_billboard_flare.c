@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef struct { float vertex[4][4]; int color[4]; float uv[8]; u64 primitive, texture, mode, flags; } BillboardPacket;
 extern float g_flare_source_scale __attribute__((sda)), g_flare_axis_scale __attribute__((sda));
 extern int g_flare_color_default __attribute__((sda)), g_flare_color_alt __attribute__((sda)), g_flare_l00_texture_id __attribute__((sda));
 extern float g_flare_source_matrix[4][4] __attribute__((sda));
 extern float g_arc_fade_scale MACRO_ADDR;
 extern char g_camera_l00_position[];
-extern float g_hero_state_block[4];
 extern void FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
 extern u64 GetEffectTextureDescriptor(s32);
 extern s32 math_random_int_below(s32);
@@ -36,7 +36,7 @@ void gfx_l00_draw_billboard_flare(char *actor) {
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
     FastVecSub(difference, g_camera_l00_position, basis[3]);
     vec_scale_to_length(basis[0], difference, 1.0f);
-    FastVecCross(basis[1], basis[0], g_hero_state_block);
+    FastVecCross(basis[1], basis[0], (g_hero.gravity_dir));
     vec_scale_to_length(basis[1], basis[1], -1.0f);
     FastVecCross(basis[2], basis[1], basis[0]);
     FastVecScale(difference, basis[0], 0.2f);

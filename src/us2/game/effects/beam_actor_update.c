@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; } Hero;
+#include "structs/hero.h"
 typedef union { u8 b[0x200]; u32 u[0x80]; } Pad;
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
@@ -15,7 +15,7 @@ typedef struct {
     char unknown3A[6];
     int sound;
 } BeamState;
-extern char g_hero_state[] NOT_SDA, g_pad_state[] NOT_SDA;
+extern char g_pad_state[] NOT_SDA;
 extern u8 g_sound_state[] NOT_SDA;
 extern float g_beam_scale_factor NOT_SDA;
 extern float g_camera_basis_vectors[4][4];
@@ -42,13 +42,13 @@ void beam_actor_update_us2(Moby *moby) {
     Vector offset;
     BeamState *beam = moby->pvars;
     float fade;
-    int stopping = ((Hero *)g_hero_state)->i[0x1244 / 4] == 3;
+    int stopping = g_hero.items[0].state == HERO_ITEM_RELEASED;
     int active;
-    if ((((Pad *)g_pad_state)->u[0x1A4 / 4] & ((Hero *)g_hero_state)->u[0x1230 / 4]) && !((Hero *)g_hero_state)->b[0x22BC])
+    if ((((Pad *)g_pad_state)->u[0x1A4 / 4] & g_hero.items[0].button_mask) && !g_hero.item_use_locked)
         beam->length = 0.8f;
     g_beam_scale_factor = 0.9f;
     active = 0;
-    if (((Hero *)g_hero_state)->i[0x5C0 / 4] && moby->state != 4 && moby->state && !((Hero *)g_hero_state)->b[0x22BC] && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x6F) {
+    if ((s32)g_hero.lock_moby && moby->state != 4 && moby->state && !g_hero.item_use_locked && g_hero.state.current != HERO_STATE_STAND_STILL) {
       if (!beam->timer) {
         if (beam->light == -1) beam->light = gfx_add_point_light(moby->position, 0, 7.5f, 0);
         else if (beam->fade < 10) beam->fade++;
@@ -57,23 +57,23 @@ void beam_actor_update_us2(Moby *moby) {
         beam->start.f[2] += 0.7f;
         qcopy(&beam->end, &beam->start);
         beam->length += (12.0f - beam->length) * 0.07f;
-        if (((Hero *)g_hero_state)->i[0x2294 / 4] == 1) {
+        if (g_hero.state.current == HERO_STATE_LOOK) {
             offset.f[0] = 1.2f; offset.f[1] = 0; offset.f[2] = 0;
             matrix_mul_vec3(&offset, &offset, g_camera_basis_vectors);
             beam->start.f[2] = offset.f[2] + moby->position[2];
-            beam->start.f[0] = offset.f[0] + ((Hero *)g_hero_state)->f[0x80 / 4];
-            beam->start.f[1] = offset.f[1] + ((Hero *)g_hero_state)->f[0x84 / 4];
+            beam->start.f[0] = offset.f[0] + g_hero.motion.pos[0];
+            beam->start.f[1] = offset.f[1] + g_hero.motion.pos[1];
             offset.f[0] = beam->length; offset.f[1] = 0; offset.f[2] = 0;
             matrix_mul_vec3(&offset, &offset, g_camera_basis_vectors);
             FastVecAdd(&beam->end, &beam->start, &offset);
-        } else if (((Hero *)g_hero_state)->h[0x24EC / 2] == 1) {
+        } else if (g_hero.item_near_wall == 1) {
             moby_transform_joint_to_world(moby, 0, (char *)&beam->start);
             offset.f[0] = 0; offset.f[1] = -beam->length; offset.f[2] = 0;
             matrix_mul_vec3(&offset, &offset, moby->rot_rows);
             FastVecAdd(&beam->end, &beam->start, &offset);
         } else {
             moby_transform_joint_to_world(moby, 0, (char *)&beam->start);
-            vec_scale_to_length(&beam->end, &((Hero *)g_hero_state)->b[0x730], beam->length);
+            vec_scale_to_length(&beam->end, g_hero.basis, beam->length);
             FastVecAdd(&beam->end, &beam->start, &beam->end);
         }
         InitializeBoltPointChain(moby); beam_update_chain_points(moby);
@@ -103,7 +103,7 @@ void beam_actor_update_us2(Moby *moby) {
         }
         beam->sound = -1;
         if (active) { stub_empty_10(); moby->state = 3; }
-        if ((((Pad *)g_pad_state)->u[0x1A4 / 4] & ((Hero *)g_hero_state)->u[0x1230 / 4]) && !((Hero *)g_hero_state)->b[0x22BC]) {
+        if ((((Pad *)g_pad_state)->u[0x1A4 / 4] & g_hero.items[0].button_mask) && !g_hero.item_use_locked) {
             SpawnEffectBurst(moby, 20);
             if (active) { stub_empty_10(); moby->state = 3; }
             else { PlayMobySound(2, 0, moby); beam->target = 0; moby->state = 1; stub_empty_11(); }
@@ -114,7 +114,7 @@ void beam_actor_update_us2(Moby *moby) {
             u8 *sound = g_sound_state + beam->sound * 0x70;
             if (*(u8 **)(sound + 0x88) != moby || !sound[0x74]) beam->sound = PlayMobySound(0, 4, moby);
         }
-        if ((((Pad *)g_pad_state)->u[0x1A8 / 4] & ((Hero *)g_hero_state)->u[0x1230 / 4]) || !active || ((Hero *)g_hero_state)->b[0x22BC]) {
+        if ((((Pad *)g_pad_state)->u[0x1A8 / 4] & g_hero.items[0].button_mask) || !active || g_hero.item_use_locked) {
             beam->target = 0; beam->length = 0;
             stub_empty_11(); moby->state = 1;
         }
@@ -125,11 +125,11 @@ void beam_actor_update_us2(Moby *moby) {
         Light *lights;
         qzero_nc(&offset);
         offset.f[0] = 2; offset.f[2] = 2;
-        matrix_mul_vec3(&offset, &offset, &((Hero *)g_hero_state)->b[0x730]);
+        matrix_mul_vec3(&offset, &offset, g_hero.basis);
         lights = g_dynamic_lights;
-        lights[beam->light].pos[0] = ((Hero *)g_hero_state)->f[0x80 / 4] + offset.f[0];
-        lights[beam->light].pos[1] = ((Hero *)g_hero_state)->f[0x84 / 4] + offset.f[1];
-        lights[beam->light].pos[2] = ((Hero *)g_hero_state)->f[0x88 / 4] + offset.f[2];
+        lights[beam->light].pos[0] = g_hero.motion.pos[0] + offset.f[0];
+        lights[beam->light].pos[1] = g_hero.motion.pos[1] + offset.f[1];
+        lights[beam->light].pos[2] = g_hero.motion.pos[2] + offset.f[2];
         lights[beam->light].radius = 7.5f;
         fade = IntToFloat(beam->fade) * 0.1f;
         lights[beam->light].color[2] = fade;

@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -22,21 +23,12 @@ typedef struct {
         float drift;
     } motion;
 } Particle;
-typedef struct {
-    char pad000[0x88];
-    float z;
-    char pad08C[0x2A4];
-    float water;
-    char pad334[0x1F60];
-    int state;
-} HeroView;
 extern Particle *part_alloc(int);
 extern int FloatToInt(float);
 extern float math_random_float_range(float, float);
 extern int math_random_int_range(int, int);
 extern float math_random_angle(void);
 extern unsigned char *g_part_tex_bubble;
-extern char g_hero_state[];
 
 /* Spawns a bubble particle at position with velocity; a floor of -1 follows
    the hero (just above it while swimming, else the water level). */
@@ -56,12 +48,12 @@ Particle *part_spawn_bubble_pal(TI128 *position, float *velocity, float scale, f
         p->unk02 = *g_part_tex_bubble;
         p->life = math_random_int_range(0x3A, 0x75);
         if (floor == -1.0f) {
-            HeroView *hero = (HeroView *)g_hero_state;
+            Hero *hero = &g_hero;
 
-            if (hero->state == 0x30)
-                m->floor = hero->z + 0.4f;
+            if (hero->state.current == HERO_STATE_SLIDE)
+                m->floor = hero->motion.pos[2] + 0.4f;
             else
-                m->floor = hero->water;
+                m->floor = hero->water_surface_z;
         } else {
             m->floor = floor;
         }

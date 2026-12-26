@@ -1,6 +1,6 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
-extern char g_hero_state_record[];
 extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern float cam_get_view_space_height(char *);
@@ -9,10 +9,10 @@ extern float cam_get_view_space_height(char *);
  * movement mode and optionally stores the quantized number of steps. */
 float EvaluateQuantizedHeight(float *position, float *velocity, int *out_steps, float step)
 {
-    int mode = *(unsigned char *)(g_hero_state_record + 8899);
+    int mode = g_hero.gravity_mode;
 
     switch (mode) {
-    case 0: {
+    case HERO_GRAVITY_WORLD_DOWN: {
         int steps;
         float lift, drop, result;
 
@@ -24,8 +24,8 @@ float EvaluateQuantizedHeight(float *position, float *velocity, int *out_steps, 
             *out_steps = steps;
         return result;
     }
-    case 1:
-    case 2: {
+    case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:
+    case HERO_GRAVITY_TOWARD_REFERENCE_POINT: {
         int steps = FloatToInt(cam_get_view_space_height((char *)velocity) / step);
 
         if (out_steps)

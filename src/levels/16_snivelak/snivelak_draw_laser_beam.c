@@ -1,5 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct LaserBeamVars {
+    /* 0x00 */ u8 pad_00[0x1F0];
+    /* 0x1F0 */ void *body;
+    /* 0x1F4 */ u8 pad_1F4[0x1C];
+    /* 0x210 */ f32 unk_210[4];
+    /* 0x220 */ u8 pad_220[0x2C];
+    /* 0x24C */ void *unk_24C;
+    /* 0x250 */ f32 length;
+    /* 0x254 */ f32 unk_254;
+    /* 0x258 */ s32 unk_258;
+} LaserBeamVars;
+
 typedef struct { int word[4]; } BeamDamageData __attribute__((aligned(16)));
 typedef struct {
     float position[4][4];
@@ -58,7 +72,7 @@ void snivelak_draw_laser_beam(Moby *moby)
     float delta[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float sample[4] __attribute__((aligned(16)));
-    u8 *state = moby->pvars;
+    LaserBeamVars *state = moby->pvars;
     u8 *object;
     int j, k, texture, seed;
     float size, speed;
@@ -81,22 +95,22 @@ void snivelak_draw_laser_beam(Moby *moby)
     int shift = 24;
     float length;
 
-    body = *(void **)(state + 0x1f0);
+    body = state->body;
     moby_transform_joint_point(body, joint, bone);
     muzzle = g_snivelak_muzzle_offset;
     transform_vector(start, muzzle, bone);
-    object = *(u8 **)(state + 0x24c);
+    object = state->unk_24C;
     if (object) {
         qcopy(target, (object + 0x10));
         target[2] = turret_get_horizontal_speed((char *)object);
-    } else qcopy(target, (state + 0x210));
+    } else qcopy(target, state->unk_210);
     FastVecSub(end, moby->position, target);
     end[2] = drop;
-    length = *(float *)(state + 0x250);
+    length = state->length;
     vec_set_length_xy(end, end, length);
     FastVecAdd(end, end, target);
     damage = &g_particle_template;
-    make_hit_descriptor(effect, (int)moby, layers, (float)state[0x36], damage);
+    make_hit_descriptor(effect, (int)moby, layers, (float)((u8 *)state)[0x36], damage);
     if (CollLine(start, end, ignore, moby, effect))
         qcopy_nc(end, g_aim_target_position);
     eye = g_camera_l16_position;
@@ -109,7 +123,7 @@ void snivelak_draw_laser_beam(Moby *moby)
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 4; j++) {
                 batch[i].color[j] = FastTweenColor(g_laser_beam_color_table[i] & 0xff000000,
-                    g_laser_beam_color_table[i], *(float *)(state + 0x254));
+                    g_laser_beam_color_table[i], state->unk_254);
                 batch[i].uv[j][0] = D_L16_001B1800_GP[j][0];
                 batch[i].uv[j][1] = g_laser_beam_uv_table[j][1];
                 pos = batch[i].position[j];
@@ -128,8 +142,8 @@ void snivelak_draw_laser_beam(Moby *moby)
     }
     draw_world_quad(&batch[0], drawFirst, drawCount);
     draw_world_quad(&batch[1], drawFirst, drawCount);
-    if (*(int *)(state + 0x258) != g_frame_l16_counter) {
-        *(int *)(state + 0x258) = g_frame_l16_counter;
+    if (state->unk_258 != g_frame_l16_counter) {
+        state->unk_258 = g_frame_l16_counter;
         FastVecSub(delta, end, start);
         for (k = 0; k < g_laser_spark_count; k++) {
             texture = math_random_int_range(D_L16_001B1840_GP, g_snivelak_beam_texture_range[1]);

@@ -100,7 +100,7 @@ void prison_pulse_effect_update_pal(Moby *moby)
         }
         vars->wb8=71; vars->wbc=1.0f;
         vars->wc0=0x80800000;
-        moby->in_view=0; moby->flags|=1;
+        moby->in_view=0; moby->flags|=MOBY_HIDDEN;
         vars->sound=-1;
         moby_set_state(moby,1,-1);
         break;

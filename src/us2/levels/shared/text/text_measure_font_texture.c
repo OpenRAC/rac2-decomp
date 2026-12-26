@@ -1,5 +1,6 @@
 /* func_US2_L18_00304470, the USA v2.00 copy of func_L18_00303A58: the same C. */
 #include "common.h"
+#include "structs/hero.h"
 
 /* Frozen Batch A A18-void-store-16; acknowledged claim 4cf4f8b91176606a7af1fd853f7ccd89fa63964199d0883686e46fb6a47255a8. */
 typedef unsigned char BatchA_A18_u8;
@@ -11,7 +12,6 @@ typedef unsigned char BatchA_A09_u8;
 
 typedef int BatchA_A09_s32;
 
-extern BatchA_A18_u8 g_screen_mode_flag;
 
 /* func_L18_002D0C00 */
 /* Partial input record: only the observed axes and button words are modeled. */

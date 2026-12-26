@@ -39,7 +39,7 @@ void effect_l07_spawner_update_pal(u8 *moby)
             goto done;
         moby_set_state(spawner, 2, -1);
     done:
-        spawner->hit_slot = 0xFF;
+        spawner->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         PlayMobySound(0, 0, spawner);

@@ -2,6 +2,15 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct PathPuzzle5Vars {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ s16 unk_68;
+    /* 0x6A */ s16 unk_6A;
+    /* 0x6C */ u8 pad_6C[0xC];
+    /* 0x78 */ f32 blend;
+} PathPuzzle5Vars;
+
 extern u32 g_path_puzzle_glow_color_a __attribute__((sda));
 
 extern u32 g_path_puzzle_glow_color_b NOT_SDA;
@@ -28,16 +37,16 @@ extern int ref_L01_0031BC68_00(int, int, f32);
    shared lookup asks for. */
 /* Updates the glow colour of the puzzle ball. */
 void path_puzzle_update_glow_color(Moby *moby) {
-    u8 *vars = moby->pvars;
+    PathPuzzle5Vars *vars = moby->pvars;
     u32 colors[2];
     f32 ease_step;
     f32 blend;
 
-    if (moby->state == 5 || *(short *)(vars + 0x6A) == 0) {
+    if (moby->state == 5 || vars->unk_6A == 0) {
         colors[0] = g_path_puzzle_glow_color_a;
         colors[1] = g_path_puzzle_glow_color_b;
         ease_step = g_path_puzzle_glow_ease_rate_a * 0.00029088825f;
-    } else if (*(short *)(vars + 0x68) != 0) {
+    } else if (vars->unk_68 != 0) {
         colors[0] = g_path_puzzle_glow_color_c;
         colors[1] = g_path_puzzle_glow_color_d;
         ease_step = g_path_puzzle_glow_ease_rate_b * 0.00029088825f;
@@ -46,7 +55,7 @@ void path_puzzle_update_glow_color(Moby *moby) {
         colors[1] = g_path_puzzle_glow_color_f;
         ease_step = g_path_puzzle_glow_ease_rate_b * 0.00029088825f;
     }
-    blend = FastAddRotations(*(f32 *)(vars + 0x78), ease_step);
-    *(f32 *)(vars + 0x78) = blend;
+    blend = FastAddRotations(vars->blend, ease_step);
+    vars->blend = blend;
     moby->glow_color = ref_L01_0031BC68_00(colors[0], colors[1], blend);
 }

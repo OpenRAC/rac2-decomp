@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int V1306TI __attribute__((mode(TI)));
 typedef union { V1306TI q; float f[4]; } V1306Vec;
@@ -244,7 +245,6 @@ typedef struct {
 
 extern Pool g_moby_pool_entries;
 
-extern char g_hero_position[];
 
 extern float vec_dist_squared(char *origin, char *point);
 
@@ -259,7 +259,7 @@ void moby_find_nearest_pool_entry(void)
     if (g_moby_pool_entries.count != 0) {
         best = 100000000.0f;
         for (i = 0; i < g_moby_pool_entries.count; i++) {
-            float distance = vec_dist_squared(g_hero_position, g_moby_pool_entries.entry[i][0] + 0x10);
+            float distance = vec_dist_squared(g_hero.motion.pos, g_moby_pool_entries.entry[i][0] + 0x10);
 
             if (distance < best) {
                 g_moby_pool_entries.best = i;
@@ -652,12 +652,7 @@ typedef struct Node {
     struct Node *next;
 } Node;
 
-typedef struct {
-    unsigned char pad[0x2290];
-    int value;
-} HeroHeldPickupView;
 
-extern HeroHeldPickupView g_hero_state;
 
 extern float fast_vec_dist(char *object, char *other);
 
@@ -699,7 +694,7 @@ void moby_trigger_nearby_response(char *object)
             value = fast_vec_dist((char *)node + 0x10, object + 0x10);
             if (value < limit) {
                 value = func_002A7878_1(-30.0f, 30.0f);
-                result = pickup_start_fly_to_target((char *)node, g_hero_state.value, value * step, 0.0f);
+                result = pickup_start_fly_to_target((char *)node, (int)g_hero.moby, value * step, 0.0f);
             } else {
                 node = node->next;
                 goto next;
@@ -728,7 +723,6 @@ next:
     }
 }
 
-extern float g_player_yaw;
 
 extern float fast_arc_tan(float first, float second);
 
@@ -745,7 +739,7 @@ void vec_scale_by_angle_limit(char *object)
 {
     float limit = 1.83259594440460205078125f;
     float base = fast_arc_tan(*(float *)object, *(float *)(object + 4));
-    float scaled = FastDiffRots(g_player_yaw, base);
+    float scaled = FastDiffRots(g_hero.motion.rot[2], base);
     float angle;
 
     if (limit < scaled)

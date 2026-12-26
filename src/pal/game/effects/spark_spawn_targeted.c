@@ -4,18 +4,29 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkSpawnVars {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} SparkSpawnVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkVars {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} SparkVars;
+
 extern int g_spark_slot_pool MACRO_ADDR;
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern void vec_clear_128(void *), gravity_get_dir_at_object(void *, void *, int);
 extern char *moby_get_private_value_0(void *);
 extern void FastVecAdd(void *, void *, void *);
-extern u8 g_hero_state[];
 extern u8 g_sound_state[];
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern unsigned char g_sound_state[];
-extern unsigned char g_hero_state[];
 extern void FastVecScale(void *dst, void *src, float scale);
-extern u8 g_hero_state[];
 extern u8 *g_moby_pool_start MACRO_ADDR;
 
 /* func_0031D3E0 is in 0031D3E0.c. */
@@ -29,7 +40,7 @@ void spark_spawn_targeted_pal(Moby *self, char *target, int count)
     int pool = g_spark_slot_pool;
     char *position = self->position;
     char *target_position = target + 0x10;
-    char *data = self->pvars;
+    SparkSpawnVars *data = self->pvars;
     char *slot;
     char *info;
     float offset[4];
@@ -38,7 +49,7 @@ void spark_spawn_targeted_pal(Moby *self, char *target, int count)
         slot = (char *)(pool + i * 0xA0);
         if (*(int *)(slot + 0x8C) == 0) {
             *(char **)(slot + 0x8C) = self;
-            (*(int *)(data + 0x1C))++;
+            (data->unk_1C)++;
             qcopy(slot + 0x20, position);
             *(float *)(slot + 64) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
             *(float *)(slot + 68) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
@@ -142,7 +153,7 @@ void spark_update_targeted_pal(Moby *owner)
         short id;
         char pad_1c[0x14];
     } packet;
-    char *data = owner->pvars;
+    SparkVars *data = owner->pvars;
     Slot *slot;
     char *other;
     float ratio;
@@ -206,7 +217,7 @@ void spark_update_targeted_pal(Moby *owner)
         }
         if (fast_dec_word_timer(&slot->life)) {
             slot->owner = 0;
-            --*(int *)(data + 0x1C);
+            --data->unk_1C;
         }
     }
 }

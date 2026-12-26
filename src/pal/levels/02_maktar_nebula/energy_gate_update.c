@@ -5,6 +5,24 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarNebulaEnergyGateVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 group_id;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 pad_18[0x4];
+    /* 0x1C */ f32 visible;
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ f32 unk_2C;
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+} MaktarNebulaEnergyGateVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 quad; float f[4]; s32 i[4]; } ControllerScratch;
@@ -13,8 +31,6 @@ extern u8 *g_matrix_l02_record_table;
 extern u8 g_camera_l02_position[];
 extern u8 g_moby_group_flags[];
 extern s32 g_current_map_index __attribute__((sda));
-typedef union { u8 b[0x2400]; u8 *ptr[0x900]; void *v[0x900]; TI128 q[0x240]; } Hero;
-extern Hero g_hero_state;
 extern TI128 g_scratch_vec;
 extern float g_zero_l02_vector[] __attribute__((sda));
 extern void moby_set_group_enabled(s32, s32);
@@ -41,7 +57,7 @@ extern void energy_gate_draw_effect(u8 *);
 void energy_gate_update_pal(Moby *object)
 {
     ControllerScratch scratch[2];
-    u8 *state = object->pvars;
+    MaktarNebulaEnergyGateVars *state = object->pvars;
     s32 *ids;
     float *phase;
 
@@ -50,25 +66,25 @@ void energy_gate_update_pal(Moby *object)
         {
         s32 i;
         if (g_moby_group_flags[object->mission + (g_current_map_index << 4)] & 0x80) {
-            moby_set_group_enabled(*(s32 *)(state + 0x10), 1);
+            moby_set_group_enabled(state->group_id, 1);
             DeleteMoby(object);
             return;
         }
-        *(float *)(state + 0x1C) = 1.0f;
-        *(float *)(state + 0x2C) = math_random_angle();
-        *(s32 *)(state + 0x20) = 0;
-        *(float *)(state + 0x24) = 0.5f;
+        state->visible = 1.0f;
+        state->unk_2C = math_random_angle();
+        state->unk_20 = 0;
+        state->unk_24 = 0.5f;
         {
         float visible = vec_distance_xy(g_camera_l02_position, object->position) > 66.0f ? 0.0f : 1.0f;
-        *(float *)(state + 0x1C) = visible;
+        state->visible = visible;
         }
         i = 3;
-        phase = (float *)(state + 0x3C);
+        phase = &state->unk_3C;
         do { *phase-- = 1.0f; } while (--i >= 0);
         object->update_dist = 0x65;
         moby_set_state(object, 1, -1);
         object->in_view = 0;
-        object->flags |= 1;
+        object->flags |= MOBY_HIDDEN;
         break;
         }
     case 1:
@@ -87,16 +103,16 @@ void energy_gate_update_pal(Moby *object)
         }
         break;
     case 2:
-        ApproachValue((float *)(state + 0x1C), 0.0f, 0.020000001f);
-        if (*(float *)(state + 0x1C) <= 0.0f) {
+        ApproachValue(&state->visible, 0.0f, 0.020000001f);
+        if (state->visible <= 0.0f) {
             s32 i;
             ids = (s32 *)state;
             i = 3;
             do { DeleteMoby(g_moby_l02_pool + (*ids++ << 8)); } while (--i >= 0);
-            moby_set_group_enabled(*(s32 *)(state + 0x10), 1);
+            moby_set_group_enabled(state->group_id, 1);
             moby_mark_table_entry_flagged(object->mission);
             {
-                u8 *record = g_matrix_l02_record_table + (*(s32 *)(state + 0x14) << 7);
+                u8 *record = g_matrix_l02_record_table + (state->unk_14 << 7);
                 level_capture_checkpoint_state(record + 0x30, record + 0x70);
             }
             DeleteMoby(object);
@@ -104,11 +120,11 @@ void energy_gate_update_pal(Moby *object)
         }
         break;
     }
-    if (*(float *)(state + 0x1C) != 0.0f) {
-        if (g_hero_state.ptr[0x270 / 4] == object || g_hero_state.ptr[0x26C / 4] == object) {
-            scratch[0].quad = g_hero_state.q[0xE0 / 16];
+    if (state->visible != 0.0f) {
+        if (g_hero.moby_ahead == object || g_hero.coll_hit_moby == object) {
+            scratch[0].quad = *(TI128 *)g_hero.motion.body_center;
             scratch[0].f[0] = object->position[0];
-            if (CollLine(&g_hero_state.q[0xE0 / 16], scratch[0].f, 2, g_hero_state.v[0x2290 / 4], 0)) {
+            if (CollLine(g_hero.motion.body_center, scratch[0].f, 2, g_hero.moby, 0)) {
                 s32 lifetime;
                 s32 shade;
                 scratch[1].quad = g_scratch_vec;
@@ -120,13 +136,13 @@ void energy_gate_update_pal(Moby *object)
         }
         scale_vector(scratch[0].f, object, 0.0009765625f);
         if (fast_bsphere_check(scratch[0].f, 80.0f) != -1) {
-            *(float *)(state + 0x2C) = FastAddRotations(*(float *)(state + 0x2C), 0.048869226f);
-            *(float *)(state + 0x28) += 0.025000002f;
-            if (*(float *)(state + 0x28) > 1.0f)
-                *(float *)(state + 0x28) -= 1.0f;
+            state->unk_2C = FastAddRotations(state->unk_2C, 0.048869226f);
+            state->unk_28 += 0.025000002f;
+            if (state->unk_28 > 1.0f)
+                state->unk_28 -= 1.0f;
             {
             s32 i;
-            phase = (float *)(state + 0x20);
+            phase = &state->unk_20;
             i = 1;
             do {
                 *phase += 0.013320001f;
@@ -138,11 +154,11 @@ void energy_gate_update_pal(Moby *object)
             gfx_add_draw_callback_first(energy_gate_draw_effect, object);
         }
         if (vec_distance_xy(object->position, g_camera_l02_position) > 68.0f)
-            ApproachValue((float *)(state + 0x1C), 0.0f, 0.010000001f);
+            ApproachValue(&state->visible, 0.0f, 0.010000001f);
         else
-            ApproachValue((float *)(state + 0x1C), 1.0f, 0.010000001f);
-    } else if (*(float *)(state + 0x1C) < 1.0f && vec_distance_xy(object->position, g_camera_l02_position) < 64.0f)
-        ApproachValue((float *)(state + 0x1C), 1.0f, 0.010000001f);
+            ApproachValue(&state->visible, 1.0f, 0.010000001f);
+    } else if (state->visible < 1.0f && vec_distance_xy(object->position, g_camera_l02_position) < 64.0f)
+        ApproachValue(&state->visible, 1.0f, 0.010000001f);
 
     {
     s32 *out = (s32 *)scratch;
@@ -154,12 +170,12 @@ void energy_gate_update_pal(Moby *object)
     out++;
     } while (--i >= 0);
     }
-    if (*(float *)(state + 0x34) != 0.0f && ((s32 *)scratch)[0] == 0 && ((s32 *)scratch)[1] == 0)
-        *(float *)(state + 0x34) = 0.0f;
-    if (*(float *)(state + 0x38) != 0.0f && ((s32 *)scratch)[2] == 0 && ((s32 *)scratch)[3] == 0)
-        *(float *)(state + 0x38) = 0.0f;
-    if (*(float *)(state + 0x30) != 0.0f && ((s32 *)scratch)[0] == 0)
-        *(float *)(state + 0x30) = 0.0f;
-    if (*(float *)(state + 0x3C) != 0.0f && ((s32 *)scratch)[3] == 0)
-        *(float *)(state + 0x3C) = 0.0f;
+    if (state->unk_34 != 0.0f && ((s32 *)scratch)[0] == 0 && ((s32 *)scratch)[1] == 0)
+        state->unk_34 = 0.0f;
+    if (state->unk_38 != 0.0f && ((s32 *)scratch)[2] == 0 && ((s32 *)scratch)[3] == 0)
+        state->unk_38 = 0.0f;
+    if (state->unk_30 != 0.0f && ((s32 *)scratch)[0] == 0)
+        state->unk_30 = 0.0f;
+    if (state->unk_3C != 0.0f && ((s32 *)scratch)[3] == 0)
+        state->unk_3C = 0.0f;
 }

@@ -1,10 +1,10 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
 
 typedef int TI128 __attribute__((mode(TI)));
 
-extern char g_hero_velocity[];
 extern char g_camera_eye_state[];
 
 extern void FastVecAdd(void *, void *, void *);
@@ -28,7 +28,7 @@ int cam_advance_blend_pal(char *target, char *state)
     if (weights[3] == 1.0f && weights[0] == 1.0f)
         return 1;
     pos_ease = math_cosine_blend(0.0f, 1.0f, weights[3]);
-    FastVecAdd(state + 0x30, g_hero_velocity, state + 0x30);
+    FastVecAdd(state + 0x30, g_hero.motion.platform_carry, state + 0x30);
     x = *(float *)(state + 0x30);
     y = *(float *)(state + 0x34);
     z = *(float *)(state + 0x38);

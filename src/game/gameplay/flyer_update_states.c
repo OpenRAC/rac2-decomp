@@ -1,6 +1,131 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct HoverEnemy3Vars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ void *unk_18;
+    /* 0x1C */ u8 pad_1C[0x2C];
+    /* 0x48 */ u8 unk_48;
+    /* 0x49 */ u8 pad_49[0x1F];
+    /* 0x68 */ u8 unk_68;
+    /* 0x69 */ u8 pad_69[0x1];
+    /* 0x6A */ u8 unk_6A;
+    /* 0x6B */ u8 pad_6B[0x25];
+    /* 0x90 */ u8 unk_90;
+    /* 0x91 */ u8 pad_91[0x4];
+    /* 0x95 */ u8 unk_95;
+    /* 0x96 */ u8 pad_96[0x6];
+    /* 0x9C */ f32 unk_9C;
+    /* 0xA0 */ f32 unk_A0;
+    /* 0xA4 */ f32 unk_A4;
+    /* 0xA8 */ f32 unk_A8;
+    /* 0xAC */ u8 pad_AC[0x4];
+    /* 0xB0 */ f32 unk_B0;
+    /* 0xB4 */ f32 unk_B4;
+    /* 0xB8 */ u8 pad_B8[0x4];
+    /* 0xBC */ f32 unk_BC;
+    /* 0xC0 */ f32 unk_C0;
+    /* 0xC4 */ u8 pad_C4[0x4];
+    /* 0xC8 */ s32 unk_C8;
+    /* 0xCC */ u8 pad_CC[0xC];
+    /* 0xD8 */ f32 unk_D8;
+    /* 0xDC */ f32 unk_DC;
+    /* 0xE0 */ u8 pad_E0[0x1C];
+    /* 0xFC */ s32 unk_FC;
+    /* 0x100 */ u8 pad_100[0x30];
+    /* 0x130 */ f32 unk_130;
+    /* 0x134 */ f32 unk_134;
+    /* 0x138 */ f32 unk_138;
+    /* 0x13C */ f32 unk_13C;
+    /* 0x140 */ f32 unk_140;
+    /* 0x144 */ u8 pad_144[0x18];
+    /* 0x15C */ f32 unk_15C;
+    /* 0x160 */ f32 unk_160;
+    /* 0x164 */ u8 pad_164[0x4];
+    /* 0x168 */ s32 unk_168;
+    /* 0x16C */ u8 pad_16C[0xB4];
+    /* 0x220 */ f32 unk_220[4];
+    /* 0x230 */ f32 unk_230;
+    /* 0x234 */ u8 pad_234[0x8];
+    /* 0x23C */ f32 unk_23C;
+    /* 0x240 */ f32 unk_240;
+    /* 0x244 */ u8 pad_244[0xC];
+    /* 0x250 */ u8 unk_250;
+    /* 0x251 */ u8 unk_251;
+    /* 0x252 */ u8 unk_252;
+    /* 0x253 */ u8 pad_253[0x1D];
+    /* 0x270 */ s32 unk_270;
+    /* 0x274 */ u8 pad_274[0x18];
+    /* 0x28C */ s32 unk_28C;
+    /* 0x290 */ f32 unk_290;
+    /* 0x294 */ f32 unk_294;
+    /* 0x298 */ u8 pad_298[0x24];
+    /* 0x2BC */ f32 unk_2BC;
+    /* 0x2C0 */ s32 unk_2C0;
+    /* 0x2C4 */ s32 unk_2C4;
+    /* 0x2C8 */ s32 unk_2C8;
+    /* 0x2CC */ s32 unk_2CC;
+    /* 0x2D0 */ u8 pad_2D0[0x8];
+    /* 0x2D8 */ s32 unk_2D8;
+    /* 0x2DC */ u8 pad_2DC[0xC];
+    /* 0x2E8 */ s32 unk_2E8;
+    /* 0x2EC */ u8 pad_2EC[0x4];
+    /* 0x2F0 */ f32 unk_2F0[4];
+    /* 0x300 */ f32 unk_300[4];
+    /* 0x310 */ u8 pad_310[0x30];
+    /* 0x340 */ f32 unk_340[4];
+    /* 0x350 */ u8 pad_350[0x20];
+    /* 0x370 */ s32 unk_370;
+    /* 0x374 */ u8 pad_374[0x8];
+    /* 0x37C */ s32 unk_37C;
+} HoverEnemy3Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GroupPickVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ void *unk_30;
+    /* 0x34 */ u8 pad_34[0x31C];
+    /* 0x350 */ s32 unk_350;
+} GroupPickVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ThreePartVars {
+    /* 0x00 */ u8 pad_00[0x270];
+    /* 0x270 */ void *unk_270;
+    /* 0x274 */ void *unk_274;
+    /* 0x278 */ void *unk_278;
+} ThreePartVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxRecordVars {
+    /* 0x00 */ u8 pad_00[0x278];
+    /* 0x278 */ s32 unk_278;
+    /* 0x27C */ u8 pad_27C[0x4];
+    /* 0x280 */ s32 unk_280;
+    /* 0x284 */ s32 unk_284;
+    /* 0x288 */ s32 unk_288;
+} GfxRecordVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkSpawn3Vars {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} SparkSpawn3Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct Spark2Vars {
+    /* 0x00 */ u8 pad_00[0x1C];
+    /* 0x1C */ s32 unk_1C;
+} Spark2Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PartSpawn4Vars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ f32 size;
+} PartSpawn4Vars;
 
 extern int g_spark_slot_pool MACRO_ADDR;
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
@@ -14,9 +139,6 @@ extern void moby_set_state(void *, int, int), anim_start_blended(void *, int, in
 extern float g_coll_ground_height;
 
 typedef int Quadword __attribute__((mode(TI)));
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; f32 f[0x980]; u8 *ptr[0x980]; Quadword q[0x260]; } Hero;
-extern u8 g_hero_state[];
-extern char g_hero_position[];
 extern u8 g_sound_state[];
 
 extern char g_default_effect_vector[16] MACRO_ADDR;
@@ -230,15 +352,7 @@ extern int moby_turn_toward_target_and_step(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void flyer_tick_timers(Moby *);
 extern unsigned char g_sound_state[];
-extern unsigned char g_hero_state[];
-typedef struct { char pad[0x249C]; char *target; } Hero3173;
 extern char *g_path_table[];
-#define FI(p,o) (*(int *)((p)+(o)))
-#define FF(p,o) (*(float *)((p)+(o)))
-#define FH(p,o) (*(short *)((p)+(o)))
-#define FU(p,o) (*(unsigned short *)((p)+(o)))
-#define FB(p,o) (*(unsigned char *)((p)+(o)))
-#define FP(p,o) (*(char **)((p)+(o)))
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
@@ -246,7 +360,7 @@ extern void changeMode3173Six(void *, int, int) __asm__("func_002A7750");
 /* Updates the flying enemy each frame: handles its moods, rises, follows its path and attacks. */
 void flyer_update_states(char *self)
 {
-    char *vars = FP(self,0x68);
+    char *vars = *(char **)(self + 0x68);
     int flags, n, i;
     char *sound, *path;
     float target[4], delta[4];
@@ -258,54 +372,54 @@ void flyer_update_states(char *self)
         DeleteMoby(self);
         return;
     }
-    switch (FB(self,0x95)) {
+    switch (*(unsigned char *)(self + 0x95)) {
     case 0:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
-        if (FI(vars,0x258)==1 && fast_dec_word_timer(vars+0x2A4) && FI(vars,0x2AC)) {
-            if (FI(vars,0x294)==-1) {
+        if (*(int *)(vars + 0x258)==1 && fast_dec_word_timer(vars+0x2A4) && *(int *)(vars + 0x2AC)) {
+            if (*(int *)(vars + 0x294)==-1) {
                 moby_set_state(self,6,2);
-                FF(self,0x18)=FF(vars,0x28C);
-                if (FB(self,0x43)!=2) anim_start_blended(self,2,0,5);
+                *(float *)(self + 0x18)=*(float *)(vars + 0x28C);
+                if (*(unsigned char *)(self + 0x43)!=2) anim_start_blended(self,2,0,5);
             } else moby_set_state(self,4,2);
-        } else if (FH(vars,0x276)) {
+        } else if (*(short *)(vars + 0x276)) {
             moby_set_state(self,3,1);
-            FH(vars,0x276)=0;
-            if (FH(vars,0x270)<300) FH(vars,0x270)=math_random_int_range(480,600);
+            *(short *)(vars + 0x276)=0;
+            if (*(short *)(vars + 0x270)<300) *(short *)(vars + 0x270)=math_random_int_range(480,600);
         }
-        FF(self,0xF8)=FastAddRotations(FF(self,0xF8),0.03490659f);
+        *(float *)(self + 0xF8)=FastAddRotations(*(float *)(self + 0xF8),0.03490659f);
         break;
     case 1:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
-        if ((FI(vars,0x258)==1 || FI(vars,0x25C)==1) && FI(vars,0x2AC)) {
-            if (FI(vars,0x294)!=-1) moby_set_state(self,4,2);
+        if ((*(int *)(vars + 0x258)==1 || *(int *)(vars + 0x25C)==1) && *(int *)(vars + 0x2AC)) {
+            if (*(int *)(vars + 0x294)!=-1) moby_set_state(self,4,2);
             else {
                 moby_set_state(self,6,2);
-                FF(self,0x18)=FF(vars,0x28C);
-                if (FB(self,0x43)!=2) anim_start_blended(self,2,0,5);
+                *(float *)(self + 0x18)=*(float *)(vars + 0x28C);
+                if (*(unsigned char *)(self + 0x43)!=2) anim_start_blended(self,2,0,5);
             }
         }
-        FF(self,0xF8)=FastAddRotations(FF(self,0xF8),0.03490659f);
+        *(float *)(self + 0xF8)=FastAddRotations(*(float *)(self + 0xF8),0.03490659f);
         break;
     case 2:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
-        if (FI(vars,0x258)!=1 && FI(vars,0x25C)!=1 && FB(self,0x20)!=4) {
+        if (*(int *)(vars + 0x258)!=1 && *(int *)(vars + 0x25C)!=1 && *(unsigned char *)(self + 0x20)!=4) {
             moby_set_state(self,1,1);
-            if (FB(self,0x43)) anim_start_blended(self,0,0,20);
-            FH(vars,0x270)=math_random_int_range(580,600);
+            if (*(unsigned char *)(self + 0x43)) anim_start_blended(self,0,0,20);
+            *(short *)(vars + 0x270)=math_random_int_range(580,600);
         }
         break;
     case 3:
         flags=moby_dispatch_action_by_kind(self,vars+0x60);
         if (flags&1) {
-            n=FI(vars,0x2A8);
+            n=*(int *)(vars + 0x2A8);
             if (n!=-1) {
                 sound=(char *)g_sound_state+n*0x70;
-                if (FP(sound,0x88)==self && FB(sound,0x74)) snd_stop_voice(n);
+                if (*(char **)(sound + 0x88)==self && *(unsigned char *)(sound + 0x74)) snd_stop_voice(n);
             }
-            FI(vars,0x2A8)=-1;
+            *(int *)(vars + 0x2A8)=-1;
             SpawnExplosion(self+0x10,0,0,0,0,20,45,1,0.3f,20.0f,1,0,0,0);
             PlayMobySound(0,0,self);
             SetDeathBits(self,0,3);
@@ -313,104 +427,98 @@ void flyer_update_states(char *self)
             return;
         }
         if (flags&2) {
-            if (FI(vars,0x258)==1 || FI(vars,0x25C)==1) {
+            if (*(int *)(vars + 0x258)==1 || *(int *)(vars + 0x25C)==1) {
                 moby_set_state(self,5,2);
-                if (FB(self,0x43)) anim_start_blended(self,0,0,5);
-                if (FI(vars,0x294)!=-1) moby_set_state(self,4,2);
+                if (*(unsigned char *)(self + 0x43)) anim_start_blended(self,0,0,5);
+                if (*(int *)(vars + 0x294)!=-1) moby_set_state(self,4,2);
             } else {
                 moby_set_state(self,3,1);
-                FH(vars,0x270)=math_random_int_range(580,600);
+                *(short *)(vars + 0x270)=math_random_int_range(580,600);
             }
         }
         break;
     }
-    switch (FB(self,0x20)) {
+    switch (*(unsigned char *)(self + 0x20)) {
     case 1:
-        if (FU(self,0x96)>=26) {
-            if (FB(self,0x43)) anim_start_blended(self,0,0,5);
+        if (*(unsigned short *)(self + 0x96)>=26) {
+            if (*(unsigned char *)(self + 0x43)) anim_start_blended(self,0,0,5);
             moby_set_state(self,2,-1);
-            FF(self,0x18)=FF(vars,0x28C);
+            *(float *)(self + 0x18)=*(float *)(vars + 0x28C);
         } else {
-            f=FastSin((float)FU(self,0x96)*0.12566361f)*0.02f;
-            if (FF(self,0x18)>FF(vars,0x28C)) FF(self,0x18)-=f;
-            else FF(self,0x18)+=f;
+            f=FastSin((float)*(unsigned short *)(self + 0x96)*0.12566361f)*0.02f;
+            if (*(float *)(self + 0x18)>*(float *)(vars + 0x28C)) *(float *)(self + 0x18)-=f;
+            else *(float *)(self + 0x18)+=f;
         }
         break;
     case 4:
-        path=g_path_table[FI(vars,0x294)];
-        if (FI(vars,0x298)>=FI(path,0)) {
-            FI(vars,0x294)=-1;
-            FF(vars,0x28C)=coll_probe_ground_height_below(self+0x10,0,0.5f)+0.5f;
+        path=g_path_table[*(int *)(vars + 0x294)];
+        if (*(int *)(vars + 0x298)>=*(int *)(path + 0)) {
+            *(int *)(vars + 0x294)=-1;
+            *(float *)(vars + 0x28C)=coll_probe_ground_height_below(self+0x10,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
         } else {
-            qcopy(target,path+0x10+FI(vars,0x298)*16);
+            qcopy(target,path+0x10+*(int *)(vars + 0x298)*16);
             FastVecSub(delta,target,self+0x10);
-            vec_scale_to_length(delta,delta,FF(vars,0x1C0));
+            vec_scale_to_length(delta,delta,*(float *)(vars + 0x1C0));
             FastVecAdd(self+0x10,self+0x10,delta);
-            if (vec_distance_xy(self+0x10,target)<0.5f) FI(vars,0x298)++;
-            if (FI(vars,0x298)>=FI(path,0)-6 && FF(vars,0x1C0)>=0.10000001f)
-                FF(vars,0x1C0)-=0.0022222223f;
+            if (vec_distance_xy(self+0x10,target)<0.5f) (*(int *)(vars + 0x298))++;
+            if (*(int *)(vars + 0x298)>=*(int *)(path + 0)-6 && *(float *)(vars + 0x1C0)>=0.10000001f)
+                *(float *)(vars + 0x1C0)-=0.0022222223f;
             height=coll_probe_ground_height_below(self+0x10,0,0.5f)+0.5f;
-            if (FF(self,0x18)<height) FF(self,0x18)=height;
-            FF(vars,0x28C)=FF(self,0x18);
+            if (*(float *)(self + 0x18)<height) *(float *)(self + 0x18)=height;
+            *(float *)(vars + 0x28C)=*(float *)(self + 0x18);
             func_002A677C(self);
         }
-        FF(self,0xF8)=FastAddRotations(FF(self,0xF8),0.03490659f);
+        *(float *)(self + 0xF8)=FastAddRotations(*(float *)(self + 0xF8),0.03490659f);
         break;
     case 5:
-        savedHeight=FF(self,0x18);
-        moby_turn_toward_target_and_step(self,vars+0x230,FF(vars,0x290));
-        FF(self,0x18)=savedHeight;
-        if (vec_distance_xy(self+0x10,FP(vars,0x240)+0x10)<1.3f) moby_set_state(self,7,-1);
-        FF(self,0xF8)=FastAddRotations(FF(self,0xF8),0.03490659f);
+        savedHeight=*(float *)(self + 0x18);
+        moby_turn_toward_target_and_step(self,vars+0x230,*(float *)(vars + 0x290));
+        *(float *)(self + 0x18)=savedHeight;
+        if (vec_distance_xy(self+0x10,*(char **)(vars + 0x240)+0x10)<1.3f) moby_set_state(self,7,-1);
+        *(float *)(self + 0xF8)=FastAddRotations(*(float *)(self + 0xF8),0.03490659f);
         break;
     case 6:
-        if (FB(self,0x60)&2) {
-            if (FB(self,0x43)!=3) anim_start_blended(self,3,0,5);
+        if (*(unsigned char *)(self + 0x60)&2) {
+            if (*(unsigned char *)(self + 0x43)!=3) anim_start_blended(self,3,0,5);
             changeMode3173Six(self,8,-1);
         }
         break;
     case 8:
         height=1.75f;
-        FF(self,0x48)=height;
-        for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,FF(vars,0x2B0),1,1.0f,0,1,0);
-        if (((Hero3173 *)g_hero_state)->target==self) moby_set_state(self,9,-1);
-        if (vec_distance_xy(self+0x10,FP(vars,0x240)+0x10)>1.3f && (float)FU(self,0x96)>120.0f) {
-            if (FB(self,0x43)) anim_start_blended(self,0,0,15);
+        *(float *)(self + 0x48)=height;
+        for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,*(float *)(vars + 0x2B0),1,1.0f,0,1,0);
+        if (g_hero.damage_source_moby==self) moby_set_state(self,9,-1);
+        if (vec_distance_xy(self+0x10,*(char **)(vars + 0x240)+0x10)>1.3f && (float)*(unsigned short *)(self + 0x96)>120.0f) {
+            if (*(unsigned char *)(self + 0x43)) anim_start_blended(self,0,0,15);
             moby_set_state(self,5,-1);
-            FF(self,0x48)=1.0f;
+            *(float *)(self + 0x48)=1.0f;
         }
         break;
     case 9:
-        if ((float)FU(self,0x96)>20.0f) {
+        if ((float)*(unsigned short *)(self + 0x96)>20.0f) {
             moby_set_state(self,10,-1);
-            if (FB(self,0x43)!=4) anim_start_blended(self,4,0,5);
-            FF(self,0x48)=1.0f;
+            if (*(unsigned char *)(self + 0x43)!=4) anim_start_blended(self,4,0,5);
+            *(float *)(self + 0x48)=1.0f;
         }
         break;
     case 10:
-        if (FB(self,0x60)&2) {
-            if (FB(self,0x43)) anim_start_blended(self,0,0,15);
+        if (*(unsigned char *)(self + 0x60)&2) {
+            if (*(unsigned char *)(self + 0x43)) anim_start_blended(self,0,0,15);
             moby_set_state(self,5,-1);
         }
         break;
     case 7:
-        if (FU(self,0x96)>=30) {
+        if (*(unsigned short *)(self + 0x96)>=30) {
             moby_set_state(self,6,-1);
-            if (FB(self,0x43)!=1) anim_start_blended(self,1,0,2);
-            FF(self,0x48)=1.0f;
+            if (*(unsigned char *)(self + 0x43)!=1) anim_start_blended(self,1,0,2);
+            *(float *)(self + 0x48)=1.0f;
         }
         break;
     }
-    if (FB(self,0x20)!=4 && FB(self,0x95)==2 && FF(self,0x18)<FF(vars,0x28C)) FF(self,0x18)=FF(vars,0x28C);
+    if (*(unsigned char *)(self + 0x20)!=4 && *(unsigned char *)(self + 0x95)==2 && *(float *)(self + 0x18)<*(float *)(vars + 0x28C)) *(float *)(self + 0x18)=*(float *)(vars + 0x28C);
     flyer_tick_timers(self);
 }
-#undef FI
-#undef FF
-#undef FH
-#undef FU
-#undef FB
-#undef FP
 
 extern void flyer_alert_group(void *);
 
@@ -444,64 +552,64 @@ void flyer_tick_timers(Moby *object)
 /* Sets up the hovering enemy the first time it runs: speeds, sizes, start position and first animation. */
 void hover_enemy_init(Moby *self)
 {
-    char *d = self->pvars;
-    *(u8 *)(d+0x68) = FloatToInt(15.0f);
-    *(u8 *)(d+0x6A) = FloatToInt(12.0f);
+    HoverEnemy3Vars *d = self->pvars;
+    d->unk_68 = FloatToInt(15.0f);
+    d->unk_6A = FloatToInt(12.0f);
     self->scale *= 1.1f;
     self->flags |= 0x8100;
-    *(char **)(d+0x18) = d+0x130;
-    *(u8 *)(d+0x48)=3;
-    *(u8 *)(d+0x90)=17;
-    *(int *)(d+0xC8)=4;
-    *(int *)(d+0xFC)=*(int *)(d+0x270);
-    *(u8 *)(d+0x95)=13;
-    *(float *)(d+220)=0.30000001192092896f;
-    *(float *)(d+216)=0.05000000074505806f;
-    *(float *)(d+160)=0.06666667014360428f;
-    *(float *)(d+164)=0.004166666883975267f;
-    *(float *)(d+168)=0.008333333767950535f;
-    *(float *)(d+176)=0.5f;
-    *(float *)(d+180)=0.5f;
-    *(float *)(d+188)=0.4000000059604645f;
-    *(float *)(d+156)=0.10000000894069672f;
-    if ((float)*(int *)(d+0x2E8)>0.0f) *(float *)(d+0xC0)=(float)*(int *)(d+0x2E8);
-    *(float *)(d+0x15C)=0.0f;
-    *(float *)(d+320)=12.56637191772461f;
-    *(float *)(d+304)=0.800000011920929f;
-    *(float *)(d+308)=0.5f;
-    *(float *)(d+0x138)=0.4f;
-    *(float *)(d+316)=0.4000000059604645f;
-    *(float *)(d+352)=0.523598849773407f;
-    *(int *)(d+0x168)|=5;
+    d->unk_18 = &d->unk_130;
+    d->unk_48=3;
+    d->unk_90=17;
+    d->unk_C8=4;
+    d->unk_FC=d->unk_270;
+    d->unk_95=13;
+    d->unk_DC=0.30000001192092896f;
+    d->unk_D8=0.05000000074505806f;
+    d->unk_A0=0.06666667014360428f;
+    d->unk_A4=0.004166666883975267f;
+    d->unk_A8=0.008333333767950535f;
+    d->unk_B0=0.5f;
+    d->unk_B4=0.5f;
+    d->unk_BC=0.4000000059604645f;
+    d->unk_9C=0.10000000894069672f;
+    if ((float)d->unk_2E8>0.0f) d->unk_C0=(float)d->unk_2E8;
+    d->unk_15C=0.0f;
+    d->unk_140=12.56637191772461f;
+    d->unk_130=0.800000011920929f;
+    d->unk_134=0.5f;
+    d->unk_138=0.4f;
+    d->unk_13C=0.4000000059604645f;
+    d->unk_160=0.523598849773407f;
+    d->unk_168|=5;
     moby_set_controller_speed_limits(self,0.0033333334140479565f,0.10000000894069672f,0.0011635529808700085f,0.10471977293491364f);
-    qcopy(d+0x220,self->position);
-    *(float *)(d+0x230)=1.0f;
-    *(float *)(d+0x23C)=3.0f;
-    *(float *)(d+0x240)=10.0f;
-    *(int *)(d+0x2D8)=math_random_int_range(120,700);
-    *(float *)(d+0x294)*=0.01745329424738884f;
-    *(u8 *)(d+0x250)=176;
-    *(u8 *)(d+0x251)=128;
-    *(u8 *)(d+0x252)=64;
-    *(int *)(d+0x2C4)=1;
-    *(float *)(d+0x2BC)=0.0f;
-    *(int *)(d+0x2C0)=0;
-    qcopy(d+0x340,self->position);
-    *(float *)(d+0x290)=0.0f;
-    *(int *)(d+0x2C8)=0;
-    *(int *)(d+0x2CC)=0;
-    *(int *)(d+0x37C)=0;
-    moby_transform_joint_to_world(self,0,d+0x2F0);
-    qcopy(d+0x300,d+0x2F0);
-    *(float *)(d+0x2F8)+=20.0f;
-    if (CollLine(d+0x300,d+0x2F0,0,self,0))
-        *(float *)(d+0x2F8)=g_coll_ground_height;
-    *(int *)(d+0x168)|=4;
+    qcopy(d->unk_220,self->position);
+    d->unk_230=1.0f;
+    d->unk_23C=3.0f;
+    d->unk_240=10.0f;
+    d->unk_2D8=math_random_int_range(120,700);
+    d->unk_294*=0.01745329424738884f;
+    d->unk_250=176;
+    d->unk_251=128;
+    d->unk_252=64;
+    d->unk_2C4=1;
+    d->unk_2BC=0.0f;
+    d->unk_2C0=0;
+    qcopy(d->unk_340,self->position);
+    d->unk_290=0.0f;
+    d->unk_2C8=0;
+    d->unk_2CC=0;
+    d->unk_37C=0;
+    moby_transform_joint_to_world(self,0,d->unk_2F0);
+    qcopy(d->unk_300,d->unk_2F0);
+    d->unk_2F0[2]+=20.0f;
+    if (CollLine(d->unk_300,d->unk_2F0,0,self,0))
+        d->unk_2F0[2]=g_coll_ground_height;
+    d->unk_168|=4;
     self->flags|=0x100;
-    *(float *)(d+0x140)=12.56637191772461f;
-    *(int *)(d+0x168)|=1;
-    if (*(int *)(d+0x28C)==0) {
-        if (*(int *)(d+0x370)!=-1) {
+    d->unk_140=12.56637191772461f;
+    d->unk_168|=1;
+    if (d->unk_28C==0) {
+        if (d->unk_370!=-1) {
             moby_set_state(self,15,3);
             if (self->next_seq!=7) anim_start_blended(self,7,0,0);
         } else {
@@ -606,9 +714,7 @@ int group_is_moby_member(unsigned char *object) {
     return object[0x21] != 255;
 }
 
-typedef union { u8 b[0x2600]; float v[0x980][1]; } HeroStateView;
 
-extern u8 g_hero_state[];
 extern short *g_moby_group_lists[];
 extern u8 *g_moby_pool_start MACRO_ADDR;
 extern float fast_vec_dist(void *, void *);
@@ -617,20 +723,20 @@ extern float fast_vec_dist(void *, void *);
    the hero, and records it as the object's target. */
 void group_pick_nearest_target(Moby *self)
 {
-    u8 *vars = self->pvars;
+    GroupPickVars *vars = self->pvars;
     short *list;
     Moby *moby;
     float best;
 
-    best = fast_vec_dist(self->position, &((HeroStateView *)g_hero_state)->b[0x80]);
-    if (self->group == 0xFF && g_moby_group_lists[self->group] == 0 && *(int *)(vars + 0x350) == 0)
+    best = fast_vec_dist(self->position, g_hero.motion.pos);
+    if (self->group == 0xFF && g_moby_group_lists[self->group] == 0 && vars->unk_350 == 0)
         return;
     list = g_moby_group_lists[self->group];
     do {
         moby = g_moby_pool_start + ((*list & 0x7FFF) << 8);
         if ((s8)moby->state >= 0 && moby->oclass != 0x9B4 /* moby class 2484 */) {
             if (fast_vec_dist(self->position, moby->position) < best) {
-                *(u8 **)(vars + 0x30) = moby;
+                vars->unk_30 = moby;
                 best = fast_vec_dist(self->position, moby->position);
             }
         }
@@ -692,19 +798,19 @@ extern void gfx_draw_facing_glow_two_textures(char *, char *, float, int, int);
 /* Draws the glow effects of the hovering enemy and its three parts. */
 void three_part_turret_draw_effects(Moby *self)
 {
-    char *data = self->pvars;
+    ThreePartVars *data = self->pvars;
     unsigned char mode = (s8)self->state;
 
     if (mode == 4 || mode == 5 || (unsigned char)(s8)self->behavior == 2 || mode == 10)
         gfx_draw_beam_quad_between_points(self);
 
-    gfx_draw_facing_glow_flare(self, data + 0x370, 0x41DE, 0x10000000, 0x20000000, 0.125f);
-    gfx_draw_facing_glow_flare(self, data + 0x380, 0x00800000, 0x10000000, 0x30000000, 0.125f);
-    gfx_draw_facing_glow_flare(self, data + 0x390, 0x00800000, 0x10000000, 0x30000000, 0.125f);
+    gfx_draw_facing_glow_flare(self, (char *)data + 0x370, 0x41DE, 0x10000000, 0x20000000, 0.125f);
+    gfx_draw_facing_glow_flare(self, (char *)data + 0x380, 0x00800000, 0x10000000, 0x30000000, 0.125f);
+    gfx_draw_facing_glow_flare(self, (char *)data + 0x390, 0x00800000, 0x10000000, 0x30000000, 0.125f);
 
-    gfx_draw_facing_glow_two_textures(self, *(char **)(data + 0x270) + 0x10, 0.075f, 0x204080, 0x204080);
-    gfx_draw_facing_glow_two_textures(self, *(char **)(data + 0x274) + 0x10, 0.075f, 0x204080, 0x204080);
-    gfx_draw_facing_glow_two_textures(self, *(char **)(data + 0x278) + 0x10, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, ((char *)data->unk_270) + 0x10, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, ((char *)data->unk_274) + 0x10, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, ((char *)data->unk_278) + 0x10, 0.075f, 0x204080, 0x204080);
 }
 
 /* Resets a draw packet to a large square (size 2) with white colour. */
@@ -745,15 +851,15 @@ void gfx_init_large_quad_packet(char *packet)
 
 /* Saves the current position as the newest point of the trail behind the object. */
 void gfx_record_trail_point(Moby *moby) {
-    char *state = moby->pvars;
+    GfxRecordVars *state = moby->pvars;
 
-    *(int *)(state + 0x288) = 0;
-    *(int *)(state + 0x284) = (*(int *)(state + 0x284) + 1) % 4;
-    if (*(int *)(state + 0x280) < 4)
-        (*(int *)(state + 0x280))++;
-    mat_build_rotation_from_angles(state + (*(int *)(state + 0x284) * 16 + 0x4A0), moby->rot);
-    qcopy(state + *(int *)(state + 0x284) * 16 + 0x3A0,
-          (char *)(*(int *)(state + 0x278) + 0x10));
+    state->unk_288 = 0;
+    state->unk_284 = (state->unk_284 + 1) % 4;
+    if (state->unk_280 < 4)
+        (state->unk_280)++;
+    mat_build_rotation_from_angles((char *)state + (state->unk_284 * 16 + 0x4A0), moby->rot);
+    qcopy((char *)state + state->unk_284 * 16 + 0x3A0,
+          (char *)(state->unk_278 + 0x10));
 }
 
 
@@ -770,7 +876,7 @@ void spark_spawn_targeted(Moby *self, char *target, int count)
     int pool = g_spark_slot_pool;
     char *position = self->position;
     char *target_position = target + 0x10;
-    char *data = self->pvars;
+    SparkSpawn3Vars *data = self->pvars;
     char *p;
     char *info;
     float v[4];
@@ -779,7 +885,7 @@ void spark_spawn_targeted(Moby *self, char *target, int count)
         p = (char *)(pool + i * 0xA0);
         if (*(int *)(p + 0x8C) == 0) {
             *(char **)(p + 0x8C) = self;
-            (*(int *)(data + 0x1C))++;
+            (data->unk_1C)++;
             qcopy(p + 0x20, position);
             *(float *)(p + 64) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
             *(float *)(p + 68) = math_random_float_range(-3.14159274101257324219f, 3.14159274101257324219f);
@@ -840,7 +946,7 @@ void spark_update_targeted(Moby *owner)
         short id;
         char pad_1c[0x14];
     } packet;
-    char *ctx = owner->pvars;
+    Spark2Vars *ctx = owner->pvars;
     Slot *slot;
     char *other;
     float ratio;
@@ -904,7 +1010,7 @@ void spark_update_targeted(Moby *owner)
         }
         if (fast_dec_word_timer(&slot->life)) {
             slot->owner = 0;
-            --*(int *)(ctx + 0x1C);
+            --ctx->unk_1C;
         }
     }
 }
@@ -978,7 +1084,7 @@ void gfx_scale_quad_corners(char *packet, float scale)
 void part_spawn_spark_burst(Moby *moby)
 {
     char *position;
-    char *pvars;
+    PartSpawn4Vars *pvars;
     char *alpha;
     float size;
     float roll;
@@ -989,25 +1095,25 @@ void part_spawn_spark_burst(Moby *moby)
     F5a19df7a_FUN_0031E2A0(moby);
     F5a19df7a_FUN_0031E560(moby);
 
-    size = *(float *)(pvars + 24);
+    size = pvars->size;
     size = size * 0.5f;
     alpha = F5a19df7a_FUN_002A7820(80, 96);
     roll = F5a19df7a_FUN_002A7940();
     F5a19df7a_FUN_0031EB00(position, 0x103080, size, alpha, roll, 49, 2);
 
-    size = *(float *)(pvars + 24);
+    size = pvars->size;
     size = size * 3.00000011920928955078125e-01f;
     alpha = F5a19df7a_FUN_002A7820(80, 96);
     roll = F5a19df7a_FUN_002A7940();
     F5a19df7a_FUN_0031EB00(position, 0xFFFFFF, size, alpha, roll, 49, 2);
 
-    size = *(float *)(pvars + 24);
+    size = pvars->size;
     size = size * 6.99999988079071044921875e-01f;
     alpha = F5a19df7a_FUN_002A7820(8, 22);
     roll = F5a19df7a_FUN_002A7940();
     F5a19df7a_FUN_0031EB00(position, 0x803010, size, alpha, roll, 11, 2);
 
-    size = *(float *)(pvars + 24);
+    size = pvars->size;
     size = size * 4.49999988079071044921875e-01f;
     alpha = F5a19df7a_FUN_002A7820(32, 64);
     roll = F5a19df7a_FUN_002A7940();

@@ -2,6 +2,14 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct WallArcEffectUpdateVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+} WallArcEffectUpdateVars;
+
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern int g_arc_effect_count;
@@ -22,18 +30,18 @@ extern void part_spawn_glow_fade_effects_pal(void *,void *,int,int,float,float,f
 
 /* Wall arc effect: spawns the arcs, waits for the owned effect to finish, then explodes into pieces (PAL). */
 void wall_arc_effect_update_pal(Moby *moby) {
-    u8 *state=moby->pvars;
+    WallArcEffectUpdateVars *state=moby->pvars;
     Vec p,a,b,c,d,f,g;
     switch(moby->state) {
     case 0:
-        if(!*(int *)(state+4)) {
+        if(!state->unk_04) {
             vec_local_offset_to_world(moby,&a,12,-10,20);
             vec_local_offset_to_world(moby,&b,12,-25,20);
             a.f[3]=0.5f; b.f[3]=1.5f;
-            moby_create_configured(&a,&b,0x50285050,moby,5,*(int *)(state+8)!=0);
+            moby_create_configured(&a,&b,0x50285050,moby,5,state->unk_08!=0);
             vec_local_offset_to_world(moby,&a,-12,-10,20);
             vec_local_offset_to_world(moby,&b,-12,-25,20);
-            moby_create_configured(&a,&b,0x50285050,moby,5,*(int *)(state+8)!=0);
+            moby_create_configured(&a,&b,0x50285050,moby,5,state->unk_08!=0);
         }
         if(*(int *)state) g_arc_effect_count--;
         moby_set_state(moby,1,-1);
@@ -42,7 +50,7 @@ void wall_arc_effect_update_pal(Moby *moby) {
         if(moby_get_hit(moby,0x4010000,0) && !*(int *)state) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
-        moby->hit_slot=255;
+        moby->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby,g_wall_arc_piece_lifetimes,g_wall_arc_piece_spin,g_wall_arc_piece_speeds,63,0,g_wall_arc_flag_bit,0,65535,255,0);

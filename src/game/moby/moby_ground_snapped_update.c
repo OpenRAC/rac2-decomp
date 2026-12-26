@@ -1,5 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyGroundVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ void *target;
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ u8 pad_20[0x30];
+    /* 0x50 */ f32 gravity;
+    /* 0x54 */ u8 pad_54[0x1C];
+    /* 0x70 */ f32 unk_70[4];
+} MobyGroundVars;
+
 extern int moby_is_in_selected_zone(void *);
 extern void moby_set_state(unsigned char *, unsigned char, int);
 extern int coll_apply_push_to_object(void *, void *, void *, void *, void *, void *);
@@ -18,7 +30,7 @@ void moby_ground_snapped_update(Moby *object)
     float start[4] __attribute__((aligned(16)));
     float end[4] __attribute__((aligned(16)));
     char scratch[16] __attribute__((aligned(16)));
-    char *data = object->pvars;
+    MobyGroundVars *data = object->pvars;
     float height;
     float gravity;
     int hit = 0;
@@ -27,9 +39,9 @@ void moby_ground_snapped_update(Moby *object)
         moby_set_state(object, 5, -1);
         return;
     }
-    if (*(char **)(data + 0xC)) {
+    if (data->target) {
         qzero_nc(scratch);
-        coll_apply_push_to_object(object, *(char **)(data + 0xC), data + 0x70,
+        coll_apply_push_to_object(object, data->target, data->unk_70,
                        scratch, object->position, scratch);
     }
     qcopy(start, object->position);
@@ -48,33 +60,33 @@ void moby_ground_snapped_update(Moby *object)
             if (moby_is_in_special_class_range(contact->target)) {
                 float x, y;
                 x = *(float *)(contact->target + 0x10);
-                *(float *)(data + 0x10) = x;
+                data->unk_10[0] = x;
                 object->position[0] = x;
                 y = *(float *)(contact->target + 0x14);
-                *(float *)(data + 0x14) = y;
+                data->unk_10[1] = y;
                 object->position[1] = y;
                 object->position[2] = contact->height;
-                qcopy(data + 0x10, object->position);
-                gravity_offset_position(object->position, (float *)(data + 0x10), (float *)(data + 0x10), -0.5f);
-            } else if (!*(char **)(data + 0xC) && moby_get_private_value_2(contact->target)) {
+                qcopy(data->unk_10, object->position);
+                gravity_offset_position(object->position, data->unk_10, data->unk_10, -0.5f);
+            } else if (!data->target && moby_get_private_value_2(contact->target)) {
                 char *target = contact->target;
-                *(char **)(data + 0xC) = target;
+                data->target = target;
                 moby_get_attachment_rotation_angles((char *)object, target, object->position,
-                               object->rot, data + 0x70, scratch);
+                               object->rot, data->unk_70, scratch);
             }
         }
     }
     if (object->position[2] <= height) {
         object->position[2] = height;
         object->unk_BC = 0;
-        *(int *)(data + 0x50) = 0;
+        data->gravity = 0;
     } else {
         object->unk_BC = 1;
-        if (*(char **)(data + 0xC))
-            *(float *)(data + 0x78) -= *(float *)(data + 0x50);
+        if (data->target)
+            data->unk_70[2] -= data->gravity;
         else
-            object->position[2] -= *(float *)(data + 0x50);
-        gravity = *(float *)(data + 0x50) + 0.0027222223579883575f;
-        *(float *)(data + 0x50) = gravity < 0.3f ? gravity : 0.3f;
+            object->position[2] -= data->gravity;
+        gravity = data->gravity + 0.0027222223579883575f;
+        data->gravity = gravity < 0.3f ? gravity : 0.3f;
     }
 }

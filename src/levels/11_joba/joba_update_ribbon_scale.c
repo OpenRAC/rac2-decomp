@@ -8,10 +8,20 @@
 #include "common.h"
 #include "structs/moby.h"
 
-#define S16(p,o) (*(short *)((p)+(o)))
-#define U16(p,o) (*(unsigned short *)((p)+(o)))
-#define I32(p,o) (*(int *)((p)+(o)))
-#define F32(p,o) (*(float *)((p)+(o)))
+/* The private data of the object, as far as this file uses it. */
+typedef struct RibbonScaleVars {
+    /* 0x00 */ u8 pad_00[0xD0];
+    /* 0xD0 */ s32 unk_D0;
+    /* 0xD4 */ f32 unk_D4;
+    /* 0xD8 */ u8 pad_D8[0xE0];
+    /* 0x1B8 */ s32 unk_1B8;
+    /* 0x1BC */ u8 pad_1BC[0xC];
+    /* 0x1C8 */ s32 unk_1C8;
+    /* 0x1CC */ s32 unk_1CC;
+    /* 0x1D0 */ u8 pad_1D0[0x2A];
+    /* 0x1FA */ s16 unk_1FA;
+} RibbonScaleVars;
+
 typedef struct { u8 pad0[0x10]; float position[4]; u8 pad20[0x11]; u8 enabled; u16 mask, flags; u8 rest[0xCA]; } JobaRecord461E8;
 typedef struct { u8 pad0[0x1bc]; float scale; } JobaState461E8;
 #define SCALE(p) (((JobaState461E8 *)(p))->scale)
@@ -31,64 +41,64 @@ extern float math_random_float_range(float,float);
 /* Opens, resizes and closes the ribbon effect by easing its scale over time. */
 void joba_update_ribbon_scale(Moby *moby)
 {
-    u8 *state = moby->pvars;
-    float previous = SCALE(state);
+    RibbonScaleVars *state = moby->pvars;
+    float previous = SCALE((u8 *)state);
     float vector[4] __attribute__((aligned(16)));
-    switch (S16(state,0x1fa)) {
+    switch (state->unk_1FA) {
     case 1: {
         int i;
         u8 *dst, *src;
-        set_identity_rotation_rows((u8 *)&g_moby_l11_table[I32(state,0x1b8)]+0xc0);
+        set_identity_rotation_rows((u8 *)&g_moby_l11_table[state->unk_1B8]+0xc0);
         previous=1.0f;
-        dst=g_path_l11_table[I32(state,0x1c8)];
-        src=g_path_l11_table[I32(state,0x1cc)];
-        for(i=0;i<I32(dst,0);i++) qcopy_nc(dst+16+i*16,src+16+i*16);
-        g_moby_l11_table[I32(state,0x1b8)].flags&=0xfffe;
-        g_moby_l11_table[I32(state,0x1b8)].enabled=1;
-        g_moby_l11_table[I32(state,0x1b8)].mask=255;
-        SCALE(state)=g_ribbon_scale_target_a;
-        F32(state,0xd4)=0.5f;
-        S16(state,0x1fa)=2;
-        I32(state,0xd0)=0;
+        dst=g_path_l11_table[state->unk_1C8];
+        src=g_path_l11_table[state->unk_1CC];
+        for(i=0;i<*(int *)(dst + 0);i++) qcopy_nc(dst+16+i*16,src+16+i*16);
+        g_moby_l11_table[state->unk_1B8].flags&=0xfffe;
+        g_moby_l11_table[state->unk_1B8].enabled=1;
+        g_moby_l11_table[state->unk_1B8].mask=255;
+        SCALE((u8 *)state)=g_ribbon_scale_target_a;
+        state->unk_D4=0.5f;
+        state->unk_1FA=2;
+        state->unk_D0=0;
         /* Initialization deliberately advances the new animation immediately. */
     }
     case 2:
-        ApproachValue(&SCALE(state),g_ribbon_scale_target_b,g_ribbon_scale_approach_rate);
-        if (math_fabs(SCALE(state)-g_ribbon_scale_target_b)<0.01f) S16(state,0x1fa)=3;
+        ApproachValue(&SCALE((u8 *)state),g_ribbon_scale_target_b,g_ribbon_scale_approach_rate);
+        if (math_fabs(SCALE((u8 *)state)-g_ribbon_scale_target_b)<0.01f) state->unk_1FA=3;
         break;
     case 4:
-        ApproachValue(&SCALE(state),g_ribbon_scale_target_a,g_ribbon_scale_approach_rate);
-        if (math_fabs(SCALE(state)-g_ribbon_scale_target_a)<0.01f) {
-            D_L11_001B359C_GP[I32(state,0x1b8)].flags|=1;
-            D_L11_001B359C_GP[I32(state,0x1b8)].enabled=0;
-            S16(state,0x1fa)=0;
+        ApproachValue(&SCALE((u8 *)state),g_ribbon_scale_target_a,g_ribbon_scale_approach_rate);
+        if (math_fabs(SCALE((u8 *)state)-g_ribbon_scale_target_a)<0.01f) {
+            D_L11_001B359C_GP[state->unk_1B8].flags|=1;
+            D_L11_001B359C_GP[state->unk_1B8].enabled=0;
+            state->unk_1FA=0;
         }
         break;
     case 5:
-        SCALE(state)=g_ribbon_scale_target_a;
-        g_moby_l11_table[I32(state,0x1b8)].flags|=1;
-        g_moby_l11_table[I32(state,0x1b8)].enabled=0;
-        S16(state,0x1fa)=0;
+        SCALE((u8 *)state)=g_ribbon_scale_target_a;
+        g_moby_l11_table[state->unk_1B8].flags|=1;
+        g_moby_l11_table[state->unk_1B8].enabled=0;
+        state->unk_1FA=0;
         break;
     }
-    if (previous != SCALE(state)) {
+    if (previous != SCALE((u8 *)state)) {
         int i;
         u8 *dst, *vertex;
-        dst=g_path_l11_table[I32(state,0x1c8)];
-        for (i=0;i<I32(dst,0);i++) {
+        dst=g_path_l11_table[state->unk_1C8];
+        for (i=0;i<*(int *)(dst + 0);i++) {
             vertex=dst+16+i*16;
-            FastVecSub(vector,vertex,(u8 *)&g_moby_l11_table[I32(state,0x1b8)]+16);
-            FastVecScale(vector,vector,SCALE(state)/previous);
-            FastVecAdd(vertex,(u8 *)&g_moby_l11_table[I32(state,0x1b8)]+16,vector);
-            F32(vertex,8)=F32((u8 *)&g_moby_l11_table[I32(state,0x1b8)],0x18);
+            FastVecSub(vector,vertex,(u8 *)&g_moby_l11_table[state->unk_1B8]+16);
+            FastVecScale(vector,vector,SCALE((u8 *)state)/previous);
+            FastVecAdd(vertex,(u8 *)&g_moby_l11_table[state->unk_1B8]+16,vector);
+            *(float *)(vertex + 8)=*(float *)(((u8 *)&g_moby_l11_table[state->unk_1B8]) + 0x18);
         }
-        vec_scale_to_length((u8 *)&g_moby_l11_table[I32(state,0x1b8)]+0xc0,(u8 *)&g_moby_l11_table[I32(state,0x1b8)]+0xc0,SCALE(state));
-        vec_scale_to_length((u8 *)&g_moby_l11_table[I32(state,0x1b8)]+0xd0,(u8 *)&g_moby_l11_table[I32(state,0x1b8)]+0xd0,SCALE(state));
+        vec_scale_to_length((u8 *)&g_moby_l11_table[state->unk_1B8]+0xc0,(u8 *)&g_moby_l11_table[state->unk_1B8]+0xc0,SCALE((u8 *)state));
+        vec_scale_to_length((u8 *)&g_moby_l11_table[state->unk_1B8]+0xd0,(u8 *)&g_moby_l11_table[state->unk_1B8]+0xd0,SCALE((u8 *)state));
     }
-    if (S16(state,0x1fa)==2) {
+    if (state->unk_1FA==2) {
         int i = 0;
-        float *phase = (float *)(state + 0xD0);
-        float *weight = (float *)(state + 0xD8);
+        float *phase = &state->unk_D0;
+        float *weight = (float *)((u8 *)state + 0xD8);
         for(;i<2;i++) {
             float *phase_row = phase + i;
             *phase_row+=g_ribbon_phase_speed*0.01666666753590107f;

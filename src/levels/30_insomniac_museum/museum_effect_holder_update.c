@@ -24,6 +24,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/museum_effect.h"
 
 extern f32 g_museum_effect_camera_distance __attribute__((sda));
 extern s8 g_museum_effect_camera_basis[];
@@ -33,7 +34,7 @@ extern void ref_L30_004185E0_04(s8 *);
 
 /* Updates the helper effect object this object owns and runs the effect's own update callback if it has one. */
 void museum_effect_holder_update(Moby *moby) {
-    s8 *vars;
+    MuseumEffectVars *vars;
     s8 *effect;
     s8 *holder;
     s32 effect_pos;
@@ -41,13 +42,13 @@ void museum_effect_holder_update(Moby *moby) {
 
     table = g_museum_effect_camera_basis;
     vars = moby->pvars;
-    effect = *(s8 **)(vars + 0x50);
+    effect = vars->holder;
     effect_pos = (s32)(effect + 0x10);
     ref_L30_004185E0_02(effect_pos, table, g_museum_effect_camera_distance);
     ref_L30_004185E0_03(effect_pos, effect_pos, table - 0x230);
     if (*(void **)(effect + 0x64) != 0) {
-        holder = *(s8 **)(vars + 0x50);
+        holder = vars->holder;
         (*(void (**)(s8 *))(holder + 0x64))(effect);
     }
-    ref_L30_004185E0_04(*(s8 **)(vars + 0x50));
+    ref_L30_004185E0_04(vars->holder);
 }

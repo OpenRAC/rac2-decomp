@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/blade_ball.h"
 extern s32 FloatToInt(float);
 extern float math_random_float_range(float, float);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
@@ -35,35 +36,35 @@ void blade_ball_update_common_pal(Moby *object)
 {
     float velocity[4];
     float random[4];
-    u8 *state = object->pvars;
+    BladeBallVars *state = object->pvars;
     u8 *contact;
     float amount;
     float scale;
     float push;
 
     if (object->state == 0) {
-        *(u8 **)(state + 0x18) = state + 0x60;
+        state->unk_18 = &state->unk_60;
         object->scale *= 0.75f;
-        *(s32 *)(state + 0x19C) = -1;
-        state[0x48] = FloatToInt(15.0f);
-        state[0x4A] = FloatToInt(4.0f);
-        *(float *)(state + 0x190) = math_random_float_range(-*(float *)(state + 0x190), *(float *)(state + 0x190)) * 0.017453294f;
+        state->slot = -1;
+        ((u8 *)state)[0x48] = FloatToInt(15.0f);
+        ((u8 *)state)[0x4A] = FloatToInt(4.0f);
+        state->unk_190 = math_random_float_range(-state->unk_190, state->unk_190) * 0.017453294f;
         object->update_dist = 0x80;
-        *(s32 *)(state + 0x194) = 1;
-        *(float *)(state + 0x198) *= 0.020000001f;
+        state->closest = 1;
+        state->unk_198 *= 0.020000001f;
         moby_set_controller_speed_limits(object, 0.040000003f, 2.0000002f, 0.0016755164f, 0.12566373f);
-        get_moby_color(object, (s32 *)(state + 0x1A0), (s32 *)(state + 0x1A4), (s32 *)(state + 0x1A8));
-        *(float *)(state + 0x60) = 0.75f;
-        *(float *)(state + 0x68) = 0.75f;
-        *(s32 *)(state + 0x64) = 0;
-        *(s32 *)(state + 0x30) = 0;
-        *(u16 *)(state + 0x1B8) = 0;
-        *(float *)(state + 0x6C) = 0.5f;
-        *(float *)(state + 0x70) = 1.1344641f;
-        *(float *)(state + 0x90) = 0.52359885f;
-        *(float *)(state + 0x8C) = 0.004f;
-        *(u32 *)(state + 0x98) |= 0x14;
-        state[0x28] = 3;
+        get_moby_color(object, (s32 *)&state->unk_1A0, (s32 *)&state->unk_1A4, (s32 *)&state->unk_1A8);
+        state->unk_60 = 0.75f;
+        state->unk_68 = 0.75f;
+        state->unk_64 = 0;
+        state->unk_30 = 0;
+        state->unk_1B8 = 0;
+        state->unk_6C = 0.5f;
+        state->unk_70 = 1.1344641f;
+        state->unk_90 = 0.52359885f;
+        state->unk_8C = 0.004f;
+        state->unk_98 |= 0x14;
+        ((u8 *)state)[0x28] = 3;
         blade_ball_explode_pal(object);
     }
     if (object->in_view && fast_vec_dist(object->position, g_camera_l02_position) < 24.0f) {
@@ -71,16 +72,16 @@ void blade_ball_update_common_pal(Moby *object)
         object->shadow_range = 0x16;
     }
     if (object->behavior >= 2) {
-        if (!snd_is_voice_playing_for_owner((s32)object, *(s32 *)(state + 0x19C)))
-            *(s32 *)(state + 0x19C) = PlayMobySound(1, 4, (char *)object);
-    } else if (snd_is_voice_playing_for_owner((s32)object, *(s32 *)(state + 0x19C))) {
-        s32 slot = *(s32 *)(state + 0x19C);
+        if (!snd_is_voice_playing_for_owner((s32)object, state->slot))
+            state->slot = PlayMobySound(1, 4, (char *)object);
+    } else if (snd_is_voice_playing_for_owner((s32)object, state->slot)) {
+        s32 slot = state->slot;
         if (slot != -1) {
             u8 *record = g_sound_state + slot * 0x70;
             if (*(u8 **)(record + 0x88) == object && record[0x74])
                 snd_stop_voice(slot);
         }
-        *(s32 *)(state + 0x19C) = -1;
+        state->slot = -1;
     }
     contact = moby_get_hit(object, 0x10000, 0);
     if (contact && *(u8 **)(contact + 0x20)) {
@@ -91,25 +92,25 @@ void blade_ball_update_common_pal(Moby *object)
             *(s32 *)(contact + 0x2C) = 0;
     }
     amount = moby_update_aim_target_strength_pal(object, contact);
-    object->hit_slot = 0xFF;
+    object->hit_slot = MOBY_NO_HIT;
     if (amount != 0.0f) {
         scale = 0.00040000002f;
         push = g_blade_ball_push_speed * scale;
-        *(float *)(state + 0x20) -= amount;
+        state->unk_20 -= amount;
         vec_scale_to_length(velocity, (float *)(contact + 0x10), push);
         vec_random_direction(random, g_blade_ball_random_spread_min * scale, g_blade_ball_random_spread_max * scale);
         FastVecAdd(velocity, velocity, random);
         velocity[2] = math_random_float_range(g_blade_ball_up_speed, g_blade_ball_up_speed) * scale;
         velocity[3] = 5627.925f;
-        FastVecAdd((float *)(state + 0x100), (float *)(state + 0x100), velocity);
+        FastVecAdd(state->unk_100, state->unk_100, velocity);
         vec_random_direction(random, g_blade_ball_angle_spread_min * 6.981318e-06f, g_blade_ball_angle_spread_max * 6.981318e-06f);
-        *(float *)(state + 0x170) = FastAddRotations(*(float *)(state + 0x170), random[0]);
-        *(float *)(state + 0x174) = FastAddRotations(*(float *)(state + 0x174), random[1]);
-        *(float *)(state + 0x178) = FastAddRotations(*(float *)(state + 0x178), random[2]);
-        gfx_start_color_fade_pal((s32)object, (char *)(state + 0x50));
+        state->angle_170 = FastAddRotations(state->angle_170, random[0]);
+        state->angle_174 = FastAddRotations(state->angle_174, random[1]);
+        state->angle_178 = FastAddRotations(state->angle_178, random[2]);
+        gfx_start_color_fade_pal((s32)object, &state->unk_50);
         moby_set_state(object, 13, 4);
     }
-    if (object->state >= 2 && state[0x2E] == 2)
+    if (object->state >= 2 && state->unk_2E == 2)
         blade_ball_explode_pal(object);
     blade_ball_update_targeting(object);
 }

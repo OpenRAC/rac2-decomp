@@ -4,6 +4,8 @@
  * -frac2-gcse-unsplit-edges gives the mount branches their shared address setup.
  */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef int TurretQuad __attribute__((mode(TI)));
 typedef union { f32 f[4]; TurretQuad q; } TurretVec __attribute__((aligned(16)));
 typedef struct {
@@ -14,12 +16,6 @@ typedef struct {
  u8 matrix[0x40]; f32 aim[4]; u8 padC0[0x30]; s32 sound;
 } TurretVars;
 typedef struct { f32 size; u8 pad4[12]; f32 pos[3], alpha; } TurretBeam;
-typedef struct {
- u8 pad0[0x80]; TurretVec pos, rot; u8 padA0[0x50]; u8 velocity[0xA0];
- u8 pad190[0x1ac]; u8 *ground; u8 pad340[0x1c70]; f32 stick_x, stick_y;
- u8 pad1FB8[0x2d8]; u8 *moby; s32 state; s32 pad2298, mode;
-} TurretHero;
-extern TurretHero g_hero_state __attribute__((nosda));
 extern struct { u8 pad0[0x6c]; void *owner; u8 slots[0]; } g_sound_state __attribute__((nosda));
 extern s32 g_enemy_freeze_flag __attribute__((nosda));
 extern s32 g_hero_invert_flags[] __attribute__((sda));
@@ -31,7 +27,6 @@ extern TurretVec g_l11_turret_muzzle_offset SDATA(D_L11_001B0CA0);
 extern TurretBeam g_turret_beam_table[];
 extern struct { u8 pad[0x160]; f32 unk160; s32 pad164, unk168, unk16C; f32 unk170; s32 pad174, unk178; } g_camera_l11_state;
 extern s32 FastDecTimer(void *);
-extern void moby_transform_joint_to_world(void *, s32, void *);
 extern f32 FastCos(f32);
 extern f32 FastSin(f32);
 extern void FastVecAdd(void *, void *, void *);
@@ -100,17 +95,17 @@ void TurretUpdate(TurretMoby *moby) {
     seat.f[2] += 0.4f;
     if (moby->state >= 4) {
         if (FastDecTimer(&vars->mount_delay) != 0 && moby->command == 1 &&
-            g_hero_state.mode != 0x14 && g_hero_state.mode != 7 && g_hero_state.state != 0x39 && g_hero_l11_action_block_flag == 0) {
-            qcopy_nc(&g_hero_state.pos, &seat);
-            qcopy_nc(&g_hero_state.rot, moby->rot);
-            offset.f[0] = FastCos(g_hero_state.rot.f[2]) * -0.4f;
-            offset.f[1] = FastSin(g_hero_state.rot.f[2]) * -0.4f;
+            g_hero.state.control_mode != HERO_MODE_DYING && g_hero.state.control_mode != HERO_MODE_HURT && g_hero.state.current != HERO_STATE_DYING && g_hero_l11_action_block_flag == 0) {
+            qcopy_nc((TurretVec *)g_hero.motion.pos, &seat);
+            qcopy_nc((TurretVec *)g_hero.motion.rot, moby->rot);
+            offset.f[0] = FastCos(g_hero.motion.rot[2]) * -0.4f;
+            offset.f[1] = FastSin(g_hero.motion.rot[2]) * -0.4f;
             offset.f[2] = 0.0f;
-            FastVecAdd(&g_hero_state.pos, &g_hero_state.pos, &offset);
-            FastMemZero16(&g_hero_state.velocity, 0xA0);
+            FastVecAdd((TurretVec *)g_hero.motion.pos, (TurretVec *)g_hero.motion.pos, &offset);
+            FastMemZero16(g_hero.motion.velocity, 0xA0);
             if (g_pad_state.pressed & 0x10) {
                 cam_set_mode_state(0);
-                hero_l11_set_move_state(0, 1);
+                hero_l11_set_move_state(HERO_STATE_IDLE, 1);
                 moby->command = 2;
                 moby->state = 4;
                 moby->speed = 1.0f;
@@ -118,7 +113,7 @@ void TurretUpdate(TurretMoby *moby) {
             } else {
                 if (moby->state != 5) {
                     vars->dismount_delay = 2;
-                    SetCamera5Pose(g_hero_state.moby + 0x10, g_hero_state.moby + 0xf0, 0, 0, 0);
+                    SetCamera5Pose(g_hero.moby->position, g_hero.moby->rot, 0, 0, 0);
                     if (moby->prev_seq != 4) {
                         anim_start_blended(moby, 4, 0, 5);
                     }
@@ -127,15 +122,15 @@ void TurretUpdate(TurretMoby *moby) {
                 moby->speed = 2.0f;
             }
         } else if (moby->command == 2) {
-            if (fast_vec_dist(&seat, g_hero_state.moby + 0x10) > 1.2f || g_hero_state.ground != moby) {
+            if (fast_vec_dist(&seat, g_hero.moby->position) > 1.2f || g_hero.ground_moby != moby) {
                 moby->command = 0;
                 vars->mount_delay = 60;
             }
-        } else if (g_hero_state.mode != 0x14 && g_hero_state.mode != 7 &&
-                   g_hero_state.state != 0x39 && g_hero_state.ground == moby &&
-                   fast_vec_dist(&seat, g_hero_state.moby + 0x10) < 1.2f && vars->mount_delay == 0 && D_L11_001A8FB4_block[0] == 0) {
+        } else if (g_hero.state.control_mode != HERO_MODE_DYING && g_hero.state.control_mode != HERO_MODE_HURT &&
+                   g_hero.state.current != HERO_STATE_DYING && g_hero.ground_moby == moby &&
+                   fast_vec_dist(&seat, g_hero.moby->position) < 1.2f && vars->mount_delay == 0 && D_L11_001A8FB4_block[0] == 0) {
             moby->command = 1;
-            hero_l11_set_move_state(0x31, 1);
+            hero_l11_set_move_state(HERO_STATE_RIDE, 1);
         }
     }
     switch (moby->state) {
@@ -152,12 +147,12 @@ void TurretUpdate(TurretMoby *moby) {
         g_sound_state.owner = moby;
         return;
     case 4:
-        if (vec_distance_xy(moby->pos, &g_hero_state.pos) < 4.0f) {
+        if (vec_distance_xy(moby->pos, (TurretVec *)g_hero.motion.pos) < 4.0f) {
             moby->pos[2] += ((vars->rest_z - 1.0f) - moby->pos[2]) * 0.11f;
-            if (g_hero_state.ground != moby) {
+            if (g_hero.ground_moby != moby) {
                 yaw = FastAddRotations(vars->yaw_speed,
                 FastAddRotations(fast_subtract_rotations(
-                    fast_arc_tan(g_hero_state.pos.f[0] - moby->pos[0], g_hero_state.pos.f[1] - moby->pos[1]),
+                    fast_arc_tan(g_hero.motion.pos[0] - moby->pos[0], g_hero.motion.pos[1] - moby->pos[1]),
                     moby->rot[2]), 3.14159298f) * 0.01f) * 0.9f;
                 vars->yaw_speed = yaw;
                 moby->rot[2] = FastAddRotations(moby->rot[2], yaw);
@@ -190,7 +185,7 @@ void TurretUpdate(TurretMoby *moby) {
             } else {
                 moby->pos[2] = vars->rest_z;
             }
-            if (g_hero_state.ground != moby && vars->beam != -1) {
+            if (g_hero.ground_moby != moby && vars->beam != -1) {
                 PlayMobySound(0, 0, moby);
                 gfx_free_point_light(vars->beam);
                 vars->beam = -1;
@@ -204,10 +199,10 @@ void TurretUpdate(TurretMoby *moby) {
         } else {
             moby->pos[2] = vars->rest_z;
         }
-        tmp.f[0] = g_hero_state.stick_x;
+        tmp.f[0] = g_hero.stick_x;
         invert = -1;
         if (g_hero_invert_flags[0]) invert = 1;
-        stick_y = -g_hero_state.stick_y * invert;
+        stick_y = -g_hero.stick_y * invert;
         tmp.f[1] = stick_y;
         len = vec_length_xy(&tmp);
         if (len > 1.0f) {

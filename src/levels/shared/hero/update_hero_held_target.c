@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -5,7 +6,6 @@ extern int func_L00_002D1DA0_1(int, void *, void *);
 
 extern void anim_start_blended(void *, int, int, int);
 
-extern char D_00189E20_36[];
 
 extern unsigned char g_movie_seen_flags[] __attribute__((sda));
 extern unsigned int g_pad_pressed_flags;
@@ -33,7 +33,7 @@ extern char *SelectBestEligibleTarget(void *, float, float, float, float, int, i
 /* Handles the lock-on target for the hero: keeps it while the buttons are held and it is close, drops it otherwise, and looks for a new one. */
 void UpdateHeroHeldTarget(void)
 {
-    char *hero = D_00189E20_36;
+    char *hero = &g_hero;
     int screen = *(int *)(hero + 0x1248);
     char *object;
 
@@ -80,13 +80,13 @@ void UpdateHeroHeldTarget(void)
 /* Switches the hero's two linked objects to the animation chosen for the current move. */
 void hero_set_linked_objects_anim(void)
 {
-    char *hero = D_00189E20_36;
+    Hero *hero = &g_hero;
     void *firstObj;
     void *secondObj;
     int animIds[2];
 
-    firstObj = *(void **)(hero + 4880);
-    secondObj = *(void **)(hero + 4884);
+    firstObj = hero->items[3].moby;
+    secondObj = hero->items[3].moby2;
 
     if (firstObj == 0)
         return;

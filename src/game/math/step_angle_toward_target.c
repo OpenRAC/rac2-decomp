@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
+#include "structs/hero.h"
 
 typedef struct { int colors[6]; } Colors1043;
 extern Colors1043 g_explosion_spark_colors, g_explosion_spark_end_colors;
@@ -27,7 +29,6 @@ extern void func_002830C0_7(float *, float *, float *);
 
 
 /* lot14 -- measured bodies with sizes recorded in the catalogue. */
-extern u8 g_hero_moby[];
 
 extern float func_00283198_7(float x);
 
@@ -338,7 +339,7 @@ void mat_transform_via_copy(void *quaternion, void *matrix) {
 
 /* Copies the 8 bytes at offset 0x38 of the hero's moby into the same place in another moby. */
 void hero_copy_field_to_moby(u8 *moby) {
-    u8 *hero_moby = *(u8 **)g_hero_moby;
+    u8 *hero_moby = g_hero.moby;
     *(long *)(moby + 0x38) = *(long *)(hero_moby + 0x38);
 }
 
@@ -395,29 +396,29 @@ void mat_get_euler_angles(float *source, float *angles)
    color is saved as the base. */
 void gfx_start_color_fade(int owner, char *fade)
 {
-    char *state = fade;
-    short old_timer = *(short *)(state + 0);
+    ColorFade *state = fade;
+    short old_timer = state->timer;
     unsigned short fade_in_frames;
     float fade_out_frames;
     int new_timer;
 
-    if (old_timer != 0 && *(short *)(state + 2) == 0)
+    if (old_timer != 0 && state->goes_back == 0)
         return;
-    fade_in_frames = *(unsigned short *)(state + 12);
-    *(short *)(state + 2) = 0;
-    *(short *)(state + 0) = fade_in_frames;
+    fade_in_frames = (unsigned short)state->in_frames;
+    state->goes_back = 0;
+    state->timer = fade_in_frames;
     if (old_timer != 0) {
-        fade_out_frames = F500f9762_FUN_00283CE0(*(short *)(state + 14));
-        new_timer = F500f9762_FUN_00283CF0((float)*(short *)(state + 12) * ((float)old_timer / fade_out_frames));
-        *(short *)(state + 0) = (short)new_timer;
+        fade_out_frames = F500f9762_FUN_00283CE0(state->out_frames);
+        new_timer = F500f9762_FUN_00283CF0((float)state->in_frames * ((float)old_timer / fade_out_frames));
+        state->timer = (short)new_timer;
         if ((short)new_timer <= 0)
-            *(short *)(state + 0) = 1;
+            state->timer = 1;
     } else {
         int red, green, blue;
         F500f9762_FUN_002A04B8(owner, (char *)&red, (char *)&green, (char *)&blue);
-        *(char *)(state + 4) = (unsigned char)red;
-        *(char *)(state + 5) = (unsigned char)green;
-        *(char *)(state + 6) = (unsigned char)blue;
+        state->normal[0] = (unsigned char)red;
+        state->normal[1] = (unsigned char)green;
+        state->normal[2] = (unsigned char)blue;
     }
 }
 
@@ -428,7 +429,7 @@ extern void F500f9762_FUN_002A0488(void *a, int b, int c, int d);
 /* Advances a light color flash by one frame and sets the owner's color: first from the base
    color toward the target color, then back again. A target channel of 0 keeps that channel at
    its base value. */
-void gfx_update_color_fade(void *owner, u8 *fade)
+void gfx_update_color_fade(void *owner, ColorFade *fade)
 {
     int red, green, blue;
     float duration, blend;
@@ -437,26 +438,26 @@ void gfx_update_color_fade(void *owner, u8 *fade)
         return;
 
     if (F500f9762_FUN_00282978((char *)fade) != 0) {
-        if (*(short *)(fade + 2) != 0) {
-            F500f9762_FUN_002A0488(owner, fade[4], fade[5], fade[6]);
+        if (fade->goes_back != 0) {
+            F500f9762_FUN_002A0488(owner, fade->normal[0], fade->normal[1], fade->normal[2]);
             return;
         }
-        *(short *)(fade + 2) = 1;
-        *(short *)fade = *(unsigned short *)(fade + 0xE);
+        fade->goes_back = 1;
+        *(short *)fade = (unsigned short)fade->out_frames;
     }
 
-    if (*(short *)(fade + 2) == 0) {
-        duration = F500f9762_FUN_00283CE0(*(short *)(fade + 0xC));
+    if (fade->goes_back == 0) {
+        duration = F500f9762_FUN_00283CE0(fade->in_frames);
         blend = (duration - (float)*(short *)fade) / duration;
-        red = fade[7] ? F500f9762_FUN_00283CF0((float)fade[4] + (float)(fade[7] - fade[4]) * blend) : fade[4];
-        green = fade[8] ? F500f9762_FUN_00283CF0((float)fade[5] + (float)(fade[8] - fade[5]) * blend) : fade[5];
-        blue = fade[9] ? F500f9762_FUN_00283CF0((float)fade[6] + (float)(fade[9] - fade[6]) * blend) : fade[6];
+        red = fade->color[0] ? F500f9762_FUN_00283CF0((float)fade->normal[0] + (float)(fade->color[0] - fade->normal[0]) * blend) : fade->normal[0];
+        green = fade->color[1] ? F500f9762_FUN_00283CF0((float)fade->normal[1] + (float)(fade->color[1] - fade->normal[1]) * blend) : fade->normal[1];
+        blue = fade->color[2] ? F500f9762_FUN_00283CF0((float)fade->normal[2] + (float)(fade->color[2] - fade->normal[2]) * blend) : fade->normal[2];
     } else {
-        duration = F500f9762_FUN_00283CE0(*(short *)(fade + 0xE));
+        duration = F500f9762_FUN_00283CE0(fade->out_frames);
         blend = (duration - (float)*(short *)fade) / duration;
-        red = fade[7] ? F500f9762_FUN_00283CF0((float)fade[7] + (float)(fade[4] - fade[7]) * blend) : fade[4];
-        green = fade[8] ? F500f9762_FUN_00283CF0((float)fade[8] + (float)(fade[5] - fade[8]) * blend) : fade[5];
-        blue = fade[9] ? F500f9762_FUN_00283CF0((float)fade[9] + (float)(fade[6] - fade[9]) * blend) : fade[6];
+        red = fade->color[0] ? F500f9762_FUN_00283CF0((float)fade->color[0] + (float)(fade->normal[0] - fade->color[0]) * blend) : fade->normal[0];
+        green = fade->color[1] ? F500f9762_FUN_00283CF0((float)fade->color[1] + (float)(fade->normal[1] - fade->color[1]) * blend) : fade->normal[1];
+        blue = fade->color[2] ? F500f9762_FUN_00283CF0((float)fade->color[2] + (float)(fade->normal[2] - fade->color[2]) * blend) : fade->normal[2];
     }
 
     F500f9762_FUN_002A0488(owner, red, green, blue);
@@ -760,17 +761,15 @@ void moby_mark_flag_and_append_to_list(int index)
 
 /* func_002AD860 is in 002AD860.c. */
 
-typedef struct { u8 before[0x1220]; u8 *owner; u8 gap[0x24]; s32 value; } HeroFields;
-extern HeroFields g_hero_state;
 extern u8 g_item_slot_to_record[];
 typedef struct { u8 before[0x14]; s32 kind; u8 after[0xE0 - 0x18]; } KindRecord;
 extern KindRecord g_weapon_table[];
 
 /* Works out which kind slot an object belongs to from its class, or 255 if none matches. */
-s32 moby_get_kind_slot(u8 *moby) {
+s32 moby_get_kind_slot(Moby *moby) {
     s32 i;
 
-    switch (*(short *)(moby + 0xAA)) {
+    switch (moby->oclass) {
     case 0xA66: /* moby class 2662 */
     case 0xA82: /* moby class 2690 */
         return 0x29;
@@ -801,20 +800,20 @@ s32 moby_get_kind_slot(u8 *moby) {
         return 0xE;
     }
 
-    if (moby == g_hero_state.owner) {
-        return g_hero_state.value;
+    if (moby == g_hero.items[0].moby) {
+        return g_hero.items[0].item_id;
     }
-    if (*(u8 **)(moby + 0xB8) != 0 && *(u8 **)(moby + 0xB8) == g_hero_state.owner) {
-        return g_hero_state.value;
+    if (moby->parent != 0 && moby->parent == g_hero.items[0].moby) {
+        return g_hero.items[0].item_id;
     }
     for (i = 0; i < 0x38; i++) {
         KindRecord *record = &g_weapon_table[g_item_slot_to_record[i]];
         s32 type = record->kind;
 
-        if (*(short *)(moby + 0xAA) == type) {
+        if (moby->oclass == type) {
             return i;
         }
-        if (*(u8 **)(moby + 0xB8) != 0 && *(short *)(*(u8 **)(moby + 0xB8) + 0xAA) == type) {
+        if (moby->parent != 0 && moby->parent->oclass == type) {
             return i;
         }
     }
@@ -890,40 +889,40 @@ extern float math_approach_with_velocity(float *position, float target, float *v
 /* Eases a joint manipulator's rotation and scale toward the values requested this frame,
    attaching it to the moby's joint while it has something to do and detaching it once it is back
    at rest. The requests are cleared afterwards. */
-void moby_update_eased_node(char *moby, unsigned char *manipulator, char *joint, float acceleration, float damping)
+void moby_update_eased_node(char *moby, JointTurn *manipulator, char *joint, float acceleration, float damping)
 {
-    char *attached_moby = *(char **)(manipulator + 0x78);
+    char *attached_moby = manipulator->moby;
     float scale;
 
     if (attached_moby == 0) {
-        *(char **)(manipulator + 0x78) = moby;
+        manipulator->moby = moby;
     } else if (attached_moby != moby) {
-        if (manipulator[1] != 0 && (unsigned char)attached_moby[0x20] < 0x7F)
+        if (manipulator->manip.attached != 0 && (unsigned char)attached_moby[0x20] < 0x7F)
             moby_detach_manipulator(attached_moby, manipulator);
-        manipulator[1] = 0;
-        *(char **)(manipulator + 0x78) = moby;
+        manipulator->manip.attached = 0;
+        manipulator->moby = moby;
     }
-    if (*(float *)(manipulator + 0x60) == 0.0f && *(float *)(manipulator + 0x64) == 0.0f &&
-        *(float *)(manipulator + 0x68) == 0.0f && *(float *)(manipulator + 0x70) == 1.0f) {
-        if (math_fabs(*(float *)(manipulator + 0x40)) < 0.005f && math_fabs(*(float *)(manipulator + 0x44)) < 0.005f &&
-            math_fabs(*(float *)(manipulator + 0x48)) < 0.005f) {
-            if (manipulator[1] != 0)
+    if (manipulator->goal[0] == 0.0f && manipulator->goal[1] == 0.0f &&
+        manipulator->goal[2] == 0.0f && manipulator->scale == 1.0f) {
+        if (math_fabs(manipulator->rot[0]) < 0.005f && math_fabs(manipulator->rot[1]) < 0.005f &&
+            math_fabs(manipulator->rot[2]) < 0.005f) {
+            if (manipulator->manip.attached != 0)
                 moby_detach_manipulator(moby, manipulator);
             return;
         }
     }
-    math_approach_with_velocity((float *)(manipulator + 0x40), *(float *)(manipulator + 0x60), (float *)(manipulator + 0x50), acceleration, damping, 0.0f, 0);
-    math_approach_with_velocity((float *)(manipulator + 0x44), *(float *)(manipulator + 0x64), (float *)(manipulator + 0x54), acceleration, damping, 0.0f, 0);
-    math_approach_with_velocity((float *)(manipulator + 0x48), *(float *)(manipulator + 0x68), (float *)(manipulator + 0x58), acceleration, damping, 0.0f, 0);
-    if (manipulator[1] == 0)
+    math_approach_with_velocity(manipulator->rot, manipulator->goal[0], manipulator->velocity, acceleration, damping, 0.0f, 0);
+    math_approach_with_velocity(&manipulator->rot[1], manipulator->goal[1], &manipulator->velocity[1], acceleration, damping, 0.0f, 0);
+    math_approach_with_velocity(&manipulator->rot[2], manipulator->goal[2], &manipulator->velocity[2], acceleration, damping, 0.0f, 0);
+    if (manipulator->manip.attached == 0)
         AttachManipulator(moby, joint, manipulator);
-    mat_build_rotation_from_angles(manipulator + 0x10, (char *)(manipulator + 0x40));
-    scale = *(float *)(manipulator + 0x70);
-    *(float *)(manipulator + 0x20) = scale;
-    *(float *)(manipulator + 0x24) = scale;
-    *(float *)(manipulator + 0x28) = scale;
-    vec_clear_128(manipulator + 0x60);
-    *(float *)(manipulator + 0x70) = 1.0f;
+    mat_build_rotation_from_angles(manipulator->manip.quat, manipulator->rot);
+    scale = manipulator->scale;
+    manipulator->manip.scale[0] = scale;
+    manipulator->manip.scale[1] = scale;
+    manipulator->manip.scale[2] = scale;
+    vec_clear_128(manipulator->goal);
+    manipulator->scale = 1.0f;
 }
 
 /* Advances a bobbing phase by phase_step and applies sin(phase) * amplitude to the moby's

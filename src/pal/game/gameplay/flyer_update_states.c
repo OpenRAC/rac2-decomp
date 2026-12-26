@@ -2,6 +2,7 @@
 /* func_PAL_003188D8, the PAL copy of func_003173B0: the same C, with the animation rates,
    the draw scale and the timers changed for 50 Hz. */
 #include "common.h"
+#include "structs/hero.h"
 
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern int math_random_int_range(int, int);
@@ -27,8 +28,6 @@ extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void flyer_tick_timers_pal(char *);
 extern unsigned char g_sound_state[];
-extern unsigned char g_hero_state[];
-typedef struct { char pad[0x249C]; char *target; } Hero3173;
 extern char *g_path_table[];
 #define FI(p,o) (*(int *)((p)+(o)))
 #define FF(p,o) (*(float *)((p)+(o)))
@@ -171,7 +170,7 @@ void flyer_update_states_pal(char *self)
         height=1.75f;
         FF(self,0x48)=height;
         for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,FF(data,0x2B0),1,1.0f,0,1,0);
-        if (((Hero3173 *)g_hero_state)->target==self) moby_set_state(self,9,-1);
+        if (g_hero.damage_source_moby==self) moby_set_state(self,9,-1);
         if (vec_distance_xy(self+0x10,FP(data,0x240)+0x10)>1.3f && (float)FU(self,0x96)>120.0f) {
             if (FB(self,0x43)) anim_start_blended_pal(self,0,0,12);
             moby_set_state(self,5,-1);

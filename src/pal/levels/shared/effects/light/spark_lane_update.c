@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkLaneVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+} SparkLaneVars;
 
 /* func_PAL_L22_003CD550, the PAL copy of func_L22_003C9880: the same C, where the rate
  * becomes 1/50, the phase step 0.0003490659f, the 1080 window 900, and every read of the
@@ -33,13 +39,12 @@ extern void gfx_add_draw_callback_first(void (*)(u8 *), void *);
 extern f32 FastAddRotations(f32, f32);
 extern f32 FastSin(f32);
 extern int FastTweenColor(int, int, f32);
-extern u8 g_hero_state[];
 extern f32 fast_vec_dist(void *a0, void *a1);
 
 /* Per-frame update for moby class 2489: sets up four flickering lanes, reacts to the player being near, throws sparks and pulses its colour. (PAL: 50 Hz timings) */
 void spark_lane_update_pal(Moby *obj)
 {
-    u8 *vars = obj->pvars;
+    SparkLaneVars *vars = obj->pvars;
     int state = obj->state;
     int i;
 
@@ -50,9 +55,9 @@ void spark_lane_update_pal(Moby *obj)
         {
             float *offset, *rate, *radius;
             i = 0;
-            radius = (float *)(vars + 0x10);
-            rate = (float *)(vars + 0x30);
-            offset = (float *)(vars + 0x20);
+            radius = (float *)((u8 *)vars + 0x10);
+            rate = (float *)((u8 *)vars + 0x30);
+            offset = (float *)((u8 *)vars + 0x20);
             for (; i < 4; i++) {
                 *offset++ = (float)i * 0.25f;
                 *rate++ = math_random_float_range(g_spark_rate_min[0], g_spark_rate_min[1]) * 0.020000001f;
@@ -61,13 +66,13 @@ void spark_lane_update_pal(Moby *obj)
         }
         break;
     case 1: {
-        u8 *player;
+        Hero *player;
         SubtitleHistory *history;
 
-        if (fast_vec_dist(g_hero_state + 0x80, obj->position) < 3.0f)
+        if (fast_vec_dist(g_hero.motion.pos, obj->position) < 3.0f)
             g_hero_action_float_param[0] = *(float *)vars;
-        player = g_hero_state;
-        if (*(int *)(player + 0x2294) == 0x81 && *(int *)(player + 0x1B8) == state)
+        player = &g_hero;
+        if (player->state.current == HERO_STATE_BOUNCE_JUMP && player->state_timer == state)
             PlayMobySound(0, 0, (char *)obj);
         history = g_subtitle_history;
         {
@@ -75,10 +80,10 @@ void spark_lane_update_pal(Moby *obj)
              * increments the unmasked value */
             unsigned int count = history[31].count;
             if ((unsigned short)count <= 65534) {
-                u8 *player2 = g_hero_state;
-                if (*(int *)(player2 + 0x2294) == 0x81)
+                Hero *player2 = &g_hero;
+                if (player2->state.current == HERO_STATE_BOUNCE_JUMP)
                     history[31].count = 65535;
-                else if (*(u8 **)(player2 + 0x33C) == obj) {
+                else if (player2->ground_moby == obj) {
                     /* each arm reads the clock itself: reorg merges the two
                      * reads into the branch's delay slot */
                     if ((unsigned short)count != 0) {
@@ -96,7 +101,7 @@ void spark_lane_update_pal(Moby *obj)
                 }
             }
         }
-        if (FastVecDot(obj->rot_rows[2], g_hero_state + 0x2C0) < -0.6f) {
+        if (FastVecDot(obj->rot_rows[2], g_hero.gravity_dir) < -0.6f) {
             spark_emit_random_pal((char *)obj);
             gfx_add_draw_callback_first(spark_lane_draw, obj);
         }
@@ -105,9 +110,9 @@ void spark_lane_update_pal(Moby *obj)
     }
     if (obj->in_view) {
         float pulse;
-        *(float *)(vars + 4) = FastAddRotations(*(float *)(vars + 4),
+        vars->unk_04 = FastAddRotations(vars->unk_04,
                                             g_spark_angle_scale[0] * 0.0003490659f);
-        pulse = FastSin(*(float *)(vars + 4));
+        pulse = FastSin(vars->unk_04);
         pulse = pulse * pulse;
         pulse = pulse * pulse;
         obj->glow_color = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], pulse * pulse);

@@ -2,6 +2,7 @@
    func_PAL_L00_002D52C0 and func_PAL_L00_002D5150. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct {
     unsigned char pad0;
@@ -16,7 +17,6 @@ extern float g_glow_angle_a __attribute__((sda));
 extern float g_glow_scale __attribute__((sda));
 extern Manipulator4E58 g_glow_manipulator_state __attribute__((sda));
 extern Manipulator4E58 g_glow_records[];
-extern int g_glow_effect_flags[];
 extern void AttachManipulator(char *, int, Manipulator4E58 *);
 extern void level_spawn_glow_object_pal(char *);
 extern void level_update_glow_objects_pal(char *);
@@ -56,7 +56,7 @@ void level_setup_glow_effects_pal(Moby *object, int spawn)
         level_spawn_glow_object_pal(object);
         return;
     }
-    if (g_glow_effect_flags[0]) {
+    if ((int)g_hero.items[1].moby) {
         record = g_glow_records;
         for (i = 0; i < 2; i++, record++) {
             if (record->initialized == 0) {

@@ -22,7 +22,7 @@ void moby_init_controller_params_pal(Moby *moby, char *controller, char *origin,
     v3 = g_controller_param_vec_d;
     v4 = g_controller_param_vec_e;
     v5 = g_controller_param_vec_d;
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     v6 = g_controller_param_vec_f;
     if (origin != 0) {
         matrix_mul_vec3(controller, origin, moby->rot_rows);

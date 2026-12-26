@@ -3,11 +3,9 @@
  * motion in the first loop).  tailW has a lifetime of more than one insn, so loop.c hoists it
  * on its first pass; the 0.05f and 0.5f stores then fit the second pass's threshold. */
 #include "common.h"
+#include "structs/hero.h"
 typedef int BurstQuad __attribute__((mode(TI)));
 typedef struct { float x,y,z,w; } BurstVec __attribute__((aligned(16)));
-extern char g_hero_matrix[] NOT_SDA;
-typedef struct { char pad[0x110]; BurstVec velocity; char gap[0x220]; int active; } BurstResident;
-extern BurstResident g_hero_state NOT_SDA;
 typedef struct { char pad[0x16C]; unsigned char *burstColors; } BurstTables;
 extern BurstTables g_part_tex_l00_by_type;
 extern float g_muzzle_burst_rotation_degrees __attribute__((sda));
@@ -50,7 +48,7 @@ void weapon_spawn_muzzle_burst(char *object)
     FastVecAdd(&position,object+0x10,&local);
     angle=0.0f;
     object[0xBC]=6;
-    math_apply_axis_rotation_to_quat(&saved,g_hero_matrix,g_hero_matrix+0x10,0.3490659f);
+    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,((char *)&g_hero + 0x730)+0x10,0.3490659f);
     qcopy(&start,&saved);
     for(i=0;i<10;i++) {
         BurstParticle *p;
@@ -73,15 +71,15 @@ void weapon_spawn_muzzle_burst(char *object)
             p->color2=0x307F7F7F;
         }
         if(math_fabs(angle)>0.00001f) {
-            math_build_axis_angle_quat(&matrix,g_hero_matrix,angle);
+            math_build_axis_angle_quat(&matrix,g_hero.basis,angle);
             vec_rotate_by_quaternion(&start,&saved,&matrix);
         }
     }
-    math_apply_axis_rotation_to_quat(&saved,g_hero_matrix,g_hero_matrix+0x10,g_muzzle_burst_rotation_degrees*0.017453294f);
+    math_apply_axis_rotation_to_quat(&saved,g_hero.basis,((char *)&g_hero + 0x730)+0x10,g_muzzle_burst_rotation_degrees*0.017453294f);
     angle=0.0f;
     qcopy(&start,&saved);
     qzero_nc(&offset);
-    if(g_hero_state.active) FastVecScale(&offset,&g_hero_state.velocity,1.7f);
+    if(g_hero.grounded_frames) FastVecScale(&offset,(BurstVec *)g_hero.motion.displacement,1.7f);
     for(i=9;i>=0;i--) {
         char *p;
         angle=FastAddRotations(angle,math_random_float_range(0.0f,0.6283186f));
@@ -98,7 +96,7 @@ void weapon_spawn_muzzle_burst(char *object)
         p=part_spawn_cloud(&temp,&velocity,kind,g_muzzle_burst_count,0x505050,mode,life,g_muzzle_burst_size,g_muzzle_burst_param,0.0f,0.0f);
         if(p) p[2]=g_part_tex_l00_by_type.burstColors[1];
         if(math_fabs(angle)>0.00001f) {
-            math_build_axis_angle_quat(&matrix,g_hero_matrix,angle);
+            math_build_axis_angle_quat(&matrix,g_hero.basis,angle);
             vec_rotate_by_quaternion(&start,&saved,&matrix);
         }
     }

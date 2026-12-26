@@ -4,6 +4,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobySteer2Vars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x1C];
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ f32 unk_38;
+} MobySteer2Vars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern char g_camera_basis_matrix[];
@@ -31,16 +41,16 @@ void moby_steer_heading_to_target(Moby *moby)
     float turn_axis[4] __attribute__((aligned(16)));
     float turn_quat[4] __attribute__((aligned(16)));
     float rotation[12] __attribute__((aligned(16)));
-    char *pvars = moby->pvars;
+    MobySteer2Vars *pvars = moby->pvars;
     char *up, *basis;
     float cosine;
 
-    heading[0] = *(float *)(pvars + 0x10);
-    heading[1] = *(float *)(pvars + 0x14);
+    heading[0] = pvars->unk_10;
+    heading[1] = pvars->unk_14;
     heading[2] = 0.0f;
     heading[3] = 0.0f;
-    *(s32 *)(pvars + 0x34) = 0;
-    *(float *)(pvars + 0x38) = *(float *)(pvars + 0x38) * 0.7f;
+    pvars->unk_34 = 0;
+    pvars->unk_38 = pvars->unk_38 * 0.7f;
     if (FastVecLength(heading) != 0.0f) {
         up = moby->rot_rows[2];
         basis = moby->rot_rows;
@@ -56,9 +66,9 @@ void moby_steer_heading_to_target(Moby *moby)
         if (FastVecLength(turn_axis) == 0.0f)
             qcopy(turn_axis, basis);
         cosine = FastVecDot(basis, heading);
-        *(float *)(pvars + 0x38) = 1.0f - cosine;
+        pvars->unk_38 = 1.0f - cosine;
         if (cosine > 0.75f)
-            *(s32 *)(pvars + 0x34) = 1;
+            pvars->unk_34 = 1;
         cosine = 1.5707964f - FastArcSin(cosine);
         cosine = cosine * 0.1f;
         FastVecScale(turn_quat, turn_axis, FastSin(cosine));

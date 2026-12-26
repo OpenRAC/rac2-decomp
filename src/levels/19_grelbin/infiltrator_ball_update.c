@@ -75,7 +75,7 @@ void infiltrator_ball_update(Moby *moby)
         for (i = 0; i < 52; i++)
             snd_stop_voice(i);
         func_L19_003D3358(moby);
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         func_L19_003D3CA8(moby);
         moby_set_state(moby, g_current_map_index[0] == 11 ? 1 : 3, -1);
         break;

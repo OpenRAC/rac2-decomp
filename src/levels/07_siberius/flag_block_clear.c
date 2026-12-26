@@ -1,6 +1,24 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/siberius_boss.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusTurretVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x2E];
+    /* 0x54 */ f32 unk_54;
+    /* 0x58 */ u8 pad_58[0x8];
+    /* 0x60 */ f32 unk_60;
+} SiberiusTurretVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusPathUploadVars {
+    /* 0x00 */ u8 pad_00[0xBC];
+    /* 0xBC */ s32 unk_BC;
+} SiberiusPathUploadVars;
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
 typedef int TI128 __attribute__((mode(TI)));
@@ -48,20 +66,20 @@ extern void swing_update_yaw(u8 *a0, f32 x);
 /* Starts the swinging turret: switches to state 2, picks which way to turn toward the player and aims it. */
 void turret_start_swinging(Moby *moby)
 {
-    u8 *pvars;
+    SiberiusTurretVars *pvars;
     f32 side;
 
     func_3109C8(moby, 2, -1);
     pvars = moby->pvars;
     moby->unk_7F = 0;
-    *(f32 *)(pvars + 0x20) = (f32)*(s16 *)(pvars + 0x24);
+    pvars->unk_20 = (f32)pvars->unk_24;
     side = func_2E5360(func_2E49C8(g_lift_state[0x20] - moby->position[0],
                                 g_lift_state[0x21] - moby->position[1]),
-                    *(f32 *)(pvars + 0x60));
+                    pvars->unk_60);
     if (side > 0.0f) {
-        *(f32 *)(pvars + 0x54) = -1.5707964f;
+        pvars->unk_54 = -1.5707964f;
     } else {
-        *(f32 *)(pvars + 0x54) = 1.5707964f;
+        pvars->unk_54 = 1.5707964f;
     }
     swing_update_yaw(moby, 0.0f);
 }
@@ -223,9 +241,9 @@ extern void anim_start_blended(u8 *a0, s32 a1, s32 a2, s32 a3);
 /* Picks the boss's idle animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
 void boss_select_idle_anim(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    SiberiusBossVars *vars = moby->pvars;
 
-    if (*(u32 *)(vars + 0x420) == 0) {
+    if (vars->tier == 0) {
         if (moby->next_seq != 2) {
             anim_start_blended(moby, 2, 0, 10);
         }
@@ -239,9 +257,9 @@ void boss_select_idle_anim(Moby *moby)
 /* Picks the boss's attack animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
 void boss_select_attack_anim(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    SiberiusBossVars *vars = moby->pvars;
 
-    if (*(u32 *)(vars + 0x420) == 0) {
+    if (vars->tier == 0) {
         if (moby->next_seq != 3) {
             anim_start_blended(moby, 3, 0, 10);
         }
@@ -420,15 +438,15 @@ void path_upload_points_to_world(Moby *moby, s32 index)
 {
     f32 matrix[16];
     f32 end_point[4];
-    u8 *state = moby->pvars;
+    SiberiusPathUploadVars *state = moby->pvars;
     s32 *dest;
     u8 *record;
     f32 radius;
     s32 i;
 
-    if (*(s32 *)(state + 0xBC) == -1)
+    if (state->unk_BC == -1)
         return;
-    record = g_shooter_path_table + *(s32 *)(state + 0xBC) * 0x30;
+    record = g_shooter_path_table + state->unk_BC * 0x30;
     dest = g_path_l07_table[**(s32 **)(record + 0x3C)];
     *dest = 0;
     func_2E4DD8(matrix, moby->rot_rows);
@@ -441,10 +459,10 @@ void path_upload_points_to_world(Moby *moby, s32 index)
     qcopy(end_point, &g_path_points[index][*dest]);
     radius = end_point[3];
     end_point[3] = 1.0f;
-    func_2E47F8(g_shooter_path_table + (*(s32 *)(state + 0xBC) * 0x30 + 0x20), end_point, matrix);
+    func_2E47F8(g_shooter_path_table + (state->unk_BC * 0x30 + 0x20), end_point, matrix);
     {
         u8 *table = g_shooter_path_table;
-        table += *(s32 *)(state + 0xBC) * 0x30;
+        table += state->unk_BC * 0x30;
         ((f32 *)table)[11] = radius;
     }
 }

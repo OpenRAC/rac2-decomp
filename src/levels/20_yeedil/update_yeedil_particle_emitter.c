@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -51,7 +52,6 @@ typedef struct {
 extern YeedilStatePrefix g_yeedil_state_prefix;
 extern u32 g_current_map_index;
 typedef struct { u8 before_owner[0x5C0]; int owner; } YeedilHeroPrefix;
-extern YeedilHeroPrefix g_hero_state;
 extern u8 g_hero_matrix[];
 typedef struct {
     Vector origin, point;
@@ -195,14 +195,14 @@ void level_script_update(void *incoming)
     {
         int i;
         for (i = 0; i < g_yeedil_state_prefix.count; ++i) {
-            u8 *object;
+            Moby *object;
             object = g_yeedil_state_prefix.refs.objects[i];
-            if (object && *(s16 *)(object+0xAA) == 0xE29 /* moby class 3625 */)
-                *(u16 *)(object+0x34) |= 0x800;
-            if (*(s16 *)(object+0xAA) == 0xD54 /* moby class 3412 */)
+            if (object && object->oclass == 0xE29 /* moby class 3625 */)
+                object->flags |= 0x800;
+            if (object->oclass == 0xD54 /* moby class 3412 */)
                 UpdateEquipmentPieces(object);
-            if (object && *(s16 *)(object+0xAA) == MOBY_CLASS_TV_SCREENS && *(void **)(object+0x68))
-                math_store_angle_update_result((char *)object,(float *)(*(u8 **)(object+0x68)+0xC),
+            if (object && object->oclass == MOBY_CLASS_TV_SCREENS && object->pvars)
+                math_store_angle_update_result((char *)object,(float *)(((u8 *)object->pvars)+0xC),
                                   0x80AAAAD2,0x80396464,0.06108653545f);
 
         }
@@ -211,7 +211,7 @@ void level_script_update(void *incoming)
     {
         if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
             {
-                YeedilHeroPrefix *hero = &g_hero_state;
+                YeedilHeroPrefix *hero = ((YeedilHeroPrefix *)&g_hero);
                 int owner = g_yeedil_state_prefix.refs.named.owner;
                 hero->owner = owner;
                 if (g_yeedil_state_prefix.mode == 4) {
@@ -255,23 +255,23 @@ void level_script_update(void *incoming)
                             vec_scale_to_length(&work,&work,1.0f);
                             part_spawn_blast_effect_moby(*(void **)(g_hero_matrix-0x170),&offset,&work,0.0f);
                         }
-                    } else g_hero_state.owner = 0;
+                    } else ((YeedilHeroPrefix *)&g_hero)->owner = 0;
                 }
             }
         }
     }
     {
         int i;
-        u8 *object;
+        Moby *object;
         if ((u32)(g_yeedil_state_prefix.mode-2) < 3) {
             for (i = 0; i < g_yeedil_state_prefix.count; ++i) {
                 u16 word;
                 object = g_yeedil_state_prefix.refs.objects[i];
-                word = *(u16 *)(object+0xAA);
+                word = (u16)object->oclass;
                 if ((u32)(word-0xD0E /* Megacorp Trooper Torso, Legs */) < 2) {
-                    *(u16 *)(object+0x7C) = word = (s16)word == 0xD0F ? 15 : 0x3FF;
+                    object->parts_left = word = (s16)word == 0xD0F ? 15 : 0x3FF;
                 }
-                if (*(s16 *)(object+0xAA) == 0xCE0 /* moby class 3296 */ && (g_yeedil_state_prefix.mode != 3 || g_yeedil_state_prefix.state < g_level_script_state_limit))
+                if (object->oclass == 0xCE0 /* moby class 3296 */ && (g_yeedil_state_prefix.mode != 3 || g_yeedil_state_prefix.state < g_level_script_state_limit))
                     EmitScaledObjectParticles(object);
             }
         }

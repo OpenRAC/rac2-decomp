@@ -1,5 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SnivelakPartDrawVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ f32 unk_18;
+} SnivelakPartDrawVars;
+
 extern int g_ground_strip_texture_id __attribute__((sda));
 extern float math_random_signed_float_range(float,float);
 extern int FloatToInt(float);
@@ -37,7 +46,7 @@ typedef struct {
 /* Draws two fading, randomly tinted strips of ground effect around a hit point. */
 void part_draw_ground_strip(Moby *moby, char *hit_point, float unused_scale, int base_color, int fade_a, int fade_b) {
     frame fr;
-    char *vars;
+    SnivelakPartDrawVars *vars;
     long long texture_id;
     long long sv;
     long long tw;
@@ -48,13 +57,13 @@ void part_draw_ground_strip(Moby *moby, char *hit_point, float unused_scale, int
     fade_a = fade_a - ((int)FloatToInt(math_random_signed_float_range(0.0f, 5.0f)) << 24);
     gfx_init_quad_packet_table(&fr.rec);
 
-    fr.rec.f[0] = *(float *)(vars + 0x10);
+    fr.rec.f[0] = vars->unk_10;
     fr.rec.f[1] = 0.0f;
-    fr.rec.f[2] = *(float *)(vars + 0x10);
+    fr.rec.f[2] = vars->unk_10;
     fr.rec.f[3] = 1.0f;
-    fr.rec.f[4] = *(float *)(vars + 0x10) + 1.0f;
+    fr.rec.f[4] = vars->unk_10 + 1.0f;
     fr.rec.f[5] = 0.0f;
-    fr.rec.f[6] = *(float *)(vars + 0x10) + 1.0f;
+    fr.rec.f[6] = vars->unk_10 + 1.0f;
     fr.rec.f[7] = 1.0f;
 
     texture_id = GetEffectTextureDescriptor(g_ground_strip_texture_id);
@@ -88,9 +97,9 @@ void part_draw_ground_strip(Moby *moby, char *hit_point, float unused_scale, int
     draw_world_quad(&fr.rec, fr.mat, 0);
 
     tv = 0x8000000044LL;
-    fr.rec.f[0] = *(float *)(vars + 0x18);
+    fr.rec.f[0] = vars->unk_18;
     fr.rec.f[1] = 0.0f;
-    fr.rec.f[2] = *(float *)(vars + 0x18);
+    fr.rec.f[2] = vars->unk_18;
     fr.rec.f[3] = 1.0f;
     fr.t = tv;
     fade_b = fade_b - ((int)FloatToInt(math_random_signed_float_range(0.0f, 9.0f)) << 24);
@@ -101,9 +110,9 @@ void part_draw_ground_strip(Moby *moby, char *hit_point, float unused_scale, int
     fr.rec.p[2] = base_color + fade_b;
     fade_b = fade_b - ((int)FloatToInt(math_random_signed_float_range(0.0f, 9.0f)) << 24);
     fr.rec.p[3] = base_color + fade_b;
-    fr.rec.f[4] = *(float *)(vars + 0x18) + 1.0f;
+    fr.rec.f[4] = vars->unk_18 + 1.0f;
     fr.rec.f[5] = 0.0f;
-    fr.rec.f[6] = *(float *)(vars + 0x18) + 1.0f;
+    fr.rec.f[6] = vars->unk_18 + 1.0f;
     fr.rec.f[7] = 1.0f;
     draw_world_quad(&fr.rec, fr.mat, 0);
 }

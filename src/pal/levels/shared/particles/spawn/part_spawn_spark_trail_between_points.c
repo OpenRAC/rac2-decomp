@@ -4,6 +4,7 @@
    life scaled as it is passed. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -26,7 +27,6 @@ extern char *part_spawn_cloud_pal(void *pos, void *vel, int life, int alpha, uns
                            float a, float b, float c, float d, float e);
 extern char *part_spawn_spark_pal(void *pos, void *vel, unsigned int colour, int a, int life, int b, int c,
                            int d, int e, float f);
-extern Vec g_hero_state_block;
 extern char g_part_tex_l00_by_type[];
 
 /* The alpha is chosen through an out parameter: until purge_addressof the
@@ -64,7 +64,7 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec *from_point, Vec 
     if (count > 0) do {
         n = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
         drift = -(math_random_float_range(0.1f, 0.2f) * 0.020000001f);
-        FastVecScale(&vel, &g_hero_state_block, drift);
+        FastVecScale(&vel, ((Vec *)g_hero.gravity_dir), drift);
         life = math_random_int_range(30, 45);
         speed = -math_random_float_range(500.0f, 1000.0f);
         pickSegmentAlpha(&alpha);

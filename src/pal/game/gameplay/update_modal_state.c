@@ -3,7 +3,7 @@
  * and clears those flags with func_PAL_00299520() before closing.
  * It needs its own unit: -O2 -G8 -ffunction-sections -frac2-zero-ti-por
  * (config/cflags.txt). D_001B17D0's sda declaration gives retail's repeated
- * lui/addiu; D_0018C0D4, D_001F29A0 and D_001F2930 need absolute addressing;
+ * lui/addiu; *(unsigned char *)g_hero.vehicle_mode, D_001F29A0 and D_001F2930 need absolute addressing;
  * D_001B1680 uses an incomplete sda view for its absolute store macro.
  * func_002AA548 returns float; func_0028B3D0 and func_PAL_002E5898 return int.
  * In USA v1.01 ref_00286738_00 is 0x1A8A44 in the boot and 0x1A8D94 in every level, where
@@ -11,6 +11,7 @@
  */
 
 #include "common.h"
+#include "structs/hero.h"
 
 /* Modal state observed by the menu and camera transition handlers. */
 typedef int Quadword __attribute__((mode(TI)));
@@ -106,7 +107,6 @@ extern unsigned char g_cheat_flags;
 extern int g_current_map_index;
 extern CameraObject *g_moby_pool_start;
 extern CameraObject *g_moby_pool_end;
-extern unsigned char g_screen_mode_flag NOT_SDA;
 extern int g_modal_counter __attribute__((sda));
 extern int g_weapon_wheel_min_frames __attribute__((sda));
 extern int g_modal_clear_flag __attribute__((sda));
@@ -605,7 +605,7 @@ accept_reload:
         case 0:
             g_modal_state.camera_active = 1;
             g_modal_state.phase = 1;
-            if (g_screen_mode_flag != 1)
+            if (g_hero.vehicle_mode != HERO_AS_CLANK)
                 level_hook_hero_button_hold_timers();
             g_modal_clear_flag = 0;
             g_modal_counter = g_weapon_wheel_min_frames;
@@ -613,7 +613,7 @@ accept_reload:
             menu_set_state_word_three();
             break;
         case 1:
-            if (g_screen_mode_flag != 1) {
+            if (g_hero.vehicle_mode != HERO_AS_CLANK) {
                 level_hook_hero_button_hold_timers();
                 hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
             } else {
@@ -638,7 +638,7 @@ accept_reload:
                 ++g_modal_state.phase;
             break;
         case 2:
-            if (g_screen_mode_flag != 1) {
+            if (g_hero.vehicle_mode != HERO_AS_CLANK) {
                 level_hook_hero_button_hold_timers();
                 hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
             } else {
@@ -662,7 +662,7 @@ accept_reload:
             }
             break;
         case 3:
-            if (g_screen_mode_flag != 1)
+            if (g_hero.vehicle_mode != HERO_AS_CLANK)
                 level_hook_hero_button_hold_timers();
             hud_clear_flag_b();
             hud_clear_flag_a();

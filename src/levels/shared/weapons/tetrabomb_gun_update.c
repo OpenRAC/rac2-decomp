@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int HeroQ __attribute__((mode(TI)));
-typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } Hero;
-extern unsigned char g_hero_state[];
+typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; HeroQ q[0x260]; } HeroView;
 extern unsigned char g_pad_state[];
-#define H ((Hero *)D_00189E20)
-#define PAD ((Hero *)D_00138180)
+#define PAD ((HeroView *)D_00138180)
 
 extern u8 g_hoverbomb_weapon_index[];
 extern u8 g_bouncer_weapon_index;
@@ -72,39 +71,39 @@ void tetrabomb_gun_update(Moby *object) {
     int phase;
 
     moby_init_private_data(object);
-    if (H->i[2213] == 1) hero_l00_set_move_state(29, 1);
-    if (H->ptr[1300] != 0) H->ptr[766] = H->ptr[1300];
-    if (object->seq == object->next_seq && (object->anim_flags & 2))
+    if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
+    if (g_hero.lock_target != 0) g_hero.unk_BF8 = g_hero.lock_target;
+    if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 6, 0);
     if (state->repeat != 0 && FastDecTimer(&state->repeat)) cancel_hero_item_animation();
     matrix_mul_vec3(origin, g_tetrabomb_gun_origin_offset, object->rot_rows);
     FastVecAdd(origin, origin, object->position);
     fast_dec_float_timer(&state->timer);
     allowed = 1;
-    if (H->i[2213] == 29) {
-        if (!fast_dec_word_timer(&H->i[2381])) allowed = 0;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) allowed = 0;
         else {
             if (state->timer > 0.0f || !get_ammo(-1) || object->state != 1)
                 color = 0x600000FF;
             else color = 0x600FFF0F;
             hud_add_moby_marker(1.0f, 0.0f, 90.0f, object, color, 0, 31, -1, 4);
         }
-    } else H->i[2381] = 40;
+    } else g_hero.weapon_cooldown = 40;
     phase = (u8)object->state;
     if (phase == 1) {
-        if (g_game_l00_mode != 0 || !allowed || state->timer != 0.0f || H->b[8892] != 0 ||
-            (u8)object->seq > 1 || !(PAD->u[104] & H->u[1164]) || H->i[1168] < 23) return;
+        if (g_game_l00_mode != 0 || !allowed || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
+            (u8)object->seq > 1 || !(PAD->u[104] & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 23) return;
         if (get_ammo(-1)) {
             weapon_spend_ammo(-1, 1);
             g_tetrabomb_fire_held = phase;
-            if (H->i[2213] != 29) anim_start_blended_with_flags(object, 2, 0, 2, 0);
+            if (g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON) anim_start_blended_with_flags(object, 2, 0, 2, 0);
             PlayMobySound(0, 0, object);
             start_equipped_item_animation();
             object->state = 2;
             state->delay = g_tetrabomb_gun_delay_first;
             state->repeat = g_tetrabomb_gun_repeat;
             state->index = 0;
-        } else if ((PAD->u[105] & H->u[1164]) || g_tetrabomb_fire_held == 1) {
+        } else if ((PAD->u[105] & g_hero.items[0].button_mask) || g_tetrabomb_fire_held == 1) {
             PlayMobySound(1, 0, object);
             g_tetrabomb_fire_held = 0;
         }
@@ -127,7 +126,7 @@ void tetrabomb_gun_update(Moby *object) {
             if (member != 0) {
                 any = 1;
                 if ((*(s16 *)(member + 0xAA) != 0x5D8 || (u8)member[0x20] == 0xFE ||
-                     (u8)member[0x20] == 0xFD) && !(PAD->u[104] & H->u[1164])) *list = 0;
+                     (u8)member[0x20] == 0xFD) && !(PAD->u[104] & g_hero.items[0].button_mask)) *list = 0;
             }
         }
         if (!any) object->state = 1;

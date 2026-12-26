@@ -2,6 +2,16 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct HeroEnterFromPadVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ u8 pad_20[0x4C];
+    /* 0x6C */ s32 unk_6C;
+} HeroEnterFromPadVars;
+
 extern float FastCos(float), FastSin(float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
@@ -11,52 +21,42 @@ extern void SetCamera5Pose(void *, void *, int, int, int), object_copy_vector_to
 extern void anim_start_blended_pal(void *, int, int, int), set_hero_animation_pal(int, int, float);
 extern unsigned char g_state_flag_c;
 extern int g_camera_lock_flag;
-typedef struct {
-    char pad[0x80];
-    float pos[4];
-    float rot[4];
-    char pad2[0x2214];
-    unsigned char state;
-    char pad3[10];
-    unsigned char flag;
-} TransitionPlayerState;
-extern TransitionPlayerState g_hero_state;
 
 /* Puts the hero beside the pad, facing away from it, with a fixed camera pose and the arrival animation, then moves the pad moby to its next state (PAL). */
 void hero_enter_from_pad_pal(Moby *moby) {
     float spawn_pos[4], spawn_rot[4], camera_pos[4], camera_rot[4];
-    char *vars = moby->pvars;
-    spawn_pos[0] = FastCos(*(float *)(vars + 0x1C))*2.5f;
-    spawn_pos[1] = FastSin(*(float *)(vars + 0x1C))*2.5f;
+    HeroEnterFromPadVars *vars = moby->pvars;
+    spawn_pos[0] = FastCos(vars->unk_10[3])*2.5f;
+    spawn_pos[1] = FastSin(vars->unk_10[3])*2.5f;
     spawn_pos[2] = 0;
-    FastVecAdd(spawn_pos, spawn_pos, vars + 0x10);
+    FastVecAdd(spawn_pos, spawn_pos, vars->unk_10);
     vec_clear_128(spawn_rot);
-    spawn_rot[2] = FastAddRotations(*(float *)(vars + 0x1C), 3.1415929794311523f);
+    spawn_rot[2] = FastAddRotations(vars->unk_10[3], 3.1415929794311523f);
     FadeToBlack(8);
-    if (g_hero_state.state == 3) hero_reset_for_area_start(0);
+    if (g_hero.vehicle_mode == 3) hero_reset_for_area_start(0);
     hero_reset_position_and_direction_pal(spawn_pos, spawn_rot, 0x6F, 0);
     PlayMobySound(0, 0, moby);
-    camera_pos[0] = FastCos(*(float *)(vars + 0x1C))*1.25f;
-    camera_pos[1] = FastSin(*(float *)(vars + 0x1C))*1.25f;
+    camera_pos[0] = FastCos(vars->unk_10[3])*1.25f;
+    camera_pos[1] = FastSin(vars->unk_10[3])*1.25f;
     camera_pos[2] = 0;
-    camera_pos[0] += FastCos(FastAddRotations(*(float *)(vars + 0x1C), 1.5707964897155762f))*4.0f;
-    camera_pos[1] += FastSin(FastAddRotations(*(float *)(vars + 0x1C), 1.5707964897155762f))*4.0f;
-    FastVecAdd(camera_pos, camera_pos, vars + 0x10);
+    camera_pos[0] += FastCos(FastAddRotations(vars->unk_10[3], 1.5707964897155762f))*4.0f;
+    camera_pos[1] += FastSin(FastAddRotations(vars->unk_10[3], 1.5707964897155762f))*4.0f;
+    FastVecAdd(camera_pos, camera_pos, vars->unk_10);
     camera_pos[2] += 1;
     vec_clear_128(camera_rot);
-    camera_rot[2] = fast_subtract_rotations(*(float *)(vars + 0x1C), 1.5707964897155762f);
+    camera_rot[2] = fast_subtract_rotations(vars->unk_10[3], 1.5707964897155762f);
     SetCamera5Pose(camera_pos, camera_rot, 1, 0, 0);
     object_copy_vector_to_selected(camera_pos);
     cam_set_state_rotation(camera_rot);
-    qcopy_nc(moby->position, g_hero_state.pos);
-    qcopy_nc(moby->rot, g_hero_state.rot);
+    qcopy_nc(moby->position, (&g_hero.motion));
+    qcopy_nc(moby->rot, (g_hero.motion.rot));
     if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 0);
     set_hero_animation_pal(0x7B, 0, 0.0f);
     if (g_state_flag_c) moby->flags |= 0x8000;
-    g_hero_state.flag = 1;
+    g_hero.hide_item = 1;
     g_camera_lock_flag = 1;
     moby->state = 2;
-    *(int *)(vars + 0x6C) = 50;
+    vars->unk_6C = 50;
 }
 
 typedef struct {

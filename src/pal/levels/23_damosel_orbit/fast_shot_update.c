@@ -1,5 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FastShotVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0xC];
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ u8 pad_28[0x4];
+    /* 0x2C */ s32 counter;
+} FastShotVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct Hit {
@@ -11,7 +22,6 @@ typedef struct Hit {
 } Hit;
 extern float g_fast_shot_spin_degrees __attribute__((sda));
 extern u8 g_last_ray_hit[];
-extern s32 g_hero_moby __attribute__((nosda));
 extern void moby_set_state(u8 *, s32, s32);
 extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(void *, u8 *, s32, void *, float);
@@ -30,7 +40,7 @@ extern void part_draw_sign_band_sparkles(u8 *);
 /* Per-frame handler of a moving object: steps the state-0 object by its velocity, bounces or
    finishes on a hit, and in every other state rotates the two matrices and clamps the counter. */
 void fast_shot_update_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    FastShotVars *vars = moby->pvars;
     float move[4];
     Hit hit1;
     float shot_vec[4];
@@ -38,8 +48,8 @@ void fast_shot_update_pal(Moby *moby) {
     s32 frame_counter;
 
     if (moby->unk_BC == 0) {
-        *(s32 *)(vars + 0x24) = *(s32 *)(vars + 0x24) + 1;
-        if (*(s32 *)(vars + 0x24) > 0xF0) {
+        vars->unk_24 = vars->unk_24 + 1;
+        if (vars->unk_24 > 0xF0) {
             if (moby->unk_BC == 0) {
                 moby_set_state(moby, 1, -1);
             }
@@ -47,7 +57,7 @@ void fast_shot_update_pal(Moby *moby) {
         switch (moby->state) {
         case 0:
             FastVecAdd(move, moby->position, vars);
-            make_hit_descriptor(&hit1, moby, 0x80003, vars, *(float *)(vars + 0x14));
+            make_hit_descriptor(&hit1, moby, 0x80003, vars, vars->unk_14);
             hit1.f1A = (u16)moby->oclass;
             if (CollLine(moby->position, move, 0, moby, 0) != 0 || coll_test_point(moby->position, 0, moby, 0.3f) != 0) {
                 u8 *ray_hit = g_last_ray_hit;
@@ -60,11 +70,11 @@ void fast_shot_update_pal(Moby *moby) {
                         FastVecScale(shot_vec, shot_vec, 1.5f);
                         shot_vec[2] = 1.0f;
                         shot_vec[3] = 5627.9248046875f;
-                        make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, *(float *)(vars + 0x14));
+                        make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, vars->unk_14);
                         hit2.f19 = 1;
                         hit2.f1A = (u16)moby->oclass;
                         hit2.f18 = 0;
-                        if (*(s32 *)(ray_hit + 0x18) == g_hero_moby) {
+                        if (*(s32 *)(ray_hit + 0x18) == (s32)g_hero.moby) {
                             snd_start_in_slot(0x20, 0, 0);
                         }
                         coll_process_hit(0.6f, moby->position, 0, moby, &hit2);
@@ -78,7 +88,7 @@ void fast_shot_update_pal(Moby *moby) {
                     FastVecScale(shot_vec, shot_vec, 3.0f);
                     shot_vec[2] = 1.0f;
                     shot_vec[3] = 5627.9248046875f;
-                    make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, *(float *)(vars + 0x14));
+                    make_hit_descriptor(&hit2, moby, 0x90003, shot_vec, vars->unk_14);
                     hit2.f19 = 1;
                     hit2.f1A = (u16)moby->oclass;
                     hit2.f18 = 0;
@@ -103,11 +113,11 @@ void fast_shot_update_pal(Moby *moby) {
     math_apply_axis_rotation_to_quat(moby->rot_rows[2], moby->rot_rows[2], moby->rot_rows[1], g_fast_shot_spin_degrees * 0.017453294f);
     math_apply_axis_rotation_to_quat(moby->rot_rows, moby->rot_rows, moby->rot_rows[1], g_fast_shot_spin_degrees * 0.017453294f);
     gfx_add_draw_callback_third((void *)part_draw_sign_band_sparkles, moby);
-    frame_counter = *(s32 *)(vars + 0x2C) + 2;
-    *(s32 *)(vars + 0x2C) = frame_counter;
+    frame_counter = vars->counter + 2;
+    vars->counter = frame_counter;
     if (frame_counter > 0x40) {
-        *(s32 *)(vars + 0x2C) = 0x40;
+        vars->counter = 0x40;
     } else if (frame_counter < 0) {
-        *(s32 *)(vars + 0x2C) = 0;
+        vars->counter = 0;
     }
 }

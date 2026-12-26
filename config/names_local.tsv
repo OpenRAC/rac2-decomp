@@ -9,7 +9,7 @@ D_00141838	g_registered_frame_objects	frame.c object list head (was gRegisteredF
 D_0014B540	g_copy_setup_data	setup table and buffers (was gCopySetupData)	
 D_00152C00	g_hero_moby_default	default base for equipment (was gHeroMoby_00152C00)	
 D_00188660	g_sound_state	0x70 stride sound slots (was gSoundState)	
-D_00189E20	g_hero_state	big hero blob (was gHeroState)	
+D_00189E20	g_hero	the hero: struct Hero in include/structs/hero.h (rac1-decomp's name)	
 D_00189EA0	g_hero_position	used as hero position vector (was gHeroPosition)	
 D_0018C0B0	g_hero_moby	hero moby pointer (was gHeroMoby_0018C0B0)	
 D_0018C2BC	g_active_attacker_robot	robot allowed to attack (was gActiveAttackerRobot)	

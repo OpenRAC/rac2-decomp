@@ -5,6 +5,7 @@
  * other paths that restore savedBrightness leave it alone. */
 #include "common.h"
 #include "structs/moby.h"
+#include "enums/hero_state.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad bits; float f[4]; } Vector;
 typedef struct { Vector row[4]; } Matrix;
@@ -48,7 +49,7 @@ typedef struct {
     union { u64 all; struct { u32 low, high; } word; } buttons;
 } InputView;
 
-extern PlayerView g_hero_state;
+extern PlayerView g_hero;
 extern InputView g_pad_state;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index;
@@ -246,8 +247,8 @@ void challenge_controller_update_pal(Moby *object)
             if (load_is_class_cached(slots[ids[0x26]].sound) == 0) {
                 LoadClassIntoFreeCacheSlot(slots[ids[0x26]].sound);
             } else if (g_pad_state.buttons.word.high & 0x10) {
-                state->savedCamera = g_hero_state.camera;
-                g_hero_state.cameraRequest = 0x26;
+                state->savedCamera = g_hero.camera;
+                g_hero.cameraRequest = 0x26;
                 moby_show_angles_debug(object);
                 moby_set_state((u8 *)object, 4, -1);
             }
@@ -261,10 +262,10 @@ void challenge_controller_update_pal(Moby *object)
     case 4: {
         int status;
         ForceClaimNotice(1, 0, 1);
-        g_hero_state.controlMode = 3;
+        g_hero.controlMode = 3;
         status = hero_get_target_state_kind();
-        if (status == 2 && g_hero_state.object[0x42] == g_hero_state.object[0x43]) {
-            hero_l00_set_move_state_pal(0x6F, 0);
+        if (status == 2 && g_hero.object[0x42] == g_hero.object[0x43]) {
+            hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 0);
             set_hero_animation_pal(0x54, 0, 6.0f);
             position.f[0] = FastCos(object->rot[2]) * 3.0f;
             position.f[1] = FastSin(object->rot[2]) * 3.0f;
@@ -298,19 +299,19 @@ void challenge_controller_update_pal(Moby *object)
         ForceClaimNotice(1, 0, 1);
         moby_transform_joint_point(object, 1, (char *)&transform);
         transform_vector(&rotation, &g_challenge_axis_vector, &transform);
-        FastVecSub(&g_hero_state.velocity, &rotation, &g_hero_state.position);
-        g_hero_state.velocity.f[2] = 0.0f;
-        vec_clamp_length(g_hero_state.velocity.f, 0.030000001f);
+        FastVecSub(&g_hero.velocity, &rotation, &g_hero.position);
+        g_hero.velocity.f[2] = 0.0f;
+        vec_clamp_length(g_hero.velocity.f, 0.030000001f);
         angle = FastAddRotations(object->rot[2], 3.1415927f);
-        StepAngleTowardTarget(&g_hero_state.heading, 0, angle, 0.020943955f);
-        if (g_hero_state.flags & 2)
+        StepAngleTowardTarget(&g_hero.heading, 0, angle, 0.020943955f);
+        if (g_hero.flags & 2)
             set_hero_animation_pal(0x55, 0, 6.0f);
         position.f[0] = FastCos(object->rot[2]) * 3.0f;
         position.f[1] = FastSin(object->rot[2]) * 3.0f;
         position.f[2] = 0.0f;
         moby_transform_joint_to_world(object, 0, (char *)&target);
         FastVecAdd(&position, &target, &position);
-        g_hero_state.controlMode = 3;
+        g_hero.controlMode = 3;
         if (fast_vec_dist(&g_camera_l02_position.from, &position) <= 0.05f) {
             SetCamera5Pose(&g_camera_l02_position.from, &g_camera_l02_position.to, 2, 300, 0);
             object_copy_vector_to_selected(&target);
@@ -327,8 +328,8 @@ void challenge_controller_update_pal(Moby *object)
         s16 *selectors;
         int status;
         ForceClaimNotice(1, 0, 1);
-        g_hero_state.controlMode = 3;
-        if (g_hero_state.flags & 2)
+        g_hero.controlMode = 3;
+        if (g_hero.flags & 2)
             set_hero_animation_pal(0x55, 0, 0.0f);
         moby_transform_joint_to_world(object, 0, (char *)&position);
         if (fast_vec_dist(&g_camera_l02_position.from, &position) <= 0.5f) {
@@ -375,7 +376,7 @@ void challenge_controller_update_pal(Moby *object)
         char *actors;
         u16 *list;
         ForceClaimNotice(1, 0, 1);
-        hero_l00_set_move_state_pal(0x6F, 1);
+        hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
         record = g_matrix_l02_record_table + state->record * 0x80;
         if (fast_vec_dist(&g_camera_l02_position.from, record + 0x30) <= 1.0f) {
             if (g_arena_state_words == 7) {
@@ -396,9 +397,9 @@ void challenge_controller_update_pal(Moby *object)
                 if (request_begin_slot(7, 1, (int)object, 1, 0) == 0)
                     break;
                 cam_set_mode_state(3);
-                g_hero_state.cameraRequest = state->savedCamera;
-                hero_l00_set_move_state_pal(0, 1);
-                g_hero_state.cameraRequest = state->savedCamera;
+                g_hero.cameraRequest = state->savedCamera;
+                hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
+                g_hero.cameraRequest = state->savedCamera;
                 if (state->restoreMode != -1)
                     cam_reset_entry(state->restoreMode);
                 moby_set_state((u8 *)object, 1, -1);
@@ -419,10 +420,10 @@ void challenge_controller_update_pal(Moby *object)
             if (g_pad_state.buttons.all & 0xE000000000ULL) {
                 moby_flip_element_turn_directions(object);
             } else if (g_pad_state.buttons.word.high & 0x10) {
-                g_hero_state.cameraRequest = state->savedCamera;
+                g_hero.cameraRequest = state->savedCamera;
                 cam_set_mode_state(3);
-                g_hero_state.cameraRequest = state->savedCamera;
-                hero_l00_set_move_state_pal(0, 1);
+                g_hero.cameraRequest = state->savedCamera;
+                hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
                 object->update_dist = 0x40;
                 if (state->decoration) {
                     DeleteMoby(state->decoration);
@@ -495,8 +496,8 @@ void challenge_controller_update_pal(Moby *object)
             if (object->state_time < 6)
                 break;
             cam_set_mode_state(3);
-            g_hero_state.cameraRequest = state->savedCamera;
-            hero_l00_set_move_state_pal(0, 1);
+            g_hero.cameraRequest = state->savedCamera;
+            hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
             object->update_dist = 0x40;
             if (state->decoration) {
                 DeleteMoby(state->decoration);
@@ -542,8 +543,8 @@ void challenge_controller_update_pal(Moby *object)
                     moby_set_flag_bit((u8 *)(g_moby_l02_pool + state->linked[j] * 0x100), 1);
             }
             cam_set_mode_state(3);
-            g_hero_state.cameraRequest = state->savedCamera;
-            hero_l00_set_move_state_pal(0, 1);
+            g_hero.cameraRequest = state->savedCamera;
+            hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
             object->update_dist = 0x40;
             if (state->decoration) {
                 DeleteMoby(state->decoration);
@@ -574,8 +575,8 @@ void challenge_controller_update_pal(Moby *object)
                     moby_set_flag_bit((u8 *)(g_moby_l02_pool + state->linked[k] * 0x100), 1);
             }
             cam_set_mode_state(3);
-            g_hero_state.cameraRequest = state->savedCamera;
-            hero_l00_set_move_state_pal(0, 1);
+            g_hero.cameraRequest = state->savedCamera;
+            hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
             object->update_dist = 0x40;
             if (state->decoration) {
                 DeleteMoby(state->decoration);
@@ -599,8 +600,8 @@ void challenge_controller_update_pal(Moby *object)
                 state->retryTimer--;
             } else if (g_pad_state.buttons.word.high & 0x10) {
                 cam_set_mode_state(3);
-                g_hero_state.cameraRequest = state->savedCamera;
-                hero_l00_set_move_state_pal(0, 1);
+                g_hero.cameraRequest = state->savedCamera;
+                hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
                 object->update_dist = 0x40;
                 if (state->decoration) {
                     DeleteMoby(state->decoration);
@@ -646,8 +647,8 @@ void challenge_controller_update_pal(Moby *object)
             if (object->state_time < 6)
                 break;
             cam_set_mode_state(3);
-            g_hero_state.cameraRequest = state->savedCamera;
-            hero_l00_set_move_state_pal(0, 1);
+            g_hero.cameraRequest = state->savedCamera;
+            hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
             object->update_dist = 0x40;
             if (state->decoration) {
                 DeleteMoby(state->decoration);

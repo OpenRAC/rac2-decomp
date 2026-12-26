@@ -2,6 +2,16 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FlyingAwayVars {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ f32 speed;
+    /* 0x10 */ f32 unk_10;
+} FlyingAwayVars;
+
 extern void FastVecAdd(void *dst, void *src, void *src2);
 extern void moby_set_state();
 extern void moby_forward_transform_to_handler();
@@ -23,30 +33,30 @@ extern float g_flying_away_scale __attribute__((sda));
 
 /* Moves and spins an object that flies off and is removed once it has gone far enough. (PAL) */
 void flying_away_update_pal(Moby *moby) {
-    char *vars = moby->pvars;
+    FlyingAwayVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
-        if (*(int *)(vars + 0x0) != -1) {
+        if (vars->unk_00 != -1) {
             moby_forward_transform_to_handler(moby, 0);
         }
         break;
     case 1:
         if (flag_is_third_pending_set(moby) != 0) {
-            if (*(int *)(vars + 0x0) != -1) {
+            if (vars->unk_00 != -1) {
                 moby_forward_transform_to_handler(moby, 1);
             }
             moby_set_state(moby, 2, -1);
             {
                 float s = g_flying_away_speed * 0.020000001f;
 
-                *(float *)(vars + 0xC) = s;
-                if (*(int *)(vars + 0x8) != 0) {
-                    *(float *)(vars + 0xC) = -s;
+                vars->speed = s;
+                if (vars->unk_08 != 0) {
+                    vars->speed = -s;
                 }
             }
-            *(int *)(vars + 0x10) = 0;
+            vars->unk_10 = 0;
         }
         break;
     case 2:
@@ -59,14 +69,14 @@ void flying_away_update_pal(Moby *moby) {
             }
             set_vector_unit_z(b);
             FastVecCross(a, moby->rot_rows, b);
-            vec_scale_to_length(a, a, *(float *)(vars + 0xC));
+            vec_scale_to_length(a, a, vars->speed);
             FastVecAdd(moby->position, moby->position, a);
             {
-                float old = *(float *)(vars + 0xC);
+                float old = vars->speed;
                 float m;
 
-                *(float *)(vars + 0x10) = *(float *)(vars + 0x10) + old;
-                if (*(int *)(vars + 0x8) != 0) {
+                vars->unk_10 = vars->unk_10 + old;
+                if (vars->unk_08 != 0) {
                     m = old - g_flying_away_rate * 0.00040000002f;
                 } else {
                     m = old + g_flying_away_rate * 0.00040000002f;
@@ -74,18 +84,18 @@ void flying_away_update_pal(Moby *moby) {
                 {
                     float x = m * g_flying_away_scale;
 
-                    *(float *)(vars + 0xC) = m;
+                    vars->speed = m;
                     moby->rot[0] = FastAddRotations(moby->rot[0], x);
                 }
             }
-            if (math_fabs(*(float *)(vars + 0x10)) > 4.0f) {
+            if (math_fabs(vars->unk_10) > 4.0f) {
                 DeleteMoby(moby);
                 return;
             }
         }
         break;
     }
-    if (moby->in_view != 0 && *(int *)(vars + 0x4) != -1) {
+    if (moby->in_view != 0 && vars->unk_04 != -1) {
         gfx_add_draw_callback_first(gfx_draw_flipbook_billboard, moby);
     }
 }

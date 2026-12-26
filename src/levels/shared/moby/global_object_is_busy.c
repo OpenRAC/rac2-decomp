@@ -1,5 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PlacementObjectVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 normal[4];
+    /* 0x20 */ s32 timer;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+} PlacementObjectVars;
 
 extern unsigned char *g_global_object_data __attribute__((sda));
 
@@ -87,7 +100,6 @@ void nearby_typed_objects_notify(char *arg)
     }
 }
 
-extern char g_hero_state[];
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode;
 extern int g_input_lock_state;
@@ -112,79 +124,79 @@ extern void object_run_effect_if_active(char *arg);
    "not usable now": global flags, a blocking surface, some player states or attached/hit
    object types, or a ground normal too steep), then 0/1 wait for the player's input to
    start (player+0x1E0 = 120 and a sound), 2 spawns a func_L00_004005B0 object after the
-   ctx+32 timer, 3 returns to 1 after the timer; D_00189E20 is the player block */
+   ctx+32 timer, 3 returns to 1 after the timer; g_hero is the player block */
 void placement_object_update(Moby *obj)
 {
     float pos[4], offset[4], normal[4];
     char *hit;
     int surface, blocked, ready;
-    char *ctx = obj->pvars;
+    PlacementObjectVars *ctx = obj->pvars;
 
     {
-        char *player = g_hero_state;
+        Hero *player = &g_hero;
 
-        if (*(int *)(player + 0x1244) == 3)
+        if (player->items[0].state == HERO_ITEM_RELEASED)
             g_placement_object_current = 0;
         moby_transform_joint_to_world(obj, 0, pos);
-        *(int *)(ctx + 44) = 0;
-        CalculateAimedLaunchVelocity(offset, pos, 0, 0, 1.6f, *(int *)(player + 0x2294) == 29 ? 11.0f : 4.5f,
+        ctx->unk_2C = 0;
+        CalculateAimedLaunchVelocity(offset, pos, 0, 0, 1.6f, player->state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f,
                       0.13333334f, 0.0030555557f);
     }
-    *(int *)(ctx + 36) = coll_trace_projectile_to_impact(pos, offset, ctx, ctx + 16, obj, &hit, &surface, 0.0030555557f);
+    ctx->unk_24 = coll_trace_projectile_to_impact(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0030555557f);
     blocked = weapon_get_group(surface);
     if (g_game_l00_mode != 0 || g_input_lock_state != -2)
-        *(int *)(ctx + 44) = 1;
-    if (g_hero_action_blocked_flag != 0 && *(float *)(ctx + 8) < 462.43f)
-        *(int *)(ctx + 44) = 1;
-    if (blocked || *(int *)(ctx + 36) == 0 || *(int *)(ctx + 40) == 0) {
-        *(int *)(ctx + 44) = 1;
+        ctx->unk_2C = 1;
+    if (g_hero_action_blocked_flag != 0 && ctx->unk_08 < 462.43f)
+        ctx->unk_2C = 1;
+    if (blocked || ctx->unk_24 == 0 || ctx->unk_28 == 0) {
+        ctx->unk_2C = 1;
     } else {
-        char *player = g_hero_state;
-        int state = *(int *)(player + 0x2294);
+        Hero *player = &g_hero;
+        int state = player->state.current;
         char *attached;
 
         if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6
             || state == 116 || state == 129) {
-            *(int *)(ctx + 44) = 1;
-        } else if (((attached = *(char **)(player + 0x33C)) != 0
+            ctx->unk_2C = 1;
+        } else if (((attached = player->ground_moby) != 0
                     && (*(short *)(attached + 170) == MOBY_CLASS_TAXI || *(short *)(attached + 170) == 0xB21 /* moby class 2849 */))
                    || (hit != 0 && (*(short *)(hit + 170) == 0xB21 /* moby class 2849 */ || *(short *)(hit + 170) == 0xB5B /* moby class 2907 */))) {
-            *(int *)(ctx + 44) = 1;
+            ctx->unk_2C = 1;
         } else {
             moby_get_facing_direction(ctx, normal);
-            if (FastVecDot(ctx + 16, normal) < 0.75f)
-                *(int *)(ctx + 44) = 1;
+            if (FastVecDot(ctx->normal, normal) < 0.75f)
+                ctx->unk_2C = 1;
         }
     }
     {
-        char *player = g_hero_state;
+        Hero *player = &g_hero;
 
         ready = 1;
-        if (*(int *)(player + 0x2294) == 29) {
-            if (!fast_dec_word_timer(player + 0x2534))
+        if (player->state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+            if (!fast_dec_word_timer(&player->weapon_cooldown))
                 ready = 0;
         } else {
-            *(int *)(player + 0x2534) = 40;
+            player->weapon_cooldown = 40;
         }
     }
     switch (obj->state) {
     case 0:
         g_placement_object_current = (int *)obj;
         obj->state = 1;
-        *(int *)(ctx + 40) = 1;
-        *(int *)(ctx + 36) = 0;
+        ctx->unk_28 = 1;
+        ctx->unk_24 = 0;
     case 1: {
-        char *player = g_hero_state;
+        Hero *player = &g_hero;
 
-        if ((g_pad_held_flags & *(int *)(player + 0x1230)) && ready && !*(unsigned char *)(player + 0x22BC)
-            && !*(int *)(ctx + 44)) {
+        if ((g_pad_held_flags & player->items[0].button_mask) && ready && !player->item_use_locked
+            && !ctx->unk_2C) {
             if (weapon_spend_ammo(-1, 1)) {
-                *(short *)(player + 0x1E0) = 120;
+                player->move_lock_timer = 120;
                 ForceClaimNotice(6, 0, 1);
                 start_equipped_item_animation();
                 obj->state = 2;
-                *(int *)(ctx + 32) = 12;
-                *(int *)(ctx + 40) = 0;
+                ctx->timer = 12;
+                ctx->unk_28 = 0;
             } else {
                 PlayMobySound(0, 0, obj);
             }
@@ -192,17 +204,17 @@ void placement_object_update(Moby *obj)
         break;
     }
     case 2:
-        if (fast_dec_word_timer(ctx + 32)) {
+        if (fast_dec_word_timer(&ctx->timer)) {
             char *spawn = spider_bot_create(pos, offset);
 
             *(char **)(spawn + 184) = obj;
             cancel_hero_item_animation();
             obj->state = 3;
-            *(int *)(ctx + 32) = 5;
+            ctx->timer = 5;
         }
         break;
     case 3:
-        if (fast_dec_word_timer(ctx + 32))
+        if (fast_dec_word_timer(&ctx->timer))
             obj->state = 1;
         break;
     }

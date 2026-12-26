@@ -1,6 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct TargetSeekerVars {
+    /* 0x00 */ u8 pad_00[0x38];
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ u8 pad_40[0x1C];
+    /* 0x5C */ u8 mode;
+    /* 0x5D */ u8 pad_5D[0x1];
+    /* 0x5E */ u8 unk_5E;
+} TargetSeekerVars;
+
 typedef struct { float x, y, z, w; } MarkerVector;
 typedef struct {
     unsigned char *target;
@@ -1024,7 +1035,7 @@ int target_seeker_update(Moby *obj)
 {
     float buf[4];
     float out[4];
-    char *vars;
+    TargetSeekerVars *vars;
     char *scratch;
     unsigned char mode;
     int result;
@@ -1032,7 +1043,7 @@ int target_seeker_update(Moby *obj)
     int hitResult;
 
     vars = obj->pvars;
-    mode = *(unsigned char *)(vars + 92);
+    mode = vars->mode;
     if (mode >= 3)
         return 1;
     if (mode != 0)
@@ -1048,19 +1059,19 @@ int target_seeker_update(Moby *obj)
     effectHandle = -1;
     Fdb046c5d_FUN_00282F20(1.0f, scratch, scratch);
     Fdb046c5d_FUN_00282DD8(buf, scratch, vars);
-    Fdb046c5d_FUN_00274A88(obj, vars + 16, buf);
+    Fdb046c5d_FUN_00274A88(obj, (char *)vars + 16, buf);
     Fdb046c5d_FUN_002AFFD8(obj->position, out, 1);
-    result = Fdb046c5d_FUN_00274BA8(vars, scratch, out, *(float *)(vars + 56), *(float *)(vars + 60));
+    result = Fdb046c5d_FUN_00274BA8(vars, scratch, out, vars->unk_38, vars->unk_3C);
     if (result == 0) {
-        if (*(unsigned char *)(vars + 94) != 255 && *(unsigned char *)(vars + 92) == 0)
-            effectHandle = Fdb046c5d_FUN_002E5CF8(*(unsigned char *)(vars + 94), 0, obj);
+        if (vars->unk_5E != 255 && vars->mode == 0)
+            effectHandle = Fdb046c5d_FUN_002E5CF8(vars->unk_5E, 0, obj);
         Fdb046c5d_FUN_00274768(obj, hitResult, out);
     } else {
-        if (*(unsigned char *)(vars + 94) != 255)
-            effectHandle = Fdb046c5d_FUN_002E5CF8(*(unsigned char *)(vars + 94), 0, obj);
+        if (vars->unk_5E != 255)
+            effectHandle = Fdb046c5d_FUN_002E5CF8(vars->unk_5E, 0, obj);
     }
     if (effectHandle != -1)
-        Fdb046c5d_FUN_002E5F00(effectHandle, vars + 32);
+        Fdb046c5d_FUN_002E5F00(effectHandle, (char *)vars + 32);
     return 0;
 }
 

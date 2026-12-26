@@ -4,7 +4,6 @@
 extern void FastVecScale(void *, void *, float);
 extern float IntToFloat(int);
 extern int FloatToInt(float value);
-extern char g_hero_state_block[];
 extern unsigned char *g_effect_param_pointer_b;
 extern char g_camera_l00_position[];
 extern char D_L00_001A8F20_1[] __attribute__((sda));
@@ -28,6 +27,7 @@ extern void FastVecScale(void *, void *, float);
 extern float math_random_signed_float_range(float, float);
 extern int math_random_int_below(int);
 #include "common.h"
+#include "structs/hero.h"
 
 /* Emit twenty paired particles around a position, optionally adding two final flashes. */
 void part_l00_spawn_spark_burst_3_pal(float *pos, int unused, int extra)
@@ -39,7 +39,7 @@ void part_l00_spawn_spark_burst_3_pal(float *pos, int unused, int extra)
     FastVecSub((char *)v, g_camera_l00_position, (char *)pos);
     angle = fast_arc_tan(v[0], v[1]);
     for (i = 19; i >= 0; i--) {
-        FastVecScale(dir, g_hero_state_block, -(math_random_float_range(0.2f, 3.0f) * 0.020000001f));
+        FastVecScale(dir, g_hero.gravity_dir, -(math_random_float_range(0.2f, 3.0f) * 0.020000001f));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         speed = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         out[0] = pos[0] + math_random_signed_float_range(0.0f, 0.2f);

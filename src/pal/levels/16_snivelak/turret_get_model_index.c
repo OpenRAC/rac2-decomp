@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/snivelak_turret.h"
 
 
 /* func_L16_004165B0 is defined in L16_004165B0-fx-g8.c. */
@@ -23,8 +25,8 @@ extern char g_turret_debris_vectors[];
 
 /* the model index the object's data block points at */
 s32 turret_get_model_index_pal(Moby *moby) {
-    char *vars = moby->pvars;
-    return *(s32 *)(vars + 0x60);
+    SnivelakTurretVars *vars = moby->pvars;
+    return vars->unk_60;
 }
 
 /* func_L16_00417798 is defined in L16_00417798-g8.c. */
@@ -42,7 +44,6 @@ s32 turret_get_model_index_pal(Moby *moby) {
 /* func_L16_00419140 is defined in L16_00419140-g8.c. */
 
 
-extern char g_hero_state[];
 extern void func_00315728(char *, char *, s32, char *, f32);
 extern void func_00315948(char *, char *);
 

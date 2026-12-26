@@ -1,8 +1,9 @@
 #include "names.h"
 /* func_PAL_L05_00448114, the PAL copy of func_L05_00441F30: the same C, where rename func_L05_00442A58 becomes func_PAL_L05_00448CA8; rename func_L05_004432E0 becomes func_PAL_L05_004495C8; rename func_L05_00443740 becomes func_PAL_L05_00449A28; rename func_L00_002B30E8 becomes func_PAL_L00_002B3000; rename func_L05_00442560 becomes func_PAL_L05_00448790; scale D_L05_001B1ADC - 20. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
-extern unsigned char g_hero_state[];
 extern char *g_hero_moby_default NOT_SDA;
 extern int g_ship_mode_word;
 extern float g_cam_yaw_param_first __attribute__((sda));
@@ -65,10 +66,10 @@ void UpdateTimedTransformState_pal(char *obj)
     F(input, 16) = pitch_b;
     F(input, 20) = pitch_c;
     g_ship_mode_word = 2;
-    if (!g_hero_state[0x22B5]) {
-        I(P(g_hero_state, 0x2290), 0x98) = 0;
+    if (!(char)g_hero.hide_hero) {
+        g_hero.moby->collision = 0;
         hero_set_objects_flag_bit();
-        g_hero_state[0x22B5] = 1;
+        g_hero.hide_hero = 1;
     }
     if (!g_ship_enable_flag) {
         U(g_hero_moby_default, 0x34) |= 0x41;

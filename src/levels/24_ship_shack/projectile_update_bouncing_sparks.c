@@ -1,6 +1,17 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ShipProjectileVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} ShipProjectileVars;
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -12,7 +23,6 @@ extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 extern void part_spawn_random_bubble(void *);
 extern unsigned char g_item_slot_to_record[];
-extern char *g_hero_moby NOT_SDA;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_bounce_model_pointer __attribute__((sda));
 extern int g_ripple_l24_disturb_x __attribute__((sda)), g_ripple_l24_disturb_y __attribute__((sda));
@@ -62,7 +72,8 @@ void projectile_update_bouncing_sparks(Moby *moby) {
         } packet;
         Vec position, spread;
     } frame;
-    char *vars = moby->pvars, *position = moby->position;
+    ShipProjectileVars *vars = moby->pvars;
+    char *position = moby->position;
     int i, lifetime;
     float angle, speed;
 
@@ -72,14 +83,14 @@ void projectile_update_bouncing_sparks(Moby *moby) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, vars, position);
-    part_steer_effect_direction(*(int *)(vars + 0x1C), vars, 0);
+    part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0030555557f);
     part_emit_sparkle(moby);
     frame.packet.moby = moby;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0x122)
+    if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material =
@@ -92,14 +103,14 @@ void projectile_update_bouncing_sparks(Moby *moby) {
     frame.packet.class_id = (u16)moby->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(vars + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_l24_disturb_x, g_ripple_l24_disturb_y, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
-            *(int *)(vars + 0x14) = 1;
+            vars->unk_14 = 1;
             vec_clear_128(vars);
-            *(float *)(vars + 8) = -0.025000002f;
+            vars->unk_08 = -0.025000002f;
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
             frame.position.f[2] = g_bounce_collision.point.f[2];
@@ -127,7 +138,7 @@ void projectile_update_bouncing_sparks(Moby *moby) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) > 0x121)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0x121)
                     goto finish;
                 reread = &g_bounce_collision;
                 model = reread->hit;
@@ -148,13 +159,13 @@ void projectile_update_bouncing_sparks(Moby *moby) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (moby->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
+        table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
     }
 }
@@ -174,7 +185,7 @@ void projectile_l24_update_bouncing(Moby *moby) {
             int enabled;
         } packet;
     } frame;
-    char *vars = moby->pvars;
+    ShipProjectileVars *vars = moby->pvars;
     char *position = moby->position;
     char *hit;
     Collision *collision;
@@ -190,7 +201,7 @@ void projectile_l24_update_bouncing(Moby *moby) {
     part_spawn_random_bubble(moby);
     frame.packet.moby = moby;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0x122)
+    if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_item_l24_material_table)->material;
@@ -201,14 +212,14 @@ void projectile_l24_update_bouncing(Moby *moby) {
     frame.packet.class_id = (u16)moby->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(vars + 0x14))++;
+    (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_bounce_collision;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) >= 0x122)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0x122)
                 goto finish;
             reread = &g_bounce_collision;
             model = reread->hit;
@@ -233,14 +244,14 @@ void projectile_l24_update_bouncing(Moby *moby) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (moby->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
-        if (*(int *)(vars + 0x14) < 20)
+        table_clear_entry_flag(vars->unk_1C);
+        if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(moby, &frame.velocity, &frame.normal);

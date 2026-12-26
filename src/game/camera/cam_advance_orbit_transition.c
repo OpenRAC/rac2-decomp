@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef struct {float v[4];} Vec;
 typedef struct {Vec basis[3]; Vec pos;} Camera;
 typedef struct {float yaw,pitch,dist; int frames_left; float inv_frames; int frames; char pad[8]; Vec fwd,up,rot,pos,saved_rot;} CamBlendOrbit;
 extern unsigned char g_camera_mode_state[];
-extern char g_hero_state[];
-extern Vec g_hero_position[], g_camera_eye_state[], g_camera_basis_vectors[], g_hero_state_block[];
+extern Vec g_camera_eye_state[];
+extern Vec g_camera_basis_vectors[];
 extern float math_cosine_blend(float,float,float);
 extern void FastVecCross(void*,void*,void*);
 extern void cam_compute_aim_angles(float*,void*,void*,void*,void*,void*);
@@ -40,23 +42,23 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
     float sign;
     float pitch_sign;
     float dot;
-    char *hero;
+    Hero *hero;
 
     if (orbit->frames_left <= 0) {
         return 1;
     }
     blend = 1.0f / math_cosine_blend(1.0f, (float)orbit->frames, (float)orbit->frames_left * orbit->inv_frames);
     if (g_camera_mode_state[2] == 2) {
-        qcopy(&target, g_hero_position);
+        qcopy(&target, ((Vec *)&g_hero.motion));
         qcopy(&fwd, &orbit->fwd);
         qcopy(&up, &orbit->up);
         FastVecCross(&side, &fwd, &up);
         cam_compute_aim_angles(goal_orbit.v, &goal->pos, &target, &fwd, &side, &up);
     } else {
         qcopy(&target, &goal->pos);
-        hero = g_hero_state;
-        vec_scale_to_length(&fwd, *(char **)(hero + 0x2290) + 0xC0, 1.0f);
-        vec_scale_to_length(&up, *(char **)(hero + 0x2290) + 0xE0, 1.0f);
+        hero = &g_hero;
+        vec_scale_to_length(&fwd, hero->moby->rot_rows, 1.0f);
+        vec_scale_to_length(&up, hero->moby->rot_rows[2], 1.0f);
         goal_orbit.v[2] = 0.0f;
         goal_orbit.v[1] = 0.0f;
         goal_orbit.v[0] = 3.1415927f;
@@ -115,7 +117,7 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
     yaw *= pitch_sign;
     math_apply_axis_rotation_to_quat(&new_x_axis, &new_x_axis, &new_y_axis, yaw * blend);
     vec_scale_to_length(&g_camera_basis_vectors[0], &new_x_axis, 1.0f);
-    FastVecCross(&g_camera_basis_vectors[1], &g_camera_basis_vectors[0], g_hero_state_block);
+    FastVecCross(&g_camera_basis_vectors[1], &g_camera_basis_vectors[0], ((Vec *)g_hero.gravity_dir));
     vec_scale_to_length(&g_camera_basis_vectors[1], &g_camera_basis_vectors[1], -1.0f);
     FastVecCross(&g_camera_basis_vectors[2], &g_camera_basis_vectors[1], &g_camera_basis_vectors[0]);
     mat_transform_via_copy(&orbit->saved_rot, g_camera_basis_vectors);

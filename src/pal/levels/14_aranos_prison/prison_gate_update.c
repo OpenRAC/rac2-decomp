@@ -2,10 +2,10 @@
 
 
 #include "common.h"
+#include "structs/hero.h"
 extern float FastCos(float);
 extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
-extern char g_hero_position[];
 extern char g_identity_l14_matrix[] __attribute__((sda));
 extern char *D_L14_001B259C_gp SDATA(D_L14_001B259C);
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
@@ -22,8 +22,6 @@ extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
 extern u8 g_moby_group_flags[];
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern char g_hero_position[];
-extern u8 g_hero_state[];
 extern u8 g_lift_scene_flag;
 extern int IsPointInCuboid(void *, int);
 extern void DeleteMoby(void *);
@@ -93,9 +91,9 @@ void prison_gate_update_pal(PrisonEntity *self)
             } while ((group = (short)*list++) >= 0);
         }
 
-        if (vec_distance_xy(&self->pos, g_hero_position) < 6.0f && flag_is_third_pending_set(self) &&
-            !IsPointInCuboid(g_hero_position, state->f14) &&
-            !IsPointInCuboid(g_hero_position, state->f18)) {
+        if (vec_distance_xy(&self->pos, g_hero.motion.pos) < 6.0f && flag_is_third_pending_set(self) &&
+            !IsPointInCuboid(&g_hero.motion, state->f14) &&
+            !IsPointInCuboid(&g_hero.motion, state->f18)) {
             self->mode = 1;
             self->f78 = 0x24C102;
             if (self->anim != 1)
@@ -114,7 +112,7 @@ void prison_gate_update_pal(PrisonEntity *self)
                     other->flags &= 0xFFBC;
                 } while ((group = (short)*list++) >= 0);
             }
-        } else if (IsPointInCuboid(g_hero_position, state->f14)) {
+        } else if (IsPointInCuboid(&g_hero.motion, state->f14)) {
             self->mode = 5;
         }
 
@@ -177,7 +175,7 @@ void prison_gate_update_pal(PrisonEntity *self)
         }
     }
 
-    if (self->mode == 3 && IsPointInCuboid(g_hero_position, state->f14)) {
+    if (self->mode == 3 && IsPointInCuboid(&g_hero.motion, state->f14)) {
         self->mode = 4;
         if (self->anim != 3)
             anim_start_blended_pal(self, 3, 0, 0);

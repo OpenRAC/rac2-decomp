@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw4Vars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 fade_a;
+    /* 0x08 */ f32 fade_b;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ u8 pad_10[0x10];
+    /* 0x20 */ f32 unk_20;
+} GfxDraw4Vars;
+
 /* func_L13_0041FBE0 (-G64, split addresses, -g, -fno-cse-skip-blocks).
    The color table D_L13_001B1A90 and texture pair D_L13_001B1A40 are read
    through $gp at element 0 and as absolute sym+offset macro loads after it:
@@ -50,7 +60,7 @@ void gfx_draw_pulsing_glow_strip(Moby *object) {
     Vector subtract_offsets[2];
     Vector offsets[2];
     float rotation_matrix[12];
-    char *private = object->pvars;
+    GfxDraw4Vars *private = object->pvars;
     unsigned int main_color;
     unsigned int trim_color;
     float one;
@@ -68,13 +78,13 @@ void gfx_draw_pulsing_glow_strip(Moby *object) {
     FastVecSub(&direction, g_camera_l13_position, object->position);
     vec_transform_by_object_or_given(object, (char *)&direction, (char *)&direction, 0);
     if (direction.f[0] < 0.0f) FastVecScale(transform, transform, -1.0f);
-    amount = FastSin(*(float *)(private + 0x20)) * 0.5f + 0.5f;
+    amount = FastSin(private->unk_20) * 0.5f + 0.5f;
     main_color = FastTweenColor(g_glow_strip_color_table, D_L13_001B1A90_1[1], amount);
     trim_color = FastTweenColor(D_L13_001B1A90_1[2], D_L13_001B1A90_1[3], amount);
-    fade_a = *(float *)(private + 4);
+    fade_a = private->fade_a;
     if (!(0.2f <= fade_a)) fade_a = one - fade_a * 5.0f;
     edge[0] = FastTweenColor(D_L13_001B1A90_1[3], D_L13_001B1A90_1[3] & 0xFFFFFF, fade_a);
-    fade_b = *(float *)(private + 8);
+    fade_b = private->fade_b;
     if (!(0.2f <= fade_b)) fade_b = 1.0f - fade_b * 5.0f;
     edge[1] = FastTweenColor(D_L13_001B1A90_1[3], D_L13_001B1A90_1[3] & 0xFFFFFF, fade_b);
     if (*(float *)private < 1.0f) {
@@ -91,16 +101,16 @@ void gfx_draw_pulsing_glow_strip(Moby *object) {
     FillQuadPacket(packet + 5, D_L13_001B1A40_1[1], edge[1], g_glow_strip_trim_uv_table, g_glow_strip_trim_vertex_table_a, 1);
     FillQuadPacket(packet + 6, D_L13_001B1A40_1[1], edge[1], g_glow_strip_trim_uv_table, g_glow_strip_trim_vertex_table_b, 1);
     for (corner = 0; corner < 4; corner++) {
-        packet[1].uv[corner][0] += *(float *)(private + 0xC);
-        packet[2].uv[corner][0] -= *(float *)(private + 0xC);
-        packet[3].uv[corner][0] += *(float *)(private + 0xC);
-        packet[4].uv[corner][0] -= *(float *)(private + 0xC);
-        packet[5].uv[corner][0] += *(float *)(private + 0xC);
-        packet[6].uv[corner][0] -= *(float *)(private + 0xC);
-        packet[3].vertex[corner].f[2] -= *(float *)(private + 4) * g_glow_strip_edge_scale;
-        packet[4].vertex[corner].f[2] += *(float *)(private + 4) * g_glow_strip_edge_scale;
-        packet[5].vertex[corner].f[2] -= *(float *)(private + 8) * g_glow_strip_edge_scale;
-        packet[6].vertex[corner].f[2] += *(float *)(private + 8) * g_glow_strip_edge_scale;
+        packet[1].uv[corner][0] += private->unk_0C;
+        packet[2].uv[corner][0] -= private->unk_0C;
+        packet[3].uv[corner][0] += private->unk_0C;
+        packet[4].uv[corner][0] -= private->unk_0C;
+        packet[5].uv[corner][0] += private->unk_0C;
+        packet[6].uv[corner][0] -= private->unk_0C;
+        packet[3].vertex[corner].f[2] -= private->fade_a * g_glow_strip_edge_scale;
+        packet[4].vertex[corner].f[2] += private->fade_a * g_glow_strip_edge_scale;
+        packet[5].vertex[corner].f[2] -= private->fade_b * g_glow_strip_edge_scale;
+        packet[6].vertex[corner].f[2] += private->fade_b * g_glow_strip_edge_scale;
     }
     setup.quad = 0;
     setup.f[2] = -3.1415927f / g_glow_strip_rotation_divisor;
@@ -109,8 +119,8 @@ void gfx_draw_pulsing_glow_strip(Moby *object) {
     rotation.quad = setup.quad;
     setup.quad = setup_source.quad;
     memset(offsets, 0, 32);
-    offsets[0].f[2] = *(float *)(private + 4) * g_glow_strip_edge_scale;
-    offsets[1].f[2] = *(float *)(private + 8) * g_glow_strip_edge_scale;
+    offsets[0].f[2] = private->fade_a * g_glow_strip_edge_scale;
+    offsets[1].f[2] = private->fade_b * g_glow_strip_edge_scale;
     subtract_offsets[0].quad = offsets[0].quad;
     subtract_offsets[1].quad = offsets[1].quad;
     euler_rotation_basis(rotation_matrix, &rotation);

@@ -37,7 +37,7 @@ extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int
 extern void SetDeathBits(void *, int, int);
 extern char *g_hero_moby_target NOT_SDA;
 extern int g_frame_l08_counter MACRO_ADDR;
-extern struct { char pad[0x2294]; int state; int pad2298; int secondaryState; } g_hero_state;
+extern struct { char pad[0x2294]; int state; int pad2298; int secondaryState; } g_hero;
 extern char g_str_effect_name[] __attribute__((sda));
 extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_a;
 extern unsigned char g_moby_state_flags[] __attribute__((sda));
@@ -100,7 +100,7 @@ void sandfly_update_pal(char *actor) {
         int id = *(int *)(vars + 0x184);
         if (id != -1) {
             Moby *other = (char *)g_moby_array + (id << 8);
-            if (other->mission != 255) {
+            if (other->mission != MISSION_NONE) {
                 unsigned short tag = (u16)other->uid;
                 if (g_moby_spawn_state_flags_b.flags[(short)tag] ||
                     ((g_moby_nibble_table[((short)tag >> 1) + (g_current_map_index << 10)] >> ((tag & 1) ? 4 : 0)) & 7)) {
@@ -299,8 +299,8 @@ normalize:
         }
         if (SelectNearestListedMoby(actor, vars + 0x100, (float)FIELD(actor, s16, 0x32), (float)FIELD(vars, u8, 0x18D),
                              FIELD(vars, int, 0x19C), FIELD(vars, int, 0x1A4), FIELD(vars, int, 0x1A0), -1) == 2 ||
-            g_hero_state.state == 0x31 || g_hero_state.secondaryState == 0x11 ||
-            g_hero_state.secondaryState == 0x12) {
+            g_hero.state == 0x31 || g_hero.secondaryState == 0x11 ||
+            g_hero.secondaryState == 0x12) {
             FIELD(vars, int, 0x144) = 2;
             if (FIELD(vars, s16, 0x1BA) == 0) moby_set_state(actor, 6, 0);
         } else if (**(int **)(vars + 0x1CC) < 3 && FIELD(vars, s16, 0x1BC) == 0 &&
@@ -356,8 +356,8 @@ normalize:
         }
         if (SelectNearestListedMoby(actor, vars + 0x100, (float)FIELD(actor, s16, 0x32), (float)FIELD(vars, u8, 0x18D),
                              FIELD(vars, int, 0x19C), FIELD(vars, int, 0x1A4), FIELD(vars, int, 0x1A0), -1) == 2 ||
-            g_hero_state.state == 0x31 || g_hero_state.secondaryState == 0x11 ||
-            g_hero_state.secondaryState == 0x12) {
+            g_hero.state == 0x31 || g_hero.secondaryState == 0x11 ||
+            g_hero.secondaryState == 0x12) {
             snd_stop_queued(actor);
             if (FIELD(vars, s16, 0x1BA) != 0) {
                 FIELD(vars, s16, 0x1B8) = 0;

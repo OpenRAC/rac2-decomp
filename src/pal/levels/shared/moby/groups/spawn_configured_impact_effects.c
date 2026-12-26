@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef struct { char pad[23]; unsigned char selected; } Selection;
 extern Selection g_item_slot_to_record;
 typedef struct { char pad[4]; unsigned char enabled; char body[111]; float scale; char tail[104]; } EffectConfig;
 extern EffectConfig g_weapon_l00_table[];
-extern void *g_hero_moby;
 extern void gravity_get_up_direction(void *, void *, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void vec_scale_to_length(void *, void *, float);
@@ -38,7 +38,7 @@ void SpawnConfiguredImpactEffects_pal(Moby *object, void *point)
         query[24] = 3;
         query[25] = 2;
         *(unsigned short *)(query + 26) = (u16)object->oclass;
-        coll_process_hit(position, 1, 2.0f, g_hero_moby, query);
+        coll_process_hit(position, 1, 2.0f, g_hero.moby, query);
     } else {
         int negative;
         char *spark;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
@@ -13,17 +14,6 @@ extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
 extern f32 math_approach_with_velocity(f32 *position, f32 target, f32 *velocity,
                          f32 acceleration, f32 damping, f32 limit, s32 direction);
-typedef struct {
-    u8 pad00[0x7A8];
-    f32 unk_7A8;
-    f32 unk_7AC;
-    f32 unk_7B0;
-    f32 unk_7B4;
-    u8 pad7B8[0x2290 - 0x7B8];
-    u32 unk_2290;
-    u32 unk_2294;
-} D00189E20;
-extern D00189E20 g_hero_state;
 extern void math_update_wrapped_angle_offset(u32 a0, void *a1, void *a2, f32 f0, f32 f1, f32 f2);
 extern s32 FloatToInt(f32 value);
 extern s32 math_random_int_below(s32 limit);
@@ -75,9 +65,9 @@ extern u32 g_running_total __attribute__((sda));
 
 /* Starts the hero's turn-and-sway animation when in the matching state (PAL). */
 void hero_start_turn_sway_anim_pal(void) {
-    if (g_hero_state.unk_2294 != 0x7C)
+    if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER)
         return;
-    math_update_wrapped_angle_offset(g_hero_state.unk_2290, &g_hero_state.unk_7A8, &g_hero_state.unk_7AC,
+    math_update_wrapped_angle_offset((u32)g_hero.moby, &g_hero.bob_phase, &g_hero.bob_offset,
                   0.3f, 0.13962635f, -1.0f);
 }
 
@@ -85,8 +75,8 @@ extern void moby_scale_owner_words_by_angles(u32 a0, void *a1, void *a2, f32 f0,
 
 /* Starts the second hero sway animation when in the matching state (PAL). */
 void hero_start_second_sway_anim_pal(void) {
-    if (g_hero_state.unk_2294 != 0x7C)
+    if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER)
         return;
-    moby_scale_owner_words_by_angles(g_hero_state.unk_2290, &g_hero_state.unk_7B0, &g_hero_state.unk_7B4,
+    moby_scale_owner_words_by_angles((u32)g_hero.moby, &g_hero.rock_phase_a, &g_hero.rock_phase_b,
                   0.174532949924469f, 0.031415932f, 0.04188791f);
 }

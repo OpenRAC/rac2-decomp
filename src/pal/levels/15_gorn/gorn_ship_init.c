@@ -1,6 +1,23 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GornShipInitVars {
+    /* 0x00 */ u8 pad_00[0x4E3];
+    /* 0x4E3 */ u8 unk_4E3;
+    /* 0x4E4 */ u8 pad_4E4[0x3F];
+    /* 0x523 */ u8 unk_523;
+    /* 0x524 */ u8 pad_524[0x3F];
+    /* 0x563 */ u8 unk_563;
+    /* 0x564 */ u8 pad_564[0x3F];
+    /* 0x5A3 */ u8 unk_5A3;
+    /* 0x5A4 */ u8 pad_5A4[0x3F];
+    /* 0x5E3 */ u8 unk_5E3;
+    /* 0x5E4 */ u8 pad_5E4[0x3F];
+    /* 0x623 */ u8 unk_623;
+} GornShipInitVars;
 
 extern void AttachManipulator(unsigned char *, int, unsigned char *);
 extern void moby_set_record_callback(int, void *);
@@ -32,16 +49,7 @@ extern void follower_set_push_vector(char *, char *);
 extern void follower_set_state(char *, int);
 extern void moby_update_movement_state(char *);
 extern int moby_process_collision_hit(char *, int, int, int);
-typedef struct GornPathPoint {
-    float position[3];
-    float action;
-} GornPathPoint;
 
-typedef struct GornPath {
-    int count;
-    int pad[3];
-    GornPathPoint points[1];
-} GornPath;
 extern char *g_path_l15_table[];
 extern void gorn_path_mover_init(char *);
 extern void path_start_following(void);
@@ -118,15 +126,15 @@ extern float IntToFloat(int);
 /* First-time setup of the Gorn ship: health, joint offsets and the eight manipulators on its parts. */
 void gorn_ship_init_pal(Moby *object)
 {
-    GornOwnerFields *fields = (GornOwnerFields *)object;
-    char *state = object->pvars;
+    u8 *fields = (GornOwnerFields *)object;
+    GornShipInitVars *state = object->pvars;
     char *motion;
-    char *part_a = state + 0x2B0;
-    char *part_b = state + 0x2F0;
-    char *part_c = state + 0x330;
-    char *part_d = state + 0x370;
-    char *part_e = state + 0x3B0;
-    char *part_f = state + 0x3F0;
+    char *part_a = (char *)state + 0x2B0;
+    char *part_b = (char *)state + 0x2F0;
+    char *part_c = (char *)state + 0x330;
+    char *part_d = (char *)state + 0x370;
+    char *part_e = (char *)state + 0x3B0;
+    char *part_f = (char *)state + 0x3F0;
     char *position = object->position;
     motion = (char *)moby_get_motion_data((unsigned char *)object);
     *(int *)(motion + 0x148) = FloatToInt(150.0f);
@@ -136,7 +144,7 @@ void gorn_ship_init_pal(Moby *object)
     object->update_dist = 255;
     object->draw_dist = 0x1FF;
     object->scale = 0.675f;
-    object->flags |= 0x100;
+    object->flags |= MOBY_OWN_MATRIX;
     object->parts_left = 63;
     GI(0x458) = -1;
     GI(0x268) = 1;
@@ -144,35 +152,35 @@ void gorn_ship_init_pal(Moby *object)
     GI(0x27C) = 0;
     GI(0x45C) = 0;
     GI(0x278) = 0;
-    moby_transform_joint_point(object, 14, state + 0x280);
-    moby_transform_joint_point(object, 16, state + 0x2C0);
-    moby_transform_joint_point(object, 18, state + 0x300);
-    moby_transform_joint_point(object, 15, state + 0x340);
-    moby_transform_joint_point(object, 17, state + 0x380);
-    moby_transform_joint_point(object, 19, state + 0x3C0);
+    moby_transform_joint_point(object, 14, (char *)state + 0x280);
+    moby_transform_joint_point(object, 16, (char *)state + 0x2C0);
+    moby_transform_joint_point(object, 18, (char *)state + 0x300);
+    moby_transform_joint_point(object, 15, (char *)state + 0x340);
+    moby_transform_joint_point(object, 17, (char *)state + 0x380);
+    moby_transform_joint_point(object, 19, (char *)state + 0x3C0);
     FastVecSub(part_a, part_a, position);
     FastVecSub(part_d, part_d, position);
     FastVecSub(part_d, part_d, part_a);
-    FastVecScale(part_a, part_a, 1.0f / fields->f[0x2C / 4]);
-    FastVecScale(part_d, part_d, 1.0f / fields->f[0x2C / 4]);
+    FastVecScale(part_a, part_a, 1.0f / *(float *)(fields + 0x2C));
+    FastVecScale(part_d, part_d, 1.0f / *(float *)(fields + 0x2C));
     FastVecSub(part_b, part_b, position);
     FastVecSub(part_e, part_e, position);
     FastVecSub(part_e, part_e, part_b);
-    FastVecScale(part_b, part_b, 1.0f / fields->f[0x2C / 4]);
-    FastVecScale(part_e, part_e, 1.0f / fields->f[0x2C / 4]);
+    FastVecScale(part_b, part_b, 1.0f / *(float *)(fields + 0x2C));
+    FastVecScale(part_e, part_e, 1.0f / *(float *)(fields + 0x2C));
     FastVecSub(part_c, part_c, position);
     FastVecSub(part_f, part_f, position);
     FastVecSub(part_f, part_f, part_c);
-    FastVecScale(part_c, part_c, 1.0f / fields->f[0x2C / 4]);
-    FastVecScale(part_f, part_f, 1.0f / fields->f[0x2C / 4]);
-    AttachManipulator((unsigned char *)object, 12, (unsigned char *)(state + 0x460));
-    AttachManipulator((unsigned char *)object, 13, (unsigned char *)(state + 0x4A0));
-    AttachManipulator((unsigned char *)object, 14, (unsigned char *)(state + 0x4E0));
-    AttachManipulator((unsigned char *)object, 15, (unsigned char *)(state + 0x520));
-    AttachManipulator((unsigned char *)object, 16, (unsigned char *)(state + 0x560));
-    AttachManipulator((unsigned char *)object, 17, (unsigned char *)(state + 0x5A0));
-    AttachManipulator((unsigned char *)object, 18, (unsigned char *)(state + 0x5E0));
-    AttachManipulator((unsigned char *)object, 19, (unsigned char *)(state + 0x620));
+    FastVecScale(part_c, part_c, 1.0f / *(float *)(fields + 0x2C));
+    FastVecScale(part_f, part_f, 1.0f / *(float *)(fields + 0x2C));
+    AttachManipulator((unsigned char *)object, 12, (unsigned char *)((char *)state + 0x460));
+    AttachManipulator((unsigned char *)object, 13, (unsigned char *)((char *)state + 0x4A0));
+    AttachManipulator((unsigned char *)object, 14, (unsigned char *)((char *)state + 0x4E0));
+    AttachManipulator((unsigned char *)object, 15, (unsigned char *)((char *)state + 0x520));
+    AttachManipulator((unsigned char *)object, 16, (unsigned char *)((char *)state + 0x560));
+    AttachManipulator((unsigned char *)object, 17, (unsigned char *)((char *)state + 0x5A0));
+    AttachManipulator((unsigned char *)object, 18, (unsigned char *)((char *)state + 0x5E0));
+    AttachManipulator((unsigned char *)object, 19, (unsigned char *)((char *)state + 0x620));
     GF(0x510) = GF(0x2B0) * 1024.0f;
     GF(0x514) = GF(0x2B4) * 1024.0f;
     GF(0x518) = GF(0x2B8) * 1024.0f;
@@ -184,10 +192,10 @@ void gorn_ship_init_pal(Moby *object)
     GF(0x598) = GF(0x2F8) * 1024.0f;
     GF(0x5D0) = GF(0x3B0) * 1024.0f;
     GF(0x5D4) = GF(0x3B4) * 1024.0f;
-    *(unsigned char *)(state + 0x4E3) = 1;
-    *(unsigned char *)(state + 0x523) = 1;
-    *(unsigned char *)(state + 0x563) = 1;
-    *(unsigned char *)(state + 0x5A3) = 1;
+    state->unk_4E3 = 1;
+    state->unk_523 = 1;
+    state->unk_563 = 1;
+    state->unk_5A3 = 1;
     GF(0x4EC) = 1.0f;
     GF(0x51C) = 1.0f;
     GF(0x52C) = 1.0f;
@@ -197,14 +205,14 @@ void gorn_ship_init_pal(Moby *object)
     GF(0x5AC) = 1.0f;
     GF(0x5D8) = GF(0x3B8) * 1024.0f;
     GF(0x5DC) = 1.0f;
-    *(unsigned char *)(state + 0x5E3) = 1;
+    state->unk_5E3 = 1;
     GF(0x610) = GF(0x330) * 1024.0f;
     GF(0x614) = GF(0x334) * 1024.0f;
     GF(0x618) = GF(0x338) * 1024.0f;
     GF(0x650) = GF(0x3F0) * 1024.0f;
     GF(0x654) = GF(0x3F4) * 1024.0f;
     GF(0x658) = GF(0x3F8) * 1024.0f;
-    *(unsigned char *)(state + 0x623) = 1;
+    state->unk_623 = 1;
     GF(0x5EC) = 1.0f;
     GF(0x61C) = 1.0f;
     GF(0x62C) = 1.0f;
@@ -228,7 +236,6 @@ extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, flo
 /* func_L15_00438518 is in L15_00438518-g8.c. */
 
 extern int g_tether_l15_active[] __attribute__((sda));
-extern char g_camera_position[];
 extern int math_random_int_below(int);
 extern int func_001163B0(void);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);

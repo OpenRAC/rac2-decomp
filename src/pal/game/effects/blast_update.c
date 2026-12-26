@@ -2,17 +2,13 @@
  * counts become 50, 100, 8 and 33 and the 0.0523599 spin step becomes 0.0628319 (x6/5). */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } Vec4 __attribute__((aligned(16)));
 typedef struct { float u, v; } UVPair;
 
-typedef struct {
-    char pad[0xE0];
-    Vec4 pos;
-    char pad2[0x21A0];
-    char *object;
-} Context;
 
 typedef struct {
     int done;
@@ -38,8 +34,6 @@ typedef struct {
     Vec4 pos;
 } Light;
 
-extern Context g_hero_state;
-extern char g_blast_direction[];
 extern UVPair g_blast_uv_angles[];
 extern char g_coll_hit_position[], g_camera_eye_state[];
 extern Light g_dynamic_lights[];
@@ -79,7 +73,7 @@ void blast_update_pal(Blast *self)
     void *info;
     float t, ratio, phase;
 
-    qcopy(&self->pos, g_hero_state.object + 0x10);
+    qcopy(&self->pos, g_hero.moby->position);
     switch (self->mode) {
     case 0:
         self->mode = 1;
@@ -99,8 +93,8 @@ void blast_update_pal(Blast *self)
             float a = math_random_angle();
             float b = math_random_angle();
             vec_build_spherical_offset(v, state->radius, a, b);
-            FastVecAdd(v, v, &g_hero_state.pos);
-            if (CollLine(&g_hero_state.pos, v, 0, g_hero_state.object, 0))
+            FastVecAdd(v, v, (Vec4 *)g_hero.motion.body_center);
+            if (CollLine((Vec4 *)g_hero.motion.body_center, v, 0, g_hero.moby, 0))
                 qcopy(v, g_coll_hit_position);
             part_claim_lightning_bolt_pal(self, v, 8);
         }
@@ -109,16 +103,16 @@ void blast_update_pal(Blast *self)
         if (fast_dec_word_timer(&state->timer)) {
             state->timer = 100;
             self->mode = 3;
-            count = coll_process_hit(&g_hero_state.pos, 0, self, 0, 15.0f);
+            count = coll_process_hit((Vec4 *)g_hero.motion.body_center, 0, self, 0, 15.0f);
             i = 0;
             if (i < count) {
                 list = g_nearby_mobys;
                 info = &hit;
                 for (; i < count; i++) {
                     if ((*(unsigned long long *)((char *)list[i] + 0x30) & 0x500000000000ULL) &&
-                        (char *)list[i] != g_hero_state.object &&
+                        (char *)list[i] != g_hero.moby &&
                         *(short *)((char *)list[i] + 0xAA) != 3303 && *(short *)((char *)list[i] + 0xAA) != 3000) {
-                        FastVecSub(v, (char *)list[i] + 0x10, &g_hero_state.pos);
+                        FastVecSub(v, (char *)list[i] + 0x10, (Vec4 *)g_hero.motion.body_center);
                         vec_scale_to_length(v, v, 1.0f);
                         vec_scale_to_length(info, info, 1.0f);
                         make_hit_descriptor(info, self, 0x830000, v, 30.0f);
@@ -170,7 +164,7 @@ void blast_update_pal(Blast *self)
         *(float *)(state->first + 0xC0) *= 0.5f;
         *(float *)(state->first + 0xD4) *= 0.5f;
         *(float *)(state->first + 0xE8) = t * 1.5f;
-        qcopy(state->first + 0x10, g_hero_state.object + 0x10);
+        qcopy(state->first + 0x10, g_hero.moby->position);
     }
     if (state->second) {
         i = FloatToInt(t * 32.0f);
@@ -178,12 +172,12 @@ void blast_update_pal(Blast *self)
         *(float *)(state->second + 0xF8) = fast_subtract_rotations(*(float *)(state->second + 0xF8), 0.062831864f);
         euler_rotation_basis(state->second + 0xC0, state->second + 0xF0);
         *(float *)(state->second + 0xE8) = t;
-        qcopy(state->second + 0x10, g_hero_state.object + 0x10);
+        qcopy(state->second + 0x10, g_hero.moby->position);
     }
     if (state->light != -1) {
         light = &g_dynamic_lights[state->light];
-        vec_scale_to_length(v, g_blast_direction, 0.5f);
-        FastVecAdd(&light->pos, *(char **)(g_blast_direction + 0x1FF0) + 16, v);
+        vec_scale_to_length(v, g_hero.ground_normal, 0.5f);
+        FastVecAdd(&light->pos, g_hero.moby->position, v);
         FastVecSub(v, g_camera_eye_state, &light->pos);
         vec_scale_to_length(v, v, 0.15f);
         FastVecAdd(&light->pos, &light->pos, v);

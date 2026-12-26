@@ -1,6 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilHomingShotVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0x4];
+    /* 0x28 */ f32 speed;
+    /* 0x2C */ u8 pad_2C[0x4];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+} YeedilHomingShotVars;
+
 /* func_L20_0044AE58: mode 0 steers the velocity (0xF0..0xF8), moves by an interpolated
  * step with a contact test and emits particles; mode 1 calls func_002A8C28 and
  * func_0032C700 at the position and removes the object (func_0029F338).  Every other
@@ -55,7 +67,7 @@ extern void part_spawn_two_glow_effects(void *);
 
 /* Update handler for moby class 4855, a homing shot: it steers and moves each frame, leaves a particle trail, and explodes when it hits something. */
 void homing_l20_shot_update(Moby *moby) {
-    char *state = moby->pvars;
+    YeedilHomingShotVars *state = moby->pvars;
     float new_pos[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     float spark_velocity[4] __attribute__((aligned(16)));
@@ -70,7 +82,7 @@ void homing_l20_shot_update(Moby *moby) {
     switch (mode) {
     case 0: {
         char *base;
-        float speed = *(float *)(state + 0x28);
+        float speed = state->speed;
         float start_size;
         float end_size;
 
@@ -78,12 +90,12 @@ void homing_l20_shot_update(Moby *moby) {
         moby->rot[0] =
             FastAddRotations(moby->rot[0], speed * 0.7f);
         moby->rot[1] = FastAddRotations(
-            moby->rot[1], *(float *)(state + 0x28) * 0.5f);
+            moby->rot[1], state->speed * 0.5f);
         moby->rot[2] = FastAddRotations(
-            moby->rot[2], *(float *)(state + 0x28));
-        lerp_vector(step, state, state + 0x10,
-                      *(float *)(state + 0x30));
-        ApproachValue((float *)(state + 0x30), 1.0f, *(float *)(state + 0x34));
+            moby->rot[2], state->speed);
+        lerp_vector(step, state, state->unk_10,
+                      state->unk_30);
+        ApproachValue(&state->unk_30, 1.0f, state->unk_34);
         FastVecAdd(new_pos, base, step);
         if (coll_test_point(new_pos, 0, moby, g_homing_shot_radius) != 0) {
             int id = g_hit_l20_result;
@@ -104,7 +116,7 @@ void homing_l20_shot_update(Moby *moby) {
     case 1: {
         char *base;
         base = moby->position;
-        coll_sweep_from_object(moby, base, 0x10001, 0, 3.0f, *(float *)(state + 0x20),
+        coll_sweep_from_object(moby, base, 0x10001, 0, 3.0f, state->unk_20,
                       1.0f, 1, 0);
         SpawnExplosion(base, 1, 0xA, 0xA, 0xA, 0xA, 0xA, 0, 2.0f, 20.0f, mode,
                       mode, 0, 0);

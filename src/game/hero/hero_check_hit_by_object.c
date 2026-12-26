@@ -2,6 +2,27 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct HeroCheckVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ u8 pad_2C[0xC];
+    /* 0x38 */ s32 lock_mode;
+    /* 0x3C */ u8 pad_3C[0x8];
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ void *player;
+    /* 0x4C */ u8 pad_4C[0x8];
+    /* 0x54 */ s32 unk_54;
+} HeroCheckVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PartVars {
+    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x48 */ s32 unk_48;
+} PartVars;
+
 extern long long GetEffectTextureDescriptor(char *p);
 
 extern float fast_arc_tan(float x, float y);
@@ -14,7 +35,6 @@ extern void FastVecSub(float *off, float *v, char *p);
 
 extern void draw_world_quad(char *pkt, float *matrix, int mode);
 
-typedef struct { char pad[0x2290]; char *object; } EffectContext;
 
 #define RAC2_T_VEC16_FC936841D
 
@@ -146,12 +166,12 @@ extern void draw_world_quad(char *pkt, float *matrix, int mode);
 void hero_check_hit_by_object(Moby *self)
 {
     Moby *player = g_hit_result[0];
-    char *vars = self->pvars;
+    HeroCheckVars *vars = self->pvars;
     unsigned char *player_vars;
     char *game_state;
     if (player == 0)
         return;
-    if (*(short *)(player->pclass + 0x46) != 18)
+    if (player->pclass->type != 18)
         return;
     player_vars = player->pvars;
     if (player_vars != 0) {
@@ -163,12 +183,12 @@ void hero_check_hit_by_object(Moby *self)
                     if (*(short *)(game_state + 0x72) == 3 && *(short *)(game_state + 0x6C) < 6000)
                         snd_resume_music_stream();
                 }
-                if (player->group != 255)
+                if (player->group != MOBY_NO_GROUP)
                     moby_set_byte_on_group(player->group, player->unk_BC);
             }
-            *(int *)(vars + 0x54) = 0;
+            vars->unk_54 = 0;
         } else {
-            *(int *)(vars + 0x54) = 1;
+            vars->unk_54 = 1;
         }
     } else {
         STUB_printf(g_str_hero_hit_by_object_debug, player->oclass);
@@ -206,7 +226,7 @@ void part_update_orbiting_sparks(Moby *owner)
     char *spark_aux = (char *)(table_addr + 0x20);
     int left = 99;
     char *spark_base = (char *)table_addr;
-    char *vars = owner->pvars;
+    PartVars *vars = owner->pvars;
     do {
         if (*(char **)(spark_pos + 0x24) == owner) {
             matrix_mul_vec3(spark_pos, spark_base, owner->rot_rows);
@@ -215,7 +235,7 @@ void part_update_orbiting_sparks(Moby *owner)
             *(float *)(spark_pos + 0x20) += 0.6283186078071594f;
             if (*(float *)(spark_pos + 0x20) >= 6.2831854820251465f) {
                 *(int *)(spark_pos + 0x24) = 0;
-                --*(int *)(vars + 0x48);
+                --vars->unk_48;
             }
         }
         spark_base += 0x40;
@@ -462,7 +482,7 @@ extern int stub_empty_30(void);
 void hero_check_under_falling_object(Moby *self)
 {
     unsigned char *hero_slot = g_hit_result[0];
-    char *vars = self->pvars;
+    HeroCheckVars *vars = self->pvars;
     Moby *player;
     unsigned char *player_vars;
     char *player_vars2;
@@ -472,14 +492,14 @@ void hero_check_under_falling_object(Moby *self)
     int lock_mode;
 
     if (hero_slot == 0) {
-        if (*(int *)(vars + 0x38) != 2)
+        if (vars->lock_mode != 2)
             return;
     }
-    lock_mode = *(int *)(vars + 0x38);
+    lock_mode = vars->lock_mode;
     player = hero_slot;
     if (lock_mode == 2)
-        player = *(unsigned char **)(vars + 0x48);
-    if (*(short *)(player->pclass + 0x46) == 18) {
+        player = vars->player;
+    if (player->pclass->type == 18) {
         player_vars = player->pvars;
         if (player_vars != 0) {
             if (*(short *)(player_vars + 0x16) == 0) {
@@ -487,11 +507,11 @@ void hero_check_under_falling_object(Moby *self)
                 if (lock_mode != 2)
                     SampleSurfaceHeightMap(ground_vec, aux_vec, self->position[0], self->position[1], self->position[2]);
                 else
-                    SampleSurfaceHeightMap(ground_vec, aux_vec, *(float *)(vars + 0x20), *(float *)(vars + 0x24), *(float *)(vars + 0x28));
+                    SampleSurfaceHeightMap(ground_vec, aux_vec, vars->unk_20, vars->unk_24, vars->unk_28);
                 player_vars2 = player->pvars;
                 if (self->position[2] > ground_vec[0] && *(float *)(player_vars2 + 0xC) == 0.0f) {
-                    *(unsigned char **)(vars + 0x48) = player;
-                    *(int *)(vars + 0x38) = 2;
+                    vars->player = player;
+                    vars->lock_mode = 2;
                     return;
                 }
                 if (player_vars[0x14] == 0) {
@@ -503,20 +523,20 @@ void hero_check_under_falling_object(Moby *self)
                             if (*(short *)(game_state + 0x72) == 3 && *(short *)(game_state + 0x6C) < 6000)
                                 snd_resume_music_stream();
                         }
-                        if (player->group != 255)
+                        if (player->group != MOBY_NO_GROUP)
                             moby_set_byte_on_group(player->group, player->unk_BC);
                     }
                 }
-                *(int *)(vars + 0x44) = 0;
+                vars->unk_44 = 0;
             } else {
-                *(int *)(vars + 0x44) = 1;
+                vars->unk_44 = 1;
             }
         } else {
             STUB_printf(g_str_hero_under_falling_debug, player->oclass);
         }
-        *(int *)(vars + 0x38) = 1;
+        vars->lock_mode = 1;
     } else {
-        *(int *)(vars + 0x38) = 0;
+        vars->lock_mode = 0;
     }
 }
 

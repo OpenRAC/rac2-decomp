@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowEffectEmitterUpdateVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ void *child;
+} BarlowEffectEmitterUpdateVars;
+
 typedef int BarlowEffectQuad __attribute__((mode(TI)));
 typedef union { BarlowEffectQuad q; float f[4]; } BarlowEffectVector;
 extern void FastVecScale(void *, void *, float);
@@ -22,19 +29,19 @@ extern int g_barlow_emitter_pieces_param SDATA(D_L04_001B1850);
 void barlow_effect_emitter_update_pal(Moby *moby)
 {
     BarlowEffectVector velocity, lower, upper, min_offset, max_offset;
-    char *vars = moby->pvars;
+    BarlowEffectEmitterUpdateVars *vars = moby->pvars;
     velocity.q = 0;
     velocity.f[0] = -21.5f;
     switch (moby->state) {
     case 0:
         FastVecScale(&velocity, &velocity, moby->scale);
-        *(char **)(vars + 4) = part_spawn_object_following_effect(&velocity, moby, 0x40208080, -1, 1, -1, 0, -1,
+        vars->child = part_spawn_object_following_effect(&velocity, moby, 0x40208080, -1, 1, -1, 0, -1,
                                                 moby->scale * 5250000.0f, moby->scale * 15.0f);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) && !*(int *)vars) moby_set_state(moby, 2, -1);
-        moby->hit_slot = 255;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, g_barlow_emitter_pieces_a, g_barlow_emitter_pieces_b, g_barlow_emitter_pieces_c, 65535, 0, g_barlow_emitter_pieces_param, 8, 65535, 255, 0);
@@ -58,9 +65,6 @@ void barlow_effect_emitter_update_pal(Moby *moby)
 }
 
 typedef int Quad __attribute__((mode(TI)));
-#define I(vars,o) (*(int *)((u8 *)(vars)+(o)))
-#define H(vars,o) (*(short *)((u8 *)(vars)+(o)))
-#define F(vars,o) (*(float *)((u8 *)(vars)+(o)))
 extern u8 *g_moby_l04_pool __attribute__((sda));
 extern float g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_barlow_enemy_data_block[8] __attribute__((sda));
@@ -167,12 +171,12 @@ void barlow_enemy_update_common_pal(Moby *moby)
 
     moby->alpha = 128;
     if (moby->state == 0) {
-        F(moby, 0x18) = coll_probe_ground_height_below(moby->position, 0, 0.5f);
+        moby->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         qzero_nc(moby->rot);
         if (vars->i328 != -1) {
-            F(moby, 0x18) = F(g_moby_l04_pool + vars->i328 * 256, 0x18) + 1.4f;
-            H(moby, 0x34) |= 0x41;
-            I(moby, 0x98) = 0;
+            moby->position[2] = *(float *)((u8 *)(g_moby_l04_pool + vars->i328 * 256) + 0x18) + 1.4f;
+            moby->flags |= 0x41;
+            moby->collision = 0;
         }
         vars->i320 = 0;
         vars->i324 = 0;
@@ -214,7 +218,7 @@ void barlow_enemy_update_common_pal(Moby *moby)
         vars->h300 = math_random_int_range(100, 583);
         vars->i31C = 0;
         hero_copy_field_to_moby(moby);
-        vars->f230 = F(moby, 0x2C);
+        vars->f230 = moby->scale;
         vars->f220 = vars->f30;
         vars->b28 = 0;
         vars->i318 = 0;

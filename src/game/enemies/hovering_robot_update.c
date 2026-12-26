@@ -8,6 +8,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/robot.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 
@@ -61,7 +62,7 @@ void hovering_robot_update(Moby *self)
 {
     float v[4] __attribute__((aligned(16)));
     float w[4] __attribute__((aligned(16)));
-    char *vars = self->pvars;
+    HoveringRobotVars *vars = self->pvars;
 
     if (robot_init_check_health(self) != 0) {
         DeleteMoby(self);
@@ -69,114 +70,114 @@ void hovering_robot_update(Moby *self)
     }
 
     if (g_current_game_mode == 2) {
-        self->flags |= 0x41;
-        self->flags &= ~0x1000;
+        self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+        self->flags &= ~MOBY_IS_TARGET;
         self->collision = 0;
         return;
     }
 
-    self->flags &= ~0x41;
-    self->flags |= 0x1000;
-    self->collision = *(int *)(self->pclass + 0x10);
+    self->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+    self->flags |= MOBY_IS_TARGET;
+    self->collision = self->pclass->collision;
 
     switch (self->behavior) {
-    case 0:
+    case ROBOT_IS_CALM:
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
-        if (*(int *)(vars + 0x258) == 1 && *(int *)(vars + 0x294) != 0
-            && math_fabs(self->position[2] - *(float *)(vars + 0x238)) < 2.0f && g_current_game_mode != 2) {
-            moby_set_state(self, 0xB, 4);
+        if (vars->target_near == 1 && vars->may_fight != 0
+            && math_fabs(self->position[2] - vars->aim.position[2]) < 2.0f && g_current_game_mode != 2) {
+            moby_set_state(self, ROBOT_NOTICES, ROBOT_FIGHTS);
             if (self->next_seq != 1)
                 anim_start_blended(self, 1, 0, 4);
-            if (*(int *)(vars + 0x288) != -1) {
-                moby_set_state(self, 0xA, 1);
+            if (vars->drop_point != -1) {
+                moby_set_state(self, ROBOT_FLIES_TO_POINT, ROBOT_COMES);
                 if (self->next_seq != 0x1A)
                     anim_start_blended(self, 0x1A, 0, 4);
             }
-        } else if (*(s16 *)(vars + 0x276) != 0) {
-            moby_set_state(self, 9, 3);
-            *(s16 *)(vars + 0x276) = 0;
-            if (*(s16 *)(vars + 0x270) < 300)
-                *(s16 *)(vars + 0x270) = math_random_int_range(480, 600);
+        } else if (vars->alarmed != 0) {
+            moby_set_state(self, ROBOT_SEARCHES, ROBOT_IS_ALERT);
+            vars->alarmed = 0;
+            if (vars->alert_timer < 300)
+                vars->alert_timer = math_random_int_range(480, 600);
         }
         break;
-    case 2: {
+    case ROBOT_WAITS_TO_DROP: {
         char *hit;
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
-        if (*(int *)(vars + 0x258) == 1 && *(int *)(vars + 0x294) != 0 && *(int *)(vars + 0x2B0) == 0) {
-            moby_set_state(self, 5, -1);
+        if (vars->target_near == 1 && vars->may_fight != 0 && vars->falling == 0) {
+            moby_set_state(self, ROBOT_STARTS_FALL, -1);
             if (self->next_seq != 0x19)
                 anim_start_blended(self, 0x19, 0, 4);
-            *(int *)(vars + 0x2B0) = 1;
-        } else if (*(s16 *)(vars + 0x276) != 0 && *(int *)(vars + 0x294) != 0 && *(int *)(vars + 0x2B0) == 0) {
-            *(s16 *)(vars + 0x276) = 0;
-            moby_set_state(self, 5, -1);
+            vars->falling = 1;
+        } else if (vars->alarmed != 0 && vars->may_fight != 0 && vars->falling == 0) {
+            vars->alarmed = 0;
+            moby_set_state(self, ROBOT_STARTS_FALL, -1);
             if (self->next_seq != 0x19)
                 anim_start_blended(self, 0x19, 0, 4);
-            *(int *)(vars + 0x2B0) = 1;
+            vars->falling = 1;
         }
-        hit = moby_get_hit(*(char **)(vars + 0x2AC), 0x10000, 0);
-        if (hit != 0 && *(s16 *)(vars + 0x26) <= 0) {
-            *(float *)(vars + 0x20) -= *(float *)(hit + 0x2C);
-            *(u8 *)(*(char **)(vars + 0x2AC) + 0xA8) = 0xFF;
-            *(s16 *)(vars + 0x26) = 0xF;
-            if (*(int *)(vars + 0x2B0) == 0) {
-                moby_set_state(self, 5, -1);
+        hit = moby_get_hit(vars->hit_box, 0x10000, 0);
+        if (hit != 0 && vars->info.hit_timer <= 0) {
+            vars->info.health -= *(float *)(hit + 0x2C);
+            vars->hit_box->hit_slot = 0xFF;
+            vars->info.hit_timer = 0xF;
+            if (vars->falling == 0) {
+                moby_set_state(self, ROBOT_STARTS_FALL, -1);
                 if (self->next_seq != 0x19)
                     anim_start_blended(self, 0x19, 0, 4);
-                *(int *)(vars + 0x2B0) = 1;
+                vars->falling = 1;
             }
-            if (*(float *)(vars + 0x20) <= 0.0f)
-                moby_set_state(self, 0xF, 5);
+            if (vars->info.health <= 0.0f)
+                moby_set_state(self, ROBOT_KNOCKED, ROBOT_IS_HIT);
         }
-        qcopy(*(char **)(vars + 0x2AC) + 0x10, self->position);
+        qcopy(vars->hit_box->position, self->position);
         break;
     }
-    case 3:
+    case ROBOT_IS_ALERT:
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
-        if ((*(int *)(vars + 0x258) == 1 || *(int *)(vars + 0x25C) == 1) && *(int *)(vars + 0x294) != 0) {
-            moby_set_state(self, 0xB, 4);
+        if ((vars->target_near == 1 || vars->target_far == 1) && vars->may_fight != 0) {
+            moby_set_state(self, ROBOT_NOTICES, ROBOT_FIGHTS);
             if (self->next_seq != 1)
                 anim_start_blended(self, 1, 0, 4);
-        } else if (*(s16 *)(vars + 0x270) == 0) {
-            moby_set_state(self, 2, 0);
+        } else if (vars->alert_timer == 0) {
+            moby_set_state(self, ROBOT_STROLLS, ROBOT_IS_CALM);
             if (self->next_seq != 3)
                 anim_start_blended(self, 3, 0, 0xA);
         }
         break;
-    case 4:
+    case ROBOT_FIGHTS:
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0044444446f, 0.13333334f, 0.001163553f, 0.10471977f);
-        if (*(int *)(vars + 0x258) != 1 && *(int *)(vars + 0x25C) != 1) {
-            if (self->state != 5) if (self->state != 4) {
-                moby_set_state(self, 9, 3);
+        if (vars->target_near != 1 && vars->target_far != 1) {
+            if (self->state != ROBOT_STARTS_FALL) if (self->state != ROBOT_FALLS) {
+                moby_set_state(self, ROBOT_SEARCHES, ROBOT_IS_ALERT);
                 if (self->next_seq != 6)
                     anim_start_blended(self, 6, 0, 0xA);
-                *(s16 *)(vars + 0x270) = math_random_int_range(580, 600);
+                vars->alert_timer = math_random_int_range(580, 600);
             }
         }
         break;
-    case 5: {
-        int flags = moby_dispatch_action_by_kind(self, vars + 0x60);
-        int index = *(int *)(vars + 0x2C0);
+    case ROBOT_IS_HIT: {
+        int flags = moby_dispatch_action_by_kind(self, &vars->reaction);
+        int index = vars->fall_sound;
         if (index != -1) {
             u8 *slot = g_sound_state + index * 0x70;
             if (*(char **)(slot + 0x88) == self && slot[0x74] != 0)
                 snd_stop_voice(index);
         }
-        *(int *)(vars + 0x2C0) = -1;
-        if ((flags & 1) || *(float *)(vars + 0x20) <= 0.0f) {
-            char *child;
+        vars->fall_sound = -1;
+        if ((flags & 1) || vars->info.health <= 0.0f) {
+            Moby *child;
             PlayMobySound(0xC, 0, self);
-            child = *(char **)(vars + 0x2AC);
-            if (child != 0 && *(s16 *)(child + 0xAA) == 0xAB7 /* moby class 2743 */)
+            child = vars->hit_box;
+            if (child != 0 && child->oclass == 0xAB7 /* moby class 2743 */)
                 DeleteMoby(child);
             *(Quadword *)v = 0;
             v[2] = 0.75f;
-            self->flags |= 0x41;
-            self->flags &= ~0x1000;
+            self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+            self->flags &= ~MOBY_IS_TARGET;
             self->collision = 0;
             matrix_mul_vec3(v, v, self->rot_rows);
             FastVecAdd(v, v, self->position);
@@ -187,15 +188,15 @@ void hovering_robot_update(Moby *self)
             return;
         }
         if (flags & 2) {
-            if (*(int *)(vars + 0x258) == 1 || *(int *)(vars + 0x25C) == 1) {
-                moby_set_state(self, 0xC, 4);
+            if (vars->target_near == 1 || vars->target_far == 1) {
+                moby_set_state(self, ROBOT_CHASES, ROBOT_FIGHTS);
                 if (self->next_seq != 0x1C)
                     anim_start_blended(self, 0x1C, 0, 0xA);
             } else {
-                moby_set_state(self, 9, 3);
+                moby_set_state(self, ROBOT_SEARCHES, ROBOT_IS_ALERT);
                 if (self->next_seq != 6)
                     anim_start_blended(self, 6, 0, 0xA);
-                *(s16 *)(vars + 0x270) = math_random_int_range(580, 600);
+                vars->alert_timer = math_random_int_range(580, 600);
             }
         }
         break;
@@ -203,174 +204,174 @@ void hovering_robot_update(Moby *self)
     }
 
     switch (self->state) {
-    case 1:
-        if (*(int *)(vars + 0x2BC) == 0)
+    case ROBOT_STANDS:
+        if (vars->stands_still == 0)
             moby_step_at_own_position(self);
         break;
-    case 3:
-        moby_scale_owner_words_by_angles(self, vars + 0x2A4, vars + 0x2A8, 0.06981318f, 0.052359886f, 0.013089972f);
+    case ROBOT_HANGS:
+        moby_scale_owner_words_by_angles(self, vars->sway_phase, &vars->sway_phase[1], 0.06981318f, 0.052359886f, 0.013089972f);
         break;
-    case 5: {
-        u8 *slot = g_sound_state + *(int *)(vars + 0x2C0) * 0x70;
+    case ROBOT_STARTS_FALL: {
+        u8 *slot = g_sound_state + vars->fall_sound * 0x70;
         float height;
         float y;
-        *(int *)(vars + 0x2A0) += 1;
+        vars->fall_frames += 1;
         if (*(char **)(slot + 0x88) != self || slot[0x74] == 0)
-            *(int *)(vars + 0x2C0) = PlayMobySound(0xD, 4, self);
-        moby_turn_toward_position(self, *(char **)(vars + 0x240), vars + 0x28C, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal(&self->rot[1], 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
-        math_spring_float_to_goal(self->rot, 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
+            vars->fall_sound = PlayMobySound(0xD, 4, self);
+        moby_turn_toward_position(self, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
+        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, 0.016666668f, 0.0f, 0.06666667f);
+        math_spring_float_to_goal(self->rot, 0.0f, &vars->level_velocity, 0.016666668f, 0.0f, 0.06666667f);
         height = coll_probe_ground_height_below(self->position, 0, 0.5f);
         y = self->position[2];
         if (y - height > 0.05f) {
             self->position[2] = y - height * 0.00025f;
         } else {
-            int index = *(int *)(vars + 0x2C0);
+            int index = vars->fall_sound;
             if (index != -1) {
                 u8 *other = g_sound_state + index * 0x70;
                 if (*(char **)(other + 0x88) == self && other[0x74] != 0)
                     snd_stop_voice(index);
             }
-            *(int *)(vars + 0x2C0) = -1;
-            moby_set_state(self, 8, -1);
+            vars->fall_sound = -1;
+            moby_set_state(self, ROBOT_LANDS, -1);
             if (self->next_seq != 0xE)
                 anim_start_blended(self, 0xE, 0, 3);
         }
-        if (self->anim_flags & 2) {
-            moby_set_state(self, 4, -1);
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
+            moby_set_state(self, ROBOT_FALLS, -1);
             if (self->next_seq != 0x1A)
                 anim_start_blended(self, 0x1A, 0, 0xF);
         }
         break;
     }
-    case 4: {
+    case ROBOT_FALLS: {
         float height;
         float above;
-        *(int *)(vars + 0x2A0) += 1;
-        moby_turn_toward_position(self, *(char **)(vars + 0x240), vars + 0x28C, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal(&self->rot[1], 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
-        math_spring_float_to_goal(self->rot, 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
+        vars->fall_frames += 1;
+        moby_turn_toward_position(self, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
+        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, 0.016666668f, 0.0f, 0.06666667f);
+        math_spring_float_to_goal(self->rot, 0.0f, &vars->level_velocity, 0.016666668f, 0.0f, 0.06666667f);
         height = coll_probe_ground_height_below(self->position, 0, 0.5f);
         above = self->position[2] - height;
         height -= 3.0f;
         if (above > 0.05f) {
-            math_step_value_toward_target(&self->position[2], vars + 0x280, height, 0.016666668f, 0.16333334f, 0.16666667f);
+            math_step_value_toward_target(&self->position[2], &vars->fall_velocity, height, 0.016666668f, 0.16333334f, 0.16666667f);
         } else {
             int index;
-            char *child;
-            STUB_printf(g_str_hovering_robot_debug, *(int *)(vars + 0x2A0));
-            index = *(int *)(vars + 0x2C0);
+            Moby *child;
+            STUB_printf(g_str_hovering_robot_debug, vars->fall_frames);
+            index = vars->fall_sound;
             if (index != -1) {
                 u8 *slot = g_sound_state + index * 0x70;
                 if (*(char **)(slot + 0x88) == self && slot[0x74] != 0)
                     snd_stop_voice(index);
             }
-            *(int *)(vars + 0x2C0) = -1;
-            moby_set_state(self, 8, -1);
+            vars->fall_sound = -1;
+            moby_set_state(self, ROBOT_LANDS, -1);
             if (self->next_seq != 0xE)
                 anim_start_blended(self, 0xE, 0, 3);
-            self->collision = *(int *)(self->pclass + 0x10);
-            child = *(char **)(vars + 0x2AC);
-            if (*(s16 *)(child + 0xAA) == 0xAB7 /* moby class 2743 */)
+            self->collision = self->pclass->collision;
+            child = vars->hit_box;
+            if (child->oclass == 0xAB7 /* moby class 2743 */)
                 DeleteMoby(child);
-            *(float *)(vars + 0x30) = 0.5f;
-            self->flags |= 0x1000;
+            vars->info.aim_height = 0.5f;
+            self->flags |= MOBY_IS_TARGET;
         }
         break;
     }
     case 6:
-        if (self->anim_flags & 2) {
-            moby_set_state(self, 7, -1);
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
+            moby_set_state(self, ROBOT_SLOWS, -1);
             if (self->next_seq != 0xD)
                 anim_start_blended(self, 0xD, 0, 0xF);
         }
         break;
-    case 7: {
+    case ROBOT_SLOWS: {
         float height;
         float above;
-        math_spring_float_to_goal(&self->rot[1], 0.0f, vars + 0x290, 0.016666668f, 0.0f, 0.06666667f);
+        math_spring_float_to_goal(&self->rot[1], 0.0f, &vars->level_velocity, 0.016666668f, 0.0f, 0.06666667f);
         euler_rotation_basis(self->rot_rows, self->rot);
-        moby_turn_toward_position(self, *(char **)(vars + 0x240), vars + 0x28C, 0.001f, 0.01f, 0.1f);
+        moby_turn_toward_position(self, vars->aim.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
         height = coll_probe_ground_height_below(self->position, 0, 0.5f);
         above = self->position[2] - height;
         height -= 3.0f;
         if (above > 0.05f) {
-            math_step_value_toward_target(&self->position[2], vars + 0x280, height, 0.025000002f, 0.16333334f, 0.25f);
+            math_step_value_toward_target(&self->position[2], &vars->fall_velocity, height, 0.025000002f, 0.16333334f, 0.25f);
         } else {
-            moby_set_state(self, 8, -1);
+            moby_set_state(self, ROBOT_LANDS, -1);
             if (self->next_seq != 0xE)
                 anim_start_blended(self, 0xE, 0, 3);
         }
         break;
     }
-    case 8:
-        if (self->anim_flags & 2) {
-            moby_set_state(self, 0xC, 4);
+    case ROBOT_LANDS:
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
+            moby_set_state(self, ROBOT_CHASES, ROBOT_FIGHTS);
             if (self->next_seq != 0x1C)
                 anim_start_blended(self, 0x1C, 0, 0xF);
             self->position[2] = coll_probe_ground_height_below(self->position, 0, 0.5f);
         }
         break;
-    case 10:
-        qcopy(v, vars + 0x380);
+    case ROBOT_FLIES_TO_POINT:
+        qcopy(v, vars->drop_position);
         v[2] -= 3.0f;
         FastVecSub(w, v, self->position);
         self->rot[2] = fast_arc_tan(w[0], w[1]);
         self->rot[1] = fast_arc_tan(vec_length_xy(w), w[2]);
         euler_rotation_basis(self->rot_rows, self->rot);
-        vec_spring_to_target(self->position, v, vars + 0x280, 0.016666668f, 0.0f, 0.33333334f);
+        vec_spring_to_target(self->position, v, &vars->fall_velocity, 0.016666668f, 0.0f, 0.33333334f);
         if (fast_vec_dist(self->position, v) < 0.4f) {
             if (self->next_seq != 0xD)
                 anim_start_blended(self, 0xD, 0, 0xA);
-            moby_set_state(self, 7, -1);
+            moby_set_state(self, ROBOT_SLOWS, -1);
         }
         break;
-    case 11:
+    case ROBOT_NOTICES:
         moby_step_at_own_position(self);
-        if (self->anim_flags & 2) {
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_controller_speed_limits(self, 0.0011111111f, 0.033333335f, 0.001163553f, 0.10471977f);
-            moby_set_state(self, 0xC, -1);
+            moby_set_state(self, ROBOT_CHASES, -1);
             if (self->next_seq != 0x1C)
                 anim_start_blended(self, 0x1C, 0, 0xF);
         }
         break;
-    case 12:
+    case ROBOT_CHASES:
         moby_set_controller_speed_limits(self, 0.0011111111f, 0.033333335f, 0.001163553f, 0.10471977f);
-        if (vec_distance_xy(self->position, *(char **)(vars + 0x240) + 0x10) < 2.8f
+        if (vec_distance_xy(self->position, vars->aim.moby->position) < 2.8f
             && FastDiffRots(self->rot[2],
-                             fast_arc_tan(*(float *)(vars + 0x230) - self->position[0],
-                                           *(float *)(vars + 0x234) - self->position[1])) < 0.38397247f) {
-        } else if (vec_distance_xy(self->position, *(char **)(vars + 0x240) + 0x10) > 2.8f) {
-            moby_turn_toward_target_and_step(self, vars + 0x230, *(float *)(vars + 0x284));
+                             fast_arc_tan(vars->aim.position[0] - self->position[0],
+                                           vars->aim.position[1] - self->position[1])) < 0.38397247f) {
+        } else if (vec_distance_xy(self->position, vars->aim.moby->position) > 2.8f) {
+            moby_turn_toward_target_and_step(self, vars->aim.position, vars->approach_angle);
         } else {
-            char *target = *(char **)(vars + 0x240);
+            char *target = vars->aim.moby;
             moby_step_controller(self, self->position,
                           fast_arc_tan(*(float *)(target + 0x10) - self->position[0],
                                         *(float *)(target + 0x14) - self->position[1]));
         }
         if (self->seq == 0x1C)
-            part_spawn_joint_hit_effects(*(float *)(vars + 0x298), self, g_default_effect_vector, 4);
+            part_spawn_joint_hit_effects(vars->flame_damage, self, g_default_effect_vector, 4);
         break;
-    case 13: {
+    case ROBOT_ATTACKS: {
         char *target;
         if (self->seq == 0xF)
             gfx_register_overlay_draw_callback(robot_draw_joint_flash, self);
-        target = *(char **)(vars + 0x240);
+        target = vars->aim.moby;
         moby_step_controller(self, self->position,
                       fast_arc_tan(*(float *)(target + 0x10) - self->position[0],
                                     *(float *)(target + 0x14) - self->position[1]));
         break;
     }
-    case 14:
-        if (self->anim_flags & 2) {
-            if (vec_distance_xy(self->position, *(char **)(vars + 0x240) + 0x10) > 4.0f) {
+    case ROBOT_ENDS_ATTACK:
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
+            if (vec_distance_xy(self->position, vars->aim.moby->position) > 4.0f) {
                 moby_set_controller_speed_limits(self, 0.0044444446f, 0.13333334f, 0.001163553f, 0.10471977f);
-                moby_set_state(self, 0xC, -1);
+                moby_set_state(self, ROBOT_CHASES, -1);
                 if (self->next_seq != 0x1C)
                     anim_start_blended(self, 0x1C, 0, 0xA);
             } else {
                 moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
-                moby_set_state(self, 0xC, -1);
+                moby_set_state(self, ROBOT_CHASES, -1);
                 if (self->next_seq != 7)
                     anim_start_blended(self, 7, 0, 0xA);
             }

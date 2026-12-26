@@ -1,5 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MissileVars {
+    /* 0x00 */ u8 pad_00[0x12];
+    /* 0x12 */ s16 unk_12;
+    /* 0x14 */ u8 pad_14[0xC];
+    /* 0x20 */ f32 fraction;
+} MissileVars;
+
 extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *);
 extern void mat_build_rotation_toward_vector(void *,void *,void *,int,float);
@@ -17,15 +26,15 @@ extern void vec_rotate_by_quaternion(void *,void *,void *);
 float missile_steer_toward_target(Moby *object,void *target,void *up)
 {
     float difference[4],axis[4],fallback[4];
-    char *state=object->pvars;
+    MissileVars *state=object->pvars;
     float distance,ratio,dot,length,angle,step,fraction=0.0f;
     FastVecSub(difference,target,object->position);
     distance=FastVecLength(difference);
     if(distance==0.0f) goto done;
     if(distance<1.5f) { mat_build_rotation_toward_vector(state,state,difference,0,0.5f); goto done; }
-    *(short *)(state+0x12)=*(unsigned short *)(state+0x12)+1;
-    if(*(short *)(state+0x12)>30) *(short *)(state+0x12)=30;
-    ratio=IntToFloat(*(short *)(state+0x12))/IntToFloat(30);
+    state->unk_12=(unsigned short)state->unk_12+1;
+    if(state->unk_12>30) state->unk_12=30;
+    ratio=IntToFloat(state->unk_12)/IntToFloat(30);
     FastVecCross(axis,difference,state);
     dot=FastVecDot(state,difference);
     length=FastVecLength(state)*FastVecLength(difference);
@@ -35,8 +44,8 @@ float missile_steer_toward_target(Moby *object,void *target,void *up)
         FastVecCross(fallback,state,up); FastVecCross(axis,fallback,state);
     }
     vec_scale_to_length(axis,axis,1.0f);
-    step=math_step_spring_damper_stored(state+0x20,0.0f,angle*0.5f,ratio*0.025f,0.3f,0.0f);
-    fraction=*(float *)(state+0x20)*57.29577255f;
+    step=math_step_spring_damper_stored(&state->fraction,0.0f,angle*0.5f,ratio*0.025f,0.3f,0.0f);
+    fraction=state->fraction*57.29577255f;
     if(fraction>1.0f) fraction=1.0f;
     FastVecScale(axis,axis,FastSin(step)); axis[3]=FastCos(step);
     vec_rotate_by_quaternion(state,state,axis);

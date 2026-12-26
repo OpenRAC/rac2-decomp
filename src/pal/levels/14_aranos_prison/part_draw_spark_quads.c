@@ -4,9 +4,9 @@
    which gives the three spilled PRE bases retail's stack slots. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern char g_tether_l14_origin_vec[];
-extern char g_hero_state_block[];
 extern void VU1_addGSregister(unsigned int, unsigned long);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void vec_scale_to_length(void *, void *, float);
@@ -45,7 +45,7 @@ void part_draw_spark_quads_pal(void *moby_ptr)
     quad.uv[2][0]=1; quad.uv[2][1]=0; quad.uv[3][0]=1; quad.uv[3][1]=1;
     FastVecSub(right,g_tether_l14_origin_vec,moby->position);
     vec_scale_to_length(right,right,*(float *)(state+0x80)*0.5f);
-    vec_scale_to_length(axis,g_hero_state_block,-1.0f);
+    vec_scale_to_length(axis,g_hero.gravity_dir,-1.0f);
     for (i = 0; i < 32; i++) {
         if (*(float *)(state+0xac)<g_spark_quad_progress[i]) color=*(int *)(state+0x98);
         else color=FastTweenColor(*(int *)(state+0x94),*(int *)(state+0x98),g_spark_quad_progress[i]/ *(float *)(state+0xac));

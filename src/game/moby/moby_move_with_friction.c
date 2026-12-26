@@ -1,5 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/robot.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyMoveVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x14];
+    /* 0x30 */ f32 speed;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ f32 unk_38;
+} MobyMoveVars;
 
 extern float g_move_friction_step __attribute__((sda));
 extern float math_fabs(float);
@@ -13,23 +25,23 @@ extern void vehicle_align_to_ground_surface(void *);
 void moby_move_with_friction(Moby *object)
 {
     float vector[4];
-    char *data = object->pvars;
-    float speed = *(float *)(data + 0x30);
-    if (speed != 0.0f && *(int *)(data + 0x34)) {
+    MobyMoveVars *data = object->pvars;
+    float speed = data->speed;
+    if (speed != 0.0f && data->unk_34) {
         float magnitude;
         float step;
-        *(float *)(data + 0x18) += speed * (1.0f / 120.0f);
-        magnitude = math_fabs(*(float *)(data + 0x18));
+        data->unk_18 += speed * (1.0f / 120.0f);
+        magnitude = math_fabs(data->unk_18);
         step = g_move_friction_step;
         if (step * (1.0f / 60.0f) < magnitude)
-            *(float *)(data + 0x18) = step * *(float *)(data + 0x30) * (1.0f / 60.0f);
+            data->unk_18 = step * data->speed * (1.0f / 60.0f);
     } else {
-        *(float *)(data + 0x18) *= 0.85f;
+        data->unk_18 *= 0.85f;
     }
-    object->anim_speed = *(float *)(data + 0x18) * 25.0f;
-    if (*(int *)(data + 0x34) == 0)
-        object->anim_speed += *(float *)(data + 0x38) * 2.0f;
-    vec_scale_to_length(vector, object->rot_rows, *(float *)(data + 0x18));
+    object->anim_speed = data->unk_18 * 25.0f;
+    if (data->unk_34 == 0)
+        object->anim_speed += data->unk_38 * 2.0f;
+    vec_scale_to_length(vector, object->rot_rows, data->unk_18);
     FastVecAdd(object->position, object->position, vector);
     BuildEightDirectionOffsets(object);
     moby_probe_surface_and_move(object);
@@ -72,10 +84,10 @@ void robot_draw_trails(Moby *object)
 {
     int count = g_robot_trail_first_color;
     int state = g_robot_trail_last_color;
-    char *data = object->pvars;
-    part_draw_trail_ribbon(&g_robot_trail_vertices, 4, data + 0x320, data + 0x420,
-        *(int *)(data + 0x2B4), *(int *)(data + 0x2B0),
-        count, state, *(float *)(data + 0x2B8));
+    RobotVars *data = object->pvars;
+    part_draw_trail_ribbon(&g_robot_trail_vertices, 4, data->trail_position, data->trail_quat,
+        data->trail_last, data->trail_count,
+        count, state, data->trail_age);
 }
 
 extern volatile int g_robot_glow_flash_param_a __attribute__((sda));
@@ -85,13 +97,13 @@ extern void gfx_draw_camera_facing_flash(char *, char *, float, int, int, int);
 /* Draws three glowing effects on the object. In some states it also draws the beam between its two points. */
 void robot_draw_glow_effects(Moby *object)
 {
-    char *data = object->pvars;
+    HoveringRobotVars *data = object->pvars;
     unsigned int state = object->state;
     if (state == 4 || state == 5 || object->behavior == 2 || state == 10)
         gfx_draw_beam_quad_between_points_b(object);
-    gfx_draw_camera_facing_flash(object, data + 0x3A0, 0.125f, g_robot_glow_flash_param_a, 0x20000000, 0x20000000);
-    gfx_draw_camera_facing_flash(object, data + 0x3B0, 0.15f, g_robot_glow_flash_param_b, 0x30000000, 0x20000000);
-    gfx_draw_camera_facing_flash(object, data + 0x3C0, 0.15f, g_robot_glow_flash_param_b, 0x10000000, 0x30000000);
+    gfx_draw_camera_facing_flash(object, data->glow_position[1], 0.125f, g_robot_glow_flash_param_a, 0x20000000, 0x20000000);
+    gfx_draw_camera_facing_flash(object, data->glow_position[2], 0.15f, g_robot_glow_flash_param_b, 0x30000000, 0x20000000);
+    gfx_draw_camera_facing_flash(object, data->eye_position, 0.15f, g_robot_glow_flash_param_b, 0x10000000, 0x30000000);
 }
 
 extern unsigned short *g_moby_group_lists[];
@@ -101,7 +113,7 @@ extern char *g_moby_pool_start __attribute__((sda));
    on every peer of class 0xB0A whose class byte is not negative. */
 void group_alert_peers_type_a(Moby *self)
 {
-    if (self->group != 0xFF) {
+    if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
             char *base = g_moby_pool_start;
@@ -120,7 +132,7 @@ void group_alert_peers_type_a(Moby *self)
 /* Tells every other member of the object's group that is the matching kind to raise its alert flag. */
 void group_alert_peers_type_b(Moby *self)
 {
-    if (self->group != 0xFF) {
+    if (self->group != MOBY_NO_GROUP) {
         unsigned short *list = g_moby_group_lists[self->group];
         if (list != 0) {
             char *base = g_moby_pool_start;
@@ -162,7 +174,6 @@ extern int g_ground_check_inhibit;
 extern unsigned char g_item_slot_to_record[];
 extern AmmoSpawnWeapon g_weapon_table[];
 extern unsigned char g_extras_unlocked_flag;
-extern char g_hero_state_scene_view[];
 extern float math_random_angle(void);
 extern float fast_arc_tan(float, float);
 extern void gravity_get_up_direction(float *, float *, int);
@@ -185,7 +196,7 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
     unsigned char *slots;
     AmmoSpawnWeapon *weapons;
     int stride;
-    char *hero;
+    Hero *hero;
     Moby *spawn;
     AmmoSpawnData *data;
     float spread, speed;
@@ -203,12 +214,12 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
         rotation[2] = fast_arc_tan(velocity[0], velocity[1]);
     }
     vec_random_direction(velocity, 1.0f / 30.0f, 1.0f / 15.0f);
-    hero = g_hero_state_scene_view;
-    vec_transform_and_set_height(*(char **)(hero + 0x2290), velocity, velocity, 0,
+    hero = &g_hero;
+    vec_transform_and_set_height(hero->moby, velocity, velocity, 0,
                   math_random_float_range(4.0f, 8.0f) * (1.0f / 60.0f));
     spread = math_random_float_range(180.0f, 360.0f);
     speed = math_random_float_range(10.0f, 15.0f);
-    spawn = cam_moby_create(*(char **)(hero + 0x2290), 2, 0xCDB, 0, position, rotation, velocity,
+    spawn = cam_moby_create(hero->moby, 2, 0xCDB, 0, position, rotation, velocity,
                           255, spread, speed);
     if (spawn) {
         spawn->state = 1;

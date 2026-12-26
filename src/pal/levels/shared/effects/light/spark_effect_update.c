@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkL00EffectUpdateVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} SparkL00EffectUpdateVars;
+
 typedef int Quadword __attribute__((mode(TI)));
 extern char g_spark_l00_records[];
 extern Quadword g_hero_l00_position;
@@ -20,15 +26,15 @@ extern void ref_L00_004170A8_00(void (*)(char *), char *);
 /* Updates the spark effect object (moby class 5022). Each frame it picks a random spot nearby for a new spark, and when its time is up it frees all the sparks and removes itself. */
 void spark_l00_effect_update_pal(Moby *object)
 {
-    char *state = object->pvars;
+    SparkL00EffectUpdateVars *state = object->pvars;
     Quadword end_point;
     float azimuth, elevation;
     int i;
     char *record;
     if (fast_dec_word_timer(state) == 0) {
-        if (*(int *)(state + 4) == 0)
+        if (state->unk_04 == 0)
             part_emit_spark_burst_at_moby_pal(object);
-        if (*(int *)(state + 4) == 0) {
+        if (state->unk_04 == 0) {
             azimuth = math_random_angle();
             elevation = math_random_angle();
             vec_build_spherical_offset(&end_point, 7.0f, azimuth, elevation);
@@ -48,7 +54,7 @@ void spark_l00_effect_update_pal(Moby *object)
         record += 0x106C;
         for (i = 23; i >= 0; --i, record -= 0xB0)
             *(int *)record = 0;
-        if (*(int *)(state + 4) == 0)
+        if (state->unk_04 == 0)
             part_spawn_drifting_particles_pal(object);
         DeleteMoby(object);
     }

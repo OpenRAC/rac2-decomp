@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
@@ -10,7 +11,6 @@ typedef struct {
     u8 pad7B8[0x2290 - 0x7B8];
     u32 unk_2290, unk_2294, unk_2298, unk_229C;
 } RippleHero;
-#define RIPPLE_HERO (*(RippleHero *)&D_00189E20)
 extern void STUB_printf(void *, int, int, int, int);
 extern void water_select_table_slot(void *, int, int);
 extern float math_random_float_range(float, float);
@@ -43,7 +43,6 @@ typedef struct {
     u32 unk_2290;
     u32 unk_2294;
 } D00189E20;
-extern D00189E20 g_hero_state;
 extern s32 FloatToInt(f32 value);
 extern s32 math_random_int_below(s32 limit);
 extern u32 g_part_tex_sparkle;
@@ -121,15 +120,15 @@ void water_update_controller_pal(char *moby) {
     if (WBYTE(vars, 0x14)) return;
     if (WINT(vars, 0x20) != -1) {
         char *path = g_route_path_table[WINT(vars, 0x20)];
-        if (point_in_path_xy((char *)&g_hero_state + 0x80, path + 0x10, WINT(path, 0)))
-            WFLOAT(&g_hero_state, 0x330) = WFLOAT(WPTR(moby, 0x28), 0x18);
+        if (point_in_path_xy(&g_hero.motion, path + 0x10, WINT(path, 0)))
+            WFLOAT(((D00189E20 *)&g_hero), 0x330) = WFLOAT(WPTR(moby, 0x28), 0x18);
     }
     half = (WFLOAT(vars, 0) - WFLOAT(vars, 4)) * 0.5f;
     WFLOAT(WPTR(moby, 0x28), 0x18) =
         WFLOAT(vars, 4) + (FastCos(WFLOAT(vars, 8)) * half + half);
-    if (RIPPLE_HERO.unk_229C != 20 && RIPPLE_HERO.unk_229C != 25 &&
-        RIPPLE_HERO.unk_2294 != 0x39 && RIPPLE_HERO.unk_2294 != 0x78 &&
-        RIPPLE_HERO.unk_2294 != 0x79)
+    if ((*(RippleHero *)((D00189E20 *)&g_hero)).unk_229C != 20 && (*(RippleHero *)((D00189E20 *)&g_hero)).unk_229C != 25 &&
+        (*(RippleHero *)((D00189E20 *)&g_hero)).unk_2294 != 0x39 && (*(RippleHero *)((D00189E20 *)&g_hero)).unk_2294 != 0x78 &&
+        (*(RippleHero *)((D00189E20 *)&g_hero)).unk_2294 != 0x79)
         WFLOAT(vars, 8) = FastAddRotations(WFLOAT(vars, 8), WFLOAT(vars, 0xC));
     if (WINT(vars, 0x10) >= 0 && !math_random_int_below(200)) {
         int i;

@@ -3,6 +3,7 @@
 #include "structs/particle.h"
 #include "names.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
 typedef int Quad __attribute__((mode(TI)));
@@ -11,15 +12,7 @@ typedef union {
     float f[4];
 } VecQuad;
 
-/* The parts of the hero that this file reads. */
-typedef struct {
-    u8 unk_00[0x80];
-    /* 0x080 */ f32 position[4];
-    u8 unk_90[0x2A0];
-    /* 0x330 */ f32 water_z; /* the surface of the water the hero is in */
-} HeroState;
 
-extern HeroState g_hero_state;
 extern Moby *moby_spawn_scaled_effect(void *position, float scale);
 extern Particle *part_spawn_ripple(void *position, float *surface_z, int color, float size, float size_step);
 extern Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
@@ -35,27 +28,27 @@ void part_emit_hero_dust_and_debris(int ring_count, int drop_count, int with_mob
 
     if (with_moby) {
         /* KEPT: no pointer to the hero here: the object holds the address of the position. */
-        f32 *hero_position = g_hero_state.position;
+        f32 *hero_position = (&g_hero.motion);
 
         vector.q = *(Quad *)hero_position;
-        vector.f[2] = g_hero_state.water_z;
+        vector.f[2] = g_hero.water_surface_z;
         moby_spawn_scaled_effect(&vector, 2.25f);
     }
     if (ring_count > 0) {
-        HeroState *hero = &g_hero_state;
+        Hero *hero = &g_hero;
 
         do {
             --ring_count;
-            vector.f[0] = hero->position[0] + math_random_float_range(-0.3f, 0.3f);
-            vector.f[1] = hero->position[1] + math_random_float_range(-0.3f, 0.3f);
-            vector.f[2] = hero->water_z;
+            vector.f[0] = hero->motion.pos[0] + math_random_float_range(-0.3f, 0.3f);
+            vector.f[1] = hero->motion.pos[1] + math_random_float_range(-0.3f, 0.3f);
+            vector.f[2] = hero->water_surface_z;
             size = math_random_float_range(0.3f, 0.6f);
-            part_spawn_ripple(&vector, &hero->water_z, -1, size, 5250.0f);
+            part_spawn_ripple(&vector, &hero->water_surface_z, -1, size, 5250.0f);
         } while (ring_count);
     }
     if (drop_count > 0) {
         int drops_left = drop_count;
-        HeroState *hero = &g_hero_state;
+        Hero *hero = &g_hero;
 
         do {
             --drops_left;
@@ -64,10 +57,10 @@ void part_emit_hero_dust_and_debris(int ring_count, int drop_count, int with_mob
             vector.f[0] = FastCos(angle) * speed;
             vector.f[1] = FastSin(angle) * speed;
             vector.f[2] = math_random_float_range(3.0f * (1.0f / 60.0f), 8.0f * (1.0f / 60.0f));
-            position.f[0] = hero->position[0] + vector.f[0] * 8.0f;
+            position.f[0] = hero->motion.pos[0] + vector.f[0] * 8.0f;
             /* BUG: x of the velocity again, not y, so the drops start on a diagonal line. */
-            position.f[1] = hero->position[1] + vector.f[0] * 8.0f;
-            position.f[2] = hero->water_z - math_random_float_range(0.0f, 0.2f);
+            position.f[1] = hero->motion.pos[1] + vector.f[0] * 8.0f;
+            position.f[2] = hero->water_surface_z - math_random_float_range(0.0f, 0.2f);
             mode = math_random_int_below(2);
             frames = math_random_int_range(90, 120);
             part_spawn_water_drop(&position, &vector, mode, frames);

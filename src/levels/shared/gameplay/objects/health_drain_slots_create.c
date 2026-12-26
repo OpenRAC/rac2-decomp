@@ -1,6 +1,24 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct VaporizerVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s16 unk_18;
+    /* 0x1A */ s16 unk_1A;
+    /* 0x1C */ u8 pad_1C[0x4];
+    /* 0x20 */ s16 unk_20;
+} VaporizerVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ u8 pad_14[0x10];
+    /* 0x24 */ u32 unk_24;
+} GfxDrawVars;
 
 /* A body whose retail bytes address its global through $gp in ordinary flow: the assembler
    only selects that form when the back end emits the .extern size directive, which the
@@ -43,7 +61,7 @@ extern int FastDecTimer(char *a0);
 /* Updates the Vaporizer joint chain each frame: it fires each joint, eases a shared offset back toward zero, and returns 1 when the chain timer has run out. */
 int vaporizer_update_joint_chain(Moby *moby)
 {
-    char *state;
+    VaporizerVars *state;
     char *table;
     char *base;
     char *rec;
@@ -53,10 +71,10 @@ int vaporizer_update_joint_chain(Moby *moby)
     float value;
 
     state = moby->pvars;
-    table = level_get_slot_body(MOBY_CLASS_VAPORIZER, *(short *)(state + 0x1A));
-    index = *(short *)(state + 0x18);
+    table = level_get_slot_body(MOBY_CLASS_VAPORIZER, state->unk_1A);
+    index = state->unk_18;
     base = *(char **)(table + index * 4);
-    count = *(short *)(state + 0x20);
+    count = state->unk_20;
     if (count > 0) {
         rec = base;
         do {
@@ -76,7 +94,7 @@ int vaporizer_update_joint_chain(Moby *moby)
     if (g_vaporizer_chain_phase <= -4.0f) {
         g_vaporizer_chain_phase = g_vaporizer_chain_phase + 4.0f;
     }
-    return FastDecTimer(state + 0x22) == 0;
+    return FastDecTimer((char *)state + 0x22) == 0;
 }
 
 /* func_L00_003EFA98 and func_L00_003EFD00: two 64-face quad renderers. Each builds a textured
@@ -118,7 +136,7 @@ void gfx_draw_quad_sphere_large(Moby *object)
     RenderPacket packet;
     Vector matrix[3];
     Vector offset;
-    char *state = object->pvars;
+    GfxDrawVars *state = object->pvars;
     Vector *origin;
     float *u_base, *v_base;
     int face, corner;
@@ -139,10 +157,10 @@ void gfx_draw_quad_sphere_large(Moby *object)
     vec_clear_128(&matrix[0]);
     vec_clear_128(&matrix[1]);
     vec_clear_128(&matrix[2]);
-    matrix[0].v[0] = *(float *)(state + 0x10) + *(float *)(state + 0x10);
-    matrix[1].v[1] = *(float *)(state + 0x10) + *(float *)(state + 0x10);
-    matrix[2].v[2] = *(float *)(state + 0x10) * quarter;
-    color = g_sphere_quad_base_color + (*(unsigned int *)(state + 0x24) << 24);
+    matrix[0].v[0] = state->unk_10 + state->unk_10;
+    matrix[1].v[1] = state->unk_10 + state->unk_10;
+    matrix[2].v[2] = state->unk_10 * quarter;
+    color = g_sphere_quad_base_color + (state->unk_24 << 24);
     packet.color[3] = color;
     packet.color[2] = color;
     packet.color[1] = color;
@@ -175,7 +193,7 @@ void gfx_draw_quad_sphere_small(Moby *object)
     RenderPacket packet;
     Vector matrix[3];
     Vector offset;
-    char *state = object->pvars;
+    GfxDrawVars *state = object->pvars;
     Vector *origin;
     float *u_base, *v_base;
     int face, corner;
@@ -194,10 +212,10 @@ void gfx_draw_quad_sphere_small(Moby *object)
     vec_clear_128(&matrix[0]);
     vec_clear_128(&matrix[1]);
     vec_clear_128(&matrix[2]);
-    matrix[0].v[0] = *(float *)(state + 0x10);
-    matrix[1].v[1] = *(float *)(state + 0x10);
-    matrix[2].v[2] = *(float *)(state + 0x10) * 0.125f;
-    color = g_sphere_quad_base_color + (*(unsigned int *)(state + 0x24) << 24);
+    matrix[0].v[0] = state->unk_10;
+    matrix[1].v[1] = state->unk_10;
+    matrix[2].v[2] = state->unk_10 * 0.125f;
+    color = g_sphere_quad_base_color + (state->unk_24 << 24);
     packet.color[3] = color;
     packet.color[2] = color;
     packet.color[1] = color;
@@ -252,19 +270,19 @@ typedef struct {
 /* Adds one new joint to the Vaporizer chain at the given position with random-looking angle and speed values. */
 void vaporizer_add_chain_joint(Moby *object, char *position)
 {
-    char *state = object->pvars;
-    char **table = (char **)level_get_slot_body(0xc04, *(short *)(state + 0x1a));
-    short index = *(short *)(state + 0x20);
+    VaporizerVars *state = object->pvars;
+    char **table = (char **)level_get_slot_body(0xc04, state->unk_1A);
+    short index = state->unk_20;
     char **entry;
     int offset = index * 0x30;
-    entry = (char **)((*(short *)(state + 0x18) << 2) + (int)table);
+    entry = (char **)((state->unk_18 << 2) + (int)table);
     qcopy(((L00Joint *)(offset + (int)*entry))->position, position);
     ((L00Joint *)(offset + (int)*entry))->angle = math_wrap_angle_to_pi(IntToFloat(index) * 0.017453294f * g_vaporizer_joint_angle_step);
     ((L00Joint *)(offset + (int)*entry))->f28 = math_random_float_range(g_vaporizer_joint_angle_min, g_vaporizer_joint_angle_max) * 0.017453294f;
     ((L00Joint *)(offset + (int)*entry))->length = g_vaporizer_joint_length;
     ((L00Joint *)(offset + (int)*entry))->f2c = math_random_signed_float_range(g_vaporizer_joint_spin_min, g_vaporizer_joint_spin_max) * 0.016666668f;
     vaporizer_set_chain_joint_offset(*entry, index);
-    (*(unsigned short *)(state + 0x20))++;
+    ((unsigned short)state->unk_20)++;
 }
 
 /* BEGIN v2340 func_L00_003F0CC8 */
@@ -291,8 +309,6 @@ typedef struct {
     int flags;
     Vector position;
 } Light;
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; char *ptr[0x980]; QuadWord q[0x260]; } Hero;
-extern u8 g_hero_state[];
 extern Vector g_camera_l00_position, g_hero_l00_position;
 extern float g_lightning_burst_angles[137][2];
 extern char *g_area_hit_targets[];
@@ -342,7 +358,7 @@ void hero_lightning_burst_update(Moby *object)
     int count, remaining, i;
     float progress, first_angle, second_angle;
 
-    qcopy(object->position, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10);
+    qcopy(object->position, g_hero.moby->position);
     switch (object->state) {
     case 0:
         object->state = 1;
@@ -362,8 +378,8 @@ void hero_lightning_burst_update(Moby *object)
             first_angle = math_random_angle();
             second_angle = math_random_angle();
             vec_build_spherical_offset(point.v, state->radius, first_angle, second_angle);
-            FastVecAdd(&point, &point, (Vector *)&((Hero *)g_hero_state)->b[0xE0]);
-            if (CollLine((Vector *)&((Hero *)g_hero_state)->b[0xE0], &point, 0, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0) != 0)
+            FastVecAdd(&point, &point, (Vector *)g_hero.motion.body_center);
+            if (CollLine((Vector *)g_hero.motion.body_center, &point, 0, g_hero.moby, 0) != 0)
                 qcopy(&point, &g_hero_l00_position);
             part_claim_lightning_bolt(object, &point, 10);
         }
@@ -372,16 +388,16 @@ void hero_lightning_burst_update(Moby *object)
         if (fast_dec_word_timer(&state->timer) != 0) {
             state->timer = 120;
             object->state = 3;
-            count = coll_process_hit((Vector *)&((Hero *)g_hero_state)->b[0xE0], 0, object, 0, 15.0f);
+            count = coll_process_hit((Vector *)g_hero.motion.body_center, 0, object, 0, 15.0f);
             if (count > 0) {
                 hit = g_area_hit_targets;
                 remaining = count;
                 do {
                     req = &request;
                     if ((*(unsigned long long *)(*hit + 0x30) & 0x500000000000ULL) != 0 &&
-                        *hit != ((Hero *)g_hero_state)->ptr[0x2290 / 4] && *(short *)(*hit + 0xaa) != 0xce7 /* moby class 3303 */ &&
+                        *hit != g_hero.moby && *(short *)(*hit + 0xaa) != 0xce7 /* moby class 3303 */ &&
                         *(short *)(*hit + 0xaa) != MOBY_CLASS_SPACE_TOURIST) {
-                        FastVecSub(&point, (Vector *)(*hit + 0x10), (Vector *)&((Hero *)g_hero_state)->b[0xE0]);
+                        FastVecSub(&point, (Vector *)(*hit + 0x10), (Vector *)g_hero.motion.body_center);
                         vec_scale_to_length(&point, &point, 1.0f);
                         /* The incoming request impulse is not initialized in retail. */
                         vec_scale_to_length(&req->impulse, &req->impulse, 1.0f);
@@ -431,7 +447,7 @@ void hero_lightning_burst_update(Moby *object)
         *(float *)(state->first + 0xc0) *= 0.5f;
         *(float *)(state->first + 0xd4) *= 0.5f;
         *(float *)(state->first + 0xe8) = progress * 1.5f;
-        qcopy(state->first + 0x10, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10);
+        qcopy(state->first + 0x10, g_hero.moby->position);
     }
     if (state->second != 0) {
         **(int **)(state->second + 0x68) = FloatToInt(progress * 32.0f);
@@ -439,12 +455,12 @@ void hero_lightning_burst_update(Moby *object)
         satellite = state->second;
         euler_rotation_basis((Vector *)(satellite + 0xc0), (Vector *)(satellite + 0xf0));
         *(float *)(state->second + 0xe8) = progress;
-        qcopy(state->second + 0x10, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10);
+        qcopy(state->second + 0x10, g_hero.moby->position);
     }
     if (state->light != -1) {
         light = &g_light_table[state->light];
-        vec_scale_to_length(&point, (Vector *)&((Hero *)g_hero_state)->b[0x2A0], 0.5f);
-        FastVecAdd(&light->position, (Vector *)(((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10), &point);
+        vec_scale_to_length(&point, (Vector *)g_hero.ground_normal, 0.5f);
+        FastVecAdd(&light->position, (Vector *)g_hero.moby->position, &point);
         FastVecSub(&point, &g_camera_l00_position, &light->position);
         vec_scale_to_length(&point, &point, 0.15f);
         FastVecAdd(&light->position, &light->position, &point);

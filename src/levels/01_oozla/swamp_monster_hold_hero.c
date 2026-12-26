@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-extern char g_hero_state[], g_str_swamp_monster_hold_debug[];
+extern char g_str_swamp_monster_hold_debug[];
 extern int g_oozla_intro_stage[] __attribute__((sda));
 extern void set_hero_animation(int, int, float);
 extern s32 SetHeroMoveState(int, int);
@@ -12,7 +13,7 @@ extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 /* Holds the player in the monster's grip, pulling him to the monster's hand and stopping him moving. */
 void swamp_monster_hold_hero(Moby *moby)
 {
-    char *hero = g_hero_state;
+    Hero *hero = &g_hero;
     struct SwampMonsterGripPoint {
         float x;
         float y;
@@ -21,26 +22,26 @@ void swamp_monster_hold_hero(Moby *moby)
     float offset[4];
     int saved_flag;
 
-    if (*(int *)(hero + 0x2294) != 0x6F) {
-        saved_flag = *(unsigned char *)(hero + 0x22B5) != 0;
+    if (hero->state.current != HERO_STATE_STAND_STILL) {
+        saved_flag = hero->hide_hero != 0;
         moby->collision = 0;
         SetHeroMoveState(0x6F, 1);
         set_hero_animation(10, 0, 10.0f);
         STUB_printf(g_str_swamp_monster_hold_debug, g_oozla_intro_stage[0]);
-        *(unsigned char *)(hero + 0x22B5) = saved_flag;
+        hero->hide_hero = saved_flag;
     }
-    *(unsigned short *)(hero + 0x1F0) = 2;
+    hero->collision_off_frames = 2;
     moby_transform_joint_to_world(moby, 10, &joint_position);
     joint_position.z = joint_position.z - 1.0f;
-    FastVecSub(offset, &joint_position, hero + 0x80);
+    FastVecSub(offset, &joint_position, hero->motion.pos);
     vec_clamp_length(offset, 0.06666667f);
-    FastVecAdd(hero + 0x80, hero + 0x80, offset);
-    vec_clear_128(hero + 0xF0);
-    vec_clear_128(hero + 0x110);
-    vec_clear_128(hero + 0x120);
-    vec_clear_128(hero + 0x130);
-    *(unsigned char *)(hero + 0x149B) = 0;
-    *(unsigned char *)(hero + 0x1496) = 0;
-    *(int *)(hero + 0x1B8) = 0;
-    *(int *)(hero + 0x18C0) = 0;
+    FastVecAdd(hero->motion.pos, hero->motion.pos, offset);
+    vec_clear_128(hero->motion.velocity);
+    vec_clear_128(hero->motion.displacement);
+    vec_clear_128(hero->motion.resolved_velocity);
+    vec_clear_128(hero->motion.resolved_velocity_z);
+    hero->on_deadly_ground = 0;
+    hero->on_quicksand = 0;
+    hero->state_timer = 0;
+    hero->sink_jump_count = 0;
 }

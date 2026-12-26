@@ -1,5 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusPlatformVars {
+    /* 0x00 */ u8 pad_00[0x88];
+    /* 0x88 */ f32 unk_88;
+    /* 0x8C */ u8 pad_8C[0x50];
+    /* 0xDC */ s32 unk_DC;
+    /* 0xE0 */ s32 unk_E0;
+} SiberiusPlatformVars;
+
 extern void func_3109C8(u8 *, int, int);
 
 extern float g_platform_scale_factor __attribute__((sda));
@@ -20,20 +30,20 @@ extern void func_317618(void *, void *, void *, void *);
 void platform_update(Moby *moby)
 {
     float pos[4], old[4], delta[4];
-    u8 *vars = moby->pvars;
+    SiberiusPlatformVars *vars = moby->pvars;
     float phase;
     qcopy(pos, moby->position);
     qcopy(old, moby->rot);
-    moby->scale = *(float *)(moby->pclass + 0x24) * g_platform_scale_factor;
+    moby->scale = moby->pclass->scale * g_platform_scale_factor;
     switch (moby->state) {
     case 0:
-        moby->flags |= 0x1000;
-        *(float *)(vars + 0x88) = 9.0f;
-        *(int *)(vars + 0xDC) |= 1;
+        moby->flags |= MOBY_IS_TARGET;
+        vars->unk_88 = 9.0f;
+        vars->unk_DC |= 1;
         func_3109C8(moby, 1, -1);
         break;
     case 1:
-        func_31B828(moby, g_platform_motion_param, vars + 0x50, g_platform_height_tolerance, g_platform_motion_param_b, *(int *)(vars + 0xE0));
+        func_31B828(moby, g_platform_motion_param, (u8 *)vars + 0x50, g_platform_height_tolerance, g_platform_motion_param_b, vars->unk_E0);
         lift_keep_height(moby);
         break;
     }
@@ -45,5 +55,5 @@ void platform_update(Moby *moby)
         moby->glow_color = func_31C970(g_platform_wave_param_a, g_platform_wave_param_b, phase - 3.1415927f);
     }
     func_2E4340(delta, moby->position, pos);
-    func_317618(vars + 0xA0, delta, old, moby->rot);
+    func_317618((u8 *)vars + 0xA0, delta, old, moby->rot);
 }

@@ -2,6 +2,15 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RockProjectileVars {
+    /* 0x00 */ u8 pad_00[0x24C];
+    /* 0x24C */ void *unk_24C;
+    /* 0x250 */ u8 pad_250[0x14];
+    /* 0x264 */ f32 unk_264;
+} RockProjectileVars;
+
 typedef int BossQuadword __attribute__((mode(TI)));
 extern u8 *g_beam_definition_table;
 extern float g_camera_l16_position[4];
@@ -29,7 +38,7 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
 {
     float position[4] __attribute__((aligned(16)));
     float target[4] __attribute__((aligned(16)));
-    u8 *state = moby->pvars;
+    RockProjectileVars *state = moby->pvars;
     Moby *object = CreateMoby(0x9b0);
     u8 *motion;
     float angle;
@@ -40,12 +49,12 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
         if (aimed) {
             *(BossQuadword *)object->position = *(BossQuadword *)g_camera_l16_position;
             object->position[2] += 20.0f;
-            angle = FastAddRotations(fast_arc_tan(*(float *)(*(u8 **)(state + 0x24c) + 0x10) - object->position[0], *(float *)(*(u8 **)(state + 0x24c) + 0x14) - object->position[1]), 1.5707964f);
+            angle = FastAddRotations(fast_arc_tan(*(float *)(((u8 *)state->unk_24C) + 0x10) - object->position[0], *(float *)(((u8 *)state->unk_24C) + 0x14) - object->position[1]), 1.5707964f);
             position[0] = FastCos(angle) * g_snivelak_rock_spawn_radius;
             position[1] = FastSin(angle) * g_snivelak_rock_spawn_radius;
             position[2] = 0.0f;
             FastVecAdd(position, position, moby->position);
-            position[2] = *(float *)(state + 0x264) + g_snivelak_rock_spawn_height;
+            position[2] = state->unk_264 + g_snivelak_rock_spawn_height;
             *(BossQuadword *)(motion + 0x10) = *(BossQuadword *)position;
             FastVecSub(target, position, object->position);
             FastVecScale(motion, target, 1.0f / g_snivelak_rock_flight_time);

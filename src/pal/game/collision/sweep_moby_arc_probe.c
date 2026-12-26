@@ -2,6 +2,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SweepMobyArcProbeVars {
+    /* 0x00 */ u8 pad_00[0x58];
+    /* 0x58 */ f32 radius;
+    /* 0x5C */ u8 pad_5C[0x4];
+    /* 0x60 */ s32 unk_60;
+} SweepMobyArcProbeVars;
+
 /* func_PAL_00331CF0, the PAL copy of func_00330150: the same C without the
    copy of the settings record, where the state word's 10 becomes 8. It reads two
    small-data constants $gp-relative, so it needs -G8. */
@@ -52,7 +60,7 @@ void SweepMobyArcProbe_pal(Moby *object)
 {
     float base[4], sum[4], axis[4], first[4], rotated[4], temporary[4], inverse[4];
     float endpoint[4], opposite[4], normal[4], correction[4];
-    char *state = object->pvars;
+    SweepMobyArcProbeVars *state = object->pvars;
     int negative, hits, i, hit, last;
     float angle, sine, cosine;
     float speed, threshold, radius, zero, lift, drop;
@@ -63,7 +71,7 @@ void SweepMobyArcProbe_pal(Moby *object)
     float ratio;
     int type;
 
-    speed = math_fabs(*(float *)(state + 0x58));
+    speed = math_fabs(state->radius);
     threshold = 0.0001f;
     if (speed < threshold) return;
     {
@@ -72,7 +80,7 @@ void SweepMobyArcProbe_pal(Moby *object)
 
         negative = 1;
         self = moby;
-        radius = *(float *)(state + 0x58);
+        radius = state->radius;
         zero = 0.0f;
         if (!(radius <= zero)) negative = 0;
         vec_clear_128(sum);
@@ -128,7 +136,7 @@ void SweepMobyArcProbe_pal(Moby *object)
                     type = *(short *)(info + 0x46);
                     if (type == 5) {
                         self->state = 9;
-                        *(int *)(state + 0x60) = 8;
+                        state->unk_60 = 8;
                     }
                 }
             }

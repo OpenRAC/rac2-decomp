@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/extermibot.h"
 extern void moby_copy_joint_transform_to_object(void *,void *,int,int);
 extern void func_002A05A8(void *);
 extern void func_002A0F48(void *);
@@ -22,45 +23,45 @@ extern void value_set_and_smooth(void *,float *,float,int,int);
 void extermibot_update_parts(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));
-    unsigned char *state=object->pvars;
+    ExtermibotVars *state=object->pvars;
     if(object->state_time<0xFFFF)
         ++object->state_time;
-    if(*(short *)(state+0x804)<0x7FFF)
-        ++*(unsigned short *)(state+0x804);
-    if(*(void **)(state+0x7C0)) {
+    if(state->unk_804<0x7FFF)
+        ++(unsigned short)state->unk_804;
+    if(state->target_7C0) {
         moby_transform_joint_to_world(object,0,position);
         {
-            unsigned char *child=*(unsigned char **)(state+0x7C0);
+            unsigned char *child=state->target_7C0;
             qcopy(child+0x10,position);
             *(float *)(child+0x48)=object->anim_speed;
         }
-        if(*(void **)(state+0x7C8))
-            moby_copy_joint_transform_to_object(*(void **)(state+0x7C0),*(void **)(state+0x7C8),2,0);
-        if(*(void **)(state+0x7C4)) {
-            *(float *)(*(unsigned char **)(state+0x7C4)+0x48)=object->anim_speed;
-            moby_transform_joint_to_world(*(void **)(state+0x7C0),0,position);
+        if(state->unk_7C8)
+            moby_copy_joint_transform_to_object(state->target_7C0,state->unk_7C8,2,0);
+        if(state->unk_7C4) {
+            *(float *)(((unsigned char *)state->unk_7C4)+0x48)=object->anim_speed;
+            moby_transform_joint_to_world(state->target_7C0,0,position);
             {
-                unsigned char *child=*(unsigned char **)(state+0x7C4);
+                unsigned char *child=state->unk_7C4;
                 qcopy(child+0x10,position);
-                qcopy(child+0xF0,*(unsigned char **)(state+0x7C0)+0xF0);
+                qcopy(child+0xF0,((unsigned char *)state->target_7C0)+0xF0);
                 func_002A05A8(child);
             }
-            func_002A0F48(*(void **)(state+0x7C4));
+            func_002A0F48(state->unk_7C4);
             {
-                unsigned char *child=*(unsigned char **)(state+0x7C4);
+                unsigned char *child=state->unk_7C4;
                 euler_rotation_basis(child+0xC0,child+0xF0);
             }
-            func_002A10E8(*(void **)(state+0x7C4));
+            func_002A10E8(state->unk_7C4);
         }
     }
-    if(object && object->state!=0xFE && object->state!=0xFD && object->state>=2) {
-        if(*(short *)(state+0x7FC)==0 && *(void **)(state+0x7C8)) {
+    if(object && object->state!=MOBY_FREE && object->state!=MOBY_DELETED && object->state>=2) {
+        if(state->unk_7FC==0 && state->unk_7C8) {
             extermibot_beam_update(object);
             gfx_add_draw_callback_third(DrawPairedBranchingRibbonEffects,object);
         }
         if(object->in_view)
             gfx_add_draw_callback_third(extermibot_update_linked_parts,object);
-        if(!*(void **)(state+0x7C0)) {
+        if(!state->target_7C0) {
             moby_transform_joint_to_world(object,0,position);
             if(math_random_int_below(20)==0)
                 part_spawn_small_spark_smoke(position,math_random_int_range(10,15));
@@ -72,9 +73,9 @@ void extermibot_update_parts(Moby *object)
         object->shadow_range=22;
     }
     {
-        void *child=*(void **)(state+0x7C4);
-        *(short *)(state+0x808)=0;
+        void *child=state->unk_7C4;
+        state->unk_808=0;
         if(child)
-            value_set_and_smooth(child,(float *)(state+0x810),2.5f,5,1);
+            value_set_and_smooth(child,(float *)((unsigned char *)state+0x810),2.5f,5,1);
     }
 }

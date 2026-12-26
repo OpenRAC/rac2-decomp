@@ -25,6 +25,7 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/joba_drone.h"
 
 typedef struct { f32 x, y, z; } V3;
 typedef struct { f32 x, y, z, w; } V4;
@@ -49,7 +50,7 @@ extern void ref_L11_0043A810_14(s32, void *, f32);
 /* Turns the drone's head to aim at the hero, with a small left-right sway while it fires. */
 void drone_aim_head_at_hero(Moby *moby) {
     Fr fr;
-    s8 *vars;
+    JobaDroneVars *vars;
     s8 *aim_target;
     f32 distance;
     f32 pitch, heading_to_hero, turned_heading, smoothed_heading, sway_step, new_sway, sway_limit, sway;
@@ -57,7 +58,7 @@ void drone_aim_head_at_hero(Moby *moby) {
 
     vars = moby->pvars;
     ref_L11_0043A810_12(moby, 3, fr.b00);
-    aim_target = vars + 0x50;
+    aim_target = &vars->unk_50;
     ref_L11_0043A810_06(&fr.v10.x, (s32)aim_target, fr.b00);
     distance = ref_L11_0043A810_07((s32)aim_target, fr.b00);
     ref_L11_0043A810_05(&fr.v20);
@@ -69,7 +70,7 @@ void drone_aim_head_at_hero(Moby *moby) {
         fr.v20.y = g_drone_head_pitch_min;
     }
     ref_L11_0043A810_13(&fr.v30, &fr.v20);
-    ref_L11_0043A810_14((s32)(vars + 0x270), &fr.v30, g_drone_head_blend_rate);
+    ref_L11_0043A810_14((s32)((s8 *)vars + 0x270), &fr.v30, g_drone_head_blend_rate);
     ref_L11_0043A810_05(&fr.v20);
     heading_to_hero = ref_L11_0043A810_08(fr.v10.x, fr.v10.y);
     fr.v20.z = heading_to_hero;
@@ -77,21 +78,21 @@ void drone_aim_head_at_hero(Moby *moby) {
     fr.v20.z = turned_heading;
     smoothed_heading = ref_L11_0043A810_11(turned_heading);
     fr.v20.z = smoothed_heading;
-    fr.v20.z = smoothed_heading + *(f32 *)(vars + 0x2DC);
-    sway_step = *(f32 *)(vars + 0x2E0) * 0.00029088825f;
-    sway_direction = *(s16 *)(vars + 0x2EE);
-    sway = *(f32 *)(vars + 0x2DC);
+    fr.v20.z = smoothed_heading + vars->sway;
+    sway_step = vars->sway_step * 0.00029088825f;
+    sway_direction = vars->unk_2EE;
+    sway = vars->sway;
     if (sway_direction == 0) {
         new_sway = sway - sway_step;
     } else {
         new_sway = sway + sway_step;
     }
     sway_limit = g_drone_head_sway_limit;
-    *(f32 *)(vars + 0x2DC) = new_sway;
+    vars->sway = new_sway;
     if ((sway_limit < new_sway) || (sway_limit = -sway_limit, (new_sway < sway_limit))) {
-        *(f32 *)(vars + 0x2DC) = sway_limit;
-        *(s16 *)(vars + 0x2EE) = (s16)((u16)*(s16 *)(vars + 0x2EE) ^ 1);
+        vars->sway = sway_limit;
+        vars->unk_2EE = (s16)((u16)vars->unk_2EE ^ 1);
     }
     ref_L11_0043A810_13(&fr.v30, &fr.v20);
-    ref_L11_0043A810_09(vars + 0x230, vars + 0x230, &fr.v30, 0.0625f);
+    ref_L11_0043A810_09((s8 *)vars + 0x230, (s8 *)vars + 0x230, &fr.v30, 0.0625f);
 }

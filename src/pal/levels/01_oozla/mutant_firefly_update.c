@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L01_003C2688, the PAL copy of func_L01_003BEA08: the same C, where the timers drawn from func_00310528
    take the 50 Hz scale (all but state 1's, whose range is level data), fixed timers and limits shrink by the same
    5/6, and per-frame rates rise to match. */
 
 typedef int TI128 __attribute__((mode(TI)));
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; f32 f[0x980]; void *ptr[0x980]; } Hero;
 
-extern char g_hero_state[];
 extern s32 g_firefly_random_min __attribute__((sda));
 extern s32 g_firefly_random_max __attribute__((sda));
 extern s32 g_hero_l01_control_mode __attribute__((sda));
@@ -66,7 +65,7 @@ void mutant_firefly_update_pal(Moby *moby)
     s32 is_near;
 
     data = moby->pvars;
-    if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x6F) {
+    if (g_hero.state.current == HERO_STATE_STAND_STILL) {
         if (*(s16 *)(data + 0x202) != -1) {
             *(s32 *)(data + 0x204) = 0;
             func_002F2A30(*(s16 *)(data + 0x202));
@@ -77,11 +76,11 @@ void mutant_firefly_update_pal(Moby *moby)
             *(s32 *)(data + 0x290) = 0;
         }
         moby->in_view = 0;
-        moby->flags |= 1;
+        moby->flags |= MOBY_HIDDEN;
         return;
     }
-    if ((moby->flags & 1) && *(s16 *)(data + 0x202) == -1) {
-        moby->flags &= 0xFFFE;
+    if ((moby->flags & MOBY_HIDDEN) && *(s16 *)(data + 0x202) == -1) {
+        moby->flags &= ~MOBY_HIDDEN;
         moby->in_view = 1;
     }
     if (moby->state != 0) {
@@ -138,7 +137,7 @@ void mutant_firefly_update_pal(Moby *moby)
         if (func_002E33E0(moby->position[2] - target_height) < 0.2f) {
             switch (moby->behavior) {
             case 0:
-                moby->flags |= 0x1000;
+                moby->flags |= MOBY_IS_TARGET;
                 if (moby->next_seq != 3) {
                     func_00310138(moby, 3, 0, 3);
                 }
@@ -146,7 +145,7 @@ void mutant_firefly_update_pal(Moby *moby)
                 func_00310418(moby, 5, -1);
                 break;
             case 1:
-                moby->flags &= 0xEFFF;
+                moby->flags &= ~MOBY_IS_TARGET;
                 if (moby->next_seq != 1) {
                     func_00310138(moby, 1, 0, 3);
                 }
@@ -294,9 +293,9 @@ void mutant_firefly_update_pal(Moby *moby)
         }
         *(f32 *)(data + 0x22C) = *(f32 *)(data + 0x20C);
         *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
-        if (*(s32 *)(data + 0x114) == 0 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x31 ||
-            ((Hero *)g_hero_state)->i[0x229C / 4] == 0x11 || ((Hero *)g_hero_state)->i[0x229C / 4] == 0x12 ||
-            g_hero_l01_control_mode == 2 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x6F) {
+        if (*(s32 *)(data + 0x114) == 0 || g_hero.state.current == HERO_STATE_RIDE ||
+            g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE ||
+            g_hero_l01_control_mode == 2 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             *(s32 *)(data + 0x114) = 0;
             if (*(s32 *)(data + 0x238) == 0) {
                 *(f32 *)(data + 0x22C) = 0;
@@ -345,7 +344,7 @@ void mutant_firefly_update_pal(Moby *moby)
                     func_00307390(moby, 1, vec);
                     func_00311EB8(moby, vec, 0x4000001, 0, 1, 0, speed, data[0x34], 1.0f);
                 }
-                if (moby->anim_flags & 2) {
+                if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     *(s32 *)(data + 0x230) = 0x64;
                     *(s32 *)(data + 0x23C) = ((s32)(func_00310528(0xB4, 0x104)) * 5 + 2) / 6;
                     if (moby->next_seq != 1) {
@@ -379,9 +378,9 @@ void mutant_firefly_update_pal(Moby *moby)
         *(f32 *)(data + 0x22C) = 0;
         *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
         is_near = func_003165E8(moby->position, *(s32 *)(data + 0x210), *(s32 *)(data + 0x218), *(s32 *)(data + 0x21C), -1) != 0;
-        if (*(s32 *)(data + 0x114) == 0 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x31 ||
-            ((Hero *)g_hero_state)->i[0x229C / 4] == 0x11 || ((Hero *)g_hero_state)->i[0x229C / 4] == 0x12 ||
-            !is_near || g_hero_l01_control_mode == 2 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x6F) {
+        if (*(s32 *)(data + 0x114) == 0 || g_hero.state.current == HERO_STATE_RIDE ||
+            g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE ||
+            !is_near || g_hero_l01_control_mode == 2 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             if (*(s32 *)(data + 0x238) != 0) {
                 func_003BDBB0(moby);
                 *(s32 *)(data + 0x230) = 0;

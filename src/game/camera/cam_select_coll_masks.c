@@ -1,19 +1,5 @@
+#include "structs/hero.h"
 #include "names.h"
-/* Select camera collision masks from the hero state, location and ground selectors. */
-typedef struct {
-    unsigned char a[0x80];
-    float x, y;
-    unsigned char b[0x2a8];
-    float water;
-    unsigned char c[0x1160];
-    unsigned char flags[9];
-    unsigned char d[0xdf7];
-    int mode;
-    int e;
-    int state;
-}
-HeroView;
-extern HeroView g_hero_state;
 extern char g_camera_follow_state[];
 extern int g_cam_collision_mask_alt __attribute__((section(".sdata")));
 extern int g_cam_collision_mask_saved __attribute__((section(".sdata")));
@@ -22,40 +8,40 @@ extern int g_current_map_index __attribute__((section(".sdata")));
 extern float g_camera_eye_z[];
 /* Chooses which things the camera collides with, based on what the hero is doing. */
 void cam_select_coll_masks(void) {
-    HeroView *hero = &g_hero_state;
+    Hero *hero = &g_hero;
     char *camState = g_camera_follow_state;
     g_cam_collision_mask_alt = 20;
-    if ((unsigned)(hero->state-17)<2 || hero->mode==112) g_cam_collision_mask_alt = 52;
+    if ((unsigned)(hero->state.control_mode-17)<2 || hero->state.current==HERO_STATE_WADE) g_cam_collision_mask_alt = 52;
     {
-        HeroView *heroWater = &g_hero_state;
-        if (heroWater->state!=17 && heroWater->water<g_camera_eye_z[0]) g_cam_collision_mask_alt = 20;
+        Hero *heroWater = &g_hero;
+        if (heroWater->state.control_mode!=HERO_MODE_SWIM && heroWater->water_surface_z<g_camera_eye_z[0]) g_cam_collision_mask_alt = 20;
     }
     if (g_current_map_index==6) {
-        HeroView *heroArea = &g_hero_state;
-        if (heroArea->x>485.7f && heroArea->x<570.7f && heroArea->y>250.0f && heroArea->y<334.5f) g_cam_collision_mask_alt = 52;
+        Hero *heroArea = &g_hero;
+        if (heroArea->motion.pos[0]>485.7f && heroArea->motion.pos[0]<570.7f && heroArea->motion.pos[1]>250.0f && heroArea->motion.pos[1]<334.5f) g_cam_collision_mask_alt = 52;
     }
     g_cam_collision_mask_saved = g_cam_collision_mask_alt;
     g_cam_collision_mask_alt = g_cam_collision_mask_alt|128;
     g_cam_collision_mask = 180;
     {
-        HeroView *heroGround = &g_hero_state;
-        if (((unsigned char *)heroGround)[0x1495]) {
+        Hero *heroGround = &g_hero;
+        if (heroGround->on_burning_ground) {
             *(int *)(camState+0xc0) = 0x100;
             g_cam_collision_mask = 0x1b4;
         }
-        else if (((unsigned char *)heroGround)[0x149b]) {
+        else if (heroGround->on_deadly_ground) {
             *(int *)(camState+0xc0) = 0xb00;
             g_cam_collision_mask = 0xbb4;
         }
-        else if (((unsigned char *)heroGround)[0x1496]) {
+        else if (heroGround->on_quicksand) {
             *(int *)(camState+0xc0) = 0x300;
             g_cam_collision_mask = 0x3b4;
         }
-        else if (((unsigned char *)heroGround)[0x149c]) {
+        else if (heroGround->on_ice_water) {
             *(int *)(camState+0xc0) = 0xd00;
             g_cam_collision_mask = 0xdb4;
         }
-        else if (((unsigned char *)heroGround)[0x1494]) {
+        else if (heroGround->in_water) {
             *(int *)(camState+0xc0) = 0;
             g_cam_collision_mask = 180;
         }

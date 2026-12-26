@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "enums/hero_state.h"
 
 /* func_PAL_L14_0042BC18, the PAL copy of func_L14_004265B8: the same C, where the fade length 0x7D
    becomes 0x68 and both timers take the 50 Hz scale, the fade timer first. */
@@ -47,7 +48,7 @@ extern int g_lift_l14_scene_flag;
 extern char g_lift_module_handler_arg[];
 extern u8 g_moby_group_flags[];
 extern char g_hero_position[];
-extern u8 g_hero_state[];
+extern u8 g_hero[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_player_stats __attribute__((sda));
 extern int g_hero_mode_state __attribute__((sda));
@@ -162,7 +163,7 @@ void lift_scene_update_pal(Moby *moby) {
             hero_reset_carried_objects(0);
             hero_reset_position_and_direction_pal(moby->position, moby->rot, 0, 1);
             moby_activate_group_entities(moby);
-            *(int *)(g_hero_state + 0x24CC) = g_player_stats;
+            *(int *)(g_hero + 0x24CC) = g_player_stats;
             if (g_current_music_id[0] != state->music80)
                 script_queue_keyed_request(state->music80, state->music88);
         }
@@ -203,11 +204,11 @@ void lift_scene_update_pal(Moby *moby) {
             beam->flags = (beam->flags & ~0x41) | 0x1000;
             beam->target = *(int *)(beam->info + 0x10);
             qcopy(&pos, g_platform_projection_table + state->gateCamera * 128 + 0x30);
-            if (g_hero_state[0x22B4] == 1)
+            if (g_hero[0x22B4] == 1)
                 hero_reset_carried_objects(0);
             hero_reset_position_and_direction_pal(&pos, g_platform_projection_table + state->gateCamera * 128 + 0x70, 0, 1);
             lift_set_moving_state(panel);
-            *(int *)(g_hero_state + 0x24CC) = g_player_stats;
+            *(int *)(g_hero + 0x24CC) = g_player_stats;
             if (g_current_music_id[0] != state->music80)
                 script_queue_keyed_request(state->music80, state->music88);
         }
@@ -227,7 +228,7 @@ void lift_scene_update_pal(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             state->fadeTimer = ((s32)(state->fadeLength) * 5 + 2) / 6 * 2;
             state->waitTimer = ((s32)(state->fadeLength) * 5 + 2) / 6;
-            hero_l00_set_move_state_pal(0x6F, 1);
+            hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL, 1);
         }
         if (fast_dec_word_timer(&state->waitTimer))
             moby_set_state(moby, state->nextState, -1);

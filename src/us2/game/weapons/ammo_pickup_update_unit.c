@@ -1,23 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef float VecE[4] __attribute__((aligned(16)));
 extern VecE g_coll_hit_point, g_coll_hit_position;
-typedef struct {
-    u8 pad00[0x80]; VecE position; u8 pad90[0x50]; VecE pickup_target;
-    u8 padF0[0x2290-0xF0]; void *moby;
-    u8 pad2294[0x24A4-0x2294]; f32 reach_distance, reach_height;
-    u8 pad24AC[0x20]; s32 health;
-} AmmoHero;
-extern AmmoHero g_hero_state;
-typedef struct {
-    u8 pad00[0x38]; s16 sound_multiple, sound_single;
-    u8 pad3C[0x8E - 0x3C]; u16 max_ammo; u8 pad90[0x50];
-} AmmoDef;
 extern u8 g_weapon_table[];
 extern u8 g_item_slot_to_record[];
 extern s32 g_item_ammo_counts[];
-extern void *g_hero_moby NOT_SDA;
 extern s32 g_game_time[] __attribute__((sda));
 extern s32 g_ammo_pickup_time[] __attribute__((sda));
 extern s32 D_001B24A8_gp SDATA(D_001B24A8);

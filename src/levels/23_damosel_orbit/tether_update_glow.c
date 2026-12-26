@@ -1,5 +1,29 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselOrbitTetherVars {
+    /* 0x00 */ u8 pad_00[0x2A0];
+    /* 0x2A0 */ s32 unk_2A0;
+    /* 0x2A4 */ u8 pad_2A4[0xCD];
+    /* 0x371 */ u8 unk_371;
+    /* 0x372 */ u8 pad_372[0x3E];
+    /* 0x3B0 */ f32 unk_3B0;
+} DamoselOrbitTetherVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselMobyInitVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+} DamoselMobyInitVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselWeaponGetVars {
+    /* 0x00 */ u8 pad_00[0x324];
+    /* 0x324 */ s16 unk_324;
+} DamoselWeaponGetVars;
 
 extern float g_tether_glow_angle_degrees __attribute__((sda));
 
@@ -17,35 +41,35 @@ extern float func_2F91F0(float, float);
 
 /* Updates the tether glow of an object: starts its effect once, then advances the glow angle each frame. */
 void tether_update_glow(Moby *moby) {
-    char *state = moby->pvars;
+    DamoselOrbitTetherVars *state = moby->pvars;
 
-    if (*(unsigned char *)(state + 0x371) == 0)
-        func_31AF00(*(int *)(state + 0x2A0), 2, state + 0x370);
-    func_2F8EA8(state + 0x380, 2, *(float *)(state + 0x3B0));
-    *(float *)(state + 0x3B0) = func_2F91F0(*(float *)(state + 0x3B0),
+    if (state->unk_371 == 0)
+        func_31AF00(state->unk_2A0, 2, (char *)state + 0x370);
+    func_2F8EA8((char *)state + 0x380, 2, state->unk_3B0);
+    state->unk_3B0 = func_2F91F0(state->unk_3B0,
                                             g_tether_glow_angle_degrees * 0.000290888245f);
 }
 
 /* Starts an object: sets its look and size according to its initial state, then runs the shared setup. */
 void moby_init_look(Moby *moby) {
-    char *state = moby->pvars;
+    DamoselMobyInitVars *state = moby->pvars;
     unsigned char kind = moby->state;
 
     if (kind == 0) {
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         moby->draw_dist = 0xFF;
         moby->update_dist = 0xFF;
-        *(float *)(state + 0x20) = 2000.0f;
-        *(short *)(state + 0x24) = 2000;
+        state->unk_20 = 2000.0f;
+        state->unk_24 = 2000;
         moby->parts_left = 0x3FF;
         func_3242D0(moby, 1, 0);
-        moby->flags |= 0x4000;
+        moby->flags |= MOBY_TAKES_HITS;
     } else if (kind == 1) {
         float f = g_mothership_hit_damage_scale;
 
         if (f != 0.0f) {
-            *(float *)(state + 0x20) = f;
-            *(short *)(state + 0x24) = f;
+            state->unk_20 = f;
+            state->unk_24 = f;
         }
         func_3242D0(moby, 2, 0);
     }
@@ -56,7 +80,6 @@ extern int g_selected_moby;
 
 extern float g_target_point_dot_threshold __attribute__((sda));
 
-extern char g_hero_position[];
 
 extern void FastVecSub(char *out, char *a, char *b);
 
@@ -68,14 +91,14 @@ extern float FastVecDot(char *a, char *b);
    its state set: compares the normalised offset from D_00189EA0 with the vector at +0xC0 of the
    object D_00189EA0 holds at +0x2210, and within the threshold hands back the float at +0x27C */
 int weapon_get_targetable_point(Moby *moby, float *outValue) {
-    char *state = moby->pvars;
+    DamoselWeaponGetVars *state = moby->pvars;
     char dir[16];
 
     if (moby->state == 8 && g_selected_moby == 0 &&
-        moby->in_view != 0 && *(short *)(state + 0x324) != 0) {
-        FastVecSub(dir, moby->position, g_hero_position);
+        moby->in_view != 0 && state->unk_324 != 0) {
+        FastVecSub(dir, moby->position, g_hero.motion.pos);
         vec_scale_to_length(dir, dir, 1.0f);
-        if (FastVecDot(dir, (char *)(*(int *)(g_hero_position + 0x2210) + 0xC0)) <= g_target_point_dot_threshold) {
+        if (FastVecDot(dir, (char *)((int)g_hero.moby + 0xC0)) <= g_target_point_dot_threshold) {
             *outValue = *(float *)(moby->pvars + 0x27C);
             return 1;
         }

@@ -1,11 +1,6 @@
 #include "common.h"
+#include "structs/hero.h"
 
-typedef struct {
- unsigned char pad0[0x1310]; char *p1310, *p1314;
- unsigned char pad1[0x1334-0x1318]; int mode;
- unsigned char pad2[0x229C-0x1338]; int action, state;
-} HeroState;
-extern HeroState g_hero_state;
 
 extern int hero_pick_linked_anim_pair(int, int *, int *);
 
@@ -26,10 +21,10 @@ void hero_sync_linked_object_anims(int seq, int frame, float f12)
     int rate;
     float speed = f12;
 
-    if (g_hero_state.mode != 2)
+    if (g_hero.items[3].state != HERO_ITEM_READY)
         return;
-    upper_obj = g_hero_state.p1310;
-    lower_obj = g_hero_state.p1314;
+    upper_obj = g_hero.items[3].moby;
+    lower_obj = g_hero.items[3].moby2;
     if (upper_obj == 0)
         return;
     if (lower_obj == 0)
@@ -47,7 +42,7 @@ void hero_sync_linked_object_anims(int seq, int frame, float f12)
     flag = 1;
     {
 
-        if (g_hero_state.action == 0) {
+        if (g_hero.state.control_mode == HERO_MODE_IDLE) {
             if (FindSlotTableKey((unsigned char)upper_obj[0x43], &seq) != 0 && seq == 0)
                 flag = 0;
         }
@@ -55,7 +50,7 @@ void hero_sync_linked_object_anims(int seq, int frame, float f12)
             return;
 
         rate = 7;
-        if (g_hero_state.state == 8) {
+        if (g_hero.state.prev == HERO_STATE_PACK_GLIDE) {
             if (hero_slot_item_id(3) == 2)
                 rate = 0x13;
         }

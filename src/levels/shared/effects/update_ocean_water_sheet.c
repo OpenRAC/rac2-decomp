@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_L06_00403130 updates the level's water sheet; RAC1's ocean_pokitaru_update
  * (homing_missile_and_water_sheet.c) is its counterpart. Its draw callback is
@@ -31,16 +32,6 @@ typedef struct {
     OceanVars *vars;       /* 0x68 */
 } OceanMoby;
 
-typedef struct {
-    char pad000[0x80];
-    float position[4];     /* 0x80 */
-    char pad090[0x16E];
-    short waterState;      /* 0x1FE */
-    char pad200[0x2094];
-    int action;            /* 0x2294 */
-    int pad2298;
-    int animation;         /* 0x229C */
-} OceanHero;
 
 typedef struct {
     char pad000[0x140];
@@ -59,7 +50,6 @@ extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern float FastSin(float);
 
-extern OceanHero g_hero_state;
 extern OceanCamera g_camera_state;
 extern int g_water_state_word;
 extern int g_current_map_index __attribute__((sda));
@@ -91,7 +81,7 @@ void UpdateOceanWaterSheet(OceanMoby *moby)
 
     if (g_water_state_word != vars->water_id)
         return;
-    if (g_current_map_index == 13 && g_hero_state.position[2] < 88.0f && g_hero_state.action != 116)
+    if (g_current_map_index == 13 && g_hero.motion.pos[2] < 88.0f && g_hero.state.current != HERO_STATE_FATAL_FALL)
         return;
     if (g_current_map_index == 11 && g_level_trigger_flag != 0)
         return;
@@ -110,26 +100,26 @@ void UpdateOceanWaterSheet(OceanMoby *moby)
         g_water_l06_base_height = vars->level;
         return;
     }
-    if (IsPointInCuboid(g_hero_state.position, vars->outerArea)) {
-        g_hero_state.waterState = 0;
+    if (IsPointInCuboid(&g_hero.motion, vars->outerArea)) {
+        g_hero.dive_lockout = 0;
         return;
     }
-    if (IsPointInCuboid(g_hero_state.position, vars->innerArea) && g_current_map_index != 13 &&
+    if (IsPointInCuboid(&g_hero.motion, vars->innerArea) && g_current_map_index != 13 &&
         (vars->water_id != 0 || g_camera_state.angle > 0.031f || g_camera_state.angle < -1.62f ||
-         (unsigned int)(g_hero_state.animation - 17) < 2)) {
-        g_hero_state.waterState = 0;
+         (unsigned int)(g_hero.state.control_mode - 17) < 2)) {
+        g_hero.dive_lockout = 0;
         return;
     }
-    if (IsPointInCuboid(g_hero_state.position, vars->innerArea)) {
-        g_hero_state.waterState = 0;
+    if (IsPointInCuboid(&g_hero.motion, vars->innerArea)) {
+        g_hero.dive_lockout = 0;
         return;
     }
     scroll_range = vars->scale;
-    if (g_hero_state.action == 28 || g_hero_l06_override_flag != 0) {
+    if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero_l06_override_flag != 0) {
         if (scroll_range > 32.0f)
             scroll_range = 32.0f;
     }
-    g_hero_state.waterState = 2;
+    g_hero.dive_lockout = 2;
     FastVecSub(&camera_motion, &g_camera_state.pos, &g_water_prev_camera_pos);
     qcopy(&g_water_prev_camera_pos, &g_camera_state.pos);
     if (!(g_camera_state.pos.f[2] > vars->limit))

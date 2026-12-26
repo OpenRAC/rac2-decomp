@@ -1,6 +1,24 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/endako_boss.h"
+#include "pvars/rivet_bot.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct EndakoEntityPrepareVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x72];
+    /* 0x98 */ u16 unk_98;
+    /* 0x9A */ u8 pad_9A[0x96];
+    /* 0x130 */ f32 move_speed_130;
+    /* 0x134 */ f32 move_speed_134;
+    /* 0x138 */ f32 turn_speed;
+    /* 0x13C */ u8 pad_13C[0x148];
+    /* 0x284 */ s32 unk_284;
+    /* 0x288 */ u8 pad_288[0xB4];
+    /* 0x33C */ f32 unk_33C;
+} EndakoEntityPrepareVars;
 
 /* These bodies reach D_L03_001B2A1C with `lw $a2,0x3A2C($gp)`, which only a
  * -G8 unit emits; the same symbol is reached with an absolute `lui`/`lw` pair
@@ -50,46 +68,46 @@ extern u8 *g_entity_id_lists[];
  * negative; else the state's own counters do, each one running down as it is
  * used.  Every behaviour sets up its timers and calls. */
 void boss_choose_next_behaviour(Moby *moby) {
-    u8 *vars = moby->pvars;
+    EndakoBossVars *vars = moby->pvars;
     s32 choice;
 
     if (g_endako_boss_forced_behaviour >= 0) {
         choice = g_endako_boss_forced_behaviour;
-    } else if (vars[0x30A] != 0) {
-        vars[0x30A]--;
+    } else if (((u8 *)vars)[0x30A] != 0) {
+        ((u8 *)vars)[0x30A]--;
         choice = 1;
-    } else if (vars[0x309] != 0) {
-        vars[0x309]--;
+    } else if (((u8 *)vars)[0x309] != 0) {
+        ((u8 *)vars)[0x309]--;
         choice = 0;
-    } else if (vars[0x30B] != 0) {
-        vars[0x30B]--;
+    } else if (((u8 *)vars)[0x30B] != 0) {
+        ((u8 *)vars)[0x30B]--;
         choice = 2;
     } else {
-        choice = math_random_int_below(vars[0x308] + 1);
+        choice = math_random_int_below(((u8 *)vars)[0x308] + 1);
     }
 
     switch (choice) {
     case 0:
         moby_set_state(moby, 7, 3);
-        if (vars[0x308] >= 2) {
-            *(float *)(vars + 0x2F8) = 0.6981318f;
-            *(float *)(vars + 0x2FC) = -0.6981318f;
+        if (((u8 *)vars)[0x308] >= 2) {
+            vars->unk_2F8 = 0.6981318f;
+            vars->unk_2FC = -0.6981318f;
         } else if (math_random_int_below(2) != 0) {
-            *(float *)(vars + 0x2F8) = 0.6981318f;
+            vars->unk_2F8 = 0.6981318f;
         } else {
-            *(float *)(vars + 0x2FC) = -0.6981318f;
+            vars->unk_2FC = -0.6981318f;
         }
-        vars[0x30B] = 1;
+        ((u8 *)vars)[0x30B] = 1;
         break;
     case 1:
-        *(u32 *)(vars + 0x2E4) = 300;
+        vars->timer_2E4 = 300;
         moby_set_state(moby, 9, 4);
-        vars[0x309] = math_random_int_below(2) + 1;
+        ((u8 *)vars)[0x309] = math_random_int_below(2) + 1;
         break;
     case 2:
-        *(u32 *)(vars + 0x2E4) = g_endako_boss_initial_timer;
+        vars->timer_2E4 = g_endako_boss_initial_timer;
         moby_set_state(moby, 12, 5);
-        vars[0x309] = 1;
+        ((u8 *)vars)[0x309] = 1;
         break;
     }
 }
@@ -101,7 +119,7 @@ void sweeper_bot_mark_stream(Moby *moby) {
     u8 *id_cursor;
     u8 *moby_table;
 
-    if (moby->group == 0xFF)
+    if (moby->group == MOBY_NO_GROUP)
         return;
     id_list = g_entity_id_lists[moby->group];
     if (id_list == 0)
@@ -125,14 +143,14 @@ void sweeper_bot_mark_stream(Moby *moby) {
 /* Sets the flag at vars+0x336 and sets vars+0x330 to 240, then sets the same flag on every live
    rivet bot in the moby's id list. */
 void rivet_bot_mark_stream(Moby *moby) {
-    u8 *vars = moby->pvars;
+    RivetBotVars *vars = moby->pvars;
     u8 *id_list;
     u8 *id_cursor;
     u8 *moby_table;
 
-    *(short *)(vars + 0x336) = 1;
-    *(short *)(vars + 0x330) = 0xF0;
-    if (moby->group == 0xFF)
+    vars->unk_336 = 1;
+    vars->unk_330 = 0xF0;
+    if (moby->group == MOBY_NO_GROUP)
         return;
     id_list = g_entity_id_lists[moby->group];
     if (id_list == 0)
@@ -221,27 +239,27 @@ void part_fire_blend_particles(Moby *moby) {
 /* If the moby is in state 9, vars+0x284 is not -1 and flag_is_third_pending_set() is false,
    resets its movement values and collision pointer and returns 1; otherwise returns 0. */
 s32 entity_prepare_shot(Moby *moby) {
-    u8 *vars = moby->pvars;
+    EndakoEntityPrepareVars *vars = moby->pvars;
     f32 turn_speed;
     f32 move_speed;
     s32 v0;
 
-    if (*(s32 *)(vars + 0x284) == -1) return 0;
+    if (vars->unk_284 == -1) return 0;
     if (moby->state != 9) return 0;
 
     if (flag_is_third_pending_set() == 0) {
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         move_speed = g_robot_speed_scale * 0.00027777778450399637f;
         turn_speed = g_robot_turn_scale * 0.016666668f;
-        v0 = *(s16 *)(vars + 0x24);
-        *(u16 *)(vars + 0x98) = 0;
-        *(f32 *)(vars + 0x138) = turn_speed;
-        *(f32 *)(vars + 0x33C) = 6.0f;
-        *(f32 *)(vars + 0x134) = move_speed;
-        *(f32 *)(vars + 0x130) = move_speed;
-        *(f32 *)(vars + 0x20) = (f32)v0;
-        moby->hit_slot = 0xFF;
-        moby->collision = *(u32 *)(moby->pclass + 0x10);
+        v0 = vars->unk_24;
+        vars->unk_98 = 0;
+        vars->turn_speed = turn_speed;
+        vars->unk_33C = 6.0f;
+        vars->move_speed_134 = move_speed;
+        vars->move_speed_130 = move_speed;
+        vars->unk_20 = (f32)v0;
+        moby->hit_slot = MOBY_NO_HIT;
+        moby->collision = moby->pclass->collision;
         hero_copy_field_to_moby(moby);
         moby_set_flag_bit(moby, 1);
         return 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 #define B(p,o) (*(u8 *)((char *)(p)+(o)))
 #define F(p,o) (*(float *)((char *)(p)+(o)))
@@ -31,14 +32,9 @@ typedef struct {
     u8 pad24AC[0x20]; int magnetEnabled;
 } BoltHeroMotion;
 typedef struct {
-    float matrix[16], rotation[4];
-    u8 pad50[0x30]; BoltHeroMotion motion;
-} BoltHero;
-typedef struct {
     u8 pad00[0x18]; PickupMoby *surface; u8 pad1C[4];
     float position[4]; u8 pad30[0x10]; float normal[4];
 } BoltCollision;
-extern BoltHero g_hero_state;
 extern BoltCollision g_collision_hit;
 extern char g_render_command_flags[] __attribute__((sda));
 extern char g_moby_group_flags[];
@@ -91,7 +87,6 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
     float matrix[12];
     int x,y,z;
     BoltVars *vars=moby->pVars;
-#define hero D_00189E20
 #define hit D_001BAF80
     switch(moby->state) {
     case 0: {
@@ -149,15 +144,15 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
     }
     case 1: {
         float distance, t;
-        distance=vec_distance_xy(&moby->position[0],&hero.motion.position[0]);
-        if(!vars->activated&&distance<hero.motion.pickupRadius&&math_fabs(moby->position[2]-hero.motion.position[2])<hero.motion.pickupHeight) vars->activated=1;
+        distance=vec_distance_xy(&moby->position[0],g_hero.motion.pos);
+        if(!vars->activated&&distance<g_hero.reach_distance&&math_fabs(moby->position[2]-g_hero.motion.pos[2])<g_hero.reach_height) vars->activated=1;
         vars->velocity[2]-=0.003f;
         FastVecAdd(&moby->position[0],&moby->position[0],&vars->velocity[0]);
         quaternion_to_rotation_basis(&vars->spin[0],scratch.ground.basis);
         multiply_matrix3x3(&moby->orientation[0],scratch.ground.basis,&moby->orientation[0]);
-        if(moby->position[2]<vars->initialHeight-2.0f&&moby->position[2]<hero.motion.position[2]-2.0f) {
+        if(moby->position[2]<vars->initialHeight-2.0f&&moby->position[2]<g_hero.motion.pos[2]-2.0f) {
             t=math_random_float_range(-15.0f,15.0f);
-            pickup_start_fly_to_target(moby,hero.motion.moby,t*0.017453294f,0);
+            pickup_start_fly_to_target(moby,g_hero.moby,t*0.017453294f,0);
             goto sparkle;
         }
         if(coll_test_point(&moby->position[0],0x22,moby,0.25f)) {
@@ -167,12 +162,12 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
             vars->rotation[1]=fast_arc_tan(hit.normal[2],vec_length_xy(&hit.normal[0]));
             FastVecSub(scratch.ground.vector,&moby->position[0],&hit.position[0]);
             reflect_vector(&vars->velocity[0],&vars->velocity[0],scratch.ground.vector);
-            if(hero.motion.magnetEnabled && (vars->activated ||
-            (vec_distance_xy(&moby->position[0],&hero.motion.position[0]) < hero.motion.pickupRadius &&
-            math_fabs(moby->position[2]-hero.motion.position[2]) < hero.motion.pickupHeight) ||
+            if(g_hero.health.hp && (vars->activated ||
+            (vec_distance_xy(&moby->position[0],g_hero.motion.pos) < g_hero.reach_distance &&
+            math_fabs(moby->position[2]-g_hero.motion.pos[2]) < g_hero.reach_height) ||
             GetCollHitMaterial() != -1)) {
                 vec_scale_to_length(&vars->velocity[0],&vars->velocity[0],0.13333334f);
-                pickup_start_fly_to_target(moby,hero.motion.moby,0,0);
+                pickup_start_fly_to_target(moby,g_hero.moby,0,0);
             }
             else if(fast_arc_tan(scratch.ground.vector[2],vec_length_xy(scratch.ground.vector))<0.78539824f&&fast_arc_tan(hit.normal[2],vec_length_xy(&hit.normal[0]))<0.78539824f) {
                 moby->state=2;
@@ -190,8 +185,8 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
     }
     case 2: {
         float distance, r, s;
-        distance=vec_distance_xy(&moby->position[0],&hero.motion.position[0]);
-        if(!vars->activated&&distance<hero.motion.pickupRadius&&math_fabs(moby->position[2]-hero.motion.position[2])<hero.motion.pickupHeight)vars->activated=1;
+        distance=vec_distance_xy(&moby->position[0],g_hero.motion.pos);
+        if(!vars->activated&&distance<g_hero.reach_distance&&math_fabs(moby->position[2]-g_hero.motion.pos[2])<g_hero.reach_height)vars->activated=1;
         bolt_pickup_update_anchor(moby,scratch.ground.other,0);
         scratch.ground.other[2]+=0.25f;
         mat_get_euler_angles(&moby->orientation[0],scratch.ground.vector);
@@ -212,10 +207,10 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
     }
     case 3: {
         int v;
-        BoltHeroMotion *motion = &hero.motion;
+        BoltHeroMotion *motion = (BoltHeroMotion *)&g_hero.motion;
         float distance, s;
         distance=vec_distance_xy(&moby->position[0],motion->position);
-        if(vars->activated || (distance<hero.motion.pickupRadius&&math_fabs(moby->position[2]-hero.motion.position[2])<hero.motion.pickupHeight)) {
+        if(vars->activated || (distance<g_hero.reach_distance&&math_fabs(moby->position[2]-g_hero.motion.pos[2])<g_hero.reach_height)) {
             pickup_start_fly_to_target(moby,motion->moby,0,0);
         }
         else if((u32)D_001B1B60_gp<(u32)moby&&distance>32.0f&&!moby->visible) {
@@ -261,12 +256,12 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
         float t, s;
         v=0;
         if((s16)vars->target->classId==0){
-            FastVecSub(scratch.ground.vector,&moby->position[0],&hero.motion.cameraPosition[0]);
-            transform_vector(scratch.ground.vector,scratch.ground.vector,&hero.rotation[0]);
+            FastVecSub(scratch.ground.vector,&moby->position[0],g_hero.ground_point);
+            transform_vector(scratch.ground.vector,scratch.ground.vector,g_hero.inv_rot_matrix);
             if(scratch.ground.vector[2]<0)v=1;
         }
         if(v){
-            vec_scale_to_length(scratch.ground.vector,&hero.matrix[8],0.13333334f);
+            vec_scale_to_length(scratch.ground.vector,&g_hero.rot_matrix[8],0.13333334f);
             FastVecSub(scratch.ground.other,scratch.ground.vector,&vars->velocity[0]);
             vec_clamp_length(scratch.ground.other,0.013888889f);
             FastVecAdd(&vars->velocity[0],&vars->velocity[0],scratch.ground.other);
@@ -279,19 +274,19 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
             }
             ApproachValue(&vars->acceleration,0.53333336f,t);
         }
-        speed=FastVecLength(&hero.motion.velocity[0]);
+        speed=FastVecLength(g_hero.motion.platform_carry);
         if(speed>0.06666667f){
-            vec_scale_to_length(scratch.ground.vector,&hero.motion.velocity[0],speed-0.06666667f);
+            vec_scale_to_length(scratch.ground.vector,g_hero.motion.platform_carry,speed-0.06666667f);
             FastVecAdd(&moby->position[0],&moby->position[0],scratch.ground.vector);
         }
         quaternion_to_rotation_basis(&vars->spin[0],scratch.attract.basis);
         multiply_matrix3x3(&moby->orientation[0],scratch.attract.basis,&moby->orientation[0]);
         FastVecAdd(&moby->position[0],&moby->position[0],&vars->velocity[0]);
-        if((s16)vars->target->classId==0)FastVecSub(scratch.attract.offset,&hero.motion.boltTarget[0],&moby->position[0]);
+        if((s16)vars->target->classId==0)FastVecSub(scratch.attract.offset,g_hero.motion.body_center,&moby->position[0]);
         else FastVecSub(scratch.attract.offset,vars->target->position,&moby->position[0]);
         if(FastVecLength(scratch.attract.offset)>vars->acceleration) {
             if(vars->angleZ!=0||vars->angleX!=0){
-                matrix_mul_vec3(scratch.attract.offset,scratch.attract.offset,&hero.rotation[0]);
+                matrix_mul_vec3(scratch.attract.offset,scratch.attract.offset,g_hero.inv_rot_matrix);
                 s=fast_arc_tan(scratch.attract.offset[0],scratch.attract.offset[1]);
                 vec_clear_128(scratch.attract.angles);
                 scratch.attract.angles[1]=vars->angleX;
@@ -299,7 +294,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
                 scratch.attract.angles[2]=vars->angleZ;
                 euler_rotation_basis(matrix,scratch.attract.angles);
                 matrix_mul_vec3(scratch.attract.offset,scratch.attract.offset,matrix);
-                matrix_mul_vec3(scratch.attract.offset,scratch.attract.offset,hero.matrix);
+                matrix_mul_vec3(scratch.attract.offset,scratch.attract.offset,(g_hero.rot_matrix));
             }
             vec_scale_to_length(scratch.attract.offset,scratch.attract.offset,vars->acceleration);
             FastVecAdd(&moby->position[0],&moby->position[0],scratch.attract.offset);

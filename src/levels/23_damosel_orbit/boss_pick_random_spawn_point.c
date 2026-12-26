@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -12,7 +13,6 @@ extern char *g_mothership_boss_moby __attribute__((sda));
 
 extern int *g_path_lists[];
 
-extern char g_hero_position[];
 
 extern float fast_vec_dist(char *, char *);
 
@@ -40,7 +40,7 @@ int boss_pick_random_spawn_point(char *outPos, int onlyAllowed, float heightOffs
         list = g_path_lists[*(int *)(slots + (slotIndex << 2))];
         p = (char *)list + 0x10;
         for (j = 0; j < *list; j++) {
-            if (fast_vec_dist(g_hero_position, p) < best) {
+            if (fast_vec_dist(g_hero.motion.pos, p) < best) {
                 found = 1;
                 break;
             }

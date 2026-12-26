@@ -29,14 +29,14 @@ void platform_init(char *moby_arg) {
     *(unsigned char *)(vars + 0x9) = 0;
     *(unsigned char *)(vars + 0x8) = 3;
     *(int *)(vars + 0x10) = 0;
-    moby->flags &= 0xEFFF;
+    moby->flags &= ~MOBY_IS_TARGET;
     moby_set_state((u8 *)moby, 2, -1);
     rotation[1] = 0;
     *(float *)&rotation[1] = g_platform_rotation_speed_degrees * 0.0002908882452175021f;
     rotation[0] = rotation[1];
     euler_rotation_basis((char *)(vars + 0x80), (char *)&rotation[0]);
     seconds = 180.0f / g_platform_rotation_speed_degrees;
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     g_snd_emitter_cooldown = (int)(seconds * 60.0f);
     moby_find_nearby_record(moby);
     moby_update_attached_transforms(moby, vars + 0x30);

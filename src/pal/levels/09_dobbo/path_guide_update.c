@@ -1,20 +1,8 @@
 #include "names.h"
 /* func_PAL_L09_0040E300, the PAL copy of func_L09_00409308: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L09_004091C8 becomes func_PAL_L09_0040E1C0; wrap func_002A7878(1200.0f,2400.0f) (({e}) * 5.0f + 2.0f) * ; wrap func_002A7878(1200.0f,2400.0f) (({e}) * 5.0f + 2.0f) * ; wrap func_002A7878(180.0f,300.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quad_Dobbo __attribute__((mode(TI)));
-typedef struct DobboPlayer {
-    char pad0[0x80];
-    float position[4];
-    char pad90[0x50];
-    float aim[4];
-    char padf0[0x20];
-    float velocity[4];
-    char pad120[0x1710];
-    char *target;
-    char pad1834[0xa60];
-    int mode;
-} DobboPlayer;
-extern DobboPlayer g_hero_state;
 typedef struct DobboAnimation {
     char pad[0x43];
     unsigned char animation;
@@ -76,8 +64,8 @@ void path_guide_update_pal(char *obj)
         break;
     }
     case 2:
-        if (g_hero_state.mode==0x31) {
-            hero_target=g_hero_state.target;
+        if (g_hero.state.current==HERO_STATE_RIDE) {
+            hero_target=g_hero.ship_moby;
             if(hero_target && *(short *)(hero_target+0xaa)==MOBY_CLASS_GLIDER && B(hero_target,0x20)!=0xfe && B(hero_target,0x20)!=0xfd) {
                 B(obj,0x30)=0xff; *(short *)(obj+0x32)=0x3ff; I(vars,0x268)=0;
                 if(((DobboAnimation *)obj)->animation!=4) anim_start_blended_pal(obj,4,0,10);
@@ -92,7 +80,7 @@ void path_guide_update_pal(char *obj)
         } else if(B(obj,0x60)&2) {
             if(((DobboAnimation *)obj)->animation!=0) anim_start_blended_pal(obj,0,0,8);
         }
-        angle=fast_arc_tan(g_hero_state.position[0]-F(obj,0x10),g_hero_state.position[1]-F(obj,0x14));
+        angle=fast_arc_tan(g_hero.motion.pos[0]-F(obj,0x10),g_hero.motion.pos[1]-F(obj,0x14));
         F(obj,0xf8)=FastAddRotations(F(obj,0xf8),fast_subtract_rotations(angle,F(obj,0xf8))*0.01f);
         break;
     case 1: {
@@ -106,7 +94,7 @@ void path_guide_update_pal(char *obj)
         }
         path=*(DobboPath **)(vars+0x26c);
         path_sample_position(path,1,obj+0x10,obj+0xf0,0,F(vars,0x268));
-        distance=fast_vec_dist(obj+0x10,g_hero_state.position);
+        distance=fast_vec_dist(obj+0x10,(&g_hero.motion));
         if(distance<10.0f) F(vars,0x29c)*=1.01f;
         else if(distance>30.0f) F(vars,0x29c)*=0.99f;
         else {
@@ -128,11 +116,11 @@ void path_guide_update_pal(char *obj)
     }
     }
     if(((DobboAnimation *)obj)->animation==0) {
-        if(vec_distance_xy(obj+0x10,g_hero_state.position)<8.0f &&
-           FastDiffRots(F(obj,0xf8),fast_arc_tan(g_hero_state.aim[0]-F(obj,0x10),g_hero_state.aim[1]-F(obj,0x14)))<1.5707965f) {
-            if(FastVecLength(g_hero_state.velocity)>0.01f) I(vars,0x290)=100;
+        if(vec_distance_xy(obj+0x10,(&g_hero.motion))<8.0f &&
+           FastDiffRots(F(obj,0xf8),fast_arc_tan(g_hero.motion.body_center[0]-F(obj,0x10),g_hero.motion.body_center[1]-F(obj,0x14)))<1.5707965f) {
+            if(FastVecLength((g_hero.motion.displacement))>0.01f) I(vars,0x290)=100;
             else fast_dec_word_timer(vars+0x290);
-        } else if(I(vars,0x290)) { I(vars,0x290)=0; qcopy(vars+0x250,g_hero_state.aim); }
+        } else if(I(vars,0x290)) { I(vars,0x290)=0; qcopy(vars+0x250,(g_hero.motion.body_center)); }
         if(fast_dec_word_timer(vars+0x294)) {
             I(vars,0x294)=FloatToInt(((math_random_float_range(180.0f,300.0f)) * 5.0f + 2.0f) * 0.16666667f);
             angle=FastAddRotations(F(obj,0xf8),math_random_float_range(-90.0f,90.0f)*0.017453294f);
@@ -141,7 +129,7 @@ void path_guide_update_pal(char *obj)
             FastVecAdd(vars+0x250,vars+0x250,obj+0x10);
         }
         if (I(vars,0x290))
-            qcopy(&target,g_hero_state.aim);
+            qcopy(&target,(g_hero.motion.body_center));
         else
             qcopy(&target,vars+0x250);
     }

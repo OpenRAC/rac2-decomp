@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern s32 g_saved_float_hold_active __attribute__((sda));
 extern f32 g_saved_float_hold_value __attribute__((sda));
 extern f32 g_saved_hold_float __attribute__((nosda));
@@ -11,7 +12,6 @@ extern f32 g_aim_camera_offset_x __attribute__((sda));
 extern s32 g_aim_camera_offset_y __attribute__((sda));
 extern f32 g_aim_camera_offset_z __attribute__((sda));
 extern u8 *g_camera_l08_state_ptr __attribute__((nosda));
-extern char g_hero_position[] __attribute__((nosda));
 extern void follow_camera_set_distance(s32, f32, f32);
 extern void follow_camera_set_height(f32, f32);
 extern void cam_set_aim_offset_target(f32, s32, f32);
@@ -40,7 +40,7 @@ void cam_update_aim_values_pal(s32 *counter, Moby *moby) {
     follow_camera_set_distance(0, g_aim_camera_distance_near, g_aim_camera_distance_far);
 
     if (*(s32 *)((u8 *)owner + 0xC8) >= 0 &&
-        IsPointInCuboid(g_hero_position, *(s32 *)((u8 *)owner + 0xC8)) != 0) {
+        IsPointInCuboid(&g_hero.motion, *(s32 *)((u8 *)owner + 0xC8)) != 0) {
         cam_set_tuning_value(0.52359885f);
     }
 

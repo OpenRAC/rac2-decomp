@@ -436,7 +436,7 @@
 #define g_reverb_box_data                            D_00189003
 #define g_load_relocate_a                            D_00189E00
 #define g_load_relocate_b                            D_00189E04
-#define g_hero_state                                 D_00189E20
+#define g_hero                                       D_00189E20
 #define g_hero_state_byte_view                       D_00189E20_1
 #define g_hero_state_vectors                         D_00189E20_10
 #define g_hero_state_record                          D_00189E20_11

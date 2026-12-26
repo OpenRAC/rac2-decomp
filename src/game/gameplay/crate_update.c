@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_00310E98: per-frame update of a crate, after RAC1's crate_update
  * (OpenRAC/rac1-decomp, src/overlays/shared/morphoray_chicken_and_drones.c, GPL-3.0).
@@ -80,22 +81,6 @@ struct CrateMoby {
     float up[4];                /* 0xE0 */
 };
 
-/* Prefix of the hero. */
-typedef struct {
-    char pad000[0x26C];
-    CrateMoby *collHitMoby;     /* 0x26C */
-    CrateMoby *f270;            /* 0x270 */
-    char pad274[0x33C - 0x274];
-    CrateMoby *groundMoby;      /* 0x33C */
-    char pad340[0x34E - 0x340];
-    short airFrames;            /* 0x34E */
-    char pad350[0x588 - 0x350];
-    CrateMoby *ledgeMoby;       /* 0x588 */
-    char pad58C[0x2290 - 0x58C];
-    CrateMoby *moby;            /* 0x2290 */
-    char pad2294[0x229C - 0x2294];
-    int f229C;                  /* 0x229C */
-} CrateHero;
 
 typedef struct {
     float position[4];          /* 0x00 */
@@ -108,11 +93,8 @@ typedef struct {
 } __attribute__((aligned(16))) CrateBurst;
 
 extern int g_game_time MACRO_ADDR;   /* the frame counter */
-extern char g_hero_state[];
 extern char g_nearby_mobys[];
-extern int g_hero_mode;
 
-#define HERO ((CrateHero *)D_00189E20)
 
 extern void UpdateCrateStackMotion(CrateMoby *);
 extern CrateHit *moby_get_hit(CrateMoby *, int, int);
@@ -201,10 +183,10 @@ void CrateUpdate(CrateMoby *moby)
             vars->f100 = 0;
         }
         if (moby->oClass == MOBY_CLASS_EXPLOSIVE_CRATE &&
-            (HERO->f270 == moby || HERO->collHitMoby == moby ||
-             (HERO->groundMoby == moby && HERO->airFrames == 0) ||
-             HERO->ledgeMoby == moby || touched)) {
-            if (HERO->f229C == 15) {
+            (g_hero.moby_ahead == moby || g_hero.coll_hit_moby == moby ||
+             (g_hero.ground_moby == moby && g_hero.air_frames == 0) ||
+             g_hero.ledge_moby == moby || touched)) {
+            if (g_hero.state.control_mode == HERO_MODE_GRIND) {
                 DestroyCrate(moby, 1, 0);
                 crate_drop_loot(moby);
                 break;
@@ -257,9 +239,9 @@ void CrateUpdate(CrateMoby *moby)
             burst.f14 = 1;
             coll_process_hit(position, 16, moby, &burst, radius + radius);
             burst.f14 = 0x30000;
-            target = coll_process_hit(position, 16, HERO->moby, 0, radius * 3.0f);
+            target = coll_process_hit(position, 16, g_hero.moby, 0, radius * 3.0f);
             if (target != 0) {
-                moby_queue_knockback_for_nodes(moby, position, g_nearby_mobys, target, HERO->moby, 0x10000, 0, 0x30000, 4.0f, 1.0f, 1.0f);
+                moby_queue_knockback_for_nodes(moby, position, g_nearby_mobys, target, g_hero.moby, 0x10000, 0, 0x30000, 4.0f, 1.0f, 1.0f);
             }
             vars->burstFrame++;
         } else if (vars->respawns != 0) {
@@ -341,7 +323,7 @@ void CrateUpdate(CrateMoby *moby)
         } else {
             moby->color = vars->savedColor;
         }
-        if (moby->command == 1 || g_hero_mode == 22) {
+        if (moby->command == 1 || g_hero.state.control_mode == 22) {
             moby->color = vars->savedColor;
             DestroyCrate(moby, 1, 0);
             crate_drop_loot(moby);

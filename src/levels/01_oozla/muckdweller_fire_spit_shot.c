@@ -1,5 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/muckdweller.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct CollectibleMarkerVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ s32 unk_08;
+} CollectibleMarkerVars;
 
 typedef struct { u8 data[256]; } AttachObject;
 extern AttachObject *g_moby_l01_table __attribute__((sda));
@@ -72,12 +81,12 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     f32 velocity[4] __attribute__((aligned(16)));
     f32 acceleration[4] __attribute__((aligned(16)));
     f32 particlePos[4] __attribute__((aligned(16)));
-    u8 *state = obj->pvars;
+    MuckdwellerVars *state = obj->pvars;
     f32 angle, yaw, distance, height;
     u8 *particle;
 
-    distance = vec_distance_xy(obj->position, *(u8 **)(state + 0x2F0) + 0x10);
-    height = *(f32 *)(*(u8 **)(state + 0x2F0) + 0x18) - obj->position[2];
+    distance = vec_distance_xy(obj->position, ((u8 *)state->target_2F0) + 0x10);
+    height = *(f32 *)(((u8 *)state->target_2F0) + 0x18) - obj->position[2];
     angle = fast_subtract_rotations(fast_arc_tan(distance, height), obj->rot[1]);
     if (angle > 0.3490659f) angle = 0.3490659f;
     else if (angle < -0.3490659f) angle = -0.3490659f;
@@ -90,24 +99,24 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     vec_scale_to_length(tmp, obj->rot_rows[2], 0.3f);
     FastVecAdd(pos, pos, tmp);
 
-    if (*(s16 *)(*(u8 **)(state + 0x2F0) + 0xAA) == 0xB1A) {
-        coll_sweep_from_object(obj, pos, 1.0f, 0x4000001, (f32)state[0x34], 1.0f, 0, 1, 0);
+    if (*(s16 *)(((u8 *)state->target_2F0) + 0xAA) == 0xB1A) {
+        coll_sweep_from_object(obj, pos, 1.0f, 0x4000001, (f32)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
         return;
     }
 
-    particle = *(u8 **)(state + 0x3F0);
+    particle = state->particle;
     if (particle) {
         if (particle[0] == 2 && particle[1] != 0x80) {
             distance = vec_distance_xy(pos, particle + 0x10);
-            if (*(f32 *)(state + 0x3F4) < distance) *(f32 *)(state + 0x3F4) = distance;
+            if (state->distance < distance) state->distance = distance;
         } else {
-            *(u8 **)(state + 0x3F0) = 0;
-            *(f32 *)(state + 0x3F4) = 3.0f;
+            state->particle = 0;
+            state->distance = 3.0f;
         }
-        vec_build_spherical_offset(end, *(f32 *)(state + 0x3F4), yaw, angle);
+        vec_build_spherical_offset(end, state->distance, yaw, angle);
         FastVecAdd(end, end, pos);
-        coll_cast_object_line(obj, pos, end, (f32)state[0x34], 0x4000001, 1.0f, 0, 1, 0);
-        coll_sweep_from_object(obj, end, 0.3f, 0x4000001, (f32)state[0x34], 1.0f, 0, 1, 0);
+        coll_cast_object_line(obj, pos, end, (f32)((u8 *)state)[0x34], 0x4000001, 1.0f, 0, 1, 0);
+        coll_sweep_from_object(obj, end, 0.3f, 0x4000001, (f32)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
     }
     if (skip) return;
 
@@ -141,7 +150,7 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
             spawned = part_spawn_trail(particlePos, velocity, acceleration, color1, color2,
                                     life, size, duration, -1);
             if (spawned) {
-                if (!*(u8 **)(state + 0x3F0)) *(u8 **)(state + 0x3F0) = spawned;
+                if (!state->particle) state->particle = spawned;
                 if (variant) spawned[3] = 0x48;
             }
         }
@@ -293,22 +302,22 @@ extern void value_set_and_smooth(void *, void *, s32, s32, f32);
 void muckdweller_tick_timers(Moby *moby)
 {
     u32 value;
-    u8 *vars = moby->pvars;
+    MuckdwellerVars *vars = moby->pvars;
 
-    gfx_update_color_fade(moby, vars + 0x100);
+    gfx_update_color_fade(moby, (u8 *)vars + 0x100);
     value = moby->state_time;
     if (value <= 0xFFFE) {
         moby->state_time = value + 1;
     }
-    FastDecTimer(vars + 0x3D8);
-    fast_dec_word_timer(vars + 0x404);
-    FastDecTimer(vars + 0x3D6);
-    value = *(s16 *)(vars + 0x3DA);
+    FastDecTimer(&vars->timer_3D8);
+    fast_dec_word_timer(&vars->timer_404);
+    FastDecTimer(&vars->timer_3D6);
+    value = vars->unk_3DA;
     if (value != 0) {
-        *(u16 *)(vars + 0x3D6) = 0x168;
-        *(s16 *)(vars + 0x3DA) = 0;
+        vars->timer_3D6 = 0x168;
+        vars->unk_3DA = 0;
     }
-    value_set_and_smooth(moby, vars + 0x300, 1, 1, 1.8f);
+    value_set_and_smooth(moby, (u8 *)vars + 0x300, 1, 1, 1.8f);
 }
 
 /* func_L01_003E8ED8 is in L01_003E8ED8-g8.c. */
@@ -423,8 +432,6 @@ extern f32 FastAddRotations(f32, f32);
 extern f32 FastSin(f32);
 extern s32 FloatToInt(f32);
 extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
-typedef struct { u8 pad[0x80]; f32 pos[4]; u8 pad90[0x2AC]; u8 *object; s32 active; } PlayerECC;
-extern PlayerECC g_hero_state;
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
@@ -435,18 +442,18 @@ extern LevelSaveState g_level_save_state_backup;
    and plays sound 0x8A1 once. */
 void collectible_marker_update(Moby *obj) {
     f32 pos[4] __attribute__((aligned(16)));
-    u8 *state = obj->pvars;
+    CollectibleMarkerVars *state = obj->pvars;
     f32 dist;
     s32 shade;
     u16 id;
     u32 color;
     if (!state) return;
-    *(f32 *)(state + 4) = FastAddRotations(*(f32 *)(state + 4), 0.10471977293491364f);
+    state->unk_04 = FastAddRotations(state->unk_04, 0.10471977293491364f);
     if (obj->state == 0) {
         moby_transform_joint_to_world(obj, 0, pos);
-        dist = vec_distance_xy(g_hero_state.pos, pos);
-        *(s32 *)(state + 8) = 0;
-        if (g_hero_state.object == obj && g_hero_state.active && dist < 0.5f) {
+        dist = vec_distance_xy(g_hero.motion.pos, pos);
+        state->unk_08 = 0;
+        if (g_hero.ground_moby == obj && g_hero.grounded_frames && dist < 0.5f) {
             u16 objectId;
             objectId = (u16)obj->uid;
             if (objectId & 1) {
@@ -469,15 +476,15 @@ activate:
                 if (*(s32 *)state != -1) g_moby_l01_table[*(s32 *)state].data[0xBC] = 1;
             }
         }
-        shade = FloatToInt((FastSin(*(f32 *)(state + 4)) * 4.0f - 3.0f) * 128.0f);
+        shade = FloatToInt((FastSin(state->unk_04) * 4.0f - 3.0f) * 128.0f);
         if (shade > 128) shade = 128;
         else if (shade < 32) shade = 32;
         color = (shade << 8) | 0x80000000;
         obj->glow_color = (shade << 16) | color | shade;
     } else {
-        if (!*(s32 *)(state + 8)) {
+        if (!state->unk_08) {
             snd_play_from_class_bank(0, 0, obj, 0x8A1);
-            *(s32 *)(state + 8) = 1;
+            state->unk_08 = 1;
         }
         obj->glow_color = 0x80208010;
     }

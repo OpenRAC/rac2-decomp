@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct {
     int id, pad4[4], count, pad18[3], enabled, pad28, pending;
@@ -16,7 +17,6 @@ typedef struct {
     int warmup, delay, first, second, third, fourth, fifth, timeout;
 } State05;
 extern unsigned char g_game_flag_table[];
-extern char g_hero_state[];
 extern unsigned char g_ship_settings_byte_a[] __attribute__((sda)), g_ship_settings_byte_b[] __attribute__((sda)), g_ship_settings_byte_c[] __attribute__((sda));
 extern float g_ship_settings_float_c[] __attribute__((sda)), g_ship_settings_float_a[] __attribute__((sda)), g_ship_settings_float_d[] __attribute__((sda)), g_ship_settings_float_b[] __attribute__((sda));
 extern int g_ship_settings_word[] __attribute__((sda));
@@ -73,7 +73,8 @@ void feltzin_challenge_controller_update_pal(Moby *object)
 {
     State05 *state = object->pvars;
     int one;
-    char *hero_state, *hero_moby;
+    Hero *hero_state;
+    char  *hero_moby;
     switch ((unsigned char)(s8)object->state) {
     case 0:
         object->draw_dist = 0x1FF;
@@ -119,7 +120,7 @@ void feltzin_challenge_controller_update_pal(Moby *object)
         g_feltzin_challenge_param_c[0] = g_game_flag_table[0x64];
         if (!g_feltzin_challenge_data) g_feltzin_no_challenge_flag = 1;
         else g_feltzin_no_challenge_flag = 0;
-        hero_state = g_hero_state;
+        hero_state = &g_hero;
         g_feltzin_record_flag_a[0] = g_ship_settings_byte_a[0];
         g_feltzin_record_flag_b[0] = g_ship_settings_byte_b[0];
         g_feltzin_record_flag_c[0] = g_ship_settings_byte_c[0];
@@ -133,7 +134,7 @@ void feltzin_challenge_controller_update_pal(Moby *object)
         g_feltzin_challenge_state.settings[1] = state->a8;
         g_feltzin_challenge_state.settings[2] = state->aC;
         g_feltzin_challenge_state.settings[3] = state->a10;
-        hero_moby = *(char **)(hero_state + 0x2290);
+        hero_moby = hero_state->moby;
         if (hero_moby)
             *(short *)(hero_moby+0x34) |= 0x41;
         /* fall through */
@@ -147,7 +148,7 @@ void feltzin_challenge_controller_update_pal(Moby *object)
             g_feltzin_frame_counter = 0;
         }
         if (g_feltzin_frame_counter++ < 5 || g_game_mode_a[0] == 2) break;
-        hero_l00_set_move_state_pal(0x31,0);
+        hero_l00_set_move_state_pal(HERO_STATE_RIDE,0);
         if (g_feltzin_needs_reset) {
             hero_set_state_value_c(1);
             g_feltzin_menu_mode = LockedEntryMenuInput_pal();

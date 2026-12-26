@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 extern void ref_L00_00428560_00(char *);
 
@@ -75,7 +77,6 @@ extern float g_hero_linked_object_values __attribute__((sda));
 
 extern char g_hero_linked_object_params[];
 
-extern char g_hero_velocity[];
 
 extern int g_control_mode_option;
 
@@ -106,7 +107,7 @@ extern void weapon_reset_view_state(char *);
 void hero_refresh_linked_object(char *camera)
 {
     char movement[16];
-    char *velocity = g_hero_velocity;
+    char *velocity = g_hero.motion.platform_carry;
     char *self = camera;
     char *extra_movement = g_hero_linked_object_params;
     float rotation_param = (&g_hero_linked_object_values)[g_control_mode_option];

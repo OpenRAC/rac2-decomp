@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* Separate unit for GP-relative tuning and the state-machine jump table.
  * Unsplit GCSE edges share the goal pointer; disabling CSE jump following retains
@@ -53,13 +54,6 @@ struct ActorObject {
     char padFC[4];
 };
 
-typedef struct {
-    char pad00[0x80];
-    float position[4];
-    char pad90[0x249C - 0x90];
-    ActorObject *attackTarget;
-} ActorPlayerBlock;
-extern ActorPlayerBlock g_hero_state;
 extern s32 g_arena_progress_level[] __attribute__((sda));
 extern ActorObject *g_moby_l11_table[] __attribute__((sda));
 extern s32 g_tribe_group_limit[] __attribute__((sda));
@@ -134,9 +128,9 @@ void UpdateJobaCombatActor(ActorObject *actor)
         heading = fast_arc_tan(data->target->pos[0] - actor->pos[0],
                                 data->target->pos[1] - actor->pos[1]);
     } else {
-        *(ActorQuadword *)target = *(ActorQuadword *)g_hero_state.position;
-        heading = fast_arc_tan(g_hero_state.position[0] - actor->pos[0],
-                                g_hero_state.position[1] - actor->pos[1]);
+        *(ActorQuadword *)target = *(ActorQuadword *)&g_hero.motion;
+        heading = fast_arc_tan(g_hero.motion.pos[0] - actor->pos[0],
+                                g_hero.motion.pos[1] - actor->pos[1]);
     }
     delta = FastDiffRots(actor->heading, heading);
     distance = vec_distance_xy(actor->pos, target);
@@ -278,7 +272,7 @@ void UpdateJobaCombatActor(ActorObject *actor)
         moby_transform_joint_to_world(actor, 1, scratch);
         joba_damage_objects_in_radius(actor, (int)scratch, g_fighter_damage_radius, (float)data->contactDamage, 100.0f, g_fighter_damage_param_b,
                           g_fighter_hit_param_b, g_fighter_hit_param_c, g_fighter_hit_param_e);
-        if (g_hero_state.attackTarget == actor) moby_set_state(actor, 10, -1);
+        if (g_hero.damage_source_moby == actor) moby_set_state(actor, 10, -1);
         if (0.38397247f < delta) moby_set_state(actor, 8, -1);
         break;
     case 10:

@@ -2,11 +2,6 @@
 
 #include "common.h"
 #include "structs/moby.h"
-#define W(p, o) (*(int *)((char *)(p) + (o)))
-#define H(p, o) (*(short *)((char *)(p) + (o)))
-#define UH(p, o) (*(unsigned short *)((char *)(p) + (o)))
-#define B(p, o) (*(u8 *)((char *)(p) + (o)))
-#define F(p, o) (*(float *)((char *)(p) + (o)))
 typedef int PrisonQword __attribute__((mode(TI)));
 typedef struct {
     char pad0[0x28 - 0x0];
@@ -93,18 +88,18 @@ void guard_update_common_pal(Moby *moby)
     PrisonGuardVars *vars = moby->pvars;
     int hit;
 
-    if (B(moby, 0x20) == 0) {
-        if (g_current_map_index[0] == 2 && F(moby, 0x18) > 400.0f) {
+    if (moby->state == 0) {
+        if (g_current_map_index[0] == 2 && moby->position[2] > 400.0f) {
             if (g_aim_l14_blocked_flag == 0)
                 return;
             coll_get_ground_distance_below(moby->position, moby, moby->position);
             vars->h338 = 1;
-            W(moby, 0x9C) = 3;
-            UH(moby, 0x34) |= 0x100;
+            moby->ray_collision = 3;
+            moby->flags |= 0x100;
             vars->f90 = fast_vec_dist(moby->position, g_guard_reference_point) - 1.5f;
         } else {
-            W(moby, 0x9C) = 12;
-            vars->f90 = F(moby, 0x18) - 1.0f;
+            moby->ray_collision = 12;
+            vars->f90 = moby->position[2] - 1.0f;
         }
         if (vars->i210 == -1) {
             DeleteMoby(moby);
@@ -112,14 +107,14 @@ void guard_update_common_pal(Moby *moby)
         }
         {
             char *entry = g_guard_entry_tables[0] + vars->i210 * 0x30;
-            if (H(entry, 0x30) != 0) {
+            if (*(short *)((u8 *)entry + 0x30) != 0) {
                 vars->i13C = vars->i218 = **(int **)(entry + 0x3C);
             } else {
                 vars->i218 = -1;
             }
         }
         vars->f324 = math_random_float_range(1.0f, 1.333f);
-        F(moby, 0x2C) = F(moby->pclass, 0x24) * vars->f324;
+        moby->scale = *(float *)((u8 *)moby->pclass + 0x24) * vars->f324;
         vars->b48 = FloatToInt(15.0f);
         vars->b4A = FloatToInt(6.4f);
         vars->i98 = 3;
@@ -146,23 +141,23 @@ void guard_update_common_pal(Moby *moby)
         vars->f1D0 = g_guard_frame_scale * 0.020000001f;
         vars->f328 = math_random_angle();
         if (vars->i214 != 0) {
-            UH(moby, 0x34) = (UH(moby, 0x34) | 0x41) & ~0x1000;
-            W(moby, 0x98) = 0;
+            moby->flags = (moby->flags | 0x41) & ~0x1000;
+            moby->collision = 0;
             moby_set_state(moby, 13, 4);
-            if (B(moby, 0x43) != 10)
+            if (moby->next_seq != 10)
                 anim_start_blended_pal(moby, 10, 0, 0);
         } else {
             moby_set_state(moby, 1, 0);
-            if (B(moby, 0x43) != 0)
+            if (moby->next_seq != 0)
                 anim_start_blended_pal(moby, 0, 0, 0);
         }
         vars->v2E0 = *(PrisonQword *)moby->position;
     }
 
-    if (B(moby, 0x31) != 0) {
+    if (moby->in_view != 0) {
         if (fast_vec_dist(moby->position, g_tether_l14_origin_vec) < 24.0f) {
             moby_update_ground_check(moby);
-            B(moby, 0x6F) = 22;
+            moby->shadow_range = 22;
         }
     }
     hit = moby_apply_damage_to_object_pal(moby, vars->area50, 0);
@@ -171,9 +166,9 @@ void guard_update_common_pal(Moby *moby)
         if (hit >= 4)
             moby_set_state(moby, 12, -1);
     }
-    if (B(moby, 0x20) != 12 && vars->i1D8 == 1)
+    if (moby->state != 12 && vars->i1D8 == 1)
         moby_set_state(moby, 12, -1);
-    if ((u8)(B(moby, 0x95) - 3) >= 2)
+    if ((u8)(moby->behavior - 3) >= 2)
         vars->h314 = weapon_select_aim_target(moby, vars->i210, 0, 0, 16.0f, 0.0f);
     if (vars->h338 != 0)
         gravity_get_up_direction(moby->position, vars->area300, 0);

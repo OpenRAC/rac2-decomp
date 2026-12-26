@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* The thrown moby's instance data. */
 typedef struct {
@@ -23,15 +24,6 @@ typedef struct Moby {
     short oClass;               /* 0xAA */
 } Moby;
 
-/* Prefix of the hero. */
-typedef struct {
-    char pad000[0x110];
-    float velocity[4];          /* 0x110 */
-    char pad120[0x33C - 0x120];
-    Moby *groundMoby;           /* 0x33C: the moby the hero stands on */
-    char pad340[0x2290 - 0x340];
-    Moby *moby;                 /* 0x2290 */
-} Hero;
 
 /* The result of the last collision line test. */
 typedef struct {
@@ -41,7 +33,6 @@ typedef struct {
     float normal[4];            /* 0x40 */
 } Collision;
 
-extern Hero g_hero_state;
 extern Collision g_collision_hit;
 extern Moby *g_moby_list_head __attribute__((sda));   /* the first moby of the moby list */
 
@@ -81,8 +72,8 @@ void thrown_item_launch(float *position, Moby *self, float *velocity)
     self->scale *= 1.5384616f;
     vec_scale_to_length(&spread, &spread, math_random_float_range(0.00016666666f, 0.0016666668f));
     FastVecAdd(vars->velocity, &spread, velocity);
-    if (g_hero_state.groundMoby != 0 && moby_get_private_value_2(g_hero_state.groundMoby) != 0)
-        FastVecAdd(vars->velocity, vars->velocity, g_hero_state.velocity);
+    if (g_hero.ground_moby != 0 && moby_get_private_value_2(g_hero.ground_moby) != 0)
+        FastVecAdd(vars->velocity, vars->velocity, g_hero.motion.displacement);
 
     vars->lifetime = 120;
     count = 0;
@@ -104,9 +95,9 @@ void thrown_item_launch(float *position, Moby *self, float *velocity)
 
     qcopy(self->position, position);
     /* The line test starts at the hero, at the height of position. */
-    random.q = *(Quad *)g_hero_state.moby->position;
+    random.q = *(Quad *)g_hero.moby->position;
     random.f[2] = position[2];
-    if (CollLine(&random, position, 0, g_hero_state.moby, 0) != 0) {
+    if (CollLine(&random, position, 0, g_hero.moby, 0) != 0) {
         qcopy(self->position, g_collision_hit.point);
         vec_scale_to_length(offset, g_collision_hit.normal, 0.0026944445f);
         FastVecAdd(self->position, self->position, offset);

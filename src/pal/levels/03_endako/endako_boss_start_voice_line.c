@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/endako_boss.h"
 
 
 extern u32 func_31CFF8(void *a, void *b, u32 c);
@@ -22,21 +23,21 @@ extern L03VoiceState g_music_state;
 void endako_boss_start_voice_line_pal(Moby *entity, s32 line) {
     L03VoiceState *st = &g_music_state;
     s32 line_index = line;
-    u8 *state = entity->pvars;
+    EndakoBossVars *state = entity->pvars;
     u8 *slot;
     s32 *row;
     u32 voice_word;
 
     if (st->active != 0) return;
     if (st->key != -1) return;
-    if (line_index == *(s32 *)(state + 0x40C)) return;
-    slot = state + line_index;
-    row = (s32 *)(state + line_index * 4);
+    if (line_index == state->slot_index) return;
+    slot = (u8 *)state + line_index;
+    row = (s32 *)((u8 *)state + line_index * 4);
     voice_word = *(u32 *)((u8 *)row + 0x3D0);
     st->unk28 = 0;
     st->key = (voice_word & 0x3FFF) + 0x7D0;
     *(u8 *)(slot + 0x410) = 1;
-    *(s32 *)(state + 0x408) = 0x1F4;
-    *(s32 *)(state + 0x40C) = line_index;
+    state->unk_408 = 0x1F4;
+    state->slot_index = line_index;
 }
 

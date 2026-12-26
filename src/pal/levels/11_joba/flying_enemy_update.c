@@ -1,8 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
-struct AnimationView { char pad[0x43]; unsigned char animation; };
-#define ANIM(moby) (((struct AnimationView *)(moby))->animation)
+#include "structs/hero.h"
+typedef struct AnimationView { char pad[0x43]; unsigned char animation; } AnimationView;
+#define ANIM(moby) (((AnimationView *)(moby))->animation)
 typedef int Quad __attribute__((mode(TI)));
 #define COPY(d,vars) (*(Quad *)(d)=*(Quad *)(vars))
 #define B(moby,n) (*(unsigned char *)((char *)(moby)+(n)))
@@ -12,9 +13,7 @@ typedef int Quad __attribute__((mode(TI)));
 #define F(moby,n) (*(float *)((char *)(moby)+(n)))
 #define P(moby,n) (*(char **)((char *)(moby)+(n)))
 extern int g_hero_l11_input_blocked __attribute__((sda));
-extern char g_hero_position[];
 extern char *g_hit_l11_result NOT_SDA;
-extern char *g_active_attacker_robot NOT_SDA;
 extern void flying_enemy_hit_and_init_pal(char *),enemy_count_frames_draw_glow(char *),enemy_reset_to_idle_pal(char *);
 extern void enemy_pick_random_home_spot(char *,char *);
 extern int enemy_aim_at_group_entity_in_cone_short_pal(char *,void *);
@@ -70,7 +69,7 @@ void flying_l11_enemy_update_pal(char *moby)
     }
     node=0;
     if (P(moby,0xB8)) node=arena_get_center_point(P(moby,0xB8));
-    if (I(vars,0x270)) COPY(target,P(vars,0x270)+0x10); else COPY(target,g_hero_position);
+    if (I(vars,0x270)) COPY(target,P(vars,0x270)+0x10); else COPY(target,&g_hero.motion);
     if (H(vars,0x286)) {
         FastVecSub(delta,target,moby+0x10);
         angle=0;
@@ -185,7 +184,7 @@ void flying_l11_enemy_update_pal(char *moby)
             }
         }
         if (B(moby,0x60)&2) {
-            if (g_active_attacker_robot==moby) {
+            if (g_hero.damage_source_moby==moby) {
                 SetAnimation(moby,2,0,8);
                 moby_set_state(moby,6,-1);
             } else moby_set_state(moby,7,-1);

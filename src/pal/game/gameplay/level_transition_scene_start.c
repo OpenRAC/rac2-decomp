@@ -1,5 +1,6 @@
 /* func_PAL_002E7B78, the PAL copy of func_002E6D88: the same C, where rename func_0026F748 becomes func_PAL_0026F5B8; rename func_0026F720 becomes func_0026F728; rename func_00293F98 becomes func_PAL_002948A8; rename func_002E4AC8 becomes func_PAL_002E5898; lit 6 becomes 5. */
 #include "common.h"
+#include "structs/hero.h"
 
 /* Measured partial layouts for the transition's objects and shared contexts. */
 typedef struct {
@@ -47,18 +48,11 @@ typedef struct {
     short phase;
 } TransitionState;
 
-typedef struct {
-    char pad[0x22B5];
-    char flag;
-    char gap[0x246];
-    short mode;
-} TransitionGlobals;
 
 extern TransitionContext g_hero_moby_default;
 extern TransitionScene g_scene_playback_state;
 extern TransitionArchive g_loader_memory;
 extern TransitionState g_music_state;
-extern TransitionGlobals g_hero_state;
 extern char g_cutscene_scratch_a[] MACRO_ADDR;
 extern char g_cutscene_scratch_state[];
 extern char g_cutscene_scratch_b[] MACRO_ADDR;
@@ -106,7 +100,7 @@ void level_transition_scene_start_pal(int mode)
     g_packet_buffer_size = offset;
     g_screen_flash_alpha = 0;
     stub_empty_8(0x61, 2);
-    g_hero_state.flag = 1;
+    g_hero.hide_hero = 1;
     stub_empty_3();
 
     object = g_hero_moby_default.object;
@@ -118,12 +112,12 @@ void level_transition_scene_start_pal(int mode)
     }
 
     if (mode == 0) {
-        state = g_hero_state.mode ? 5 : 2;
-        music = g_hero_state.mode ? 3 : 1;
+        state = g_hero.pack_disabled ? 5 : 2;
+        music = g_hero.pack_disabled ? 3 : 1;
         load_parts_set_from_disc_pal(music, 5);
     } else {
-        state = g_hero_state.mode ? 3 : 0;
-        music = g_hero_state.mode ? 2 : 0;
+        state = g_hero.pack_disabled ? 3 : 0;
+        music = g_hero.pack_disabled ? 2 : 0;
         if (!g_hero_moby_default.active)
             state++;
         channel = g_hero_moby_default.active ? 0 : 2;

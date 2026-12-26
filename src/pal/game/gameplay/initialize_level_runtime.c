@@ -1,5 +1,6 @@
 /* func_PAL_002EBA30, the PAL copy of func_002EAB18: the same C, where rename func_0029D4D0 becomes func_PAL_0029DE68; rename func_0029F0C8 becomes func_PAL_0029FA60; rename func_00132828 becomes func_00132818. */
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_PAL_002EBA30: sets up a level after its archive is read: resets the engine
  * and class tables, decompresses the archive, uploads textures, registers the

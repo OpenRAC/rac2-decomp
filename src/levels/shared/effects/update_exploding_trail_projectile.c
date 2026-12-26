@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateExplodingTrailProjectileVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ void *unk_34;
+} UpdateExplodingTrailProjectileVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern float math_random_angle(void);
@@ -27,7 +37,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
 {
     float old[4],delta[4];
     char hit[48] __attribute__((aligned(16)));
-    char *ctx=arg->pvars;
+    UpdateExplodingTrailProjectileVars *ctx=arg->pvars;
     int n, count, boosted;
     char **objects;
     Moby *obj;
@@ -35,22 +45,22 @@ void UpdateExplodingTrailProjectile(Moby *arg)
     float force;
     switch (arg->state) {
     case 0:
-        *(int *)(ctx+24)=-1;
+        ctx->unk_18=-1;
         arg->state=1;
-        *(float *)(ctx+28)=math_random_angle();
+        ctx->unk_1C=math_random_angle();
         break;
     case 1:
         qcopy(old,arg->position);
         FastVecAdd(arg->position,(int *)ctx,arg->position);
         vec_transform_or_copy(arg->position,arg->position);
         shop_trigger_current_state_effect(ctx,ctx);
-        part_steer_effect_direction(*(int *)(ctx+48),(int *)ctx,0);
+        part_steer_effect_direction(ctx->unk_30,(int *)ctx,0);
         vec_add_object_direction_scaled(arg->position,ctx,0.00083333335f);
         shot_handle_impact(arg,old);
         if (arg->position[0]<2.0f || arg->position[0]>1021.0f ||
             arg->position[1]<2.0f || arg->position[1]>1021.0f ||
             arg->position[2]<2.0f || arg->position[2]>1021.0f) {
-            table_clear_entry_flag(*(int *)(ctx+48));
+            table_clear_entry_flag(ctx->unk_30);
             DeleteMoby(arg);
             return;
         }
@@ -63,7 +73,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
             count=n;
             do {
                 obj=*objects;
-                if (*(short *)(obj->pclass+70)==5 || (obj->flags&0x4000)) {
+                if (obj->pclass->type==MOBY_TYPE_CREATURE || (obj->flags&MOBY_TAKES_HITS)) {
                     FastVecSub(delta,obj->position,arg->position);
                     vec_scale_to_length(delta,delta,1.0f);
                     vec_scale_to_length(hit,hit,1.0f);
@@ -77,29 +87,29 @@ void UpdateExplodingTrailProjectile(Moby *arg)
                     hit[25]=3; *(int *)(hit+32)=1; hit[24]=5;
                     *(unsigned short *)(hit+26)=(u16)obj->oclass;
                     QueueMobyImpact(obj,hit);
-                    StartAttachedEffect(obj,78,*(int *)(*(char **)(ctx+52)+184));
+                    StartAttachedEffect(obj,78,*(int *)(((char *)ctx->unk_34)+184));
                 }
                 objects++;
             } while(--count);
         }
-        if (*(int *)(ctx+24)!=-1) gfx_free_point_light(*(int *)(ctx+24));
-        *(int *)(ctx+24)=-1;
+        if (ctx->unk_18!=-1) gfx_free_point_light(ctx->unk_18);
+        ctx->unk_18=-1;
         /* Fall through to the shared teardown. */
     case 3:
-        table_clear_entry_flag(*(int *)(ctx+48));
+        table_clear_entry_flag(ctx->unk_30);
         DeleteMoby(arg);
         return;
     }
     ref_L00_004045E8_00(shot_draw_glow_sparks,arg);
     *(TI128 *)(delta)=*(TI128 *)arg->position;
     part_spawn_spark_trail_between_points(arg,delta,old);
-    FastVecAdd((char *)delta,arg->position,ctx+32);
-    FastVecAdd(hit,(char *)old,ctx+32);
+    FastVecAdd((char *)delta,arg->position,ctx->unk_20);
+    FastVecAdd(hit,(char *)old,ctx->unk_20);
     part_spawn_spark_trail_between_points(arg,delta,hit);
-    if (*(int *)(ctx+24)==-1)
-        *(int *)(ctx+24)=part_l00_alloc_effect_slot_2(arg->position,5.0f,0.0f,1.0f,0.8f,0.25f);
+    if (ctx->unk_18==-1)
+        ctx->unk_18=part_l00_alloc_effect_slot_2(arg->position,5.0f,0.0f,1.0f,0.8f,0.25f);
     else {
-        entry=g_light_table+32**(int *)(ctx+24);
+        entry=g_light_table+32*ctx->unk_18;
         qcopy(entry+16,arg->position);
         *(float *)(entry+24)+=1.0f;
         *(float *)(entry+28)=5.0f;

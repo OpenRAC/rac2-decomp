@@ -2,7 +2,7 @@
 #include "names.h"
 
 extern int *g_placement_object_current __attribute__((sda));
-extern char g_hero_state[];
+extern char g_hero[];
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode;
 extern int g_input_lock_state;
@@ -26,7 +26,7 @@ extern void object_run_effect_if_active_pal(char *arg);
    "not usable now": global flags, a blocking surface, some player states or attached/hit
    object types, or a ground normal too steep), then 0/1 wait for the player's input to
    start (player+0x1E0 = 120 and a sound), 2 spawns a func_L00_004005B0 object after the
-   ctx+32 timer, 3 returns to 1 after the timer; D_00189E20 is the player block */
+   ctx+32 timer, 3 returns to 1 after the timer; g_hero is the player block */
 void placement_object_update_pal(char *obj)
 {
     float pos[4], offset[4], normal[4];
@@ -35,7 +35,7 @@ void placement_object_update_pal(char *obj)
     char *ctx = *(char **)(obj + 104);
 
     {
-        char *player = g_hero_state;
+        char *player = g_hero;
 
         if (*(int *)(player + 0x1244) == 3)
             g_placement_object_current = 0;
@@ -53,7 +53,7 @@ void placement_object_update_pal(char *obj)
     if (blocked || *(int *)(ctx + 36) == 0 || *(int *)(ctx + 40) == 0) {
         *(int *)(ctx + 44) = 1;
     } else {
-        char *player = g_hero_state;
+        char *player = g_hero;
         int state = *(int *)(player + 0x2294);
         char *attached;
 
@@ -71,7 +71,7 @@ void placement_object_update_pal(char *obj)
         }
     }
     {
-        char *player = g_hero_state;
+        char *player = g_hero;
 
         ready = 1;
         if (*(int *)(player + 0x2294) == 29) {
@@ -88,7 +88,7 @@ void placement_object_update_pal(char *obj)
         *(int *)(ctx + 40) = 1;
         *(int *)(ctx + 36) = 0;
     case 1: {
-        char *player = g_hero_state;
+        char *player = g_hero;
 
         if ((g_pad_held_flags & *(int *)(player + 0x1230)) && ready && !*(unsigned char *)(player + 0x22BC)
             && !*(int *)(ctx + 44)) {

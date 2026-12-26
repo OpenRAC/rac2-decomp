@@ -20,7 +20,7 @@ void *spark_trail_create_pal(char *origin, char *direction, TI128 *position, cha
         object->draw_dist = 0xFF;
         object->in_view = 1;
         object->state = 0;
-        object->flags |= 0x41;
+        object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         vec_scale_to_length(vars + 0x20, direction, 0.16000001f);
         *(TI128 *)object->position = *position;
         vec_scale_to_length(offset, vars + 0x20, -1.5f);

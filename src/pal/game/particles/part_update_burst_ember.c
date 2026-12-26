@@ -1,15 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern void vec_add_random_offset(void *, float);
 extern int coll_process_hit(float, void *, int, int, int);
 extern char *part_spawn_debris_two_mode_pal(void *, int, int, int, int, int, int, float, float);
 extern unsigned char *g_part_tex_burst_ember_table;
 extern char *g_particle_pool_base[] __attribute__((sda));
-typedef struct {
-    char pad00[0x2290];
-    void *owner;
-} ParticleHero;
 extern int g_game_time[] __attribute__((sda));
 extern int FastTweenColor(int,int,float);
 typedef unsigned int U128 __attribute__((mode(TI)));
@@ -20,7 +17,6 @@ void part_kill(void *);
 int FastDecTimer(short *);
 extern float IntToFloat(int v);
 extern void FastVecAdd(char *, char *, char *);
-extern char g_hero_state[];
 extern int func_001163B0(void);
 extern void FastVecAdd(char *, char *, char *);
 extern int FastTweenColor(int, int, float);
@@ -45,8 +41,8 @@ void part_update_burst_ember_pal(char *p) {
   }
   if(FastDecTimer((short *)(p+10)))part_kill(p);
   vec_clear_128(&c);
-  { ParticleHero *hero=(ParticleHero *)g_hero_state;
-  c.owner=hero->owner;c.flags=0x10000;c.mode=2;c.mask=0x820;c.enabled=1;c.scale=1.0f;c.last=0; }
+  { Hero *hero = &g_hero;
+  c.owner=hero->moby;c.flags=0x10000;c.mode=2;c.mask=0x820;c.enabled=1;c.scale=1.0f;c.last=0; }
   if((g_game_time[0]+*(unsigned char *)(q+23))%10==0)
    coll_process_hit(0.2f,p+16,16,(int)c.owner,(int)&c);
   break;

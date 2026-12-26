@@ -30,7 +30,7 @@ void hit_l00_flash_update(Moby *object) {
             part_explode_object_into_pieces(object,minimum,g_hit_flash_piece_table_b,g_hit_flash_piece_table_a,65535,0,g_hit_flash_piece_param,8,65535,255,0);
             moby_set_state(object,2,-1);
         }
-        object->hit_slot=255;break;
+        object->hit_slot=MOBY_NO_HIT;break;
     case 2: DeleteMoby(object);break;
     }
 }

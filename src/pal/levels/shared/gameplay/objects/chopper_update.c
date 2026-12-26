@@ -1,33 +1,9 @@
 /* func_PAL_L00_003B96A0, the PAL copy of func_L00_003B5BF8: the same C, where rename func_L00_003B6158 becomes func_PAL_L00_003B9C00; rename func_L00_002AF568 becomes func_PAL_L00_002AF458; rename func_L00_0041C2D0 becomes func_PAL_L00_00421578. */
 #include "common.h"
 #include "structs/moby.h"
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define H(p,o) (*(short *)((char *)(p)+(o)))
+#include "structs/hero.h"
 typedef struct { int first,second,third; } AllocationOffsets;
 typedef struct { void *data; int first,second; float cooldown; int timer; void *target,*previous; short acquire,release; } WeaponContext;
-typedef struct HeroView {
-char pad0[1180];
-unsigned char field49c;
-char pad49d[1935];
-int fieldc2c;
-char padc30[1536];
-int field1230;
-char pad1234[12];
-int field1240;
-char pad1244[700];
-int field1500;
-char pad1504[3468];
-unsigned char * field2290;
-int field2294;
-char pad2298[4];
-int field229c;
-char pad22a0[528];
-int field24b0;
-char pad24b4[128];
-int field2534;
-} HeroView;
-extern HeroView g_hero_state;
 extern unsigned int g_pad_pressed_flags;
 extern unsigned char g_chopper_weapon_index;
 typedef struct { char pad[0x54]; float rate; char rest[0x88]; } WeaponEntry;
@@ -58,9 +34,9 @@ void chopper_update_pal(Moby *object)
     void **table;
     int triggered,secondary,finished,allowed;
     weapon_update_target_lock_pal(object);
-    if(g_hero_state.field1500 || g_hero_state.field2294==29 || g_hero_state.field2294==1) {
+    if(g_hero.item_mode || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON || g_hero.state.current==HERO_STATE_LOOK) {
         unsigned int color;
-        if(F(ctx,0xC)>0.0f && get_ammo(-1)) color=0x600000FF;
+        if(*(float *)((u8 *)ctx + 0xC)>0.0f && get_ammo(-1)) color=0x600000FF;
         else color=0x600FFF0F;
         hud_add_moby_marker(object,1.0f,color,0,38,0.0f,-1,90.0f,4);
     }
@@ -69,60 +45,60 @@ void chopper_update_pal(Moby *object)
         other=AcquireEntitySlot(object,weapon_release_shot_slots,&existing);
         state->data=other;
         if(!existing) {
-            cursor=level_get_slot_body(H(object,0xAA),other);
+            cursor=level_get_slot_body(object->oclass,other);
             base=cursor;
             cursor=mem_round_up_to_16(cursor+0x64);
             { int i; for(i=0;i<25;i++) {((void **)base)[i]=cursor;cursor+=0x280;} }
             cursor=mem_round_up_to_16(cursor);
-            I(ctx,4)=cursor-base;
+            *(int *)((u8 *)ctx + 4)=cursor-base;
             FastMemZero16(cursor,0x20D0);
             cursor=mem_round_up_to_16(cursor+0x20D0);
-            I(ctx,8)=cursor-base;
+            *(int *)((u8 *)ctx + 8)=cursor-base;
             { int j; for(j=24;j>=0;j--) ((int *)cursor)[j]=0; }
             cursor=mem_round_up_to_16(cursor+0x64);
             offset=cursor-base;
             table=(void **)cursor;
             cursor=mem_round_up_to_16(cursor+0x64);
             { int k; for(k=0;k<25;k++) {table[k]=cursor;cursor+=0x280;} }
-            { AllocationOffsets *offsets=level_get_slot_header(H(object,0xAA),*(void **)ctx);
-            offsets->first=I(ctx,4);offsets->second=I(ctx,8);offsets->third=offset; }
+            { AllocationOffsets *offsets=level_get_slot_header(object->oclass,*(void **)ctx);
+            offsets->first=*(int *)((u8 *)ctx + 4);offsets->second=*(int *)((u8 *)ctx + 8);offsets->third=offset; }
         }
-        object->state=1;H(ctx,0x1C)=3;
+        object->state=1;*(short *)((u8 *)ctx + 0x1C)=3;
         state->cooldown=0;state->target=0;state->previous=0;state->release=0;
         return;
     }
     case 1: case 2:
         triggered=0;secondary=0;finished=0;allowed=1;
-        if(g_hero_state.field1500 || g_hero_state.field2294==29) {
-            if(!fast_dec_word_timer(&g_hero_state.field2534)) allowed=0;
-        } else g_hero_state.field2534=33;
+        if(g_hero.item_mode || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) {
+            if(!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) allowed=0;
+        } else g_hero.weapon_cooldown=33;
         if(object->state==1) {
             if(fast_dec_float_timer((float *)(ctx+0xC)) && allowed &&
-               (g_pad_pressed_flags & g_hero_state.field1230) && g_hero_state.field1240>=19 &&
-               (g_hero_state.field1500 || g_hero_state.field2294==1 || g_hero_state.field2294==29) && get_ammo(22)) {
+               (g_pad_pressed_flags & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames>=19 &&
+               (g_hero.item_mode || g_hero.state.current==HERO_STATE_LOOK || g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) && get_ammo(22)) {
                 { WeaponEntry *w=&g_weapon_l00_table[g_chopper_weapon_index];
-                F(ctx,0xC)=1.0f/w->rate; }
+                *(float *)((u8 *)ctx + 0xC)=1.0f/w->rate; }
                 triggered=1;
             }
             secondary=0;
-            if(g_hero_state.field2294==0x83 && !g_hero_state.fieldc2c && math_is_below_plane_within_depth(33.0f)) secondary=get_ammo(22)!=0;
-            if(g_hero_state.field229c==4 && allowed && !g_hero_state.field49c &&
-               F(ctx,0xC)==0.0f && (g_pad_pressed_flags&0x20) && g_hero_state.field1240>=19 && get_ammo(22)) {
+            if(g_hero.state.current==HERO_STATE_AIMED_ATTACK && !g_hero.anim_changing && math_is_below_plane_within_depth(33.0f)) secondary=get_ammo(22)!=0;
+            if(g_hero.state.control_mode==HERO_MODE_JUMP && allowed && !g_hero.frames_since_landing &&
+               *(float *)((u8 *)ctx + 0xC)==0.0f && (g_pad_pressed_flags&0x20) && g_hero.items[0].ready_frames>=19 && get_ammo(22)) {
                 start_equipped_item_animation_pal();
-                other=*(char **)((char *)&g_hero_state+0xE98);
+                other=g_hero.held_item_anim_blend[0];
                 if(other) {
-                    F(other,8)=0.0f;
-                    initialize_moby_animation_blend(g_hero_state.field2290,other,g_hero_state.field24b0,1,1,1);
+                    *(float *)((u8 *)other + 8)=0.0f;
+                    initialize_moby_animation_blend(g_hero.moby,other,g_hero.item_hold_anim,1,1,1);
                 }
                 object->state=2;
                 { WeaponEntry *w=&g_weapon_l00_table[g_chopper_weapon_index];
-                F(ctx,0xC)=1.0f/w->rate; }
-                I(ctx,0x10)=7;
+                *(float *)((u8 *)ctx + 0xC)=1.0f/w->rate; }
+                *(int *)((u8 *)ctx + 0x10)=7;
             }
         } else if(fast_dec_word_timer((int *)(ctx+0x10))) {finished=1;object->state=1;}
         if(triggered || secondary || finished) {
             weapon_spend_ammo(-1,1);PlayMobySound(2,0,object);
-            result=guided_rocket_create_pal(object,object->position,triggered,*(void **)ctx,I(ctx,0x14),1);
+            result=guided_rocket_create_pal(object,object->position,triggered,*(void **)ctx,*(int *)((u8 *)ctx + 0x14),1);
             if(result) *(void **)(result+0xB8)=object;
         }
         return;

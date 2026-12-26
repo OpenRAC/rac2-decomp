@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 typedef struct {
@@ -84,20 +85,11 @@ typedef struct {
     char pad6E[4];
     short state;               
 } CutsceneHelp;
-typedef struct {
-    char pad0[0x80];
-    float pos[4];              
-    char pad90[0x2200];
-    int active;                
-    char pad2294[0x21];
-    char flag;                 
-} CutsceneHero;
 typedef struct { char pad[0xFC]; char *moby; } CutsceneMenu;
 typedef struct { int unk0; char *moby; void *data; } CutsceneTalk;
 typedef struct { char pad[0xC]; int baseC, base10; } CutsceneResources;
 extern CutsceneState g_scene_playback_state;
 extern CutsceneHelp g_music_state;
-extern CutsceneHero g_hero_state;
 extern CutsceneMenu g_pause_menu_state;
 extern CutsceneTalk g_dialogue_talk_state MACRO_ADDR;
 extern CutsceneResources g_loader_memory;
@@ -169,9 +161,9 @@ void cutscene_start_pal(int cutscene_id)
     g_current_game_mode = 2;
     g_screen_flash_alpha = 0;
     g_mode_fade_scale = 0;
-    if (g_hero_state.active) {
+    if ((int)g_hero.moby) {
         stub_empty_8(0x61, 2);
-        g_hero_state.flag = 1;
+        g_hero.hide_hero = 1;
         stub_empty_3();
     }
     if (g_dialogue_talk_state.moby)
@@ -237,7 +229,7 @@ extern void hero_destroy_equipment_pieces(void);
 void cutscene_end_pal(void)
 {
     char *moby_ptr;
-    CutsceneHero *hero;
+    Hero *hero;
     CutsceneState *scene;
     float hero_ground, scene_ground;
     int i;
@@ -266,15 +258,15 @@ void cutscene_end_pal(void)
         if (!((unsigned char)moby_ptr[0x20] & 0x80) && *(short *)(moby_ptr + 0xAA) == 0xCB)
             *(unsigned short *)(moby_ptr + 0x34) &= 0xFF7F;
     }
-    hero = &g_hero_state;
-    if (hero->active) {
+    hero = &g_hero;
+    if ((int)hero->moby) {
         stub_empty_9(1);
-        hero_ground = coll_probe_ground_height_below(hero->pos, 0, 0.5f);
+        hero_ground = coll_probe_ground_height_below((&hero->motion), 0, 0.5f);
         if (2.0f < hero_ground) {
-            if (math_fabs(hero->pos[2] - hero_ground) < 4.5f)
-                hero->pos[2] = hero_ground;
+            if (math_fabs(hero->motion.pos[2] - hero_ground) < 4.5f)
+                hero->motion.pos[2] = hero_ground;
         }
-        g_hero_state.flag = 0;
+        g_hero.hide_hero = 0;
         stub_empty_4();
         scene = &g_scene_playback_state;
         if (scene->restore) {

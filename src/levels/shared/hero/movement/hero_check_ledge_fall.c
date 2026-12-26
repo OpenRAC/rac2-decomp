@@ -1,6 +1,6 @@
+#include "structs/hero.h"
 #include "names.h"
 
-extern char g_hero_state[];
 extern int g_current_map_index;
 extern int ref_L18_002E42F8_00;
 extern char g_ground_query_height[];
@@ -17,72 +17,72 @@ int hero_check_ledge_fall(void)
 {
     float start[4], end[4];
     float range;
-    char *hero = g_hero_state;
+    Hero *hero = &g_hero;
     int falling;
 
-    if (*(int *)(hero + 0x2294) == 0x74 || *(int *)(hero + 0x2294) == 0x67)
+    if (hero->state.current == HERO_STATE_FATAL_FALL || hero->state.current == HERO_STATE_DROWN)
         return 0;
     falling = 0;
-    if (*(unsigned char *)(hero + 0x1494)) {
-        int motion = *(int *)(hero + 0x229C);
+    if (hero->in_water) {
+        int motion = hero->state.control_mode;
         if (motion == 0x11) {
-            if (*(int *)(hero + 0x2298) != 1 && *(float *)(hero + 0x118) > 0.0f
-                    && *(float *)(hero + 0x88) > *(float *)(hero + 0x330) - 0.4f)
+            if (hero->state.step != 1 && hero->motion.displacement[2] > 0.0f
+                    && hero->motion.pos[2] > hero->water_surface_z - 0.4f)
                 falling = 1;
         } else if (motion != 0x12 && motion != 3) {
             range = 0.2f;
-            if (range < math_fabs(*(float *)(hero + 0xF8)) + 0.07f)
-                range = math_fabs(*(float *)(hero + 0xF8)) + 0.07f;
-            if (math_fabs(*(float *)(hero + 0x330) - (*(float *)(hero + 0x88) + 0.45f)) < range
-                    && (*(int *)(hero + 0x229C) != 4 || *(unsigned char *)(hero + 0x49E))
-                    && *(float *)(hero + 0x24C4) > 0.8f && *(float *)(hero + 0x118) < 0.0f)
+            if (range < math_fabs(hero->motion.velocity[2]) + 0.07f)
+                range = math_fabs(hero->motion.velocity[2]) + 0.07f;
+            if (math_fabs(hero->water_surface_z - (hero->motion.pos[2] + 0.45f)) < range
+                    && (hero->state.control_mode != HERO_MODE_JUMP || hero->past_jump_apex)
+                    && hero->water_depth > 0.8f && hero->motion.displacement[2] < 0.0f)
                 falling = 1;
             {
-                char *q = g_hero_state;
+                Hero *q = &g_hero;
 
-                if (*(float *)(q + 0x88) < *(float *)(q + 0x330) - 0.8f
-                        && (*(int *)(q + 0x229C) != 4 || *(unsigned char *)(q + 0x49E)))
+                if (q->motion.pos[2] < q->water_surface_z - 0.8f
+                        && (q->state.control_mode != HERO_MODE_JUMP || q->past_jump_apex))
                     falling = 1;
             }
         }
     }
-    hero = g_hero_state;
+    hero = &g_hero;
     range = 0.27f;
-    if (range < math_fabs(*(float *)(hero + 0xF8)) + 0.07f)
-        math_fabs(*(float *)(hero + 0xF8));
-    if (*(int *)(hero + 0x2294) == 0x12 && *(unsigned char *)(hero + 0x49E)
-            && *(float *)(hero + 0x88) < *(float *)(hero + 0x330) - 0.7f)
+    if (range < math_fabs(hero->motion.velocity[2]) + 0.07f)
+        math_fabs(hero->motion.velocity[2]);
+    if (hero->state.current == HERO_STATE_WATER_JUMP && hero->past_jump_apex
+            && hero->motion.pos[2] < hero->water_surface_z - 0.7f)
         falling = 1;
     {
-        char *g = g_hero_state;
+        Hero *g = &g_hero;
 
-        if (*(unsigned char *)(g + 0x22B4) == 4) {
+        if (g->vehicle_mode == 4) {
             if (falling) {
-                *(int *)(g + 0x24CC) = 0;
-                hero_l18_set_move_state(0x91, 1);
+                g->health.hp = 0;
+                hero_l18_set_move_state(HERO_STATE_DEATH_145, 1);
                 return 1;
             }
             return 0;
         }
     }
     if (g_current_map_index != 0xC) {
-        char *resident = g_hero_state;
-        int motion = *(int *)(resident + 0x229C);
+        Hero *resident = &g_hero;
+        int motion = resident->state.control_mode;
         if (motion != 0x11 && motion != 0x12 && motion != 7
-                && *(int *)(resident + 0x2294) != 0x12 && (ref_L18_002E42F8_00 & 15) == 0) {
+                && resident->state.current != HERO_STATE_WATER_JUMP && (ref_L18_002E42F8_00 & 15) == 0) {
             float distance = 4.0f;
             if (ref_L18_002E42F8_00 % 0x3F == 0)
                 distance = 16.0f;
             BuildOffsetVectorPair(start, end, 0, distance, 1.3f);
-            if (CollLine(start, end, 2, *(void **)(resident + 0x2290), 0)) {
-                *(short *)(resident + 0x1490) = GetCollHitMaterial();
-                if (*(short *)(resident + 0x1490) == 0) {
+            if (CollLine(start, end, 2, resident->moby, 0)) {
+                resident->ground_type = GetCollHitMaterial();
+                if (resident->ground_type == GROUND_WATER) {
                     start[2] = *(float *)g_ground_query_height - 0.01f;
-                    if (!CollLine(start, end, 2, *(void **)(resident + 0x2290), 0)) {
-                        if (*(int *)(resident + 0x229C) == 0x14 || *(int *)(resident + 0x24CC) == 0)
-                            hero_l18_set_move_state(0x67, 1);
+                    if (!CollLine(start, end, 2, resident->moby, 0)) {
+                        if (resident->state.control_mode == HERO_MODE_DYING || resident->health.hp == 0)
+                            hero_l18_set_move_state(HERO_STATE_DROWN, 1);
                         else
-                            hero_l18_set_move_state(0x33, 1);
+                            hero_l18_set_move_state(HERO_STATE_SWIM_IDLE, 1);
                         return 1;
                     }
                 }
@@ -90,11 +90,11 @@ int hero_check_ledge_fall(void)
         }
     }
     if (falling) {
-        char *fallState = g_hero_state;
-        if (*(int *)(fallState + 0x229C) == 0x14 || *(int *)(fallState + 0x24CC) == 0)
-            hero_l18_set_move_state(0x67, 1);
+        Hero *fallState = &g_hero;
+        if (fallState->state.control_mode == HERO_MODE_DYING || fallState->health.hp == 0)
+            hero_l18_set_move_state(HERO_STATE_DROWN, 1);
         else
-            hero_l18_set_move_state(0x36, 1);
+            hero_l18_set_move_state(HERO_STATE_WATER_SURFACE_ENTRY, 1);
         hero_play_sound(3, 0);
     }
     return falling;

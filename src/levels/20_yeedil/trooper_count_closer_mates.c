@@ -1,11 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/yeedil_trooper.h"
 
 /* func_L20_0039D680 lives in a -G8 unit of its own: it reads D_L20_001B2FB8 through $gp,
    while func_L20_0039E890 in L20_0039C448-g8.c reads the same word absolutely. */
 
 extern float vec_distance_xy(void *, void *);
-extern char g_hero_position[];
 extern char *g_group_l20_id_lists[];
 extern char *g_group_l20_member_table;
 /* 0x1AEFF0 + 0x3FC8: read through $gp. */
@@ -18,21 +19,21 @@ extern int g_group_count __attribute__((sda));
    exit test, so the test stays at the bottom, entered by a branch, as in retail. */
 /* Checks how many trooper friends are closer to the player than this one and records whether it is among the closest two. */
 void trooper_count_closer_mates(Moby *object) {
-    char *state = object->pvars;
-    float limit = vec_distance_xy(object->position, g_hero_position);
+    YeedilTrooperVars *state = object->pvars;
+    float limit = vec_distance_xy(object->position, g_hero.motion.pos);
     unsigned short *p;
     unsigned char *e;
     int count = 0;
 
     for (p = (unsigned short *)g_group_l20_id_lists[object->group];
-         object->group != 0xFF && object->group <= g_group_count && p != 0 &&
+         object->group != MOBY_NO_GROUP && object->group <= g_group_count && p != 0 &&
          ((p != 0 && (short)p[-1] >= 0) || p == (unsigned short *)g_group_l20_id_lists[object->group]);
          p++) {
         e = (unsigned char *)g_group_l20_member_table + ((*p & 0x7FFF) << 8);
         if (e == 0)
             break;
-        if (e != object && e[0x20] != 6 && vec_distance_xy(e + 0x10, g_hero_position) < limit)
+        if (e != object && e[0x20] != 6 && vec_distance_xy(e + 0x10, g_hero.motion.pos) < limit)
             count++;
     }
-    *(int *)(state + 0x27C) = count < 2;
+    state->unk_27C = count < 2;
 }

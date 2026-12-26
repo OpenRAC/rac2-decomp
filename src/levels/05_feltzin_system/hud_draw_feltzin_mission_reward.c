@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MissionVars {
+    /* 0x00 */ u8 pad_00[0x44];
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ s32 unk_48;
+} MissionVars;
+
 /* func_L05_00420360: draws a Feltzin System HUD panel: two sprites, the counter line, a wrapped text
    box, the count line (its own text when the count is zero) and two option labels. The same code as
    func_L10_004239A0 and func_L15_00430168, with this level's data.
@@ -135,17 +142,17 @@ extern s32 g_feltzin_failure_flag __attribute__((sda));
    gadget lookup for one of the two fixed item strings and forwards it to the dispatcher. */
 void feltzin_mission_handle_failure(Moby *actor, s32 mission)
 {
-    u8 *vars = actor->pvars;
+    MissionVars *vars = actor->pvars;
 
-    if (func_003062A0(vars + 0x48) == 0) {
+    if (func_003062A0(&vars->unk_48) == 0) {
         if (mission == 1)
             thrown_object_update(func_0030CBA8(0x31C9), -1);
         else if (mission == 3)
             thrown_object_update(func_0030CBA8(0x31DE), -1);
     } else {
         /* The two stores are written against the retail order: 0x48 first. */
-        *(s32 *)(vars + 0x48) = 0x96;
-        *(s32 *)(vars + 0x44) = 0x1C20;
+        vars->unk_48 = 0x96;
+        vars->unk_44 = 0x1C20;
         func_002FF9F8(0x1E);
         feltzin_challenge_reset(actor);
         func_0037B210();

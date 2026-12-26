@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union {
     TI128 q;
@@ -97,11 +98,9 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 extern int g_ship_update_pending_flag __attribute__((sda));
 extern int g_cutscene_l07_active_flag NOT_SDA;
 extern int g_ship_update_done_flag;
-extern u8 g_ship_flag_byte NOT_SDA;
 extern u8 g_moby_update_inhibit_flag;
 extern int g_current_map_index;
 extern u8 g_moby_group_flags[][16];
-extern void *g_platform_actor_ref[3] NOT_SDA;
 extern float g_ship_fade_amount;
 extern GameStatus g_music_state;
 extern int g_ship_hit_flag NOT_SDA;
@@ -161,7 +160,7 @@ void siberius_ship_update_pal(ShipObject *moby)
         }
         break;
     case 1:
-        g_ship_flag_byte = 1;
+        g_hero.quick_drops = 1;
         g_ship_update_done_flag = 1;
         ship_move_riders_along_path_pal(moby);
         ship_run_sequence_events_pal(moby);
@@ -175,7 +174,7 @@ void siberius_ship_update_pal(ShipObject *moby)
             moby->flags |= 2;
             break;
         }
-        if (g_platform_actor_ref[0] == moby) {
+        if (g_hero.ground_moby == moby) {
             if (vars->f110 >= 0.5f)
                 PlayMobySound(1, 0, moby);
             math_approach_target_with_direction_mode(&vars->f110, &vars->f118, -1.0f, 0.0025132746f,

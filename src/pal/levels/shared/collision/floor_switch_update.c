@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_PAL_L09_0041FC4C, the PAL copy of func_L09_0041A700: the same C, where 0.10472f becomes 0.12566373f. */
 
@@ -9,13 +10,6 @@ extern float FastAddRotations(float, float);
 extern float FastSin(float);
 extern int FloatToInt(float);
 
-typedef struct {
-    char pad0[0x33C];
-    char *standing;
-    char pad340[0x34E - 0x340];
-    short busy;
-} TriggerPlayer;
-extern TriggerPlayer g_hero_state;
 extern int g_current_map_index __attribute__((sda));
 /* Flag bytes indexed by level * 16 + owner; 3-bit counters indexed by level * 1024, two per byte. */
 extern u8 g_moby_group_flags[];
@@ -66,7 +60,7 @@ void floor_l09_switch_update_pal(TriggerObject *trigger)
         green = (shade << 8) | (int)0x80000000;
         red = shade << 16;
         trigger->color = (red | green) | shade;
-        if (g_hero_state.standing != (char *)trigger || g_hero_state.busy) {
+        if (g_hero.ground_moby != (char *)trigger || g_hero.air_frames) {
             /* Loaded only on this path: reorg moves it into the bne delay slot. */
             level = g_current_map_index;
             if (!(g_moby_group_flags[trigger->owner + level * 16] & 0x80) || trigger_state->enabled) {

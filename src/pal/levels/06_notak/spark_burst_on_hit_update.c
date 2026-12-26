@@ -25,7 +25,7 @@ void spark_burst_on_hit_update_pal(char *obj)
     switch (moby->state) {
     case 0:
         if (*(int *)(state + 4) != 0)
-            moby->flags |= 0x8000;
+            moby->flags |= MOBY_MIRRORED;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -33,7 +33,7 @@ void spark_burst_on_hit_update_pal(char *obj)
             if (*(int *)state == 0)
                 moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces(moby, &g_spark_explode_param_a, &g_spark_explode_param_b, &g_spark_explode_param_c,

@@ -1,0 +1,70 @@
+#ifndef PVARS_EXTERMIBOT_H
+#define PVARS_EXTERMIBOT_H
+
+#include "common.h"
+
+/* The private data of the object (Moby.pvars), as far as the code uses it. */
+typedef struct ExtermibotVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 health[4];
+    /* 0x30 */ u8 pad_30[0x8];
+    /* 0x38 */ void *unk_38;
+    /* 0x3C */ u8 pad_3C[0x4C];
+    /* 0x88 */ s16 unk_88;
+    /* 0x8A */ u8 pad_8A[0xAA];
+    /* 0x134 */ f32 unk_134;
+    /* 0x138 */ s32 unk_138;
+    /* 0x13C */ u8 pad_13C[0x44];
+    /* 0x180 */ s32 unk_180;
+    /* 0x184 */ u8 pad_184[0x4];
+    /* 0x188 */ void *unk_188;
+    /* 0x18C */ u8 pad_18C[0x8];
+    /* 0x194 */ s32 unk_194;
+    /* 0x198 */ u8 pad_198[0x58];
+    /* 0x1F0 */ f32 target_1F0[4];
+    /* 0x200 */ u8 pad_200[0x550];
+    /* 0x750 */ f32 target_750[4];
+    /* 0x760 */ f32 unk_760[4];
+    /* 0x770 */ u8 pad_770[0x10];
+    /* 0x780 */ s32 unk_780;
+    /* 0x784 */ u8 pad_784[0xC];
+    /* 0x790 */ s32 unk_790;
+    /* 0x794 */ f32 range;
+    /* 0x798 */ u8 pad_798[0x4];
+    /* 0x79C */ s32 unk_79C;
+    /* 0x7A0 */ f32 unk_7A0;
+    /* 0x7A4 */ f32 unk_7A4;
+    /* 0x7A8 */ s32 timer_7A8;
+    /* 0x7AC */ s32 timer_7AC;
+    /* 0x7B0 */ u8 pad_7B0[0x4];
+    /* 0x7B4 */ s32 unk_7B4;
+    /* 0x7B8 */ void *nearest;
+    /* 0x7BC */ void *unk_7BC;
+    /* 0x7C0 */ void *target_7C0;
+    /* 0x7C4 */ void *unk_7C4;
+    /* 0x7C8 */ void *unk_7C8;
+    /* 0x7CC */ u8 pad_7CC[0x4];
+    /* 0x7D0 */ s32 unk_7D0;
+    /* 0x7D4 */ s32 unk_7D4;
+    /* 0x7D8 */ u8 pad_7D8[0x4];
+    /* 0x7DC */ f32 heading;
+    /* 0x7E0 */ u8 pad_7E0[0x8];
+    /* 0x7E8 */ f32 unk_7E8;
+    /* 0x7EC */ void *unk_7EC;
+    /* 0x7F0 */ s32 voice_slot;
+    /* 0x7F4 */ s16 unk_7F4;
+    /* 0x7F6 */ u16 unk_7F6;
+    /* 0x7F8 */ u8 pad_7F8[0x2];
+    /* 0x7FA */ u16 unk_7FA;
+    /* 0x7FC */ s16 unk_7FC;
+    /* 0x7FE */ u8 pad_7FE[0x2];
+    /* 0x800 */ f32 unk_800;
+    /* 0x804 */ s16 unk_804;
+    /* 0x806 */ s16 unk_806;
+    /* 0x808 */ s16 unk_808;
+    /* 0x80A */ s16 timer_80A;
+    /* 0x80C */ s16 unk_80C;
+    /* 0x80E */ s16 unk_80E;
+} ExtermibotVars;
+
+#endif /* PVARS_EXTERMIBOT_H */

@@ -2,6 +2,26 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ThrownL06ObjectUpdateVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} ThrownL06ObjectUpdateVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FallingL06ObjectUpdateVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} FallingL06ObjectUpdateVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union {
     Quad q;
@@ -10,7 +30,6 @@ typedef union {
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 extern unsigned char g_item_slot_to_record[];
-extern char *g_hero_moby NOT_SDA;
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
 extern Collision g_collision_result;
@@ -56,7 +75,8 @@ void thrown_l06_object_update_pal(Moby *obj) {
         } packet;
         Vec position, spread;
     } state;
-    char *vars = obj->pvars, *position = obj->position;
+    ThrownL06ObjectUpdateVars *vars = obj->pvars;
+    char *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -66,14 +86,14 @@ void thrown_l06_object_update_pal(Moby *obj) {
     state.normal.f[2] = 1.0f;
     qcopy(&state.old, position);
     FastVecAdd(position, vars, position);
-    part_steer_effect_direction(*(int *)(vars + 0x1C), vars, 0);
+    part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0044f);
     part_emit_sparkle_pal(obj);
     state.packet.moby = obj;
     state.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0xF2)
+    if (vars->timer < 0xF2)
         state.packet.flags = 0x830001;
     state.packet.enabled = 1;
     state.packet.material =
@@ -86,14 +106,14 @@ void thrown_l06_object_update_pal(Moby *obj) {
     state.packet.class_id = (u16)obj->oclass;
     state.packet.active = 1;
     if (CollLine(&state.old, position, 0x10, obj, &state.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(vars + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_object, g_ripple_param, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
-            *(int *)(vars + 0x14) = 1;
+            vars->unk_14 = 1;
             vec_clear_128(vars);
-            *(float *)(vars + 8) = -0.030000001f;
+            vars->unk_08 = -0.030000001f;
             state.position.f[0] = obj->position[0];
             state.position.f[1] = obj->position[1];
             state.position.f[2] = g_collision_result.point.f[2];
@@ -121,7 +141,7 @@ void thrown_l06_object_update_pal(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) > 0xF1)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0xF1)
                     goto finish;
                 reread = &g_collision_result;
                 model = reread->hit;
@@ -142,13 +162,13 @@ void thrown_l06_object_update_pal(Moby *obj) {
                 vec_scale_to_length(&state.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&state.velocity, (char *)&state.velocity, vars);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
+        table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion_pal(obj, &state.velocity, &state.normal);
     }
 }
@@ -174,7 +194,7 @@ void falling_l06_object_update_pal(Moby *obj) {
             int enabled;
         } packet;
     } state;
-    char *vars = obj->pvars;
+    FallingL06ObjectUpdateVars *vars = obj->pvars;
     char *position = obj->position;
     char *hit;
     Collision *collision;
@@ -190,7 +210,7 @@ void falling_l06_object_update_pal(Moby *obj) {
     part_spawn_random_bubble_pal(obj);
     state.packet.moby = obj;
     state.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0xF2)
+    if (vars->timer < 0xF2)
         state.packet.flags = 0x830001;
     state.packet.enabled = 1;
     state.packet.material = (g_bouncing_weapon_index + g_weapon_l00_table)->material;
@@ -201,14 +221,14 @@ void falling_l06_object_update_pal(Moby *obj) {
     state.packet.class_id = (u16)obj->oclass;
     state.packet.vector.f[2] = 1.0f;
     state.packet.active = 1;
-    (*(int *)(vars + 0x14))++;
+    (vars->unk_14)++;
     if (CollLine(&state.old, position, 0x10, obj, &state.packet)) {
         collision = &g_collision_result;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) >= 0xF2)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0xF2)
                 goto finish;
             reread = &g_collision_result;
             model = reread->hit;
@@ -233,14 +253,14 @@ void falling_l06_object_update_pal(Moby *obj) {
             vec_scale_to_length(&state.velocity, &state.velocity, 0.040000003f);
             vec_scale_to_length(&state.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&state.velocity, (char *)&state.velocity, vars);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
-        if (*(int *)(vars + 0x14) < 17)
+        table_clear_entry_flag(vars->unk_1C);
+        if (vars->unk_14 < 17)
             part_spawn_big_explosion_pal(obj, &state.velocity, &state.normal);
         else
             part_l00_spawn_impact_burst_pal(obj, &state.velocity, &state.normal);

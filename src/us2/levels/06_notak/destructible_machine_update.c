@@ -2,6 +2,18 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DestructibleMachineVars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ s32 unk_60;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ s32 unk_68;
+    /* 0x6C */ s32 unk_6C;
+    /* 0x70 */ u8 pad_70[0xC0];
+    /* 0x130 */ s32 timer;
+} DestructibleMachineVars;
+
 extern void part_spawn_radial_emitters(char *);
 extern void part_spawn_debris_pieces(char *);
 extern void object_ring_spin_update(char *);
@@ -38,7 +50,7 @@ extern EffectState g_camera_state;
 /* Runs a destructible machine: it waits until hit, then charges up and blows apart with a big effect (USA v2.00). */
 void destructible_machine_update_us2(Moby *obj)
 {
-    char *d = obj->pvars;
+    DestructibleMachineVars *d = obj->pvars;
     switch (obj->state) {
     case 0:
         part_spawn_radial_emitters((char *)obj);
@@ -48,12 +60,12 @@ void destructible_machine_update_us2(Moby *obj)
         break;
     case 1:
         if (moby_get_hit((char *)obj, 0x4010000, 0) &&
-            !moby_count_group_not_in_state(*(int *)(d + 0x64), -1) &&
-            !moby_count_group_not_in_state(*(int *)(d + 0x68), -1) &&
-            !moby_count_group_not_in_state(*(int *)(d + 0x6C), -1) &&
-            !moby_count_group_not_in_state(*(int *)(d + 0x60), -1))
+            !moby_count_group_not_in_state(d->unk_64, -1) &&
+            !moby_count_group_not_in_state(d->unk_68, -1) &&
+            !moby_count_group_not_in_state(d->unk_6C, -1) &&
+            !moby_count_group_not_in_state(d->unk_60, -1))
             moby_set_state((char *)obj, 3, -1);
-        obj->hit_slot = 255;
+        obj->hit_slot = MOBY_NO_HIT;
         break;
     case 3:
         if (flag_set_first_pending((char *)obj)) {
@@ -61,7 +73,7 @@ void destructible_machine_update_us2(Moby *obj)
             obj->scale *= .9f;
             set_moby_color((char *)obj, 255, 127, 127);
             obj->flags |= 0x200;
-            *(int *)(d + 0x130) = 180;
+            d->timer = 180;
             g_camera_state.speed = .02f;
             g_camera_state.limit = 180;
             g_camera_state.scale = .4f;
@@ -71,7 +83,7 @@ void destructible_machine_update_us2(Moby *obj)
         }
         object_ring_spin_update((char *)obj);
         if (g_machine_hit_counter < 127) ++g_machine_hit_counter;
-        if (fast_dec_word_timer(d + 0x130)) moby_set_state((char *)obj, 4, -1);
+        if (fast_dec_word_timer(&d->timer)) moby_set_state((char *)obj, 4, -1);
         break;
     case 4:
         if (flag_set_first_pending((char *)obj)) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* The start of the object preview's transition (func_002FF0D8), in a unit of
    its own: it is built with -g, whose line label before the division keeps
@@ -23,13 +24,6 @@ typedef struct {
 extern Transition g_object_preview_state __attribute__((sda));
 extern int g_preview_music_flag SDATA(D_001AD7E4) __attribute__((sda));
 extern int g_preview_timer SDATA(D_001AD7E8) __attribute__((sda));
-/* Real preview vectors in the owning resident byte object. The model-slot
- * table is addressed from that complete object, without a made-up one-slot bound. */
-typedef struct {
-    unsigned char pad00[0x80];
-    float previewFrom[4], previewTo[4];
-} ResidentPreviewPrefix;
-extern unsigned char g_hero_state[];
 /* The voice player's request block (see 00289178.c). */
 typedef struct {
     char pad00[0x24];
@@ -49,8 +43,8 @@ void BeginPreviewTransition(void)
 {
     g_object_preview_state.count = g_preview_frame_count;
     g_object_preview_state.rate = 1.0f / IntToFloat(g_object_preview_state.count);
-    qcopy(g_object_preview_state.from, ((ResidentPreviewPrefix *)g_hero_state)->previewFrom);
-    qcopy(g_object_preview_state.to, ((ResidentPreviewPrefix *)g_hero_state)->previewTo);
+    qcopy(g_object_preview_state.from, g_hero.motion.pos);
+    qcopy(g_object_preview_state.to, g_hero.motion.rot);
     g_object_preview_state.elapsed = 0;
     if (!g_music_state.active && g_music_state.key == -1) {
         /* key before selection: the second store of the pair then holds the
@@ -76,10 +70,10 @@ void BeginPreviewTransition(void)
         g_object_preview_state.owned = 0;
     } else {
         unsigned char *record;
-        char *resident;
+        Hero *resident;
         g_object_preview_state.owned = 1;
         record = g_weapon_table + g_item_slot_to_record[g_object_preview_state.item] * 0xE0;
-        resident = (char *)g_hero_state;
-        g_object_preview_state.model = *(unsigned char **)(resident + *(int *)(record + 0xC) * 0x50 + 0x1220);
+        resident = &g_hero;
+        g_object_preview_state.model = *(unsigned char **)((char *)resident + *(int *)(record + 0xC) * 0x50 + 0x1220);
     }
 }

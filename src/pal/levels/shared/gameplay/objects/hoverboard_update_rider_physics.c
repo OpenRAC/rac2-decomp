@@ -5,10 +5,10 @@
  * option puts the 00414AD8 bc1f target on the nop at 00414BF8, as retail. Without the liveness
  * option flow keeps $fp live after reload and reorg annuls the slot of the branch at 004147A8
  * (bnel where retail has bne, same slot `addiu $fp,$s7,0x10`; docs/COMPILER-NOTES.md).
- * D_L04_001B08F0 and D_001A7CC0 are sda ($gp); D_00189FC0 and D_00138320 are NOT_SDA (absolute);
+ * D_L04_001B08F0 and D_001A7CC0 are sda ($gp); *(float *)g_hero.motion.move_yaw and D_00138320 are NOT_SDA (absolute);
  * D_L04_001B24DC is plain (unsplit -G8 macro load); D_L04_001A8F20 is MACRO_ADDR (unsplit la).
  * Source notes:
- *  - x is one float reused for the sink factor, the saved OF(0xF0) and the case-2 pitch (all retail
+ *  - x is one float reused for the sink factor, the saved *(float *)(object + 0xF0) and the case-2 pitch (all retail
  *    $f21); yaw stays a separate block-local.
  *  - object + 0xC0, object + 0x10 and st + 0x2A0 are written as expressions at every use: gcse's PRE
  *    makes retail's reaching-register copies, and a local pseudo would block $s5 for st and object.
@@ -20,13 +20,12 @@
  *    flag, which gives retail's absolute read there.
  */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; int i[4]; } Vec;
 extern u8 g_sound_state[];
-extern u8 g_hero_state[];
-extern float g_hoverboard_rotation NOT_SDA;
 extern u8 g_hover_config[];
-extern u8 g_hero_position[];
 extern u8 g_hover_target_buffer[];
 extern Quad g_hover_debug_quad;
 extern int g_pad_pressed_flags NOT_SDA;
@@ -47,7 +46,6 @@ extern float fast_arc_tan(float, float);
 extern float math_fabs(float);
 extern float ApproachValue(float *, float, float);
 extern void FastVecScale(void *, void *, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void add_vectors(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -86,59 +84,54 @@ extern float fast_subtract_rotations(float, float);
 extern float FastDiffRots(float, float);
 extern float FastVecLength(void *);
 extern void Hero_ProbeGround(Quad);
-typedef struct { u8 pad000[0x1A0]; float heading; u8 pad1A4[0x24B8 - 0x1A4]; float turn_scale; } L04_HoverHero;
 typedef struct { u8 pad000[0x158]; float unk_158; u8 pad15C[4]; float unk_160; u8 pad164[4]; int unk_168; int unk_16C;
                  u8 pad170[0x10]; float unk_180; u8 pad184[4]; int unk_188; } L04_HoverCfg;
 typedef struct { u8 pad00[0x40]; float v[4]; } L04_HoverTarget;
 #define I(o) (*(s32 *)(st + (o)))
-#define F(o) (*(float *)(st + (o)))
-#define S(o) (*(s16 *)(st + (o)))
-#define U16(o) (*(u16 *)(st + (o)))
-#define OF(o) (*(float *)(object + (o)))
 #define SND_STOP(field) { int h = I(field); if (h != -1) { u8 *e = D_00188660 + h * 0x70; if (*(u8 **)(e + 0x88) == object && e[0x74] != 0) func_002E59F8(h); } I(field) = -1; }
 
-#define SPAWN(id, a, b) { float r = func_002A7940(); func_002AF000(dir->f, 0.10000001f, r, func_002A7878(0.78539824f, 1.5707965f)); func_00282CD8(&vec_80, dir, &vec_50); func_PAL_L04_0040B520(object, id, (Vec *)(object + 0x10), object + 0xF0, 0, 0, dir, tag, tag, a, b); }
+#define SPAWN(id, a, b) { float r = func_002A7940(); func_002AF000(dir->f, 0.10000001f, r, func_002A7878(0.78539824f, 1.5707965f)); func_00282CD8(&vec_80, dir, &vec_50); func_PAL_L04_0040B520(object, id, (Vec *)((u8 *)object + 0x10), (u8 *)object + 0xF0, 0, 0, dir, tag, tag, a, b); }
 
 /* Hover board physics for the rider: steering, speed, landing and crash handling. */
-void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
+void hoverboard_update_rider_physics_pal(Moby *object, u8 *st)
 {
     Vec vec_20, vec_30, vec_40, vec_50, start, vec_70, vec_80, vec_90, vec_A0, vec_B0, vec_C0, vec_D0, vec_E0, vec_F0;
     int flag, flag2, idle, dbg;
     float ground, height, limit, speed, grip, factor, damping, x;
 
     flag = 0;
-    start.q = *(Quad *)(object + 0x10);
-    ground = coll_probe_ground_height_below((char *)(object + 0x10), 0, 0.5f);
-    height = OF(0x18) - ground;
-    if ((GetCollHitMaterial() != 0 || S(0x274) != 0) && snd_is_voice_playing_for_owner(object, I(0x3BC)) != 0) {
+    start.q = *(Quad *)object->position;
+    ground = coll_probe_ground_height_below(object->position, 0, 0.5f);
+    height = object->position[2] - ground;
+    if ((GetCollHitMaterial() != 0 || *(s16 *)(st + 0x274) != 0) && snd_is_voice_playing_for_owner(object, I(0x3BC)) != 0) {
         SND_STOP(0x3BC)
     }
-    if (object[0x20] == 3) hoverbike_update_route_steering_pal(object, st);
-    if (object[0xBC] == 5) {
-        if (object[0x20] != 3) {
+    if (object->state == 3) hoverbike_update_route_steering_pal(object, st);
+    if (object->unk_BC == 5) {
+        if (object->state != 3) {
             pad_clamp_stick_to_unit_range(&vec_20, st + 0x2C0, 0.1728f);
-            g_hoverboard_rotation = FastAddRotations(((L04_HoverCfg *)g_hover_config)->unk_158,
+            g_hero.motion.move_yaw = FastAddRotations(((L04_HoverCfg *)g_hover_config)->unk_158,
                                        fast_arc_tan(math_fabs(vec_20.f[1]), vec_20.f[0]));
         } else {
-            float t = fast_arc_tan(F(0x6A0) - OF(0x10), F(0x6A4) - OF(0x14));
-            ((L04_HoverHero *)g_hero_state)->heading = t;
-            if (I(0x750) >= 9) ((L04_HoverHero *)g_hero_state)->heading = FastAddRotations(t, (float)I(0x750) * 0.01f);
+            float t = fast_arc_tan(*(float *)(st + 0x6A0) - object->position[0], *(float *)(st + 0x6A4) - object->position[1]);
+            g_hero.motion.move_yaw = t;
+            if (I(0x750) >= 9) g_hero.motion.move_yaw = FastAddRotations(t, (float)I(0x750) * 0.01f);
         }
         idle = 1;
         if (st[0x348] != 0 && I(0x4D8) == 0) {
             idle = 0;
             ApproachValue((float *)(st + 0x30C), 0.060000002f, 0.0044f);
         } else {
-            if (GetCollHitMaterial() == 0 && S(0x274) == 0) {
+            if (GetCollHitMaterial() == 0 && *(s16 *)(st + 0x274) == 0) {
                 u8 *axis_ptr;
                 float yaw, z;
-                if (F(0x30C) > 0.23000002f) {
+                if (*(float *)(st + 0x30C) > 0.23000002f) {
                     idle = 0;
                     ApproachValue((float *)(st + 0x30C), 0.23000002f, 0.0046f);
                 }
                 I(0x278) = 0;
-                FastVecScale(&vec_70, (object + 0xC0), 0.95f);
-                axis_ptr = object + 0xD0;
+                FastVecScale(&vec_70, object->rot_rows, 0.95f);
+                axis_ptr = object->rot_rows[1];
                 FastVecScale(&vec_80, axis_ptr, 0.45f);
                 FastVecScale(&vec_90, axis_ptr, -0.45f);
                 moby_transform_joint_to_world(object, 0, &vec_A0);
@@ -146,47 +139,47 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
                 FastVecAdd(&vec_A0, &vec_A0, &vec_80);
                 z = ground - 0.25f;
                 vec_A0.f[2] = ground;
-                part_spawn_impact_smoke_and_sparks(&vec_A0, 1, 0, z, F(0x30C));
+                part_spawn_impact_smoke_and_sparks(&vec_A0, 1, 0, z, *(float *)(st + 0x30C));
                 moby_transform_joint_to_world(object, 1, &vec_B0);
                 FastVecAdd(&vec_B0, &vec_B0, &vec_70);
                 FastVecAdd(&vec_B0, &vec_B0, &vec_90);
                 vec_B0.f[2] = ground;
-                part_spawn_impact_smoke_and_sparks(&vec_B0, 1, 0, z, F(0x30C));
+                part_spawn_impact_smoke_and_sparks(&vec_B0, 1, 0, z, *(float *)(st + 0x30C));
                 qcopy(&vec_D0, &vec_B0);
                 qcopy(&vec_E0, &vec_A0);
-                yaw = OF(0xF8);
+                yaw = object->rot[2];
                 vec_C0.f[0] = FastCos(yaw) * math_random_float_range(0.038000003f, 0.080000006f);
                 vec_C0.f[1] = FastSin(yaw) * math_random_float_range(0.038000003f, 0.080000006f);
-                vec_C0.f[2] = F(0x30C) * 0.5f;
-                if (math_random_int_below(FloatToInt(1.0f / F(0x30C)) - 1) == 0) {
-                    if (F(0x30C) >= 0.1f) {
+                vec_C0.f[2] = *(float *)(st + 0x30C) * 0.5f;
+                if (math_random_int_below(FloatToInt(1.0f / *(float *)(st + 0x30C)) - 1) == 0) {
+                    if (*(float *)(st + 0x30C) >= 0.1f) {
                         part_spawn_sparkle_pal(&vec_D0, &vec_C0, 0x40, 0.6f);
-                        FastVecScale(&vec_70, (object + 0xC0), -0.4f);
+                        FastVecScale(&vec_70, object->rot_rows, -0.4f);
                         FastVecAdd(&vec_D0, &vec_D0, &vec_70);
                         part_spawn_sparkle_pal(&vec_D0, &vec_C0, 0x40, 0.7f);
                         FastVecAdd(&vec_D0, &vec_D0, &vec_70);
                         part_spawn_sparkle_pal(&vec_D0, &vec_C0, 0x40, 0.8f);
                         part_spawn_sparkle_pal(&vec_E0, &vec_C0, 0x40, 0.6f);
-                        FastVecScale(&vec_70, (object + 0xC0), -0.4f);
+                        FastVecScale(&vec_70, object->rot_rows, -0.4f);
                         FastVecAdd(&vec_E0, &vec_E0, &vec_70);
                         part_spawn_sparkle_pal(&vec_E0, &vec_C0, 0x40, 0.7f);
                         FastVecAdd(&vec_E0, &vec_E0, &vec_70);
                         part_spawn_sparkle_pal(&vec_E0, &vec_C0, 0x40, 0.8f);
                     }
                 }
-                if (F(0x30C) <= 0.1f && math_random_int_below(2) == 0) {
-                    FastVecScale(&vec_70, (object + 0xC0), 0.5f);
-                    FastVecAdd(&vec_F0, (object + 0x10), &vec_70);
+                if (*(float *)(st + 0x30C) <= 0.1f && math_random_int_below(2) == 0) {
+                    FastVecScale(&vec_70, object->rot_rows, 0.5f);
+                    FastVecAdd(&vec_F0, object->position, &vec_70);
                     vec_F0.f[2] = ground;
                     part_spawn_ripple(&vec_F0, 0, 0x40645050, 0.8f, 14700.0f);
                 }
-                if (snd_is_voice_playing_for_owner(object, I(0x3BC)) == 0 && object[0x20] != 3) {
+                if (snd_is_voice_playing_for_owner(object, I(0x3BC)) == 0 && object->state != 3) {
                     I(0x3BC) = PlayMobySound(0x10, 4, object);
                     if (height < 0.5f) PlayMobySound(6, 0, object);
                 }
             }
         }
-        if (GetCollHitMaterial() == 7 && S(0x274) == 0) {
+        if (GetCollHitMaterial() == 7 && *(s16 *)(st + 0x274) == 0) {
             if (g_race_bike_mode == 0) PlayMobySound(0x11, 0, object);
             if (snd_is_voice_playing_for_owner(object, I(0x748)) == 0) I(0x748) = PlayMobySound(0x12, 4, object);
             if (snd_is_voice_playing_for_owner(object, I(0x74C)) == 0) I(0x74C) = PlayMobySound(0x13, 4, object);
@@ -197,7 +190,7 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
             g_race_bike_mode = 0;
         }
         if (idle) {
-            if ((g_pad_pressed_flags & 0x40) || object[0x20] == 3) {
+            if ((g_pad_pressed_flags & 0x40) || object->state == 3) {
                 math_spring_float_to_goal((float *)(st + 0x30C), (float *)(st + 0x288), 0.40000004f,
                               g_race_bike_mode != 0 ? 0.015840001f : 0.031680003f, 0.72f,
                               g_race_bike_mode != 0 ? 0.020000001f : 0.040000003f);
@@ -205,11 +198,11 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
                 ApproachValue((float *)(st + 0x30C), 0.060000002f, 0.004f);
             }
         }
-        speed = F(0x30C) + F(0x27C);
+        speed = *(float *)(st + 0x30C) + *(float *)(st + 0x27C);
     } else {
         speed = 0.0f;
     }
-    grip = F(0x30C) * 2.4999998f;
+    grip = *(float *)(st + 0x30C) * 2.4999998f;
     damping = 0.023040002f;
     if (grip > 1.0f) grip = 1.0f;
     limit = math_lerp_float(0.06981318f, I(0x338) != 0 ? 0.019896757f : 0.026179943f, grip);
@@ -221,13 +214,13 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
     }
     if (I(0x4C4) != 0) {
         factor = 4.0f;
-        limit = limit * F(0x63C);
+        limit = limit * *(float *)(st + 0x63C);
     }
     damping = factor * damping;
-    if (object[0xBC] == 5) {
-        if (object[0x20] != 3) limit = limit * ((L04_HoverHero *)g_hero_state)->turn_scale;
+    if (object->unk_BC == 5) {
+        if (object->state != 3) limit = limit * g_hero.stick_magnitude;
         if (limit < 3.4906592e-05f) limit = 3.4906592e-05f;
-        math_approach_with_velocity((float *)(object + 0xF8), ((L04_HoverHero *)g_hero_state)->heading, (float *)(st + 0x308), damping, 0.43200004f, limit, 0);
+        math_approach_with_velocity(&object->rot[2], g_hero.motion.move_yaw, (float *)(st + 0x308), damping, 0.43200004f, limit, 0);
     }
     if (g_race_bike_mode != 0) {
         if (I(0x64C) != 0 && I(0x71C) != 0) {
@@ -235,15 +228,15 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
             FastVecSub((st + 0x290), (st + 0x290), &vec_20);
             I(0x71C) = 0;
         }
-        vec_build_spherical_offset(vec_20.f, speed, OF(0xF8), 0.0f);
+        vec_build_spherical_offset(vec_20.f, speed, object->rot[2], 0.0f);
         FastVecScale(&vec_20, &vec_20, 0.025f);
         FastVecAdd((st + 0x290), (st + 0x290), &vec_20);
         vec_clamp_length((float *)(st + 0x290), speed);
     } else {
-        vec_build_spherical_offset((float *)(st + 0x290), speed, OF(0xF8), 0.0f);
+        vec_build_spherical_offset((float *)(st + 0x290), speed, object->rot[2], 0.0f);
         vec_clamp_length((float *)(st + 0x290), speed);
-        qcopy(&vec_20, object + 0xD0);
-        vec_scale_to_length(vec_20.f, vec_20.f, F(0x30C) * (F(0x308) * -1.75f));
+        qcopy(&vec_20, object->rot_rows[1]);
+        vec_scale_to_length(vec_20.f, vec_20.f, *(float *)(st + 0x30C) * (*(float *)(st + 0x308) * -1.75f));
         FastVecAdd((st + 0x290), (st + 0x290), &vec_20);
     }
     if (fast_dec_word_timer(st + 0x64C) == 0) {
@@ -258,20 +251,20 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
     if (dbg != 0) qcopy(&g_hover_debug_quad, &vec_20);
     bike_compute_target_height_pal(object, st, height, 0.2f, 0.23f, 12.0f, 0.1f);
     if (height > 0.44f) {
-        S(0x274) = 1;
-        U16(0x276) = U16(0x276) + 1;
+        *(s16 *)(st + 0x274) = 1;
+        *(u16 *)(st + 0x276) = *(u16 *)(st + 0x276) + 1;
     } else {
-        if (S(0x274) != 0 && S(0x276) >= 11 && F(0x358) < 0.0f && GetCollHitMaterial() != 0) {
-            if (S(0x276) >= 38) {
+        if (*(s16 *)(st + 0x274) != 0 && *(s16 *)(st + 0x276) >= 11 && *(float *)(st + 0x358) < 0.0f && GetCollHitMaterial() != 0) {
+            if (*(s16 *)(st + 0x276) >= 38) {
                 FastVecScale(&vec_30, (st + 0x2A0), 0.75f);
-                add_vectors(&vec_70, &vec_30, (object + 0x10));
+                add_vectors(&vec_70, &vec_30, object->position);
                 vec_40.q = *(Quad *)(st + 0x2A0);
-                vec_30.f[2] = OF(0x18);
+                vec_30.f[2] = object->position[2];
                 vec_40.f[2] = 0.020000001f;
                 FastVecScale(&vec_40, &vec_40, 0.85f);
-                part_spawn_spark_and_smoke_burst_pal(&vec_30, &vec_40, 0, object, F(0x30C));
+                part_spawn_spark_and_smoke_burst_pal(&vec_30, &vec_40, 0, object, *(float *)(st + 0x30C));
                 part_l04_spawn_burst_pal(&vec_30, &vec_40, 8, 1);
-                if (object[0x20] != 3) {
+                if (object->state != 3) {
                     SND_STOP(0x328)
                     I(0x328) = PlayMobySound(4, 4, object);
                     I(0x32C) = 4;
@@ -280,40 +273,40 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
             }
             if (st[0x349] == 0 && GetCollHitMaterial() != 5) {
                 float sink;
-                if (F(0x358) > -0.05f) F(0x358) = -0.05f;
-                sink = F(0x358);
+                if (*(float *)(st + 0x358) > -0.05f) *(float *)(st + 0x358) = -0.05f;
+                sink = *(float *)(st + 0x358);
                 x = 1.0f - (sink + 0.35f) * 2.857143f;
                 if (x > 1.0f) x = 1.0f;
                 if (x < 0.0f) x = 0.0f;
                 I(0x34C) = (((int)((int)(x * 5.0f) + 15) * 5 + 2) / 6);
                 if (x < 0.5f) x = 0.5f;
                 st[0x349] = 1;
-                F(0x354) = x * 0.06f;
-                F(0x2A8) = sink * -0.3f;
+                *(float *)(st + 0x354) = x * 0.06f;
+                *(float *)(st + 0x2A8) = sink * -0.3f;
             }
         }
-        S(0x274) = 0;
-        U16(0x276) = 0;
+        *(s16 *)(st + 0x274) = 0;
+        *(u16 *)(st + 0x276) = 0;
     }
-    x = OF(0xF0);
+    x = object->rot[0];
     if (st[0x349] != 0) {
-        OF(0xF4) = OF(0xF4) + F(0x354);
+        object->rot[1] = object->rot[1] + *(float *)(st + 0x354);
         fast_dec_word_timer(st + 0x34C);
         if (I(0x34C) == 0) st[0x349] = 0;
-    } else if (S(0x274) == 0) {
+    } else if (*(s16 *)(st + 0x274) == 0) {
         vec_scale_to_length((float *)(st + 0x2B0), g_hover_direction_vec, 1.0f);
-        mat_aim_with_spring(object + 0xC0, object + 0xF0, st + 0x304, (st + 0x2B0), 0.03f, 0.3f, 0.0f);
+        mat_aim_with_spring(object->rot_rows, object->rot, st + 0x304, (st + 0x2B0), 0.03f, 0.3f, 0.0f);
     } else {
-        vec_build_spherical_offset((float *)(st + 0x2B0), 1.0f, FastAddRotations(OF(0xF8), 3.1415927f), 0.99483776f);
-        mat_aim_with_spring(object + 0xC0, object + 0xF0, st + 0x304, (st + 0x2B0), 0.03f, 0.3f, 0.0f);
+        vec_build_spherical_offset((float *)(st + 0x2B0), 1.0f, FastAddRotations(object->rot[2], 3.1415927f), 0.99483776f);
+        mat_aim_with_spring(object->rot_rows, object->rot, st + 0x304, (st + 0x2B0), 0.03f, 0.3f, 0.0f);
     }
-    OF(0xF0) = x;
+    object->rot[0] = x;
     math_step_angle_offset(object, st, 0.15f, 0.004f);
     *(Quad *)(st + 0x2A0) = *(Quad *)(st + 0x290);
-    F(0x358) = F(0x2A8);
+    *(float *)(st + 0x358) = *(float *)(st + 0x2A8);
     {
-    int result = resolve_vehicle_movement_collisions_pal(object, (object + 0x10), (st + 0x290), (st + 0x2A0), &vec_30, &vec_50, (st + 0x2B0), &flag, 1, &flag2,
-                                   F(0x30C) + F(0x27C), F(0x280), 0.20000002f, F(0x24), F(0x20));
+    int result = resolve_vehicle_movement_collisions_pal(object, object->position, (st + 0x290), (st + 0x2A0), &vec_30, &vec_50, (st + 0x2B0), &flag, 1, &flag2,
+                                   *(float *)(st + 0x30C) + *(float *)(st + 0x27C), *(float *)(st + 0x280), 0.20000002f, *(float *)(st + 0x24), *(float *)(st + 0x20));
     if (result != 0) {
         if (g_race_bike_mode != 0) FastVecScale((st + 0x290), (st + 0x290), 0.85f);
         if (flag2 != 0)
@@ -324,7 +317,7 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
         case 1:
             if (I(0x1DC) != -1) {
                 u8 *target = g_moby_l04_pool + (I(0x1DC) << 8);
-                float a = fast_subtract_rotations(OF(0xF8), fast_arc_tan(vec_30.f[0] - OF(0x10), vec_30.f[1] - OF(0x14)));
+                float a = fast_subtract_rotations(object->rot[2], fast_arc_tan(vec_30.f[0] - object->position[0], vec_30.f[1] - object->position[1]));
                 int dir;
                 if (a > 0.52359885f && a < 2.617994f) {
                     dir = 3;
@@ -332,17 +325,17 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
                     dir = 5;
                     if (a < -0.52359885f && a > -2.617994f) dir = 4;
                 }
-                if (I(0x36C) != 0 && S(0x34A) == dir) {
+                if (I(0x36C) != 0 && *(s16 *)(st + 0x34A) == dir) {
                     I(0x36C) = 25;
                 } else {
                     I(0x36C) = 25;
-                    S(0x34A) = dir;
+                    *(s16 *)(st + 0x34A) = dir;
                     anim_start_blended_pal(target, dir, 3, 2);
                 }
             }
             switch (flag) {
             case 0:
-                if (object[0x20] != 3) {
+                if (object->state != 3) {
                     if (I(0x32C) != 4) {
                         SND_STOP(0x328)
                         I(0x328) = PlayMobySound(4, 4, object);
@@ -354,7 +347,7 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
                 }
                 break;
             case 1:
-                if (object[0x20] != 3) {
+                if (object->state != 3) {
                     if (I(0x32C) != 5) {
                         SND_STOP(0x328)
                         I(0x328) = PlayMobySound(5, 4, object);
@@ -366,18 +359,18 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
                 }
                 break;
             case 2:
-                if (object[0x20] != 3) PlayMobySound(2, 0, object);
+                if (object->state != 3) PlayMobySound(2, 0, object);
                 break;
             case 3:
-                if (I(0x4D8) == 0) F(0x30C) = F(0x30C) * 0.25f;
+                if (I(0x4D8) == 0) *(float *)(st + 0x30C) = *(float *)(st + 0x30C) * 0.25f;
                 break;
             }
-            vec_30.f[2] = OF(0x18) + 0.05f;
-            part_spawn_spark_and_smoke_burst_pal(&vec_30, (Vec *)(st + 0x290), flag, object, F(0x30C));
+            vec_30.f[2] = object->position[2] + 0.05f;
+            part_spawn_spark_and_smoke_burst_pal(&vec_30, (Vec *)(st + 0x290), flag, object, *(float *)(st + 0x30C));
             break;
         case 2:
             if (I(0x4D8) == 0) {
-                if (object[0x20] != 3) {
+                if (object->state != 3) {
                     char *tag;
                     Vec *dir;
                     racer_release_sound_handles(object, st);
@@ -388,12 +381,12 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
                     tag = g_effect_default_params;
                     ((L04_HoverCfg *)g_hover_config)->unk_16C = 0;
                     actuator_play_pattern(0x1C);
-                    SpawnExplosion_pal((object + 0x10), 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.666f, 20.0f, 1, 1, 0, 0);
+                    SpawnExplosion_pal(object->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.666f, 20.0f, 1, 1, 0, 0);
                     level_release_slot_list(st + 0x4E0);
                     PlayMobySound(3, 0, object);
-                    object[0xBC] = 6;
-                    *(u16 *)(object + 0x34) = (*(u16 *)(object + 0x34) | 0x41) & 0xFBFF;
-                    *(s16 *)(object + 0x96) = 0x53;
+                    object->unk_BC = 6;
+                    object->flags = (object->flags | 0x41) & 0xFBFF;
+                    object->state_time = 0x53;
                     FastVecScale(&vec_50, &vec_50, math_random_float_range(0.1f, 0.2f));
                     dir = &vec_70;
                     SPAWN(0xB3D, 0.0f, 0.05f)
@@ -402,10 +395,10 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
                     SPAWN(0xB40, 0.0f, 0.05f)
                     SPAWN(0xB40, 0.0f, 0.05f)
                     if (I(0x1DC) != -1) {
-                        vec_90.q = *(Quad *)(object + 0x10);
+                        vec_90.q = *(Quad *)object->position;
                         vec_90.f[2] = vec_90.f[2] + 0.25f;
-                        vec_80.f[0] = FastCos(OF(0xF8));
-                        vec_80.f[1] = FastSin(OF(0xF8));
+                        vec_80.f[0] = FastCos(object->rot[2]);
+                        vec_80.f[1] = FastSin(object->rot[2]);
                         vec_80.f[2] = 0.0f;
                         add_vectors(&vec_A0, &vec_80, &vec_90);
                         if (CollLine(&vec_90, &vec_80, 2, 0, 0) != 0) {
@@ -427,14 +420,14 @@ void hoverboard_update_rider_physics_pal(u8 *object, u8 *st)
         I(0x750) = 0;
     }
     }
-    FastVecSub(&vec_20, &start, (object + 0x10));
+    FastVecSub(&vec_20, &start, object->position);
     vec_20.i[2] = 0;
-    F(0x280) = FastVecLength(&vec_20);
-    if (F(0x280) < 0.01f) I(0x750) = I(0x750) + 1;
+    *(float *)(st + 0x280) = FastVecLength(&vec_20);
+    if (*(float *)(st + 0x280) < 0.01f) I(0x750) = I(0x750) + 1;
     {
-        Quad q = *(Quad *)(object + 0x10);
-        *(Quad *)g_hero_position = q;
-        *(Quad *)(g_hero_position + 0x10) = *(Quad *)(object + 0xF0);
+        Quad q = *(Quad *)object->position;
+        *(Quad *)&g_hero.motion = q;
+        *(Quad *)g_hero.motion.rot = *(Quad *)object->rot;
         Hero_ProbeGround(q);
     }
 }

@@ -1,10 +1,10 @@
 /* func_PAL_0028C7C8, the PAL copy of func_0028BE00: the same C, where the timeout becomes 150 and the frame record is scaled to 50 Hz. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct { char pad[0x14]; int name; char pad18[0x70]; unsigned short valid; char pad8a[4]; unsigned short ammo; char pad90[0x50]; } Info;
 typedef struct { char pad[0x148]; float x, y; char pad150[0x70]; int held, pressed, pad1c8, inhibit, pad1d0, pad1d4, repeat; } Controller;
 typedef struct { char pad[0xf0]; unsigned short uses; char padf2[2]; unsigned int maxFrame, levels; } Stats;
-typedef struct { char pad[0x1248]; int selected; char pad124c[0x107c]; int pending; } Hero;
 typedef struct { int f0; int f4; int f8; int fC; int f10; int f14; int f18; } Slot;
 typedef struct { char pad[0x64]; int handle; char pad68[4]; int timer; unsigned char fade[4]; int selected, state, timeout; } Selector;
 
@@ -24,10 +24,8 @@ extern unsigned char g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
 extern Info g_weapon_table[];
 extern Controller g_pad_state;
-extern char g_weapon_wheel_timer[];
 extern char g_str_wheel_debug[];
 extern Stats g_progress_statistics;
-extern Hero g_hero_state;
 extern unsigned int g_frame_counter;
 extern int g_current_map_index;
 extern short g_sequence_active_flag NOT_SDA;
@@ -72,7 +70,7 @@ void weapon_wheel_update_select_pal(Selector *selector)
     }
     selector->timeout = 150;
     selector->timer = 24;
-    if (FastDecTimer(g_weapon_wheel_timer) && !g_language_settings[3]) g_pad_state.inhibit = 2;
+    if (FastDecTimer(&g_hero.item_selector_timer) && !g_language_settings[3]) g_pad_state.inhibit = 2;
     stick_x = g_pad_state.x;
     stick_y = g_pad_state.y;
     stick_magnitude = square_root(stick_x * stick_x + stick_y * stick_y);
@@ -159,10 +157,10 @@ void weapon_wheel_update_select_pal(Selector *selector)
             if (fade[0]) fade[0]--;
             if (fade[0] == 0 && selector->selected >= 0 && (weapon_id = g_radial_menu_pages[g_radial_menu_page_index][selector->selected].f18) != 0) {
                 Info *info;
-                if (g_hero_state.selected != weapon_id && g_progress_statistics.uses < 0xFFFF) g_progress_statistics.uses++;
+                if (g_hero.items[0].item_id != weapon_id && g_progress_statistics.uses < 0xFFFF) g_progress_statistics.uses++;
                 if (g_progress_statistics.maxFrame < ((s32)(g_frame_counter) * 5 + 2) / 6) g_progress_statistics.maxFrame = ((s32)(g_frame_counter) * 5 + 2) / 6;
                 g_progress_statistics.levels = g_progress_statistics.levels | (1 << g_current_map_index) | 0x80000000;
-                g_hero_state.pending = weapon_id;
+                g_hero.pending_item[0] = weapon_id;
                 info = InfoOf(weapon_id);
                 if (info->valid && info->ammo < g_item_ammo_counts[weapon_id]) g_item_ammo_counts[weapon_id] = info->ammo;
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_str_transition_debug[];
 typedef struct { char pad[0xB0]; float value; } Camera;
@@ -39,13 +40,11 @@ extern unsigned long long GetEffectTextureDescriptor(int);
 extern int FloatToInt(float);
 extern void DrawTexturedQuad(int,int,int,int,int,int,int,int,unsigned long long,unsigned long long);
 extern void DrawRotatedSprite(float,float,float,float,float,int,int,unsigned long long);
-#define H(p,o) (*(short *)((p)+(o)))
-#define B(p,o) (*(unsigned char *)((p)+(o)))
 
 /* Renders the transition scene, its loading indicator and the final fade. */
 void transition_render_scene(void) {
     float saved;
-    char *object;
+    Moby *object;
     int alpha;
     gfx_append_draw_list_buffer_tag(0);
     gfx_build_view_matrices();
@@ -73,17 +72,17 @@ void transition_render_scene(void) {
         if (alpha>128) alpha = 128;
         gfx_draw_fade_strip(alpha);
     }
-    if (!g_transition_effect_list || H(g_transition_effect_list, 0xAA)==0xD54 /* moby class 3412 */) {
+    if (!g_transition_effect_list || *(short *)(g_transition_effect_list + 0xAA)==0xD54 /* moby class 3412 */) {
         object = g_scene_playback_state.first;
-        if (B(object, 0x95)>16) {
+        if (object->behavior>16) {
             ship_draw_engine_flames(object);
             render_environment_mapped_object(object);
             part_draw_effect_records();
         }
-        else STUB_printf(g_str_transition_debug, B(object, 0x95), g_frame_counter_3);
+        else STUB_printf(g_str_transition_debug, object->behavior, g_frame_counter_3);
 
-    } else if (B(g_scene_playback_state.first, 0x95)>16) part_draw_effect_records();
-    if (g_transition_effect_list && ((unsigned short)(H(g_transition_effect_list, 0xAA)-0x128C /* moby class 4748 */)<2 || H(g_transition_effect_list, 0xAA)==0x1342 /* moby class 4930 */)) ship_spawn_thruster_particles(g_transition_effect_list);
+    } else if (*(unsigned char *)((g_scene_playback_state.first) + 0x95)>16) part_draw_effect_records();
+    if (g_transition_effect_list && ((unsigned short)(*(short *)(g_transition_effect_list + 0xAA)-0x128C /* moby class 4748 */)<2 || *(short *)(g_transition_effect_list + 0xAA)==0x1342 /* moby class 4930 */)) ship_spawn_thruster_particles(g_transition_effect_list);
     if ((unsigned int)(g_memcard_state.mode-15)<2 || g_memcard_state.next==15 || g_transition_force_flag) {
         float y, angle;
         VU1_addGSregister(0x47, 0x3004B);

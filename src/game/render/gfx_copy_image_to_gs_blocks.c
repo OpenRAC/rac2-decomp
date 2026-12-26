@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern char g_facing_hero_state[];
 extern int g_facing_use_axis_point __attribute__((sda));
@@ -375,7 +376,7 @@ int CollideSweptSphere(SweptSphere *sphere)
     float *velocity;
     float dot;
     int result = 0, hit, i;
-    char *moby;
+    Moby *moby;
 
     moby_get_facing_direction(sphere->moby + 0x10, facing);
     if (sphere->useOffset) {
@@ -401,7 +402,7 @@ int CollideSweptSphere(SweptSphere *sphere)
         moby = g_sweep_collision_output.moby;
         if (moby) {
             for (i = 0; i < sphere->ignoredCount; i++) {
-                if (*(short *)(moby + 0xAA) == sphere->ignoredIds[i]) return 0;
+                if (moby->oclass == sphere->ignoredIds[i]) return 0;
             }
             sphere->moby = g_sweep_collision_output.moby;
         }
@@ -509,34 +510,34 @@ extern void func_002A0F48(void *);
 extern char *g_private_data_moby_base __attribute__((sda));
 extern char *g_private_data_pool __attribute__((sda));
 /* Sets up an object of the given kind and gives it a cleared 128-byte block of private data. */
-void moby_init_with_private_data(char *object, int kind)
+void moby_init_with_private_data(Moby *object, int kind)
 {
     char *data;
     moby_init_instance(object, kind);
     data = g_private_data_pool + (((int)object - (int)g_private_data_moby_base) >> 8) * 128;
-    *(char **)(object + 0x68) = data;
+    object->pvars = data;
     FastMemSet((unsigned int *)data, 0, 128);
-    if ((*(unsigned short *)(object + 0x34) & 4) == 0)
+    if ((object->flags & 4) == 0)
         func_002A0F48(object);
 }
 
 /* func_002FF300 is matched in its own unit, src/game/particles/part_init_effect_object.c (default flags). */
 
 extern char *g_effect_object __attribute__((sda));
-extern void moby_init_with_private_data(char *, int);
+extern void moby_init_with_private_data(Moby *, int);
 
 /* Sets up the preview object so it is small, hidden at first and ready to show. */
 void shop_setup_preview_object(void)
 {
-    char *object;
+    Moby *object;
     moby_init_with_private_data(g_effect_object, 0x3EF);
     object = g_effect_object;
-    *(unsigned char *)(object + 0x30) = 255;
-    *(unsigned short *)(object + 0x34) |= 0x43;
-    *(int *)(object + 0x98) = 0;
-    *(float *)(object + 0x18) = 5.0f;
-    *(float *)(object + 0x14) = 5.0f;
-    *(float *)(object + 0x10) = 5.0f;
+    object->update_dist = 255;
+    object->flags |= 0x43;
+    object->collision = 0;
+    object->position[2] = 5.0f;
+    object->position[1] = 5.0f;
+    object->position[0] = 5.0f;
 }
 
 /* func_002FF450 is matched in its own unit, src/game/moby/update_object_preview_sequence.c (-g). */

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct CrateMoby CrateMoby;
 
@@ -43,7 +45,6 @@ extern int g_game_time;          /* the frame counter */
 extern int g_death_time_a, g_death_time_b;
 extern int g_hero_health_percent;
 extern int g_nanotech_last_time __attribute__((sda)), g_nanotech_cooldown __attribute__((sda));
-extern char *g_hero_moby NOT_SDA; /* the hero */
 extern char *g_turret_target_moby;
 
 extern int subtract_integer_with_clamp(int);
@@ -108,7 +109,7 @@ void DestroyCrate(CrateMoby *self, int explode, CrateHit *hit)
     if (hit)
         qcopy(direction, hit->position);
     else
-        FastVecSub(direction, self->position, g_hero_moby + 0x10);
+        FastVecSub(direction, self->position, g_hero.moby->position);
     if (subtract_integer_with_clamp(g_game_time - g_nanotech_last_time) >= 241) {
         g_nanotech_cooldown = 0;
         g_nanotech_last_time = g_game_time;

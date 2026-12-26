@@ -2,6 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/swamp_monster.h"
 extern float vec_distance_xy(void *, void *);
 extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
@@ -19,56 +21,51 @@ typedef struct {
 } L01ArenaRow;
 extern L01ArenaRow *g_swamp_patrol_positions[] __attribute__((sda));
 extern float g_swamp_monster_arena_turn_angle __attribute__((sda));
-typedef struct {
-    u8 prefix[0x80];
-    float position[4];
-} L01HeroPositionView;
-extern u8 g_hero_state[];
 
 /* Moves the Swamp Monster II around the arena centre towards its target, and returns its distance to the target (PAL version). */
 float swamp_monster_move_around_arena_pal(Moby *moby)
 {
-    u8 *state = moby->pvars;
+    SwampMonsterVars *state = moby->pvars;
     float distance, angle, delta, magnitude;
 
-    if (*(int *)(state + 0x124) == 1) {
-        distance = vec_distance_xy(moby->position, *(u8 **)(state + 0x120) + 0x10);
+    if (state->unk_124 == 1) {
+        distance = vec_distance_xy(moby->position, ((u8 *)state->unk_120) + 0x10);
         angle = fast_arc_tan(
-            moby->position[0] - g_swamp_patrol_positions[0][*(int *)(state + 0x2CC)].centre[0],
-            moby->position[1] - g_swamp_patrol_positions[0][*(int *)(state + 0x2CC)].centre[1]);
+            moby->position[0] - g_swamp_patrol_positions[0][state->unk_2CC].centre[0],
+            moby->position[1] - g_swamp_patrol_positions[0][state->unk_2CC].centre[1]);
         delta = fast_subtract_rotations(
             fast_arc_tan(
-                *(float *)(*(u8 **)(state + 0x120) + 0x10) - g_swamp_patrol_positions[0][*(int *)(state + 0x2CC)].centre[0],
-                *(float *)(*(u8 **)(state + 0x120) + 0x14) - g_swamp_patrol_positions[0][*(int *)(state + 0x2CC)].centre[1]),
+                *(float *)(((u8 *)state->unk_120) + 0x10) - g_swamp_patrol_positions[0][state->unk_2CC].centre[0],
+                *(float *)(((u8 *)state->unk_120) + 0x14) - g_swamp_patrol_positions[0][state->unk_2CC].centre[1]),
             angle);
         magnitude = math_fabs(delta);
-        if (distance > *(float *)(state + 0x2EC)) {
-            if (moby->next_seq != state[0x2E1])
-                moby_set_animation_and_speed(moby, state[0x2E1], 0, 20);
+        if (distance > state->unk_2EC) {
+            if (moby->next_seq != ((u8 *)state)[0x2E1])
+                moby_set_animation_and_speed(moby, ((u8 *)state)[0x2E1], 0, 20);
             if (magnitude < g_swamp_monster_arena_turn_angle * 0.017453294f) {
-                qcopy(state + 0x2A0, *(u8 **)(state + 0x120) + 0x10);
+                qcopy(state->target, ((u8 *)state->unk_120) + 0x10);
             } else {
                 delta = delta / magnitude;
                 delta = delta * 0.087266474f;
-                qcopy(state + 0x2A0, g_swamp_patrol_positions[0][*(int *)(state + 0x2CC)].centre);
-                *(float *)(state + 0x2A0) += FastCos(FastAddRotations(angle, delta)) * 38.0f;
-                *(float *)(state + 0x2A4) += FastSin(FastAddRotations(angle, delta)) * 38.0f;
+                qcopy(state->target, g_swamp_patrol_positions[0][state->unk_2CC].centre);
+                state->target[0] += FastCos(FastAddRotations(angle, delta)) * 38.0f;
+                state->target[1] += FastSin(FastAddRotations(angle, delta)) * 38.0f;
             }
-            moby_l01_turn_toward_target_pal(moby, state + 0x2A0);
-            moby->position[2] = *(float *)(state + 0x2E8);
+            moby_l01_turn_toward_target_pal(moby, state->target);
+            moby->position[2] = state->unk_2E8;
         } else {
-            if (moby->next_seq != state[0x2E2] && moby->behavior != 3)
-                moby_set_animation_and_speed(moby, state[0x2E2], 0, 20);
-            moby_step_at_own_position_factor_pal(moby, fast_arc_tan(*(float *)(*(u8 **)(state + 0x120) + 0x10) - moby->position[0],
-                                             *(float *)(*(u8 **)(state + 0x120) + 0x14) - moby->position[1]));
-            moby->position[2] = *(float *)(state + 0x2E8);
+            if (moby->next_seq != ((u8 *)state)[0x2E2] && moby->behavior != 3)
+                moby_set_animation_and_speed(moby, ((u8 *)state)[0x2E2], 0, 20);
+            moby_step_at_own_position_factor_pal(moby, fast_arc_tan(*(float *)(((u8 *)state->unk_120) + 0x10) - moby->position[0],
+                                             *(float *)(((u8 *)state->unk_120) + 0x14) - moby->position[1]));
+            moby->position[2] = state->unk_2E8;
         }
         return distance;
     }
-    if (moby->next_seq != state[0x2E2] && moby->behavior != 3)
-        moby_set_animation_and_speed(moby, state[0x2E2], 0, 20);
-    moby_step_at_own_position_factor_pal(moby, fast_arc_tan(((L01HeroPositionView *)g_hero_state)->position[0] - moby->position[0],
-                                     ((L01HeroPositionView *)g_hero_state)->position[1] - moby->position[1]));
-    moby->position[2] = *(float *)(state + 0x2E8);
+    if (moby->next_seq != ((u8 *)state)[0x2E2] && moby->behavior != 3)
+        moby_set_animation_and_speed(moby, ((u8 *)state)[0x2E2], 0, 20);
+    moby_step_at_own_position_factor_pal(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
+                                     g_hero.motion.pos[1] - moby->position[1]));
+    moby->position[2] = state->unk_2E8;
     return -1000.0f;
 }

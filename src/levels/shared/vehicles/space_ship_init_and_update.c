@@ -1,22 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
-typedef struct Hero {
-    char pad000[0x80];
-    Quadword position;
-    Quadword rotation;
-    char pad0A0[0x140];
-    short mode;
-    char pad1E2[0x168E];
-    int field1870;
-    int health;
-    int field1878;
-    int field187C;
-    char pad1880[0xA10];
-    void *field2290;
-    int field2294;
-} Hero;
-extern Hero g_hero_state;
 typedef struct Input { char pad000[0x1A4]; int buttons; } Input;
 extern Input g_pad_state;
 typedef struct Sub_15D0 {
@@ -251,9 +236,9 @@ health_done:
             moby_array=g_ship_slot_array_start;
         } while(moby_array+i*256<g_ship_slot_array_end);
         quad.q=0; quad.f[0]=0.00161f; quad.f[1]=0.29459f; quad.f[2]=1.57105f;
-        qcopy(&g_hero_state.rotation,&quad); qcopy(&g_hero_state.position,(char *)start_marker+0x10);
-        g_hero_state.health=vars->f324;
-        FastVecSub(&quad,(char *)moby+0x10,(char *)&g_hero_state.rotation+0x20);
+        qcopy((Quadword *)g_hero.motion.rot,&quad); qcopy((Quadword *)g_hero.motion.pos,(char *)start_marker+0x10);
+        g_hero.vehicle_hud_time=vars->f324;
+        FastVecSub(&quad,(char *)moby+0x10,(char *)(Quadword *)((char *)&g_hero + 0x90)+0x20);
         g_planet_radius=FastVecLength(&quad);
         moby->f34|=0x100;
         random_delay=math_random_int_below(30);
@@ -321,18 +306,18 @@ health_done:
     moby->f2C=moby->f24->f24*g_space_ship_part_scale_b;
     if(g_space_ship_timer) {
         if(++g_space_ship_timer>32000) g_space_ship_timer=1;
-        g_hero_state.mode=10;
+        g_hero.move_lock_timer=10;
         if(moby->f95!=1) {
             vars->f350=0; vars->f3E4=vars->f3E8=0.0f; moby_set_state(moby,1,1);
         }
         if(g_pad_state.buttons&0x50) {
-            g_space_ship_timer=0; moby_set_state(moby,5,0); g_pad_state.buttons=0; g_hero_state.mode=20;
+            g_space_ship_timer=0; moby_set_state(moby,5,0); g_pad_state.buttons=0; g_hero.move_lock_timer=20;
         } else if(g_space_ship_timer<30) {
-            g_hero_state.field2294=0; cancel_hero_item_animation();
-            release_moby_animation_slot(g_hero_state.field2290,&g_hero_state.field1870);
-            g_hero_state.field187C=0; hero_l22_set_move_state(0,1);
+            g_hero.state.current=HERO_STATE_IDLE; cancel_hero_item_animation();
+            release_moby_animation_slot(g_hero.moby,(int *)&g_hero.vehicle_hp);
+            g_hero.unk_187C=0; hero_l22_set_move_state(HERO_STATE_IDLE,1);
         }
-    } else if(g_hero_state.health<=0 && moby->f95!=1) {
+    } else if(g_hero.vehicle_hud_time<=0 && moby->f95!=1) {
         vars->f350=0; vars->f3E4=vars->f3E8=0.0f;
         moby_set_state(moby,2,1); vars->f384=30;
     }

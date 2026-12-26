@@ -1,16 +1,6 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
-typedef struct {
-    char pad0[0x80];
-    char pos[8];
-    float f88;
-    char pad1[0x2236];
-    unsigned char b22C2;
-    char pad2[0x22D];
-    unsigned char b24F0;
-} Hero;
-extern Hero g_hero_state;
-typedef int s32;
 extern s32 g_group_max_index[] __attribute__((sda));
 extern s32 moby_is_state_six(char *);
 extern s32 moby_is_state_one_cleared_vars(char *);
@@ -36,16 +26,16 @@ extern int MemcardSave(int, int);
 void scene_start_count_views_us2(char *a0, int a1) {
     char *state = *(char **)(a0 + 0x68);
     int saved;
-    char *hero;
+    Hero *hero;
     int v;
 
     if (a1 == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] == 0) {
-        hero = (char *)&g_hero_state;
-        saved = *(int *)(hero + 0x22C8);
+        hero = &g_hero;
+        saved = hero->pending_item[0];
         arena_start_announcer_message(a0, 7);
         help_unlock_entry(0x26);
         moby_handle_request_slot_state(0x26);
-        *(int *)(hero + 0x22C8) = saved;
+        hero->pending_item[0] = saved;
     } else {
         switch (a1) {
         case 6:

@@ -2,21 +2,13 @@
 /* func_US2_L19_00424878, the USA v2.00 copy of func_L19_00423548: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern int g_current_map_index[] __attribute__((sda));
-extern char g_hero_position[];
 extern float g_warp_trigger_radius __attribute__((sda)), g_warp_trigger_speed_in __attribute__((sda));
 extern float g_warp_trigger_speed_out __attribute__((sda)), g_warp_trigger_blend_rate __attribute__((sda));
 extern float g_warp_trigger_height_range __attribute__((sda)), g_warp_trigger_reset_value __attribute__((sda));
 extern float g_warp_trigger_lift_rate __attribute__((sda));
-/* The hero: its state word and another mode word. */
-typedef struct {
-    char pad0[0x2294];
-    int state;
-    int pad2298;
-    int mode;
-} HeroModes;
-extern HeroModes g_hero_state;
 extern u8 g_moby_nibble_table[];
 /* Player stats: the pending bolt credit at +0x1C. */
 typedef struct { u8 pad0[0x1C]; int pending_bolts; } PlayerStats;
@@ -52,8 +44,8 @@ void UpdateHomingCollectible_us2(Moby *object)
         if (object->next_seq) anim_start_blended(object, 0, 0, 0);
         break;
     case 1:
-        if (vec_distance_xy(object->position, g_hero_position) < g_warp_trigger_radius &&
-            math_fabs(object->position[2] - *(float *)(g_hero_position + 8)) < g_warp_trigger_height_range) {
+        if (vec_distance_xy(object->position, g_hero.motion.pos) < g_warp_trigger_radius &&
+            math_fabs(object->position[2] - g_hero.motion.pos[2]) < g_warp_trigger_height_range) {
             *(float *)state = g_warp_trigger_reset_value;
             if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
             object->anim_speed = *(float *)state + *(float *)state;
@@ -65,11 +57,11 @@ void UpdateHomingCollectible_us2(Moby *object)
         if (object->next_seq != 1) anim_start_blended(object, 1, 0, 20);
         *(float *)state += (1.0f - *(float *)state) * g_warp_trigger_blend_rate;
         object->anim_speed = *(float *)state + *(float *)state;
-        FastVecSub(direction, g_hero_position, object->position);
+        FastVecSub(direction, g_hero.motion.pos, object->position);
         direction[2] += 0.6f;
         distance = vec_length_xy(direction);
         threshold = 0.12f;
-        if (*(int *)(g_hero_position + 0x2214) != 0x31)
+        if (g_hero.state.current != HERO_STATE_RIDE)
             movement = g_warp_trigger_speed_in * (*(float *)state * 0.016666668f);
         else {
             movement = g_warp_trigger_speed_out * (*(float *)state * 0.016666668f);
@@ -78,11 +70,11 @@ void UpdateHomingCollectible_us2(Moby *object)
         clamp_vector_length(direction, direction, movement);
         FastVecAdd(object->position, object->position, direction);
         if (object->scale > 0.1f || distance < threshold || distance < movement)
-            object->scale -= g_warp_trigger_lift_rate * *(float *)(object->pclass + 0x24);
+            object->scale -= g_warp_trigger_lift_rate * object->pclass->scale;
         if ((distance < movement &&
-             object->scale < *(float *)(object->pclass + 0x24) * 0.01f) ||
-            g_hero_state.mode == 0x14 || g_hero_state.mode == 0x19 ||
-            g_hero_state.state == 0x39 || g_hero_state.state == 0x6F) {
+             object->scale < object->pclass->scale * 0.01f) ||
+            g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
+            g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             if (*(u8 **)(state + 4)) {
                 u8 *linked = *(u8 **)(state + 4);
                 int h = *(unsigned short *)(linked + 0xB2);

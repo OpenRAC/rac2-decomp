@@ -26,7 +26,7 @@ void fragment_burst_update_pal(Moby *moby)
                 moby_set_state((char *)moby, 2, -1);
             }
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2: {
         char impulse[16];
@@ -83,5 +83,5 @@ void debris_burst_on_hit_pal(Moby *moby)
         part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
         DeleteMoby(moby);
     }
-    moby->hit_slot = 0xFF;
+    moby->hit_slot = MOBY_NO_HIT;
 }

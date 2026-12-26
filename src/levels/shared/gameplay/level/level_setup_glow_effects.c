@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* A 0x40-byte manipulator record bound by func_0029F978 (AttachManipulator): +1 is set once
    it is attached, +0x20 holds the scale (the layout of GlowManipulator in L00_002A70F8-glow.c). */
@@ -16,7 +17,6 @@ extern float g_glow_angle_a __attribute__((sda));
 extern float g_glow_scale __attribute__((sda));
 extern Manipulator4E58 g_glow_manipulator_state __attribute__((sda));
 extern Manipulator4E58 g_glow_records[];
-extern int g_glow_effect_flags[];
 extern void AttachManipulator(char *, int, Manipulator4E58 *);
 extern void level_spawn_glow_object(char *);
 extern void level_update_glow_objects(char *);
@@ -57,7 +57,7 @@ void level_setup_glow_effects(Moby *object, int spawn)
         level_spawn_glow_object(object);
         return;
     }
-    if (g_glow_effect_flags[0]) {
+    if ((int)g_hero.items[1].moby) {
         glow_record = g_glow_records;
         for (i = 0; i < 2; i++, glow_record++) {
             if (glow_record->initialized == 0) {

@@ -88,13 +88,13 @@ void pulsing_group_update(struct L12Kind348Object *moby) {
     moby->f78 = FastTweenColor(colorPair.a, colorPair.b, vars->f34C);
     if (vars->f350 != D_L12_001B29C8_s) {
         for (groupEntry = g_moby_l12_group_lists[moby->group];
-             moby->group != 0xFF && moby->group <= g_moby_l12_group_count && groupEntry != 0 &&
+             moby->group != MOBY_NO_GROUP && moby->group <= g_moby_l12_group_count && groupEntry != 0 &&
              ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_l12_group_lists[moby->group]);
              groupEntry++) {
             entity = (struct L12Kind348Entity *)(g_moby_list_start[0] + ((*groupEntry & 0x7FFF) << 8));
             if (entity == 0)
                 break;
-            if (entity->f31 != 0 && entity->type == 0x11EB && entity->state != 0xFE && entity->state != 0xFD) {
+            if (entity->f31 != 0 && entity->type == 0x11EB && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
                 entityVars = entity->obj;
                 moby_transform_joint_point((char *)entity, 0, (char *)entityVars + 0x240);
                 entityVars->f350 = g_frame_l12_counter[0];
@@ -135,18 +135,18 @@ void group_draw_entity_glows(Moby *moby) {
     float glow_position[4];
     int color;
 
-    if (moby->group == 0xFF)
+    if (moby->group == MOBY_NO_GROUP)
         return;
     list_start = g_moby_l12_group_lists[moby->group];
     if (list_start == 0)
         return;
-    for (entry = list_start; moby->group != 0xFF && moby->group <= D_L12_001B2EB8_a[0] && entry != 0 &&
+    for (entry = list_start; moby->group != MOBY_NO_GROUP && moby->group <= D_L12_001B2EB8_a[0] && entry != 0 &&
            ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_l12_group_lists[moby->group]);
          entry++) {
         entity = g_moby_list_start[0] + ((*entry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (entity->in_view != 0 && entity->oclass == 0x11EB /* moby class 4587 */ && entity->state != 0xFE && entity->state != 0xFD) {
+        if (entity->in_view != 0 && entity->oclass == 0x11EB /* moby class 4587 */ && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
             pvars = entity->pvars;
             FastVecScale(glow_position, g_pulsing_group_glow_vector, *(float *)(pvars + 0x344));
             transform_vector(glow_position, glow_position, pvars + 0x240);

@@ -1,9 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PlatinumBoltVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s16 unk_0C;
+    /* 0x0E */ u8 pad_0E[0x2];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ u8 pad_20[0x58];
+    /* 0x78 */ s32 unk_78;
+} PlatinumBoltVars;
+
 extern int g_current_map_index MACRO_ADDR;
-extern short g_platform_mode NOT_SDA;
 extern unsigned char g_level_progress_flags[];
-extern char g_hero_state[];
 extern int g_platinum_bolt_flag;
 extern float g_collectible_height_scale __attribute__((sda));
 extern float g_bob_base_height __attribute__((sda));
@@ -32,14 +42,14 @@ extern int fast_dec_word_timer(void*);
 /* Updates the Platinum Bolt: it floats and spins, throws off sparkles, and is collected when the hero touches it. */
 void platinum_bolt_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    PlatinumBoltVars *vars = moby->pvars;
     int i;
     switch ((unsigned char)moby->state) {
     case 0:
-        if (*(int *)vars == -1 || g_level_progress_flags[*(int *)vars + (g_current_map_index << 2)]) goto remove;
+        if (*(int *)vars == -1 || g_level_progress_flags[*(int *)(char *)vars + (g_current_map_index << 2)]) goto remove;
         {
-            qcopy_nc(vars+0x10,moby->position);
-            *(float *)(vars+0x1C)=moby->rot[2];
+            qcopy_nc(vars->unk_10,moby->position);
+            vars->unk_10[3]=moby->rot[2];
             moby->rot[0]=math_random_angle();
             moby->rot[1]=math_random_angle();
             moby->rot[2]=math_random_angle();
@@ -54,10 +64,10 @@ void platinum_bolt_update(Moby *moby)
         break;
     case 1: {
         char *player;
-        moby->scale=*(float *)(moby->pclass+0x24)*g_collectible_height_scale;
+        moby->scale=moby->pclass->scale*g_collectible_height_scale;
         {
             float phase = FastSin(moby->rot[3]);
-            float height = *(float *)(vars+0x18)+g_bob_base_height+g_bob_l01_amplitude*phase;
+            float height = vars->unk_10[2]+g_bob_base_height+g_bob_l01_amplitude*phase;
             float step = g_bolt_spin_speed_a*0.0002908882452175021f;
             float angle;
             moby->position[2]=height;
@@ -74,16 +84,16 @@ void platinum_bolt_update(Moby *moby)
         }
         part_draw_bolt_glow_rings(moby);
         if (!math_random_int_below(g_sparkle_chance)) part_spawn_sparkle_trail_above_ground(moby);
-        player=g_hero_state+0x80;
+        player=&g_hero.motion;
         if (!(vec_distance_xy(moby->position,player)<3.0f)) break;
         player -= 0x80;
         if (math_fabs(moby->position[2]-*(float *)(player+0x88))<2.0f &&
             *(int *)(player+0x24CC) &&
             ((unsigned char)player[0x22B4]==3 || !player[0x22B4])) {
-            if (!*(short *)(vars+0xC) && *(int *)(player+0x2294)!=0x31) goto inactive;
+            if (!vars->unk_0C && *(int *)(player+0x2294)!=0x31) goto inactive;
             g_platinum_bolt_timer=180;
             value_set_entry_by_index(0x124B,-1);
-            g_level_progress_flags[*(int *)vars+(g_current_map_index<<2)]=1;
+            g_level_progress_flags[*(int *)(char *)vars+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             MemcardSave(0,-1);
             PlayMobySound(1,0,moby);
@@ -93,20 +103,20 @@ void platinum_bolt_update(Moby *moby)
         break;
     }
     inactive:
-        if (*(int *)(vars+0x78)) {
-            moby->flags |= 0x41;
+        if (vars->unk_78) {
+            moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             moby_set_state(moby,3,-1);
             break;
         }
         goto initialize;
     case 3:
-        if (g_platform_mode) break;
+        if (g_hero.air_frames) break;
     initialize:
         teleporter_start_arrival(moby);
         break;
     case 2: {
         {
-            char *player = g_hero_state;
+            char *player = &g_hero;
             g_platinum_bolt_flag=1;
             *(short *)(player+0x1DC)=3;
             cam_blend_moby_update(moby);
@@ -117,20 +127,20 @@ void platinum_bolt_update(Moby *moby)
         if ((unsigned char)moby->seq==1) {
             bobbing_l01_moby_update(moby);
             if (!math_random_int_below(10)) part_spawn_sparkle_trail_above_ground(moby);
-            if (moby->anim_flags&2) {
+            if (moby->anim_flags&MOBY_ANIM_ENDED) {
                 if (moby->next_seq) anim_start_blended(moby,0,0,0);
-                moby->flags|=1;
+                moby->flags|=MOBY_HIDDEN;
                 moby->in_view=0;
                 for (i=3;i>=0;i--) part_spawn_sparkle_trail_above_ground(moby);
             }
         }
         {
-        char *player = g_hero_state;
+        char *player = &g_hero;
         if (*(int *)(player+0xC28)&2) set_hero_animation(0,0,30.0f);
-        if (!moby->seq && fast_dec_word_timer(vars+0x6C)) {
+        if (!moby->seq && fast_dec_word_timer((char *)vars+0x6C)) {
             g_platinum_bolt_timer=180;
             value_set_entry_by_index(0x124B,-1);
-            g_level_progress_flags[*(int *)vars+(g_current_map_index<<2)]=1;
+            g_level_progress_flags[*(int *)(char *)vars+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             g_camera_lock_flag=0;
             hero_reset_position_and_direction(player+0x80,player+0x90,0,0);

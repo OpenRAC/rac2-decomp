@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/chainblade_flight.h"
 
 /* func_PAL_L02_003D8D80, the PAL copy of func_L02_003D4D00: the same C, where scale 0x1F4 - *(short *)(state + 0x32A). */
 
@@ -26,23 +28,23 @@ extern void chainblade_draw_blade_flares(char *);
 /* Advances the actor's step counter until the float at +0x20 no longer lies below the share
    (3 - step) / 3 of the count at +0x24, then latches the done flag; once only. */
 int chainblade_should_take_off_pal(Moby *self) {
-    char *state = self->pvars;
-    short timer = *(short *)(state + 0x32E);
+    ChainbladeFlightVars *state = self->pvars;
+    short timer = state->timer;
     int delta;
 
     if (timer < 0x12C) {
         return 0;
     }
     if (timer < 0x1F5) {
-        delta = (((int)(0x1F4 - *(short *)(state + 0x32A)) * 5 + 2) / 6);
+        delta = (((int)(0x1F4 - state->unk_32A) * 5 + 2) / 6);
         if (delta > 0) {
             if (math_random_int_below(delta) != 0) {
                 return 0;
             }
         }
     }
-    *(short *)(state + 0x32A) = 0;
-    *(short *)(state + 0x32E) = 0;
+    state->unk_32A = 0;
+    state->timer = 0;
     return 1;
 }
 
@@ -81,13 +83,7 @@ void chainblade_draw_blade_flares(char *self);
 /* Whether the object's variant byte is one of the later ones. */
 /* func_L02_003D7330 is defined in L02_003D7330-g8.c. */
 
-typedef struct {
-    char pad0[0x80];
-    float x;
-    float y;
-} Hero;
 
-extern Hero g_hero_state;
 
 /* Builds a four-float vector and hands it to the two vector helpers, tints the three colour
    records of the actor's state from it, then walks the three actors the state points at:

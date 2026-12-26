@@ -23,7 +23,7 @@ char *bouncing_debris_create(char *parent,char *position,char *rotation)
         state=object->pvars;
         moby_init_child_from_parent(object,parent);
         factor=math_random_float_range(g_debris_l16_scale_min,g_debris_l16_scale_max);
-        object->scale=*(float *)(object->pclass+0x24)*factor;
+        object->scale=object->pclass->scale*factor;
         *(Vector128 *)object->position=*(Vector128 *)position;
         *(Vector128 *)object->rot=*(Vector128 *)rotation;
         vec_random_direction((float *)state,0.05000000447f,0.1166666746f);

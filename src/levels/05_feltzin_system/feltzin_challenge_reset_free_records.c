@@ -2,6 +2,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct FeltzinTargetDamageVars {
+    /* 0x00 */ void *health;
+    /* 0x04 */ u8 pad_04[0xC];
+    /* 0x10 */ void *attached;
+} FeltzinTargetDamageVars;
+
 /* Built with -G8: the three small-data globals are reached through $gp in retail,
    the rest of the file's symbols are addressed absolutely. */
 
@@ -149,15 +156,15 @@ int feltzin_target_damage(Moby *obj, int flag)
     char *attached;
     float *health;
     char *hit_source;
-    char *vars;
+    FeltzinTargetDamageVars *vars;
     float burst_pos[3];
     int ret = 0;
 
     hit_source = moby_get_hit(obj, (char *)0x230000, 0);
-    obj->hit_slot = 0xFF;
+    obj->hit_slot = MOBY_NO_HIT;
     vars = obj->pvars;
-    attached = *(char **)(vars + 0x10);
-    health = *(float **)(vars + 0x0);
+    attached = vars->attached;
+    health = vars->health;
     if (attached != 0) {
         gfx_update_color_fade(obj, attached);
     }

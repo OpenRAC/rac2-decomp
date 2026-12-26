@@ -57,7 +57,7 @@ u8 *flying_shot_create_child(u8 *parent, TI128 *direction, TI128 *position, s32 
         euler_rotation_basis(obj->rot_rows, obj->rot);
         obj->alpha = 0x80;
         obj->scale = g_flying_shot_child_scale;
-        obj->flags |= 0x100;
+        obj->flags |= MOBY_OWN_MATRIX;
         *(s32 *)(payload + 0x24) = 0;
         particleRandom = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(obj->position, 0xF, g_flying_shot_spark_effect_a, 0, 10, g_zero_l23_vec, particleRandom * 0.3f, particleRandom, 0.0f, 0);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union {
     Quad q;
@@ -50,16 +51,11 @@ typedef struct LiftContext {
     char smoothing[8];
 } LiftContext;
 typedef struct {
-    char pad00[0x80];
-    Vec position;
-} Player;
-typedef struct {
     char pad00[0x74];
     unsigned char playing;
     char pad75[0x13];
     LiftMoby *owner;
 } SoundSlot;
-extern Player g_hero_state;
 extern unsigned char g_sound_state[];
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -83,7 +79,6 @@ extern void FastVecSub(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 extern float math_spring_float_to_goal(float *, void *, float, float, float, float);
 extern int snd_play_from_class_bank(int, int, void *, int);
-#define PLAYER_POSITION D_00189E20.position
 #define STOP_SOUND()                                                                  \
     {                                                                                 \
         SoundSlot *slot;                                                              \
@@ -171,11 +166,11 @@ void UpdateAranosButtonLift_pal(LiftMoby *obj) {
                 START_SOUND();
             }
         }
-        if (math_fabs(obj->position.f[2] - PLAYER_POSITION.f[2]) > 6.0f && !ctx->atBottom
-            && vec_distance_xy(&obj->position, &PLAYER_POSITION) < 25.0f) {
+        if (math_fabs(obj->position.f[2] - g_hero.motion.pos[2]) > 6.0f && !ctx->atBottom
+            && vec_distance_xy(&obj->position, (Vec *)g_hero.motion.pos) < 25.0f) {
             START_SOUND();
             START_MOVING(3);
-        } else if (math_fabs(obj->position.f[2] - PLAYER_POSITION.f[2]) > 6.0f && ctx->atBottom == 1) {
+        } else if (math_fabs(obj->position.f[2] - g_hero.motion.pos[2]) > 6.0f && ctx->atBottom == 1) {
             START_SOUND();
             START_MOVING(2);
         }
@@ -189,7 +184,7 @@ void UpdateAranosButtonLift_pal(LiftMoby *obj) {
             break;
         }
         if (!hero_is_current_selected_id(ctx->child)
-            && (vec_distance_xy(&obj->position, &PLAYER_POSITION) > 2.0f || obj->position.f[2] > PLAYER_POSITION.f[2])) {
+            && (vec_distance_xy(&obj->position, (Vec *)g_hero.motion.pos) > 2.0f || obj->position.f[2] > g_hero.motion.pos[2])) {
             ctx->atBottom = 0;
             STOP_SOUND();
             moby_set_state(obj, 1, -1);
@@ -205,8 +200,8 @@ void UpdateAranosButtonLift_pal(LiftMoby *obj) {
         break;
     case 3:
         if (obj->position.f[2] > ctx->bottomHeight) {
-            if (obj->position.f[2] - PLAYER_POSITION.f[2] < 1.8f && PLAYER_POSITION.f[2] < obj->position.f[2]) {
-                if (IsPointInCuboid(&PLAYER_POSITION, ctx->fA4))
+            if (obj->position.f[2] - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < obj->position.f[2]) {
+                if (IsPointInCuboid((Vec *)&g_hero.motion, ctx->fA4))
                     break;
                 math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, ctx->bottomHeight, 0.02f, 0.3f, 0.120000005f);
                 ++ctx->travelFrames;
@@ -218,7 +213,7 @@ void UpdateAranosButtonLift_pal(LiftMoby *obj) {
             break;
         }
         if (!hero_is_current_selected_id(ctx->child)
-            && (vec_distance_xy(&obj->position, &PLAYER_POSITION) > 2.0f || obj->position.f[2] > PLAYER_POSITION.f[2])) {
+            && (vec_distance_xy(&obj->position, (Vec *)g_hero.motion.pos) > 2.0f || obj->position.f[2] > g_hero.motion.pos[2])) {
             ctx->atBottom = 1;
             STOP_SOUND();
             moby_set_state(obj, 1, -1);

@@ -86,6 +86,20 @@ void feltzin_enemy_a_update_pal(char *object)
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FeltzinEnemyBVars {
+    /* 0x00 */ u8 pad_00[0x180];
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ u8 pad_184[0xDC];
+    /* 0x260 */ s32 unk_260;
+    /* 0x264 */ s32 unk_264;
+    /* 0x268 */ s32 unk_268;
+    /* 0x26C */ s32 unk_26C;
+    /* 0x270 */ s32 unk_270;
+    /* 0x274 */ s32 sound;
+} FeltzinEnemyBVars;
+
 extern void func_306630(char *dst, char *src, char *src2);
 extern float func_332B50(float a, float b);
 extern float func_332C18(void);
@@ -159,7 +173,7 @@ extern char g_beam_records[];
    D_00188660 slot in state+0x274 when the object no longer owns it. */
 void feltzin_enemy_b_update_pal(Moby *object)
 {
-    char *state = object->pvars;
+    FeltzinEnemyBVars *state = object->pvars;
     Target05 *motion;
     char *sound_rec;
     char buf[0x10];
@@ -170,7 +184,7 @@ void feltzin_enemy_b_update_pal(Moby *object)
             return;
         feltzin_enemy_init_with_helpers_pal(object);
         vec_clear_128(buf);
-        if (*(int *)(state + 0x264) != 0) {
+        if (state->unk_264 != 0) {
             char *base;
             int *p;
             int i;
@@ -190,11 +204,11 @@ void feltzin_enemy_b_update_pal(Moby *object)
     motion = (Target05 *)moby_get_motion_data(object);
     if (motion->mode == 0)
         return;
-    if (*(int *)(state + 0x26C) == 0 && *(int *)(state + 0x270) == 0) {
-        *(int *)(state + 0x26C) = (int)feltzin_helper_create(object, 0);
-        *(int *)(state + 0x270) = (int)feltzin_helper_create(object, 1);
-        *(float *)(*(int *)(state + 0x26C) + 0x2C) = object->scale;
-        *(float *)(*(int *)(state + 0x270) + 0x2C) = object->scale;
+    if (state->unk_26C == 0 && state->unk_270 == 0) {
+        state->unk_26C = (int)feltzin_helper_create(object, 0);
+        state->unk_270 = (int)feltzin_helper_create(object, 1);
+        *(float *)(state->unk_26C + 0x2C) = object->scale;
+        *(float *)(state->unk_270 + 0x2C) = object->scale;
     }
     {
         int one = 1;
@@ -203,21 +217,21 @@ void feltzin_enemy_b_update_pal(Moby *object)
         moby_process_collision_hit(object, 0, 0, 0);
         moby_check_player_in_view_and_range(object, one, 32.0f);
         if (motion->mode == one) {
-            if (*(int *)(state + 0x260) != -1) {
+            if (state->unk_260 != -1) {
                 motion->has_target = 1;
-                motion->target = g_feltzin_target_mobys + *(int *)(state + 0x260) * 256;
+                motion->target = g_feltzin_target_mobys + state->unk_260 * 256;
             }
             if (motion->x108 != 0 && motion->x104 != 0)
                 feltzin_enemy_fire_shot_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
-            fast_dec_word_timer(state + 0x268);
+            fast_dec_word_timer(&state->unk_268);
             tail_trail_spawn_marks_b_pal(object);
         }
     }
-    sound_rec = g_sound_state + *(int *)(state + 0x274) * 0x70;
+    sound_rec = g_sound_state + state->sound * 0x70;
     if (*(char **)(sound_rec + 0x88) != object || *(unsigned char *)(sound_rec + 0x74) == 0)
-        *(int *)(state + 0x274) = snd_play_from_class_bank(1, 6, object, 0xF76);
+        state->sound = snd_play_from_class_bank(1, 6, object, 0xF76);
     beam_update_records_pal(object);
     gfx_add_draw_callback_third(heavy_lancer_update, object);
 }

@@ -1,5 +1,6 @@
 /* Multi-stage switch: hero target clear keeps the candidate pointer a named local, read after its index. */
 #include "common.h"
+#include "structs/hero.h"
 typedef struct { char pad[0x464]; unsigned char flags[0]; } ProgressPickupCellFlags;
 extern ProgressPickupCellFlags g_cell_flags;
 extern unsigned char g_moby_nibble_table[];
@@ -8,7 +9,6 @@ extern int currentLevel_gp SDATA(D_001A79F0);
 typedef struct ProgressPickupMoby ProgressPickupMoby;
 extern ProgressPickupMoby *g_moby_l02_pool[] __attribute__((sda));
 extern ProgressPickupMoby *entityPool_gp SDATA(D_L02_001B359C);
-extern char *g_platform_actor_ref[];
 
 typedef struct {
     char pad0[0x24]; int message; int timer;
@@ -61,8 +61,6 @@ struct ProgressPickupMoby {
     char pad6c[0x2a]; unsigned short ticks; char pad98[0x1a]; unsigned short index;
     char padb4[0x44]; float radius; char padfc[4];
 };
-typedef struct { char pad[0x5c0]; ProgressPickupMoby *target; } ProgressPickupHero;
-extern ProgressPickupHero g_hero_state;
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 /* Runs a collectible that glows, reacts when the player reaches it, shows a message and saves its progress when it is done. */
 void progress_pickup_update(ProgressPickupMoby *obj)
@@ -110,7 +108,7 @@ void progress_pickup_update(ProgressPickupMoby *obj)
             vel[2]=speed/IntToFloat(duration);
             part_spawn_hero_relative(pos,vel,color,size,(unsigned char)duration,(unsigned char)math_random_int_below(255),0);
         }
-        if(g_platform_actor_ref[0]==(char *)obj) {
+        if(g_hero.ground_moby==(char *)obj) {
             moby_set_state(obj,2,-1);
             if(!g_pickup_init_done) {
                 g_pickup_init_done=1;
@@ -135,7 +133,7 @@ void progress_pickup_update(ProgressPickupMoby *obj)
                 g_music_state.message=(message0&0x3fff)+2000;
             }
         }
-        if(g_platform_actor_ref[0]!=(char *)obj) moby_set_state(obj,1,-1);
+        if(g_hero.ground_moby!=(char *)obj) moby_set_state(obj,1,-1);
         d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*0.0002908882452175021f);
         angle=FastAddRotations(d->angle2,g_pickup_second_spin_speed*0.0002908882452175021f);
         frame=g_frame_l02_counter[0];
@@ -159,7 +157,7 @@ void progress_pickup_update(ProgressPickupMoby *obj)
         obj->ticks = ticks + 1;
         if(ticks>180) moby_set_state(obj,4,-1);
         else if(obj->ticks>60) {
-{ ProgressPickupMoby *candidate; int i=d->other; candidate=g_moby_l02_pool[0]+i; if(g_hero_state.target==candidate) g_hero_state.target=0; }
+{ ProgressPickupMoby *candidate; int i=d->other; candidate=g_moby_l02_pool[0]+i; if(g_hero.lock_moby==candidate) g_hero.lock_moby=0; }
             moby_set_flag_bit((g_moby_l02_pool[0]+d->first),1);
             moby_set_flag_bit((g_moby_l02_pool[0]+d->second),1);
         }

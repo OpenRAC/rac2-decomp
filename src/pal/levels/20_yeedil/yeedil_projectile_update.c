@@ -2,6 +2,19 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilProjectileVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x8];
+    /* 0x20 */ s32 timer;
+} YeedilProjectileVars;
+
 typedef int ProjectileQuadword __attribute__((mode(TI)));
 typedef struct {
     u8 reserved00[0x18];
@@ -11,7 +24,6 @@ typedef struct {
 } CollisionView;
 extern int g_hero_vehicle_mode;
 extern CollisionView g_collision_contact;
-extern u8 *g_hero_moby __attribute__((nosda));
 extern float g_yeedil_projectile_radius __attribute__((sda));
 extern float g_yeedil_projectile_spin_rate __attribute__((sda));
 extern float g_yeedil_projectile_bounce_min __attribute__((sda));
@@ -47,7 +59,7 @@ void yeedil_projectile_update_pal(Moby *moby)
     float basis[12] __attribute__((aligned(16)));
     float quaternion[4] __attribute__((aligned(16)));
     float spin[12] __attribute__((aligned(16)));
-    u8 *state = moby->pvars;
+    YeedilProjectileVars *state = moby->pvars;
     int collided;
     if (g_hero_vehicle_mode == 2) { DeleteMoby(moby); return; }
     if (moby->state != 1) return;
@@ -62,20 +74,20 @@ void yeedil_projectile_update_pal(Moby *moby)
     if (coll_test_point(moby->position, 0, moby, g_yeedil_projectile_radius * 0.1f)) {
         collided = 1;
         if (g_collision_contact.polygon < 0 &&
-            (g_collision_contact.object != moby->parent || !*(int *)(state + 0x20)) &&
+            (g_collision_contact.object != moby->parent || !state->timer) &&
             *(short *)(g_collision_contact.object + 0xaa) != moby->oclass) {
-            projectile_explode_pal((char *)moby, (char *)(g_collision_contact.object == g_hero_moby ? 0x10001 : 0x10000));
+            projectile_explode_pal((char *)moby, (char *)(g_collision_contact.object == g_hero.moby ? 0x10001 : 0x10000));
             return;
         }
         qcopy(moby->position, g_collision_contact.point);
     }
-    if (collided) *(float *)(state + 8) = math_random_float_range(g_yeedil_projectile_bounce_min, D_L20_001B2400_4[1]) * 0.020000001f;
-    else *(float *)(state + 8) -= *(float *)(state + 0x10);
+    if (collided) state->unk_08 = math_random_float_range(g_yeedil_projectile_bounce_min, D_L20_001B2400_4[1]) * 0.020000001f;
+    else state->unk_08 -= state->unk_10;
     rate = vec_length_xy(state);
     ApproachValue(&rate, g_yeedil_projectile_spin_rate * 0.020000001f, 0.002f);
     vec_set_length_xy(rate, state, state);
     *(ProjectileQuadword *)rotation = 0;
-    rotation[2] = *(float *)(state + 0x14);
+    rotation[2] = state->unk_14;
     *(ProjectileQuadword *)angles = *(ProjectileQuadword *)rotation;
     euler_rotation_basis(basis, angles);
     matrix_mul_vec3(state, state, basis);
@@ -87,6 +99,6 @@ void yeedil_projectile_update_pal(Moby *moby)
         quaternion_to_rotation_basis(quaternion, spin);
         multiply_matrix3x3(moby->rot_rows, spin, moby->rot_rows);
     }
-    fast_dec_word_timer((int *)(state + 0x20));
-    if (fast_dec_word_timer((int *)(state + 0x18))) projectile_explode_pal((char *)moby, 0);
+    fast_dec_word_timer((int *)&state->timer);
+    if (fast_dec_word_timer((int *)((u8 *)state + 0x18))) projectile_explode_pal((char *)moby, 0);
 }

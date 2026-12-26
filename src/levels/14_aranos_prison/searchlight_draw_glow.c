@@ -1,5 +1,35 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosPartVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ void *unk_14;
+} AranosPartVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosGfxDraw2Vars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x8];
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ u8 pad_3C[0x4];
+    /* 0x40 */ f32 core_width;
+    /* 0x44 */ f32 halo_width;
+} AranosGfxDraw2Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosPrisonPulsingTintVars {
+    /* 0x00 */ s32 moby_index;
+    /* 0x04 */ f32 phase;
+} AranosPrisonPulsingTintVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosMobyActivateVars {
+    /* 0x00 */ u8 pad_00[0x38];
+    /* 0x38 */ s32 unk_38;
+} AranosMobyActivateVars;
 
 extern int g_searchlight_glow_color_a __attribute__((sda));
 extern int g_searchlight_glow_color_b;
@@ -26,7 +56,6 @@ void searchlight_draw_glow(Moby *self)
 extern float g_searchlight_effect_x __attribute__((sda));
 extern float g_searchlight_effect_y __attribute__((sda));
 
-extern char g_hero_position[];
 
 extern void *cam_alloc_override_slot(int size);
 
@@ -43,24 +72,24 @@ typedef struct {
    slot and writes the two effect settings into it; otherwise releases the slot. */
 void part_update_slot_triggered_record(Moby *self)
 {
-    char *vars = self->pvars;
-    int *cuboid_id = (int *)(vars + 0x20);
+    AranosPartVars *vars = self->pvars;
+    int *cuboid_id = (int *)((char *)vars + 0x20);
     int i;
 
     for (i = 0; i < 4; i++, cuboid_id++) {
-        if (*cuboid_id != -1 && IsPointInCuboid(g_hero_position, *cuboid_id) != 0) {
-            if (*(EffectPair **)(vars + 0x14) == 0) {
-                *(EffectPair **)(vars + 0x14) = cam_alloc_override_slot(5);
+        if (*cuboid_id != -1 && IsPointInCuboid(&g_hero.motion, *cuboid_id) != 0) {
+            if (vars->unk_14 == 0) {
+                vars->unk_14 = cam_alloc_override_slot(5);
             }
-            (*(EffectPair **)(vars + 0x14))->x = g_searchlight_effect_x;
-            (*(EffectPair **)(vars + 0x14))->y = g_searchlight_effect_y;
+            (((EffectPair *)vars->unk_14))->x = g_searchlight_effect_x;
+            (((EffectPair *)vars->unk_14))->y = g_searchlight_effect_y;
             return;
         }
     }
 
-    if (*(EffectPair **)(vars + 0x14) != 0) {
-        cam_end_override(*(EffectPair **)(vars + 0x14));
-        *(EffectPair **)(vars + 0x14) = 0;
+    if (vars->unk_14 != 0) {
+        cam_end_override(vars->unk_14);
+        vars->unk_14 = 0;
     }
 }
 
@@ -90,7 +119,6 @@ typedef struct PrisonLightState {
 /* A sound slot as seen from D_00188660 plus 0x70 per slot number. */
 typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; void *owner; } PrisonSoundAnchor;
 extern char g_sound_state[];
-extern unsigned char g_screen_mode_flag NOT_SDA;
 extern char g_searchlight_handler_data_a[], g_searchlight_handler_data_b[];
 extern int g_frame_tick_counter;
 extern int g_searchlight_period SDATA(D_L14_001B17C0);
@@ -128,7 +156,7 @@ void searchlight_update(PrisonLight *object)
         state->sound = -1;
         break;
     case 1:
-        if (g_screen_mode_flag != 1)
+        if (g_hero.vehicle_mode != HERO_AS_CLANK)
             break;
         if (object->update)
             part_spawn_spark_side(object);
@@ -157,7 +185,7 @@ void searchlight_update(PrisonLight *object)
         if (state->sound != -1 && ((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->owner == object && ((PrisonSoundAnchor *)(g_sound_state + state->sound * 112))->active)
             snd_stop_voice(state->sound);
         state->sound = -1;
-        if (!g_screen_mode_flag) {
+        if (!g_hero.vehicle_mode) {
             level_l00_call_module_handler_with_arg_9((int)g_searchlight_handler_data_b, 240);
             flags = object->flags;
             object->pending = 0;
@@ -227,16 +255,16 @@ extern void DrawPrisonScrollingRibbonWithHalo(char *, char *, int, int, int, flo
 
 /* Draws the two glowing ribbons of the moby, scrolling the texture a little each frame. */
 void gfx_draw_ribbon_pair(Moby *object) {
-    char *state = object->pvars;
+    AranosGfxDraw2Vars *state = object->pvars;
 
     g_ribbon_l14_uv_scroll -= g_ribbon_scroll_speed;
     if (g_ribbon_l14_uv_scroll <= -8.0f)
         g_ribbon_l14_uv_scroll += 8.0f;
-    DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_buffers[*(int *)(state + 0x38)],
-        g_ribbon_l14_draw_param_a, g_ribbon_l14_draw_param_b, *(int *)(state + 0x2C) - 2,
-        *(float *)(state + 0x40), *(float *)(state + 0x44), g_ribbon_end_scale);
-    DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_buffers[*(int *)(state + 0x38)] + 0x140,
-        g_ribbon_pair_color_a, g_ribbon_pair_color_b, *(int *)(state + 0x2C),
+    DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_buffers[state->unk_38],
+        g_ribbon_l14_draw_param_a, g_ribbon_l14_draw_param_b, state->unk_2C - 2,
+        state->core_width, state->halo_width, g_ribbon_end_scale);
+    DrawPrisonScrollingRibbonWithHalo(object, g_ribbon_buffers[state->unk_38] + 0x140,
+        g_ribbon_pair_color_a, g_ribbon_pair_color_b, state->unk_2C,
         g_ribbon_fade_start, g_ribbon_fade_end, g_ribbon_fade_rate);
 }
 
@@ -254,7 +282,7 @@ extern int FastTweenColor(int a, int b, float c);
    state 1. */
 void pulsing_tint_update(Moby *self)
 {
-    char *vars = self->pvars;
+    AranosPrisonPulsingTintVars *vars = self->pvars;
     int color_a = 0x808C8C8C;
     int color_b = 0x80282828;
     int moby_index;
@@ -264,7 +292,7 @@ void pulsing_tint_update(Moby *self)
     switch (self->state) {
     case 0:
         if (hero_is_current_selected_id(self) != 0) {
-            moby_index = *(int *)(vars + 0);
+            moby_index = vars->moby_index;
             if (moby_index != -1) {
                 moby_set_flag_bit(g_moby_l14_pool + (moby_index << 8), 1);
             }
@@ -279,8 +307,8 @@ void pulsing_tint_update(Moby *self)
         color_b = 0x801E78AA;
         break;
     }
-    phase = FastAddRotations(*(float *)(vars + 4), 0.10762865f);
-    *(float *)(vars + 4) = phase;
+    phase = FastAddRotations(vars->phase, 0.10762865f);
+    vars->phase = phase;
     target_color = FastTweenColor(color_a, color_b, FastSin(phase) * 0.5f + 0.5f);
     self->glow_color = FastTweenColor(self->glow_color, target_color, 0.15f);
 }
@@ -299,14 +327,14 @@ extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribu
    unless the word is -1. */
 void moby_activate_group_entities(Moby *self)
 {
-    char *vars = self->pvars;
+    AranosMobyActivateVars *vars = self->pvars;
     unsigned short *id_entry;
     unsigned char *entity;
 
-    if (vars != 0 && *(int *)(vars + 0x38) != -1) {
-        for (id_entry = g_group_entity_lists[*(int *)(vars + 0x38)];
-             (*(int *)(vars + 0x38) & 0xFF) != 0xFF && *(int *)(vars + 0x38) <= g_group_link_limit &&
-             id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[*(int *)(vars + 0x38)]);
+    if (vars != 0 && vars->unk_38 != -1) {
+        for (id_entry = g_group_entity_lists[vars->unk_38];
+             (vars->unk_38 & 0xFF) != 0xFF && vars->unk_38 <= g_group_link_limit &&
+             id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[vars->unk_38]);
              id_entry++) {
             entity = D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8);
             if (entity == 0)

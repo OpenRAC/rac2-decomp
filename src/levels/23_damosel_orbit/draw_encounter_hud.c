@@ -13,6 +13,7 @@
  * plain conversion and a one-pass group were measured at each site and do not match.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef unsigned long long U64;
 typedef union ColorView {
@@ -31,7 +32,6 @@ extern float g_hud_label_y_scale __attribute__((sda));
 extern float g_hud_label_x_position __attribute__((sda));
 extern float g_hud_scale_y MACRO_ADDR;
 extern int g_hud_l23_layout_mode MACRO_ADDR;
-extern char g_hero_state[];
 extern int g_screen_width MACRO_ADDR;
 extern U64 g_hud_label_color_top __attribute__((sda));
 extern U64 g_hud_label_color_bottom MACRO_ADDR;
@@ -187,7 +187,7 @@ int L23_DrawEncounterHud(void) {
         int labelY = label_y((void *)sprite, (float)g_hud_icon_b_y, g_hud_scale_y, half, 1);
         hud_draw_sprite_gradient(sprite, g_hud_icon_b_x, labelY, g_hud_icon_b_width, g_hud_icon_b_height, g_hud_gradient_colors);
     }
-    hero_ratio = (float)*(int *)(g_hero_state + 0x1874) / (float)*(short *)(boss_pvars + 0x2F4);
+    hero_ratio = (float)g_hero.vehicle_hud_time / (float)*(short *)(boss_pvars + 0x2F4);
     x = g_hud_bar_margin_x + g_hud_bar_inset_x + g_hud_bar_fill_pad_x;
     y = g_hud_bar_top_y + g_hud_bar_row_height / 2 - g_hud_bar_thickness / 2;
     width = g_hud_bar_full_width;

@@ -2,6 +2,14 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusMobySteerVars {
+    /* 0x00 */ u8 pad_00[0x1A8];
+    /* 0x1A8 */ f32 unk_1A8;
+} SiberiusMobySteerVars;
+
 extern f32 FastAddRotations(f32 a, f32 b);
 extern f32 func_2E4918(f32 a, f32 b);
 extern f32 g_unused_float_param __attribute__((sda));
@@ -33,7 +41,6 @@ extern f32 g_aim_yaw_max_turn_speed __attribute__((sda));
 extern u8 *g_world_info __attribute__((nosda));
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
 extern u8 g_aim_yaw_init_flag;
-extern u8 g_hero_state[];
 extern u32 g_frame_l07_counter MACRO_ADDR;
 extern f32 fast_vec_dist(u8 *a, u8 *b);
 extern f32 g_bomb_scale __attribute__((sda));
@@ -44,7 +51,7 @@ extern u8 *g_hit_object_list[];
 void moby_steer_aim_yaw_pal(Moby *moby)
 {
     u8 *world_state;
-    u8 *vars;
+    SiberiusMobySteerVars *vars;
     u8 *cam_state;
     u8 *world;
     u8 *target_moby;
@@ -77,7 +84,7 @@ void moby_steer_aim_yaw_pal(Moby *moby)
     if (g_aim_yaw_init_flag == 0) {
         yaw_error = FastAddRotations(yaw_error, pi);
     }
-    math_approach_target_with_direction_mode(&yaw_error, vars + 0x1A8, 0.0f, turn_accel, turn_accel, max_turn_speed, 0);
+    math_approach_target_with_direction_mode(&yaw_error, &vars->unk_1A8, 0.0f, turn_accel, turn_accel, max_turn_speed, 0);
     *(f32 *)(cam_state + 0x1C) = 1.0f;
-    *(f32 *)(cam_state + 0x14) = -*(f32 *)(vars + 0x1A8);
+    *(f32 *)(cam_state + 0x14) = -vars->unk_1A8;
 }

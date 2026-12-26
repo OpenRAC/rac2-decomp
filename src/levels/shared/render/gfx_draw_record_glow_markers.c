@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw15Vars {
+    /* 0x00 */ u8 pad_00[0x104];
+    /* 0x104 */ s32 list_index;
+} GfxDraw15Vars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_record_list_count;
@@ -22,8 +28,8 @@ extern void gfx_l00_draw_billboard_quad(void *, int, float, float);
    that faces the camera closely enough. The more directly a record faces the camera, the
    brighter its marker. */
 void gfx_draw_record_glow_markers(Moby *moby) {
-    char *vars = moby->pvars;
-    s32 list_index = *(s32 *)(vars + 0x104);
+    GfxDraw15Vars *vars = moby->pvars;
+    s32 list_index = vars->list_index;
     u16 *list_start;
     u16 *entry;
     char *record;

@@ -1,16 +1,10 @@
+#include "common.h"
+#include "structs/moby.h"
 #include "structs/effect_slot.h"
-#include "names.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
-/* The part of the hero that this file reads. */
-typedef struct {
-    u8 unk_00[0x348];
-    /* 0x348 */ s16 attached; /* his moby says which way is up (assumed) */
-    u8 unk_34A[0x1F46];
-    /* 0x2290 */ Moby *moby;
-} HeroState;
 
-extern HeroState g_hero_state;
 extern int g_ground_check_inhibit MACRO_ADDR;
 extern int g_hero_effect_inhibit MACRO_ADDR;
 /* KEPT: g_hero_effect_inhibit again. Retail reads it by its address for the tests and through $gp for the weight. */
@@ -40,7 +34,7 @@ void part_steer_effect_direction(int index, float *direction, void *position)
     }
     on_ground_mode = g_ground_check_inhibit;
     /* Without these three, up is the same everywhere (assumed). */
-    if (!on_ground_mode && !g_hero_effect_inhibit && !g_hero_state.attached) {
+    if (!on_ground_mode && !g_hero_effect_inhibit && !g_hero.magnet_mode) {
         return;
     }
     slot = &g_effect_slot_table[index];
@@ -53,7 +47,7 @@ void part_steer_effect_direction(int index, float *direction, void *position)
         }
         qcopy(origin, slot->owner->position);
     }
-    if (g_hero_state.attached) {
+    if (g_hero.magnet_mode) {
         if (D_001A8CA4_gp) {
             weight = slot->hero_weight;
         } else {
@@ -69,8 +63,8 @@ void part_steer_effect_direction(int index, float *direction, void *position)
     saved_w = direction[3];
     direction[3] = 0.0f;
     length = FastVecLength(direction);
-    if (g_hero_state.attached && !g_hero_effect_inhibit) {
-        qcopy(slot->up, g_hero_state.moby->rot_rows[2]);
+    if (g_hero.magnet_mode && !g_hero_effect_inhibit) {
+        qcopy(slot->up, g_hero.moby->rot_rows[2]);
     } else {
         gravity_get_up_direction(origin, slot, 1);
     }

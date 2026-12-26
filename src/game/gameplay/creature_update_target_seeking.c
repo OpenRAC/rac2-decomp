@@ -10,8 +10,8 @@
  * dependence on the two later calls, and sched2 issues that copy after F14/F15.
  * The arguments interleave by bank; each bank keeps its order. */
 #include "common.h"
+#include "structs/hero.h"
 
-extern struct { char pad[0x80]; float pos[4]; char gap[0x2200]; int surface; } g_hero_state;
 extern int g_turret_target_moby;
 extern int g_ground_check_inhibit, g_hero_effect_inhibit;
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_hit;
@@ -67,7 +67,7 @@ void creature_update_target_seeking(char *object)
     }
     if (moby_get_hit(object,0x4010000,0)) moby_explode_and_hurt_nearby(object);
     AI_I(state,0x78)++;
-    angle=fast_arc_tan(AI_F(object,0x10)-g_hero_state.pos[0],AI_F(object,0x14)-g_hero_state.pos[1]);
+    angle=fast_arc_tan(AI_F(object,0x10)-g_hero.motion.pos[0],AI_F(object,0x14)-g_hero.motion.pos[1]);
     part_queue_ground_shadow(object,0.5f);
     switch (AI_B(object,0x20)) {
     case 0:
@@ -89,7 +89,7 @@ void creature_update_target_seeking(char *object)
                 }
             }
         }
-        if (vec_distance_xy(object+0x10,g_hero_state.pos)<2.0f && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
+        if (vec_distance_xy(object+0x10,(&g_hero.motion))<2.0f && !g_hero_effect_inhibit && !g_ground_check_inhibit) {
             moby_set_state(object,2,-1);
             anim_start_blended(object,5,0,1);
             AI_F(object,0x48)=1.7f;
@@ -127,7 +127,7 @@ void creature_update_target_seeking(char *object)
         break;
     case 5:
         if (AI_B(object,0x60)&2) anim_start_blended(object,2,0,2);
-        if (vec_distance_xy(object+0x10,g_hero_state.pos)<2.0f) {
+        if (vec_distance_xy(object+0x10,(&g_hero.motion))<2.0f) {
             moby_set_state(object,2,-1);
             anim_start_blended(object,5,0,1);
         }
@@ -166,7 +166,7 @@ void creature_update_target_seeking(char *object)
         vec_scale_to_length(scratch,scratch,-1.0f);
         FastVecAdd(back,object+0x10,scratch);
         if (CollLine(back,front,0,object,0)) {
-            if (g_collision_hit.surface!=g_hero_state.surface) qcopy(object+0x10,g_collision_hit.point);
+            if (g_collision_hit.surface!=(int)g_hero.moby) qcopy(object+0x10,g_collision_hit.point);
         }
         hit=GetCollHitMaterial();
         if (hit>0 && hit!=10 && !g_hero_effect_inhibit) {moby_explode_and_hurt_nearby(object);return;}

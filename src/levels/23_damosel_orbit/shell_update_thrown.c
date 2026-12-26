@@ -1,12 +1,50 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ShellVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} ShellVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselMobyPlayVars {
+    /* 0x00 */ u8 pad_00[0x2A0];
+    /* 0x2A0 */ void *unk_2A0;
+} DamoselMobyPlayVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselMobyResetVars {
+    /* 0x00 */ u8 pad_00[0x178];
+    /* 0x178 */ s16 unk_178;
+    /* 0x17A */ u8 pad_17A[0xE2];
+    /* 0x25C */ s32 unk_25C;
+    /* 0x260 */ u8 pad_260[0x40];
+    /* 0x2A0 */ void *unk_2A0;
+    /* 0x2A4 */ u8 pad_2A4[0x110];
+    /* 0x3B4 */ s32 unk_3B4;
+} DamoselMobyResetVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselPathChooseVars {
+    /* 0x00 */ u8 pad_00[0x2B2];
+    /* 0x2B2 */ s16 unk_2B2;
+    /* 0x2B4 */ s16 unk_2B4;
+    /* 0x2B6 */ s16 unk_2B6;
+    /* 0x2B8 */ u8 pad_2B8[0x6];
+    /* 0x2BE */ s16 slot;
+    /* 0x2C0 */ u8 pad_2C0[0x60];
+    /* 0x320 */ void *unk_320;
+} DamoselPathChooseVars;
 
 typedef int TI16 __attribute__((mode(TI)));
 
 extern int func_419CA0(int);
 
-extern char g_hero_position[];
 
 extern const int g_moby_idle_link_count __attribute__((sda));
 
@@ -38,7 +76,6 @@ typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 
 extern unsigned char g_bouncing_weapon_index;
 
-extern char *g_hero_moby;
 
 extern int g_shell_model_pointer __attribute__((sda));
 
@@ -85,7 +122,7 @@ void shell_update_thrown(Moby *shell) {
             int enabled;
         } packet;
     } frame;
-    char *pvars = shell->pvars;
+    ShellVars *pvars = shell->pvars;
     char *position = shell->position;
     char *hit;
     Collision *collision;
@@ -103,7 +140,7 @@ void shell_update_thrown(Moby *shell) {
     frame.packet.flags = 0x830000;
     /* +0x18 is probably a lifetime countdown: below 290 the shot can also strike the hero and
        the Bomb Glove. */
-    if (*(int *)(pvars + 0x18) < 0x122)
+    if (pvars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_item_l23_material_table)->material;
@@ -114,14 +151,14 @@ void shell_update_thrown(Moby *shell) {
     frame.packet.class_id = (u16)shell->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(pvars + 0x14))++;
+    (pvars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, shell, &frame.packet)) {
         collision = &g_last_ray_hit;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(pvars + 0x18) >= 0x122)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && pvars->timer >= 0x122)
                 goto finish;
             reread = &g_last_ray_hit;
             model = reread->hit;
@@ -146,14 +183,14 @@ void shell_update_thrown(Moby *shell) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(pvars + 0x18)) {
+    } else if (fast_dec_word_timer(&pvars->timer)) {
         shell->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, pvars);
     }
 finish:
     if (shell->unk_BC) {
-        table_clear_entry_flag(*(int *)(pvars + 0x1C));
-        if (*(int *)(pvars + 0x14) < 20)
+        table_clear_entry_flag(pvars->unk_1C);
+        if (pvars->unk_14 < 20)
             part_spawn_big_explosion(shell, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(shell, &frame.velocity, &frame.normal);
@@ -190,33 +227,33 @@ extern void func_323FF0(char *, int, int, int);
 /* Plays animation anim_id on the moby (bit 0 of target_bits) and/or on the linked moby held at
    pvars+0x2A0 (bit 1). arg2, arg3 and arg5 are ignored. */
 void moby_play_anim_and_link(Moby *moby, int anim_id, int arg2, int arg3, int target_bits, float arg5) {
-    char *pvars = moby->pvars;
+    DamoselMobyPlayVars *pvars = moby->pvars;
 
     if (target_bits & 1)
         func_323FF0(moby, anim_id, 0, 4);
     if (target_bits & 2)
-        func_323FF0(*(char **)(pvars + 0x2A0), anim_id, 0, 4);
+        func_323FF0(pvars->unk_2A0, anim_id, 0, 4);
 }
 
 extern void func_367150(int);
 
 /* Puts an object back to its idle look: clears its links and effects and starts the idle animation. */
 void moby_reset_idle_clear_links(Moby *moby) {
-    char *pvars = moby->pvars;
+    DamoselMobyResetVars *pvars = moby->pvars;
     int none = -1;
 
     moby_stop_effects(moby);
-    *(short *)(pvars + 0x178) = 0;
-    *(unsigned short *)(*(char **)(pvars + 0x2A0) + 0x34) |= 0x41;
-    *(unsigned short *)(*(char **)(pvars + 0x2A0) + 0x34) &= 0xEFFF;
-    *(int *)(*(char **)(pvars + 0x2A0) + 0x98) = 0;
+    pvars->unk_178 = 0;
+    *(unsigned short *)(((char *)pvars->unk_2A0) + 0x34) |= 0x41;
+    *(unsigned short *)(((char *)pvars->unk_2A0) + 0x34) &= 0xEFFF;
+    *(int *)(((char *)pvars->unk_2A0) + 0x98) = 0;
     moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     func_3242D0(moby, 0xD, 4);
-    *(int *)(pvars + 0x25C) = 0;
-    if (*(int *)(pvars + 0x3B4) != none) {
-        func_367150(*(int *)(pvars + 0x3B4));
-        *(int *)(pvars + 0x3B4) = none;
+    pvars->unk_25C = 0;
+    if (pvars->unk_3B4 != none) {
+        func_367150(pvars->unk_3B4);
+        pvars->unk_3B4 = none;
     }
 }
 
@@ -237,13 +274,13 @@ void SelectNearestPathNode(Moby *moby, int only_allowed) {
         float b[4];
     } probe;
     char *position = moby->position;
-    char *pvars;
+    DamoselPathChooseVars *pvars;
     float best_distance;
     int i;
 
     pvars = moby->pvars;
     qcopy(&probe.a, position);
-    FastVecSub(probe.b, position, g_hero_position);
+    FastVecSub(probe.b, position, g_hero.motion.pos);
     best_distance = 30000.0f;
     vec_scale_to_length(probe.b, probe.b, 4.0f);
     FastVecAdd((char *)&probe.a, (char *)&probe.a, (char *)probe.b);
@@ -260,7 +297,7 @@ void SelectNearestPathNode(Moby *moby, int only_allowed) {
             if (distance < best_distance) {
                 best_distance = distance;
                 path_push_piece_history(moby, i);
-                *(short *)(pvars + 0x2B6) = k;
+                pvars->unk_2B6 = k;
             }
         }
     }
@@ -315,17 +352,17 @@ int path_get_piece_end(int moby, int piece_index, char *current_piece) {
 
 /* Remembers a new path piece as the current one and pushes the three earlier ones down a short history list. */
 void path_push_piece_history(Moby *moby, int new_piece) {
-    char *pvars = moby->pvars;
-    short slot = *(short *)(pvars + 0x2BE);
-    unsigned short old_piece = *(unsigned short *)(pvars + 0x2B4);
+    DamoselPathChooseVars *pvars = moby->pvars;
+    short slot = pvars->slot;
+    unsigned short old_piece = (unsigned short)pvars->unk_2B4;
     int offset;
     int next_slot;
 
     next_slot = (slot + 1) % 3;
     offset = next_slot * 2;
-    *(short *)(pvars + 0x2BE) = next_slot;
-    *(short *)(pvars + offset + 0x2B8) = old_piece;
-    *(short *)(pvars + 0x2B4) = new_piece;
+    pvars->slot = next_slot;
+    *(short *)((char *)pvars + offset + 0x2B8) = old_piece;
+    pvars->unk_2B4 = new_piece;
 }
 
 extern const int g_path_piece_count __attribute__((sda));
@@ -336,7 +373,6 @@ extern int *g_path_lists[];
 
 extern char g_path_end_masks[];
 
-extern char g_hero_position[];
 
 extern int math_list_set_bit_indices(int arg0, unsigned long long v, int *arg2, int arg3);
 
@@ -360,7 +396,7 @@ extern float FastVecDot(void *, void *);
    candidate it reverses the direction. */
 void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int only_allowed)
 {
-    char *pvars = moby->pvars;
+    DamoselPathChooseVars *pvars = moby->pvars;
     int count = g_path_piece_count;
     int candidates[count];
     int candidate_count;
@@ -370,18 +406,18 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
 
     candidate_count = math_list_set_bit_indices((int)moby, mask, candidates, only_allowed);
     if (candidate_count == 0) {
-        int d = *(short *)(pvars + 0x2B2);
+        int d = pvars->unk_2B2;
 
-        *(short *)(pvars + 0x2B2) = -d;
+        pvars->unk_2B2 = -d;
         return;
     }
     if (mode == 0) {
         int entry_point;
 
         piece = candidates[math_random_int_below(candidate_count)];
-        entry_point = path_get_piece_end((int)moby, piece, (char *)(int)*(short *)(pvars + 0x2B4));
-        *(short *)(pvars + 0x2B2) = entry_point == 0 ? 1 : -1;
-        *(short *)(pvars + 0x2B6) = entry_point;
+        entry_point = path_get_piece_end((int)moby, piece, (char *)(int)pvars->unk_2B4);
+        pvars->unk_2B2 = entry_point == 0 ? 1 : -1;
+        pvars->unk_2B6 = entry_point;
         path_push_piece_history(moby, piece);
         return;
     } else {
@@ -395,7 +431,7 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
             int *q;
 
             piece = candidates[i];
-            entry_point[i] = path_get_piece_end((int)moby, piece, (char *)(int)*(short *)(pvars + 0x2B4));
+            entry_point[i] = path_get_piece_end((int)moby, piece, (char *)(int)pvars->unk_2B4);
             q = g_path_lists[g_path_piece_table[piece]];
             if (entry_point[i] == 0) {
                 exit_point[i] = (char *)(q + *q * 4);
@@ -417,7 +453,7 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
 
                 if (only_allowed)
                     blocked = mothership_is_single_rejected_bit(*exit_mask[j]);
-                d = fast_vec_dist(exit_point[j], *(void **)(pvars + 0x320));
+                d = fast_vec_dist(exit_point[j], pvars->unk_320);
                 if ((d < best_distance && !blocked) || candidate_count == 1) {
                     best = j;
                     best_distance = d;
@@ -435,7 +471,7 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
 
                 if (only_allowed)
                     blocked = mothership_is_single_rejected_bit(*exit_mask[j]);
-                FastVecSub(to_hero, g_hero_position, moby->position);
+                FastVecSub(to_hero, g_hero.motion.pos, moby->position);
                 FastVecSub(to_exit, exit_point[j], moby->position);
                 d = FastVecDot(to_hero, to_exit);
                 if ((best_dot < d && !blocked) || candidate_count == 1) {
@@ -456,7 +492,7 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
 
                 if (only_allowed)
                     blocked = mothership_is_single_rejected_bit(*exit_mask[j]);
-                FastVecSub(to_hero, g_hero_position, moby->position);
+                FastVecSub(to_hero, g_hero.motion.pos, moby->position);
                 FastVecSub(to_exit, exit_point[j], moby->position);
                 d = FastVecDot(to_hero, to_exit);
                 if ((d < best_dot && !blocked) || candidate_count == 1) {
@@ -469,12 +505,12 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
         }
         if (entry_point[best] == 0) {
             piece = candidates[best];
-            *(short *)(pvars + 0x2B2) = 1;
+            pvars->unk_2B2 = 1;
         } else {
             piece = candidates[best];
-            *(short *)(pvars + 0x2B2) = -1;
+            pvars->unk_2B2 = -1;
         }
-        *(short *)(pvars + 0x2B6) = entry_point[best];
+        pvars->unk_2B6 = entry_point[best];
         path_push_piece_history(moby, piece);
     }
 }

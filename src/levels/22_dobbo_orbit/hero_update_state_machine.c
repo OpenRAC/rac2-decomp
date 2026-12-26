@@ -30,10 +30,10 @@
 typedef unsigned int U128 __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } Vec4 __attribute__((aligned(16)));
 
-extern unsigned char g_hero_state[];
+extern unsigned char g_hero[];
 extern unsigned char g_drive_velocity_view[];
 #define FLD(base, type, offset) (((struct { u8 pad[offset]; type v; } *)(base))->v)
-#define H(type, offset) FLD(D_00189E20, type, offset)
+#define H(type, offset) FLD(g_hero, type, offset)
 #define HP(offset) ((void *)&H(u8, offset))
 
 extern unsigned char g_sound_state[];
@@ -407,7 +407,7 @@ void hero_l22_update_state_machine(void)
 
     /* 0x1B8 is probably the number of frames spent in the current state. */
     switch (H(u32, 0x2294)) {
-/* Hand reconstruction of the first state groups; offsets are in D_00189E20. */
+/* Hand reconstruction of the first state groups; offsets are in g_hero. */
 case 0: case 1: case 3: case 4: case 28: case 29: case 30:
 case 57: case 109: case 111: case 125:
 {
@@ -482,7 +482,7 @@ case 57: case 109: case 111: case 125:
     /* Spawns a moby of class 0x52A once, fades it in and keeps it on the hero. */
     case 0x7C:
     {
-        u8 *hero = g_hero_state;
+        u8 *hero = g_hero;
         if (FLD(hero, Moby *, 0x7A4) == 0) {
             Moby *m = CreateMoby(0x52A);
             FLD(hero, Moby *, 0x7A4) = m;
@@ -595,7 +595,7 @@ case 0x32: case 0x33: case 0x34:
     } else {H(s16,0xA4E)=0;H(s16,0xA4C)=0;}
 
     if (FLD(g_pad_state, u32, 0x1A4)&0x40) {
-        hero_ptr=(u8 *)g_hero_state;
+        hero_ptr=(u8 *)g_hero;
         if ((s32)(g_frame_l22_counter-FLD(hero_ptr,u32,0xA54))<70) ++FLD(hero_ptr,s32,0xA50);
         FLD(hero_ptr,u32,0xA54)=g_frame_l22_counter;
     }
@@ -1704,7 +1704,7 @@ case 0x27: case 0x28: case 0x29: case 0x2A: case 0x3E:
             FLD(g_hero_tuning_block, float, 0x60)=fast_arc_tan(horizontal,H(float,0x118));
         }
         if (typeAllowsPose) {
-            u8 *pose_hero=g_hero_state;
+            u8 *pose_hero=g_hero;
             float poseScale=0.3f;
             cam_set_limits_fourth(0.017f,0.3f);
             cam_set_limits_second(0.027f,poseScale);
@@ -2230,7 +2230,7 @@ case 0x62:
     H(float, 0x1a0) = fast_arc_tan(workspace.state_62.difference.x, workspace.state_62.difference.y);
     distance = vec_length_xy(&workspace.state_62.difference);
     if (0.200000003f < distance) {
-        hero_ptr = (u8 *)g_hero_state;
+        hero_ptr = (u8 *)g_hero;
         FLD(hero_ptr, float, 0x24b8) = 1.0f;
         H(float, 0x1a0) = fast_arc_tan(workspace.state_62.difference.x, workspace.state_62.difference.y);
         H(float, 0x1b0) = distance; /* store in ordinary branch delay slot */

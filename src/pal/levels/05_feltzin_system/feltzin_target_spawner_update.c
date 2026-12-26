@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct FeltzinTargetSpawnerVars {
+    /* 0x00 */ u8 pad_00[0x230];
+    /* 0x230 */ f32 unk_230;
+    /* 0x234 */ u8 pad_234[0x30];
+    /* 0x264 */ s32 unk_264;
+    /* 0x268 */ s32 unk_268;
+    /* 0x26C */ s32 unk_26C;
+} FeltzinTargetSpawnerVars;
+
 extern s32 fast_dec_word_timer(u8 *a0);
 extern s32 func_0030CBA8(s32 a0);
 extern u8 **func_00379EB8(void);
@@ -34,7 +44,7 @@ extern s32 g_sdata_word_unused_a __attribute__((sda));
    (this one when the list has fewer than two entries) to func_PAL_L05_00427D70. */
 void feltzin_target_spawner_update_pal(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    FeltzinTargetSpawnerVars *vars = moby->pvars;
     u8 *target;
     s32 i;
     s32 list_count;
@@ -44,16 +54,16 @@ void feltzin_target_spawner_update_pal(Moby *moby)
         if (state_get_stored_pointer_value(moby) == 0)
             return;
         feltzin_target_spawner_init_pal(moby);
-        if (*(s32 *)(vars + 0x264) == 0)
+        if (vars->unk_264 == 0)
             return;
         level_append_object(moby, 0, 0, 0);
         return;
     }
 
     moby_process_collision_hit(moby, 0, 1, 1);
-    if (*(s32 *)(vars + 0x264) == 0)
+    if (vars->unk_264 == 0)
         return;
-    if (fast_dec_word_timer(vars + 0x26C) == 0)
+    if (fast_dec_word_timer(&vars->unk_26C) == 0)
         return;
     target = 0;
     list_count = list_count_ready_objects(moby);
@@ -80,5 +90,5 @@ found:
 done:
     if (target != 0)
         feltzin_target_spawn_random_pal(target);
-    *(s32 *)(vars + 0x26C) = 0x64;
+    vars->unk_26C = 0x64;
 }

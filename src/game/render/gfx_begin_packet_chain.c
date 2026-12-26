@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct PartSpawnVars {
+    /* 0x00 */ u8 pad_00[0x41];
+    /* 0x41 */ u8 color;
+} PartSpawnVars;
+
 extern volatile unsigned int * volatile g_dma_packet_cursor;
 extern void *F00300910_D_001B22A8 __attribute__((sda));
 extern unsigned char g_packet_chain_end_marker __attribute__((sda));
@@ -48,7 +54,7 @@ void part_spawn_trail_puff(Moby *obj, s32 quiet)
 {
     V4 zero;
     V4 vec;
-    char *rec = obj->pvars;
+    PartSpawnVars *rec = obj->pvars;
     char *puff;
     char *pos;
     s32 tint, color;
@@ -57,7 +63,7 @@ void part_spawn_trail_puff(Moby *obj, s32 quiet)
     if (math_random_int_below(g_trail_puff_random_limit) == 0)
         part_spawn_ground_effect(obj->position, g_ground_effect_params[0], D_001AE920_blk[1], g_ground_effect_size, D_001AE900_blk[1], 0.0f, 2, math_random_int_below(1) ? -g_ground_effect_spread : g_ground_effect_spread, g_default_effect_vector, 0);
     pos = obj->position;
-    puff = part_spawn_fading(pos, g_trail_puff_effect_id, *(u8 *)(rec + 0x41), 0, 0, 2, 0, g_trail_puff_lifetime);
+    puff = part_spawn_fading(pos, g_trail_puff_effect_id, rec->color, 0, 0, 2, 0, g_trail_puff_lifetime);
     if (puff != 0)
         puff[2] = *g_particle_texture_pointers[0x98E];
     if (quiet == 0 && (g_game_time[0] & 1)) {

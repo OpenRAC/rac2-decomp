@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw16Vars {
+    /* 0x00 */ u8 pad_00[0x64];
+    /* 0x64 */ f32 unk_64;
+} GfxDraw16Vars;
+
 /* Small-data ring renderer; the 16-byte clear takes one register (ti_one_gpr.py). */
 
 typedef unsigned int RenderQuad __attribute__((mode(TI)));
@@ -52,7 +58,7 @@ void gfx_draw_ring_effect(Moby *object)
     RenderPacket packet;
     RenderVec matrix[4];
     RenderVector up;
-    char *state;
+    GfxDraw16Vars *state;
     int face, corner, angle_index, vertex_index;
     long long flags;
     float *u_coord, *v_coord, *uv;
@@ -90,14 +96,14 @@ void gfx_draw_ring_effect(Moby *object)
         for (corner = 0; corner < 4; corner++) {
             vertex_index = g_ring_effect_face_indices[face][corner][0];
             angle_index = g_ring_effect_face_indices[face][corner][1];
-            FastVecScale(&packet.vertex[corner], &g_ring_effect_vertices[vertex_index], *(float *)(state + 0x64) * 2.0f);
+            FastVecScale(&packet.vertex[corner], &g_ring_effect_vertices[vertex_index], state->unk_64 * 2.0f);
             transform_vector(&packet.vertex[corner], &packet.vertex[corner], matrix);
             gfx_world_to_screen_unit(&packet.vertex[corner], &packet.uv[corner][0], &packet.uv[corner][1]);
             c = FastCos(g_ring_effect_angles[angle_index][0]);
-            delta = c * math_ease_out_quad((1.0f - *(float *)(state + 0x64) / g_ring_effect_duration) * 0.0125f);
+            delta = c * math_ease_out_quad((1.0f - state->unk_64 / g_ring_effect_duration) * 0.0125f);
             *u_coord += delta;
             s = FastSin(g_ring_effect_angles[angle_index][0]);
-            scale = math_ease_out_quad((1.0f - *(float *)(state + 0x64) / g_ring_effect_duration) * 0.0125f);
+            scale = math_ease_out_quad((1.0f - state->unk_64 / g_ring_effect_duration) * 0.0125f);
             delta = -s;
             delta *= scale;
             *v_coord += delta;

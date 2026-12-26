@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct HomingFollowerVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 unk_30[4];
+    /* 0x40 */ u8 pad_40[0x1C];
+    /* 0x5C */ u32 unk_5C;
+    /* 0x60 */ u8 pad_60[0x80];
+    /* 0xE0 */ s32 unk_E0;
+} HomingFollowerVars;
+
 extern int g_hero_l12_control_mode __attribute__((nosda));
 
 extern int g_level_render_word __attribute__((nosda));
@@ -63,7 +73,7 @@ void todano_build_trail_slice_meshes(void)
             srcRow = (char *)&g_trail_slice_source;
             rowOffset = 0x20;
             i = 3;
-            scale = obj->scale / *(float *)((int)obj->pclass + 0x24);
+            scale = obj->scale / *(float *)((int)((u8 *)obj->pclass) + 0x24);
             for (; i >= 0; i--) {
                 matrix_mul_vec3((char *)(g_trail_slice_state.mesh + rowOffset), srcRow, objRot);
                 FastVecScale((char *)(g_trail_slice_state.mesh + rowOffset),
@@ -101,7 +111,7 @@ extern float g_homing_follower_free_side_speed __attribute__((sda));
 /* Moby class 4945 update. Per-state step of a homing object: state 0 starts it, state 1 steers it by the thing it
    follows (or just turns it) and then spins a short delay loop. */
 void homing_follower_update(Moby *object) {
-    char *state = object->pvars;
+    HomingFollowerVars *state = object->pvars;
     float targetOffset[4];
     float sideDir[4];
     float push[4];
@@ -110,17 +120,17 @@ void homing_follower_update(Moby *object) {
 
     switch (object->state) {
     case 0:
-        *(unsigned int *)(state + 0x5C) |= 4;
+        state->unk_5C |= 4;
         object->parts_left = 3;
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (*(int *)(state + 0xE0) == -1 ||
-            moby_is_state_two(g_homing_follower_check_moby_base + (*(int *)(state + 0xE0) << 8)) == 0) {
-            vec_scale_to_length(state + 0x30, object->rot_rows[1], -(g_homing_follower_free_speed * 0.016666668f));
+        if (state->unk_E0 == -1 ||
+            moby_is_state_two(g_homing_follower_check_moby_base + (state->unk_E0 << 8)) == 0) {
+            vec_scale_to_length(state->unk_30, object->rot_rows[1], -(g_homing_follower_free_speed * 0.016666668f));
             object->anim_speed = g_homing_follower_free_side_speed;
         } else {
-            moby_transform_point_and_rotation_by_parent(object, g_homing_follower_parent_moby_base + (*(int *)(state + 0xE0) << 8), object->position,
+            moby_transform_point_and_rotation_by_parent(object, g_homing_follower_parent_moby_base + (state->unk_E0 << 8), object->position,
                           object->rot, targetOffset, sideDir);
             targetOffset[2] = 0.0f;
             FastVecSub(push, targetOffset, object->position);
@@ -133,7 +143,7 @@ void homing_follower_update(Moby *object) {
             push[0] = FastCos(object->rot[2]) * sideSpeed * 0.1f;
             push[1] = FastSin(object->rot[2]) * sideSpeed * 0.1f;
             push[2] = 0.0f;
-            mat_combine_and_store(state + 0x20, push, object->rot, object->rot);
+            mat_combine_and_store((char *)state + 0x20, push, object->rot, object->rot);
             object->anim_speed = sideSpeed * 59.999996f;
         }
         spinCount = 6;

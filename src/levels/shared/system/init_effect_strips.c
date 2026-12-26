@@ -4,6 +4,7 @@
  * gives retail's unsplit table addresses and its lui $at stores.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 /* Six 0x50-byte strips of five points at D_L00_00247310 (drawn by func_L00_003D2ED0);
    D_L00_00247350 is the last point of the first one. The four short tables hold one entry
@@ -14,7 +15,6 @@ extern short g_lightning_arc_periods[] __attribute__((sda));
 extern short g_lightning_arc_midpoints[] __attribute__((sda));
 extern char g_lightning_arc_points[];
 extern char g_lightning_l00_strip_points[];
-extern char g_strip_axis[];
 extern void FastVecScale(void *, void *, float);
 extern float math_random_float_range(float, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
@@ -56,13 +56,13 @@ void InitEffectStrips(void *object, void *position, int unused)
         g_lightning_arc_alphas[strip] = 255;
 
         qcopy(g_lightning_arc_points + strip * 80, position);
-        FastVecScale(delta, g_strip_axis, 32.0f);
-        math_apply_axis_rotation_to_quat(delta, delta, g_strip_axis - 32, -(math_random_float_range(10.0f, 24.0f) * 0.017453294f));
+        FastVecScale(delta, g_hero.facing, 32.0f);
+        math_apply_axis_rotation_to_quat(delta, delta, ((char *)&g_hero + 0x760) - 32, -(math_random_float_range(10.0f, 24.0f) * 0.017453294f));
         angle = math_random_float_range(22.0f, 30.0f) * 0.017453294f;
         if (strip == 5)
-            math_apply_axis_rotation_to_quat(delta, delta, g_strip_axis - 16, -angle);
+            math_apply_axis_rotation_to_quat(delta, delta, ((char *)&g_hero + 0x760) - 16, -angle);
         else
-            math_apply_axis_rotation_to_quat(delta, delta, g_strip_axis - 16, angle);
+            math_apply_axis_rotation_to_quat(delta, delta, ((char *)&g_hero + 0x760) - 16, angle);
 
         FastVecAdd(end, position, delta);
         qcopy(g_lightning_l00_strip_points + strip * 80, end);

@@ -1,8 +1,9 @@
 #include "names.h"
 /* Player frame update: the ordered resident-player steps while control is active.
    The player record is reached through pointer locals (one per stretch, sharing the
-   %hi of D_00189E20) and the control mode is a macro-addressed word. */
+   %hi of g_hero) and the control mode is a macro-addressed word. */
 #include "common.h"
+#include "structs/hero.h"
 /*
  * Retained handwritten near miss; historical evidence only.
  * No linked-image equality or complete retail semantics is established.
@@ -31,8 +32,6 @@
  * no source barriers, register pins, invented aliases or padding were used.
  */
 
-extern unsigned char g_hero_state[];
-extern unsigned char g_hero_position[];
 extern int g_game_l00_mode MACRO_ADDR;
 extern void hero_l00_update_frame(void);
 extern void AdvanceHeroAnimation(void);
@@ -76,25 +75,25 @@ extern void UpdateHeroMobyProbedHeightBounds(void);
 
 /* Run the frame's ordered resident-player updates while its control mode is active. */
 void hero_l00_update_frame_2(void) {
-    unsigned char *player = g_hero_state;
-    unsigned char *hero;
-    *(short *)(player + 0x2162) = 0;
-    *(short *)(player + 0x2160) = 0;
-    if (player[0x22B4]) { hero_l00_update_frame(); return; }
+    Hero *player = &g_hero;
+    Hero *hero;
+    player->glow_draw_queued = 0;
+    player->draw_queue_count = 0;
+    if (player->vehicle_mode) { hero_l00_update_frame(); return; }
     AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
     hero_process_action_command();
-    hero_find_ledge_grab(player + 0x80, player + 0x90, player + 0x550);
+    hero_find_ledge_grab(&player->motion, player->motion.rot, player->unk_550);
     FindGrindRail();
     hero_find_ledge_candidate();
     hero_l00_decide_state();
     if (g_game_l00_mode == 2 || g_game_l00_mode == 6) {
-        if (player[0x22B5]) hero_set_objects_flag_bit();
+        if (player->hide_hero) hero_set_objects_flag_bit();
         else hero_clear_objects_flag_bit();
         return;
     }
     RebuildRegionObjectMembership();
-    if (player[0x22B4]) return;
+    if (player->vehicle_mode) return;
     UpdateDelayedSounds();
     UpdateHeroEasingTargetsAndPointEffects();
     cam_update_blend_angles();
@@ -111,7 +110,7 @@ void hero_l00_update_frame_2(void) {
     hero_update_lock_on_weapon_fire();
     hero_play_voice_line_for_progress();
     hero_update_items_frame();
-    if (player[0x22B5] || hero_is_action_allowed()) hero_set_objects_flag_bit();
+    if (player->hide_hero || hero_is_action_allowed()) hero_set_objects_flag_bit();
     else hero_clear_objects_flag_bit();
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();
@@ -119,10 +118,10 @@ void hero_l00_update_frame_2(void) {
     hero_update_collection_progress();
     hero_check_targeting_triggers();
     UpdateHeroAimAndTransitions();
-    hero = g_hero_state;
-    if ((*(int *)(hero + 0x229C) != 0x16 && *(int *)(hero + 0x229C) != 0x1F && *(int *)(hero + 0x2294) != 0x31) || hero_is_in_swing_or_grind_mode())
-        coll_clear_map_bits_around_pos(g_hero_position);
-    { unsigned char *base = g_hero_state; func_002A677C(*(void **)(base + 0x2290)); }
+    hero = &g_hero;
+    if ((hero->state.control_mode != 0x16 && hero->state.control_mode != 0x1F && hero->state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode())
+        coll_clear_map_bits_around_pos(&g_hero.motion);
+    { Hero *base = &g_hero; func_002A677C(base->moby); }
     UpdateHeroBlinkAndItemTint();
     UpdateHeroMobyProbedHeightBounds();
 }

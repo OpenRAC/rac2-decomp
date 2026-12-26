@@ -27,7 +27,7 @@ void death_sequence_update_pal(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        anim_start_immediate(moby, 0, math_random_int_below(*(u8 *)(*(u8 **)(moby->pclass + 0x48) + 0x10)));
+        anim_start_immediate(moby, 0, math_random_int_below(*(u8 *)(((u8 *)moby->pclass->seqs[0]) + 0x10)));
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -36,7 +36,7 @@ void death_sequence_update_pal(Moby *moby)
                 PlayMobySound(0, 0, moby);
                 moby_set_state(moby, 2, -1);
             }
-            moby->hit_slot = 0xFF;
+            moby->hit_slot = MOBY_NO_HIT;
         }
         break;
     case 2:

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern float g_sideways_push_hit_param __attribute__((sda));
 extern float g_sideways_push_length __attribute__((sda));
-extern char g_hero_state[];
 extern u8 *g_moby_pointer_list_2[];
 
 extern int coll_process_hit(float, void *, int, void *, void *);
@@ -22,23 +22,23 @@ void moby_push_nearby_sideways(Moby *self)
     u8 *pos;
     int n;
     int i;
-    char *game;
+    Hero *game;
 
     n = coll_process_hit(g_sideways_push_hit_param, self->position, 0, self, 0);
     if (n == 0)
         return;
     for (i = 0; i < n; i++) {
-        game = g_hero_state;
+        game = &g_hero;
         obj = g_moby_pointer_list_2[i];
-        if (obj == *(u8 **)(game + 0x2290)) {
-            qcopy(seen, game + 0x80);
-            if (*(s32 *)(game + 0x340) == 0)
+        if (obj == game->moby) {
+            qcopy(seen, game->motion.pos);
+            if (game->grounded_frames == 0)
                 continue;
             pos = obj->position;
         } else {
             qcopy(seen, obj->position);
             pos = obj->position;
-            if (obj->flags & 0x20) {
+            if (obj->flags & MOBY_HAS_BLOCKS) {
                 u8 *other = *(u8 **)(obj->pvars + 0x18);
 
                 if (other != 0 && *(s16 *)(other + 0xC0) == 0)

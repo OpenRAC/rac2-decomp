@@ -1,14 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern int g_frame_l00_counter;
-extern unsigned char g_screen_mode_flag NOT_SDA;
-extern u32 g_hero_mode NOT_SDA;
-extern int g_hero_current_state NOT_SDA;
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 typedef struct { char pad[0x464]; u8 disabled[1]; } TriggerTable;
 extern TriggerTable g_level_work_area, g_controller_level_state;
-extern float g_hero_position[4];
 extern char *g_last_checkpoint_actor __attribute__((sda));
 extern void cam_reset_entry(int arg0);
 extern int fast_dec_word_timer(int *), IsPointInCuboid(void *, int);
@@ -39,12 +36,12 @@ void checkpoint_trigger_update(Moby *actor) {
         return;
     }
     if (state[6] != -1 && !(g_moby_group_flags[state[6] + g_current_map_index * 16] & 0x80)) return;
-    if ((flags & 2) && g_screen_mode_flag != 1) return;
-    if ((flags & 4) && g_screen_mode_flag != 3 && g_screen_mode_flag != 0) return;
-    if ((flags & 16) && g_hero_mode > 1 && g_hero_mode != 9) return;
-    if ((flags & 32) && g_hero_current_state == 49) return;
+    if ((flags & 2) && g_hero.vehicle_mode != HERO_AS_CLANK) return;
+    if ((flags & 4) && g_hero.vehicle_mode != 3 && g_hero.vehicle_mode != HERO_AS_RATCHET) return;
+    if ((flags & 16) && *(u32 *)((char *)&g_hero + 0x229C) > 1 && *(u32 *)((char *)&g_hero + 0x229C) != 9) return;
+    if ((flags & 32) && g_hero.state.current == HERO_STATE_RIDE) return;
     if (state[3] == 2 && fast_dec_word_timer(state + 8)) state[3] = 0;
-    active = IsPointInCuboid(g_hero_position, state[0]);
+    active = IsPointInCuboid((&g_hero.motion), state[0]);
     if (active) goto activate;
     {
         unsigned short triggerId = (u16)actor->uid;

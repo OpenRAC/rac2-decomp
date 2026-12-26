@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef u64 TI128 __attribute__((mode(TI)));
-extern u8 *g_hero_moby;
 extern int text_measure_width_small_scaled(u8 *, int, float);
 extern u64 tex_get_effect_descriptor_us2(int);
 extern void text_draw_scaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
@@ -11,7 +11,6 @@ extern u8 g_screen_update_index;
 extern u8 *g_moby_array __attribute__((sda));
 extern u8 *g_moby_array_end __attribute__((sda));
 extern u8 *g_moby_array __attribute__((sda));
-extern u8 *g_hero_moby;
 
 /* Scaled FontPrintCenter: x is moved left by half the scaled text width, then
  * the text is drawn with font texture 1. func_US2_0027FCB0 is declared with its

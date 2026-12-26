@@ -2,12 +2,23 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawPulsingRingEffectVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ f32 color_a;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0x4];
+    /* 0x28 */ u32 color_b;
+    /* 0x2C */ u32 unk_2C;
+} DrawPulsingRingEffectVars;
+
 /* func_L02_003E2150 needs -g (its two division pads) besides -G8: config/cflags.txt. */
 
 typedef int Quadword __attribute__((mode(TI)));
 
 /* The 144-byte quad packet func_L02_002EF968 fills (L02_002EF968-helpers.c). */
-struct RingPacket {
+typedef struct RingPacket {
     union {
         Quadword q;
         float f[4];
@@ -15,17 +26,17 @@ struct RingPacket {
     int colors[4];
     float uv[4][2];
     long state[4];
-};
+} RingPacket;
 
 extern void copy_matrix_rotation(void *, void *);
 extern void euler_rotation_basis(void *, void *);
 /* (a, b, phase) with its float first: the EE passes each bank in order. */
 extern u32 PulseColor(float, u32, u32);
-extern void FillQuadPacket(struct RingPacket *, int, u32, float (*)[2], void *, int);
-extern void gfx_transform_and_draw_entries(struct RingPacket *, int, float *, int, float *);
+extern void FillQuadPacket(RingPacket *, int, u32, float (*)[2], void *, int);
+extern void gfx_transform_and_draw_entries(RingPacket *, int, float *, int, float *);
 extern float FastSin(float);
 extern u32 FastTweenColor(u32, u32, float);
-extern void draw_world_quad(struct RingPacket *, float *, int);
+extern void draw_world_quad(RingPacket *, float *, int);
 extern void multiply_matrix3x3(float *, float *, float *);
 
 /* Level data, at its level-02 addresses. */
@@ -45,9 +56,9 @@ extern char g_pulsing_ring_glow_vertices[] SDATA(ref_L02_003E2150_11);     /* 00
 /* Draws a pulsing ring around the object: two quads turned 32 times, a ring of quads
    raised by a sine bob and turned ref_05 times, then three passes of two glow quads. */
 void DrawPulsingRingEffect(Moby *obj) {
-    struct RingPacket packets[3];
+    RingPacket packets[3];
     float rotate[12], first[16], angles[4], second[16];
-    char *data = obj->pvars;
+    DrawPulsingRingEffectVars *data = obj->pvars;
     u32 color;
     int i, j;
 
@@ -57,7 +68,7 @@ void DrawPulsingRingEffect(Moby *obj) {
     first[15] = 1.0f;
     angles[2] = 0.1963495463f;
     euler_rotation_basis(rotate, angles);
-    color = PulseColor(*(float *)(data + 0x18), g_pulsing_ring_colors[0], g_pulsing_ring_colors[1]);
+    color = PulseColor(data->color_a, g_pulsing_ring_colors[0], g_pulsing_ring_colors[1]);
     FillQuadPacket(&packets[0], 5, color, g_pulsing_ring_base_uvs, g_pulsing_ring_base_vertices, 1);
     FillQuadPacket(&packets[1], 5, color, g_pulsing_ring_base_uvs, g_pulsing_ring_base_vertices + 0x40, 1);
     gfx_transform_and_draw_entries(&packets[0], 2, rotate, 32, first);
@@ -65,11 +76,11 @@ void DrawPulsingRingEffect(Moby *obj) {
     copy_matrix_rotation(second, obj->rot_rows);
     qcopy(second + 12, obj->position);
     second[15] = 1.0f;
-    second[14] += g_pulsing_ring_bob_base_height + g_pulsing_ring_bob_height * FastSin(*(float *)(data + 0x1C));
+    second[14] += g_pulsing_ring_bob_base_height + g_pulsing_ring_bob_height * FastSin(data->unk_1C);
     angles[2] = 6.283185482f / g_pulsing_ring_band_segment_count;
     euler_rotation_basis(rotate, angles);
-    color = PulseColor(*(float *)(data + 0x18), *(u32 *)(data + 0x28), *(u32 *)(data + 0x2C));
-    color = FastTweenColor(color & 0xFFFFFF, color, *(float *)(data + 0x20));
+    color = PulseColor(data->color_a, data->color_b, data->unk_2C);
+    color = FastTweenColor(color & 0xFFFFFF, color, data->unk_20);
     FillQuadPacket(&packets[0], g_pulsing_ring_band_texture, color, g_pulsing_ring_band_uvs, g_pulsing_ring_band_vertices, 1);
     gfx_transform_and_draw_entries(&packets[0], 1, rotate, g_pulsing_ring_band_segment_count, second);
 

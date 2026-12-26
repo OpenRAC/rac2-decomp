@@ -6,6 +6,8 @@
    sequence slots, then looks each slot's id up in its bank of the model. */
 
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct {
     char pad0[0x1C];
@@ -30,22 +32,21 @@ typedef struct {
     int id[2];
 } AnimState;
 
-extern char g_hero_state[];
 
 /* Keeps the hero's second animating object in step with the main one: copies the float at
    hero+0xC24, the animation time and the sequence, then looks up the id of each of the two
    sequence slots. Does nothing without a second object. */
 void anim_sync_second_to_main(void) {
-    char *hero = g_hero_state;
-    AnimState *second_moby = *(AnimState **)(hero + 0x2494);
+    Hero *hero = &g_hero;
+    AnimState *second_moby = hero->linked_moby;
 
     if (second_moby == 0) {
         return;
     }
-    second_moby->f4C = *(float *)(hero + 0xC24);
-    second_moby->anim_time = *(float *)(*(char **)(hero + 0x2290) + 0x44);
-    second_moby->seq[0] = *(unsigned char *)(*(char **)(hero + 0x2290) + 0x41);
-    second_moby->seq[1] = *(unsigned char *)(*(char **)(hero + 0x2290) + 0x41);
+    second_moby->f4C = hero->anim_frame_rate;
+    second_moby->anim_time = hero->moby->anim_time;
+    second_moby->seq[0] = hero->moby->next_frame;
+    second_moby->seq[1] = hero->moby->next_frame;
     second_moby->id[0] = second_moby->model->banks[second_moby->bank[0]]->ids[second_moby->seq[0]];
     second_moby->id[1] = second_moby->model->banks[second_moby->bank[1]]->ids[second_moby->seq[1]];
 }

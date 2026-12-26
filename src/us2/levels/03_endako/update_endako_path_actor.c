@@ -4,6 +4,37 @@
    func_002B3868 test, and in a new `if (entity[0x60] & 2)` before the 12.0f test. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateEndakoPathActorUs2Vars {
+    /* 0x00 */ u8 pad_00[0x1F0];
+    /* 0x1F0 */ f32 unk_1F0;
+    /* 0x1F4 */ f32 unk_1F4;
+    /* 0x1F8 */ u8 pad_1F8[0xC];
+    /* 0x204 */ s32 unk_204;
+    /* 0x208 */ u8 pad_208[0x78];
+    /* 0x280 */ f32 unk_280;
+    /* 0x284 */ u8 pad_284[0x4];
+    /* 0x288 */ f32 unk_288;
+    /* 0x28C */ u8 pad_28C[0x74];
+    /* 0x300 */ f32 unk_300;
+    /* 0x304 */ u8 pad_304[0x4];
+    /* 0x308 */ f32 unk_308;
+    /* 0x30C */ u8 pad_30C[0x24];
+    /* 0x330 */ s16 unk_330;
+    /* 0x332 */ s16 timer;
+    /* 0x334 */ u8 pad_334[0x2];
+    /* 0x336 */ s16 unk_336;
+    /* 0x338 */ u8 pad_338[0x4];
+    /* 0x33C */ f32 unk_33C;
+    /* 0x340 */ u8 pad_340[0x8];
+    /* 0x348 */ f32 unk_348;
+    /* 0x34C */ s32 unk_34C;
+    /* 0x350 */ s32 voice_index;
+    /* 0x354 */ s16 unk_354;
+    /* 0x356 */ s16 unk_356;
+} UpdateEndakoPathActorUs2Vars;
 
 typedef int Quad __attribute__((mode(TI)));
 extern f32 ApproachValue(void *, float, float);
@@ -23,7 +54,7 @@ extern f32 math_approach_target_with_direction_mode(void *, float, void *, float
 extern void moby_compute_local_point(void *, void *, float, float, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern char *trail_projectile_spawn(void *, void *, void *, int);
-extern u8 g_hero_position[], g_sound_l03_slot_table[];
+extern u8 g_sound_l03_slot_table[];
 extern u8 g_effect_descriptor_default[] __attribute__((sda));
 extern float g_rivet_bot_helper_arg __attribute__((sda));
 extern float g_rivet_bot_second_value __attribute__((sda));
@@ -34,7 +65,7 @@ extern u8 g_rivet_bot_spawn_offset[16] __attribute__((sda));
 /* Advance the path actor's behaviour, movement, animation and attack effects. */
 void UpdateEndakoPathActor_us2(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    UpdateEndakoPathActorUs2Vars *vars = moby->pvars;
     float spawnPosition[4] __attribute__((aligned(16)));
     float targetPosition[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -46,24 +77,24 @@ void UpdateEndakoPathActor_us2(Moby *moby)
     switch (moby->behavior) {
     case 0:
         if (flag_set_second_pending(moby))
-            *(s16 *)(vars + 0x332) = math_random_int_range(20, 60);
-        if ((*(int *)(vars + 0x204) == 1 || *(s16 *)(vars + 0x336) != 0) && FastDecTimer(vars + 0x332)) {
+            vars->timer = math_random_int_range(20, 60);
+        if ((vars->unk_204 == 1 || vars->unk_336 != 0) && FastDecTimer(&vars->timer)) {
             moby_set_state(moby, 3, 2);
             if (moby->next_seq != 1)
                 anim_start_blended(moby, 1, 0, 20);
-            *(s16 *)(vars + 0x336) = 0;
+            vars->unk_336 = 0;
         }
         break;
     case 1:
         if (flag_set_second_pending(moby))
-            *(s16 *)(vars + 0x330) = math_random_int_range(120, 150);
-        if (*(int *)(vars + 0x204) == 1 || *(s16 *)(vars + 0x336)) {
+            vars->unk_330 = math_random_int_range(120, 150);
+        if (vars->unk_204 == 1 || vars->unk_336) {
             moby_set_state(moby, 5, 2);
             if (moby->next_seq != 4)
                 anim_start_blended(moby, 4, 0, 20);
-            *(s16 *)(vars + 0x336) = 0;
-        } else if (!*(s16 *)(vars + 0x330)) {
-            if (vec_distance_xy(moby->position, g_hero_position) > 24.0f) {
+            vars->unk_336 = 0;
+        } else if (!vars->unk_330) {
+            if (vec_distance_xy(moby->position, g_hero.motion.pos) > 24.0f) {
                 moby_set_state(moby, 1, 0);
                 if (moby->next_seq != 0)
                     anim_start_blended(moby, 0, 0, 20);
@@ -76,30 +107,30 @@ void UpdateEndakoPathActor_us2(Moby *moby)
         break;
     case 2:
         if (flag_set_second_pending(moby))
-            *(int *)(vars + 0x34C) = math_random_int_range(400, 500);
-        if (*(int *)(vars + 0x204) != 1 && moby->state == 5 && !*(int *)(vars + 0x34C)) {
+            vars->unk_34C = math_random_int_range(400, 500);
+        if (vars->unk_204 != 1 && moby->state == 5 && !vars->unk_34C) {
             moby_set_state(moby, 2, 1);
             if (moby->next_seq != 2)
                 anim_start_blended(moby, 2, 0, 20);
         }
         break;
     case 3:
-        flags = moby_dispatch_action_by_kind(moby, vars + 0x50);
+        flags = moby_dispatch_action_by_kind(moby, (u8 *)vars + 0x50);
         if ((flags & 1) || (moby->next_seq == 8 && math_is_value_within_step(moby, 8.0f))) {
             matrix_mul_vec3(spawnPosition, g_rivet_bot_spawn_offset, moby->rot_rows);
             FastVecAdd(spawnPosition, spawnPosition, moby->position);
             part_spawn_explosion_with_sparks(moby, spawnPosition, -1, 0.5f, 13.0f);
-            FastVecSub(targetPosition, moby->position, g_hero_position);
+            FastVecSub(targetPosition, moby->position, g_hero.motion.pos);
             targetPosition[2] = 0;
             vec_scale_to_length(targetPosition, targetPosition, 0.10000001f);
             part_spawn_effect_burst(moby, 0xA0D, 5, 0, 0, 0, 0, g_effect_descriptor_default);
             PlayMobySound(6, 0, moby);
-            if (*(int *)(vars + 0x350) != -1) {
-                u8 *sound = g_sound_l03_slot_table + *(int *)(vars + 0x350) * 0x70;
+            if (vars->voice_index != -1) {
+                u8 *sound = g_sound_l03_slot_table + vars->voice_index * 0x70;
                 if (*(u8 **)(sound + 0x88) == moby && sound[0x74])
-                    snd_stop_voice(*(int *)(vars + 0x350));
+                    snd_stop_voice(vars->voice_index);
             }
-            *(int *)(vars + 0x350) = -1;
+            vars->voice_index = -1;
             SetDeathBits(moby, 0, 3);
             DeleteMoby(moby);
             return;
@@ -119,10 +150,10 @@ void UpdateEndakoPathActor_us2(Moby *moby)
     case 3:
         {
             u8 *rotation = &moby->rot[2];
-            float angle = fast_arc_tan(*(float *)(vars + 0x1F0) - moby->position[0],
-                                        *(float *)(vars + 0x1F4) - moby->position[1]);
+            float angle = fast_arc_tan(vars->unk_1F0 - moby->position[0],
+                                        vars->unk_1F4 - moby->position[1]);
 
-            math_approach_target_with_direction_mode(rotation, angle, vars + 0x1B4,
+            math_approach_target_with_direction_mode(rotation, angle, (u8 *)vars + 0x1B4,
                           0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
         }
         moby_set_state(moby, 4, -1);
@@ -132,10 +163,10 @@ void UpdateEndakoPathActor_us2(Moby *moby)
     case 4:
         {
             u8 *rotation = &moby->rot[2];
-            float angle = fast_arc_tan(*(float *)(vars + 0x1F0) - moby->position[0],
-                                        *(float *)(vars + 0x1F4) - moby->position[1]);
+            float angle = fast_arc_tan(vars->unk_1F0 - moby->position[0],
+                                        vars->unk_1F4 - moby->position[1]);
 
-            math_approach_target_with_direction_mode(rotation, angle, vars + 0x1B4,
+            math_approach_target_with_direction_mode(rotation, angle, (u8 *)vars + 0x1B4,
                           0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
         }
         rivet_bot_move_along_path(moby);
@@ -147,32 +178,32 @@ void UpdateEndakoPathActor_us2(Moby *moby)
         break;
     case 5:
         if (flag_set_first_pending(moby)) {
-            *(float *)(vars + 0x33C) = 4.0f;
-            *(float *)(vars + 0x348) = math_random_float_range(3.5f, 4.5f) * 0.016666668f;
-            *(s16 *)(vars + 0x356) = 0;
-            *(s16 *)(vars + 0x354) = 0;
+            vars->unk_33C = 4.0f;
+            vars->unk_348 = math_random_float_range(3.5f, 4.5f) * 0.016666668f;
+            vars->unk_356 = 0;
+            vars->unk_354 = 0;
         }
         {
             u8 *rotation = &moby->rot[2];
-            float angle = fast_arc_tan(*(float *)(vars + 0x1F0) - moby->position[0],
-                                        *(float *)(vars + 0x1F4) - moby->position[1]);
+            float angle = fast_arc_tan(vars->unk_1F0 - moby->position[0],
+                                        vars->unk_1F4 - moby->position[1]);
 
-            math_approach_target_with_direction_mode(rotation, angle, vars + 0x1B4,
+            math_approach_target_with_direction_mode(rotation, angle, (u8 *)vars + 0x1B4,
                           0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
         }
         rivet_bot_move_along_path(moby);
         {
-            float first = fast_arc_tan(*(float *)(vars + 0x33C), g_rivet_bot_helper_arg);
+            float first = fast_arc_tan(vars->unk_33C, g_rivet_bot_helper_arg);
             float second = g_rivet_bot_second_value;
             float value;
 
-            *(float *)(vars + 0x280) = first;
-            value = fast_arc_tan(*(float *)(vars + 0x33C), second);
-            *(float *)(vars + 0x308) = value;
-            *(float *)(vars + 0x288) = -value;
-            *(float *)(vars + 0x300) = -*(float *)(vars + 0x280);
+            vars->unk_280 = first;
+            value = fast_arc_tan(vars->unk_33C, second);
+            vars->unk_308 = value;
+            vars->unk_288 = -value;
+            vars->unk_300 = -vars->unk_280;
         }
-        ApproachValue(vars + 0x33C, 16.0f, *(float *)(vars + 0x348));
+        ApproachValue(&vars->unk_33C, 16.0f, vars->unk_348);
         hit = 0;
         if (math_is_value_within_step(moby, 1.0f)) {
             hit = 1;
@@ -185,23 +216,23 @@ void UpdateEndakoPathActor_us2(Moby *moby)
             float *target = targetPosition;
             float spread = math_random_signed_float_range(0, 0.5f);
 
-            moby_compute_local_point(moby, target, *(float *)(vars + 0x33C), spread, 0);
+            moby_compute_local_point(moby, target, vars->unk_33C, spread, 0);
             FastVecSub(direction, targetPosition, spawnPosition);
             vec_scale_to_length(direction, direction, g_rivet_bot_shot_speed * 0.016666668f);
-            coll_sweep_from_object(moby, spawnPosition, 1, 0, 1, 0, 0.6660000085830688f, (float)vars[0x34], 1.0f);
-            trail_projectile_spawn(moby, spawnPosition, direction, vars[0x34]);
+            coll_sweep_from_object(moby, spawnPosition, 1, 0, 1, 0, 0.6660000085830688f, (float)((u8 *)vars)[0x34], 1.0f);
+            trail_projectile_spawn(moby, spawnPosition, direction, ((u8 *)vars)[0x34]);
             *(Quad *)effectPosition = 0;
             effectPosition[0] = 2.5f;
             effectPosition[2] = 0.5f;
             matrix_mul_vec3(effectPosition, effectPosition, moby->rot_rows);
             FastVecAdd(effectPosition, effectPosition, moby->position);
-            coll_sweep_from_object(moby, effectPosition, 1, 0, 1, 0, 1.5f, (float)vars[0x34], 3.0f);
+            coll_sweep_from_object(moby, effectPosition, 1, 0, 1, 0, 1.5f, (float)((u8 *)vars)[0x34], 3.0f);
         }
-        if (moby->anim_flags & 2) {
-            *(s16 *)(vars + 0x356) = 0;
-            *(s16 *)(vars + 0x354) = 0;
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
+            vars->unk_356 = 0;
+            vars->unk_354 = 0;
         }
-        if (*(float *)(vars + 0x33C) >= 12.0f) {
+        if (vars->unk_33C >= 12.0f) {
             moby_set_state(moby, 6, -1);
             if (moby->next_seq != 5)
                 anim_start_blended(moby, 5, 0, 20);
@@ -210,14 +241,14 @@ void UpdateEndakoPathActor_us2(Moby *moby)
     case 6:
         {
             u8 *rotation = &moby->rot[2];
-            float angle = fast_arc_tan(*(float *)(vars + 0x1F0) - moby->position[0],
-                                        *(float *)(vars + 0x1F4) - moby->position[1]);
+            float angle = fast_arc_tan(vars->unk_1F0 - moby->position[0],
+                                        vars->unk_1F4 - moby->position[1]);
 
-            math_approach_target_with_direction_mode(rotation, angle, vars + 0x1B4,
+            math_approach_target_with_direction_mode(rotation, angle, (u8 *)vars + 0x1B4,
                           0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
         }
         rivet_bot_move_along_path(moby);
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_state(moby, 5, -1);
             if (moby->next_seq != 4)
                 anim_start_blended(moby, 4, 0, 20);

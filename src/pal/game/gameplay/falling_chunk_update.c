@@ -2,6 +2,23 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FallingChunkVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x18];
+    /* 0x34 */ s32 timer;
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ u8 pad_3C[0x4];
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ s32 unk_48;
+} FallingChunkVars;
+
 typedef int EffectVector __attribute__((mode(TI)));
 typedef struct { char pad[0x10]; EffectVector position; } EffectObject;
 typedef struct { char pad[0x24]; int kind; char *object; char pad2[0x3C]; int active; } EffectWorld;
@@ -38,16 +55,16 @@ void falling_chunk_update_pal(Moby *self)
     float hit[4], zero[4], random[4];
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
-    char *state = self->pvars;
+    FallingChunkVars *state = self->pvars;
     int i;
     float height;
     switch ((unsigned char)(s8)self->state) {
     case 0:
         self->state=1;
         self->flags|=8;
-        *(int *)(state + 0x40)=0;
-        *(int *)(state + 0x38)=0;
-        *(int *)(state + 0x48)=0;
+        state->unk_40=0;
+        state->unk_38=0;
+        state->unk_48=0;
         if (!g_music_state.active && g_music_state.kind==-1) {
             g_music_state.object=self;
             g_music_state.kind=0xDB8;
@@ -55,9 +72,9 @@ void falling_chunk_update_pal(Moby *self)
     case 1:
         qcopy(old, self->position);
         FastVecAdd(self->position, self->position, state);
-        *(float *)(state + 8)-=0.0044f;
-        self->rot[1]=FastAddRotations(self->rot[1], *(float *)(state + 0x14));
-        self->rot[2]=FastAddRotations(self->rot[2], *(float *)(state + 0x18));
+        state->unk_08-=0.0044f;
+        self->rot[1]=FastAddRotations(self->rot[1], state->unk_14);
+        self->rot[2]=FastAddRotations(self->rot[2], state->unk_18);
         coll_get_ground_height_at_position(self->position, hit);
         vec_clear_128(zero);
         for (i=7;i>=0;i--) {
@@ -70,38 +87,38 @@ void falling_chunk_update_pal(Moby *self)
         fast_vec_dist(old, self->position);
         if (moby_place_at_collision_point_mirror(self, old)) {
             hero_check_under_falling_object_pal(self);
-            if (*(int *)(state + 0x38)==2) self->state=2;
+            if (state->unk_38==2) self->state=2;
             else {
-                if (*(int *)(state + 0x38)) {
+                if (state->unk_38) {
                     self->position[2]+=1;
                     *(EffectVector *)velocity = ((EffectObject *)self)->position;
                     part_spawn_ground_impact_effect(velocity);
                     self->position[2]-=1;
                     SampleSurfaceHeightMap(&self->position[2], velocity, self->position[0], self->position[1], self->position[2]);
-                    if (!*(int *)(state + 0x44)) part_emit_spark_burst_pal(self);
+                    if (!state->unk_44) part_emit_spark_burst_pal(self);
                 }
                 self->state=3;
-                *(int *)(state + 0x34)=67;
+                state->timer=67;
             }
         }
         break;
     case 2:
         qcopy(old, self->position);
         FastVecAdd(self->position, self->position, state);
-        *(float *)(state + 8)-=0.0044f;
-        self->rot[1]=FastAddRotations(self->rot[1], *(float *)(state + 0x14));
-        self->rot[2]=FastAddRotations(self->rot[2], *(float *)(state + 0x18));
+        state->unk_08-=0.0044f;
+        self->rot[1]=FastAddRotations(self->rot[1], state->unk_14);
+        self->rot[2]=FastAddRotations(self->rot[2], state->unk_18);
         hero_check_under_falling_object_pal(self);
-        if (*(int *)(state + 0x38)==1) {
+        if (state->unk_38==1) {
             PlayMobySound(0, 0, self);
             self->state=3;
-            *(int *)(state + 0x34)=67;
+            state->timer=67;
             self->position[2]+=1;
             *(EffectVector *)position = ((EffectObject *)self)->position;
             part_spawn_ground_impact_effect(position);
             self->position[2]-=1;
             SampleSurfaceHeightMap(&self->position[2], velocity, self->position[0], self->position[1], self->position[2]);
-            if (!*(int *)(state + 0x44)) part_emit_spark_burst_pal(self);
+            if (!state->unk_44) part_emit_spark_burst_pal(self);
         }
         break;
     case 3: {
@@ -109,12 +126,12 @@ void falling_chunk_update_pal(Moby *self)
         qcopy(old, self->position);
         FastVecAdd(self->position, self->position, state);
         FastVecScale(state, state, 0.8f);
-        *(float *)(state + 8)-=0.00352f;
-        self->rot[1]=FastAddRotations(self->rot[1], *(float *)(state + 0x14));
-        self->rot[2]=FastAddRotations(self->rot[2], *(float *)(state + 0x18));
+        state->unk_08-=0.00352f;
+        self->rot[1]=FastAddRotations(self->rot[1], state->unk_14);
+        self->rot[2]=FastAddRotations(self->rot[2], state->unk_18);
         fast_vec_dist(old, self->position);
-        *(float *)(state + 0x14)*=0.8f;
-        *(float *)(state + 0x18)*=0.8f;
+        state->unk_14*=0.8f;
+        state->unk_18*=0.8f;
         if ((unsigned char)(s8)self->alpha >= 3)
             (s8)self->alpha -= 2;
         else
@@ -132,11 +149,11 @@ void falling_chunk_update_pal(Moby *self)
         velocity[3]=0;
         vec_scale_to_length(velocity, velocity, math_random_float_range(0.080000006f, 0.16000001f)*scale);
         part_spawn_bubble_pal(self->position, velocity, math_random_float_range(0.05f, 0.1f)*210000.0f, height);
-        if (fast_dec_word_timer(state + 0x34)) self->state=4;
+        if (fast_dec_word_timer(&state->timer)) self->state=4;
         break;
     }
     case 4:
-        if (!*(int *)(state + 0x40)) {
+        if (!state->unk_40) {
             DeleteMoby(self);
             return;
         }

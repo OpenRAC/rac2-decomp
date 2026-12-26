@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
 
@@ -38,8 +39,6 @@ extern float g_lightning_l14_noise_max __attribute__((sda));
 extern char g_identity_l14_matrix[] __attribute__((sda));
 typedef struct { char pad[0x18]; void *owner; } Controller;
 extern Controller g_projectile_l14_collision;
-typedef struct { char pad0[0x5B0]; float f5B0; char pad5B4[4]; float f5B8; char pad5BC[0x2290 - 0x5BC]; void *moby; } Hero;
-extern Hero g_hero_state;
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
 extern void vec_clear_128(void *);
@@ -116,9 +115,9 @@ void part_rebuild_lightning_bolt(Moby *object)
             make_hit_descriptor(effect, object, 1, 0.0f, g_identity_l14_matrix);
             *(unsigned short *)(effect + 26) = (u16)object->oclass;
             if (CollLine(&path->points[i - 2], &path->points[i], 17, object, effect)) {
-                if (g_projectile_l14_collision.owner == g_hero_state.moby) {
-                    g_hero_state.f5B0 = 0.0f;
-                    g_hero_state.f5B8 = 0.0f;
+                if (g_projectile_l14_collision.owner == g_hero.moby) {
+                    g_hero.levitator_power = 0.0f;
+                    g_hero.levitator_next_power = 0.0f;
                 }
             }
         }

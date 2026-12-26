@@ -6,7 +6,7 @@ typedef unsigned int u32;
 
 /* func_L09_002AFC90 is defined in L09_002AFC90-flags.c. */
 
-extern u8 g_hero_state[];
+extern u8 g_hero[];
 
 extern float vec_distance_xy(void *, void *);
 extern float ApproachValue(float *, float, float);
@@ -22,50 +22,50 @@ void hero_l09_update_blend_channels(void) {
     int action;
     float distance;
 
-    if (g_hero_state[0x22B4] == 0) {
-        *(float *)(g_hero_state + 0x258) = 0.8f;
-        *(float *)(g_hero_state + 0x25C) = 0.7f;
-        *(float *)(g_hero_state + 0x260) = 0.45f;
+    if (g_hero[0x22B4] == 0) {
+        *(float *)(g_hero + 0x258) = 0.8f;
+        *(float *)(g_hero + 0x25C) = 0.7f;
+        *(float *)(g_hero + 0x260) = 0.45f;
     }
 
-    mode = *(int *)(g_hero_state + 0x229C);
+    mode = *(int *)(g_hero + 0x229C);
     if (mode == 4) {
-        if (*(short *)(g_hero_state + 0x4AC) < *(int *)(g_hero_state + 0x1B8)) {
-            if (g_hero_state[0x49E] == 0) {
-                *(float *)(g_hero_state + 0x25C) = *(float *)(g_hero_state + 0x4B8);
+        if (*(short *)(g_hero + 0x4AC) < *(int *)(g_hero + 0x1B8)) {
+            if (g_hero[0x49E] == 0) {
+                *(float *)(g_hero + 0x25C) = *(float *)(g_hero + 0x4B8);
             }
         }
     } else {
-        action = *(int *)(g_hero_state + 0x2294);
+        action = *(int *)(g_hero + 0x2294);
         if (action == 6) {
-            *(float *)(g_hero_state + 0x25C) = 0.5f;
+            *(float *)(g_hero + 0x25C) = 0.5f;
         } else if (action == 4) {
-            *(float *)(g_hero_state + 0x258) = 0.35000002384185791f;
+            *(float *)(g_hero + 0x258) = 0.35000002384185791f;
         } else if ((u32)(mode - 0x11) < 2) {
-            *(int *)(g_hero_state + 0x258) = 0;
-            *(int *)(g_hero_state + 0x25C) = 0;
+            *(int *)(g_hero + 0x258) = 0;
+            *(int *)(g_hero + 0x25C) = 0;
         } else if (action == 0x7C) {
-            *(float *)(g_hero_state + 0x260) = 0.8f;
+            *(float *)(g_hero + 0x260) = 0.8f;
         }
     }
 
-    if (g_hero_state[0x287] == 0)
+    if (g_hero[0x287] == 0)
         goto slow;
-    if (*(int *)(g_hero_state + 0x22A4) == 0x12)
+    if (*(int *)(g_hero + 0x22A4) == 0x12)
         goto slow;
-    if (*(int *)(g_hero_state + 0x22B0) == 0x12)
+    if (*(int *)(g_hero + 0x22B0) == 0x12)
         goto slow;
-    if (g_hero_state[0x22B4] == 0) {
-        if (*(float *)(g_hero_state + 0x254) < 0.53f)
+    if (g_hero[0x22B4] == 0) {
+        if (*(float *)(g_hero + 0x254) < 0.53f)
             goto slow;
     }
-    if (*(int *)(g_hero_state + 0x229C) == 0x11)
+    if (*(int *)(g_hero + 0x229C) == 0x11)
         goto slow;
-    if (g_hero_state[0x1494] != 0)
+    if (g_hero[0x1494] != 0)
         goto slow;
 
-    distance = vec_distance_xy(g_hero_state + 0x240, g_hero_state + 0x80);
-    if (distance > *(float *)(g_hero_state + 0x264) * 0.5f)
+    distance = vec_distance_xy(g_hero + 0x240, g_hero + 0x80);
+    if (distance > *(float *)(g_hero + 0x264) * 0.5f)
         goto slow;
     return;
 
@@ -73,7 +73,7 @@ slow:
     {
         /* The channel block sits 0x250 into the runtime block; the block pointer
            is taken first and the runtime block is reached back from it. */
-        u8 *channels = g_hero_state + 0x250;
+        u8 *channels = g_hero + 0x250;
         u8 *hero = channels - 0x250;
         float step = 0.02f;
         ApproachValue((float *)channels, *(float *)(hero + 0x258), step);

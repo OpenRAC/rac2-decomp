@@ -1,5 +1,5 @@
 #include "common.h"
-extern void *CreateMoby(int);
+#include "structs/moby.h"
 extern float math_random_angle(void),math_random_float_range(float,float),FastCos(float),FastSin(float);
 extern int math_random_int_below(int);
 extern void func_002A0F48(char *);
@@ -25,21 +25,21 @@ char *debris_l01_spawn_piece(char *parent,int kind,void *position,void *rotation
     float temp[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
     float matrix[12] __attribute__((aligned(16)));
-    char *piece=CreateMoby(kind);
+    Moby *piece=CreateMoby(kind);
     char *vars;
     float angle, magnitude;
     if(piece) {
         float scale=((L01DebrisHeader *)parent)->scale / *(float *)(((L01DebrisHeader *)parent)->definition+0x24);
-        vars=*(char **)(piece+0x68);
+        vars=piece->pvars;
         ((L01DebrisHeader *)piece)->scale=*(float *)(((L01DebrisHeader *)piece)->definition+0x24)*scale;
         ((L01DebrisHeader *)piece)->flags=1;
-        *(long long *)(piece+0x38)=*(long long *)(parent+0x38);
-        *(unsigned char *)(piece+0x20)=1;
-        qcopy(piece+0x10,position);
-        qcopy(piece+0xF0,rotation);
-        euler_rotation_basis(piece+0xC0,rotation);
-        *(unsigned char *)(piece+0x30)=255;
-        *(short *)(piece+0x32)=128;
+        *(long long *)&piece->light=*(long long *)(parent+0x38);
+        piece->state=1;
+        qcopy(piece->position,position);
+        qcopy(piece->rot,rotation);
+        euler_rotation_basis(piece->rot_rows,rotation);
+        piece->update_dist=255;
+        piece->draw_dist=128;
         *(float *)(vars+0x40)=math_random_angle();
         *(float *)(vars+0x38)=speed;
         if(kind==0xA28 /* moby class 2600 */) {
@@ -52,7 +52,7 @@ char *debris_l01_spawn_piece(char *parent,int kind,void *position,void *rotation
             if(*(float *)(vars+0x38)==0.0f) *(float *)(vars+0x38)=math_random_float_range(9.0f,12.0f)*0.0002777777845f;
             *(float *)(vars+0x3C)=math_random_float_range(-100.0f,-200.0f)*0.0166666675f;
         }
-        *(int *)(piece+0x98)=0;
+        piece->collision=0;
         if(!life) *(int *)(vars+0x30)=FloatToInt(math_random_float_range(180.0f,240.0f));
         else *(int *)(vars+0x30)=life;
         *(int *)(vars+0x34)=mode;
@@ -75,8 +75,8 @@ char *debris_l01_spawn_piece(char *parent,int kind,void *position,void *rotation
             qcopy(vars+0x10,temp);
         } else qcopy(vars+0x10,spin);
         if(FastVecLength(dimensions)==0.0f && *(float *)((char *)dimensions+12)==0.0f) {
-            qcopy(temp,*(char **)(piece+0x24)+0x30);
-            magnitude=*(float *)(piece+0x2C);
+            qcopy(temp,((char *)piece->pclass)+0x30);
+            magnitude=piece->scale;
             magnitude*=0.0009765625f;
             FastVecScale(temp,temp,magnitude);
             temp[3]*=magnitude;

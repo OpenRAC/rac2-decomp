@@ -1,5 +1,6 @@
 /* func_US2_L11_00445548, the USA v2.00 copy of func_L11_00443CE0: the same C. */
 #include "common.h"
+#include "structs/hero.h"
 
 /* Dispatches an indexed polygon query through the already integrated helper. */
 typedef struct { s32 field00; u8 remainder[12]; } JobaPolygonHeaderView;
@@ -73,13 +74,13 @@ extern JobaFlagBlockView g_camera_l11_state;
 /* Over the entities of the object's group (state word 0xC0): first resets the "armed" halfword
    (1 -> 0) of the state of every entity of the four measured classes and reports its class to
    func_L11_00441978. Then, twice: picks the entity of those classes (state byte not 0xFE or 0xFD
-   and at least 4, halfword not 1) that func_L02_002F21C0 puts nearest to D_00189EA0, and arms
+   and at least 4, halfword not 1) that func_L02_002F21C0 puts nearest to g_hero_position, and arms
    its halfword when func_L11_00441868 consumes the class's counter. */
 /* func_L11_00441FB8 lives in L11_00441FB8.c. */
 
 /* Hands every entity of the object's group (state word 0xC0) that the shared test func_L11_00441FB8
    accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
-   halfword at +0xAA); then runs the test once more on the entity D_00189E20 holds at +0x2290. */
+   halfword at +0xAA); then runs the test once more on the entity g_hero holds at +0x2290. */
 /* func_L11_004423F8 lives in the sibling small-data unit (L11_0043E1A0-g8.c). */
 
 /* func_L11_004425C8 is defined in its dedicated source unit. */

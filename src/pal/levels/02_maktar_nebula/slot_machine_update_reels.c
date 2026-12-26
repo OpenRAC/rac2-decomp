@@ -34,7 +34,7 @@ void slot_machine_update_reels_pal(Moby *moby) {
         st->timer[1] = 83;
         st->timer[0] = 42;
         st->timer[2] = 150;
-        if (moby->flags & 0x8000) {
+        if (moby->flags & MOBY_MIRRORED) {
             st->timer[0] = 150;
             st->timer[2] = 42;
         }

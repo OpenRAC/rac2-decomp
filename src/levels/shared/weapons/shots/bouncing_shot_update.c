@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern void vec_transform_or_copy(void *, void *);
 extern int fast_dec_word_timer(void *);
@@ -47,7 +48,6 @@ typedef struct EffectPlayer {
     unsigned char suffix[0x6C];
 } EffectPlayer;
 extern EffectPlayer g_weapon_l00_table[];
-extern void *g_hero_moby[];
 extern void *g_area_hit_targets[];
 extern int g_hero_locked_flag[] MACRO_ADDR, g_hero_action_blocked_flag[] MACRO_ADDR;
 extern float g_bouncing_shot_query_scale __attribute__((sda));
@@ -182,7 +182,7 @@ void bouncing_l00_shot_update(Moby *self)
         work.hit.radius = 5627.9248046875f;
         work.hit.classId = (u16)self->oclass;
         work.hit.active = 1;
-        result = coll_process_hit(self->position, 1, g_hero_moby[0], &work.hit, radius + 0.1f);
+        result = coll_process_hit(self->position, 1, g_hero.moby, &work.hit, radius + 0.1f);
         if (result) {
             if (shot->charged) {
                 if (result > 0) {

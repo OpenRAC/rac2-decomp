@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef struct { char pad0[0x80]; char position[0x2BC]; char *active; int enabled; char pad1[0x244]; char *other; char pad2[0x1D10]; int mode; } Globals;
-extern Globals g_hero_state;
 extern char *g_moby_array;
 extern float g_tilt_weight_factor __attribute__((sda)), g_tilt_over_limit_degrees __attribute__((sda)), g_tilt_range_degrees __attribute__((sda));
 extern float g_tilt_restore_factor __attribute__((sda)), g_tilt_distance_divisor __attribute__((sda)), g_tilt_hero_trigger_degrees __attribute__((sda)), g_tilt_damp_factor __attribute__((sda));
@@ -44,30 +43,30 @@ void UpdateLinkedObjectTilt_pal(Moby *object) {
         break;
     case 1:
         delta = 0;
-        if (g_hero_state.enabled) {
-            if (g_hero_state.active == *(char **)state) {
+        if (g_hero.grounded_frames) {
+            if (g_hero.ground_moby == *(char **)state) {
                 float angular = FastCos(object->rot[1]);
-                float distance = vec_distance_xy(g_hero_state.position, object->position);
+                float distance = vec_distance_xy((&g_hero.motion), object->position);
                 float coefficient = g_tilt_weight_factor;
                 angular *= 6.981318e-06f;
                 delta = coefficient * angular * distance / g_tilt_distance_divisor;
             }
-            if (g_hero_state.active == *(char **)(state + 4)) {
+            if (g_hero.ground_moby == *(char **)(state + 4)) {
                 magnitude = FastCos(object->rot[1]);
-                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy(g_hero_state.position, object->position) / g_tilt_distance_divisor;
+                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy((&g_hero.motion), object->position) / g_tilt_distance_divisor;
             }
         }
-        if (g_hero_state.mode == 3) {
-            if (g_hero_state.other == *(char **)state) {
+        if (g_hero.state.control_mode == HERO_MODE_LEDGE) {
+            if (g_hero.ledge_moby == *(char **)state) {
                 float angular = FastCos(object->rot[1]);
-                float distance = vec_distance_xy(g_hero_state.position, object->position);
+                float distance = vec_distance_xy((&g_hero.motion), object->position);
                 float coefficient = g_tilt_weight_factor;
                 angular *= 6.981318e-06f;
                 delta = coefficient * angular * distance / g_tilt_distance_divisor;
             }
-            if (g_hero_state.other == *(char **)(state + 4)) {
+            if (g_hero.ledge_moby == *(char **)(state + 4)) {
                 magnitude = FastCos(object->rot[1]);
-                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy(g_hero_state.position, object->position) / g_tilt_distance_divisor;
+                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy((&g_hero.motion), object->position) / g_tilt_distance_divisor;
             }
         }
         if (object->rot[1] > g_tilt_over_limit_degrees * 0.01745329424738884f)

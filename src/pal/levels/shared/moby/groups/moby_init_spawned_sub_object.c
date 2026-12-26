@@ -22,8 +22,8 @@ void moby_init_spawned_sub_object_pal(Moby *object, int flag)
 
     object->draw_dist = 511;
     object->update_dist = 255;
-    object->flags = object->flags & 0xfffc;
-    object->collision = *(int *)((int)object->pclass + 16);
+    object->flags = object->flags & ~(MOBY_HIDDEN | MOBY_NO_UPDATE);
+    object->collision = *(int *)((int)((u8 *)object->pclass) + 16);
     *(int *)(vars + 272) = 1;
     *(int *)(vars + 248) = 0;
     func_00282C88_2(vars + 112);

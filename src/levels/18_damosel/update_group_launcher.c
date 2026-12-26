@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/hero.h"
 
 extern void moby_set_state(void *, int, int);
 extern int IsPointInCuboid(void *, int);
-extern u8 g_hero_position[];
 extern u8 *protopet_count_group(int, int *);
 extern int flag_set_first_pending(void *);
 extern float math_random_float_range(float, float);
@@ -69,7 +69,7 @@ void UpdateGroupLauncher(u8 *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (vars->firstId != -1 && IsPointInCuboid(g_hero_position, vars->firstId)) {
+        if (vars->firstId != -1 && IsPointInCuboid(&g_hero.motion, vars->firstId)) {
             protopet_count_group(vars->group, &count1);
             if (count1 >= 4)
                 moby_set_state(moby, 2, -1);
@@ -100,7 +100,7 @@ void UpdateGroupLauncher(u8 *moby)
         } else {
             moby_set_state(moby, 2, -1);
         }
-        if (vars->secondId != -1 && IsPointInCuboid(g_hero_position, vars->secondId)) {
+        if (vars->secondId != -1 && IsPointInCuboid(&g_hero.motion, vars->secondId)) {
             protopet_count_group(vars->group, &count2);
             if (count2 >= 4)
                 moby_set_state(moby, 3, -1);

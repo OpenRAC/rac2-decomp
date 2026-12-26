@@ -24,7 +24,7 @@ void triggered_l16_burst_update(Moby *self) {
     case 1:
         if (moby_get_hit(self, 0x04010000, 0))
             moby_set_state(self, 2, -1);
-        self->hit_slot = 255;
+        self->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_spawn_masked_debris(1.0f, 3.0f, 3.0f, 7.0f, self, 0x5F, g_particle_template, 255);

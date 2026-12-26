@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* The resident block, as far as func_L00_002B9F00 reads it. */
 typedef struct {
@@ -21,9 +22,6 @@ typedef struct {
     float f24B8;
 } ResidentState_9F00;
 
-extern char g_drive_velocity_view[];
-extern ResidentState_9F00 g_hero_state_base;
-extern char g_hero_position[];
 extern struct { char pad[0x1C]; int count; char pad20[0x20]; float v[4]; } g_collision_result;
 
 extern float func_L00_002D3A58_1(void *);
@@ -41,9 +39,9 @@ extern void hero_scale_saved_vectors(float);
 void hero_try_surface_push_response(float amount, float minimum)
 {
     /* The resident block is viewed from three symbols (velocity, block, hero). */
-    char *vel = g_drive_velocity_view;
+    char *vel = g_hero.motion.velocity;
     ResidentState_9F00 *state;
-    ResidentState_9F00 *base;
+    Hero *base;
     ResidentState_9F00 *hero;
     float push[4], probe[4];
     char *origin;
@@ -54,20 +52,20 @@ void hero_try_surface_push_response(float amount, float minimum)
     state = (ResidentState_9F00 *)((unsigned)vel - 0xF0);
     if (0.5f < state->f24B8 && state->i229C != 6 && state->h214 == 0 && state->b1497 == 0)
         return;
-    base = &g_hero_state_base;
-    if (base->h34E != 0)
+    base = &g_hero;
+    if (base->air_frames != 0)
         return;
-    if (base->i2294 == 31)
+    if (base->state.current == HERO_STATE_WALLOPER_ATTACK)
         amount = 2.0f;
 
-    func_00282D30_9f(push, base->velocity, amount);
+    func_00282D30_9f(push, (base->motion.velocity), amount);
     if (minimum > 0.0f && func_L00_002D3A58_1(push) < minimum) {
         func_L00_002D3BD8_2(push, push, 0.0f);
         cam_offset_point_by_side_direction(push, push, minimum);
     }
     func_L00_002D3B58_1(push, push, 0.0f);
 
-    origin = g_hero_position;
+    origin = &g_hero.motion;
     func_00282CC0_3(push, push, origin);
     qcopy(probe, push);
     cam_offset_point_in_view_space(push, push, 0.3f);

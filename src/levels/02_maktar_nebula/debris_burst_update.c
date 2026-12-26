@@ -39,7 +39,7 @@ void debris_burst_update(Moby *moby) {
     switch (state_id) {
     case 0:
         part_explode_object_into_pieces(moby, table_copy, &params_b, &params_a, 0xFFFF, 0, -1, 0x10, 0xFFFF, 0xFF, 0);
-        moby->collision = *(u32 *)(moby->pclass + 0x10);
+        moby->collision = moby->pclass->collision;
         moby->parts_left = 0;
         vec_local_offset_to_world((char *)moby, (char *)effect_pos, zero_vec[0], zero_vec[1], zero_vec[2]);
         SpawnExplosion(effect_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 7.0f,

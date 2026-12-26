@@ -1,18 +1,8 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 #define F(p,o) (*(float *)((u8 *)(p)+(o)))
 #define I(p,o) (*(int *)((u8 *)(p)+(o)))
-typedef struct {
-    char pad0[0x1B8]; int field1b8;
-    char pad1bc[0x160]; float field31c;
-    char pad320[0xF00]; int field1220;
-    char pad1224[0x16]; u8 field123a;
-    char pad123b[0xD]; int field1248;
-    char pad124c[0x1048]; int field2294;
-    char pad2298[0x1C]; u8 field22b4;
-} MotionResident;
-extern MotionResident g_hero_state;
-#define R ((char *)&D_00189E20)
 
 typedef struct { char pad[0x168]; u16 sentinel; } HudResident;
 extern HudResident g_subtitle_history;
@@ -77,25 +67,25 @@ void follow_player_update(u8 *object)
     case 1:
         vec_scale_to_length(position,object+0xE0,g_follow_speed);
         FastVecAdd(object+0x10,position,state+0x10);
-        if (fast_dec_word_timer((int *)(state+0x3C)) && fast_vec_dist(object+0x10,R+0x80)<1.75f) {
-            if (g_hero_state.field123a || g_hero_state.field22b4) goto decay;
+        if (fast_dec_word_timer((int *)(state+0x3C)) && fast_vec_dist(object+0x10,g_hero.motion.pos)<1.75f) {
+            if (g_hero.items[0].thrown || g_hero.vehicle_mode) goto decay;
             if (g_subtitle_history.sentinel<65535 && I(g_follow_state_words,0)==0 && I(g_follow_state_words,0x24)==-1) {
                 subtitle_request_voice_line(0x9C7,30);
                 g_subtitle_history.sentinel=-1;
             }
-            if (g_hero_state.field1248!=10) goto decay;
-            if (g_hero_state.field1220) {
-                if (!PadPressedWithin(0x80,7,0) || !(g_hero_state.field31c<0.2f) || !moby_is_spot_free_of_blockers((char *)object)) goto decay;
+            if (g_hero.items[0].item_id!=10) goto decay;
+            if ((int)g_hero.items[0].moby) {
+                if (!PadPressedWithin(0x80,7,0) || !(g_hero.ground_distance<0.2f) || !moby_is_spot_free_of_blockers((char *)object)) goto decay;
                 if (F(state,0x34)<1.0f) {
-                    vec_transform_by_object_or_given((char *)object,(char *)forward,R,0);
-                    FastVecSub(direction,R+0x80,object+0x10);
+                    vec_transform_by_object_or_given((char *)object,(char *)forward,(&g_hero),0);
+                    FastVecSub(direction,g_hero.motion.pos,object+0x10);
                     vec_transform_by_object_or_given((char *)object,(char *)direction,(char *)direction,0);
                     zero=0.0f;
                     forward[2]=zero;
                     direction[2]=zero;
                     vec_scale_to_length(direction,direction,1.0f);
                     vec_scale_to_length(forward,forward,1.0f);
-                    if (FastVecDot(direction,forward)<0.2f) { hero_l16_set_move_state(0x37,1); cam_start_blend_to_target((char *)object); }
+                    if (FastVecDot(direction,forward)<0.2f) { hero_l16_set_move_state(HERO_STATE_CRANK,1); cam_start_blend_to_target((char *)object); }
                     moby_set_state(object,2,-1);
                 }
             }
@@ -111,11 +101,11 @@ decay:
     else F(state,0x40)=0.0f;
         return;
     case 2:
-        if (PadPressedWithin(0x80,7,0) && g_hero_state.field1b8>=21) goto leaveActive;
+        if (PadPressedWithin(0x80,7,0) && g_hero.state_timer>=21) goto leaveActive;
         if (F(state,0x34)>=1.0f) goto leaveActive;
-        if (g_hero_state.field2294==0x37) goto active;
+        if (g_hero.state.current==HERO_STATE_CRANK) goto active;
 leaveActive:
-        if (g_hero_state.field2294==0x37) hero_l16_set_move_state(0,1);
+        if (g_hero.state.current==HERO_STATE_CRANK) hero_l16_set_move_state(HERO_STATE_IDLE,1);
         cam_set_mode_state(1);
         I(state,0x3C)=20;
         I(state,0x58)++;

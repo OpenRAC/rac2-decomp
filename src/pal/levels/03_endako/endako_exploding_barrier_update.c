@@ -2,6 +2,13 @@
 /* func_PAL_L03_00426850, the PAL copy of func_L03_00421398: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L00_0032A530 becomes func_PAL_L00_0032C600. */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ExplodingBarrierVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 timer;
+} ExplodingBarrierVars;
+
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
 typedef struct { float v[4]; } __attribute__((aligned(16))) VecF720;
 extern VecF720 g_collision_start_point, g_camera_pose_buffer;
@@ -36,7 +43,7 @@ extern float g_barrier_piece_speeds[2] __attribute__((sda)), g_barrier_piece_spi
    pointer is set at the store so the table keeps its own lui/addiu base, as retail has it. */
 void endako_exploding_barrier_update_pal(Moby *moby)
 {
-    u8 *state = moby->pvars;
+    ExplodingBarrierVars *state = moby->pvars;
     u8 pos[16] __attribute__((aligned(16)));
     u8 *hit;
     Moby *other;
@@ -79,34 +86,34 @@ void endako_exploding_barrier_update_pal(Moby *moby)
         if (hit && (other = *(u8 **)(hit + 0x20)) && other->oclass == 0xCFC /* moby class 3324 */ &&
             moby->position[2] <= other->position[2] + 0.5f) {
             for (cursor = g_entity_id_lists[moby->group];
-                 moby->group != 0xFF && moby->group <= g_object_group_count && cursor != 0 &&
+                 moby->group != MOBY_NO_GROUP && moby->group <= g_object_group_count && cursor != 0 &&
                  ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_entity_id_lists[moby->group]); cursor++) {
                 other = g_moby_record_base + ((*cursor & 0x7FFF) << 8);
                 if (!other) break;
                 moby_set_state(other, 2, -1);
             }
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         if (flag_set_first_pending(moby)) {
-            *(int *)(state + 4) = 192;
+            state->timer = 192;
             for (i = -1; i < 2; i++) {
                 vec_local_offset_to_world(moby, pos, (float)(i << 3), -6.0f, 5.0f);
                 SpawnExplosion_pal(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, 0, 0);
             }
-            *(int *)(state + 4) = 8;
-        } else if (fast_dec_word_timer(state + 4)) {
+            state->timer = 8;
+        } else if (fast_dec_word_timer(&state->timer)) {
             for (i = -1; i < 2; i++) {
                 vec_local_offset_to_world(moby, pos, (float)(i << 3), -6.0f, 15.0f);
                 SpawnExplosion_pal(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, 0, 0);
             }
-            *(int *)(state + 4) = 8;
+            state->timer = 8;
             moby_set_state(moby, 3, -1);
         }
         break;
     case 3:
-        if (!fast_dec_word_timer(state + 4)) break;
+        if (!fast_dec_word_timer(&state->timer)) break;
         for (i = -1; i < 2; i++) {
             vec_local_offset_to_world(moby, pos, (float)(i << 3), -6.0f, 25.0f);
             SpawnExplosion_pal(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, i == 0, 0);

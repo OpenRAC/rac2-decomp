@@ -3,6 +3,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyL00ProbeSurfaceAndMoveVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x4];
+    /* 0x20 */ s32 unk_20;
+} MobyL00ProbeSurfaceAndMoveVars;
+
 /* The two small constants this probe reads through $gp, and the world axis
    beside them, which is too large for $gp and is reached with a full address. */
 extern float g_vehicle_probe_lift __attribute__((sda)), g_vehicle_probe_radius __attribute__((sda));
@@ -35,7 +43,7 @@ void moby_l00_probe_surface_and_move_pal(Moby *self)
 {
     float origin[4], total[4], offset[4], rotated[4], quat[4], temp[4];
     float inverse[4], end[4], opposite[4], normal[4], hit[4];
-    char *state = self->pvars;
+    MobyL00ProbeSurfaceAndMoveVars *state = self->pvars;
     int negative, count;
     char *rowD, *rowE;
     float *inverse_ptr, *end_ptr;
@@ -43,9 +51,9 @@ void moby_l00_probe_surface_and_move_pal(Moby *self)
     int i;
     float angle, sine;
 
-    if (math_fabs(*(float *)(state + 0x18)) < 0.0001f)
+    if (math_fabs(state->unk_18) < 0.0001f)
         return;
-    negative = *(float *)(state + 0x18) <= 0.0f;
+    negative = state->unk_18 <= 0.0f;
     vec_clear_128(total);
     vec_scale_to_length(origin, g_gravity_direction, -g_vehicle_probe_lift);
     count = 0;
@@ -86,7 +94,7 @@ void moby_l00_probe_surface_and_move_pal(Moby *self)
             if (*(char **)(result + 0x18) != 0
                 && *(short *)(*(char **)(*(char **)(result + 0x18) + 0x24) + 0x46) == 5) {
                 self->state = 9;
-                *(int *)(state + 0x20) = 8;
+                state->unk_20 = 8;
             }
         }
     }

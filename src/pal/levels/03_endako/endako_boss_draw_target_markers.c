@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/endako_boss.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 extern void endako_boss_remove_target(u8 *, int);
@@ -22,16 +23,16 @@ void endako_boss_draw_target_markers_pal(Moby *self) {
     struct { Vector a, b, c, pos; } frame;
     /* The initializer writes four 64-bit state words at +0x70..+0x88. */
     struct { Vector v[4]; int color[4]; float uv[4][2]; long state[4]; } packet;
-    u8 *st = self->pvars;
+    EndakoBossVars *st = self->pvars;
     int i, j, k;
     float scale;
 
-    for (i = 0; i < *(int *)(st + 0x3BC); i++) {
-        u8 *obj = *(u8 **)(st + 0x340 + i * 4);
+    for (i = 0; i < st->unk_3BC; i++) {
+        u8 *obj = *(u8 **)((u8 *)st + 0x340 + i * 4);
         if (!obj || *(s16 *)(obj + 0xAA) != 0xA72 || obj[0x20] == 0xFE || obj[0x20] == 0xFD)
             endako_boss_remove_target(self, i);
     }
-    if (*(int *)(st + 0x3BC) == 0)
+    if (st->unk_3BC == 0)
         return;
     gfx_init_quad_packet_state(&packet, 5, 1, 0x80);
     for (j = 0; j < 4; j++) {
@@ -41,8 +42,8 @@ void endako_boss_draw_target_markers_pal(Moby *self) {
         packet.uv[j][1] = g_endako_marker_quad_uv_v[j * 2];
     }
     scale = g_endako_marker_scale * 0.020000001f;
-    for (k = 0; k < *(int *)(st + 0x3BC); k++) {
-        u8 *obj = *(u8 **)(st + 0x340 + k * 4);
+    for (k = 0; k < st->unk_3BC; k++) {
+        u8 *obj = *(u8 **)((u8 *)st + 0x340 + k * 4);
         u8 *data = *(u8 **)(obj + 0x68);
         qcopy(&frame.pos, obj + 0x10);
         frame.pos.f[3] = 1.0f;

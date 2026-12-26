@@ -6,6 +6,7 @@
  * the switches.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 
@@ -27,15 +28,7 @@ typedef struct {
     int timer;
 } Sway;
 
-typedef struct {
-    char pad0[0x80];
-    Quadword position;
-    char pad1[0x33C - 0x90];
-    char *target;
-    int state;
-} Player;
 
-extern Player g_hero_state;
 extern void *memset(void *, int, int);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -73,14 +66,14 @@ void moby_update_sway(char *self, Sway *sway, float *target)
     memset(push, 0, 16);
     if (target != 0)
         goto target_delta;
-    if (g_hero_state.target == self && g_hero_state.state >= 2)
+    if (g_hero.ground_moby == self && g_hero.grounded_frames >= 2)
         goto player_delta;
     goto decay;
 target_delta:
     FastVecSub(delta, target, self + 0x10);
     goto active;
 player_delta:
-    FastVecSub(delta, &g_hero_state.position, self + 0x10);
+    FastVecSub(delta, g_hero.motion.pos, self + 0x10);
 active:
     vec_transform_by_object_or_given(self, delta, delta, 0);
     FastVecSub(delta, delta, &sway->offset);

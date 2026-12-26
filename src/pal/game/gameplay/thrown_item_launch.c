@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     float velocity[4];           
     char pad10[0x34 - 0x10];
@@ -23,20 +24,11 @@ typedef struct Moby {
     short oClass;                
 } Moby;
 typedef struct {
-    char pad000[0x110];
-    float velocity[4];           
-    char pad120[0x33C - 0x120];
-    Moby *groundMoby;            
-    char pad340[0x2290 - 0x340];
-    Moby *moby;                  
-} Hero;
-typedef struct {
     char pad00[0x20];
     float point[4];              
     char pad30[0x10];
     float normal[4];             
 } Collision;
-extern Hero g_hero_state;
 extern Collision g_collision_hit;
 extern Moby *g_moby_list_head __attribute__((sda));
 extern float math_random_float_range(float min, float max);
@@ -75,8 +67,8 @@ void thrown_item_launch_pal(float *position, Moby *self, float *velocity)
     self->scale *= 1.5384616f;
     vec_scale_to_length(&spread, &spread, math_random_float_range(0.00020000001f, 0.002f));
     FastVecAdd(vars->velocity, &spread, velocity);
-    if (g_hero_state.groundMoby != 0 && moby_get_private_value_2(g_hero_state.groundMoby) != 0)
-        FastVecAdd(vars->velocity, vars->velocity, g_hero_state.velocity);
+    if (g_hero.ground_moby != 0 && moby_get_private_value_2(g_hero.ground_moby) != 0)
+        FastVecAdd(vars->velocity, vars->velocity, (g_hero.motion.displacement));
 
     vars->lifetime = 100;
     count = 0;
@@ -98,9 +90,9 @@ void thrown_item_launch_pal(float *position, Moby *self, float *velocity)
 
     qcopy(self->position, position);
     /* The line test starts at the hero, at the height of position. */
-    random.q = *(Quad *)g_hero_state.moby->position;
+    random.q = *(Quad *)(g_hero.moby)->position;
     random.f[2] = position[2];
-    if (CollLine(&random, position, 0, g_hero_state.moby, 0) != 0) {
+    if (CollLine(&random, position, 0, g_hero.moby, 0) != 0) {
         qcopy(self->position, g_collision_hit.point);
         vec_scale_to_length(offset, g_collision_hit.normal, 0.0038800002f);
         FastVecAdd(self->position, self->position, offset);

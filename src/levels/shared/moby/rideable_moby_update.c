@@ -14,6 +14,8 @@
  *   sched1's order, which decides local-alloc's FP registers in this long block (calls do not end it).
  */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; f32 f[4]; } RideVector __attribute__((aligned(16)));
@@ -31,7 +33,6 @@ typedef struct {
 typedef struct { u8 b[0x400]; } Block400;
 typedef struct { u8 pad[0xA]; u16 index; u8 tail[4]; } Row16;
 typedef union { u8 b[0x400]; u32 w[0x100]; } Pad;
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; f32 f[0x980]; u8 *ptr[0x980]; TI128 q[0x260]; } Hero;
 
 typedef struct {
     f32 vel_x;
@@ -128,7 +129,6 @@ extern void matrix_from_basis_rows(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void make_hit_descriptor(f32, void *, void *, s32, void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(void *, void *, void *);
 extern s32 coll_process_triangles(void *, f32);
 extern s32 coll_test_point(void *, s32, void *, f32);
@@ -148,7 +148,6 @@ extern void UpdateAttachedChildObjects(void *);
 extern void moby_scale_owner_words_by_angles(void *, void *, void *, f32, f32, f32);
 
 extern u8 g_pad_state[];
-extern u8 g_hero_state[];
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 g_cutscene_l08_active_flag __attribute__((sda));
 extern f32 g_hover_speed_gain __attribute__((sda));
@@ -274,7 +273,7 @@ void RideableMobyUpdate(RideMoby *moby)
                     vars->x99 = 0xD2;
                     gfx_start_color_fade(moby, (u8 *)vars + 0x90);
                     vars->health -= *(f32 *)(hit + 0x2C);
-                    ((Hero *)g_hero_state)->f[0x183C / 4] = vars->health;
+                    g_hero.ship_hp = vars->health;
                     if (vars->health <= 0.0f) {
                         moby->state = 5;
                     }
@@ -289,8 +288,8 @@ void RideableMobyUpdate(RideMoby *moby)
     }
     gfx_update_color_fade(moby, (u8 *)vars + 0x90);
     moby->scale = *(f32 *)(moby->class_data + 0x24) * g_hover_height_scale;
-    if (((Hero *)g_hero_state)->ptr[0x1830 / 4] == (u8 *)moby) {
-        ((Hero *)g_hero_state)->i[0x1848 / 4] = ((Hero *)g_hero_state)->f[0x183C / 4] / g_hover_max_health * 200.0f;
+    if (g_hero.ship_moby == (u8 *)moby) {
+        g_hero.ship_hp_percent = g_hero.ship_hp / g_hover_max_health * 200.0f;
     }
     mounting = 0;
     switch (moby->state) {
@@ -310,8 +309,8 @@ void RideableMobyUpdate(RideMoby *moby)
         {
             f32 health = g_hover_max_health;
             vars->health = health;
-            ((Hero *)g_hero_state)->f[0x183C / 4] = health;
-            ((Hero *)g_hero_state)->f[0x1840 / 4] = health;
+            g_hero.ship_hp = health;
+            g_hero.ship_hp_max = health;
         }
         vars->target_marker = 0;
         moby->state = 1;
@@ -321,36 +320,36 @@ void RideableMobyUpdate(RideMoby *moby)
     }
     /* Waiting for a rider; falls through to the riding physics. */
     case 1:
-        if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x1C || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x16
-            || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x39 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x6F) {
+        if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero.state.current == HERO_STATE_HURT
+            || g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             break;
         }
-        if (((Hero *)g_hero_state)->i[0x229C / 4] == 2 || ((Hero *)g_hero_state)->i[0x229C / 4] == 4
-            || ((Hero *)g_hero_state)->i[0x229C / 4] == 3 || ((Hero *)g_hero_state)->i[0x229C / 4] >= 0xD
-            || ((Hero *)g_hero_state)->i[0x229C / 4] == 7 || ((Hero *)g_hero_state)->i[0x229C / 4] == 0xA
-            || ((Hero *)g_hero_state)->i[0x229C / 4] == 0x10 || ((Hero *)g_hero_state)->i[0x229C / 4] == 5) {
+        if (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP
+            || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode >= 0xD
+            || g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_PUSHBACK
+            || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GLIDE) {
             break;
         }
-        if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x62) {
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) {
             break;
         }
-        if (((Hero *)g_hero_state)->i[0x24CC / 4] <= 0) {
+        if (g_hero.health.hp <= 0) {
             break;
         }
         if (g_cutscene_l08_active_flag != 0) {
             break;
         }
-        if (((Hero *)g_hero_state)->i[0x340 / 4] == 0) {
+        if (g_hero.grounded_frames == 0) {
             break;
         }
-        if (((Hero *)g_hero_state)->ptr[0x33C / 4] != 0) {
-            s16 kind = *(s16 *)(((Hero *)g_hero_state)->ptr[0x33C / 4] + 0xAA);
+        if (g_hero.ground_moby != 0) {
+            s16 kind = g_hero.ground_moby->oclass;
             if (kind == 0x13E /* moby class 318 */ || kind == MOBY_CLASS_TELEPORTER) {
                 break;
             }
         }
-        if (func_002A0558(moby, ((Hero *)g_hero_state)->ptr[0x2290 / 4]) < g_hover_hero_distance_limit
-            && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x31) {
+        if (func_002A0558(moby, g_hero.moby) < g_hover_hero_distance_limit
+            && g_hero.state.current != HERO_STATE_RIDE) {
             s32 t = TryClaimNotice(7, 0x2798, 1) != 0;
             if (((Pad *)g_pad_state)->w[0x1A4 / 4] & 0x10) {
                 mounting = t;
@@ -359,13 +358,13 @@ void RideableMobyUpdate(RideMoby *moby)
             }
         }
         if (mounting != 0) {
-            hero_l08_set_move_state(0x31, 0);
+            hero_l08_set_move_state(HERO_STATE_RIDE, 0);
             set_hero_animation(g_hover_anim_next, 0, 15.0f);
-            *(TI128 *)(g_hero_state + 0x90) = moby->rot.q;
-            *(TI128 *)(g_hero_state + 0x80) = moby->pos.q;
-            ((Hero *)g_hero_state)->ptr[0x1830 / 4] = (u8 *)moby;
+            *(TI128 *)g_hero.motion.rot = moby->rot.q;
+            *(TI128 *)&g_hero.motion = moby->pos.q;
+            g_hero.ship_moby = (u8 *)moby;
             moby->state = 3;
-            *(s32 *)(((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x9C) = -1;
+            g_hero.moby->ray_collision = -1;
         }
         /* fallthrough */
     /* Physics, with the player's input only when ridden. */
@@ -559,7 +558,7 @@ void RideableMobyUpdate(RideMoby *moby)
                     moby->state = 5;
                 }
                 contact = g_collision_l08_result;
-                if (*(u8 **)(contact + 0x18) != ((Hero *)g_hero_state)->ptr[0x2290 / 4]) {
+                if (*(u8 **)(contact + 0x18) != g_hero.moby) {
                     f32 vA0[4] __attribute__((aligned(16)));
                     f32 vB0[4] __attribute__((aligned(16)));
 
@@ -607,7 +606,7 @@ void RideableMobyUpdate(RideMoby *moby)
             moby_transform_joint_to_world(moby, 3, vA0);
             coll_process_hit(g_hover_wall_hit_radius, vA0, 0, moby, &work.query.request);
         }
-        if (mounting == 0 && ((Hero *)g_hero_state)->ptr[0x1830 / 4] == (u8 *)moby && (((Pad *)g_pad_state)->w[0x1A4 / 4] & 0x10)) {
+        if (mounting == 0 && g_hero.ship_moby == (u8 *)moby && (((Pad *)g_pad_state)->w[0x1A4 / 4] & 0x10)) {
             moby->state = 4;
         }
         break;
@@ -615,12 +614,12 @@ void RideableMobyUpdate(RideMoby *moby)
     /* Dismount. */
     case 4:
         moby->collision = *(s32 *)(moby->class_data + 0x10);
-        *(s32 *)(((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x9C) = 0;
-        hero_l08_set_move_state(0, 1);
-        ((Hero *)g_hero_state)->h[0x1834 / 2] = -1;
-        ((Hero *)g_hero_state)->f[0x108 / 4] = 0.16666667f;
-        ((Hero *)g_hero_state)->ptr[0x1830 / 4] = 0;
-        ((Hero *)g_hero_state)->f[0x88 / 4] += 1.0f;
+        g_hero.moby->ray_collision = 0;
+        hero_l08_set_move_state(HERO_STATE_IDLE, 1);
+        g_hero.ship_class = -1;
+        g_hero.motion.platform_delta[2] = 0.16666667f;
+        g_hero.ship_moby = 0;
+        g_hero.motion.pos[2] += 1.0f;
         if (vars->target_marker != 0) {
             DeleteMoby(vars->target_marker);
         }
@@ -632,13 +631,13 @@ void RideableMobyUpdate(RideMoby *moby)
     /* Destroyed: eject the player, explode and return to the spawn position. */
     case 5:
         moby->collision = *(s32 *)(moby->class_data + 0x10);
-        *(s32 *)(((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x9C) = 0;
-        hero_l08_set_move_state(0, 1);
+        g_hero.moby->ray_collision = 0;
+        hero_l08_set_move_state(HERO_STATE_IDLE, 1);
         moby_transform_joint_to_world(moby, 0, dir);
         SpawnExplosionEffects(moby, vars, dir, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         moby->pos.q = vars->spawn_position;
-        ((Hero *)g_hero_state)->h[0x1834 / 2] = -1;
-        ((Hero *)g_hero_state)->ptr[0x1830 / 4] = 0;
+        g_hero.ship_class = -1;
+        g_hero.ship_moby = 0;
         if (vars->target_marker != 0) {
             DeleteMoby(vars->target_marker);
         }
@@ -720,9 +719,9 @@ void RideableMobyUpdate(RideMoby *moby)
                 vars->target_marker = 0;
             }
         }
-        moby_transform_joint_to_world(moby, g_hover_joint_index, g_hero_state + 0x80);
-        ((Hero *)g_hero_state)->f[0x88 / 4] += g_hover_hero_z_offset;
-        *(TI128 *)(g_hero_state + 0x90) = moby->rot.q;
+        moby_transform_joint_to_world(moby, g_hover_joint_index, &g_hero.motion);
+        g_hero.motion.pos[2] += g_hover_hero_z_offset;
+        *(TI128 *)g_hero.motion.rot = moby->rot.q;
         gfx_add_draw_callback_third(hud_draw_health_gauge, moby);
     }
     moby->collision = *(s32 *)(moby->class_data + 0x10);

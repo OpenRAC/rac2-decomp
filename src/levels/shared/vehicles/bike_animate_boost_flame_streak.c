@@ -1,8 +1,137 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BikeVars {
+    /* 0x00 */ u8 pad_00[0x1FC];
+    /* 0x1FC */ f32 unk_1FC;
+} BikeVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DebrisPiece2Vars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 angles[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ s16 timer;
+    /* 0x32 */ u16 unk_32;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ f32 unk_38;
+} DebrisPiece2Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RacerResetVars {
+    /* 0x00 */ u8 pad_00[0x1DC];
+    /* 0x1DC */ s32 unk_1DC;
+    /* 0x1E0 */ u8 pad_1E0[0x94];
+    /* 0x274 */ s16 unk_274;
+    /* 0x276 */ u8 pad_276[0x2];
+    /* 0x278 */ s32 unk_278;
+    /* 0x27C */ s32 unk_27C;
+    /* 0x280 */ s32 unk_280;
+    /* 0x284 */ u8 pad_284[0x4];
+    /* 0x288 */ s32 unk_288;
+    /* 0x28C */ f32 unk_28C;
+    /* 0x290 */ u8 pad_290[0x28];
+    /* 0x2B8 */ f32 unk_2B8;
+    /* 0x2BC */ u8 pad_2BC[0x44];
+    /* 0x300 */ s32 unk_300;
+    /* 0x304 */ s32 unk_304;
+    /* 0x308 */ s32 unk_308;
+    /* 0x30C */ s32 unk_30C;
+    /* 0x310 */ s32 unk_310;
+    /* 0x314 */ s32 unk_314;
+    /* 0x318 */ s32 unk_318;
+    /* 0x31C */ u8 pad_31C[0x8];
+    /* 0x324 */ s32 unk_324;
+    /* 0x328 */ s32 unk_328;
+    /* 0x32C */ s32 unk_32C;
+    /* 0x330 */ s32 unk_330;
+    /* 0x334 */ s32 unk_334;
+    /* 0x338 */ s32 unk_338;
+    /* 0x33C */ s32 unk_33C;
+    /* 0x340 */ u8 pad_340[0xA];
+    /* 0x34A */ s16 unk_34A;
+    /* 0x34C */ s32 unk_34C;
+    /* 0x350 */ u8 pad_350[0x4];
+    /* 0x354 */ s32 unk_354;
+    /* 0x358 */ s32 unk_358;
+    /* 0x35C */ u8 pad_35C[0x4];
+    /* 0x360 */ s32 unk_360;
+    /* 0x364 */ s32 unk_364;
+    /* 0x368 */ s32 unk_368;
+    /* 0x36C */ s32 unk_36C;
+    /* 0x370 */ u8 pad_370[0x18];
+    /* 0x388 */ s32 unk_388;
+    /* 0x38C */ s32 unk_38C;
+    /* 0x390 */ s32 unk_390;
+    /* 0x394 */ u8 pad_394[0x10];
+    /* 0x3A4 */ s32 unk_3A4;
+    /* 0x3A8 */ s32 unk_3A8;
+    /* 0x3AC */ s32 unk_3AC;
+    /* 0x3B0 */ s32 unk_3B0;
+    /* 0x3B4 */ s32 unk_3B4;
+    /* 0x3B8 */ s32 unk_3B8;
+    /* 0x3BC */ s32 unk_3BC;
+    /* 0x3C0 */ u8 pad_3C0[0x104];
+    /* 0x4C4 */ s32 unk_4C4;
+    /* 0x4C8 */ u8 pad_4C8[0x10];
+    /* 0x4D8 */ s32 unk_4D8;
+    /* 0x4DC */ s32 unk_4DC;
+    /* 0x4E0 */ u8 pad_4E0[0x16C];
+    /* 0x64C */ s32 unk_64C;
+    /* 0x650 */ u8 pad_650[0xBC];
+    /* 0x70C */ s32 unk_70C;
+    /* 0x710 */ u8 pad_710[0x4];
+    /* 0x714 */ s32 unk_714;
+    /* 0x718 */ s32 unk_718;
+    /* 0x71C */ u8 pad_71C[0x8];
+    /* 0x724 */ s32 unk_724;
+    /* 0x728 */ u8 pad_728[0x10];
+    /* 0x738 */ s32 unk_738;
+    /* 0x73C */ u8 pad_73C[0x14];
+    /* 0x750 */ s32 unk_750;
+    /* 0x754 */ u8 pad_754[0x18];
+    /* 0x76C */ s32 unk_76C;
+} RacerResetVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RacerDrawVars {
+    /* 0x00 */ u8 pad_00[0x4D8];
+    /* 0x4D8 */ u32 unk_4D8;
+    /* 0x4DC */ u8 pad_4DC[0x288];
+    /* 0x764 */ u32 alpha;
+    /* 0x768 */ u32 unk_768;
+} RacerDrawVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RacerVars {
+    /* 0x00 */ u8 pad_00[0x254];
+    /* 0x254 */ s32 group_254;
+    /* 0x258 */ u8 pad_258[0x4];
+    /* 0x25C */ s32 group_25C;
+    /* 0x260 */ u8 pad_260[0x18];
+    /* 0x278 */ s32 timer_278;
+    /* 0x27C */ f32 unk_27C;
+    /* 0x280 */ u8 pad_280[0xC];
+    /* 0x28C */ f32 view_angle;
+    /* 0x290 */ f32 unk_290[4];
+    /* 0x2A0 */ u8 pad_2A0[0x98];
+    /* 0x338 */ s32 timer_338;
+    /* 0x33C */ s32 unk_33C;
+    /* 0x340 */ u8 pad_340[0x184];
+    /* 0x4C4 */ void *unk_4C4;
+    /* 0x4C8 */ u8 pad_4C8[0x178];
+    /* 0x640 */ s32 unk_640;
+    /* 0x644 */ u8 pad_644[0xC];
+    /* 0x650 */ s32 unk_650;
+    /* 0x654 */ u8 pad_654[0xC0];
+    /* 0x714 */ s32 sound;
+} RacerVars;
 
 extern void anim_start_immediate(void *, int, int);
-extern char g_hero_position[];
 extern unsigned char *g_racer_moby_list __attribute__((sda));
 
 extern signed char *g_moby_l04_pool __attribute__((sda));
@@ -67,12 +196,12 @@ extern void DrawOrientedQuadsAtPoints(void *a0, void *a1, int a2, unsigned int a
 /* Steps the record's phase at +0x1FC down by 0.1 (wrapping up by 8 once it reaches -8) and
    draws the effect with it. */
 void bike_animate_boost_flame_streak(Moby *moby) {
-    char *vars = moby->pvars;
+    BikeVars *vars = moby->pvars;
 
-    *(float *)(vars + 0x1FC) -= 0.1f;
-    if (*(float *)(vars + 0x1FC) <= -8.0f)
-        *(float *)(vars + 0x1FC) += 8.0f;
-    DrawOrientedQuadsAtPoints(moby, vars + 0x200, 3, 0x60005AFF, 0.08f, 0.45f, *(float *)(vars + 0x1FC), 0xFF,
+    vars->unk_1FC -= 0.1f;
+    if (vars->unk_1FC <= -8.0f)
+        vars->unk_1FC += 8.0f;
+    DrawOrientedQuadsAtPoints(moby, (char *)vars + 0x200, 3, 0x60005AFF, 0.08f, 0.45f, vars->unk_1FC, 0xFF,
                       0x17);
 }
 
@@ -188,45 +317,45 @@ void debris_l04_piece_update(Moby *moby)
     float matrix[16];
     float bounce[4];
     float axis[4];
-    unsigned char *vars = moby->pvars;
+    DebrisPiece2Vars *vars = moby->pvars;
     float speed, dot;
     float radius;
-    *(unsigned short *)(vars + 0x32) += 1;
+    vars->unk_32 += 1;
     switch (moby->state) {
     case 1:
-        if (FastDecTimer(vars + 0x30)) {
-            moby->state = (*(int *)(vars + 0x34) & 1) ? 3 : 2;
-            *(short *)(vars + 0x30) = FloatToInt(10.0f);
+        if (FastDecTimer(&vars->timer)) {
+            moby->state = (vars->unk_34 & 1) ? 3 : 2;
+            vars->timer = FloatToInt(10.0f);
             return;
         }
-        if (*(int *)(vars + 0x34) & 4) gfx_add_draw_callback_third(racer_draw_trail, moby);
+        if (vars->unk_34 & 4) gfx_add_draw_callback_third(racer_draw_trail, moby);
         break;
     case 2:
-        matrix_mul_vec3(oldpoint, vars + 0x20, moby->rot_rows);
+        matrix_mul_vec3(oldpoint, vars->unk_20, moby->rot_rows);
         FastVecAdd(oldpoint, oldpoint, moby->position);
-        if (*(int *)(vars + 0x34) & 2) part_l00_spawn_explosion_burst(moby, oldpoint, 0.3f, 10.0f, -1);
+        if (vars->unk_34 & 2) part_l00_spawn_explosion_burst(moby, oldpoint, 0.3f, 10.0f, -1);
         else SpawnExplosion(moby->position, 0.5f, 0.0f, 0, 25, 20, 20, 20, 45, 0, 0, 0, 0, 0);
         goto destroy;
     case 3:
-        if (FastDecTimer(vars + 0x30)) {
+        if (FastDecTimer(&vars->timer)) {
         case 0:
         destroy:
             DeleteMoby(moby);
             return;
         }
-        moby->alpha = FloatToInt((float)*(short *)(vars + 0x30) * 12.8f);
+        moby->alpha = FloatToInt((float)vars->timer * 12.8f);
         break;
     }
-    euler_rotation_basis(rot, vars + 0x10);
-    matrix_mul_vec3(oldpoint, vars + 0x20, moby->rot_rows);
+    euler_rotation_basis(rot, vars->angles);
+    matrix_mul_vec3(oldpoint, vars->unk_20, moby->rot_rows);
     multiply_matrix3x3(moby->rot_rows, rot, moby->rot_rows);
-    matrix_mul_vec3(point, vars + 0x20, moby->rot_rows);
+    matrix_mul_vec3(point, vars->unk_20, moby->rot_rows);
     FastVecSub(delta, point, oldpoint);
     FastVecSub(moby->position, moby->position, delta);
     FastVecAdd(moby->position, moby->position, vars);
-    *(float *)(vars + 8) -= *(float *)(vars + 0x38);
-    radius = *(float *)(vars + 0x2c);
-    matrix_mul_vec3(probe, vars + 0x20, moby->rot_rows);
+    vars->unk_08 -= vars->unk_38;
+    radius = vars->unk_20[3];
+    matrix_mul_vec3(probe, vars->unk_20, moby->rot_rows);
     FastVecAdd(probe, probe, moby->position);
     if (coll_test_point(probe, 0, radius, moby)) {
         vec_scale_to_length(g_scratch_direction_quad, g_scratch_direction_quad, 1.0f);
@@ -239,10 +368,10 @@ void debris_l04_piece_update(Moby *moby)
             vec_scale_to_length(vars, vars, speed);
             FastVecCross(axis, g_scratch_direction_quad, vars);
             vec_scale_to_length(axis, axis, 1.0f);
-            math_build_axis_angle_quat(axis, axis, FastVecLength(vars + 0x10));
+            math_build_axis_angle_quat(axis, axis, FastVecLength(vars->angles));
             quaternion_to_matrix(axis, matrix);
-            mat_get_euler_angles(matrix, vars + 0x10);
-            if (*(short *)(vars + 0x32) >= 16) *(short *)(vars + 0x30) = 0;
+            mat_get_euler_angles(matrix, vars->angles);
+            if ((short)vars->unk_32 >= 16) vars->timer = 0;
         }
     }
 }
@@ -314,70 +443,71 @@ void part_refresh_active_records(void)
 /* Resets a racer to its starting state and removes leftover effect objects. When keep is set, the race progress is kept. */
 void racer_reset_state(Moby *moby, int keep)
 {
-    unsigned char *vars = moby->pvars, *other_moby;
+    RacerResetVars *vars = moby->pvars;
+    unsigned char *other_moby;
     unsigned char *linked_racer;
-    qzero(vars + 0x2b0);
-    *(float *)(vars + 0x2b8) = 1.0f;
-    qzero(vars + 0x290);
-    qzero(vars + 0x2a0);
-    qzero(vars + 0x2c0);
-    qzero(vars + 0x6c0);
-    *(B781AimQuad *)moby->position = *(B781AimQuad *)g_hero_position;
-    *(int *)(vars + 0x76c) = 0;
-    *(int *)(vars + 0x718) = 0;
-    *(short *)(vars + 0x274) = 0;
-    vars[0x349] = 0;
-    *(int *)(vars + 0x34c) = 0;
-    *(int *)(vars + 0x354) = 0;
-    *(int *)(vars + 0x358) = 0;
-    *(int *)(vars + 0x278) = 0;
-    *(int *)(vars + 0x27c) = 0;
-    *(int *)(vars + 0x300) = 0;
-    *(int *)(vars + 0x304) = 0;
-    *(int *)(vars + 0x308) = 0;
-    *(int *)(vars + 0x30c) = 0;
-    *(int *)(vars + 0x280) = 0;
-    *(int *)(vars + 0x288) = 0;
-    *(int *)(vars + 0x750) = 0;
-    *(int *)(vars + 0x738) = 0;
-    *(int *)(vars + 0x724) = 0;
-    *(float *)(vars + 0x28c) = 90.0f;
+    qzero((unsigned char *)vars + 0x2b0);
+    vars->unk_2B8 = 1.0f;
+    qzero((unsigned char *)vars + 0x290);
+    qzero((unsigned char *)vars + 0x2a0);
+    qzero((unsigned char *)vars + 0x2c0);
+    qzero((unsigned char *)vars + 0x6c0);
+    *(B781AimQuad *)moby->position = *(B781AimQuad *)&g_hero.motion;
+    vars->unk_76C = 0;
+    vars->unk_718 = 0;
+    vars->unk_274 = 0;
+    ((unsigned char *)vars)[0x349] = 0;
+    vars->unk_34C = 0;
+    vars->unk_354 = 0;
+    vars->unk_358 = 0;
+    vars->unk_278 = 0;
+    vars->unk_27C = 0;
+    vars->unk_300 = 0;
+    vars->unk_304 = 0;
+    vars->unk_308 = 0;
+    vars->unk_30C = 0;
+    vars->unk_280 = 0;
+    vars->unk_288 = 0;
+    vars->unk_750 = 0;
+    vars->unk_738 = 0;
+    vars->unk_724 = 0;
+    vars->unk_28C = 90.0f;
     racer_release_sound_handles((int)moby, vars);
-    linked_racer = (unsigned char *)g_moby_l04_pool + (*(int *)(vars + 0x1dc) << 8);
-    *(int *)(vars + 0x3a8) = 10;
-    *(int *)(vars + 0x328) = -1;
-    *(int *)(vars + 0x330) = -1;
-    *(int *)(vars + 0x334) = -1;
-    *(int *)(vars + 0x3bc) = -1;
-    *(int *)(vars + 0x714) = -1;
-    *(int *)(vars + 0x324) = 0;
-    *(int *)(vars + 0x32c) = 0;
-    *(int *)(vars + 0x33c) = 0;
-    *(int *)(vars + 0x338) = 0;
-    *(int *)(vars + 0x38c) = 0;
-    *(int *)(vars + 0x390) = 0;
-    *(int *)(vars + 0x4c4) = 0;
-    *(int *)(vars + 0x3b0) = 0;
-    *(int *)(vars + 0x3ac) = 0;
-    *(int *)(vars + 0x3b4) = 0;
-    *(int *)(vars + 0x360) = 0;
-    *(int *)(vars + 0x364) = 0;
-    *(int *)(vars + 0x368) = 0;
-    *(int *)(vars + 0x4d8) = 0;
-    *(int *)(vars + 0x4dc) = 0;
+    linked_racer = (unsigned char *)g_moby_l04_pool + (vars->unk_1DC << 8);
+    vars->unk_3A8 = 10;
+    vars->unk_328 = -1;
+    vars->unk_330 = -1;
+    vars->unk_334 = -1;
+    vars->unk_3BC = -1;
+    vars->unk_714 = -1;
+    vars->unk_324 = 0;
+    vars->unk_32C = 0;
+    vars->unk_33C = 0;
+    vars->unk_338 = 0;
+    vars->unk_38C = 0;
+    vars->unk_390 = 0;
+    vars->unk_4C4 = 0;
+    vars->unk_3B0 = 0;
+    vars->unk_3AC = 0;
+    vars->unk_3B4 = 0;
+    vars->unk_360 = 0;
+    vars->unk_364 = 0;
+    vars->unk_368 = 0;
+    vars->unk_4D8 = 0;
+    vars->unk_4DC = 0;
     if (linked_racer) anim_start_immediate(linked_racer, 0, 0);
-    *(short *)(vars + 0x34a) = -1;
-    *(int *)(vars + 0x36c) = 0;
+    vars->unk_34A = -1;
+    vars->unk_36C = 0;
     /* This cleared vector has no scalar consumers in the surrounding resets. */
-    qzero_nc(vars + 0x2f0);
-    *(int *)(vars + 0x64c) = 0;
-    *(int *)(vars + 0x70c) = 0;
+    qzero_nc((unsigned char *)vars + 0x2f0);
+    vars->unk_64C = 0;
+    vars->unk_70C = 0;
     if (!keep) {
-        *(int *)(vars + 0x3a4) = 0;
-        *(int *)(vars + 0x314) = -1;
-        *(int *)(vars + 0x3b8) = 0;
-        *(int *)(vars + 0x310) = 0;
-        *(int *)(vars + 0x318) = 0;
+        vars->unk_3A4 = 0;
+        vars->unk_314 = -1;
+        vars->unk_3B8 = 0;
+        vars->unk_310 = 0;
+        vars->unk_318 = 0;
     }
     for (other_moby = g_racer_moby_list; other_moby; other_moby = *(unsigned char **)(other_moby + 0x28)) {
         unsigned short type = *(unsigned short *)(other_moby + 0xaa);
@@ -386,7 +516,7 @@ void racer_reset_state(Moby *moby, int keep)
             DeleteMoby(other_moby);
         }
     }
-    *(int *)(vars + 0x388) = 0;
+    vars->unk_388 = 0;
 }
 
 
@@ -498,12 +628,12 @@ extern void racer_emit_exhaust_particles();
 /* Draws the glow around a racer: the pulsing sphere when it has a shield, otherwise the normal flame effect. */
 void racer_draw_glow_effects(Moby *moby)
 {
-    unsigned char *vars = moby->pvars;
+    RacerDrawVars *vars = moby->pvars;
 
-    if (*(unsigned int *)(vars + 0x4D8) != 0) {
+    if (vars->unk_4D8 != 0) {
         DrawPulsingGlowSphere(moby, -1);
-    } else if (*(unsigned int *)(vars + 0x768) != 0) {
-        DrawPulsingGlowSphere(moby, *(unsigned int *)(vars + 0x764));
+    } else if (vars->unk_768 != 0) {
+        DrawPulsingGlowSphere(moby, vars->alpha);
     } else if (moby->unk_BC != 6) {
         racer_emit_exhaust_particles(moby);
     }
@@ -688,7 +818,7 @@ void racer_update_boost(Moby *moby)
     int red, green, blue;
     int period = 50;
     int alpha = 128;
-    unsigned char *vars = moby->pvars;
+    RacerVars *vars = moby->pvars;
     unsigned char *state;
     int *data;
     float wave, active, angle, sine, radius;
@@ -703,78 +833,78 @@ void racer_update_boost(Moby *moby)
     green = FloatToInt(wave * 64.0f) + 208;
     blue = FloatToInt(wave * 24.0f) + 60;
     if (green > 255) green = 255;
-    if (*(int *)(vars + 0x278)) {
-        ApproachValue(vars + 0x27c, 0.16666669f, 0.00555555569008f);
-        ApproachValue(vars + 0x28c, 97.0f, 0.5666667f);
-        if (*(int *)(vars + 0x278)) fast_dec_word_timer(vars + 0x278);
-        moby_update_transform_history_followers(vars + 0x4e0, 1);
-        state = vars + 0x4e0;
+    if (vars->timer_278) {
+        ApproachValue(&vars->unk_27C, 0.16666669f, 0.00555555569008f);
+        ApproachValue(&vars->view_angle, 97.0f, 0.5666667f);
+        if (vars->timer_278) fast_dec_word_timer(&vars->timer_278);
+        moby_update_transform_history_followers((unsigned char *)vars + 0x4e0, 1);
+        state = (unsigned char *)vars + 0x4e0;
     } else {
-        if ((moby->state == 3 || (g_pad_pressed_flags & 10)) && *(int *)(vars + 0x338) < 30 && *(int *)(vars + 0x33c) > 0) {
-            *(int *)(vars + 0x338) = 240;
-            --*(int *)(vars + 0x33c);
+        if ((moby->state == 3 || (g_pad_pressed_flags & 10)) && vars->timer_338 < 30 && vars->unk_33C > 0) {
+            vars->timer_338 = 240;
+            --vars->unk_33C;
             if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0x474);
-            if (!snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x714))) {
-                if (moby->state != 3) *(int *)(vars + 0x714) = PlayMobySound(15, 4, moby);
+            if (!snd_is_voice_playing_for_owner(moby, vars->sound)) {
+                if (moby->state != 3) vars->sound = PlayMobySound(15, 4, moby);
                 else {
-                    *(int *)(vars + 0x714) = PlayMobySound(24, 5, moby);
-                    snd_set_slot_field(*(int *)(vars + 0x714), 0x400);
+                    vars->sound = PlayMobySound(24, 5, moby);
+                    snd_set_slot_field(vars->sound, 0x400);
                 }
             }
-            if (*(unsigned char **)(vars + 0x4c4)) {
-                unsigned char *child = *(unsigned char **)(vars + 0x4c4);
-                unsigned char *childState = *(unsigned char **)(child + 0x68);
-                if (*(float *)(vars + 0x27c) <= 0.016666668f) *(int *)(childState + 0x1c0) = 0;
+            if (vars->unk_4C4) {
+                Moby *child = vars->unk_4C4;
+                unsigned char *childState = child->pvars;
+                if (vars->unk_27C <= 0.016666668f) *(int *)(childState + 0x1c0) = 0;
             }
-            if (!*(int *)(vars + 0x640)) {
-                level_init_pending_slot(moby, vars + 0x4e0);
-                CallL00_00322AC0(vars + 0x4e0, -0.7f, 64, 1);
-                CallL00_00322AC0(vars + 0x4e0, -0.7f, 48, 2);
-                CallL00_00322AC0(vars + 0x4e0, -0.7f, 32, 3);
-                CallL00_00322AC0(vars + 0x4e0, -0.7f, 16, 4);
-                *(int *)(vars + 0x640) = 1;
+            if (!vars->unk_640) {
+                level_init_pending_slot(moby, (unsigned char *)vars + 0x4e0);
+                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 64, 1);
+                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 48, 2);
+                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 32, 3);
+                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 16, 4);
+                vars->unk_640 = 1;
             }
         }
-        state = vars + 0x4e0;
-        if (fast_dec_word_timer(vars + 0x338)) {
+        state = (unsigned char *)vars + 0x4e0;
+        if (fast_dec_word_timer(&vars->timer_338)) {
             active = 0.0f;
             level_release_slot_list(state);
-            *(int *)(vars + 0x640) = 0;
+            vars->unk_640 = 0;
         } else {
             active = 1.0f;
             moby_update_transform_history_followers(state, 1);
         }
-        ApproachValue(vars + 0x27c, active * 0.10000001f, 0.00138888892252f);
-        if (*(float *)(vars + 0x27c) < 0.0f) *(float *)(vars + 0x27c) = 0.0f;
-        if (active > 0.5f) ApproachValue(vars + 0x28c, 97.0f, 0.5666667f);
-        else ApproachValue(vars + 0x28c, 80.0f, 0.14166668f);
+        ApproachValue(&vars->unk_27C, active * 0.10000001f, 0.00138888892252f);
+        if (vars->unk_27C < 0.0f) vars->unk_27C = 0.0f;
+        if (active > 0.5f) ApproachValue(&vars->view_angle, 97.0f, 0.5666667f);
+        else ApproachValue(&vars->view_angle, 80.0f, 0.14166668f);
     }
     if (moby->state != 3) {
-        float viewAngle = *(float *)(vars + 0x28c);
+        float viewAngle = vars->view_angle;
         viewAngle *= 0.008726647f;
         sine = FastSin(viewAngle);
         sine /= FastCos(viewAngle);
         g_projection_scale_float = sine;
         UpdateViewContext();
     }
-    if (*(int *)(vars + 0x25c) != -1) {
-        GetFirstMobyInGroup(&pickup_moby, *(int *)(vars + 0x25c), 0, 0);
+    if (vars->group_25C != -1) {
+        GetFirstMobyInGroup(&pickup_moby, vars->group_25C, 0, 0);
         if (pickup_moby) do {
             if (pickup_moby->oclass == 0xa99 /* moby class 2713 */) {
                 data = pickup_moby->pvars;
                 FastVecSub(delta, pickup_moby->position, moby->position);
-                if (*data == 0 && *(int *)(vars + 0x33c) < 3 && func_L00_002EE290(delta) < 1.0f) {
-                    ++*(int *)(vars + 0x33c);
+                if (*data == 0 && vars->unk_33C < 3 && func_L00_002EE290(delta) < 1.0f) {
+                    ++vars->unk_33C;
                     if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0xa99);
-                    part_l04_spawn_burst((L04Quad *)pickup_moby->position, (L04Quad *)(vars + 0x290), 8, 0);
+                    part_l04_spawn_burst((L04Quad *)pickup_moby->position, (L04Quad *)vars->unk_290, 8, 0);
                     *data = 300;
                 }
             }
             GetNextMobyInGroup(&pickup_moby, pickup_moby, 0, 0);
         } while (pickup_moby);
     }
-    if (*(int *)(vars + 0x254) != -1) {
-        GetFirstMobyInGroup(&boost_moby, *(int *)(vars + 0x254), 0, 0);
+    if (vars->group_254 != -1) {
+        GetFirstMobyInGroup(&boost_moby, vars->group_254, 0, 0);
         if (boost_moby) {
             /* One four-term OR would be rebalanced by fold, so the terms join in steps. */
             unsigned int high = (alpha << 24) | (blue << 16);
@@ -784,39 +914,39 @@ void racer_update_boost(Moby *moby)
                 if (boost_moby->oclass == 0x474 /* moby class 1140 */) radius = 1.25f;
                 else if (boost_moby->oclass == 0xcef /* moby class 3311 */) radius = 3.75f;
                 else goto next;
-                boost_moby->flags |= 16;
+                boost_moby->flags |= MOBY_GLOWS;
                 boost_moby->glow_color = color;
                 if (!fast_dec_byte_timer(&boost_moby->unk_BC)) goto next;
-                FastVecSub(delta, boost_moby->position, g_hero_position);
+                FastVecSub(delta, boost_moby->position, g_hero.motion.pos);
                 if (FastVecDot(delta, delta) > 20.0f) goto next;
                 set_identity_matrix(rotation);
                 matrix_from_basis_rows(rotation, boost_moby->rot_rows);
                 transform_vector(delta, delta, rotation);
                 if (!(math_fabs(delta[0]) < 2.8f) || !(math_fabs(delta[1]) < radius) || !(math_fabs(delta[2]) < 1.5f)) goto next;
                 data = boost_moby->pvars;
-                *(int *)(vars + 0x278) += *data;
-                if (!snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0x714))) {
-                    if (moby->state != 3) *(int *)(vars + 0x714) = PlayMobySound(15, 4, moby);
+                vars->timer_278 += *data;
+                if (!snd_is_voice_playing_for_owner(moby, vars->sound)) {
+                    if (moby->state != 3) vars->sound = PlayMobySound(15, 4, moby);
                     else {
-                        *(int *)(vars + 0x714) = PlayMobySound(24, 5, moby);
-                        snd_set_slot_field(*(int *)(vars + 0x714), 0x400);
+                        vars->sound = PlayMobySound(24, 5, moby);
+                        snd_set_slot_field(vars->sound, 0x400);
                     }
                 }
                 if (moby->state != 3) PlayMobySound(12, 0, moby);
-                *(int *)(vars + 0x650) = *data;
+                vars->unk_650 = *data;
                 boost_moby->unk_BC = 60;
-                if (*(unsigned char **)(vars + 0x4c4)) {
-                    unsigned char *child = *(unsigned char **)(vars + 0x4c4);
-                    unsigned char *childState = *(unsigned char **)(child + 0x68);
-                    if (*(float *)(vars + 0x27c) <= 0.016666668f) *(int *)(childState + 0x1c0) = 0;
+                if (vars->unk_4C4) {
+                    Moby *child = vars->unk_4C4;
+                    unsigned char *childState = child->pvars;
+                    if (vars->unk_27C <= 0.016666668f) *(int *)(childState + 0x1c0) = 0;
                 }
-                if (!*(int *)(vars + 0x640)) {
-                    level_init_pending_slot(moby, vars + 0x4e0);
-                    CallL00_00322AC0(vars + 0x4e0, -0.7f, 64, 1);
-                    CallL00_00322AC0(vars + 0x4e0, -0.7f, 48, 2);
-                    CallL00_00322AC0(vars + 0x4e0, -0.7f, 32, 3);
-                    CallL00_00322AC0(vars + 0x4e0, -0.7f, 16, 4);
-                    *(int *)(vars + 0x640) = 1;
+                if (!vars->unk_640) {
+                    level_init_pending_slot(moby, (unsigned char *)vars + 0x4e0);
+                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 64, 1);
+                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 48, 2);
+                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 32, 3);
+                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 16, 4);
+                    vars->unk_640 = 1;
                 }
 next:
                 GetNextMobyInGroup(&boost_moby, boost_moby, 0, 0);

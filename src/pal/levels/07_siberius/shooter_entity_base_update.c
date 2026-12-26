@@ -2,6 +2,7 @@
 /* func_PAL_L07_003EAC48, the PAL copy of func_L07_003E69B8: the same C, where the two values
    stored at +0x132 and +0x134 are read as ints and take the 50 Hz scale. */
 #include "common.h"
+#include "structs/hero.h"
 #define INT_AT(p,n) (*(int *)((p)+(n)))
 #define U16_AT(p,n) (*(unsigned short *)((p)+(n)))
 #define FLOAT_AT(p,n) (*(float *)((p)+(n)))
@@ -27,7 +28,6 @@ extern int g_shooter_timer_table[] __attribute__((sda));
 extern int g_cutscene_l07_active_flag NOT_SDA;
 extern char *g_shooter_path_table[] __attribute__((sda));
 extern char g_hero_position_block[];
-extern char g_hero_velocity[];
 
 /* Initialize the entity, handle nearby collision targets, and update its animation. */
 int shooter_entity_base_update_pal(unsigned char *moby)
@@ -110,6 +110,6 @@ int shooter_entity_base_update_pal(unsigned char *moby)
         return 1;
     }
     INT_AT(vars,0x2D4)=weapon_select_aim_target(moby,INT_AT(vars,0x2B0),FLOAT_AT(vars,0x2B4),0,0,0);
-    if (g_cutscene_l07_active_flag) FastVecAdd(vars+0x210,vars+0x210,g_hero_velocity);
+    if (g_cutscene_l07_active_flag) FastVecAdd(vars+0x210,vars+0x210,g_hero.motion.platform_carry);
     return 0;
 }

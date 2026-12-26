@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DobboGroupFlagVars {
+    /* 0x00 */ u8 pad_00[0x310];
+    /* 0x310 */ s32 unk_310;
+} DobboGroupFlagVars;
+
 /* This file holds the bodies of L09_002F8BA0.c that address a global through
    $gp: the level's small-data area. It is compiled with -G8 (tools/build.py
    picks that up from the -g8.c suffix), which is what turns the scalar below
@@ -78,18 +84,18 @@ extern unsigned short *g_track_entry_table[];
    object's group byte (+0x21) or the word at +0x310 of its state is 0xFF. The state pointer is
    loaded ahead of the first test, as retail does. */
 void group_flag_peers(Moby *moby) {
-    unsigned char *state;
+    DobboGroupFlagVars *state;
     unsigned short *track_entry;
     unsigned char *peer;
     unsigned char *peer_state;
 
     state = moby->pvars;
-    if (moby->group == 0xFF)
+    if (moby->group == MOBY_NO_GROUP)
         return;
-    if (*(int *)(state + 0x310) == 0xFF)
+    if (state->unk_310 == 0xFF)
         return;
     for (track_entry = g_track_entry_table[moby->group];
-         moby->group != 0xFF && moby->group <= g_max_l09_group_id && track_entry != 0 &&
+         moby->group != MOBY_NO_GROUP && moby->group <= g_max_l09_group_id && track_entry != 0 &&
          ((track_entry != 0 && (short)track_entry[-1] >= 0) || track_entry == g_track_entry_table[moby->group]);
          track_entry++) {
         peer = D_L09_001B285C_1[0] + ((*track_entry & 0x7FFF) << 8);
@@ -97,7 +103,7 @@ void group_flag_peers(Moby *moby) {
             break;
         peer_state = *(unsigned char **)(peer + 0x68);
         if (peer_state != 0) {
-            if (*(int *)(peer_state + 0x310) == *(int *)(state + 0x310))
+            if (*(int *)(peer_state + 0x310) == state->unk_310)
                 peer_state[0x440] = 1;
         }
     }

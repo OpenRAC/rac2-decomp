@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern void tracked_target_offsets_update_pal(void *);
 extern void ref_L00_00410D20_00(void (*)(void *), void *);
 extern void tumbling_pieces_update_pal(void *);
@@ -25,7 +26,6 @@ typedef struct {
     char *target;
     char end[0x14];
 } ParticleEffectSlot;
-extern char g_hero_state[];
 extern ParticleEffectSlot g_target_spark_slots[];
 extern char *g_target_spark_hit_mobys[];
 
@@ -34,7 +34,7 @@ void part_update_attached_glow_effects_pal(char *moby) {
     float spark_a[4], spark_b[4];
     int i;
 
-    qcopy_nc(moby + 0x10, g_hero_state);
+    qcopy_nc(moby + 0x10, &g_hero);
     for (i = 0; i < 30; i++) {
         char *slot;
         Moby *other;
@@ -59,9 +59,9 @@ void part_update_attached_glow_effects_pal(char *moby) {
             count = coll_process_hit(target + 0x10, 0, target, 0, 8.0f);
             for (j = 0; j < count; j++) {
                 other = g_target_spark_hit_mobys[j];
-                if ((other->flags & 0x1000) && other &&
-                    other->state != 254 && other->state != 253 &&
-                    *(short *)(other->pclass + 0x46) == 5)
+                if ((other->flags & MOBY_IS_TARGET) && other &&
+                    other->state != MOBY_FREE && other->state != MOBY_DELETED &&
+                    other->pclass->type == MOBY_TYPE_CREATURE)
                     goto collide;
             }
         }

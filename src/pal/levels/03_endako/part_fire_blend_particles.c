@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/rivet_bot.h"
 
 extern u8 *g_moby_record_base __attribute__((sda));
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
@@ -97,14 +98,14 @@ extern u8 *SpawnSpinningSparkParticle(void *cursor, float f0, float f1, float f2
 
 /* Same walk as func_L03_0041D0A8 after seeding two state halfwords. */
 void rivet_bot_mark_stream_pal(Moby *moby) {
-    u8 *state = moby->pvars;
+    RivetBotVars *state = moby->pvars;
     u8 *id_list;
     u8 *cursor;
     u8 *record_base;
 
-    *(short *)(state + 0x336) = 1;
-    *(short *)(state + 0x330) = 0xC8;
-    if (moby->group == 0xFF)
+    state->unk_336 = 1;
+    state->unk_330 = 0xC8;
+    if (moby->group == MOBY_NO_GROUP)
         return;
     id_list = g_entity_id_lists[moby->group];
     if (id_list == 0)

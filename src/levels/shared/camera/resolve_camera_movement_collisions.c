@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct {
     char pad000[0x140];
@@ -8,11 +9,6 @@ typedef struct {
 } CameraMotionState;
 extern CameraMotionState g_camera_l00_state;
 extern char g_collision_position[];
-typedef struct {
-    char pad000[0x2290];
-    void *collision;
-} CameraCollisionContext;
-extern CameraCollisionContext g_hero_state;
 extern int g_cam_collision_point_mask __attribute__((sda));
 
 extern void FastVecSub(void *out, void *a, void *b);
@@ -54,7 +50,7 @@ void ResolveCameraMovementCollisions(char *pos, float step)
     for (j = 0; j < steps; j++) {
         FastVecAdd(pos, pos, delta);
         i = 0;
-        while (i < 6 && coll_test_point(pos, g_cam_collision_point_mask, g_hero_state.collision, step) != 0) {
+        while (i < 6 && coll_test_point(pos, g_cam_collision_point_mask, g_hero.moby, step) != 0) {
             qcopy(pos, g_collision_position);
             {
                 char *hit = g_camera_l00_state.active;

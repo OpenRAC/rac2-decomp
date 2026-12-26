@@ -32,7 +32,7 @@ void triggered_l20_burst_update_2_pal(Moby *moby)
     case 1:
         if (moby_get_hit(moby, 0x04010000, 0) != 0 && *rec == 0)
             moby_set_state(moby, 2, -1);
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         return;
     case 2:
         part_explode_object_into_pieces_pal(moby, &g_burst_explode_param_a, &g_burst_explode_param_b, &g_burst_explode_param_c, 0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);

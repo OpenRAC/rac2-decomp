@@ -2,6 +2,17 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DamoselEnemyHandleVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 damage_ratio;
+    /* 0x24 */ u8 pad_24[0x2];
+    /* 0x26 */ s16 timer;
+    /* 0x28 */ u8 pad_28[0x11F];
+    /* 0x147 */ u8 unk_147;
+} DamoselEnemyHandleVars;
+
 extern float g_mothership_hit_damage_scale __attribute__((sda));
 extern float g_mothership_hit_damage_floor __attribute__((sda));
 extern char *g_mothership_boss_moby __attribute__((sda));
@@ -27,42 +38,42 @@ extern void moby_fade_out_update_pal(void);
    a random angle and speed, and clears the bit. */
 /* Handles hits on the mothership: counts the damage, spawns hit sparks and flies off pieces by their mask. (PAL) */
 void enemy_handle_hit_sparks_pal(Moby *moby) {
-    char *vars = moby->pvars;
+    DamoselEnemyHandleVars *vars = moby->pvars;
     char *hit;
     int spark_count;
     int i;
     float vec[3];
 
     hit = moby_get_hit(moby, 0x30000, 1);
-    moby->hit_slot = 0xFF;
-    FastDecTimer(vars + 0x26);
+    moby->hit_slot = MOBY_NO_HIT;
+    FastDecTimer(&vars->timer);
     if (hit != 0) {
-        if (*(short *)(vars + 0x26) != 0 || (g_mothership_boss_moby != 0 && mothership_is_held() != 0)) {
+        if (vars->timer != 0 || (g_mothership_boss_moby != 0 && mothership_is_held() != 0)) {
             if (mothership_is_held() != 0)
                 boss_start_fight_once_pal();
             hit = 0;
         }
     }
     if (hit != 0) {
-        *(unsigned char *)(vars + 0x147) = 0xFF;
-        gfx_start_color_fade_pal(moby, vars + 0x140);
+        vars->unk_147 = 0xFF;
+        gfx_start_color_fade_pal(moby, (char *)vars + 0x140);
         part_l23_spawn_hit_sparks_pal(*(char **)(hit + 0x20));
-        if (*(float *)(vars + 0x20) <= g_mothership_hit_damage_floor) {
+        if (vars->damage_ratio <= g_mothership_hit_damage_floor) {
             mothership_attach_hit_effect(hit);
-            *(float *)(vars + 0x20) = g_mothership_hit_damage_floor;
+            vars->damage_ratio = g_mothership_hit_damage_floor;
         } else {
-            *(float *)(vars + 0x20) = *(float *)(vars + 0x20) - *(float *)(hit + 0x2C);
+            vars->damage_ratio = vars->damage_ratio - *(float *)(hit + 0x2C);
         }
-        if (*(float *)(vars + 0x20) <= g_mothership_hit_damage_floor)
-            *(float *)(vars + 0x20) = g_mothership_hit_damage_floor;
+        if (vars->damage_ratio <= g_mothership_hit_damage_floor)
+            vars->damage_ratio = g_mothership_hit_damage_floor;
         if (*(short *)(*(char **)(hit + 0x20) + 0xAA) != 0x118F)
-            *(short *)(vars + 0x26) = 0x11;
+            vars->timer = 0x11;
         if (moby->parts_left != 0) {
             float health_ratio;
 
-            health_ratio = *(float *)(vars + 0x20) / g_mothership_hit_damage_scale;
+            health_ratio = vars->damage_ratio / g_mothership_hit_damage_scale;
             spark_count = 10 - (int)(health_ratio * 10.0f);
-            if (*(float *)(vars + 0x20) <= g_mothership_hit_damage_floor)
+            if (vars->damage_ratio <= g_mothership_hit_damage_floor)
                 spark_count = 10;
             for (i = 0; i < spark_count; i++) {
                 int mask = moby->parts_left;
@@ -91,5 +102,5 @@ void enemy_handle_hit_sparks_pal(Moby *moby) {
             }
         }
     }
-    gfx_update_color_fade_pal(moby, vars + 0x140);
+    gfx_update_color_fade_pal(moby, (char *)vars + 0x140);
 }

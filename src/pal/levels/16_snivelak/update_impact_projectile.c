@@ -2,6 +2,16 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateImpactProjectileVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ void *unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0xC];
+    /* 0x24 */ s32 unk_24;
+} UpdateImpactProjectileVars;
+
 typedef int Quadword __attribute__((mode(TI)));
 extern float g_rotation_step_degrees __attribute__((sda));
 extern int g_ground_effect_texture_a __attribute__((sda));
@@ -30,21 +40,21 @@ void UpdateImpactProjectile_pal(Moby *object)
     char collision[48];
     float velocity[4];
     float direction[4];
-    char *state = object->pvars;
+    UpdateImpactProjectileVars *state = object->pvars;
     float size;
-    if (++*(int *)(state + 36) > 240) {
-        coll_sweep_from_object(0.6f, *(float *)(state + 20), 0.0f, object, object->position, 0x10001, 0, 1, 0);
+    if (++state->unk_24 > 240) {
+        coll_sweep_from_object(0.6f, state->unk_14, 0.0f, object, object->position, 0x10001, 0, 1, 0);
         moby_set_state(object, 1, -1);
     }
     switch (object->state) {
     case 0:
         FastVecAdd(position, object->position, state);
-        make_hit_descriptor(collision, object, 1, state, *(float *)(state + 20));
+        make_hit_descriptor(collision, object, 1, state, state->unk_14);
         *(unsigned short *)(collision + 26) = (u16)object->oclass;
         if ((CollLine(object->position, position, 0, object, collision) ||
              coll_test_point(object->position, 0, object, 0.3f)) &&
-             (g_aim_target_moby[0] == 0 || g_aim_target_moby[0] != *(char **)(state + 16))) {
-            coll_sweep_from_object(0.6f, *(float *)(state + 20), 0.0f, object, object->position, 0x10001, 0, 1, 0);
+             (g_aim_target_moby[0] == 0 || g_aim_target_moby[0] != state->unk_10)) {
+            coll_sweep_from_object(0.6f, state->unk_14, 0.0f, object, object->position, 0x10001, 0, 1, 0);
             moby_set_state(object, 1, -1);
             return;
         }

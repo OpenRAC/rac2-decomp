@@ -1,6 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosMobyVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ u16 next_key;
+    /* 0x16 */ s16 key_index;
+    /* 0x18 */ u8 pad_18[0x18];
+    /* 0x30 */ void *unk_30;
+    /* 0x34 */ s32 wrap_count;
+    /* 0x38 */ s32 unk_38;
+    /* 0x3C */ void *unk_3C;
+} AranosMobyVars;
+
 /* func_PAL_L14_003E92D8, the PAL copy of func_L14_003E4EA0: the same C, where both ends of the
    span are key positions scaled to 50 Hz and the current position stays unscaled. A unit of its
    own: it reads four float constants through $gp (hence -g8), and it is built with -g, whose line
@@ -23,8 +35,8 @@ extern float math_fabs(float);
 /* Blends the keyframe span of a group moby: works out how far the current position is between two keys and stores two blend values in the linked moby (PAL: keys scaled to 50 Hz). */
 void moby_update_keyframe_span_blend_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
-    char *linked = *(char **)(vars + 0x30);
+    AranosMobyVars *vars = moby->pvars;
+    char *linked = vars->unk_30;
     char *linked_vars;
     int span_end;
     int key_word;
@@ -43,31 +55,31 @@ void moby_update_keyframe_span_blend_pal(Moby *moby)
     if (linked == 0)
         return;
     linked_vars = *(char **)(linked + 0x68);
-    index = *(u16 *)(vars + 0x16);
-    if (*(s16 *)(vars + 0x16) == 0) {
-        key_word = *(int *)(vars + 0x34);
+    index = (u16)vars->key_index;
+    if (vars->key_index == 0) {
+        key_word = vars->wrap_count;
         if (key_word > 0) {
             span_end = (key_word * 5 + 2) / 6;
-            position = *(u16 *)(vars + 0x14);
-        } else if (*(int *)(vars + 0x38) >= 0) {
-            raw_key = *(int *)(*(char **)(vars + 0x3C) + 0x68);
-            position = *(u16 *)(vars + 0x14);
+            position = vars->next_key;
+        } else if (vars->unk_38 >= 0) {
+            raw_key = *(int *)(((char *)vars->unk_3C) + 0x68);
+            position = vars->next_key;
             span_end = (*(int *)(raw_key + 0x34) * 5 + 2) / 6;
         } else {
-            span_end = (*(s16 *)(vars + 0x14) * 5 + 2) / 6;
-            position = *(u16 *)(vars + 0x14);
+            span_end = ((s16)vars->next_key * 5 + 2) / 6;
+            position = vars->next_key;
         }
     } else {
-        span_end = (*(s16 *)(vars + *(s16 *)(vars + 0x16) * 2 - 2) * 5 + 2) / 6;
-        position = *(u16 *)(vars + 0x14);
+        span_end = (*(s16 *)((char *)vars + vars->key_index * 2 - 2) * 5 + 2) / 6;
+        position = vars->next_key;
     }
-    raw_key = *(s16 *)(vars + (s16)index * 2);
+    raw_key = *(s16 *)((char *)vars + (s16)index * 2);
     span_start = (raw_key * 5 + 2) / 6;
     start_f = (float)span_start;
     span_f = (float)(span_end - span_start);
     dist_a = math_fabs((g_keyframe_blend_bias_a - 1.0f) - (g_keyframe_blend_bias_a + g_keyframe_blend_bias_a - 2.0f) * ((float)(s16)position - start_f) / span_f);
     blend_a = g_keyframe_blend_bias_a - dist_a;
-    dist_b = math_fabs((g_keyframe_blend_bias_b - 1.0f) - (g_keyframe_blend_bias_b + g_keyframe_blend_bias_b - 2.0f) * ((float)*(s16 *)(vars + 0x14) - start_f) / span_f);
+    dist_b = math_fabs((g_keyframe_blend_bias_b - 1.0f) - (g_keyframe_blend_bias_b + g_keyframe_blend_bias_b - 2.0f) * ((float)(s16)vars->next_key - start_f) / span_f);
     result_a = blend_a * g_keyframe_blend_scale_a;
     result_b = (g_keyframe_blend_bias_b - dist_b) * g_keyframe_blend_scale_b;
     *(float *)(linked_vars + 0x40) = result_a;

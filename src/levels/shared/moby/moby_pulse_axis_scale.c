@@ -1,6 +1,44 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyPulseVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+} MobyPulseVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ColorVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 angle;
+    /* 0x10 */ s32 red;
+    /* 0x14 */ s32 target_14;
+    /* 0x18 */ s32 target_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ u8 pad_20[0x10];
+    /* 0x30 */ s32 color_a;
+    /* 0x34 */ s32 color_b;
+    /* 0x38 */ u8 pad_38[0x8];
+    /* 0x40 */ f32 unk_40;
+    /* 0x44 */ f32 unk_44;
+    /* 0x48 */ f32 unk_48;
+    /* 0x4C */ u8 pad_4C[0x18];
+    /* 0x64 */ s32 cuboid_index;
+    /* 0x68 */ s32 unk_68;
+    /* 0x6C */ s32 unk_6C;
+} ColorVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct Target2Vars {
+    /* 0x00 */ u8 pad_00[0x3C];
+    /* 0x3C */ void *unk_3C;
+} Target2Vars;
 
 /* func_L00_003F8280: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
@@ -15,7 +53,6 @@ typedef struct {
     long f70, f78, f80, flags;
 } RenderPacket;
 
-extern Vector g_hero_state_block;
 extern Vector g_billboard_corner_table[4];
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void FastVecAdd(void *, void *, void *);
@@ -156,22 +193,22 @@ extern void func_002A0488_1(Node24 *a, unsigned char b, unsigned char c, unsigne
 /* Makes the object pulse: it scales its three axes by wobbling amounts and eases the wobble values back. */
 void moby_pulse_axis_scale(Moby *object)
 {
-    char *data;
+    MobyPulseVars *data;
     float x;
     float y;
     float z;
 
     data = object->pvars;
     func_002833F0_1(object->rot_rows, object->rot);
-    x = func_00283198_1(*(float *)(data + 4)) * 0.15f + 0.35000002f;
-    y = func_00283198_1(*(float *)(data + 8)) * 0.15f + 0.35000002f;
-    z = func_00283198_1(*(float *)(data + 12)) * 0.15f + 0.35000002f;
+    x = func_00283198_1(data->unk_04) * 0.15f + 0.35000002f;
+    y = func_00283198_1(data->unk_08) * 0.15f + 0.35000002f;
+    z = func_00283198_1(data->unk_0C) * 0.15f + 0.35000002f;
     func_00282D30_3(object->rot_rows, object->rot_rows, x);
     func_00282D30_3(object->rot_rows[1], object->rot_rows[1], y);
     func_00282D30_3(object->rot_rows[2], object->rot_rows[2], z);
-    *(float *)(data + 4) = func_00283B98_3(*(float *)(data + 4), 0.5f);
-    *(float *)(data + 8) = func_00283B98_3(*(float *)(data + 8), 0.5f);
-    *(float *)(data + 12) = func_00283B98_3(*(float *)(data + 12), 0.5f);
+    data->unk_04 = func_00283B98_3(data->unk_04, 0.5f);
+    data->unk_08 = func_00283B98_3(data->unk_08, 0.5f);
+    data->unk_0C = func_00283B98_3(data->unk_0C, 0.5f);
 }
 
 /* calls two guards and returns 1 only when both succeed and the object's float field is not positive */
@@ -622,7 +659,7 @@ extern unsigned char *g_tie_table __attribute__((sda));
 /* Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. */
 void color_l00_fade_update(Moby *moby)
 {
-    unsigned char *vars = moby->pvars;
+    ColorVars *vars = moby->pvars;
     int group;
     int prev;
     int stamp;
@@ -640,66 +677,66 @@ void color_l00_fade_update(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        *(float *)(vars + 8) = *(float *)(vars + 8) * 0.017453294f;
-        *(float *)(vars + 4) = *(float *)(vars + 4) * 0.00029088825f;
-        *(int *)(vars + 0x14) = vars[0x22] << 16 | vars[0x21] << 8 | vars[0x20];
-        *(int *)(vars + 0x18) = vars[0x25] << 16 | vars[0x24] << 8 | vars[0x23];
-        if (*(int *)(vars + 0x68) != 0) {
-            stamp = vars[0x68];
+        vars->unk_08 = vars->unk_08 * 0.017453294f;
+        vars->unk_04 = vars->unk_04 * 0.00029088825f;
+        vars->target_14 = ((unsigned char *)vars)[0x22] << 16 | ((unsigned char *)vars)[0x21] << 8 | ((unsigned char *)vars)[0x20];
+        vars->target_18 = ((unsigned char *)vars)[0x25] << 16 | ((unsigned char *)vars)[0x24] << 8 | ((unsigned char *)vars)[0x23];
+        if (vars->unk_68 != 0) {
+            stamp = ((unsigned char *)vars)[0x68];
             moby->update_dist = stamp;
         } else {
             stamp = 0xFF;
             moby->update_dist = stamp;
         }
-        if (*(int *)(vars + 0x1C) != 0) {
+        if (vars->unk_1C != 0) {
             moby->state = 1;
             return;
         }
-        color_a = vars[0x29] << 24 | vars[0x28] << 16;
-        color_a |= vars[0x27] << 8;
-        color_a |= vars[0x26];
-        *(int *)(vars + 0x30) = color_a;
-        color_b = vars[0x2D] << 24 | vars[0x2C] << 16;
-        color_b |= vars[0x2B] << 8;
-        color_b |= vars[0x2A];
-        *(int *)(vars + 0x34) = color_b;
-        if (*(float *)(vars + 0x40) == 0.0f && *(float *)(vars + 0x44) == 0.0f &&
-            *(float *)(vars + 0x48) == 0.0f)
-            *(int *)(vars + 0x6C) = 1;
+        color_a = ((unsigned char *)vars)[0x29] << 24 | ((unsigned char *)vars)[0x28] << 16;
+        color_a |= ((unsigned char *)vars)[0x27] << 8;
+        color_a |= ((unsigned char *)vars)[0x26];
+        vars->color_a = color_a;
+        color_b = ((unsigned char *)vars)[0x2D] << 24 | ((unsigned char *)vars)[0x2C] << 16;
+        color_b |= ((unsigned char *)vars)[0x2B] << 8;
+        color_b |= ((unsigned char *)vars)[0x2A];
+        vars->color_b = color_b;
+        if (vars->unk_40 == 0.0f && vars->unk_44 == 0.0f &&
+            vars->unk_48 == 0.0f)
+            vars->unk_6C = 1;
         ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, moby);
         moby->state = 2;
         return;
     case 1:
-        if (*(int *)(vars + 0x64) != -1) {
-            if (IsPointInCuboid(&g_camera_l00_state.x_140, *(int *)(vars + 0x64)) == 0)
+        if (vars->cuboid_index != -1) {
+            if (IsPointInCuboid(&g_camera_l00_state.x_140, vars->cuboid_index) == 0)
                 return;
         }
-        angle = FastAddRotations(*(float *)(vars + 0xC), *(float *)(vars + 4));
-        prev = *(int *)(vars + 0x10);
-        *(float *)(vars + 0xC) = angle;
-        if (*(float *)(vars + 8) != 0.0f) {
-            target = *(int *)(vars + 0x14);
-            if (angle > *(float *)(vars + 8))
-                target = *(int *)(vars + 0x18);
-            *(int *)(vars + 0x10) = FastTweenColor(prev, target, 0.1f);
+        angle = FastAddRotations(vars->angle, vars->unk_04);
+        prev = vars->red;
+        vars->angle = angle;
+        if (vars->unk_08 != 0.0f) {
+            target = vars->target_14;
+            if (angle > vars->unk_08)
+                target = vars->target_18;
+            vars->red = FastTweenColor(prev, target, 0.1f);
         } else {
-            *(int *)(vars + 0x10) = FastTweenColor(*(int *)(vars + 0x14), *(int *)(vars + 0x18),
+            vars->red = FastTweenColor(vars->target_14, vars->target_18,
                                                 FastSin(angle) * 0.5f + 0.5f);
         }
-        if (*(int *)(vars + 0x10) == prev)
+        if (vars->red == prev)
             return;
         id_list = g_level_reloc_record[*(int *)vars];
-        red = *(int *)(vars + 0x10) & 0xFF;
-        green = (*(int *)(vars + 0x10) >> 8) & 0xFF;
-        blue = (*(int *)(vars + 0x10) >> 16) & 0xFF;
+        red = vars->red & 0xFF;
+        green = (vars->red >> 8) & 0xFF;
+        blue = (vars->red >> 16) & 0xFF;
         for (; id_list != 0 && ((short)id_list[-1] >= 0 || id_list == g_level_reloc_record[*(int *)vars]) &&
                (entity = g_tie_table + ((*id_list & 0x7FFF) << 5)) != 0;
              id_list++)
             func_L00_0036EF68((char *)entity, red, green, blue);
         return;
     case 2:
-        if (*(int *)(vars + 0x64) == -1 ||
-            IsPointInCuboid(&g_camera_l00_state.x_140, *(int *)(vars + 0x64)) != 0)
+        if (vars->cuboid_index == -1 ||
+            IsPointInCuboid(&g_camera_l00_state.x_140, vars->cuboid_index) != 0)
             ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, moby);
         return;
     }
@@ -1010,13 +1047,13 @@ extern void ref_L00_003F71E8_00(void);
 /* Moves an object along with its target and removes it when its timer has run out. */
 void follow_target_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    Target2Vars *vars = moby->pvars;
 
-    if (*(char **)(vars + 0x3C) != 0) {
-        moby_transform_point_and_rotation_by_parent(moby, *(char **)(vars + 0x3C), moby->position, moby->rot, moby->position, moby->rot);
+    if (vars->unk_3C != 0) {
+        moby_transform_point_and_rotation_by_parent(moby, vars->unk_3C, moby->position, moby->rot, moby->position, moby->rot);
     }
     if (FastDecTimer(vars) == 0) {
-        FastDecTimer(vars + 4);
+        FastDecTimer((char *)vars + 4);
         ref_L00_003F71E8_01((void *)ref_L00_003F71E8_00, moby);
     } else {
         DeleteMoby(moby);
@@ -1061,7 +1098,7 @@ void gfx_draw_flash_quad(Vector *position, float size, float offset, float roll,
     qcopy(&frame.position, position);
     FastVecSub((char *)&frame.row[0], (char *)&g_camera_l00_state.x_140, (char *)&frame.position);
     vec_scale_to_length((char *)&frame.row[0], (char *)&frame.row[0], 1.0f);
-    FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], (char *)&g_hero_state_block);
+    FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], g_hero.gravity_dir);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
     FastVecCross((char *)&frame.row[2], (char *)&frame.row[1], (char *)&frame.row[0]);
     if (roll != 0.0f) {

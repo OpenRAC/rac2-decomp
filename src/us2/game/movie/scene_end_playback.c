@@ -1,8 +1,8 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-extern char g_hero_state[];
 extern char g_hero_moby_default[];
 extern void music_Unpause(void);
 extern void stub_empty_4(void);
@@ -20,7 +20,7 @@ void scene_end_playback_us2(void) {
     float v[4] __attribute__((aligned(16)));
 
     music_Unpause();
-    p = g_hero_state;
+    p = &g_hero;
     p[0x22B5] = 0;
     stub_empty_4();
     scene = g_hero_moby_default;

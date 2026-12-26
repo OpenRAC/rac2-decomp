@@ -1,10 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "pvars/trooper.h"
 
-typedef signed char s8;
-typedef unsigned char u8;
-typedef signed short s16;
-typedef signed int s32;
 typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 *g_path_l09_table[];
@@ -42,25 +39,25 @@ extern s32 coll_test_point(void *, int, void *, float);
 /* Checks whether the enemy has a clear line to its target. Returns 1 if something blocks the view. */
 s32 enemy_check_line_of_sight(T3F9568_Obj *moby, s32 checkSolid, s32 fromPathPoint, s32 lowShot)
 {
-    T3F9568_Owned *vars = moby->f68;
+    TrooperVars *vars = moby->f68;
     TI128 pos[1];
     TI128 aim[1];
     TI128 probe[1];
     s32 blocked;
 
-    if (vars->f30F != 0)
+    if (vars->is_blind != 0)
         return 1;
     pos[0] = *(TI128 *)((char *)moby + 0x10);
-    if (fromPathPoint != 0 && vars->f2DC != -1 && vars->f1CA != -1)
-        pos[0] = *(TI128 *)((char *)g_path_l09_table[vars->f2DC] + vars->f1CA * 16 + 0x10);
+    if (fromPathPoint != 0 && vars->path != -1 && vars->move.path_goal != -1)
+        pos[0] = *(TI128 *)((char *)g_path_l09_table[vars->path] + vars->move.path_goal * 16 + 0x10);
     if (lowShot != 0)
         ((float *)pos)[2] += 1.0f;
     else
         ((float *)pos)[2] += 1.76f;
-    aim[0] = vars->f200->f10;
+    aim[0] = ((T3F9568_Pos *)vars->aim.moby)->f10;
     blocked = 0;
     ((float *)aim)[2] += 1.18f;
-    if (CollLine(pos, aim, 0, moby, 0) == 0 || *(T3F9568_Hit **)g_collision_hit_object == (T3F9568_Hit *)vars->f200)
+    if (CollLine(pos, aim, 0, moby, 0) == 0 || *(T3F9568_Hit **)g_collision_hit_object == (T3F9568_Hit *)vars->aim.moby)
         blocked = 1;
     if (checkSolid != 0 && blocked == 0) {
         probe[0] = *(TI128 *)(g_collision_hit_object + 8);

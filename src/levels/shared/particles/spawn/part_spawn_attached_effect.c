@@ -3,12 +3,6 @@
 
 typedef int Quad __attribute__((mode(TI)));
 
-/* The start of the class data that Moby.pclass points to. */
-typedef struct {
-    u8 unk_00[0x24];
-    /* 0x24 */ f32 scale;
-} MobyClass;
-
 /* Moby.pvars of the class that is spawned here. */
 typedef struct {
     /* 0x00 */ f32 position[4]; /* where it started */
@@ -33,7 +27,7 @@ Moby *part_spawn_attached_effect(Moby *owner, Quad *position)
         moby->update_dist = 255;
         moby->draw_dist = 255;
         moby->state = 0;
-        moby->scale = ((MobyClass *)moby->pclass)->scale * g_attached_effect_scale;
+        moby->scale = moby->pclass->scale * g_attached_effect_scale;
         vars = moby->pvars;
         vars->owner = owner;
         qcopy(vars->position, position);

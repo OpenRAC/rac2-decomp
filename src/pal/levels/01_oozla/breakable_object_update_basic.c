@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BreakableObjectUpdateBasicVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 timer;
+} BreakableObjectUpdateBasicVars;
+
 extern s32 g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern s32 D_L01_001AEC38_1 __asm__("D_L01_001AEC38");
 extern s32 g_breakable_count SDATA(D_L01_001B3468);
@@ -23,7 +30,7 @@ typedef struct { char pad0[0x31]; u8 active; u16 pad32; u16 flags; char pad36[0x
 /* Basic breakable object: waits for a hit, scatters debris and bolts, then hides and deletes itself after a short count (PAL copy). */
 void breakable_object_update_basic_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    BreakableObjectUpdateBasicVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -36,7 +43,7 @@ void breakable_object_update_basic_pal(Moby *moby)
             g_oozla_intro_timer = D_L01_001AEC38_1 - 1;
             moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         return;
     case 2:
         if (moby->in_view != 0 && g_breakable_alpha_check_a < 0.9f && g_breakable_alpha_check_b < 0.9f && g_breakable_count < g_breakable_active_limit)
@@ -56,10 +63,10 @@ void breakable_object_update_basic_pal(Moby *moby)
             retiring->target = 0;
             count = D_L01_001B3468_1;
             retiring->flags = flags | 1;
-            *(int *)(vars + 4) = 0x64;
+            vars->timer = 0x64;
             D_L01_001B3468_1 = count + 1;
         }
-        if (fast_dec_word_timer(vars + 4) != 0) {
+        if (fast_dec_word_timer((char *)vars + 4) != 0) {
             g_breakable_count = g_breakable_count - 1;
             DeleteMoby(moby);
         }

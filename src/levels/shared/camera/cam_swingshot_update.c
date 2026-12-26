@@ -1,16 +1,9 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef struct Hero {
- char pad0[0x88]; float z;
- char pad8c[0xC]; float yaw;
- char pad9c[0xA38]; char *swing;
- char padad8[8]; float max_height;
- char padae4[0x17B0]; int state;
-} Hero;
-extern Hero g_hero_state_aim_view;
 typedef struct CameraGlobals {char pad[0x190];char *follow;} CameraGlobals;
 extern CameraGlobals D_L00_001B8C80_1;
-extern char g_hero_position[];
 /* Bank order as the callers set it up: the object pointer travels in a0 either way. */
 extern float math_step_spring_damper_stored(float, float, char *, float, float, float);
 extern void func_00282CC0_4(char *, char *, char *);
@@ -37,30 +30,30 @@ void cam_swingshot_update(char *camera)
  char *swing,*best_node,*node,*turn;
  float height,dist,aim_dot,score,closest;
  short *list;
- if(g_hero_state_aim_view.swing && g_hero_state_aim_view.state==0x2B) {
-  float aim_dot=*(float *)(g_hero_state_aim_view.swing+0x18)-g_hero_state_aim_view.z;
-  if(aim_dot>g_hero_state_aim_view.max_height) aim_dot=g_hero_state_aim_view.max_height;
+ if(g_hero.swing_target_moby && g_hero.state.current==HERO_STATE_GRAPPLE_SWING) {
+  float aim_dot=g_hero.swing_target_moby->position[2]-g_hero.motion.pos[2];
+  if(aim_dot>g_hero.swing_rest_length) aim_dot=g_hero.swing_rest_length;
   else if(aim_dot<0.0f) aim_dot=0.0f;
-  aim_dot/=g_hero_state_aim_view.max_height;
+  aim_dot/=g_hero.swing_rest_length;
   height=aim_dot+3.65f; dist=aim_dot+aim_dot;
  } else {height=4.64f;dist=2.0f;}
  ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xA0,height,0.13333334f);
  ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0xB0,dist,0.06666667f);
  ApproachValue(*(char **)(D_L00_001B8C80_1.follow+0x70)+0x8C,dist-0.5f,0.13333334f);
- if(g_hero_state_aim_view.state==0x2B) {
-  if((g_current_map_index!=14 && g_current_map_index!=7 && g_current_map_index!=9) || (g_hero_state_aim_view.swing && *(unsigned char *)(g_hero_state_aim_view.swing+0x21)==255)) {
-   *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero_state_aim_view.yaw,angle+4,0.00125f,0.175f,0.0f);
+ if(g_hero.state.current==HERO_STATE_GRAPPLE_SWING) {
+  if((g_current_map_index!=14 && g_current_map_index!=7 && g_current_map_index!=9) || (g_hero.swing_target_moby && g_hero.swing_target_moby->group==255)) {
+   *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero.motion.rot[2],angle+4,0.00125f,0.175f,0.0f);
   } else {
    turn=angle+4; best_node=0; closest=1000.0f;
-   swing=g_hero_state_aim_view.swing;
+   swing=g_hero.swing_target_moby;
    list=g_turn_state_table[*(unsigned char *)(swing+0x21)];
    if(list) do {
     node=g_moby_array_base+(*list&0x7FFF)*0x100;
     if(node!=swing && (*(short *)(node+0xAA)==MOBY_CLASS_SWINGSHOT_NODE_2 || *(short *)(node+0xAA)==MOBY_CLASS_SWINGSHOT_NODE)) {
      FastVecSub(diff,node+0x10,swing+0x10);
      vec_scale_to_length(unit,diff,1.0f);
-     axis[0]=FastCos(g_hero_state_aim_view.yaw);
-     axis[1]=FastSin(g_hero_state_aim_view.yaw);axis[2]=0.0f;
+     axis[0]=FastCos(g_hero.motion.rot[2]);
+     axis[1]=FastSin(g_hero.motion.rot[2]);axis[2]=0.0f;
      aim_dot=FastVecDot(unit,(char *)axis);
      if(aim_dot>0.0f) {score=FastVecLength(diff)-aim_dot*10.0f;if(score<closest){best_node=node;closest=score;}}
     }
@@ -71,19 +64,19 @@ void cam_swingshot_update(char *camera)
    } else if(*(int *)(part+0x40)==1)
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,*(float *)(*(char **)(part+0x44)+0xF8),turn,0.00125f,0.175f,0.0f);
    else
-    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero_state_aim_view.yaw,turn,0.00125f,0.175f,0.0f);
+    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero.motion.rot[2],turn,0.00125f,0.175f,0.0f);
   }
- } else if(g_hero_state_aim_view.state==0x24) {
+ } else if(g_hero.state.current==HERO_STATE_GRAPPLE_PULL) {
   if(*(int *)(part+0x40)==1)
    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,*(float *)(*(char **)(part+0x44)+0xF8),angle+4,0.00125f,0.175f,0.0f);
   else
-   *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero_state_aim_view.yaw,angle+4,0.00125f,0.175f,0.0f);
+   *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero.motion.rot[2],angle+4,0.00125f,0.175f,0.0f);
  }
  *(float *)(part+0x30)=FastCos(*(float *)angle);
  *(float *)(part+0x34)=FastSin(*(float *)angle);
  *(float *)(part+0x38)=0.0f;*(float *)(part+0x3C)=*(float *)(part+0x38);
  vec_scale_to_length(out,part+0x30,-*(float *)cfg);
  *(float *)(out+8)+=*(float *)(cfg+0x10);
- func_00282CC0_4(out,out,g_hero_position);
+ func_00282CC0_4(out,out,&g_hero.motion);
  if(FastDecTimer(vars+0x1E)) {qcopy(camera+0x30,out);} else {qcopy(camera+0x30,out);}
 }

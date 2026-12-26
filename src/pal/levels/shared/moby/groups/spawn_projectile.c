@@ -1,6 +1,7 @@
 /* func_PAL_L00_003AD088, the PAL copy of func_L00_003A98E8: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718; rename func_L00_003A9798 becomes func_PAL_L00_003ACF38. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
@@ -49,7 +50,6 @@ extern float math_random_angle(void);
 extern float math_random_signed_float_range(float, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void func_002A0F48(void *);
-extern char *g_hero_moby;
 extern int CollLine(void *, void *, int, void *, int);
 extern void reflect_vector(void *, void *, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float,
@@ -91,7 +91,7 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
         moby->rot[2] = math_random_angle();
         moby->rot[1] = math_random_angle();
         moby->rot[0] = math_random_angle();
-        moby->scale = *(float *)(moby->pclass + 0x24) * 0.5f;
+        moby->scale = moby->pclass->scale * 0.5f;
         qcopy(moby->position, position);
         vec_scale_to_length(vars, velocity, speed);
         qcopy(&vars->backup, vars);
@@ -114,9 +114,9 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
 
         *(ProjectileQuad *)step = 0;
         step[2] = 0.16000001f;
-        *(ProjectileQuad *)near = *(ProjectileQuad *)(g_hero_moby + 0x10);
+        *(ProjectileQuad *)near = *(ProjectileQuad *)g_hero.moby->position;
         near[2] = *(float *)((char *)position + 8);
-        if (CollLine(near, position, 0, g_hero_moby, 0)) {
+        if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = ref_L00_003A98E8_0.moby;
             if (hit == 0
                 || (*(short *)(hit + 0xAA) != 0xC87 && *(short *)(hit + 0xAA) != 0xECC)) {
@@ -172,20 +172,6 @@ extern void vec_scale_to_length(void *, void *, float);
 
 typedef float ArcVector[4] __attribute__((aligned(16)));
 typedef struct {
-    char pad0[0x80];
-    ArcVector pos;
-    char pad90[0x80];
-    ArcVector displacement;
-    char pad120[0x21C];
-    char *ground;
-    char pad340[0x420];
-    float facingX;
-    float facingY;
-    char pad768[0x1B28];
-    char *moby;
-    int state;
-} ArcHero;
-typedef struct {
     char pad[0x18];
     char *hit;
     int count;
@@ -193,7 +179,6 @@ typedef struct {
     ArcVector unknown30;
     ArcVector normal;
 } ArcCollision;
-extern ArcHero g_hero_state;
 extern int g_game_l00_mode MACRO_ADDR;
 extern ArcCollision g_collision_result;
 extern void FastVecAdd(void *, void *, void *);

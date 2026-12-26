@@ -5,6 +5,16 @@
  * (-frac2-zero-ti-por). */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct GateCourseUpdateVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ u8 pad_28[0x28];
+    /* 0x50 */ s32 timer;
+} GateCourseUpdateVars;
+
 typedef struct { char pad[0x30]; unsigned char alpha; char pad31; unsigned short colour, flags; } PathObject;
 typedef int PathQuad __attribute__((mode(TI)));
 typedef union { PathQuad q; float f[4]; } PathVector;
@@ -44,7 +54,8 @@ extern int D_L10_001B3550_1 __attribute__((sda));
 void gate_course_update_us2(Moby *self)
 {
     PathVector up, camera, from_hero, from_camera;
-    char *state = self->pvars, *object, *hero;
+    GateCourseUpdateVars *state = self->pvars;
+    char *object, *hero;
     PathRoute *path;
     char **list;
     float hero_dot, camera_dot;
@@ -64,11 +75,11 @@ void gate_course_update_us2(Moby *self)
         if (g_gate_pending_moby) DeleteMoby(g_gate_pending_moby);
         entry_init_all_registered(); g_gate_pending_moby = 0;
         hero_set_state_value_b(1);
-        g_mission_state.route = *(int *)(state + 0x20);
+        g_mission_state.route = state->unk_20;
         hero_set_state_value_a(0);
         list = level_get_object_list(); n = level_get_saved_value();
         for (i = 0; i < n; i++) if (*(short *)(list[i] + 0xAA) == 0xF82) entry_spawn_list_objects_with_flag(list[i], 1);
-        path = g_gate_l10_path_table[*(int *)(state + 0x20)];
+        path = g_gate_l10_path_table[state->unk_20];
         while ((!g_gate_first || !g_gate_second) && g_gate_l10_path_index != path->pointCount) {
             if (path->point[g_gate_l10_path_index].f[3] != -1) {
             object = CreateMoby(0x114A);
@@ -99,17 +110,17 @@ void gate_course_update_us2(Moby *self)
     if (!g_gate_first && !g_gate_second && !g_gate_search_flag) { hrugis_finish_mission_reward_us2(self, 3); return; }
     if (level_get_saved_value_b(level_find_object_by_class_id(0xF82))) {
         g_gate_search_flag = 1;
-        if (fast_dec_word_timer((int *)(state + 0x50))) { g_gate_search_flag = 0; *(int *)(state + 0x50) = 240; hrugis_reset_mission_state(self); entry_init_all_registered(); }
+        if (fast_dec_word_timer((int *)&state->timer)) { g_gate_search_flag = 0; state->timer = 240; hrugis_reset_mission_state(self); entry_init_all_registered(); }
         else { pad_set_raw_input_value(10); level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3074), -1); }
     } else if (g_gate_frame_counter >= 12) {
         g_gate_search_flag = 1;
-        if (!fast_dec_word_timer((int *)(state + 0x50))) { pad_set_raw_input_value(10); level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3074), -1); }
-        else { g_gate_search_flag = 0; hrugis_reset_mission_state(self); entry_init_all_registered(); *(int *)(state + 0x50) = 240; }
+        if (!fast_dec_word_timer((int *)&state->timer)) { pad_set_raw_input_value(10); level_l00_call_module_handler_with_arg_9_us2(GetLocalizedString(0x3074), -1); }
+        else { g_gate_search_flag = 0; hrugis_reset_mission_state(self); entry_init_all_registered(); state->timer = 240; }
     }
     if (g_gate_search_flag) return;
     D_L10_001B3550_1 = g_mission_time_value + 1;
     if (D_L10_001B3550_1 < 2) return;
-    hero = g_moby_base_table + (*(int *)(state + 0x24) << 8);
+    hero = g_moby_base_table + (state->unk_24 << 8);
     qcopy(&camera, &g_view_origin_vec);
     FastVecSub(&from_camera, &camera, g_gate_first + 0x10);
     vec_scale_to_length(&from_camera, &from_camera, 1);
@@ -118,7 +129,7 @@ void gate_course_update_us2(Moby *self)
     hero_dot = FastVecDot(g_gate_first + 0xC0, &from_hero);
     camera_dot = FastVecDot(g_gate_first + 0xC0, &from_camera);
     if ((hero_dot != g_gate_best_player_dot && hero_dot > 0) || (camera_dot != g_gate_best_view_dot && camera_dot > 0)) {
-        path = g_gate_l10_path_table[*(int *)(state + 0x20)];
+        path = g_gate_l10_path_table[state->unk_20];
         if (fast_vec_dist(&camera, g_gate_first + 0x10) <= 1.25f || fast_vec_dist(hero + 0x10, g_gate_first + 0x10) <= 1.25f) {
             snd_play_from_class_bank(15, 0, self, 0xFBF); hero_add_clamped_stat(0.5f);
         } else { hero_add_clamped_stat(-0.75f); g_gate_frame_counter++; }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/wave_line_draw.h"
 
 extern float g_wave_line_scroll_step __attribute__((sda));
 extern int g_wave_ribbon_first_color __attribute__((sda));
@@ -12,15 +13,15 @@ extern void wave_line_draw_ribbon(char *, int, int, int, int);
 /* Scrolls the wave line texture and draws its two ribbons. */
 void wave_line_draw_effect(Moby *object)
 {
-    char *state = object->pvars;
-    float scroll = *(float *)(state + 0x14) - g_wave_line_scroll_step;
+    WaveLineDrawVars *state = object->pvars;
+    float scroll = state->scroll - g_wave_line_scroll_step;
 
-    *(float *)(state + 0x14) = scroll;
+    state->scroll = scroll;
     if (scroll <= -8.0f) {
-        *(float *)(state + 0x14) = scroll + 8.0f;
+        state->scroll = scroll + 8.0f;
     }
     VU1_addGSregister(0x47, 0x51001ULL);
 
-    wave_line_draw_ribbon(object, *(int *)(state + 0), g_wave_ribbon_first_color, g_wave_ribbon_first_alpha, 10);
-    wave_line_draw_ribbon(object, *(int *)(state + 4), g_wave_ribbon_second_color, g_wave_ribbon_second_alpha, 20);
+    wave_line_draw_ribbon(object, state->points_00, g_wave_ribbon_first_color, g_wave_ribbon_first_alpha, 10);
+    wave_line_draw_ribbon(object, state->points_04, g_wave_ribbon_second_color, g_wave_ribbon_second_alpha, 20);
 }

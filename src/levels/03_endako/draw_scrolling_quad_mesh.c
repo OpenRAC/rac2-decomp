@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawScrollingQuadMeshVars {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ f32 unk_74;
+} DrawScrollingQuadMeshVars;
+
 /* The level's copies of three boot routines: the texture word of a texture id, a vector
  * scaled into the packet, and the packet's submission. */
 extern u64 GetEffectTextureDescriptor(s32 texture);
@@ -39,7 +45,7 @@ typedef struct {
  * through the entity's matrix. */
 void DrawScrollingQuadMesh(Moby *moby) {
     DrawPacket packet;
-    u8 *vars = moby->pvars;
+    DrawScrollingQuadMeshVars *vars = moby->pvars;
     f32 *u_base, *v_base;
     s32 i, j;
     s32 *color_base;
@@ -60,8 +66,8 @@ void DrawScrollingQuadMesh(Moby *moby) {
     packet.matrix[3][2] = moby->position[2];
     packet.matrix[3][3] = 1;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = g_help_effect_color;
-    *(f32 *)(vars + 0x74) -= 0.00045f;
-    if (*(f32 *)(vars + 0x74) <= -8.0f) *(f32 *)(vars + 0x74) += 8.0f;
+    vars->unk_74 -= 0.00045f;
+    if (vars->unk_74 <= -8.0f) vars->unk_74 += 8.0f;
     u_base = &packet.uv[0][0];
     v_base = u_base + 1;
     for (i = 0; i < 36; i++) g_fx_vertex_table[i][2] = 0;
@@ -79,7 +85,7 @@ void DrawScrollingQuadMesh(Moby *moby) {
             s32 uv_index = *uv_indices;
             s32 color_index = indices[2];
             FastVecScale(position_out, g_fx_vertex_table[*indices], g_vec_scale_factor);
-            *u_out = g_fx_uv_table[uv_index][0] + *(f32 *)(vars + 0x74);
+            *u_out = g_fx_uv_table[uv_index][0] + vars->unk_74;
             *v_out = g_fx_uv_table[uv_index][1];
             *color_out = g_fx_color_table[color_index];
             indices += 3;

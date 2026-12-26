@@ -3,11 +3,11 @@
    func_L01_0031AB20 becomes func_PAL_L01_0031C9C0, func_0032C700 becomes func_PAL_L00_003FB330
    and func_L02_003D02F0 becomes func_PAL_L02_003D4340. */
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
 extern int g_arena_l02_active_flag NOT_SDA;
 extern char *g_hit_l02_result NOT_SDA;
-extern char g_hero_state[] NOT_SDA;
 typedef struct { float amount; int unk4; int time; int phase; char pad[0x10]; } ShakeSlot;
 typedef struct { char pad[0x160]; ShakeSlot slot[2]; } Shake;
 extern Shake g_camera_l02_state;
@@ -46,14 +46,14 @@ void UpdateCountdownExplosive_pal(char *self) {
     case 1:
         pushable_moby_update_pal(self, state + 0x50, -1, 0.5f, 0.5f, 0.1f);
         if (g_actor_stop_flag) { g_actor_stop_flag = 0; moby_set_state((u8 *)self, 5, -1); break; }
-        if (*(char **)(g_hero_state + 0x5C0) != self) break;
+        if (g_hero.lock_moby != self) break;
         g_moby_link_id = 0xFFFF; moby_set_state((u8 *)self, 2, -1);
         *(int *)(state + 0xD4) = FloatToInt((*(float *)(state + 0xC0) * 300.0f + 2.0f) * 0.16666667f);
         break;
     case 2:
         if (flag_set_first_pending((u8 *)self)) *(int *)(state + 0xDC) = 0;
         pushable_moby_update_pal(self, state + 0x50, -1, 0.5f, 0.5f, 0.1f);
-        if (*(int *)(state + 0xC4) != -1 && *(char **)(g_hero_state + 0x5C0) == self) grab_target_update_highlight_pal(self);
+        if (*(int *)(state + 0xC4) != -1 && g_hero.lock_moby == self) grab_target_update_highlight_pal(self);
         timer = *(int *)(state + 0xD4);
         if (timer % 50 == 8 || (timer < 100 && timer % 25 == 8)) snd_play_from_class_bank(1, 0, self, 0x1F9);
         if (fast_dec_word_timer((int *)(state + 0xD4))) { moby_set_state((u8 *)self, 5, -1); break; }

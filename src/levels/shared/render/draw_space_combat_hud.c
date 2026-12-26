@@ -8,11 +8,11 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern u8 * g_hud_l22_sprite_base MACRO_ADDR;
 extern int g_hud_label_mode MACRO_ADDR;
 extern float g_hud_l22_scale MACRO_ADDR;
-extern int g_ship_progress_count NOT_SDA;
 extern int g_space_ship_max_health MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR;
 typedef struct HudCounters {
@@ -171,7 +171,7 @@ int DrawSpaceCombatHud(void) {
     hud_draw_sprite_gradient(sprite, g_space_hud_gauge_icon_b_x, label_y(sprite, (float)g_space_hud_gauge_icon_b_y, g_hud_l22_scale, 0.5f, 1), g_space_hud_gauge_icon_b_width, g_space_hud_gauge_icon_b_height, g_hud_sprite_gradient); }
 
     {
-        float ratio = (float)g_ship_progress_count / (float)*(short *)(pvars + 0x324);
+        float ratio = (float)g_hero.vehicle_hud_time / (float)*(short *)(pvars + 0x324);
         int x, width;
         gradient_colors.d[0] = g_space_hud_progress_bar_color;
         width = g_space_hud_bar_width;

@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -17,7 +18,6 @@ typedef struct {
     int filter_count;
 } Root;
 
-extern Root g_hero_state;
 extern int g_transform_history_filter_target __attribute__((sda));
 extern void copy_matrix3x4(void *, void *);
 extern void mat_normalize_columns(void *);
@@ -36,46 +36,46 @@ void FilterTransformHistory(char *object, void *matrix, int smooth)
     int i, j, sample_count, rejected, accepted;
     Row *cursor;
     float largest_score;
-    int write_index = g_hero_state.history_index;
+    int write_index = ((Root *)&g_hero)->history_index;
 
     {
-        Row *history = g_hero_state.history[0];
+        Row *history = ((Row *)((char *)&g_hero + 0x1530));
         copy_matrix3x4(history + write_index * 3, matrix);
-        mat_normalize_columns(history + g_hero_state.history_index * 3);
+        mat_normalize_columns(history + *(int *)((char *)&g_hero + 0x23CC) * 3);
     }
-    g_hero_state.history_index = (g_hero_state.history_index + 1) % 16;
-    g_hero_state.history_count++;
-    if (g_hero_state.history_count > 16)
-        g_hero_state.history_count = 16;
+    *(int *)((char *)&g_hero + 0x23CC) = (*(int *)((char *)&g_hero + 0x23CC) + 1) % 16;
+    (*(int *)((char *)&g_hero + 0x23D0))++;
+    if (*(int *)((char *)&g_hero + 0x23D0) > 16)
+        *(int *)((char *)&g_hero + 0x23D0) = 16;
     if (!smooth)
         return;
     for (cursor = sum, j = 2; j >= 0; j--, cursor++)
         vec_clear_128(cursor);
-    if (g_hero_state.moveState == 2)
+    if (g_hero.state.current == HERO_STATE_RUN)
         g_transform_history_filter_target = 5;
     else
         g_transform_history_filter_target = 11;
-    if (g_hero_state.filter_count < g_transform_history_filter_target)
-        g_hero_state.filter_count++;
-    else if (g_hero_state.filter_count > g_transform_history_filter_target)
-        g_hero_state.filter_count--;
-    sample_count = g_hero_state.filter_count;
+    if (((Root *)&g_hero)->filter_count < g_transform_history_filter_target)
+        (*(int *)((char *)&g_hero + 0x23D4))++;
+    else if (*(int *)((char *)&g_hero + 0x23D4) > g_transform_history_filter_target)
+        (*(int *)((char *)&g_hero + 0x23D4))--;
+    sample_count = ((Root *)&g_hero)->filter_count;
     if (sample_count < 2)
         sample_count = 2;
-    if (g_hero_state.f22b8 && g_hero_state.f1d8 < 10) {
+    if (g_hero.item_anim_active && g_hero.item_anim_frames < 10) {
         if (sample_count > 3)
             sample_count = 3;
     }
-    if (g_hero_state.history_count < sample_count)
+    if (((Root *)&g_hero)->history_count < sample_count)
         return;
     rejected = 0;
     for (i = 0; i < sample_count; i++) {
-        int sample_a = (g_hero_state.history_index + 15 - i) % 16;
+        int sample_a = (((Root *)&g_hero)->history_index + 15 - i) % 16;
         for (j = 0; j < sample_count; j++) {
             if (i != j) {
-                int sample_b = (g_hero_state.history_index + 15 - j) % 16;
-                difference_totals[i] += mat_measure_difference(g_hero_state.history[0] + sample_a * 3,
-                                              g_hero_state.history[0] + sample_b * 3);
+                int sample_b = (((Root *)&g_hero)->history_index + 15 - j) % 16;
+                difference_totals[i] += mat_measure_difference(((Row *)((char *)&g_hero + 0x1530)) + sample_a * 3,
+                                              ((Row *)((char *)&g_hero + 0x1530)) + sample_b * 3);
             }
         }
     }
@@ -94,9 +94,9 @@ void FilterTransformHistory(char *object, void *matrix, int smooth)
             continue;
         accepted++;
         {
-            int sample = (g_hero_state.history_index + 15 - i) % 16;
+            int sample = (((Root *)&g_hero)->history_index + 15 - i) % 16;
             {
-                Row *row = g_hero_state.history[0] + sample * 3;
+                Row *row = ((Row *)((char *)&g_hero + 0x1530)) + sample * 3;
                 Row *out;
                 for (out = sum, j = 2; j >= 0; out++, j--, row++)
                     FastVecAdd(out, out, row);

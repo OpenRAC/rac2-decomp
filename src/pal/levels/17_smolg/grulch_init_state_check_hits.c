@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern int FloatToInt(f32);
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 extern f32 g_effect_spawner_seconds __attribute__((sda));
@@ -13,9 +14,6 @@ extern s32 g_hit_burst_piece_table_b __attribute__((sda));
 extern s32 g_hit_burst_piece_table_a __attribute__((sda));
 extern char *g_moby_l17_pool __attribute__((sda));
 typedef int Quad __attribute__((mode(TI)));
-#define I(vars,o) (*(int *)((u8 *)(vars)+(o)))
-#define H(vars,o) (*(short *)((u8 *)(vars)+(o)))
-#define F(vars,o) (*(float *)((u8 *)(vars)+(o)))
 typedef struct {
     s32 i00;
     f32 f04;
@@ -103,7 +101,6 @@ extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
 extern u8 g_tether_origin_pos[];
 extern char g_str_returned_null[];
-extern u8 *g_hero_moby NOT_SDA;
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void MoveCtl_Init(void *);
 extern int math_random_int_range(int, int);
@@ -127,7 +124,7 @@ extern s32 IsPointInCuboid(void *, s32);
 extern s32 PlayMobySound(s32, s32, void *);
 
 /* Sets the state record up on the first update (the tuning block in field order), then
-   handles damage and keeps a target, falling back to D_0018C0B0 when the record has none. */
+   handles damage and keeps a target, falling back to *(u8 * *)g_hero.moby when the record has none. */
 void grulch_init_state_check_hits_pal(Moby *obj)
 {
     L17Vars *vars = obj->pvars;
@@ -138,15 +135,15 @@ void grulch_init_state_check_hits_pal(Moby *obj)
     obj->alpha = 128;
     if (obj->state == 0) {
         float ground = coll_probe_ground_height_below(obj->position, 0, 0.5f);
-        float radius = F(obj->pclass, 0x24);
+        float radius = *(float *)((u8 *)obj->pclass + 0x24);
 
-        F(obj, 0x18) = ground;
-        F(obj, 0x2C) = radius;
+        obj->position[2] = ground;
+        obj->scale = radius;
         qzero_nc(obj->rot);
         if (vars->i428 != -1) {
-            F(obj, 0x18) = F((u8 *)g_moby_l17_pool + vars->i428 * 256, 0x18) + 1.4f;
-            H(obj, 0x34) |= 0x41;
-            I(obj, 0x98) = 0;
+            obj->position[2] = *(float *)((u8 *)((u8 *)g_moby_l17_pool + vars->i428 * 256) + 0x18) + 1.4f;
+            obj->flags |= 0x41;
+            obj->collision = 0;
         }
         vars->i420 = 0;
         vars->i424 = 0;
@@ -187,7 +184,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
         vars->h400 = math_random_int_range(100, 583);
         vars->i41C = 0;
         hero_copy_field_to_moby(obj);
-        vars->f340 = F(obj, 0x2C);
+        vars->f340 = obj->scale;
         vars->f330 = vars->f30;
         vars->b28 = 0;
         vars->i418 = 0;
@@ -219,7 +216,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
     target = vars->target;
     if (!target) {
         STUB_printf(g_str_returned_null);
-        target = g_hero_moby;
+        target = g_hero.moby;
     }
     vars->p408 = target;
 }

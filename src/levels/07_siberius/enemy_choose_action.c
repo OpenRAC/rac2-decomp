@@ -25,6 +25,22 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusEnemyChooseVars {
+    /* 0x00 */ u8 pad_00[0x180];
+    /* 0x180 */ s32 unk_180;
+    /* 0x184 */ u8 pad_184[0x298];
+    /* 0x41C */ s32 unk_41C;
+    /* 0x420 */ s32 unk_420;
+    /* 0x424 */ u8 pad_424[0x14];
+    /* 0x438 */ s32 unk_438;
+    /* 0x43C */ u8 pad_43C[0x8];
+    /* 0x444 */ s32 handler_a;
+    /* 0x448 */ s32 handler_b;
+    /* 0x44C */ u8 pad_44C[0xC];
+    /* 0x458 */ s32 unk_458;
+} SiberiusEnemyChooseVars;
+
 extern s32 ref_L07_003F8908_00(s32 a0);
 extern s32 ref_L07_003F8908_01(s32 a0, s32 a1);
 extern void ref_L07_003F8908_02(void *a0, s32 a1, s32 a2);
@@ -39,7 +55,7 @@ extern s32 g_boss_l07_bomb_attack_timer_frames __attribute__((sda));
 /* Picks the enemy's next action from its current phase and a random roll, and sets up the timer and handlers for it. Returns the chosen action number. */
 s32 enemy_choose_action(Moby *moby) {
     s32 one  = 1;
-    u8 *vars ;
+    SiberiusEnemyChooseVars *vars ;
     s32 action ;
     s32 phase ;
     s32 roll;
@@ -49,7 +65,7 @@ s32 enemy_choose_action(Moby *moby) {
     s32 range_max;
 
     vars = moby->pvars;
-    phase = *(s32 *)(vars + 0x420);
+    phase = vars->unk_420;
     action = 7;
     if (phase != one) {
         action = 7;
@@ -71,7 +87,7 @@ s32 enemy_choose_action(Moby *moby) {
     goto dispatch;
 
 state_default:
-    roll = ref_L07_003F8908_00(*(s32 *)(vars + 0x420) + 1);
+    roll = ref_L07_003F8908_00(vars->unk_420 + 1);
     switch (roll) {
     case 0:
         action = 7;
@@ -80,9 +96,9 @@ state_default:
         action = 6;
         break;
     case 2:
-        if (*(s32 *)(vars + 0x458) != 0) {
+        if (vars->unk_458 != 0) {
             action = 8;
-            ref_L07_003F8908_02((void *)(vars + 0x458), 0, 1);
+            ref_L07_003F8908_02(&vars->unk_458, 0, 1);
         } else {
             {
                     s32 mode  = 2;
@@ -116,8 +132,8 @@ switch (action) {
         range_max = 3;
         goto block_35;
     case 8:
-        *(s32 *)(vars + 0x438) = 1;
-        *(s32 *)(vars + 0x41C) = ref_L07_003F8908_03(*(s32 *)(vars + 0x180));
+        vars->unk_438 = 1;
+        vars->unk_41C = ref_L07_003F8908_03(vars->unk_180);
         goto block_36;
     case 9:
         handler_a = g_boss_l07_bomb_attack_delay_frames;
@@ -130,9 +146,9 @@ switch (action) {
     }
 
 block_35:
-    *(s32 *)(vars + 0x444) = handler_a;
-    *(s32 *)(vars + 0x448) = handler_b;
-    *(s32 *)(vars + 0x438) = ref_L07_003F8908_01(range_min, range_max);
+    vars->handler_a = handler_a;
+    vars->handler_b = handler_b;
+    vars->unk_438 = ref_L07_003F8908_01(range_min, range_max);
 
 block_36:
     return action;

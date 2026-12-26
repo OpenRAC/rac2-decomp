@@ -52,7 +52,7 @@ void UpdateJammingArrayQuadVertices_pal(void) {
         vertex = g_hero_vertex_table[0];
         vec_fast_to_int_helper(child->cur_frame_data + 0x10, rotation);
         quaternion_to_rotation_basis(rotation, matrix);
-        scale = child->scale / *(float *)(child->pclass + 0x24);
+        scale = child->scale / child->pclass->scale;
         count = 3;
         do {
             matrix_mul_vec3(out, vertex, matrix);

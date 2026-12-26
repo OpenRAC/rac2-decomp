@@ -1,24 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef struct {
-    char pad0[0x80];
-    float pos[4];
-    char pad90[0x8];
-    float heading;
-    char pad9c[0x140];
-    short count;
-    char pad1de[0xa1a];
-    char *special;
-    char padbfc[0x854];
-    int flag;
-    char pad1454[0xe3c];
-    char *object;
-    char pad2294[0x8];
-    int mode;
-    char pad22a0[0x1f0];
-    char *target;
-} TargetState;
+#include "structs/hero.h"
 typedef struct {
     char pad[0x114];
     float pitch114;
@@ -27,7 +10,6 @@ typedef struct {
     char gap2[0x274 - 0x1cc];
     float pitch274, yaw278;
 } CameraAngles;
-extern TargetState g_hero_state;
 extern int g_hero_tick_counter;
 extern char *g_target_l00_list[];
 extern CameraAngles g_hero_item_attach_records;
@@ -55,16 +37,16 @@ void UpdateHeroAutoAimAngles_pal(void)
     float distance, angle, score, priority, bestScore, bestPriority;
     float yaw, pitch;
 
-    if (g_hero_state.special)
-        special = g_hero_state.flag == 0;
-    mode = g_hero_state.mode;
+    if (g_hero.unk_BF8)
+        special = (int)g_hero.lock_target == 0;
+    mode = g_hero.state.control_mode;
     if (mode != 1 && mode != 4 && mode != 2 && mode != 7 && mode != 0) {
-        g_hero_state.special = 0;
-        g_hero_state.target = 0;
+        g_hero.unk_BF8 = 0;
+        g_hero.look_target = 0;
         return;
     }
     if (!special) {
-        if ((unsigned char)(g_hero_state.object)[0x43] == 81)
+        if ((unsigned char)(((char *)g_hero.moby))[0x43] == 81)
             return;
         if (g_hero_tick_counter % 7 == 0) {
             bestScore = 100000000.0f;
@@ -75,21 +57,21 @@ void UpdateHeroAutoAimAngles_pal(void)
                 info = moby_get_private_value_0(obj);
                 if (!info)
                     continue;
-                distance = vec_distance_xy(g_hero_state.pos, obj + 0x10);
+                distance = vec_distance_xy((&g_hero.motion), obj + 0x10);
                 if ((unsigned char)info[0x28] < distance)
                     continue;
-                angle = fast_arc_tan(*(float *)(obj + 0x10) - g_hero_state.pos[0],
-                                     *(float *)(obj + 0x14) - g_hero_state.pos[1]);
-                angle = FastDiffRots(angle, g_hero_state.heading);
+                angle = fast_arc_tan(*(float *)(obj + 0x10) - g_hero.motion.pos[0],
+                                     *(float *)(obj + 0x14) - g_hero.motion.pos[1]);
+                angle = FastDiffRots(angle, g_hero.motion.rot[2]);
                 if (angle > 1.9198623895645142f)
                     continue;
-                pitch = vec_distance_xy(obj + 0x10, g_hero_state.pos);
-                pitch = fast_arc_tan(pitch, g_hero_state.pos[2] - *(float *)(obj + 0x18));
+                pitch = vec_distance_xy(obj + 0x10, (&g_hero.motion));
+                pitch = fast_arc_tan(pitch, g_hero.motion.pos[2] - *(float *)(obj + 0x18));
                 pitch = math_fabs(pitch);
                 if (pitch > 1.047197699546814f)
                     continue;
                 score = angle * distance + distance;
-                if (obj == g_hero_state.target) {
+                if (obj == g_hero.look_target) {
                     score -= 1.5f;
                     if (score < 0.0f)
                         score = 0.0f;
@@ -102,22 +84,22 @@ void UpdateHeroAutoAimAngles_pal(void)
                     best = obj;
                 }
             }
-            g_hero_state.target = best;
+            g_hero.look_target = best;
         }
-        if (g_hero_state.target) {
+        if (g_hero.look_target) {
             hero_build_relative_point(0, 0, 1.2f, a, 1);
-            qcopy(b, g_hero_state.target + 0x10);
+            qcopy(b, ((char *)g_hero.look_target) + 0x10);
             hero_apply_mode_transform_reversed(b, b, 0.5f);
             if (CollLine(a, b, 2, 0, 0))
-                g_hero_state.target = 0;
+                g_hero.look_target = 0;
         }
     }
-    if (g_hero_state.target || special) {
+    if (g_hero.look_target || special) {
         char *target, *targetInfo;
 
-        target = g_hero_state.target;
+        target = g_hero.look_target;
         if (special)
-            target = g_hero_state.special;
+            target = g_hero.unk_BF8;
         qcopy(a, target + 0x10);
         targetInfo = moby_get_private_value_0(target);
         if (targetInfo) {
@@ -131,7 +113,7 @@ void UpdateHeroAutoAimAngles_pal(void)
         else
             hero_build_relative_point(0.3f, 0, 0.85f, b, 1);
         yaw = fast_arc_tan(a[0] - b[0], a[1] - b[1]);
-        yaw = fast_subtract_rotations(yaw, g_hero_state.heading);
+        yaw = fast_subtract_rotations(yaw, g_hero.motion.rot[2]);
         pitch = vec_distance_xy(a, b);
         pitch = fast_arc_tan(pitch, b[2] - a[2]);
         if (yaw > 1.0297443866729736f)
@@ -142,7 +124,7 @@ void UpdateHeroAutoAimAngles_pal(void)
             pitch = 0.6108652949333191f;
         if (pitch < -0.4363323450088501f)
             pitch = -0.4363323450088501f;
-        if (g_hero_state.count >= 23) {
+        if (g_hero.invulnerable_frames >= 23) {
             if (yaw > 0.2967059910297394f)
                 yaw = 0.2967059910297394f;
             else if (yaw < -0.2967059910297394f)
@@ -162,5 +144,5 @@ void UpdateHeroAutoAimAngles_pal(void)
             g_hero_item_attach_records.yaw1c8 = g_hero_item_attach_records.yaw278 * 0.55f;
         }
     }
-    g_hero_state.special = 0;
+    g_hero.unk_BF8 = 0;
 }

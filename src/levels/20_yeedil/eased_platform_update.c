@@ -10,13 +10,31 @@
  * and retail keeps the table base and the scaled index across the first copy. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct EasedPlatformVars {
+    /* 0x00 */ u8 pad_00[0x5C];
+    /* 0x5C */ s32 unk_5C;
+    /* 0x60 */ f32 unk_60[4];
+    /* 0x70 */ f32 unk_70[4];
+    /* 0x80 */ s32 unk_80;
+    /* 0x84 */ f32 unk_84;
+    /* 0x88 */ f32 unk_88;
+    /* 0x8C */ s32 unk_8C;
+    /* 0x90 */ u8 unk_90;
+    /* 0x91 */ u8 pad_91[0x1];
+    /* 0x92 */ u8 unk_92;
+    /* 0x93 */ u8 unk_93;
+    /* 0x94 */ s32 unk_94;
+    /* 0x98 */ s32 unk_98;
+} EasedPlatformVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_group_l20_member_table __attribute__((sda));
 extern u8 g_moby_group_flags[][16] __attribute__((nosda));
-extern u32 g_hero_position[] __attribute__((nosda));
 extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags_2;
 typedef struct { u8 pad[0x30]; TI128 pos; u8 pad2[0x30]; TI128 rot; } PathPoint;
 extern PathPoint *g_linked_moby_table;
@@ -36,31 +54,31 @@ extern void FastVecAdd(void *, void *, void *);
 
 /* Moves a platform (moby class 4687) smoothly from its start to the end of a path once it is triggered, then removes it. */
 void eased_platform_update(Moby *moby) {
-    char *state = moby->pvars;
+    EasedPlatformVars *state = moby->pvars;
     TI128 start_pos, start_rot, offset;
 
     qcopy(&start_pos, moby->position);
     qcopy(&start_rot, moby->rot);
     switch (moby->state) {
     case 0:
-        if (*(int *)(state + 0x80) == -1) {
-            moby->flags |= 2;
+        if (state->unk_80 == -1) {
+            moby->flags |= MOBY_NO_UPDATE;
             moby_set_state(moby, 4, -1);
             return;
         }
-        *(float *)(state + 0x88) = 0.0f;
-        *(int *)(state + 0x5C) |= 1;
-        qcopy(state + 0x60, moby->position);
-        qcopy(state + 0x70, moby->rot);
-        moby->flags |= 0x100;
-        if (g_collected_l20_flags_2.collected[*(int *)(state + 0x8C)] != 0
-            || (moby->mission != 0xFF && *(u8 *)(state + 0x92) != 0
+        state->unk_88 = 0.0f;
+        state->unk_5C |= 1;
+        qcopy(state->unk_60, moby->position);
+        qcopy(state->unk_70, moby->rot);
+        moby->flags |= MOBY_OWN_MATRIX;
+        if (g_collected_l20_flags_2.collected[state->unk_8C] != 0
+            || (moby->mission != MISSION_NONE && state->unk_92 != 0
                 && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
-            || (*(int *)(state + 0x98) != -1
-                && coll_point_inside_region(g_hero_position, *(int *)(state + 0x98)) != 0)) {
+            || (state->unk_98 != -1
+                && coll_point_inside_region(((u32 *)&g_hero.motion), state->unk_98) != 0)) {
             /* Already triggered: snap to the end of the path. */
-            qcopy_nc(moby->position, &g_linked_moby_table[*(int *)(state + 0x80)].pos);
-            qcopy_nc(moby->rot, &g_linked_moby_table[*(int *)(state + 0x80)].rot);
+            qcopy_nc(moby->position, &g_linked_moby_table[state->unk_80].pos);
+            qcopy_nc(moby->rot, &g_linked_moby_table[state->unk_80].rot);
             DeleteMoby(moby);
             return;
         }
@@ -68,17 +86,17 @@ void eased_platform_update(Moby *moby) {
         break;
     case 1:
         if (moby->unk_BC != 0 || flag_is_third_pending_set(moby) != 0
-            || *(int *)(state + 0x8C) == -1
-            || g_group_l20_member_table[(*(int *)(state + 0x8C) << 8) + 0x20] == 0xFE
-            || g_group_l20_member_table[(*(int *)(state + 0x8C) << 8) + 0x20] == 0xFD
-            || (moby->mission != 0xFF && *(u8 *)(state + 0x92) != 0
+            || state->unk_8C == -1
+            || g_group_l20_member_table[(state->unk_8C << 8) + 0x20] == 0xFE
+            || g_group_l20_member_table[(state->unk_8C << 8) + 0x20] == 0xFD
+            || (moby->mission != MISSION_NONE && state->unk_92 != 0
                 && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
-            || (*(int *)(state + 0x98) != -1
-                && coll_point_inside_region(g_hero_position, *(int *)(state + 0x98)) != 0)) {
-            if (*(int *)(state + 0x94) != -1) {
-                g_group_l20_member_table[(*(int *)(state + 0x94) << 8) + 0xBC] = 1;
+            || (state->unk_98 != -1
+                && coll_point_inside_region(((u32 *)&g_hero.motion), state->unk_98) != 0)) {
+            if (state->unk_94 != -1) {
+                g_group_l20_member_table[(state->unk_94 << 8) + 0xBC] = 1;
             }
-            if (*(u8 *)(state + 0x93) != 0) {
+            if (state->unk_93 != 0) {
                 moby_mark_table_entry_flagged(moby->mission);
             }
             moby_set_state(moby, 2, -1);
@@ -87,25 +105,25 @@ void eased_platform_update(Moby *moby) {
     case 2: {
         float t, ease;
 
-        *(float *)(state + 0x88) += 1.0f / *(float *)(state + 0x84);
-        if (*(float *)(state + 0x88) > 1.0f) {
-            *(float *)(state + 0x88) = 1.0f;
+        state->unk_88 += 1.0f / state->unk_84;
+        if (state->unk_88 > 1.0f) {
+            state->unk_88 = 1.0f;
         }
-        t = *(float *)(state + 0x88);
+        t = state->unk_88;
         ease = (1.0f - FastCos(t * 3.1415927f)) * 0.5f;
         vec_scale_to_length(moby->rot_rows[2], moby->rot_rows[2], 1.0f - ease);
-        FastVecSub(&offset, &g_linked_moby_table[*(int *)(state + 0x80)].pos, state + 0x60);
+        FastVecSub(&offset, &g_linked_moby_table[state->unk_80].pos, state->unk_60);
         FastVecScale(&offset, &offset, ease);
-        FastVecAdd(moby->position, state + 0x60, &offset);
-        if (*(float *)(state + 0x88) >= 1.0f) {
+        FastVecAdd(moby->position, state->unk_60, &offset);
+        if (state->unk_88 >= 1.0f) {
             moby_set_state(moby, 3, -1);
         }
         break;
     }
     case 3:
-        if (*(int *)(state + 0x94) == -1
-            || g_group_l20_member_table[(*(int *)(state + 0x94) << 8) + 0xBC] == 0) {
-            if (*(u8 *)(state + 0x90) != 0) {
+        if (state->unk_94 == -1
+            || g_group_l20_member_table[(state->unk_94 << 8) + 0xBC] == 0) {
+            if (state->unk_90 != 0) {
                 hero_exit_vehicle_mode(0);
             }
             DeleteMoby(moby);
@@ -115,6 +133,6 @@ void eased_platform_update(Moby *moby) {
     }
     if (moby->state < 3) {
         FastVecSub(&offset, moby->position, &start_pos);
-        mat_combine_and_store(state + 0x20, &offset, &start_rot, moby->rot);
+        mat_combine_and_store((char *)state + 0x20, &offset, &start_rot, moby->rot);
     }
 }

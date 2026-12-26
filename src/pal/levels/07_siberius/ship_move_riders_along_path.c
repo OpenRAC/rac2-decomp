@@ -6,6 +6,18 @@
  * player-mode test (bnel where retail has bne, docs/build/compiler-notes.md). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusSiberiusShipVars {
+    /* 0x00 */ u8 pad_00[0x90];
+    /* 0x90 */ s32 pathid;
+    /* 0x94 */ u8 pad_94[0x88];
+    /* 0x11C */ f32 unk_11C;
+    /* 0x120 */ u8 pad_120[0x8C];
+    /* 0x1AC */ s32 sound;
+} SiberiusSiberiusShipVars;
+
 extern f32 ApproachValue(void *,f32,f32);
 extern s32 PlayMobySound(s32,s32,void *);
 extern void path_sample_position(void *,s32,void *,void *,s32,f32);
@@ -30,8 +42,6 @@ extern u8 g_hero_position_block[];
 extern f32 g_ship_rider_height_step __attribute__((sda));
 extern f32 g_ship_rider_turn_step __attribute__((sda));
 extern f32 g_ship_rider_bend __attribute__((sda));
-typedef struct {u8 pad[0x80];f32 pos[4];u8 rest[0x31c-0x90];f32 health;u8 pad320[0x33c-0x320];s32 mode;u8 pad340[0x3a0-0x340];u8 *object;} Player;
-extern Player g_hero_state;
 typedef struct {u8 pad[0xe0];f32 pathpos[5];u8 *objects[5];u8 pad108[0x1a0-0x108];f32 target;f32 speed;} State;
 /* Moves the five path riders along their path every frame and updates their sounds and effects. Also handles the player standing on one of them (PAL: 50 Hz timings). */
 void ship_move_riders_along_path_pal(Moby *moby)
@@ -41,18 +51,19 @@ void ship_move_riders_along_path_pal(Moby *moby)
  f32 step,target,speed,bend;
  Moby *child;
  u8 *child_vars;
- u8 *vars=moby->pvars,*sound_slot;
- s32 path_id=*(s32 *)(vars+0x90);
+ SiberiusSiberiusShipVars *vars=moby->pvars;
+ u8 *sound_slot;
+ s32 path_id=vars->pathid;
  s32 *path;
  State *ship_state=(State *)vars;
  g_snowfall_target_moby=0;
  path=g_path_l07_table[path_id];
  target=ship_state->target;
  speed=ship_state->speed;
- ApproachValue(vars+0x11c,target,speed);
- sound_slot=g_sound_state+*(s32 *)(vars+0x1ac)*0x70;
- if(*(u8 **)(sound_slot+0x88)!=moby || !sound_slot[0x74]) *(s32 *)(vars+0x1ac)=PlayMobySound(2,12,moby);
- sound_id=*(s32 *)(vars+0x1ac);
+ ApproachValue(&vars->unk_11C,target,speed);
+ sound_slot=g_sound_state+vars->sound*0x70;
+ if(*(u8 **)(sound_slot+0x88)!=moby || !sound_slot[0x74]) vars->sound=PlayMobySound(2,12,moby);
+ sound_id=vars->sound;
  if(sound_id!=-1) qcopy(g_ship_sound_table+sound_id*0x70,g_hero_position_block);
  {
  s32 i;
@@ -66,13 +77,13 @@ void ship_move_riders_along_path_pal(Moby *moby)
   child->position[2]+=g_ship_rider_height_step;
   path_compute_heading_and_tilt(path,ship_state->pathpos[i],child->rot,bend);
   func_002A0F48(child);
-  ship_state->pathpos[i]+=*(f32 *)(vars+0x11c);
+  ship_state->pathpos[i]+=vars->unk_11C;
   if(ship_state->pathpos[i]>=(f32)path[0]) ship_state->pathpos[i]-=(f32)path[0];
   step=g_ship_rider_turn_step*0.0003490659f;
   for(wheel=0;wheel<8;wheel++) *(f32 *)(child_vars+0x15b4+wheel*0x20)=FastAddRotations(*(f32 *)(child_vars+0x15b4+wheel*0x20),step);
   FastVecSub(delta,child->position,old_position);
   mat_combine_and_store(child_vars+0x20,delta,old_rotation,child->rot);
-  if(g_hero_state.object==child || (*(u8 **)(child_vars+0x108) && g_hero_state.object==*(u8 **)(child_vars+0x108)) || (*(u8 **)(child_vars+0x10c) && g_hero_state.object==*(u8 **)(child_vars+0x10c))) {
+  if(g_hero.platform_moby==child || (*(u8 **)(child_vars+0x108) && g_hero.platform_moby==*(u8 **)(child_vars+0x108)) || (*(u8 **)(child_vars+0x10c) && g_hero.platform_moby==*(u8 **)(child_vars+0x10c))) {
    g_snowfall_target_moby=child;
    snow_emitter_update_effect(ship_state->pathpos[i]);
   }
@@ -82,11 +93,11 @@ void ship_move_riders_along_path_pal(Moby *moby)
   moby_build_matrix(child);
   if(child->oclass==0x11d9 || child->oclass==0x11db) ship_update_attached_parts_pal(child);
   if(g_snowfall_target_moby) {
-   FastVecSub(relative,g_hero_state.pos,g_snowfall_target_moby+0x10);
+   FastVecSub(relative,(&g_hero.motion),g_snowfall_target_moby+0x10);
    vec_transform_by_object_or_given(g_snowfall_target_moby,relative,relative,0);
-   if(relative[2]<-3.0f && g_hero_state.mode==0) hero_record_play_counters_pal();
+   if(relative[2]<-3.0f && (s32)g_hero.ground_moby==0) hero_record_play_counters_pal();
   }
-  if(g_hero_state.mode==0 && g_hero_state.health<1.0f) hero_record_play_counters_pal();
+  if((s32)g_hero.ground_moby==0 && g_hero.ground_distance<1.0f) hero_record_play_counters_pal();
  }
 }
 }

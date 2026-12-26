@@ -31,7 +31,7 @@ void DrawScrollingTileBands(Moby *actor) {
     geometry = g_slot_strip_geometry;
     state = actor->pvars;
     flip = 0.0f;
-    if (actor->flags & 0x8000) flip = 1.0f;
+    if (actor->flags & MOBY_MIRRORED) flip = 1.0f;
     packet.tex0[0] = flip;
     packet.tex0[1] = 0.0f;
     packet.tex0[2] = 1.0f - flip;

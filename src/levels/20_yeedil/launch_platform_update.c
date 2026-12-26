@@ -7,6 +7,7 @@
    expands to an adjacent lui/addiu, after the other argument moves as in retail (with a
    split address the lui is scheduled first). */
 #include "common.h"
+#include "structs/hero.h"
 
 extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength(void *, void *);
@@ -43,7 +44,6 @@ extern int g_launch_platform_spawn_min __attribute__((sda));
 extern int g_launch_platform_spawn_max __attribute__((sda));
 extern float g_launch_platform_spawn_offset[4] __attribute__((sda));
 extern float g_launch_platform_direction[4] __attribute__((sda));
-extern u8 g_hero_position[];
 extern u8 g_effect_color_table[] MACRO_ADDR;
 
 typedef struct {
@@ -121,15 +121,15 @@ void launch_platform_update(PlatformObject *self) {
         break;
     case 1:
         if (math_random_int_below(2) == 0 && s->startId != -1) {
-            if (IsPointInCuboid(g_hero_position, s->stopId)) {
+            if (IsPointInCuboid(&g_hero.motion, s->stopId)) {
                 moby_set_state(self, 3, -1);
-            } else if (IsPointInCuboid(g_hero_position, s->startId)) {
+            } else if (IsPointInCuboid(&g_hero.motion, s->startId)) {
                 moby_set_state(self, 2, -1);
             }
         }
         break;
     case 2:
-        if (math_random_int_below(2) == 0 && IsPointInCuboid(g_hero_position, s->stopId)) {
+        if (math_random_int_below(2) == 0 && IsPointInCuboid(&g_hero.motion, s->stopId)) {
             moby_set_state(self, 3, -1);
             if (s->sound != -1) {
                 u8 *slot = g_sound_state + s->sound * 0x70;

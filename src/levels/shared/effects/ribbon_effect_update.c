@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 extern char g_str_ribbon_error_a[], g_str_ribbon_error_b[];
@@ -8,7 +9,6 @@ typedef struct {
 } Sequence;
 extern Sequence g_ribbon_sequence;
 extern int g_current_map_index;
-extern u8 g_screen_mode_flag NOT_SDA;
 extern float g_ribbon_duration __attribute__((sda));
 extern char g_hero_l06_position[];
 typedef struct {
@@ -79,7 +79,7 @@ void ribbon_effect_update(Moby *obj) {
     case 0: {
         int i, j, k;
         float sphere_radius;
-        if (g_current_map_index == 10 && g_screen_mode_flag == 1) {
+        if (g_current_map_index == 10 &&g_hero.vehicle_mode == HERO_AS_CLANK) {
             DeleteMoby(obj);
             break;
         }
@@ -161,7 +161,7 @@ void ribbon_effect_update_variant(Moby *obj) {
     case 0: {
         int i, j, k;
         float sphere_radius;
-        if (g_current_map_index == 10 && g_screen_mode_flag == 1) {
+        if (g_current_map_index == 10 &&g_hero.vehicle_mode == HERO_AS_CLANK) {
             DeleteMoby(obj);
             break;
         }

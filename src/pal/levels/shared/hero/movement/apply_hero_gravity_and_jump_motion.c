@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_002B6488, the PAL copy of func_L00_002B6560: the same C, where scale p- becomes entries[p->index].duration. */
 #include "common.h"
+#include "structs/hero.h"
 
 extern int hero_slot_item_id(int);
 extern void hero_apply_mode_transform(void *, void *, float);
@@ -18,9 +19,7 @@ extern int CollLine(void *, void *, int, int, int);
 
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern char g_sound_state[];
-extern char g_hero_state[];
 extern int g_pad_pressed_flags[];
-extern char g_hero_position[];
 
 typedef struct {
     float initial, acceleration;
@@ -42,7 +41,7 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
     int near, clear;
 
     {
-        char *g = (char *)&g_hero_state;
+        char *g = (char *)&g_hero;
         int state = *(int *)(g + 0x2294), age;
 
         if (!((state == 27 && *(int *)(g + 0x1B8) < 8) ||
@@ -66,7 +65,7 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
         }
     }
     {
-        char *g = (char *)&g_hero_state;
+        char *g = (char *)&g_hero;
 
         if (*(int *)(g + 0x2294) == 14) {
             speed = 0.14000002f;
@@ -74,7 +73,7 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
             if (g_item_owned_flags[2] && *(short *)(g + 0x24FC) == 0)
                 near = hero_slot_item_id(3) == 3;
             {
-                char *position = g_hero_position;
+                char *position = &g_hero.motion;
 
                 FastVecSub(v, position, position + 0x3E0);
                 distance = cam_get_view_space_height(v);
@@ -96,9 +95,9 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
                             }
                         }
                         {
-                            char *h = (char *)g_hero_state;
+                            Hero *h = &g_hero;
 
-                            *(int *)(h + 0x243C) = -1;
+                            h->sound_slots[4] = -1;
                         }
                     }
                     hero_build_relative_point(u, 0.0f, 0.0f, 1.0f, 1);
@@ -119,7 +118,7 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
                     speed *= 0.7f;
             }
             if (hero_slot_item_id(3) == 3) {
-                char *g = (char *)g_hero_state;
+                char *g = (char *)&g_hero;
 
                 if (*(short *)(g + 0x24FC) == 0) {
                     if (clear)
@@ -127,7 +126,7 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
                 }
             }
             {
-                char *g = (char *)&g_hero_state;
+                char *g = (char *)&g_hero;
 
                 if (*(int *)(g + 0x1B8) < 7) {
                     len = cam_get_view_space_height(g + 0xF0);
@@ -138,13 +137,13 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
             }
         } else {
             int zero = 0;
-            char *k;
+            Hero *k;
 
             if (*(float *)(g + 0x4B0) == 0.0f && *(float *)(g + 0x4B4) == 0.0f)
                 zero = 1;
             if ((g_pad_pressed_flags[0] & 0x40) || zero ||
-                (k = (char *)g_hero_state, *(int *)(k + 0x2294) == 18)) {
-                char *g = (char *)&g_hero_state;
+                (k = &g_hero, k->state.current == HERO_STATE_WATER_JUMP)) {
+                char *g = (char *)&g_hero;
 
                 if (*(float *)(g + 0x4A8) < *(float *)(g + 0x50C) &&
                     *(int *)(g + 0x1B8) <= *(short *)(g + 0x518)) {
@@ -159,7 +158,7 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
                 }
             }
             {
-                char *g = (char *)&g_hero_state;
+                char *g = (char *)&g_hero;
 
                 if (*(int *)(g + 0x1B8) >= *(short *)(g + 0x4AC) &&
                     *(float *)(g + 0x4B0) > 0.0f) {
@@ -169,7 +168,7 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
                 }
             }
             {
-                char *g = (char *)&g_hero_state;
+                char *g = (char *)&g_hero;
 
                 if (*(unsigned char *)(g + 0x49D) &&
                     *(int *)(g + 0x1B8) >= *(int *)(g + 0x430) &&
@@ -185,8 +184,8 @@ void ApplyHeroGravityAndJumpMotion_pal(void)
                     }
                     if (p->ticks > 0)
                         p->value += p->entries[p->index].acceleration * 0.00040000002f;
-                    cam_offset_point_in_view_space((char *)&g_hero_state + 0xF0,
-                                     (char *)&g_hero_state + 0xF0, p->value);
+                    cam_offset_point_in_view_space(g_hero.motion.velocity,
+                                     g_hero.motion.velocity, p->value);
                 }
             }
         }

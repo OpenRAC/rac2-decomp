@@ -75,7 +75,7 @@ void arena_crowd_update(Moby *object) {
         if (FastDiffRots(heading, angle) < g_arena_crowd_facing_tolerance ||
             FastDiffRots(heading, FastAddRotations(angle, 3.1415927f)) < g_arena_crowd_facing_tolerance) {
             if (object->next_seq != 4) anim_start_blended(object, 4, 0, 10);
-        } else if ((object->anim_flags & 2) && object->next_seq != math_random_int_below(2)) {
+        } else if ((object->anim_flags & MOBY_ANIM_ENDED) && object->next_seq != math_random_int_below(2)) {
             animation = math_random_int_below(2);
             anim_start_blended(object, animation, 0, 10);
         }

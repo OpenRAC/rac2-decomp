@@ -73,14 +73,14 @@ end:
         char *state;
         char *pos;
 
-        found->flags = (found->flags & 0xFFBE) | 0x1000;
-        found->collision = *(int *)(found->pclass + 0x10);
+        found->flags = (found->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
+        found->collision = found->pclass->collision;
         anim_start_blended(found, 0, 0, 0xF);
         moby_set_light_color(found, g_turret_light_color);
         if (math_random_int_below(2) != 0) {
-            found->flags |= 0x8000;
+            found->flags |= MOBY_MIRRORED;
         } else {
-            found->flags &= 0x7FFF;
+            found->flags &= ~MOBY_MIRRORED;
         }
         state = found->pvars;
         pos = found->position;

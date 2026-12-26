@@ -2,6 +2,20 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawPulsingGlowSphere2Vars {
+    /* 0x00 */ u8 pad_00[0x30C];
+    /* 0x30C */ f32 unk_30C;
+    /* 0x310 */ u8 pad_310[0x1A4];
+    /* 0x4B4 */ f32 angle_4B4;
+    /* 0x4B8 */ f32 angle_4B8;
+    /* 0x4BC */ f32 angle_4BC;
+    /* 0x4C0 */ f32 jitter;
+    /* 0x4C4 */ u8 pad_4C4[0x180];
+    /* 0x644 */ s32 size;
+    /* 0x648 */ s32 texture;
+} DrawPulsingGlowSphere2Vars;
+
 typedef unsigned int B1202Quad __attribute__((mode(TI)));
 typedef union {
     B1202Quad bits;
@@ -43,7 +57,7 @@ void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
 {
     B1202Packet packet;
     float matrix[4][4] __attribute__((aligned(16)));
-    unsigned char *vars = moby->pvars;
+    DrawPulsingGlowSphere2Vars *vars = moby->pvars;
     float t, offset, lat0, lat1, lon0, lon1, u0, v0, v1, cos0, cos1;
     unsigned int color, a, c;
     int i, j;
@@ -104,23 +118,23 @@ void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
             draw_world_quad(&packet, matrix, 0);
         }
     }
-    *(float *)(vars + 0x4b4) = FastAddRotations(*(float *)(vars + 0x4b4), 0.01f);
-    *(float *)(vars + 0x4b8) = FastAddRotations(*(float *)(vars + 0x4b8), -0.007f);
-    *(float *)(vars + 0x4bc) = FastAddRotations(*(float *)(vars + 0x4bc), 0.007f);
-    *(float *)(vars + 0x4c0) = FastAddRotations(*(float *)(vars + 0x4c0), *(float *)(vars + 0x30c) * 0.1f);
+    vars->angle_4B4 = FastAddRotations(vars->angle_4B4, 0.01f);
+    vars->angle_4B8 = FastAddRotations(vars->angle_4B8, -0.007f);
+    vars->angle_4BC = FastAddRotations(vars->angle_4BC, 0.007f);
+    vars->jitter = FastAddRotations(vars->jitter, vars->unk_30C * 0.1f);
     if (alpha == -1) {
-        gfx_l04_draw_billboard_sprite(moby->position, *(int *)(vars + 0x648), 0x0fc8c8c8, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b4), moby->rot[1]);
-        gfx_l04_draw_billboard_sprite(moby->position, *(int *)(vars + 0x648), 0x0fc8c8c8, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b8), moby->rot[1]);
-        gfx_l04_draw_billboard_sprite(moby->position, 54, 0x28969600, 1, 0.385f, 0.35f, *(float *)(vars + 0x4bc), moby->rot[1]);
+        gfx_l04_draw_billboard_sprite(moby->position, vars->texture, 0x0fc8c8c8, 1, 0.495f, 0.35f, vars->angle_4B4, moby->rot[1]);
+        gfx_l04_draw_billboard_sprite(moby->position, vars->texture, 0x0fc8c8c8, 1, 0.495f, 0.35f, vars->angle_4B8, moby->rot[1]);
+        gfx_l04_draw_billboard_sprite(moby->position, 54, 0x28969600, 1, 0.385f, 0.35f, vars->angle_4BC, moby->rot[1]);
     } else {
         if (alpha < 0) {
             alpha = 0;
         }
         a = (unsigned int)alpha << 24;
         c = a | 0xc8c8c8;
-        gfx_l04_draw_billboard_sprite(moby->position, *(int *)(vars + 0x648), c, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b4), moby->rot[1]);
-        gfx_l04_draw_billboard_sprite(moby->position, *(int *)(vars + 0x648), c, 1, 0.495f, 0.35f, *(float *)(vars + 0x4b8), moby->rot[1]);
-        gfx_l04_draw_billboard_sprite(moby->position, 54, a | 0x969600, 1, 0.385f, 0.35f, *(float *)(vars + 0x4bc), moby->rot[1]);
+        gfx_l04_draw_billboard_sprite(moby->position, vars->texture, c, 1, 0.495f, 0.35f, vars->angle_4B4, moby->rot[1]);
+        gfx_l04_draw_billboard_sprite(moby->position, vars->texture, c, 1, 0.495f, 0.35f, vars->angle_4B8, moby->rot[1]);
+        gfx_l04_draw_billboard_sprite(moby->position, 54, a | 0x969600, 1, 0.385f, 0.35f, vars->angle_4BC, moby->rot[1]);
     }
-    gfx_draw_flash_quad(moby->position, *(int *)(vars + 0x644), 0, 0.32f, 0.5f, *(float *)(vars + 0x4c0), 0.0f, 0.0f);
+    gfx_draw_flash_quad(moby->position, vars->size, 0, 0.32f, 0.5f, vars->jitter, 0.0f, 0.0f);
 }

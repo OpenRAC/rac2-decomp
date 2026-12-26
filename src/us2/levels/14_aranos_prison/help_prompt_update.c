@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_US2_L14_003F64DC, the USA v2.00 copy of func_L14_003F4F98: the same C, where the gadget
    level limit 2 becomes limit = func_00288D58() ? 5 : 2, and the two-armed func_00287FF8 call
@@ -15,7 +16,6 @@ extern int flag_is_byte_set(void);
 extern int menu_seek_chain_entry(int, int);
 extern void gfx_run_screen_update_steps(int);
 
-extern char g_hero_position[];
 extern char g_identity_l14_matrix[] __attribute__((sda));
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
 
@@ -118,7 +118,7 @@ void help_prompt_update_us2(Moby *moby)
     case 1:
         if (flag_set_first_pending(moby))
             vars->count = 0;
-        if (IsPointInCuboid(g_hero_position, vars->zone[0])) {
+        if (IsPointInCuboid(&g_hero.motion, vars->zone[0])) {
             if (!prisonGadgetUpgraded(limit))
                 moby_set_state(moby, 2, -1);
         }
@@ -144,15 +144,15 @@ void help_prompt_update_us2(Moby *moby)
         break;
     }
 
-    if (IsPointInCuboid(g_hero_position, vars->zone[1]) && !(g_help_prompt_flags & 2))
+    if (IsPointInCuboid(&g_hero.motion, vars->zone[1]) && !(g_help_prompt_flags & 2))
         prisonHelpTimed(0xA2C, 131);
-    if (IsPointInCuboid(g_hero_position, vars->zone[2])) {
+    if (IsPointInCuboid(&g_hero.motion, vars->zone[2])) {
         prisonHelp(0xA09, 96);
         g_subtitle_history[97].count = 0xFFFF;
     }
-    if (IsPointInCuboid(g_hero_position, vars->zone[3]) && g_help_l14_prompt_flags[2])
+    if (IsPointInCuboid(&g_hero.motion, vars->zone[3]) && g_help_l14_prompt_flags[2])
         prisonHelp(0xA0A, 97);
-    if (IsPointInCuboid(g_hero_position, vars->hintZone) && !(g_moby_group_flags[vars->row + g_current_map_index * 16] & 0x80) &&
+    if (IsPointInCuboid(&g_hero.motion, vars->hintZone) && !(g_moby_group_flags[vars->row + g_current_map_index * 16] & 0x80) &&
         g_subtitle_history[94].count < 2)
         prisonHelp(0xA07, 94);
     vars->count++;

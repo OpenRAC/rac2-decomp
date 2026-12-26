@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern int g_hero_vehicle_mode;
-extern char *g_target_moby __attribute__((nosda));
 extern float g_pop_target_param_a __attribute__((sda));
 extern float g_pop_target_param_b __attribute__((sda));
 extern int g_frame_l20_counter;
@@ -54,7 +54,7 @@ void pop_target_update_pal(Moby *moby) {
         pushable_moby_update_pal(moby, state->x50, 0.0f, 0.5f, 0.6f, state->xA0);
         break;
     }
-    if (g_target_moby == moby) {
+    if (g_hero.lock_moby == moby) {
         state->xAC = 1;
     }
     if (((g_frame_l20_counter & 0xF) == (((int)moby >> 8) & 0xF)

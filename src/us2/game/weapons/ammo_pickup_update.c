@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef float VecE[4] __attribute__((aligned(16)));
 extern VecE g_coll_hit_point, g_coll_hit_position;
 typedef struct {
@@ -10,7 +11,6 @@ typedef struct {
     u8 pad2294[0x24A4-0x2294]; f32 reach_distance, reach_height;
     u8 pad24AC[0x20]; s32 health;
 } AmmoHero;
-extern AmmoHero g_hero_state;
 typedef struct {
     u8 pad00[0x38]; s16 sound_multiple, sound_single;
     u8 pad3C[0x8E - 0x3C]; u16 max_ammo; u8 pad90[0x50];
@@ -18,7 +18,6 @@ typedef struct {
 extern u8 g_weapon_table[];
 extern u8 g_item_slot_to_record[];
 extern s32 g_item_ammo_counts[];
-extern void *g_hero_moby NOT_SDA;
 extern s32 g_game_time[] __attribute__((sda));
 extern s32 g_ammo_pickup_time[] __attribute__((sda));
 extern s32 D_001B24A8_gp SDATA(D_001B24A8);
@@ -88,8 +87,8 @@ void ammo_pickup_update_us2(Moby *object)
         if (EI(state,0x20)>0) break;
         if (FastVecLength(state+0x10) != 0.0f) break;
         eligible=1;
-        if (math_fabs(EF(object,0x18)-g_hero_state.position[2]) > g_hero_state.reach_height) eligible=0;
-        else if (vec_distance_xy(object->position,g_hero_state.position)>g_hero_state.reach_distance) eligible=0;
+        if (math_fabs(EF(object,0x18)-((AmmoHero *)&g_hero)->position[2]) > ((AmmoHero *)&g_hero)->reach_height) eligible=0;
+        else if (vec_distance_xy(object->position,((AmmoHero *)&g_hero)->position)>((AmmoHero *)&g_hero)->reach_distance) eligible=0;
         item=EI(state,8);
         mapping=g_item_slot_to_record;
         counts=g_item_ammo_counts;
@@ -98,7 +97,7 @@ void ammo_pickup_update_us2(Moby *object)
         old=counts[item];
         if (old >= entry->max_ammo) eligible=0;
         if (EF(object,0x18)<EF(state,0x28)-2.0f) eligible=1;
-        if (!g_hero_state.health) eligible=0;
+        if (!((AmmoHero *)&g_hero)->health) eligible=0;
         if (eligible) {
             ref_US2_0030FAC0_00(item,EI(state,0));
             sound_item=EI(state,8);
@@ -121,7 +120,7 @@ void ammo_pickup_update_us2(Moby *object)
             }
         } else {
             if (object->alpha<255) object->alpha++;
-            if (func_002A0558(object,g_hero_state.moby)<=-0.2f) {
+            if (func_002A0558(object,((AmmoHero *)&g_hero)->moby)<=-0.2f) {
                 object->state=3;
                 *(s16 *)(state+6)=60;
             }
@@ -134,11 +133,11 @@ void ammo_pickup_update_us2(Moby *object)
         EF(object,0x18)+=EF(state,0x24);
         speed=FastVecLength(state+0x10);
         ApproachValue(&speed,1.0666667f,0.006666667f);
-        FastVecSub(state+0x10,g_hero_state.pickup_target,object->position);
+        FastVecSub(state+0x10,((AmmoHero *)&g_hero)->pickup_target,object->position);
         if (EF(object,0x2C)==0.0f || FastVecLength(state+0x10)<speed) { DeleteMoby(object); break; }
         vec_scale_to_length(state+0x10,state+0x10,speed);
         FastVecAdd(object->position,object->position,state+0x10);
-        scale=fast_vec_dist(object->position,g_hero_state.pickup_target)/(speed*30.0f+0.01f);
+        scale=fast_vec_dist(object->position,((AmmoHero *)&g_hero)->pickup_target)/(speed*30.0f+0.01f);
         if (scale>1.0f) scale=1.0f;
         else if (scale<0.3f) scale=0.3f;
         ApproachValue(&object->scale,EF(object->pclass,0x24)*scale,EF(object->pclass,0x24)*0.1f);
@@ -156,7 +155,7 @@ void ammo_pickup_update_us2(Moby *object)
         pulse=FloatToInt(wave*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,4.0f);
         object->alpha=FloatToInt(alpha);
-        if (func_002A0558(object,g_hero_moby)>=0.0f) goto reactivate;
+        if (func_002A0558(object,g_hero.moby)>=0.0f) goto reactivate;
         item=EI(state,8);
         mapping=g_item_slot_to_record;
         counts=g_item_ammo_counts;

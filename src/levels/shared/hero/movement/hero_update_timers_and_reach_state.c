@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 typedef struct {
     unsigned char pad_0[0x88];
     float field_88;
@@ -64,9 +65,6 @@ typedef struct {
 extern HeroTimerState g_hero_l01_state_block;
 extern int g_frame_counter_4;
 
-#define BS(p, o) (*(short *)((p)+(o)))
-#define BU(p, o) (*(unsigned short *)((p)+(o)))
-#define BP(p, o) (*(unsigned char **)((p)+(o)))
 
 typedef struct {
     unsigned char pad[0x1A0];
@@ -97,7 +95,8 @@ extern void hero_build_relative_point(void *, int, float, float, float), hero_ap
  * Each frame, advances the hero's timers and counters, pushes nearby objects away,
  * tracks whether the hero stands still, and refreshes the reach distance and height. */
 void hero_update_timers_and_reach_state(void) {
-    unsigned char *moby, *moby_pos, *hero_pos;
+    Moby *moby;
+    unsigned char *moby_pos, *hero_pos;
     float sum[4], delta[4];
     int i, count, history_index, first_index, second_index;
     if (!g_hero_l01_state_block.tilt_disabled) hero_ease_lean_to_upright();
@@ -177,10 +176,10 @@ void hero_update_timers_and_reach_state(void) {
     }
     if (g_hero_l01_state_block.field_224) {
         for (i = 0;(moby = g_target_lists[i]) != 0;i++) {
-            if (moby_is_in_special_class_range(moby) || (moby && BP(moby, 0x24) && BS(BP(moby, 0x24), 0x46) == 22)) {
+            if (moby_is_in_special_class_range(moby) || (moby && moby->pclass && moby->pclass->type == 22)) {
                 if ((g_frame_counter_4&7) == (((int)moby>>8)&7) || !math_random_int_below(4)) {
                     hero_pos = (unsigned char *)&g_hero_l01_state_block+0x80;
-                    moby_pos = moby+0x10;
+                    moby_pos = moby->position;
                     if (fast_vec_dist(hero_pos, moby_pos)<15.37f) {
                         FastVecSub(sum, moby_pos, hero_pos);
                         vec_scale_to_length(sum, sum, 1.7f);
@@ -235,7 +234,7 @@ history_done:
     {
         unsigned char *heldMoby = g_hero_l01_state_block.field_5C0;
         if (heldMoby) {
-            if (!(BU(heldMoby, 0x34)&0x1000) || heldMoby == g_hero_l01_state_block.field_33C) g_hero_l01_state_block.field_5C0 = 0;
+            if (!(*(unsigned short *)(heldMoby + 0x34)&0x1000) || heldMoby == g_hero_l01_state_block.field_33C) g_hero_l01_state_block.field_5C0 = 0;
             if (g_hero_l01_state_block.field_5C0 && g_hero_l01_state_block.field_1248 != 46) g_hero_l01_state_block.field_5C0 = 0;
         }
     }

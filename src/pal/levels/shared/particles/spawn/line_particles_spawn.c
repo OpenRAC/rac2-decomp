@@ -1,11 +1,11 @@
 /* func_PAL_L00_0040FC40, the PAL copy of func_L00_0040B098: the same C, where rename func_002C16C0 becomes func_PAL_002C23B8; wrap life (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 typedef struct { char pad[0x5c]; u8 *texture; } ParticleResources;
 extern ParticleResources g_part_tex_l00_by_type;
-extern char g_hero_state_block[];
 extern s32 FloatToInt(float);
 extern f32 IntToFloat(s32);
 extern void vec_scale_to_length(float *, float *, float);
@@ -20,7 +20,7 @@ extern s32 func_001163B0(void);
 
 /* Lays a line of grey particles from ORIGIN towards the object's position (+0x10), about
    0.4 units apart over the length at +0x18 of the object's state, each with a random spin,
-   size, lifetime and a small velocity against D_0018A0E0. The velocity's scale is computed in
+   size, lifetime and a small velocity against g_hero.gravity_dir. The velocity's scale is computed in
    its own statement, so the vector's address is formed after that call and stays a plain
    stack address there, while the emitter's copy of it is kept in a saved register. */
 void line_particles_spawn_pal(Moby *self, Vector *origin)
@@ -51,7 +51,7 @@ void line_particles_spawn_pal(Moby *self, Vector *origin)
     for (i = 0; i < count; i++) {
         spin = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
         speed = -(math_random_float_range(0.2f, 1.0f) * 0.020000001f);
-        FastVecScale((float *)&velocity, g_hero_state_block, speed);
+        FastVecScale((float *)&velocity, g_hero.gravity_dir, speed);
         life = math_random_int_range(30, 50);
         size = math_random_float_range(200.0f, 1000.0f);
         if (func_001163B0() & 2) {

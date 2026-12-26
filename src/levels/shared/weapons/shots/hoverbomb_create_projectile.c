@@ -21,7 +21,7 @@ char *hoverbomb_create_projectile(char *owner, void *pos, void *vel)
         moby->update_dist = 0xFF;
         moby->parent = owner;
         moby->draw_dist = 0xFF;
-        moby->scale = *(float *)(moby->pclass + 0x24) * g_hoverbomb_scale;
+        moby->scale = moby->pclass->scale * g_hoverbomb_scale;
         *(void (**)(void *))&moby->update = goal_controller_update;
         *(Q128 *)moby->position = *(Q128 *)pos;
         *(Q128 *)vars = *(Q128 *)vel;

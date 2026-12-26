@@ -2,6 +2,25 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RotatedRigVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 moby_group;
+    /* 0x08 */ s32 shrub_group;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ u8 pad_28[0x52];
+    /* 0x7A */ u8 unk_7A;
+    /* 0x7B */ u8 pad_7B[0x2];
+    /* 0x7D */ u8 unk_7D;
+} RotatedRigVars;
+
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
@@ -34,7 +53,7 @@ extern int g_group_release_fade_param_b[] SDATA(D_L19_001B1F00);
 /* Arms the rig object once its data arrives, then, when the level word matches the rig's tag, applies the stored rotations to the object and to every joint record. */
 void rotated_rig_update_pal(Moby *moby)
 {
-    char *rig = moby->pvars;
+    RotatedRigVars *rig = moby->pvars;
     float turn[4] __attribute__((aligned(16)));
     char mat[0x30] __attribute__((aligned(16)));
     char *joint;
@@ -44,35 +63,35 @@ void rotated_rig_update_pal(Moby *moby)
     case 0:
         if (*(long *)rig != -1) {
             { u8 opacity = 0xFF; moby->update_dist = opacity; }
-            BuildObjectAttachmentTransforms(moby, rig + 0x30, 0x32, *(s32 *)(rig + 4), *(s32 *)rig, *(s32 *)(rig + 8), 7, 0);
-            if (*(u8 *)(rig + 0x7A) == 0) {
+            BuildObjectAttachmentTransforms(moby, (char *)rig + 0x30, 0x32, rig->moby_group, *(s32 *)rig, rig->shrub_group, 7, 0);
+            if (rig->unk_7A == 0) {
                 DeleteMoby((u8 *)moby);
             } else {
-                *(u8 *)(rig + 0x7D) = 1;
-                moby->flags |= 0x104;
+                rig->unk_7D = 1;
+                moby->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
                 euler_rotation_basis(moby->rot_rows, moby->rot);
                 moby->state = 1;
             }
         }
         return;
     case 1:
-        if (g_mover_var_index[0] == *(s32 *)(rig + 0xC)) {
-            turn[0] = *(float *)(rig + 0x10) * 0.0003490659f;
-            turn[1] = *(float *)(rig + 0x14) * 0.0003490659f;
-            turn[2] = *(float *)(rig + 0x18) * 0.0003490659f;
+        if (g_mover_var_index[0] == rig->unk_0C) {
+            turn[0] = rig->unk_10 * 0.0003490659f;
+            turn[1] = rig->unk_14 * 0.0003490659f;
+            turn[2] = rig->unk_18 * 0.0003490659f;
             euler_rotation_basis(mat, turn);
             multiply_matrix3x3(moby->rot_rows, moby->rot_rows, mat);
-            joint = rig + 0x30;
+            joint = (char *)rig + 0x30;
             do {
-                turn[0] = *(float *)(rig + 0x1C) * 0.0003490659f;
-                turn[1] = *(float *)(rig + 0x20) * 0.0003490659f;
-                turn[2] = *(float *)(rig + 0x24) * 0.0003490659f;
+                turn[0] = rig->unk_1C * 0.0003490659f;
+                turn[1] = rig->unk_20 * 0.0003490659f;
+                turn[2] = rig->unk_24 * 0.0003490659f;
                 euler_rotation_basis(mat, turn);
                 multiply_matrix3x3(joint, joint, mat);
                 tag = *(u8 *)(joint + 0x4A);
                 joint += 0x50;
             } while (tag != 1);
-            moby_update_attached_transforms(moby, rig + 0x30);
+            moby_update_attached_transforms(moby, (char *)rig + 0x30);
         }
         break;
     }

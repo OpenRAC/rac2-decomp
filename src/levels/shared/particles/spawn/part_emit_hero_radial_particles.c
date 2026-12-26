@@ -15,7 +15,7 @@ typedef struct {
 
 /* KEPT: another linker name for vec_build_spherical_offset, which is part of the object. */
 extern void func_002AF000_1(char *out, float length, float yaw, float pitch);
-extern char g_hero_position[]; /* the position in g_hero_state */
+extern char g_hero_position[]; /* the position in g_hero */
 extern int g_current_map_index __attribute__((sda));
 extern Particle *part_spawn_scaling(void *position, void *velocity, unsigned int color, int end_color, int life,
                                     int size_start, int size_gain, int adds);

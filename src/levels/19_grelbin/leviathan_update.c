@@ -1,22 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/leviathan.h"
 
-#define B(p,o) (*(u8 *)((char *)(p)+(o)))
-#define H(p,o) (*(u16 *)((char *)(p)+(o)))
-#define S(p,o) (*(s16 *)((char *)(p)+(o)))
-#define W(p,o) (*(s32 *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
-typedef struct {
-    char pad0[0x80];
-    float position[4];
-    char pad90[0x40];
-    float savedPosition[4];
-    char padE0[0x21B0];
-    char *target;
-    int mode;
-} GrelbinContext;
-extern char g_hero_state[];
 extern char g_particle_effect_template[] MACRO_ADDR;
 extern char g_hit_position_vec[], g_hero_l19_state_block[];
 extern char g_leviathan_data[];
@@ -46,7 +33,6 @@ extern float vec_distance_xy(void *,void *);
 extern void SetDeathBits(void *,int,int);
 extern void DeleteMoby(void *);
 extern int math_is_value_within_step(void *,float);
-extern char *CreateMoby(int);
 extern void func_002A0F48(void *);
 extern void hero_copy_field_to_moby(void *);
 extern float moby_get_anim_value(void *);
@@ -70,7 +56,7 @@ extern int CollLine(void *,void *,int,void *,void *);
 extern void moby_tick_timers_age(void *);
 
 /* Updates the Arctic Leviathan every frame. It turns toward its target, walks, fires and bursts in turn, and blows apart when it is destroyed. */
-void leviathan_update(char *moby)
+void leviathan_update(Moby *moby)
 {
     float burst_vel[4] __attribute__((aligned(16)));
     float particle_vel[4] __attribute__((aligned(16)));
@@ -79,107 +65,107 @@ void leviathan_update(char *moby)
     float offset[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     char *old_child;
-    char *vars;
-    char *spawnedActor=0;
+    LeviathanVars *vars;
+    Moby *spawnedActor=0;
     int can_act,i=0,count=0;
     float size_scale=0.0f;
     u16 flags;
 
-    if (((GrelbinContext *)g_hero_state)->mode == 0x6F) return;
-    if (!moby_is_in_selected_zone(moby+0x10)) {
-        B(moby,0x30)=FloatToInt((float)S(moby,0x32)+15.0f);
+    if (g_hero.state.current == HERO_STATE_STAND_STILL) return;
+    if (!moby_is_in_selected_zone(moby->position)) {
+        moby->update_dist=FloatToInt((float)moby->draw_dist+15.0f);
         return;
     }
-    vars=P(moby,0x68);
-    if (H(moby,0x34)&0x80) {
-        char *child=P(vars,0x2F0);
-        if (child) H(child,0x34)|=0x80;
+    vars=moby->pvars;
+    if (moby->flags&0x80) {
+        Moby *child=vars->child;
+        if (child) child->flags|=0x80;
     } else {
-        char *child=P(vars,0x2F0);
-        if (child) H(child,0x34)&=0xFF7F;
+        Moby *child=vars->child;
+        if (child) child->flags&=0xFF7F;
     }
-    if ((unsigned)(B(moby,0x95)-2)>=2 || ((GrelbinContext *)g_hero_state)->mode==0x31 || F(vars,0x20)<=0.0f) {
-        if (W(vars,0x310)) { cam_end_override(P(vars,0x314)); W(vars,0x310)=0; }
+    if ((unsigned)(moby->behavior-2)>=2 || g_hero.state.current==HERO_STATE_RIDE || vars->unk_20<=0.0f) {
+        if (vars->unk_310) { cam_end_override(vars->unk_314); vars->unk_310=0; }
     }
     if (leviathan_update_helper(moby)) {
-        if (W(vars,0x310)) {cam_end_override(P(vars,0x314)); W(vars,0x310)=0;}
+        if (vars->unk_310) {cam_end_override(vars->unk_314); vars->unk_310=0;}
         DeleteMoby(moby);
         return;
     }
-    switch (B(moby,0x95)) {
+    switch (moby->behavior) {
     case 0:
     {
         char *idleTarget;
         can_act=1;
-        if (B(moby,0x21)!=0xFF && g_group_ptr_table[B(moby,0x21)]) {
-            if (moby_count_group_not_in_state(W(vars,0x308),-1)) can_act=0;
+        if (moby->group!=MOBY_NO_GROUP && g_group_ptr_table[moby->group]) {
+            if (moby_count_group_not_in_state(vars->unk_308,-1)) can_act=0;
         }
-        if (W(vars,0x30C)!=-1) {
-            idleTarget=g_moby_l19_array+(W(vars,0x30C)<<8);
-            if (idleTarget && B(idleTarget,0x20)!=0xFE && B(idleTarget,0x20)!=0xFD) can_act=0;
+        if (vars->unk_30C!=-1) {
+            idleTarget=g_moby_l19_array+(vars->unk_30C<<8);
+            if (idleTarget && *(u8 *)((u8 *)idleTarget + 0x20)!=0xFE && *(u8 *)((u8 *)idleTarget + 0x20)!=0xFD) can_act=0;
         }
         if (can_act) {
-            if (W(vars,0x2FC)==1) {
+            if (vars->unk_2FC==1) {
                 moby_set_state(moby,4,2);
-                if (B(moby,0x43)) anim_start_blended(moby,0,0,10);
-            } else if (W(vars,0x220) && FastDecTimer(vars+0x21E)) {
+                if (moby->next_seq) anim_start_blended(moby,0,0,10);
+            } else if (vars->unk_220 && FastDecTimer((char *)vars+0x21E)) {
                 moby_set_state(moby,2,1);
-                W(vars,0x220)=0;
-                if (W(vars,0x218)<300) W(vars,0x218)=math_random_int_range(480,600);
+                vars->unk_220=0;
+                if (vars->unk_218<300) vars->unk_218=math_random_int_range(480,600);
             }
         }
-        idleTarget=P(vars,0x200);
-        moby_start_effect_from_entry(moby,fast_arc_tan(F(idleTarget,0x10)-F(moby,0x10),F(idleTarget,0x14)-F(moby,0x14)));
+        idleTarget=vars->idle_target;
+        moby_start_effect_from_entry(moby,fast_arc_tan(*(float *)((u8 *)idleTarget + 0x10)-moby->position[0],*(float *)((u8 *)idleTarget + 0x14)-moby->position[1]));
         break;
     }
     case 1:
-        if ((W(vars,0x2FC)==1 || W(vars,0x2F8)==1) && B(moby,0x20)!=11) {
+        if ((vars->unk_2FC==1 || vars->unk_2F8==1) && moby->state!=11) {
             moby_set_state(moby,7,2);
-            if (B(moby,0x43)!=2) anim_start_blended(moby,2,0,10);
+            if (moby->next_seq!=2) anim_start_blended(moby,2,0,10);
         }
         break;
     case 2:
     {
         char *attackTarget;
-        if (!W(vars,0x310) && ((GrelbinContext *)g_hero_state)->mode!=0x31) {
-            P(vars,0x314)=cam_alloc_override_slot(5);
-            F(P(vars,0x314),0)=10.0f;
-            F(P(vars,0x314),4)=0.1f;
-            W(P(vars,0x314),0xC)=0;
-            W(vars,0x310)=1;
+        if (!vars->unk_310 && g_hero.state.current!=HERO_STATE_RIDE) {
+            vars->unk_314=cam_alloc_override_slot(5);
+            *(float *)((u8 *)((char *)vars->unk_314) + 0)=10.0f;
+            *(float *)((u8 *)((char *)vars->unk_314) + 4)=0.1f;
+            *(s32 *)((u8 *)((char *)vars->unk_314) + 0xC)=0;
+            vars->unk_310=1;
         }
-        attackTarget=P(vars,0x200);
-        moby_start_effect_from_entry(moby,fast_arc_tan(F(attackTarget,0x10)-F(moby,0x10),F(attackTarget,0x14)-F(moby,0x14)));
-        if (B(moby,0x20)!=4) math_step_value_toward_target(moby+0x18,vars+0x2D4,F(vars,0x2D0),0.003888888983f,0.003888888983f,0.7000000477f);
-        if (B(moby,0x20)!=4 && B(moby,0x20)!=11) {
-            if (vec_distance_xy(moby+0x10,((GrelbinContext *)g_hero_state)->position)<12.0f) F(vars,0x2D0)=F(vars,0x2D8)-10.0f;
-            else if (vec_distance_xy(moby+0x10,((GrelbinContext *)g_hero_state)->position)<26.0f) F(vars,0x2D0)=F(vars,0x2D8)-7.0f;
-            else F(vars,0x2D0)=F(vars,0x2D8)-4.0f;
+        attackTarget=vars->idle_target;
+        moby_start_effect_from_entry(moby,fast_arc_tan(*(float *)((u8 *)attackTarget + 0x10)-moby->position[0],*(float *)((u8 *)attackTarget + 0x14)-moby->position[1]));
+        if (moby->state!=4) math_step_value_toward_target(&moby->position[2],(char *)vars+0x2D4,vars->unk_2D0,0.003888888983f,0.003888888983f,0.7000000477f);
+        if (moby->state!=4 && moby->state!=11) {
+            if (vec_distance_xy(moby->position,g_hero.motion.pos)<12.0f) vars->unk_2D0=vars->unk_2D8-10.0f;
+            else if (vec_distance_xy(moby->position,g_hero.motion.pos)<26.0f) vars->unk_2D0=vars->unk_2D8-7.0f;
+            else vars->unk_2D0=vars->unk_2D8-4.0f;
         }
-        if (W(vars,0x2FC)!=1 && W(vars,0x2F8)!=1 && B(moby,0x20)!=4 && B(moby,0x20)!=7 && B(moby,0x20)!=8 && B(moby,0x20)!=9 && B(moby,0x20)!=11) {
+        if (vars->unk_2FC!=1 && vars->unk_2F8!=1 && moby->state!=4 && moby->state!=7 && moby->state!=8 && moby->state!=9 && moby->state!=11) {
             moby_set_state(moby,2,1);
-            if (B(moby,0x43)!=1) anim_start_blended(moby,1,0,10);
+            if (moby->next_seq!=1) anim_start_blended(moby,1,0,10);
         }
         break;
     }
     case 4:
     {
         char *dyingTarget;
-        dyingTarget=P(vars,0x200);
-        moby_start_effect_from_entry(moby,fast_arc_tan(F(dyingTarget,0x10)-F(moby,0x10),F(dyingTarget,0x14)-F(moby,0x14)));
-        if (B(moby,0x20)!=4) math_step_value_toward_target(moby+0x18,vars+0x2D4,F(vars,0x2D0),0.3888888955f,0.3888888955f,0.7000000477f);
+        dyingTarget=vars->idle_target;
+        moby_start_effect_from_entry(moby,fast_arc_tan(*(float *)((u8 *)dyingTarget + 0x10)-moby->position[0],*(float *)((u8 *)dyingTarget + 0x14)-moby->position[1]));
+        if (moby->state!=4) math_step_value_toward_target(&moby->position[2],(char *)vars+0x2D4,vars->unk_2D0,0.3888888955f,0.3888888955f,0.7000000477f);
         /* fall through */
     }
     case 3:
-        if (B(moby,0x60)&2) {SetDeathBits(moby,0,3);DeleteMoby(moby);return;}
+        if (moby->anim_flags&MOBY_ANIM_ENDED) {SetDeathBits(moby,0,3);DeleteMoby(moby);return;}
     {
     char *childState;
-    if (F(vars,0x20)<=0.0f && math_is_value_within_step(moby,45.0f) && !(g_trigger_active_table.entries[(s16)(flags=H(moby,0xB2))])) {
+    if (vars->unk_20<=0.0f && math_is_value_within_step(moby,45.0f) && !(g_trigger_active_table.entries[(s16)(flags=(u16)moby->uid)])) {
         int counts=g_moby_nibble_table[((s16)flags>>1)+(g_current_map_index<<10)];
         if (!((flags&1) ? (counts>>4)&7 : counts&7)) {
             spawnedActor=CreateMoby(0x1266 /* moby class 4710 */);
             if (spawnedActor) {
-                u16 id=H(moby,0xB2);
+                u16 id=(u16)moby->uid;
                 if (id&1) {
                     u8 *marks=g_moby_nibble_table+(((s16)id>>1)+(g_current_map_index<<10));
                     if (((*marks>>4)&7)!=7) *marks+=0x10;
@@ -187,95 +173,95 @@ void leviathan_update(char *moby)
                     u8 *marks=g_moby_nibble_table+(((s16)id>>1)+(g_current_map_index<<10));
                     if ((*marks&7)!=7) *marks+=1;
                 }
-                B(spawnedActor,0x23)=0x50;
-                H(spawnedActor,0x34)|=0x800;
-                B(spawnedActor,0x30)=0xFF; H(spawnedActor,0x32)=0xFF; B(spawnedActor,0x31)=1;
-                B(spawnedActor,0x20)=0; B(spawnedActor,0xBC)=0;
-                qcopy(spawnedActor+0x10,P(vars,0x2F0)+0x10);
-                F(spawnedActor,0x18)+=1.0f;
+                spawnedActor->alpha=0x50;
+                spawnedActor->flags|=0x800;
+                spawnedActor->update_dist=0xFF; spawnedActor->draw_dist=0xFF; spawnedActor->in_view=1;
+                spawnedActor->state=0; spawnedActor->unk_BC=0;
+                qcopy(spawnedActor->position,((char *)vars->child)+0x10);
+                spawnedActor->position[2]+=1.0f;
                 func_002A0F48(spawnedActor);hero_copy_field_to_moby(spawnedActor);
-                childState=P(spawnedActor,0x68); F(childState,0)=0.1f;
+                childState=spawnedActor->pvars; *(float *)((u8 *)childState + 0)=0.1f;
                 anim_start_blended(spawnedActor,1,0,20);
-                F(spawnedActor,0x48)=F(childState,0)+F(childState,0);B(spawnedActor,0x20)=2;
+                spawnedActor->anim_speed=*(float *)((u8 *)childState + 0)+*(float *)((u8 *)childState + 0);spawnedActor->state=2;
             }
         }
     }
     }
         break;
     }
-    switch (B(moby,0x20)) {
+    switch (moby->state) {
     case 4:
     {
         char *newActor;
-        if (moby_get_anim_value(moby)>=4.0f && !W(vars,0x304) && !B(moby,0x42)) {
+        if (moby_get_anim_value(moby)>=4.0f && !vars->unk_304 && !moby->seq) {
             char *shake=g_hero_l19_state_block;
             int j;
-            F(shake,0x160)=0.25f;
-            W(shake,0x168)=0x26;W(shake,0x16C)=0;
-            H(moby,0x34)=(H(moby,0x34)&0xFFBE)|0x1000;
-            W(moby,0x98)=W(P(moby,0x24),0x10);W(vars,0x304)=1;
+            *(float *)((u8 *)shake + 0x160)=0.25f;
+            *(s32 *)((u8 *)shake + 0x168)=0x26;*(s32 *)((u8 *)shake + 0x16C)=0;
+            moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
+            moby->collision=*(s32 *)((u8 *)((char *)moby->pclass) + 0x10);vars->unk_304=1;
             for (j=0;j<5;j++) {
                 char *effect,*src;
                 vec_random_direction(burst_vel,0.2833333611f,0.3500000238f);
                 burst_vel[2]=math_fabs(burst_vel[2])*6.5f;
                 if (burst_vel[2]>1.2500001192f) burst_vel[2]=1.2500001192f;
                 FastVecAdd(burst_vel,burst_vel,g_particle_effect_template);
-                src=P(vars,0x2F0);
-                effect=cam_moby_create(src,1,S(src,0xAA),j,src+0x10,src+0xF0,burst_vel,0xFF,180.0f,45.0f);
-                P(effect,0x64)=(char *)moby_fade_out_update;
+                src=vars->child;
+                effect=cam_moby_create(src,1,*(s16 *)((u8 *)src + 0xAA),j,src+0x10,src+0xF0,burst_vel,0xFF,180.0f,45.0f);
+                *(char **)((u8 *)effect + 0x64)=(char *)moby_fade_out_update;
             }
             newActor=CreateMoby(0x1208 /* moby class 4616 */);
             if (newActor) {
-                moby_init_child_from_parent(newActor,P(vars,0x2F0));
-                H(newActor,0x32)=H(moby,0x32);B(newActor,0x30)=B(moby,0x30);
-                old_child=P(vars,0x2F0);
+                moby_init_child_from_parent(newActor,vars->child);
+                *(u16 *)((u8 *)newActor + 0x32)=(u16)moby->draw_dist;*(u8 *)((u8 *)newActor + 0x30)=moby->update_dist;
+                old_child=vars->child;
                 {
                     int row;
                     for (row=0;row<4;row++) qcopy_nc(newActor+0xC0+row*16,old_child+0xC0+row*16);
                 }
-                DeleteMoby(P(vars,0x2F0));P(vars,0x2F0)=newActor;
+                DeleteMoby(vars->child);vars->child=newActor;
             }
         }
-        if (B(moby,0x60)&2) {
-            F(vars,0x2D0)=F(vars,0x2D8)-7.0f;
+        if (moby->anim_flags&MOBY_ANIM_ENDED) {
+            vars->unk_2D0=vars->unk_2D8-7.0f;
             moby_set_state(moby,7,-1);
-            if (B(moby,0x43)!=2) anim_start_blended(moby,2,0,10);
+            if (moby->next_seq!=2) anim_start_blended(moby,2,0,10);
         }
         break;
     }
     case 2:
-        if (B(moby,0x60)&2) {
-            count=B(moby,0x43);
+        if (moby->anim_flags&MOBY_ANIM_ENDED) {
+            count=moby->next_seq;
             if (count!=math_random_int_below(2)+3) anim_start_blended(moby,math_random_int_below(2)+3,0,2);
             moby_set_state(moby,3,-1);
         }
         break;
     case 3:
-        if (B(moby,0x60)&2) {
-            if (B(moby,0x43)!=1) anim_start_blended(moby,1,0,4);
+        if (moby->anim_flags&MOBY_ANIM_ENDED) {
+            if (moby->next_seq!=1) anim_start_blended(moby,1,0,4);
             moby_set_state(moby,2,-1);
         }
         break;
     case 5:
-        if (B(moby,0x60)&2) {
+        if (moby->anim_flags&MOBY_ANIM_ENDED) {
             moby_set_state(moby,7,-1);
-            if (B(moby,0x43)!=2) anim_start_blended(moby,2,0,6);
+            if (moby->next_seq!=2) anim_start_blended(moby,2,0,6);
         }
         break;
     case 7:
         if (math_is_value_within_step(moby,13.0f)) PlayMobySound(4,0,moby);
-        if (moby_get_anim_value(moby)>17.0f && B(moby,0x42)==2) {
-            F(moby,0x48)=0.5f;gfx_add_draw_callback_first(leviathan_draw_charge_flash,moby);
-            if (B(moby,0x60)&2) {
-                qcopy(vars+0x2E0,vars+0x1F0);
+        if (moby_get_anim_value(moby)>17.0f && moby->seq==2) {
+            moby->anim_speed=0.5f;gfx_add_draw_callback_first(leviathan_draw_charge_flash,moby);
+            if (moby->anim_flags&MOBY_ANIM_ENDED) {
+                qcopy(vars->unk_2E0,vars->unk_1F0);
                 moby_set_state(moby,8,-1);
-                if (B(moby,0x43)!=4) anim_start_blended(moby,4,20,20);
+                if (moby->next_seq!=4) anim_start_blended(moby,4,20,20);
             }
         }
         break;
     case 8:
         gfx_add_draw_callback_first(part_emit_beam_muzzle_glow,moby);
-        if (F(vars,0x22C)>=1.0f) {PlayMobySound(3,0,moby);moby_set_state(moby,9,-1);}
+        if (vars->unk_22C>=1.0f) {PlayMobySound(3,0,moby);moby_set_state(moby,9,-1);}
         break;
     case 9:
     {
@@ -287,69 +273,69 @@ void leviathan_update(char *moby)
             if (particle_vel[2]<0.0f) particle_vel[2]=-particle_vel[2];
             count=FloatToInt(math_random_signed_float_range(2.0f,5.0f));
             size_scale=math_random_float_range(0.6f,1.0f);
-            part_spawn_fading_drift(vars+0x2C0,particle_vel,20,0x804020,count,127,127,210000.0f*size_scale,2100.0f,0.00405555591f,g_leviathan_particle_param);
+            part_spawn_fading_drift(vars->unk_2C0,particle_vel,20,0x804020,count,127,127,210000.0f*size_scale,2100.0f,0.00405555591f,g_leviathan_particle_param);
             count=FloatToInt(math_random_signed_float_range(2.0f,5.0f));
             size_scale=math_random_float_range(0.6f,1.0f);
-            particle=part_spawn_fading_drift(vars+0x2C0,particle_vel,20,0x804040,count,48,48,630000.0f*size_scale,4200.0f,0.00405555591f,0);
+            particle=part_spawn_fading_drift(vars->unk_2C0,particle_vel,20,0x804040,count,48,48,630000.0f*size_scale,4200.0f,0.00405555591f,0);
             if (particle) {
                 char *g=g_leviathan_data;
-                B(particle,2)=B(P(g,0xD4),0);
+                *(u8 *)((u8 *)particle + 2)=*(u8 *)((u8 *)*(char **)((u8 *)g + 0xD4) + 0);
             }
         }
-        make_hit_descriptor(hit_matrix,moby,0x10001,g_particle_effect_template,(float)B(vars,0x34));
+        make_hit_descriptor(hit_matrix,moby,0x10001,g_particle_effect_template,(float)vars->unk_34);
         moby_transform_joint_point(moby,0,body_matrix);
         qcopy(particle_vel,body_matrix+0x30);
         vec_scale_to_length(offset,body_matrix,0.25f);
         FastVecAdd(particle_vel,particle_vel,offset);
-        FastVecSub(delta,vars+0x2E0,particle_vel);
-        vec_scale_to_length(delta,delta,F(vars,0x238)*60.0f);
+        FastVecSub(delta,vars->unk_2E0,particle_vel);
+        vec_scale_to_length(delta,delta,vars->unk_238*60.0f);
         FastVecAdd(delta,delta,particle_vel);
         CollLine(particle_vel,delta,0,moby,hit_matrix);
-        if (H(moby,0x96)>40) {
-            F(vars,0x234)-=0.05f;
-            if (F(vars,0x234)<=0.0f) {
-                F(vars,0x22C)=0.0f;F(vars,0x230)=1.0f;F(vars,0x228)=0.1f;F(vars,0x234)=0.1f;F(vars,0x238)=0.1f;
+        if (moby->state_time>40) {
+            vars->unk_234-=0.05f;
+            if (vars->unk_234<=0.0f) {
+                vars->unk_22C=0.0f;vars->unk_230=1.0f;vars->primary_radius=0.1f;vars->unk_234=0.1f;vars->unk_238=0.1f;
                 moby_set_state(moby,10,-1);
-                if (B(moby,0x43)!=3) anim_start_blended(moby,3,0,10);
+                if (moby->next_seq!=3) anim_start_blended(moby,3,0,10);
             }
         } else {
-            F(vars,0x234)+=0.1f;if (F(vars,0x234)>1.0f) F(vars,0x234)=1.0f;
-            F(vars,0x238)+=0.2f;if (F(vars,0x238)>1.0f) F(vars,0x238)=1.0f;
+            vars->unk_234+=0.1f;if (vars->unk_234>1.0f) vars->unk_234=1.0f;
+            vars->unk_238+=0.2f;if (vars->unk_238>1.0f) vars->unk_238=1.0f;
         }
         break;
     }
     case 10:
-        if (B(moby,0x60)&2) {
+        if (moby->anim_flags&MOBY_ANIM_ENDED) {
             moby_set_state(moby,7,-1);
-            if (B(moby,0x43)!=2) anim_start_blended(moby,2,0,10);
+            if (moby->next_seq!=2) anim_start_blended(moby,2,0,10);
         }
         break;
     case 11:
     {
-        char *finalTarget;
-        finalTarget=P(vars,0x200);
-        if (finalTarget && S(finalTarget,0xAA)==MOBY_CLASS_YETI) moby_start_effect_from_entry(P(vars,0x200),fast_arc_tan(F(moby,0x10)-F(finalTarget,0x10),F(moby,0x14)-F(finalTarget,0x14)));
-        if (B(moby,0x60)&2) {
-            F(vars,0x2D0)=F(vars,0x2D8)-4.0f;
-            if (W(vars,0x2FC)!=1 && W(vars,0x2F8)!=1) {
+        Moby *finalTarget;
+        finalTarget=vars->idle_target;
+        if (finalTarget && finalTarget->oclass==MOBY_CLASS_YETI) moby_start_effect_from_entry(vars->idle_target,fast_arc_tan(moby->position[0]-finalTarget->position[0],moby->position[1]-finalTarget->position[1]));
+        if (moby->anim_flags&MOBY_ANIM_ENDED) {
+            vars->unk_2D0=vars->unk_2D8-4.0f;
+            if (vars->unk_2FC!=1 && vars->unk_2F8!=1) {
                 moby_set_state(moby,7,2);
-                if (B(moby,0x43)!=2) anim_start_blended(moby,2,0,10);
+                if (moby->next_seq!=2) anim_start_blended(moby,2,0,10);
             } else {
                 moby_set_state(moby,2,1);
-                if (B(moby,0x43)!=1) anim_start_blended(moby,1,0,10);
+                if (moby->next_seq!=1) anim_start_blended(moby,1,0,10);
             }
         }
-        if (math_is_value_within_step(moby,11.0f) && B(moby,0x42)==6) {
-            GrelbinContext *ctx;
+        if (math_is_value_within_step(moby,11.0f) && moby->seq==6) {
+            Hero *ctx;
             char *next;
-            char *dead=P(vars,0x200);
+            char *dead=vars->idle_target;
             --g_active_yeti_count;
             DeleteMoby(dead);
-            ctx=(GrelbinContext *)g_hero_state;
-            next=ctx->target;
-            W(vars,0x204)=1;
-            P(vars,0x200)=next;
-            qcopy(vars+0x1F0,ctx->savedPosition);
+            ctx=&g_hero;
+            next=ctx->moby;
+            vars->unk_204=1;
+            vars->idle_target=next;
+            qcopy(vars->unk_1F0,(ctx->motion.near_ground_point));
         }
         break;
     }

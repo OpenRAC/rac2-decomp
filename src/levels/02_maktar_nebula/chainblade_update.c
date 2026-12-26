@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef struct { u8 prefix[0x2C0]; float waypoint[4]; float previousPosition[4]; } WaypointView;
@@ -18,8 +19,6 @@ extern float g_chainblade_alt_waypoint[4] __attribute__((sda));
 extern int g_chainblade_story_active __attribute__((sda));
 extern int g_one_shot_flag;
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
-typedef struct { u8 prefix[0x80]; float position[4]; u8 reserved90[0x240C]; char *lockTarget; } HeroPositionView;
-extern HeroPositionView g_hero_state;
 extern void chainblade_handle_hits(char *);
 extern float vec_distance_xy(void *, void *);
 extern float fast_vec_dist(void *, void *);
@@ -147,7 +146,7 @@ void chainblade_update(char *self)
         }
         chainblade_step_follow_point(self); *(Quadword *)position=*(Quadword *)(state+0x2D0);
         chainblade_steer_toward(self,(Quadword *)position,
-            fast_arc_tan(g_hero_state.position[0]-*(float *)(self+0x10),g_hero_state.position[1]-*(float *)(self+0x14)),0.0f);
+            fast_arc_tan(g_hero.motion.pos[0]-*(float *)(self+0x10),g_hero.motion.pos[1]-*(float *)(self+0x14)),0.0f);
         if (fast_vec_dist(self+0x10,((WaypointView *)state)->waypoint)<0.5f) SET_MODE(4,1);
         break;
     case 4:
@@ -183,8 +182,8 @@ void chainblade_update(char *self)
         }
         if (*(u8 *)(self+0x60)&2) {
             if (chainblade_should_take_off(self) || chainblade_is_helper_ready(self)) SET_MODE(19,1); else SET_MODE(6,1);
-            if (!math_random_int_below(3) || g_hero_state.lockTarget==self)
-                chainblade_pick_idle_anim(self,g_hero_state.lockTarget==self ? 0 : -1);
+            if (!math_random_int_below(3) || g_hero.damage_source_moby==self)
+                chainblade_pick_idle_anim(self,g_hero.damage_source_moby==self ? 0 : -1);
         }
         break;
     case 8:

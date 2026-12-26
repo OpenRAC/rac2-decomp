@@ -1,12 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 extern s16 g_effect_object_id MACRO_ADDR;
 extern char g_weapon_table[];
-extern char g_hero_state[];
 typedef struct { u8 pad[0x1220]; s32 word; } HeroRec50;
-typedef struct { u8 pad[0x22E4]; s32 word[1]; } HeroTable;
 extern s32 g_menu_choice_table[] MACRO_ADDR;
 extern void shop_setup_preview_object(void);
 extern void DeleteMoby(void *);
@@ -52,8 +51,8 @@ char *part_spawn_mode_effect_object_pal(char *obj)
         if (mode < 0) {
             slot = *(s32 *)(rec + 0xC);
             g_menu_choice_table[slot] = 0;
-            ((HeroRec50 *)(g_hero_state + slot * 0x50))->word = 0;
-            ((HeroTable *)g_hero_state)->word[slot] = 0;
+            ((HeroRec50 *)((char *)&g_hero + slot * 0x50))->word = 0;
+            ((s32 *)g_hero.selected_item)[slot] = 0;
         }
     }
     return spawned;

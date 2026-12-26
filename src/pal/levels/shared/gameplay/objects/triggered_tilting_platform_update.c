@@ -2,6 +2,8 @@
 /* func_PAL_L19_0041A8A4, the PAL copy of func_L19_00415598: the same C at 50 Hz, where per-frame
  * rates become 6/5 larger, the spring constants 1.44 or 1.2 times larger and the duration 5/6. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 extern u8 *g_moby_l19_array __attribute__((sda));
@@ -12,18 +14,6 @@ extern u8 g_moby_group_flags[], g_moby_nibble_table[];
 typedef struct { u8 pad[0x464]; u8 slot[0]; } SlotTable;
 extern SlotTable g_trigger_active_table;
 extern int g_hero_l19_attached_flag NOT_SDA;
-typedef struct {
-    u8 pad00[0x80]; Vector position, rotation;
-    u8 padA0[0x60]; Vector relative;
-    u8 pad110[0x22c]; u8 *platform;
-    u8 pad340[0xe]; short platform_mode;
-    u8 pad350[0x228]; int alternate_active;
-    u8 pad57C[0xc]; u8 *alternate_platform;
-    u8 pad58C[0x68c]; u8 *actor;
-    u8 padC1C[0x1674]; u8 *current_actor;
-    u8 pad2294[0x20]; u8 camera_mode;
-} PlatformPlayer;
-extern PlatformPlayer g_hero_state;
 extern float g_platform_sound_gain __attribute__((sda));
 extern float g_platform_vec_a_x __attribute__((sda));
 extern float g_platform_vec_a_y __attribute__((sda));
@@ -211,16 +201,16 @@ finish_transition:
                 hero_detach_from_object_pal(0);
             }
             if (state->notify) {
-                if (g_hero_state.camera_mode) {
-                    saved_mode = g_hero_state.camera_mode;
-                    saved_player = g_hero_state.current_actor;
-                    g_hero_state.camera_mode = 0;
-                    g_hero_state.current_actor = g_hero_state.actor;
-                    level_capture_checkpoint_state(g_hero_state.actor + 0x10, g_hero_state.actor + 0xf0);
-                    g_hero_state.camera_mode = saved_mode;
-                    g_hero_state.current_actor = saved_player;
+                if (g_hero.vehicle_mode) {
+                    saved_mode = g_hero.vehicle_mode;
+                    saved_player = g_hero.moby;
+                    g_hero.vehicle_mode = HERO_AS_RATCHET;
+                    g_hero.moby = g_hero.own_moby;
+                    level_capture_checkpoint_state(g_hero.own_moby->position, g_hero.own_moby->rot);
+                    g_hero.vehicle_mode = saved_mode;
+                    g_hero.moby = saved_player;
                 } else
-                    level_capture_checkpoint_state(&g_hero_state.position, &g_hero_state.rotation);
+                    level_capture_checkpoint_state((Vector *)&g_hero.motion, (Vector *)g_hero.motion.rot);
             }
             moby_set_state(actor, 4, -1);
         }
@@ -236,11 +226,11 @@ finish_transition:
     state->velocity = (state->velocity + (height - actor->position.f[2]) * 0.005f) * 0.976f;
     actor->position.f[2] += state->velocity;
     if (actor->state) {
-        if ((!g_hero_state.platform_mode && g_hero_state.platform == (u8 *)actor) || (g_hero_state.alternate_active && g_hero_state.alternate_platform == (u8 *)actor)) {
+        if ((!g_hero.air_frames && g_hero.ground_moby == (u8 *)actor) || (g_hero.ledge_found && g_hero.ledge_moby == (u8 *)actor)) {
             if (!state->carrying_player)
                 state->velocity -= 0.020000001f;
             state->carrying_player = 1;
-            FastVecSub(&temp, &g_hero_state.position, &actor->position);
+            FastVecSub(&temp, (Vector *)g_hero.motion.pos, &actor->position);
             forward_dot = FastVecDot(&temp, &actor->forward);
             right_dot = FastVecDot(&temp, &actor->right);
             gain = g_platform_sound_gain;
@@ -253,9 +243,9 @@ finish_transition:
                 g_platform_vec_a_x * 1.44f, g_platform_vec_a_y * 1.44f, g_platform_vec_a_z * 1.2f);
             math_approach_with_velocity((float *)(&state->tilt.f[1]), (float *)(&state->tilt_velocity.f[1]), 0, target_y,
                 g_platform_vec_a_x * 1.44f, g_platform_vec_a_y * 1.44f, g_platform_vec_a_z * 1.2f);
-            mat_transform_offset_two_matrices(&g_hero_state.position, &camera_out, &actor->position, &origin, &state->tilt);
-            FastVecSub(&g_hero_state.relative, &camera_out, &g_hero_state.position);
-            g_hero_state.relative.f[2] += actor->position.f[2] - point.f[2];
+            mat_transform_offset_two_matrices((Vector *)g_hero.motion.pos, &camera_out, &actor->position, &origin, &state->tilt);
+            FastVecSub((Vector *)g_hero.motion.platform_delta, &camera_out, (Vector *)g_hero.motion.pos);
+            g_hero.motion.platform_delta[2] += actor->position.f[2] - point.f[2];
         } else {
             state->carrying_player = 0;
             math_approach_with_velocity((float *)(&state->tilt), (float *)(&state->tilt_velocity), 0, 0.0f,

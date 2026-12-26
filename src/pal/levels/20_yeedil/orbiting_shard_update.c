@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { char pad[0x80]; Vec position; char pad90[0x40]; Vec top; } PlayerView;
 typedef struct {
@@ -12,7 +13,6 @@ typedef struct {
     int *clock;
     float scale;
 } ShardState;
-extern PlayerView g_hero_state;
 typedef struct { char pad[0xF0]; float rot[3]; } Moby;
 extern int g_hero_vehicle_mode, g_hit_l20_result[];
 extern int g_frame_l20_counter;
@@ -69,7 +69,7 @@ void orbiting_shard_update_pal(unsigned char *obj)
                 shard->target_z = shard->base_z + math_random_float_range(3.0f, 8.0f);
         }
         if (fast_dec_word_timer(&shard->timer)
-            && FastDiffRots(((Moby *)obj)->rot[2], fast_arc_tan(g_hero_state.position[0] - ((float *)(obj + 0x10))[0], g_hero_state.position[1] - ((float *)(obj + 0x10))[1])) < 0.62831855f) {
+            && FastDiffRots(((Moby *)obj)->rot[2], fast_arc_tan(((PlayerView *)&g_hero)->position[0] - ((float *)(obj + 0x10))[0], ((PlayerView *)&g_hero)->position[1] - ((float *)(obj + 0x10))[1])) < 0.62831855f) {
             FastVecSub(shard->velocity, obj + 0x10, old);
             shard->velocity[2] = 0.0f;
             moby_set_state(obj, 1, -1);
@@ -85,7 +85,7 @@ void orbiting_shard_update_pal(unsigned char *obj)
 
             { float b = g_shard_z_rate * 0.020000001f; math_step_value_toward_target((float *)(obj + 0x18), &shard->z_speed, shard->base_z + 1.0f, g_shard_z_speed * 0.00040000002f, g_shard_z_speed * 0.00040000002f, b); }
             rate = g_shard_length_rate * 0.020000001f;
-            FastVecSub(target, g_hero_state.top, obj + 0x10);
+            FastVecSub(target, ((PlayerView *)&g_hero)->top, obj + 0x10);
             target[2] = 0.0f;
             vec_scale_to_length(target, target, rate);
             FastVecSub(delta, target, shard->velocity);
@@ -93,7 +93,7 @@ void orbiting_shard_update_pal(unsigned char *obj)
             FastVecAdd(shard->velocity, shard->velocity, delta);
             vec_scale_to_length(shard->velocity, shard->velocity, rate);
             FastVecAdd(obj + 0x10, obj + 0x10, shard->velocity);
-            if (FastDiffRots(((Moby *)obj)->rot[2], fast_arc_tan(g_hero_state.position[0] - ((float *)(obj + 0x10))[0], g_hero_state.position[1] - ((float *)(obj + 0x10))[1])) > 1.5707964f)
+            if (FastDiffRots(((Moby *)obj)->rot[2], fast_arc_tan(((PlayerView *)&g_hero)->position[0] - ((float *)(obj + 0x10))[0], ((PlayerView *)&g_hero)->position[1] - ((float *)(obj + 0x10))[1])) > 1.5707964f)
                 moby_set_state(obj, 2, -1);
         }
         break;

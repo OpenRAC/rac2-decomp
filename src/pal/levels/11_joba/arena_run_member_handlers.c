@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern s32 point_in_path_xy(f32 *point, f32 *vertices, s32 count);
 extern u8 g_moby_l11_script_data_2[];
 extern u8 *g_group_id_lists[];
@@ -28,7 +29,6 @@ extern s16 moby_get_vars_counter(u8 *);
 extern s32 moby_get_busy_flag(u8 *);
 extern s32 arena_is_target_outside(u8 *, u8 *, s32);
 extern s32 drone_is_state_at_least_four(u8 *);
-extern u8 g_hero_state[];
 extern u8 g_music_state[];
 
 /* Resets every member of the object's group by calling the reset handler of its class. */

@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -6,11 +7,6 @@ extern int g_challenge_score_words[2];
 extern int g_player_bolts;
 extern unsigned char g_item_enabled_flags __attribute__((sda));
 extern int g_scene_trigger_flag;
-typedef struct {
-    char pad0[0x22C8];
-    int w22C8;
-} Hero;
-extern Hero g_hero_state;
 extern int arena_get_challenge_flag_index(int);
 extern int arena_queue_voice_line(char *, int);
 extern void help_unlock_entry(int);
@@ -34,16 +30,16 @@ void arena_start_challenge_result_scene_pal(char *arena, int challenge) {
     int reward;
 
     if (challenge == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] == 0) {
-        saved = g_hero_state.w22C8;
+        saved = g_hero.pending_item[0];
         arena_queue_voice_line(arena, 1);
         help_unlock_entry(0x13);
         moby_handle_request_slot_state(0x13);
-        g_hero_state.w22C8 = saved;
+        g_hero.pending_item[0] = saved;
     } else if (challenge == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] == 0) {
-        saved = g_hero_state.w22C8;
+        saved = g_hero.pending_item[0];
         arena_queue_voice_line(arena, 3);
         help_unlock_entry(0x33);
-        g_hero_state.w22C8 = saved;
+        g_hero.pending_item[0] = saved;
     } else {
         arena_queue_voice_line(arena, math_random_int_below(2) + 0x1E);
         g_challenge_score_words[1] = g_challenge_score_words[1] + moby_compute_scaled_entry_value_shifted(challenge);

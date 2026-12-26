@@ -44,7 +44,7 @@ void fading_moby_list_update_pal(void) {
                 if (*callback) {
                     set_moby_color(moby, entry->rgb[0], entry->rgb[1], entry->rgb[2]);
                     moby->alpha = 128;
-                    moby->flags &= ~2;
+                    moby->flags &= ~MOBY_NO_UPDATE;
                     (*callback)(moby);
                 } else DeleteMoby(moby);
                 {

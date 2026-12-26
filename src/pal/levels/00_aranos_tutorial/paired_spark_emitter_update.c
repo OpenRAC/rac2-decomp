@@ -2,6 +2,17 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PairedSparkEmitterUpdateVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 timer;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u8 pad_1C[0xC];
+    /* 0x28 */ f32 base_height;
+} PairedSparkEmitterUpdateVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 typedef struct {
@@ -29,16 +40,17 @@ void paired_spark_emitter_update_pal(Moby *moby) {
     struct {
         Vec velocity, forward, position, up, side;
     } frame;
-    char *vars = moby->pvars, *glow_a, *glow_b, *glow_c;
+    PairedSparkEmitterUpdateVars *vars = moby->pvars;
+    char *glow_a, *glow_b, *glow_c;
     if ((unsigned char)moby->state == 0) {
-        *(int *)(vars + 0x10) = ((s32)(math_random_int_below(40)) * 5 + 2) / 6;
+        vars->timer = ((s32)(math_random_int_below(40)) * 5 + 2) / 6;
         moby->state = 1;
         moby->update_dist = 100;
-        *(int *)(vars + 0x18) = 0;
-        *(float *)(vars + 0x28) = moby->position[2];
+        vars->unk_18 = 0;
+        vars->base_height = moby->position[2];
     }
     if ((unsigned char)moby->state == 1) {
-        if (fast_dec_word_timer(vars + 0x10)) moby->state = 2;
+        if (fast_dec_word_timer(&vars->timer)) moby->state = 2;
         {
             int angle;
             vec_scale_to_length(&frame.velocity, moby->rot_rows, -0.15f);
@@ -126,9 +138,9 @@ void paired_spark_emitter_update_pal(Moby *moby) {
         }
     }
     if ((unsigned char)moby->state == 2) {
-        math_update_wrapped_angle_offset(moby, vars + 0xC, vars, g_exhaust_angle_a,
-            g_exhaust_angle_b * 0.0003490659f, *(float *)(vars + 0x28));
-        moby_scale_owner_words_by_angles(moby, vars + 4, vars + 8,
+        math_update_wrapped_angle_offset(moby, (char *)vars + 0xC, vars, g_exhaust_angle_a,
+            g_exhaust_angle_b * 0.0003490659f, vars->base_height);
+        moby_scale_owner_words_by_angles(moby, (char *)vars + 4, (char *)vars + 8,
             g_exhaust_angle_degrees * 0.017453294f, g_exhaust_rate_a * 0.0003490659f,
             g_exhaust_rate_b * 0.0003490659f);
         {

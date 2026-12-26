@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern int g_swing_platform_initialized __attribute__((sda));
 extern int g_swing_platform_direction __attribute__((sda));
 extern float g_swing_platform_speed __attribute__((sda));
@@ -9,7 +10,7 @@ extern float g_swing_platform_angle_step __attribute__((sda));
 extern int g_frame_l02_counter;
 typedef struct { unsigned char pad[3]; unsigned char active; } OwnerFlagView;
 extern OwnerFlagView g_game_flag_table __attribute__((nosda));
-extern char g_sound_state[], g_drive_velocity_view[];
+extern char g_sound_state[];
 extern void swing_platform_init_group(void *);
 extern int flag_is_third_pending_set(void *);
 extern int MemcardSave(int, int);
@@ -66,8 +67,8 @@ void swing_platform_update_pal(Moby *moby) {
     if (swing_platform_is_leading(moby)) {
         **(float **)(state + 0x28) = (float)g_frame_l02_counter;
         moby_set_state(moby, 4, -1);
-        moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-        moby->collision = *(int *)(moby->pclass + 0x10);
+        moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
+        moby->collision = moby->pclass->collision;
         *(float *)(state + 0xC) = 0;
     }
     return;
@@ -121,7 +122,7 @@ void swing_platform_update_pal(Moby *moby) {
     vec_scale_to_length(angles, moby->rot_rows[1], g_swing_platform_speed);
     if (group_update_effect_mobys(moby, angles)) {
         if (g_swing_platform_speed == target_speed) {
-            if (FastVecDot(g_drive_velocity_view, angles) < -0.001f) {
+            if (FastVecDot(g_hero.motion.velocity, angles) < -0.001f) {
                 if (++((PlatState *)state)->i[8] > 25) g_swing_platform_direction = -g_swing_platform_direction;
             } else ((PlatState *)state)->i[8] = 0;
         } else ((PlatState *)state)->i[8] = 0;

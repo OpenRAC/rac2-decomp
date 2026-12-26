@@ -2,6 +2,14 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct LinkedPairWatcherUpdateVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+} LinkedPairWatcherUpdateVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 extern unsigned char *g_moby_array_base __attribute__((sda));
 extern void moby_set_state(char *, int, int);
@@ -11,7 +19,7 @@ extern void DeleteMoby(char *);
 
 /* Waits for either of two linked mobys to be removed, then plays a sound and effect and marks itself spawned (PAL). */
 void linked_pair_watcher_update_pal(Moby *moby) {
-    char *pair;
+    LinkedPairWatcherUpdateVars *pair;
     char *linked_moby;
     unsigned int link_state;
     union { TI128 q; float f[4]; } effect_params;
@@ -22,12 +30,12 @@ void linked_pair_watcher_update_pal(Moby *moby) {
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (*(int *)(pair + 4) > 0 && *(int *)(pair + 8) > 0) {
-            linked_moby = g_moby_array_base + (*(int *)(pair + 4) << 8);
+        if (pair->unk_04 > 0 && pair->unk_08 > 0) {
+            linked_moby = g_moby_array_base + (pair->unk_04 << 8);
             if (linked_moby == 0 || (link_state = *(unsigned char *)(linked_moby + 0x20)) == 0xFE || link_state == 0xFD) {
                 moby_set_state(moby, 2, -1);
             } else {
-                linked_moby = g_moby_array_base + (*(int *)(pair + 8) << 8);
+                linked_moby = g_moby_array_base + (pair->unk_08 << 8);
                 if (linked_moby == 0 || (link_state = *(unsigned char *)(linked_moby + 0x20)) == 0xFE || link_state == 0xFD) moby_set_state(moby, 2, -1);
             }
         }

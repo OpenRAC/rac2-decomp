@@ -8,6 +8,19 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct OrbitingMobyUpdateVars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ f32 unk_50[4];
+    /* 0x60 */ f32 unk_60[4];
+    /* 0x70 */ f32 unk_70[4];
+    /* 0x80 */ u8 pad_80[0x100];
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ f32 unk_184;
+    /* 0x188 */ f32 unk_188;
+    /* 0x18C */ s32 timer;
+} OrbitingMobyUpdateVars;
+
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 extern int g_hero_tether_enabled;
@@ -46,17 +59,17 @@ void orbiting_moby_update_pal(Moby *object) {
         struct { Vector tangent; Vector rotation; Vector rotation_seed; } motion;
     } workspace;
     float matrix[12];
-    char *private;
+    OrbitingMobyUpdateVars *private;
     float radius;
     float angle;
     unsigned int selection;
     if (!g_hero_tether_enabled && object->state) {
         object->in_view = 0;
-        object->flags |= 1;
+        object->flags |= MOBY_HIDDEN;
         return;
     }
     object->in_view = 1;
-    object->flags &= 0xFFFE;
+    object->flags &= ~MOBY_HIDDEN;
     private = object->pvars;
     switch (object->state) {
     case 0:
@@ -73,43 +86,43 @@ void orbiting_moby_update_pal(Moby *object) {
         }
         object->update_dist = 0xFF;
         object->draw_dist = 0x200;
-        object->flags |= 0x110;
-        FastVecSub(private + 0x50, object->position, &g_orbit_center_offset);
-        radius = FastVecLength(private + 0x50);
-        vec_scale_to_length(private + 0x60, object->rot_rows, radius);
-        FastVecCross(private + 0x70, private + 0x60, private + 0x50);
-        vec_scale_to_length(private + 0x70, private + 0x70, radius);
-        FastVecCross(private + 0x60, private + 0x50, private + 0x70);
-        vec_scale_to_length(private + 0x60, private + 0x60, radius);
-        *(float *)(private + 0x188) = math_random_signed_float_range(g_orbit_tilt_min[0], g_orbit_tilt_min[1]) * 0.0003490659f;
-        *(float *)(private + 0x180) = math_random_float_range(g_orbit_spin_min[0], g_orbit_spin_min[1]) * 0.0003490659f;
-        *(float *)(private + 0x184) = math_random_angle();
+        object->flags |= MOBY_GLOWS | MOBY_OWN_MATRIX;
+        FastVecSub(private->unk_50, object->position, &g_orbit_center_offset);
+        radius = FastVecLength(private->unk_50);
+        vec_scale_to_length(private->unk_60, object->rot_rows, radius);
+        FastVecCross(private->unk_70, private->unk_60, private->unk_50);
+        vec_scale_to_length(private->unk_70, private->unk_70, radius);
+        FastVecCross(private->unk_60, private->unk_50, private->unk_70);
+        vec_scale_to_length(private->unk_60, private->unk_60, radius);
+        private->unk_188 = math_random_signed_float_range(g_orbit_tilt_min[0], g_orbit_tilt_min[1]) * 0.0003490659f;
+        private->unk_180 = math_random_float_range(g_orbit_spin_min[0], g_orbit_spin_min[1]) * 0.0003490659f;
+        private->unk_184 = math_random_angle();
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        *(float *)(private + 0x184) = FastAddRotations(*(float *)(private + 0x184), *(float *)(private + 0x180));
-        position.f[0] = FastCos(*(float *)(private + 0x184));
-        position.f[1] = FastSin(*(float *)(private + 0x184));
+        private->unk_184 = FastAddRotations(private->unk_184, private->unk_180);
+        position.f[0] = FastCos(private->unk_184);
+        position.f[1] = FastSin(private->unk_184);
         position.f[2] = 0.0f;
-        matrix_mul_vec3(object->position, &position, private + 0x50);
+        matrix_mul_vec3(object->position, &position, private->unk_50);
         FastVecAdd(object->position, object->position, &g_orbit_center_offset);
-        angle = FastAddRotations(*(float *)(private + 0x184), 1.5707965f);
+        angle = FastAddRotations(private->unk_184, 1.5707965f);
         workspace.motion.tangent.f[0] = FastCos(angle);
         workspace.motion.tangent.f[1] = FastSin(angle);
         workspace.motion.tangent.f[2] = 0.0f;
-        matrix_mul_vec3(&workspace.motion.tangent, &workspace.motion.tangent, private + 0x50);
+        matrix_mul_vec3(&workspace.motion.tangent, &workspace.motion.tangent, private->unk_50);
         mat_align_to_dir(object->rot_rows, &workspace.motion.tangent, 0);
         workspace.motion.rotation_seed.q = 0;
-        workspace.motion.rotation_seed.f[2] = *(float *)(private + 0x188);
+        workspace.motion.rotation_seed.f[2] = private->unk_188;
         workspace.motion.rotation.q = workspace.motion.rotation_seed.q;
         euler_rotation_basis(matrix, &workspace.motion.rotation);
         multiply_matrix3x3(object->rot_rows, object->rot_rows, matrix);
         if ((g_frame_l26_counter & 0xFF) == 0) vec_scale_triangle_vertices(object->rot_rows, 0);
-        if (fast_dec_word_timer((int *)(private + 0x18C))) {
+        if (fast_dec_word_timer((int *)&private->timer)) {
             selection = (object->unk_BC + 1) & 1;
             object->unk_BC = selection;
             object->glow_color = g_orbit_object_values[object->unk_BC];
-            *(int *)(private + 0x18C) = (g_orbit_private_values[object->unk_BC] * 5 + 2) / 6;
+            private->timer = (g_orbit_private_values[object->unk_BC] * 5 + 2) / 6;
         }
         trail_advance_samples(object);
         break;

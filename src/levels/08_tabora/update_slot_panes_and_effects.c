@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int Quadword __attribute__((mode(TI)));
 extern s32 level_is_resident_flag_clear(void);
 extern f32 g_slot_pane_matrices[3][4][4],g_slot_pane_points[6][20][4];
@@ -6,11 +7,8 @@ extern f32 g_beam_targets[3][4] MACRO_ADDR;
 extern s32 g_beam_slot_state[3] MACRO_ADDR,g_beam_slot_key[3] MACRO_ADDR,g_beam_modes[3] MACRO_ADDR,g_beam_light_masks[3] MACRO_ADDR;
 extern s32 g_beam_start_light_ids[3] MACRO_ADDR,g_beam_end_light_ids[3] MACRO_ADDR;
 extern f32 g_beam_wave_angles[3] MACRO_ADDR,g_beam_twist_angles[3] MACRO_ADDR,g_beam_sway_angles[3] MACRO_ADDR,g_beam_end_positions[3][4] MACRO_ADDR;
-extern f32 g_hero_state_block[];
 extern f32 g_str_effect_name[] MACRO_ADDR;
-typedef struct { char pad[0x1830]; char *owner; } BeamOwnerGlobals;
 typedef struct { char pad[0x18]; char *owner; } BeamOwnerState;
-extern BeamOwnerGlobals g_hero_state;
 extern BeamOwnerState g_collision_l08_result;
 extern char g_effect_l08_light_table[];
 extern f32 g_ground_probe_height_offset __attribute__((sda)),g_beam_light_radius __attribute__((sda));
@@ -74,7 +72,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
         height=0;
         if(i>0){
             height=coll_probe_ground_height_below(point,0,0.5f)+g_ground_probe_height_offset;
-            owner=g_hero_state.owner;
+            owner=g_hero.ship_moby;
             if(owner && g_collision_l08_result.owner==owner) height=*(f32 *)(owner+0x18);
             height=point[2]-height;
             if(previous+half<height) height=previous+half;
@@ -96,7 +94,7 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     qcopy_nc(basis[3],g_slot_pane_matrices[index][3]);
     FastVecSub(enddelta,g_beam_targets[index],basis[3]);
     vec_scale_to_length(basis[0],enddelta,1.0f);
-    FastVecCross(basis[1],basis[0],g_hero_state_block);
+    FastVecCross(basis[1],basis[0],(g_hero.gravity_dir));
     vec_scale_to_length(basis[1],basis[1],-1.0f);
     FastVecCross(basis[2],basis[1],basis[0]);
     transform_vector(end,g_slot_pane_points[first][18],basis);

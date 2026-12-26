@@ -38,7 +38,7 @@ void UpdateDestructibleObjectEffects(Moby *moby) {
         if(moby_get_hit(moby,0x4010000,0) && !vars->enabled) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
-        moby->hit_slot=255;
+        moby->hit_slot=MOBY_NO_HIT;
         break;
     case 2: {
         int flag_bit = g_explode_skip_flag;

@@ -2,6 +2,7 @@
 /* func_PAL_L03_003E61B0, the PAL copy of func_L03_003E1C88: the same C, where rename func_L01_002E1680 becomes func_PAL_L01_002E2968; rename func_L00_0032A258 becomes func_PAL_L00_0032C328; rename func_002ABBB8 becomes func_PAL_002AC718; expr 0.16666667f becomes 0.20000002f; expr 0.06666667f becomes 0.080000006f; scale func_002A7820(20, 30); lit 0xf4 becomes 0xcb. */
 
 #include "common.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 
@@ -32,7 +33,6 @@ extern void vec_local_offset_to_world(char *, void *, float, float, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float,
                           float, float, int, float, int, int, int, int, int);
 
-extern char g_hero_position[];
 /* Paired absolute views of the same small-data floats. */
 extern float D_L03_001B0AE0_1[] MACRO_ADDR;
 extern float D_L03_001B0AE8_1[] MACRO_ADDR;
@@ -100,14 +100,14 @@ void swaying_floater_update_pal(char *obj)
                 moby_set_state(obj, 2, -1);
             }
         }
-        if (vec_distance_squared_xy(obj + 0x10, g_hero_position) < 200.0f) {
-            char *hero_base = g_hero_position - 0x80;
+        if (vec_distance_squared_xy(obj + 0x10, g_hero.motion.pos) < 200.0f) {
+            char *hero_base = ((char *)&g_hero + 0x80) - 0x80;
             angle = FastAddRotations(fast_arc_tan(*(float *)(hero_base + 0x80) - *(float *)(obj + 0x10),
                                             *(float *)(hero_base + 0x84) - *(float *)(obj + 0x14)),
                               1.5707964f);
             math_approach_target_with_direction_mode(obj + 0xF8, vars + 0x34, 0, angle, *(float *)(vars + 0x38),
                           *(float *)(vars + 0x38), *(float *)(vars + 0x3C));
-            angle = fast_arc_tan(vec_distance_xy(g_hero_position, obj + 0x10),
+            angle = fast_arc_tan(vec_distance_xy(g_hero.motion.pos, obj + 0x10),
                               *(float *)(obj + 0x18) - *(float *)(hero_base + 0x88)) * 0.63661975f;
             if (angle > 1.0f)
                 angle = 1.0f;

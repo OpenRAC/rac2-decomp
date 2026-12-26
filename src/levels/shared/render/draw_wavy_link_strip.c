@@ -1,6 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawWavyLinkStripVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ void *unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ f32 unk_20;
+} DrawWavyLinkStripVars;
+
 /* -g is the file's reason to exist: its line labels give the second division below the two nops
    retail has in front of it, so the first division must stay on one line with its multiply. */
 
@@ -36,7 +45,7 @@ void DrawWavyLinkStrip(Moby *moby)
     float wave[4] __attribute__((aligned(16)));
     float view[4] __attribute__((aligned(16)));
     float width[4] __attribute__((aligned(16)));
-    char *data;
+    DrawWavyLinkStripVars *data;
     float distance, progress, step, phase, factor, timewave;
     float thickness = 0.05f;
     if (!moby) return;
@@ -52,7 +61,7 @@ void DrawWavyLinkStrip(Moby *moby)
     strip.uv[2][0] = 0; strip.uv[2][1] = 1;
     strip.uv[3][0] = 1; strip.uv[3][1] = 1;
     moby_transform_joint_to_world(moby, 0, origin);
-    qcopy(start, *(char **)(data + 0x14) + 0x10);
+    qcopy(start, ((char *)data->unk_14) + 0x10);
     qcopy(current, start);
     FastVecSub(direction, origin, start);
     progress = 0;
@@ -65,18 +74,18 @@ void DrawWavyLinkStrip(Moby *moby)
     qcopy(strip.pos[2], start);
     strip.pos[0][2] -= thickness;
     strip.pos[2][2] += thickness;
-    factor = FastCos(FastNormalizeAngle(*(float *)(data + 0x18)));
+    factor = FastCos(FastNormalizeAngle(data->unk_18));
     while (progress < distance) {
         step = 0.2f;
         if (distance - progress < step) step = distance - progress;
         progress += step;
         phase = 3.1415927f; phase = progress * phase; timewave = FastSin(phase / distance);
-        thickness = phase / *(float *)(data + 0x1C);
+        thickness = phase / data->unk_1C;
         thickness = FastNormalizeAngle(thickness);
         thickness = FastSin(thickness);
         thickness *= timewave;
         thickness *= factor;
-        thickness *= *(float *)(data + 0x20);
+        thickness *= data->unk_20;
         vec_scale_to_length(direction, direction, step);
         FastVecAdd(current, current, direction);
         qcopy(strip.pos[1], current);

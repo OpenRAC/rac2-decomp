@@ -2,6 +2,21 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusBeamVars {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ f32 distance;
+} SiberiusBeamVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusMobySteerVars {
+    /* 0x00 */ u8 pad_00[0x1A8];
+    /* 0x1A8 */ f32 unk_1A8;
+} SiberiusMobySteerVars;
 
 extern f32 func_2E5318(f32 a, f32 b);
 
@@ -63,7 +78,7 @@ extern char DrawSegmentedBeam[];
 void beam_update(Moby *moby)
 {
     Moby *beam_moby = moby;
-    u8 *vars = moby->pvars;
+    SiberiusBeamVars *vars = moby->pvars;
     u8 state = moby->state;
     f32 start_point[4];
     f32 end_point[4];
@@ -77,25 +92,25 @@ void beam_update(Moby *moby)
             if ((u16)frame_count == 1) {
                 break;
             }
-            ApproachValue((f32 *)(vars + 0x24), 1.0f, g_beam_fade_in_rate * (1.0f / 60.0f));
-            if (1.0f <= *(f32 *)(vars + 0x24)) {
+            ApproachValue(&vars->unk_24, 1.0f, g_beam_fade_in_rate * (1.0f / 60.0f));
+            if (1.0f <= vars->unk_24) {
                 moby_set_state(beam_moby, 1, -1);
             }
         }
         break;
     case 1:
-        ApproachValue((f32 *)(vars + 0x24), 0.0f, g_beam_fade_out_rate * (1.0f / 60.0f));
-        if (*(f32 *)(vars + 0x24) <= 0.0f) {
+        ApproachValue(&vars->unk_24, 0.0f, g_beam_fade_out_rate * (1.0f / 60.0f));
+        if (vars->unk_24 <= 0.0f) {
             DeleteMoby(beam_moby);
             return;
         }
         break;
     }
-    *(f32 *)(vars + 0x28) = FastAddRotations(*(f32 *)(vars + 0x28), g_beam_spin_rate * 0.00029088825f);
+    vars->unk_28 = FastAddRotations(vars->unk_28, g_beam_spin_rate * 0.00029088825f);
     gfx_add_draw_callback_first(DrawSegmentedBeam, beam_moby);
-    if (0.333f < *(f32 *)(vars + 0x24)) {
+    if (0.333f < vars->unk_24) {
         beam_get_end_points(beam_moby, start_point, end_point);
-        coll_cast_object_line((u32)beam_moby->parent, start_point, end_point, 1, *(f32 *)(vars + 0x2C), 1.0f, 0, 1, 0);
+        coll_cast_object_line((u32)beam_moby->parent, start_point, end_point, 1, vars->distance, 1.0f, 0, 1, 0);
     }
 }
 
@@ -234,7 +249,7 @@ extern u8 g_aim_yaw_init_flag;
 void moby_steer_aim_yaw(Moby *moby)
 {
     u8 *owner;
-    u8 *vars;
+    SiberiusMobySteerVars *vars;
     u8 *record;
     u8 *world_info;
     u8 *target_obj;
@@ -267,12 +282,11 @@ void moby_steer_aim_yaw(Moby *moby)
     if (g_aim_yaw_init_flag == 0) {
         aim_angle = func_2E5318(aim_angle, pi);
     }
-    func_3144F0(&aim_angle, vars + 0x1A8, 0.0f, turn_accel, turn_accel, max_turn_speed, 0);
+    func_3144F0(&aim_angle, &vars->unk_1A8, 0.0f, turn_accel, turn_accel, max_turn_speed, 0);
     *(f32 *)(record + 0x1C) = 1.0f;
-    *(f32 *)(record + 0x14) = -*(f32 *)(vars + 0x1A8);
+    *(f32 *)(record + 0x14) = -vars->unk_1A8;
 }
 
-extern u8 g_hero_state[];
 extern u32 g_frame_l07_counter MACRO_ADDR;
 extern int coll_apply_push_to_object(u8 *a, u8 *b, u8 *c, u8 *d, u8 *e, u8 *f);
 extern void func_002A0F48(u8 *a);
@@ -296,27 +310,26 @@ void swingshot_nodes_update_attached(Moby *moby)
         coll_apply_push_to_object(part, moby, vars + 0x120 + i * 0x10, vars + 0x160 + i * 0x10, part->position, part->rot);
         func_002A0F48(part);
         if (part->oclass == MOBY_CLASS_SWINGSHOT_NODE) {
-            u8 *hero = g_hero_state;
-            if (*(s32 *)(hero + 0x229C) == 13 && *(u8 **)(hero + 0xAA4) == part && *(u8 **)(hero + 0x3A0) != moby) {
-                if (fast_vec_dist(hero + 0x80, part->position) < 8.0f)
-                    *(u8 **)(hero + 0x3A0) = moby;
+            Hero *hero = &g_hero;
+            if (hero->state.control_mode == HERO_MODE_GRAPPLE && hero->grapple_target == part && hero->platform_moby != moby) {
+                if (fast_vec_dist(hero->motion.pos, part->position) < 8.0f)
+                    hero->platform_moby = moby;
                 continue;
             }
         }
         if ((g_frame_l07_counter & 7) == frame_slot && part->oclass == MOBY_CLASS_SWINGSHOT_NODE) {
-            u8 *hero_b = g_hero_state;
-            if (*(s32 *)(hero_b + 0x229C) != 13) {
+            Hero *hero_b = &g_hero;
+            if (hero_b->state.control_mode != HERO_MODE_GRAPPLE) {
                 if (g_snowfall_target_moby == moby)
-                    part->flags &= 0xEFFF;
+                    part->flags &= ~MOBY_IS_TARGET;
                 else
-                    part->flags |= 0x1000;
+                    part->flags |= MOBY_IS_TARGET;
             }
         }
     }
 }
 
 extern f32 g_bomb_scale __attribute__((sda));
-extern char g_hero_position[];
 extern char g_hero_position_block[];
 extern u8 *g_hit_object_list[];
 extern int coll_process_hit(void *, float, int, char *, void *);
@@ -344,8 +357,8 @@ void homing_bomb_update(Moby *moby)
         homing_bomb_tick_fuse(moby);
     switch (moby->state) {
     case 2:
-        moby->scale = *(f32 *)(moby->pclass + 0x24) * g_bomb_scale;
-        homing_bomb_move_to_target(moby, (float *)g_hero_position);
+        moby->scale = moby->pclass->scale * g_bomb_scale;
+        homing_bomb_move_to_target(moby, &g_hero.motion);
         part_spawn_falling_puff(moby);
         hit_count = coll_process_hit(moby->position, 0.333f, 0, (char *)moby, 0);
         if (hit_count > 0) {

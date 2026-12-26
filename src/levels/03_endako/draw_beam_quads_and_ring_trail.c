@@ -1,6 +1,24 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawBeamQuadsAndRingTrailVars {
+    /* 0x00 */ u8 pad_00[0x330];
+    /* 0x330 */ f32 unk_330;
+    /* 0x334 */ s16 unk_334;
+    /* 0x336 */ s16 span;
+    /* 0x338 */ u8 pad_338[0x4];
+    /* 0x33C */ f32 unk_33C;
+    /* 0x340 */ s32 sound;
+} DrawBeamQuadsAndRingTrailVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ExplodingBarrierVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 timer;
+} ExplodingBarrierVars;
+
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
 extern int FastTweenColor(int, int, float);
 typedef struct { float v[4]; } __attribute__((aligned(16))) VecF720;
@@ -35,11 +53,11 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
     BeamQuad q[2];
     VecF720 cross, delta, side, start, end;
     u8 hit[0x30] __attribute__((aligned(16)));
-    u8 *state = obj->pvars;
+    DrawBeamQuadsAndRingTrailVars *state = obj->pvars;
     int j, k, n, c, trail, mask;
     float alpha, scale, w;
 
-    g_laser_bot_beam_end[0] = *(float *)(state + 0x33C);
+    g_laser_bot_beam_end[0] = state->unk_33C;
     matrix_mul_vec3(&start, &g_laser_bot_beam_origin, obj->rot_rows);
     FastVecAdd(&start, &start, obj->position);
     matrix_mul_vec3(&end, &g_laser_bot_beam_end, obj->rot_rows);
@@ -50,7 +68,7 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
 
         mask = 1;
         if (obj->behavior == 2) mask = 0x10001;
-        make_hit_descriptor(hit, obj, mask, &g_effect_descriptor_default, (float)state[0x34]);
+        make_hit_descriptor(hit, obj, mask, &g_effect_descriptor_default, (float)((u8 *)state)[0x34]);
         {
             int found = CollLine(&start, &end, 0, obj, hit);
             BeamQuad *quads = q;
@@ -65,7 +83,7 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
                 for (j = 0; j < 4; j++) {
                     w = 1.0f;
                     q[i].color[j] = FastTweenColor(g_laser_beam_colors[i] & 0xFF000000,
-                                                 g_laser_beam_colors[i], *(float *)(state + 0x330));
+                                                 g_laser_beam_colors[i], state->unk_330);
                     q[i].uv[j][0] = g_laser_beam_uvs[j * 2];
                     q[i].uv[j][1] = g_laser_beam_uv_v[j * 2];
                     if (j & 1) FastVecScale(&q[i].v[j], &cross, g_laser_beam_widths[i]);
@@ -92,16 +110,16 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
             c = FastTweenColor(g_laser_beam_color_start, g_laser_beam_color_end, alpha + g_laser_beam_alpha_step);
             q[0].color[2] = q[0].color[3] = c;
             {
-                int span = *(s16 *)(state + 0x336) - 4;
+                int span = state->span - 4;
 
-                k = (*(s16 *)(state + 0x334) - span) % 4;
+                k = (state->unk_334 - span) % 4;
             }
-            for (trail = 0; trail < *(s16 *)(state + 0x336); trail++) {
-                qcopy(&q[0].v[0], state + 0x2A0 + k * 32);
-                qcopy(&verts[1], state + 0x2B0 + k * 32);
+            for (trail = 0; trail < state->span; trail++) {
+                qcopy(&q[0].v[0], (u8 *)state + 0x2A0 + k * 32);
+                qcopy(&verts[1], (u8 *)state + 0x2B0 + k * 32);
                 k = (k + 1) % 4;
-                qcopy(&verts[2], state + 0x2A0 + k * 32);
-                qcopy(&verts[3], state + 0x2B0 + k * 32);
+                qcopy(&verts[2], (u8 *)state + 0x2A0 + k * 32);
+                qcopy(&verts[3], (u8 *)state + 0x2B0 + k * 32);
                 draw_world_quad(&q[0], 0, 1);
                 alpha += g_laser_beam_alpha_step;
                 c = FastTweenColor(g_laser_beam_color_start, g_laser_beam_color_end, alpha);
@@ -109,15 +127,15 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
                 c = FastTweenColor(g_laser_beam_color_start, g_laser_beam_color_end, alpha + g_laser_beam_alpha_step);
                 q[0].color[2] = q[0].color[3] = c;
             }
-            qcopy(&q[0].v[0], state + 0x2A0 + k * 32);
-            qcopy(&verts[1], state + 0x2B0 + k * 32);
+            qcopy(&q[0].v[0], (u8 *)state + 0x2A0 + k * 32);
+            qcopy(&verts[1], (u8 *)state + 0x2B0 + k * 32);
             qcopy(&verts[2], &start);
             qcopy(&verts[3], &end);
             draw_world_quad(&q[0], 0, 1);
-            if (*(int *)(state + 0x340) == -1)
-                *(int *)(state + 0x340) = PlayMobySound(5, 4, obj);
-            else if (!snd_is_voice_playing_for_owner(obj, *(int *)(state + 0x340)))
-                *(int *)(state + 0x340) = PlayMobySound(5, 4, obj);
+            if (state->sound == -1)
+                state->sound = PlayMobySound(5, 4, obj);
+            else if (!snd_is_voice_playing_for_owner(obj, state->sound))
+                state->sound = PlayMobySound(5, 4, obj);
         }
     }
 }
@@ -152,7 +170,7 @@ extern float g_barrier_piece_speeds[2] __attribute__((sda)), g_barrier_piece_spi
    pointer is set at the store so the table keeps its own lui/addiu base, as retail has it. */
 void endako_exploding_barrier_update(Moby *obj)
 {
-    u8 *state = obj->pvars;
+    ExplodingBarrierVars *state = obj->pvars;
     u8 pos[16] __attribute__((aligned(16)));
     u8 *hit;
     Moby *other;
@@ -195,34 +213,34 @@ void endako_exploding_barrier_update(Moby *obj)
         if (hit && (other = *(u8 **)(hit + 0x20)) && other->oclass == 0xCFC /* moby class 3324 */ &&
             obj->position[2] <= other->position[2] + 0.5f) {
             for (p = g_entity_id_lists[obj->group];
-                 obj->group != 0xFF && obj->group <= g_object_group_count && p != 0 &&
+                 obj->group != MOBY_NO_GROUP && obj->group <= g_object_group_count && p != 0 &&
                  ((p != 0 && (s16)p[-1] >= 0) || p == g_entity_id_lists[obj->group]); p++) {
                 other = g_moby_record_base + ((*p & 0x7FFF) << 8);
                 if (!other) break;
                 moby_set_state(other, 2, -1);
             }
         }
-        obj->hit_slot = 0xFF;
+        obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         if (flag_set_first_pending(obj)) {
-            *(int *)(state + 4) = 230;
+            state->timer = 230;
             for (i = -1; i < 2; i++) {
                 vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 5.0f);
                 SpawnExplosion(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, 0, 0);
             }
-            *(int *)(state + 4) = 10;
-        } else if (fast_dec_word_timer(state + 4)) {
+            state->timer = 10;
+        } else if (fast_dec_word_timer(&state->timer)) {
             for (i = -1; i < 2; i++) {
                 vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 15.0f);
                 SpawnExplosion(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, 0, 0);
             }
-            *(int *)(state + 4) = 10;
+            state->timer = 10;
             moby_set_state(obj, 3, -1);
         }
         break;
     case 3:
-        if (!fast_dec_word_timer(state + 4)) break;
+        if (!fast_dec_word_timer(&state->timer)) break;
         for (i = -1; i < 2; i++) {
             vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 25.0f);
             SpawnExplosion(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, i == 0, 0);

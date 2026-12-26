@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int MissileQuadword __attribute__((mode(TI)));
 typedef union { MissileQuadword q; float f[4]; } PositionVector;
 typedef struct { float progress[3]; u8 gap4C[4]; float rate[3]; } MissileTiming;
@@ -9,8 +10,6 @@ typedef struct {
     PositionVector point[4]; MissileTiming timing; u8 gap5C[12]; int sound;
 } MissileState;
 extern u8 g_sound_state[];
-typedef union { u8 b[0x2600]; f32 f[0x980]; } Hero;
-extern Hero g_hero_state;
 extern float g_camera_l16_position[4] NOT_SDA;
 extern int g_snivelak_state;
 extern u8 *g_aim_target_moby NOT_SDA;
@@ -71,8 +70,8 @@ void snivelak_missile_update_pal(Moby *moby)
             FastVecAdd(moby->position, moby->position, delta);
         }
         StepAngleTowardTarget(&moby->rot[2], 0,
-            fast_arc_tan(g_hero_state.f[0x80 / 4] - moby->position[0],
-                g_hero_state.f[0x84 / 4] - moby->position[1]), 0.25132746f);
+            fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
+                g_hero.motion.pos[1] - moby->position[1]), 0.25132746f);
         snivelak_emit_smoke_sparks_pal(moby);
         if (moby_get_hit(moby, 0x10000, 0) || g_snivelak_state == 2) {
             PlayMobySound(2, 0, moby);

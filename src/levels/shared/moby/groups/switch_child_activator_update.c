@@ -27,7 +27,7 @@ void switch_child_activator_update(Moby *actor) {
         contact = moby_get_hit(actor, 0x10000, 0);
         fast_dec_word_timer(&state->cooldown);
         if (contact && state->cooldown == 0) {
-            actor->hit_slot = 0xFF;
+            actor->hit_slot = MOBY_NO_HIT;
             state->cooldown = g_switch_activator_cooldown;
             if (--state->remaining <= 0) { DeleteMoby(actor); return; }
         }
@@ -43,7 +43,7 @@ void switch_child_activator_update(Moby *actor) {
                         *(unsigned char *)(state->child[i] + 0x20) = 0x51;
                         child = *slot;
                         *(Quad *)child->position = *(Quad *)actor->position;
-                        child->hit_slot = 0xFF;
+                        child->hit_slot = MOBY_NO_HIT;
                         return;
                     }
                 }

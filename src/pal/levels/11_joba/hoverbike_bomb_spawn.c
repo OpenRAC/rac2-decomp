@@ -41,7 +41,7 @@ u8 *hoverbike_bomb_spawn_pal(u8 *parent, u8 *start, u8 *target, f32 gravity_arg)
         dst = (TI128 *)bomb->position;
 
         bomb->scale = *(f32 *)(temp + 0x24) * g_bomb_velocity_scale;
-        bomb->flags |= 0x5000;
+        bomb->flags |= MOBY_IS_TARGET | MOBY_TAKES_HITS;
         *dst = *(TI128 *)start_ptr;
         FastVecSub((f32 *)vars, (f32 *)target_ptr, (f32 *)start_ptr);
         *(s32 *)(vars + 0x8) = 0;

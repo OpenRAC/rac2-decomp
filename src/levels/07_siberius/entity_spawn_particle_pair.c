@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusEntitySpawn2Vars {
+    /* 0x00 */ u8 pad_00[0x260];
+    /* 0x260 */ void *unk_260;
+} SiberiusEntitySpawn2Vars;
+
 extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -27,12 +33,12 @@ void entity_spawn_particle_pair(Moby *moby)
     float angles[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
-    char *state = moby->pvars;
+    SiberiusEntitySpawn2Vars *state = moby->pvars;
     int side;
 
     qzero_nc(angles);
-    if (*(void **)(state + 0x260)) {
-        moby_transform_point_and_rotation_by_parent(moby, *(void **)(state + 0x260), moby->position, angles, carryDelta, angles);
+    if (state->unk_260) {
+        moby_transform_point_and_rotation_by_parent(moby, state->unk_260, moby->position, angles, carryDelta, angles);
         FastVecSub(carryDelta, carryDelta, moby->position);
     } else {
         qzero_nc(carryDelta);

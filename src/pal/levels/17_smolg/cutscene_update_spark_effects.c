@@ -2,6 +2,32 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SplashProjectileVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} SplashProjectileVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AgingProjectileVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} AgingProjectileVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SmolgGfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x140];
+    /* 0x140 */ s32 unk_140;
+} SmolgGfxDrawVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union {
     Quad q;
@@ -10,7 +36,6 @@ typedef union {
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 extern unsigned char g_item_slot_to_record[];
-extern char *g_hero_moby NOT_SDA;
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
 extern Collision g_collision_result;
@@ -170,7 +195,8 @@ void splash_projectile_update_pal(Moby *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *ctx = obj->pvars, *position = obj->position;
+    SplashProjectileVars *ctx = obj->pvars;
+    char *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -180,14 +206,14 @@ void splash_projectile_update_pal(Moby *obj) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, ctx, position);
-    part_steer_effect_direction(*(int *)(ctx + 0x1C), ctx, 0);
+    part_steer_effect_direction(ctx->unk_1C, ctx, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(ctx, ctx);
     vec_add_object_direction_scaled(position, ctx, 0.0044f);
     part_emit_sparkle_pal(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(ctx + 0x18) < 0xF2)
+    if (ctx->timer < 0xF2)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material =
@@ -200,14 +226,14 @@ void splash_projectile_update_pal(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(ctx + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_object, g_ripple_param, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
-            *(int *)(ctx + 0x14) = 1;
+            ctx->unk_14 = 1;
             vec_clear_128(ctx);
-            *(float *)(ctx + 8) = -0.030000001f;
+            ctx->unk_08 = -0.030000001f;
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_result.point.f[2];
@@ -235,7 +261,7 @@ void splash_projectile_update_pal(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(ctx + 0x18) > 0xF1)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer > 0xF1)
                     goto finish;
                 reread = &g_collision_result;
                 model = reread->hit;
@@ -256,13 +282,13 @@ void splash_projectile_update_pal(Moby *obj) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(ctx + 0x1C));
+        table_clear_entry_flag(ctx->unk_1C);
         part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
     }
 }
@@ -289,7 +315,7 @@ void aging_projectile_update_pal(Moby *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = obj->pvars;
+    AgingProjectileVars *ctx = obj->pvars;
     char *position = obj->position;
     char *hit;
     Collision *collision;
@@ -305,7 +331,7 @@ void aging_projectile_update_pal(Moby *obj) {
     part_spawn_random_bubble_pal(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(ctx + 0x18) < 0xF2)
+    if (ctx->timer < 0xF2)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_weapon_l00_table)->material;
@@ -316,14 +342,14 @@ void aging_projectile_update_pal(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(ctx + 0x14))++;
+    (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_result;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(ctx + 0x18) >= 0xF2)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer >= 0xF2)
                 goto finish;
             reread = &g_collision_result;
             model = reread->hit;
@@ -348,14 +374,14 @@ void aging_projectile_update_pal(Moby *obj) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(ctx + 0x1C));
-        if (*(int *)(ctx + 0x14) < 17)
+        table_clear_entry_flag(ctx->unk_1C);
+        if (ctx->unk_14 < 17)
             part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst_pal(obj, &frame.velocity, &frame.normal);
@@ -377,7 +403,7 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned lo
 /* Draws a grid of small square tiles over the whole screen. Each tile fades according to the
    object's timer and shows a random part of the texture (PAL: 75-tick fade). */
 void gfx_draw_fading_tile_grid_pal(Moby *self) {
-    char *data = self->pvars;
+    SmolgGfxDrawVars *data = self->pvars;
     float screen_size[2];
     unsigned long packet;
     int cols, rows, i, j;
@@ -398,7 +424,7 @@ void gfx_draw_fading_tile_grid_pal(Moby *self) {
             tile_pos[0] = (float)(i * 32);
             tile_pos[1] = (float)(j * 32);
             scroll = (float)*scroll_ptr;
-            fade = IntToFloat(*(int *)(data + 0x140));
+            fade = IntToFloat(data->unk_140);
             fade_max = IntToFloat(0x4B);
             color = (FloatToInt(fade * 127.5f / fade_max) << 24) + 0xFF7F7F;
             tex_u = math_random_int_below(0x20);

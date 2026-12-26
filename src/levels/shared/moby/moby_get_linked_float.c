@@ -1,12 +1,7 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef signed int s32;
-typedef unsigned int u32;
-typedef float f32;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -18,7 +13,6 @@ typedef int TI128 __attribute__((mode(TI)));
 
 /* func_L16_003959B8 is in L16_003959B8.c. */
 
-extern char g_hero_state[];
 extern void vec_transform_by_object_or_given(char *object, void *out, void *table, int a3);
 extern float fast_arc_tan(float a, float b);
 extern float math_fabs(float a);

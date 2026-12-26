@@ -1,6 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarPathEnemyVars {
+    /* 0x00 */ u8 pad_00[0x39C];
+    /* 0x39C */ s32 group;
+    /* 0x3A0 */ f32 unk_3A0;
+    /* 0x3A4 */ f32 unk_3A4;
+    /* 0x3A8 */ s32 unk_3A8;
+    /* 0x3AC */ u8 pad_3AC[0x18];
+    /* 0x3C4 */ s32 unk_3C4;
+} MaktarPathEnemyVars;
+
 /* func_L02_003CAE68 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
@@ -35,7 +46,7 @@ extern float vec_distance_xy(void *, u8 *);
 /* The update caller also supplies an output pointer; this body derives it from self. */
 /* Picks a new spot for the enemy to walk to, near the middle of its path, and avoids spots where it would run into something. */
 void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
-    char *state = self->pvars;
+    MaktarPathEnemyVars *state = self->pvars;
     char *rec;
     Vec4 *path;
     Vec4 midPoint, toPoint;
@@ -44,28 +55,28 @@ void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
     float len, ang;
     int group;
 
-    rec = state + (*(int *)(state + 0x3C4) << 5);
+    rec = (char *)state + (state->unk_3C4 << 5);
     path = g_route_polygons[*(int *)(rec + 0x290)];
     lerp_vector(&midPoint, path + 1, path + 1 + (*(int *)path >> 1), 0.5f);
     len = fast_vec_dist(&midPoint, path + 1);
     ang = math_random_angle();
-    *(float *)(state + 0x3A0) = FastCos(ang) * len;
-    *(float *)(state + 0x3A4) = FastSin(ang) * len;
-    *(int *)(state + 0x3A8) = 0;
-    FastVecAdd(state + 0x3A0, state + 0x3A0, &midPoint);
-    path_clamp_move_to_area(&midPoint, state + 0x3A0, state + 0x3A0, *(int *)(rec + 0x290), 2.0f);
-    if (*(int *)(state + 0x3C4) != 0)
+    state->unk_3A0 = FastCos(ang) * len;
+    state->unk_3A4 = FastSin(ang) * len;
+    state->unk_3A8 = 0;
+    FastVecAdd(&state->unk_3A0, &state->unk_3A0, &midPoint);
+    path_clamp_move_to_area(&midPoint, &state->unk_3A0, &state->unk_3A0, *(int *)(rec + 0x290), 2.0f);
+    if (state->unk_3C4 != 0)
         return;
-    for (idPtr = g_entity_group_lists[*(int *)(state + 0x39C)], group = *(int *)(state + 0x39C);
+    for (idPtr = g_entity_group_lists[state->group], group = state->group;
          (u8)group != 0xFF && group <= g_group_max_index && idPtr != 0 &&
          ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_entity_group_lists[group]);
          idPtr++) {
         entity = D_L02_001B359C_1[0] + ((*idPtr & 0x7FFF) << 8);
         if (entity == 0)
             return;
-        math_closest_point_on_segment(&toPoint, self->position, state + 0x3A0, entity + 0x10);
+        math_closest_point_on_segment(&toPoint, self->position, &state->unk_3A0, entity + 0x10);
         if (vec_distance_xy(&toPoint, entity + 0x10) < 3.0f && vec_distance_xy(self->position, entity + 0x10) > 3.0f)
-            *(TI128 *)(state + 0x3A0) = *(TI128 *)self->position;
-        group = *(int *)(state + 0x39C);
+            *(TI128 *)&state->unk_3A0 = *(TI128 *)self->position;
+        group = state->group;
     }
 }

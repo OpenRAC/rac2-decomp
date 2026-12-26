@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/security_robot.h"
 
 typedef int Rac2TI128 __attribute__((mode(TI)));
 
@@ -12,14 +14,13 @@ extern float fast_vec_dist(void *, void *);
 extern int math_random_int_below(int);
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended(char *, int, int, int);
-extern char g_hero_position[];
 
 /* Picks the attack variant the actor plays against its target: the aim vector comes from the
    state's target record, or the shared default, and a close and well aimed target starts one
    of three attacks. */
 int security_robot_try_start_attack(Moby *object)
 {
-    char *state = object->pvars;
+    SecurityRobotVars *state = object->pvars;
     float targetPos[4];
     float offset[4];
     float angleToTarget;
@@ -27,14 +28,14 @@ int security_robot_try_start_attack(Moby *object)
 
     if (joba_group_has_three_live_objects(object) != 0)
         return 0;
-    targetRecord = *(char **)(state + 0x350);
+    targetRecord = state->partner;
     if (targetRecord != 0)
         *(Rac2TI128 *)targetPos = *(Rac2TI128 *)(targetRecord + 0x10);
     else
-        *(Rac2TI128 *)targetPos = *(Rac2TI128 *)g_hero_position;
-    if (*(short *)(state + 0x36E) != 0) {
+        *(Rac2TI128 *)targetPos = *(Rac2TI128 *)&g_hero.motion;
+    if (state->active != 0) {
         FastVecSub(offset, targetPos, object->position);
-        angleToTarget = vec_get_heading_angle(object, offset, state + 0x2F0);
+        angleToTarget = vec_get_heading_angle(object, offset, state->unk_2F0);
     } else {
         angleToTarget = FastDiffRots(fast_arc_tan(targetPos[0] - object->position[0], targetPos[1] - object->position[1]),
                             object->rot[2]);
@@ -45,7 +46,7 @@ int security_robot_try_start_attack(Moby *object)
                 moby_set_state(object, 0xC, 5);
                 if (object->next_seq != 7)
                     anim_start_blended(object, 7, 0, 0xA);
-            } else if (*(int *)(state + 0x354) != 0) {
+            } else if (state->child != 0) {
                 moby_set_state(object, 0xE, 6);
                 if (object->next_seq != 9)
                     anim_start_blended(object, 9, 8, 0xF);

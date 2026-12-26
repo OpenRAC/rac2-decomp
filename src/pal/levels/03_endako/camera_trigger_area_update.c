@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern f32  g_fan_rotation_rate __attribute__((sda));
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern s32  func_31BA30(s32 a0, s32 a1);
@@ -22,7 +23,6 @@ extern u8   g_sound_state[];
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 extern s32  g_camera_trigger_active __attribute__((sda));
-extern char g_hero_position[];
 extern char g_camera_pose_buffer[];
 typedef struct {
     s32 index;
@@ -73,7 +73,7 @@ void camera_trigger_area_update_pal(Moby *moby)
         }
         break;
     case 1:
-        if (point_in_path_xy(g_hero_position, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) != 0) {
+        if (point_in_path_xy(&g_hero.motion, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) != 0) {
             SetCamera5Pose(g_camera_pose_buffer, g_camera_pose_buffer + 0x10, 1, 0, 0);
             moby_set_state(moby, 2, -1);
         }
@@ -92,7 +92,7 @@ void camera_trigger_area_update_pal(Moby *moby)
         math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x14, &vars->f1C, aim_angles[1], angle_speed, angle_speed, blend, 0);
         math_approach_target_with_direction_mode(g_camera_pose_buffer + 0x18, &vars->f20, aim_angles[2], angle_speed, angle_speed, blend, 0);
         cam_set_state_rotation(g_camera_pose_buffer + 0x10);
-        if (point_in_path_xy(g_hero_position, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) == 0) {
+        if (point_in_path_xy(&g_hero.motion, ((u8 *)g_path_l03_entry_table[vars->index] + 0x10), g_path_l03_entry_table[vars->index]->field00) == 0) {
             cam_set_mode_state(1);
             moby_set_state(moby, 1, -1);
         }

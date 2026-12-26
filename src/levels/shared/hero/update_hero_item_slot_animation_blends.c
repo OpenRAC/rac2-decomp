@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 typedef struct ItemAnimSlot {
@@ -35,7 +36,6 @@ typedef struct StateAED68 {
  char pad22bc[3];
  unsigned char f22bf;
 } StateAED68;
-extern StateAED68 g_hero_state_target_view;
 extern struct {
  char pad0[1508];
  float f5e4;
@@ -69,43 +69,43 @@ void update_hero_item_slot_animation_blends(void)
 {
  int i,j,enabled,moby_blending,needs_aim_adjustment; struct { short v; } transition; float aim_adjustment;
  for(i=0;i<2;i++) {
-  StateAED68 *state=&g_hero_state_target_view;
-  ItemAnimSlot *old_slot=g_hero_state_target_view.slots[i];
+  StateAED68 *state=((StateAED68 *)&g_hero);
+  ItemAnimSlot *old_slot=((ItemAnimSlot **)g_hero.hand_anim_slot)[i];
   if(old_slot && old_slot->destroy) {
    if(ApproachValue(&old_slot->opacity,0.0f,0.1f)==0.0f)
-    release_moby_animation_slot(state->moby,&g_hero_state_target_view.slots[i]);
+    release_moby_animation_slot(state->moby,&((StateAED68 *)&g_hero)->slots[i]);
   } else {
    enabled=0;
    if(state->f22bb && (i==0 || state->f22bb==2)) enabled=1;
-   { StateAED68 *k=&g_hero_state_target_view;
+   { StateAED68 *k=((StateAED68 *)&g_hero);
    if(k->f22bf) {
     enabled=0;
-    if(g_hero_state_target_view.slots[i]) g_hero_state_target_view.slots[i]->destroy=1;
+    if(((ItemAnimSlot **)g_hero.hand_anim_slot)[i]) ((ItemAnimSlot **)g_hero.hand_anim_slot)[i]->destroy=1;
    } }
    if(enabled) {
-    StateAED68 *hero=&g_hero_state_target_view;
-    if(!g_hero_state_target_view.slots[i]) {
-     g_hero_state_target_view.slots[i]=allocate_moby_animation_slot(hero->moby,g_hero_item_anim_ids[i]);
-     g_hero_state_target_view.slots[i]->opacity=0.0f;
-     g_hero_state_target_view.slots[i]->icon=g_sound_bank_table[g_class_slot_indices[i+1]];
+    StateAED68 *hero=((StateAED68 *)&g_hero);
+    if(!((ItemAnimSlot **)g_hero.hand_anim_slot)[i]) {
+     ((ItemAnimSlot **)g_hero.hand_anim_slot)[i]=allocate_moby_animation_slot(hero->moby,g_hero_item_anim_ids[i]);
+     ((ItemAnimSlot **)g_hero.hand_anim_slot)[i]->opacity=0.0f;
+     ((ItemAnimSlot **)g_hero.hand_anim_slot)[i]->icon=g_sound_bank_table[g_class_slot_indices[i+1]];
     }
    } else {
-    StateAED68 *hero=&g_hero_state_target_view;
-    if(!g_hero_state_target_view.slots[i]) continue;
-    if(ApproachValue(&g_hero_state_target_view.slots[i]->opacity,0.0f,0.15f)==0.0f)
-     release_moby_animation_slot(hero->moby,&g_hero_state_target_view.slots[i]);
+    StateAED68 *hero=((StateAED68 *)&g_hero);
+    if(!((ItemAnimSlot **)g_hero.hand_anim_slot)[i]) continue;
+    if(ApproachValue(&((StateAED68 *)&g_hero)->slots[i]->opacity,0.0f,0.15f)==0.0f)
+     release_moby_animation_slot(hero->moby,&((StateAED68 *)&g_hero)->slots[i]);
    }
   }
   {
-  StateAED68 *hero=&g_hero_state_target_view;
-  ItemAnimSlot *slot=g_hero_state_target_view.slots[i]; if(!slot) continue;
+  StateAED68 *hero=((StateAED68 *)&g_hero);
+  ItemAnimSlot *slot=((ItemAnimSlot **)g_hero.hand_anim_slot)[i]; if(!slot) continue;
   moby_blending=hero->moby->modes[0]!=hero->moby->modes[1];
   if(hero->fe98 && !hero->fea4)
    ApproachValue(&slot->opacity,0.0f,0.15f);
   else if(!slot->destroy) ApproachValue(&slot->opacity,1.0f,0.25f);
   transition.v=0;
-  if(moby_blending && g_hero_state_target_view.fc2c &&
-     math_l00_return_argument(slot->modes[1])!=math_l00_return_argument(g_hero_state_target_view.moby->modes[1]))
+  if(moby_blending && g_hero.anim_changing &&
+     math_l00_return_argument(slot->modes[1])!=math_l00_return_argument((((PlayerAED68 *)g_hero.moby))->modes[1]))
    transition.v=slot->modes[0]!=slot->modes[1];
   slot->transition=transition.v;
   needs_aim_adjustment=hero_get_item_aim_adjustment(state->moby->modes[1],&aim_adjustment);
@@ -139,7 +139,7 @@ void update_hero_item_slot_animation_blends(void)
   } else {
    if(!slot->transition) for(j=0;j<2;j++) {
     if(moby_blending && j!=1) continue;
-    slot->modes[j]=hero_get_value_or_default(g_hero_state_target_view.moby,g_hero_state_target_view.moby->modes[j]);
+    slot->modes[j]=hero_get_value_or_default(g_hero.moby,(((PlayerAED68 *)g_hero.moby))->modes[j]);
    }
    if(slot->transition) {
     slot->progress+=0.15f;

@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawTiledScreenOverlayVars {
+    /* 0x00 */ u8 pad_00[0x140];
+    /* 0x140 */ s32 unk_140;
+} DrawTiledScreenOverlayVars;
+
 extern int g_screen_width[] MACRO_ADDR;
 extern int g_tile_int_table[];
 extern float IntToFloat(s32);
@@ -9,7 +16,7 @@ extern s32 math_random_int_below(s32);
 extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, s64, u64);
 /* Tiles an alpha-blended texture over the current viewport. */
 void DrawTiledScreenOverlay_pal(Moby *actor) {
-    char *state = actor->pvars;
+    DrawTiledScreenOverlayVars *state = actor->pvars;
     u64 texture;
     int color;
     int columns, rows, row, column, nextRow;
@@ -30,7 +37,7 @@ void DrawTiledScreenOverlay_pal(Moby *actor) {
             pos[0] = (float)(row << 5);
             pos[1] = (float)(column << 5);
             phase = (float)*p;
-            tick = IntToFloat(*(int *)(state + 0x140));
+            tick = IntToFloat(state->unk_140);
             limit = IntToFloat(75);
             opacity = (tick * 127.5f) / limit;
             color = (FloatToInt(opacity) << 24) + 0x00FF7F7F;

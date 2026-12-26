@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-extern u8 g_game_flag_table[], g_hero_position[];
+extern u8 g_game_flag_table[];
 /* Read as D_001A7AF8[0x37] (0x001A7B2F): an sda incomplete array with a nonzero
  * index gives retail's unsplit `lui; lbu` pair, kept out of the delay slot. */
 extern u8 g_item_owned_flags[] __attribute__((sda));
@@ -43,12 +44,12 @@ void ship_part_pickup_update(Moby *obj) {
                 part_spawn_ground_effect(point, 3, 0x208020ff, 0, sign, velocity, size * 0.1f, size, 0.006f, 0);
                 part_spawn_ground_effect(point, 3, 0x20ffffff, 1, -sign, velocity, size * 0.03f, size * 0.3f, 0.006f, 0);
             }
-            if (vec_distance_xy(obj->position, g_hero_position) < 1.5f) {
+            if (vec_distance_xy(obj->position, g_hero.motion.pos) < 1.5f) {
                 g_game_flag_table[0x86] = 1;
                 if (*(int *)state != -1) {
                     g_moby_l18_table[(*(int *)state << 8) + 0xbc] = 1;
                     obj->in_view = 0;
-                    obj->flags |= 1;
+                    obj->flags |= MOBY_HIDDEN;
                     moby_set_state(obj, 1, -1);
                 } else {
                     DeleteMoby(obj);

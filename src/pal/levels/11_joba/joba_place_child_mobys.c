@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern s32 math_random_int_below(s32 arg0);
 extern s32 arena_get_fighter_count(s32 arg0);
 extern s32 g_joba_max_fighter_count __attribute__((sda));
@@ -25,7 +26,6 @@ extern void flamethrower_robot_init_pal(u8 *a0, s32 a1, s32 a2);
 extern void drone_init_state_pal(u8 *a0, s32 a1, s32 a2);
 extern void path_mover_reset_pal(u8 *a0, s32 a1);
 extern u32 g_joba_child_offset_step __attribute__((sda));
-extern u8 g_hero_state[];
 
 /* Places the measured point on the state's three vertices, then walks them: each one gets
    its angle to the shared origin and the class call its identifier names. */
@@ -33,7 +33,7 @@ void joba_place_child_mobys_pal(u8 *moby) {
     Moby *parent = moby;
     u8 *vars = parent->pvars;
     u8 *child;
-    u8 *hero;
+    Hero *hero;
     f32 spawn_point[4];
     s32 delay;
     s32 i;
@@ -64,7 +64,7 @@ void joba_place_child_mobys_pal(u8 *moby) {
         *(f32 *)(*(u8 **)(vars + 0x18) + 0x1C) = spawn_point[3];
     }
 
-    hero = g_hero_state;
+    hero = &g_hero;
     child = *(u8 **)(vars + 0x10);
     delay = 0;
     for (i = 0; i < 3; i++) {
@@ -79,8 +79,8 @@ void joba_place_child_mobys_pal(u8 *moby) {
         }
         *(s32 *)(child + 0xF0) = 0;
         *(f32 *)(child + 0xF4) = 0.0f;
-        *(f32 *)(child + 0xF8) = fast_arc_tan(*(f32 *)(hero + 0x80) - *(f32 *)(child + 0x10),
-                                          *(f32 *)(hero + 0x84) - *(f32 *)(child + 0x14));
+        *(f32 *)(child + 0xF8) = fast_arc_tan(hero->motion.pos[0] - *(f32 *)(child + 0x10),
+                                          hero->motion.pos[1] - *(f32 *)(child + 0x14));
         *(s32 *)(child + 0xFC) = 0;
         euler_rotation_basis(child + 0xC0, child + 0xF0);
         switch (*(s16 *)(child + 0xAA)) {

@@ -1,6 +1,23 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaAnimPlayVars {
+    /* 0x00 */ u8 pad_00[0x27C];
+    /* 0x27C */ u32 unk_27C;
+} JobaAnimPlayVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaSaurBeastVars {
+    /* 0x00 */ u8 pad_00[0x27C];
+    /* 0x27C */ f32 brake;
+    /* 0x280 */ u8 pad_280[0x2A0];
+    /* 0x520 */ s32 collision;
+    /* 0x524 */ u8 pad_524[0x14];
+    /* 0x538 */ f32 unk_538;
+    /* 0x53C */ s32 unk_53C;
+} JobaSaurBeastVars;
+
 extern void gfx_update_color_fade(u8 *a0, void *a1);
 
 extern int FastDecTimer(void *a0);
@@ -48,7 +65,7 @@ extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int
 int saur_beast_walk_to_target(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];
     f32 angle, frameSpeed = 0.0f;
-    u8 *data = object->pvars;
+    JobaSaurBeastVars *data = object->pvars;
     int done = 0;
     f32 distance, acceleration;
     FastVecSub(delta, target, object->position);
@@ -56,29 +73,29 @@ int saur_beast_walk_to_target(Moby *object, void *target, f32 desiredHeading, f3
     distance = FastVecLength(delta);
     acceleration = speed * 0.0008333333535119891f;
     if (stopDistance < distance) {
-        int collision = *(int *)(data + 0x520);
+        int collision = data->collision;
         angle = 0.0f;
-        ComputeRegionRouteHeading(object->position, target, &angle, data + 0x320, collision, data + 0x530, data + 0x534, margin, 0.4f);
-        math_approach_target_with_direction_mode(&object->rot[2], angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, data + 0x27C, 0);
+        ComputeRegionRouteHeading(object->position, target, &angle, (u8 *)data + 0x320, collision, (u8 *)data + 0x530, (u8 *)data + 0x534, margin, 0.4f);
+        math_approach_target_with_direction_mode(&object->rot[2], angle, 0.006981317885220051f, 0.0034906589426100254f, 0.20943954586982727f, &data->brake, 0);
         if (FastDiffRots(object->rot[2], angle) < 0.523598849773407f) {
-            math_step_value_toward_target(&frameSpeed, data + 0x538, distance, acceleration, acceleration, speed * 0.01666666753590107f);
+            math_step_value_toward_target(&frameSpeed, &data->unk_538, distance, acceleration, acceleration, speed * 0.01666666753590107f);
         } else {
-            *(f32 *)(data + 0x538) = 0.0f;
+            data->unk_538 = 0.0f;
         }
     } else {
-        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, data + 0x27C, 0);
-        ApproachValue((f32 *)(data + 0x538), 0.0f, acceleration);
-        if (*(f32 *)(data + 0x538) == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
-            *(f32 *)(data + 0x27C) = 0.0f;
+        math_approach_target_with_direction_mode(&object->rot[2], desiredHeading, 0.006981317885220051f, 0.2f, 0.20943954586982727f, &data->brake, 0);
+        ApproachValue(&data->unk_538, 0.0f, acceleration);
+        if (data->unk_538 == 0.0f && FastDiffRots(object->rot[2], desiredHeading) < 0.0872664749622345f) {
+            data->brake = 0.0f;
             done = 1;
         }
     }
-    vec_scale_to_length(displacement, object->rot_rows, *(f32 *)(data + 0x538));
+    vec_scale_to_length(displacement, object->rot_rows, data->unk_538);
     FastVecAdd(destination, displacement, object->position);
     if (!moby_move_over_ground(object, object->position, destination, 0.75f, 0.75f, 0.4f, 0.523598849773407f, 0))
-        *(int *)(data + 0x53C) += 1;
-    if (*(int *)(data + 0x53C) >= 30) {
-        *(int *)(data + 0x53C) = 0;
+        data->unk_53C += 1;
+    if (data->unk_53C >= 30) {
+        data->unk_53C = 0;
         done = 1;
     }
     return done;
@@ -177,11 +194,11 @@ void part_l11_spawn_paired_sparks(float *pos, int count) {
 /* Applies the class setup to this object and its owner, or to this object alone when they
    are the same. */
 void anim_play_on_self_and_owner(Moby *moby, u32 self_anim, u32 owner_anim, u32 anim_arg2, u32 anim_arg3) {
-    u8 *vars = moby->pvars;
+    JobaAnimPlayVars *vars = moby->pvars;
 
-    if (*(u32 *)(vars + 0x27C) != 0) {
+    if (vars->unk_27C != 0) {
         anim_start_blended(moby, self_anim, anim_arg2, anim_arg3);
-        anim_start_blended(*(u8 **)(vars + 0x27C), owner_anim, anim_arg2, anim_arg3);
+        anim_start_blended((u8 *)vars->unk_27C, owner_anim, anim_arg2, anim_arg3);
     } else if (moby->next_seq != self_anim) {
         anim_start_blended(moby, self_anim, anim_arg2, anim_arg3);
     }

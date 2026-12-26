@@ -1,6 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
-extern char g_hero_state[];
 extern s32 g_hero_mode_state[] __attribute__((sda));
 
 extern void DeleteMoby(s32);
@@ -21,49 +22,50 @@ extern char g_hero_anim_buffer_lower[];
 /* Resets the hero for a restart: drops the held objects, replays the entry sequence and rebinds the player's moby. */
 void hero_reset_for_restart(void)
 {
-    char *hero = g_hero_state;
-    char *hero2, *hero3;
+    Hero *hero = &g_hero;
+    Hero *hero2;
+    Hero *hero3;
     char *moby, *from;
     s32 mode;
 
-    if (*(unsigned char *)(hero + 0x22B4) == 1) {
-        *(s32 *)(hero + 0x24D0) = *(s32 *)(hero + 0x24CC);
-        *(s32 *)(hero + 0x24CC) = *(short *)(hero + 0x24D4);
-        if (*(s32 *)(hero + 0x1860) != 0) {
-            DeleteMoby(*(s32 *)(hero + 0x1860));
-            *(s32 *)(hero + 0x1860) = 0;
+    if (hero->vehicle_mode == HERO_AS_CLANK) {
+        hero->health.vehicle_mode_hp = hero->health.hp;
+        hero->health.hp = hero->health.saved_hp;
+        if (*(s32 *)((char *)(u8 *)hero + 0x1860) != 0) {
+            DeleteMoby(*(s32 *)((char *)(u8 *)hero + 0x1860));
+            *(s32 *)((char *)(u8 *)hero + 0x1860) = 0;
         }
-        if (*(s32 *)(hero + 0x1864) != 0) {
-            DeleteMoby(*(s32 *)(hero + 0x1864));
-            *(s32 *)(hero + 0x1864) = 0;
+        if ((s32)hero->antenna_moby != 0) {
+            DeleteMoby((s32)hero->antenna_moby);
+            *(s32 *)&hero->antenna_moby = 0;
         }
     }
-    hero2 = g_hero_state;
-    if (*(unsigned char *)(hero2 + 0x22B4) == 2) {
-        if (*(short *)(hero2 + 0x1878) != -1) {
-            set_animation_parameter(*(short *)(hero2 + 0x1878), 0);
-            *(short *)(hero2 + 0x1878) = -1;
+    hero2 = &g_hero;
+    if (hero2->vehicle_mode == HERO_AS_GIANT_CLANK) {
+        if (*(short *)((char *)(u8 *)hero2 + 0x1878) != -1) {
+            set_animation_parameter(*(short *)((char *)(u8 *)hero2 + 0x1878), 0);
+            *(short *)((char *)(u8 *)hero2 + 0x1878) = -1;
         }
     }
     attachment_reset_all();
-    hero3 = g_hero_state;
-    *(unsigned char *)(hero3 + 0x22B4) = 0;
+    hero3 = &g_hero;
+    hero3->vehicle_mode = HERO_AS_RATCHET;
     hud_set_slot_contents(0x23, 0, g_str_hud_slot_text_c, g_str_hud_slot_text_b, g_str_hud_slot_text_a, 0, 0);
     level_run_slot_callback(3);
-    if (*(char **)(hero3 + 0xC14) != 0)
-        *(unsigned short *)(*(char **)(hero3 + 0xC14) + 0x34) &= 0xFFF9;
-    *(s32 *)(hero3 + 0xC14) = 0;
+    if (hero3->vehicle_moby != 0)
+        hero3->vehicle_moby->flags &= 0xFFF9;
+    *(s32 *)&hero3->vehicle_moby = 0;
     hero_clear_tracked_slots();
-    moby = *(char **)(hero3 + 0xC18);
-    from = hero3 + 0x80;
-    *(char **)(hero3 + 0x2290) = moby;
+    moby = hero3->own_moby;
+    from = &hero3->motion;
+    hero3->moby = moby;
     qcopy(moby + 0x10, from);
     *(s32 *)(moby + 0x9C) = 0;
-    *(float *)(hero3 + 0xC24) = 1.0f;
+    hero3->anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
-    if (*(unsigned char *)(*(char **)(hero3 + 0x2290) + 0x42) != 0xFF)
-        *(s32 *)(*(char **)(hero3 + 0x2290) + 0x58) = anim_copy_entry_data(*(char **)(hero3 + 0x2290), *(unsigned char *)(*(char **)(hero3 + 0x2290) + 0x42), *(unsigned char *)(*(char **)(hero3 + 0x2290) + 0x40), g_hero_anim_buffer_upper);
-    *(s32 *)(*(char **)(hero3 + 0x2290) + 0x5C) = anim_copy_entry_data(*(char **)(hero3 + 0x2290), *(unsigned char *)(*(char **)(hero3 + 0x2290) + 0x43), *(unsigned char *)(*(char **)(hero3 + 0x2290) + 0x41), g_hero_anim_buffer_lower);
-    if (*(s32 *)(hero3 + 0x2294) != 0x61 || ((mode = g_hero_mode_state[0]) != 2 && mode != 6))
-        hero_l22_set_move_state(0, 1);
+    if (hero3->moby->seq != 0xFF)
+        *(s32 *)&hero3->moby->cur_frame_data = anim_copy_entry_data(hero3->moby, hero3->moby->seq, hero3->moby->frame, g_hero_anim_buffer_upper);
+    *(s32 *)&hero3->moby->next_frame_data = anim_copy_entry_data(hero3->moby, hero3->moby->next_seq, hero3->moby->next_frame, g_hero_anim_buffer_lower);
+    if (hero3->state.current != HERO_STATE_CUTSCENE || ((mode = g_hero_mode_state[0]) != 2 && mode != 6))
+        hero_l22_set_move_state(HERO_STATE_IDLE, 1);
 }

@@ -24,15 +24,10 @@
  */
 #include "structs/debris_piece.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "vector_math.h"
 
-/* The hero's state, as far as this file reads it. */
-typedef struct {
-    u8 unk_00[0x2290];
-    Moby *moby; /* his own (assumed) */
-} HeroState;
 
-extern HeroState g_hero_state;
 
 extern s32 fast_dec_word_timer(s32 *timer);
 extern void moby_get_facing_direction(void *position, void *out);
@@ -49,12 +44,12 @@ void part_update_debris_pieces(void *owner)
     s32 *timer; /* KEPT: the timer of the piece, stepped on its own; piece->timer changes the bytes. */
     DebrisPiece *pieces;
     DebrisPiece *piece;
-    HeroState *hero;
+    Hero *hero;
 
     pieces = g_debris_pieces;
     timer = &pieces->timer;
     piece = pieces;
-    hero = &g_hero_state;
+    hero = &g_hero;
     do {
         if (piece->owner == owner) {
             moby_get_facing_direction(hero->moby->position, facing);

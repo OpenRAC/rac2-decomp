@@ -13,7 +13,7 @@ char *moby_l00_spawn_child(Moby *parent, int kind, int state)
         child->draw_dist = 255;
         child->in_view = 1;
         child->scale *= parent->scale /
-            *(float *)(parent->pclass + 0x24);
+            parent->pclass->scale;
         *(Copy128 *)child->position = *(Copy128 *)parent->position;
         *(Copy128 *)child->rot = *(Copy128 *)parent->rot;
         child->light = parent->light;

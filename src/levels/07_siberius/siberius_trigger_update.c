@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TriggerVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 timer;
+} TriggerVars;
+
 extern void moby_set_state(void *, s32, s32);
 extern u8 *moby_get_hit(void *, s32, s32);
 extern f32 fast_vec_dist(void *, void *);
@@ -26,7 +33,7 @@ extern f32 g_spark_burst_scale __attribute__((sda));
 void siberius_trigger_update(Moby *moby)
 {
     f32 my_pos[4], target_pos[4];
-    u8 *vars = moby->pvars;
+    TriggerVars *vars = moby->pvars;
     u8 *target;
     s32 blocked;
     switch (moby->state) {
@@ -51,13 +58,13 @@ void siberius_trigger_update(Moby *moby)
                 if (blocked) moby_set_state(moby, 2, -1);
             }
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         PlayMobySound(0, 0, moby);
         part_explode_object_into_pieces(moby, g_trigger_explode_part_bytes_a, g_trigger_explode_part_bytes_b, g_trigger_explode_part_bytes_c, 0xFFF, -1, g_trigger_explode_sound_slot, 16, 0xFFFF, 0xFF, 0);
         part_l07_spawn_spark_burst(moby);
-        *(s32 *)(vars + 4) = 480;
+        vars->timer = 480;
         if (!D_001A7A70_read[0]) {
             g_hero_event_flags = 1;
             snd_play_from_global_bank(1, 0, 0);
@@ -65,11 +72,11 @@ void siberius_trigger_update(Moby *moby)
             g_siberius_trigger_flags[0] = 1;
         }
         if (g_trigger_explode_sound_slot >= 0) moby->parts_left = (1 << g_trigger_explode_sound_slot) | 0x8000;
-        else moby->flags |= 0x41;
+        else moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (fast_dec_word_timer(vars + 4)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             g_spark_burst_scale = g_spark_burst_saved_value;
             DeleteMoby(moby);
         }

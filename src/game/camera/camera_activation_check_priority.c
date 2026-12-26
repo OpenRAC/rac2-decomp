@@ -1,5 +1,6 @@
 /* Camera activation priority check; corresponds to RAC1 Camera_ActivationCheckPriority. */
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     int (*entry[5])(char *, char *);
 }
@@ -19,7 +20,6 @@ typedef struct {
 CameraDefinition;
 extern CameraDefinition *g_camera_definition_table __attribute__((section(".sdata")));
 extern char *g_camera_group_table __attribute__((section(".sdata")));
-extern char g_hero_state[], g_hero_position[];
 extern int IsPointInCuboid(void *, int);
 /* Returns 1 if camera record `camera` may take over from `active_camera` (which may be null),
    else 0. A per-class check can decide first; otherwise the activation type, priority and, for
@@ -48,19 +48,19 @@ int Camera_ActivationCheckPriority(unsigned char *camera, unsigned char *active_
         case 4: {
             CameraInfo *info = g_camera_definition_table[*(short *)(camera+0x84)].info;
             if (active_camera && *(short *)(active_camera+0x7e)==0 && !(activation[8]>(unsigned char)active_camera[0x7c])) return 0;
-            if (IsPointInCuboid(g_hero_position, info->clip)) return 1;
+            if (IsPointInCuboid(&g_hero.motion, info->clip)) return 1;
             break;
         }
         case 7: {
-            char *hero = g_hero_state;
+            Hero *hero = &g_hero;
             short camera_id = *(short *)(camera+0x86);
-            if (camera_id!=*(int *)(hero+0x24a0)) return 0;
+            if (camera_id!=hero->camera_id) return 0;
             if (*(short *)(active_camera+0x7e)==0 && !(activation[8]>(unsigned char)active_camera[0x7c])) return 0;
             if (camera_id!=3) return 1;
             {
                 CameraDefinition *definition = &g_camera_definition_table[*(short *)(camera+0x84)];
                 int group_index = definition->info->index;
-                if (group_index<0 || (*(int *)(hero+0x630)==*(int *)(g_camera_group_table+group_index*32+0x10) && *(int *)(hero+0x640)==0)) return 1;
+                if (group_index<0 || ((int)hero->rail_spline==*(int *)(g_camera_group_table+group_index*32+0x10) && hero->rail_off_frames==0)) return 1;
             }
             break;
         }

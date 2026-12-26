@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/receiver_bot.h"
 
 
 
@@ -51,10 +52,10 @@ extern u8 g_str_debug_stub[];
 
 /* Resets the enemy's timer from a shared value for the first kind, and does nothing for two other kinds. */
 void enemy_reset_timer_by_kind(Moby *moby) {
-    u8 *state = moby->pvars;
+    ReceiverBotVars *state = moby->pvars;
     switch (moby->oclass) {
         case 0xEC0 /* moby class 3776 */:
-            *(u16 *)(state + 0x392) = g_enemy_timer_reset_value;
+            state->state_timer = g_enemy_timer_reset_value;
             break;
         case 0xED4 /* moby class 3796 */:
             break;

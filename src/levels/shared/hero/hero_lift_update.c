@@ -1,24 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-#define I(p, o) (*(s32 *)((char *)(p) + (o)))
-#define F(p, o) (*(float *)((char *)(p) + (o)))
-#define B(p, o) (*(u8 *)((char *)(p) + (o)))
-#define H(p, o) (*(u16 *)((char *)(p) + (o)))
 extern char *g_path_list[];
-typedef struct {
-    char pad[0x1F0];
-    u16 moveFlags;
-    char pad1F2[0x13E];
-    float height;
-    char pad334[0x1F60];
-    s32 mode;
-    s32 pad2298;
-    s32 action;
-    char pad22A0[0x15];
-    u8 flag;
-} HeroState;
-extern HeroState g_hero_state;
 extern s32 g_current_map_index;
 extern float g_lift_path_offset __attribute__((sda));
 extern float g_hero_lift_angle NOT_SDA;
@@ -71,17 +55,17 @@ void hero_lift_update(Moby *obj)
     float step[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     LaunchData *data = obj->pvars;
-    s32 state = B(obj,0x20);
+    s32 state = obj->state;
     switch (state) {
     case 0:
         if (data->active) {
             data->timerA = FloatToInt(15.0f);
             data->timerB = FloatToInt(12.0f);
-            B(obj,0x20) = 2;
+            obj->state = 2;
             {
-                float height = F(obj,0x18);
-                B(obj,0x30) = 255;
-                H(obj,0x34) |= 1;
+                float height = obj->position[2];
+                obj->update_dist = 255;
+                obj->flags |= 1;
                 data->homeZ = height;
                 data->wait = 30;
             }
@@ -90,61 +74,61 @@ void hero_lift_update(Moby *obj)
                 DeleteMoby(obj);
                 return;
             }
-            data->point = math_random_int_below(I(g_path_list[data->path],0));
+            data->point = math_random_int_below(*(s32 *)((u8 *)(g_path_list[data->path]) + 0));
             data->timeout = 600;
-            if (B(obj,0x43) != 1) anim_start_blended(obj,1,0,10);
-            F(obj,0x18) = F(g_path_list[data->path],0x18) - g_lift_path_offset;
-            data->pathZ = F(obj,0x18);
-            B(obj,0x20) = 1;
+            if (obj->next_seq != 1) anim_start_blended(obj,1,0,10);
+            obj->position[2] = *(float *)((u8 *)(g_path_list[data->path]) + 0x18) - g_lift_path_offset;
+            data->pathZ = obj->position[2];
+            obj->state = 1;
         }
         break;
     case 1:
         qcopy(pos,g_path_list[data->path] + 0x10 + data->point*16);
-        math_approach_target_with_direction_mode(&obj->rot[2],fast_arc_tan(pos[0]-F(obj,0x10),pos[1]-F(obj,0x14)),0.0008726647356525064f,0.0008726647356525064f,0.05235988646745682f,&data->turn,0);
+        math_approach_target_with_direction_mode(&obj->rot[2],fast_arc_tan(pos[0]-obj->position[0],pos[1]-obj->position[1]),0.0008726647356525064f,0.0008726647356525064f,0.05235988646745682f,&data->turn,0);
         vec_scale_to_length(step,obj->rot_rows,0.05000000447034836f);
         FastVecAdd(obj->position,obj->position,step);
         if (fast_vec_dist(obj->position,pos)<3.0f || fast_dec_word_timer(&data->timeout)) {
-            data->point = (data->point+math_random_int_below(I(g_path_list[data->path],0))) % I(g_path_list[data->path],0);
+            data->point = (data->point+math_random_int_below(*(s32 *)((u8 *)(g_path_list[data->path]) + 0))) % *(s32 *)((u8 *)(g_path_list[data->path]) + 0);
             data->timeout = 600;
         }
         break;
     case 2:
         fast_dec_word_timer(&data->wait);
-        if (math_fabs(g_hero_state.height-data->homeZ)<0.8f && g_hero_state.action==18 && !IsPointInCuboid((char *)&g_hero_state+0x80,data->range)) {
+        if (math_fabs(g_hero.water_surface_z-data->homeZ)<0.8f && g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !IsPointInCuboid(&g_hero.motion,data->range)) {
             if (data->wait == 0) {
-                F(obj,0xF4) = -1.5533431768417358f;
-                F(obj,0xF8) = FastAddRotations(g_hero_lift_angle,1.5707964897155762f);
+                *(float *)((u8 *)obj + 0xF4) = -1.5533431768417358f;
+                obj->rot[2] = FastAddRotations(g_hero_lift_angle,1.5707964897155762f);
                 euler_rotation_basis(obj->rot_rows,obj->rot);
-                qcopy(obj->position,(char *)&g_hero_state+0x80);
+                qcopy(obj->position,g_hero.motion.pos);
                 vec_scale_to_length(pos,obj->rot_rows[2],g_lift_path_offset);
                 FastVecSub(obj->position,obj->position,pos);
                 data->speed = 0.13333334028720856f;
-                H(obj,0x34) &= 0xFFFE;
+                obj->flags &= 0xFFFE;
                 PlayMobySound(1,0,obj);
-                if (B(obj,0x43) != 2) anim_start_blended(obj,2,10,5);
-                B(obj,0x20) = 3;
-                qcopy(step,(char *)&g_hero_state+0x80);
-                step[2] = g_hero_state.height;
+                if (obj->next_seq != 2) anim_start_blended(obj,2,10,5);
+                obj->state = 3;
+                qcopy(step,g_hero.motion.pos);
+                step[2] = g_hero.water_surface_z;
                 part_spawn_splash_burst(obj,step);
-                hero_reset_position_and_direction((char *)&g_hero_state+0x80,(char *)&g_hero_state+0x90,111,0);
-                g_hero_state.flag = 1;
+                hero_reset_position_and_direction(&g_hero.motion,g_hero.motion.rot,111,0);
+                g_hero.hide_hero = 1;
             }
-        } else if (g_hero_state.mode!=18) {
-            if (point_in_path_xy((char *)&g_hero_state+0x80,g_path_list[data->path]+0x10,I(g_path_list[data->path],0))) data->wait=data->insideWait;
+        } else if (g_hero.state.current!=HERO_STATE_WATER_JUMP) {
+            if (point_in_path_xy(&g_hero.motion,g_path_list[data->path]+0x10,*(s32 *)((u8 *)(g_path_list[data->path]) + 0))) data->wait=data->insideWait;
             else data->wait=data->outsideWait;
         }
         break;
     case 3:
         if (flag_set_first_pending(obj)) PlayMobySound(1,0,obj);
-        qzero_nc((char *)&g_hero_state+0xF0);
-        qzero_nc((char *)&g_hero_state+0x110);
-        qzero_nc((char *)&g_hero_state+0x120);
-        qzero_nc((char *)&g_hero_state+0x130);
-        g_hero_state.moveFlags = 3;
-        g_hero_state.flag = 1;
+        qzero_nc(g_hero.motion.velocity);
+        qzero_nc(g_hero.motion.displacement);
+        qzero_nc(g_hero.motion.resolved_velocity);
+        qzero_nc(g_hero.motion.resolved_velocity_z);
+        g_hero.collision_off_frames = 3;
+        g_hero.hide_hero = 1;
         {
             s32 level = g_current_map_index;
-            F(obj,0x18) += data->speed;
+            obj->position[2] += data->speed;
             if (level != 9)
                 data->speed -= 0.0027777778450399637f;
             else
@@ -158,13 +142,13 @@ void hero_lift_update(Moby *obj)
             FastVecSub(delta,step,pos);
             FastVecSub(obj->position,obj->position,delta);
         }
-        if (data->speed<0.0f && F(obj,0x18)<g_hero_state.height) {
-            qcopy_nc(pos,(char *)&g_hero_state+0x80);
-            pos[2]=g_hero_state.height;
+        if (data->speed<0.0f && obj->position[2]<g_hero.water_surface_z) {
+            qcopy_nc(pos,g_hero.motion.pos);
+            pos[2]=g_hero.water_surface_z;
             part_spawn_splash_burst(obj,pos);
         }
-        if (data->speed<0.0f && F(obj,0x18)<data->homeZ) hero_record_play_counters();
-        if ((B(obj,0x60)&2) && B(obj,0x43)!=1) anim_start_blended(obj,1,0,10);
+        if (data->speed<0.0f && obj->position[2]<data->homeZ) hero_record_play_counters();
+        if ((obj->anim_flags&2) && obj->next_seq!=1) anim_start_blended(obj,1,0,10);
         break;
     }
 }

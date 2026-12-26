@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-extern unsigned char g_hero_state_target_view[];
 extern char *g_target_l00_list[];
 extern unsigned char g_cam_follow_matrix[];
 
@@ -26,21 +26,21 @@ char *SelectBestEligibleTarget(void *axis, int type, int occlusion, float range,
     int index;
     float score, bestScore = 100000000.0f;
 
-    if (g_hero_state_target_view[0x22c3])
+    if ((char)g_hero.gravity_mode)
         matrix_from_basis_rows(matrix, g_cam_follow_matrix);
 
     for (index = 0; (object = g_target_l00_list[index]) != 0; index++) {
-        if (type != -1 && *(short *)(object->pclass + 0x46) != type)
+        if (type != -1 && object->pclass->type != type)
             continue;
         if (type == 5) {
             float *data = moby_get_private_value_0(object);
             if (!data || data[0] == 0.0f)
                 continue;
         }
-        if (!(object->flags & 0x1000))
+        if (!(object->flags & MOBY_IS_TARGET))
             continue;
 
-        if (g_hero_state_target_view[0x22c3])
+        if ((char)g_hero.gravity_mode)
             score = hero_score_target_by_aim_axis(object, axis, range, hlimit, vlimit, &blocked, matrix);
         else
             score = hero_score_target_by_heading(object, heading, range, hlimit, vlimit, &blocked);
@@ -48,7 +48,7 @@ char *SelectBestEligibleTarget(void *axis, int type, int occlusion, float range,
             continue;
 
         if (occlusion) {
-            qcopy_nc(start, g_hero_state_target_view + 0xe0);
+            qcopy_nc(start, g_hero.motion.body_center);
             vec_scale_to_length(end, object->rot_rows[2], 1.0f);
             FastVecAdd(end, end, object->position);
             if (CollLine(start, end, 2, 0, 0))

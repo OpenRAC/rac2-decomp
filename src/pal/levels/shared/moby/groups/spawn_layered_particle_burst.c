@@ -1,17 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int VectorBits __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef struct {
-    char pad0[0x110];
-    Vector motion;
-    char pad120[0x220];
-    int motionActive;
-    char pad344[0x3EC];
-    Vector axis, side;
-} ContactHero;
-extern ContactHero g_hero_state;
 typedef struct {
     unsigned char pad0[3];
     unsigned char flags;
@@ -51,13 +43,13 @@ void SpawnLayeredParticleBurst_pal(void *owner, void *position)
     base[1] = -1.0f;
     base[3] = 1.0f;
     qcopy(origin, position);
-    math_apply_axis_rotation_to_quat(base, g_hero_state.axis, g_hero_state.side, 0.349065899848938f);
+    math_apply_axis_rotation_to_quat(base, *(Vector *)g_hero.basis, *(Vector *)g_hero.basis[1], 0.349065899848938f);
     qcopy(direction, base);
     /* This clear precedes every read of drift; surrounding objects do not alias it. */
     qzero_nc(drift);
-    if (g_hero_state.motionActive)
-        FastVecScale(drift, g_hero_state.motion, 1.7f);
-    FastVecScale(offset, g_hero_state.axis, 0.4f);
+    if (g_hero.grounded_frames)
+        FastVecScale(drift, *(Vector *)g_hero.motion.displacement, 1.7f);
+    FastVecScale(offset, *(Vector *)g_hero.basis, 0.4f);
     FastVecAdd(origin, origin, offset);
     for (count = 19; count >= 0; count--) {
         char *particle;
@@ -72,7 +64,7 @@ void SpawnLayeredParticleBurst_pal(void *owner, void *position)
         spin = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         size = math_random_float_range(0.2f, 0.75f) * 210000.0f;
         particle = part_spawn_spinning_spark_pal(jitter, 0.0f, 1.0f, 1.00999999f, spin,
-                                 g_hero_state.motion, size, 0x7F202020, 0);
+                                 *(Vector *)g_hero.motion.displacement, size, 0x7F202020, 0);
         if (particle) {
             char *tail = particle + 0x20;
             ((ContactParticle *)particle)->flags = 0x44;
@@ -91,7 +83,7 @@ void SpawnLayeredParticleBurst_pal(void *owner, void *position)
         part_spawn_cloud_pal(jitter, velocity, 5, 0x7F, 0x404040, spin,
                       size, 500.0f, 0.95f, 0.0f, 0.0f);
         if (math_fabs(angle) > 0.00001f) {
-            math_build_axis_angle_quat(rotation, (int)g_hero_state.axis, angle);
+            math_build_axis_angle_quat(rotation, (int)*(Vector *)g_hero.basis, angle);
             vec_rotate_by_quaternion(direction, base, rotation);
         }
     }
@@ -99,7 +91,7 @@ void SpawnLayeredParticleBurst_pal(void *owner, void *position)
         int streak_count;
         float speed = math_random_float_range(8.0f, 12.0f);
         float scale = 0.5f;
-        FastVecScale(base, g_hero_state.axis, speed * (0.020000001f));
+        FastVecScale(base, *(Vector *)g_hero.basis, speed * (0.020000001f));
         for (streak_count = 1; streak_count >= 0; streak_count--) {
             float cone = math_random_float_range(0.2617994249f, 1.396263599395752f);
             float heading = math_random_angle();

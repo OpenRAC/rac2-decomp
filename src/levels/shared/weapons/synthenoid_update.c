@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* Partial layouts measured from the fields accessed by this update. */
 typedef union { int q __attribute__((mode(TI))); float f[4]; } Vec;
@@ -63,23 +64,6 @@ struct Object {
     float angle_y;
     float angle_z;
 };
-typedef struct Runtime {
-    char pad_0[128];
-    Vec player;
-    char pad_90[144];
-    Vec movement;
-    char pad_130[32];
-    Vec drift;
-    char pad_160[476];
-    Object *object;
-    char pad_340[8016];
-    Object *camera;
-    int mode;
-    char pad_2298[4];
-    int phase;
-    char pad_22a0[20];
-    u8 flag;
-} Runtime;
 typedef struct { char pad[4]; u8 active; char rest[219]; } Material;
 typedef struct { char pad[0x74]; u8 active; char gap[0x13]; Object *owner; } Slot;
 
@@ -88,9 +72,7 @@ extern int g_synthenoid_fade_frames __attribute__((sda));
 extern int g_synthenoid_state_value __attribute__((sda));
 extern unsigned char g_kilonoid_weapon_index[];
 extern Material g_weapon_l00_table[];
-extern Runtime g_hero_state;
 extern char g_sound_state[];
-extern void *g_hero_moby NOT_SDA;
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_locked_flag[] MACRO_ADDR;
 extern int g_active_tether_object __attribute__((sda));
@@ -153,7 +135,7 @@ void synthenoid_update(Object *object)
     if (state->disabled == 1)
         object->flags &= 0xFFBE;
     if (((Material *)(g_kilonoid_weapon_index[0] * 224 + (char *)g_weapon_l00_table))->active &&
-        object->mode != 2 && kilonoid_spawn(g_hero_moby, &object->position)) {
+        object->mode != 2 && kilonoid_spawn(g_hero.moby, &object->position)) {
         qzero(&state->velocity);
         state->timer = g_synthenoid_fade_frames;
         if (state->slot != -1) {
@@ -183,7 +165,7 @@ void synthenoid_update(Object *object)
         state->count = 0;
         state->value30 = 0;
         state->value2c = g_synthenoid_state_value;
-        qcopy(&state->last_position, &g_hero_state.player);
+        qcopy(&state->last_position, (Vec *)g_hero.motion.pos);
         entry = (Slot *)(g_sound_state + state->slot * 112);
         if (entry->owner != object || !entry->active) {
             state->slot = -1;
@@ -211,11 +193,11 @@ void synthenoid_update(Object *object)
                 !((Slot *)(g_sound_state - 0x70))->active)
                 state->slot = PlayMobySound(1, 4, object);
         }
-        if (g_hero_state.mode != 129 &&
-            vec_dist_squared(&state->last_position, &g_hero_state.player) > 400.0f) {
-            if (g_current_map_index == 7 && g_hero_state.object &&
-                g_hero_state.object->class_id == 0x11D9 /* moby class 4569 */) {
-                FastVecSub(&vector, &g_hero_state.player, &state->last_position);
+        if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP &&
+            vec_dist_squared(&state->last_position, (Vec *)g_hero.motion.pos) > 400.0f) {
+            if (g_current_map_index == 7 && g_hero.ground_moby &&
+                (((Object *)g_hero.ground_moby))->class_id == 0x11D9 /* moby class 4569 */) {
+                FastVecSub(&vector, (Vec *)g_hero.motion.pos, &state->last_position);
                 FastVecAdd(&object->position, &object->position, &vector);
             } else {
                 if (state->slot != -1) {
@@ -234,14 +216,14 @@ void synthenoid_update(Object *object)
                 return;
             }
         }
-        qcopy(&state->last_position, &g_hero_state.player);
+        qcopy(&state->last_position, (Vec *)g_hero.motion.pos);
         if (state->timer >= 21 && (object->status & 2)) {
             if (object->anim_id != 1)
                 anim_start_blended(object, 1, 0, math_random_int_range(7, 12));
             object->anim_speed = math_random_float_range(0.95f, 1.05f);
         }
-        if (state->count < state->limit && g_hero_state.phase != 22 &&
-            g_hero_state.phase != 20 && !g_hero_state.flag) {
+        if (state->count < state->limit && g_hero.state.control_mode != 22 &&
+            g_hero.state.control_mode != HERO_MODE_DYING && !g_hero.vehicle_mode) {
             synthenoid_compute_orbit_point(object, state);
             synthenoid_update_movement(object, state);
         } else {
@@ -311,10 +293,10 @@ void synthenoid_update(Object *object)
     }
     if (object->mode) {
         if (!g_active_tether_object) {
-            if (g_hero_state.mode == 39) {
-                FastVecAdd(&object->position, &object->position, &g_hero_state.movement);
+            if (g_hero.state.current == HERO_STATE_GRIND) {
+                FastVecAdd(&object->position, &object->position, (Vec *)g_hero.motion.resolved_velocity);
             } else {
-                FastVecAdd(&vector, &object->position, &g_hero_state.drift);
+                FastVecAdd(&vector, &object->position, (Vec *)g_hero.motion.platform_carry);
                 math_blend_vector_sine_ease(&object->position, &object->position, &vector, 0.4f);
                 lerp_vector(&object->position, &object->position, &vector, 0.625f);
             }
@@ -324,11 +306,11 @@ void synthenoid_update(Object *object)
             part_queue_ground_shadow(object, 0.3f);
         synthenoid_emit_exhaust(object, state);
     }
-    camera = g_hero_state.camera;
+    camera = g_hero.moby;
     qcopy(&object->axis_x, &camera->axis_x);
     qcopy(&object->axis_y, &camera->axis_y);
     qcopy(&object->axis_z, &camera->axis_z);
-    if (g_hero_state.phase == 15) {
+    if (g_hero.state.control_mode == HERO_MODE_GRIND) {
         qcopy(&object->axis_x, &camera->axis_y);
         FastVecScale(&object->axis_y, &camera->axis_x, -1.0f);
     }

@@ -4,7 +4,7 @@ typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern char g_hero_position[];
-extern char g_hero_state[];
+extern char g_hero[];
 extern char *g_hero_moby;
 extern int g_enemy_relocate_slot_count __attribute__((sda));
 extern int g_boss_part_index __attribute__((sda));
@@ -47,7 +47,7 @@ c3:
     FastVecScale((char *)&v[6], g_hero_moby + 0xD0, -50.0f);
     goto tail;
 c4: {
-    char *b = g_hero_state;
+    char *b = g_hero;
 
     FastVecScale((char *)&v[4], *(char **)(b + 0x2290) + 0xD0, 50.0f);
     FastVecScale((char *)&v[2], *(char **)(b + 0x2290) + 0xC0, 50.0f);
@@ -56,7 +56,7 @@ c4: {
     goto tail;
 }
 c5: {
-    char *b = g_hero_state;
+    char *b = g_hero;
 
     FastVecScale((char *)&v[2], *(char **)(b + 0x2290) + 0xC0, 50.0f);
     FastVecScale((char *)&v[5], *(char **)(b + 0x2290) + 0xD0, -50.0f);
@@ -65,7 +65,7 @@ c5: {
     goto tail;
 }
 c6: {
-    char *b = g_hero_state;
+    char *b = g_hero;
 
     FastVecScale((char *)&v[5], *(char **)(b + 0x2290) + 0xD0, -50.0f);
     FastVecScale((char *)&v[3], *(char **)(b + 0x2290) + 0xC0, -50.0f);
@@ -74,7 +74,7 @@ c6: {
     goto tail;
 }
 c7: {
-    char *b = g_hero_state;
+    char *b = g_hero;
 
     FastVecScale((char *)&v[3], *(char **)(b + 0x2290) + 0xC0, -50.0f);
     FastVecScale((char *)&v[4], *(char **)(b + 0x2290) + 0xD0, 50.0f);

@@ -1,9 +1,9 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
 
 typedef int Quadword __attribute__((mode(TI)));
-extern char g_camera_position[];
 extern float g_mothership_surface_radius __attribute__((sda));
 extern void FastVecSub(char *dst, char *src, char *arg);
 extern void vec_scale_to_length(char *dst, char *src, float arg);
@@ -15,8 +15,8 @@ extern float g_round_arena_radius __attribute__((sda));
 void arena_push_point_out(char *point, float extra) {
     char scratch[16];
 
-    FastVecSub(scratch, point, g_camera_position);
+    FastVecSub(scratch, point, g_hero.motion.gravity_point);
     vec_scale_to_length(scratch, scratch, extra + g_round_arena_radius);
-    FastVecAdd(scratch, scratch, g_camera_position);
+    FastVecAdd(scratch, scratch, g_hero.motion.gravity_point);
     *(Quadword *)point = *(Quadword *)scratch;
 }

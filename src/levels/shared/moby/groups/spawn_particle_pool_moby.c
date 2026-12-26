@@ -2,6 +2,7 @@
  * 16-byte (TImode) assignments. func_L00_003CBBD0 is defined in L00_003C6298-g8.c.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int L00PoolQuad __attribute__((mode(TI)));
 
@@ -60,7 +61,6 @@ extern unsigned int g_sheepinator_record_count __attribute__((sda));
 extern int g_sheepinator_pool_initialized __attribute__((sda));
 extern L00PoolParticle *g_pool_particles MACRO_ADDR;
 extern L00PoolTrail *g_pool_trails MACRO_ADDR;
-extern char g_hero_position[];
 extern int sheepinator_is_mode_four(void);
 extern L00PoolMoby *CreateMoby(int);
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
@@ -97,7 +97,7 @@ L00PoolMoby *SpawnParticlePoolMoby(L00PoolMoby *owner, int value, void *position
         scale = 1.0f;
 
         *(L00PoolQuad *)saved = *(L00PoolQuad *)object->position;
-        *(L00PoolQuad *)object->position = *(L00PoolQuad *)g_hero_position;
+        *(L00PoolQuad *)object->position = *(L00PoolQuad *)&g_hero.motion;
         state->effect_slot = part_alloc_effect_slot(object, scale, scale, scale, 0);
         *(L00PoolQuad *)object->position = *(L00PoolQuad *)saved;
         vec_scale_to_length(state, direction, scale);

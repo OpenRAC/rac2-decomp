@@ -26,8 +26,6 @@ typedef struct {
     EffectVector forward;
 } EffectCamera;
 extern EffectCamera g_active_camera;
-#define FLOAT_AT(p,o) (*(float *)((char *)(p)+(o)))
-#define SHORT_AT(p,o) (*(short *)((char *)(p)+(o)))
 typedef struct {
     short time, duration, visible, pad6;
     float inner, outer, fade, size;
@@ -51,10 +49,10 @@ char *part_spawn_explosion_pal(EffectVector *position, int flash, int n0, int n1
     if (object) {
         object->update_dist=255;
         object->state=0;
-        SHORT_AT(object,0x32)=255;
+        object->draw_dist=255;
         state=object->pvars;
         qcopy(object->position,position);
-        FLOAT_AT(object,0x1C)=1.0f;
+        object->position[3]=1.0f;
         FastVecSub(&delta,&g_active_camera.position,object->position);
         vec_scale_to_length(&delta,&delta,1.0f);
         gravity_get_up_direction(object->position,(char *)&radial,1);
@@ -62,7 +60,7 @@ char *part_spawn_explosion_pal(EffectVector *position, int flash, int n0, int n1
         FastVecCross(object->rot_rows[1],object->rot_rows,&radial);
         vec_scale_to_length(object->rot_rows[1],object->rot_rows[1],1.0f);
         FastVecCross(object->rot_rows[2],object->rot_rows[1],object->rot_rows);
-        FLOAT_AT(object,0xCC)=FLOAT_AT(object,0xDC)=FLOAT_AT(object,0xEC)=0.0f;
+        object->rot_rows[0][3]=object->rot_rows[1][3]=object->rot_rows[2][3]=0.0f;
         state->values[0]=n0;
         state->values[1]=n1;
         state->values[2]=n2;

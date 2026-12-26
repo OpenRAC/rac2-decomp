@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 #define F(p,o) (*(float *)((char *)(p)+(o)))
@@ -78,15 +79,8 @@ extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *);
 extern void hover_read_inputs_basic(float *,float *,float *,float *);
 extern void hud_draw_vehicle_gauges_pal(char *);
-typedef struct {
-    char pad00[0x80]; Vec position, rotation;
-    char padA0[0x1830-0xA0]; void *vehicle;
-    char pad1834[0x2290-0x1834]; char *moby; int mode;
-} Hero;
 typedef struct { char pad[0x18]; char *hit; int count; Vec vector, point, normal; } Collision;
-extern Hero g_hero_state NOT_SDA;
 extern Collision g_collision_l30_result NOT_SDA;
-extern char g_held_object_ptr[] NOT_SDA;
 extern int g_pad_held_flags NOT_SDA;
 extern char g_camera_l30_position[] NOT_SDA;
 typedef struct { char pad[0x10]; int flags; char pad14[0x10]; float radius; } MobyClass;
@@ -142,18 +136,18 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
         obj->state=1;
         break;
     case 1:
-        if(func_002A0558(obj,g_hero_state.moby)<g_vehicle_pickup_distance && g_hero_state.mode!=0x31) {
+        if(func_002A0558(obj,g_hero.moby)<g_vehicle_pickup_distance && g_hero.state.current!=HERO_STATE_RIDE) {
             int request = TryClaimNotice(7,0x12EA,1)!=0;
             if(g_pad_held_flags&16) in.active=request;
         }
         if(in.active) {
-            hero_l00_set_move_state_pal(0x31,0);
+            hero_l00_set_move_state_pal(HERO_STATE_RIDE,0);
             set_hero_animation_pal(g_vehicle_idle_anim,0,15.0f);
-            qcopy_nc(&g_hero_state.rotation,&obj->rotation);
-            qcopy_nc(&g_hero_state.position,&obj->position);
-            g_hero_state.vehicle=obj;
+            qcopy_nc((Vec *)g_hero.motion.rot,&obj->rotation);
+            qcopy_nc((Vec *)g_hero.motion.pos,&obj->position);
+            g_hero.ship_moby=obj;
             obj->state=3;
-            I(g_hero_state.moby,0x9c)=-1;
+            I((char *)g_hero.moby,0x9c)=-1;
         }
         /* fall through */
     case 3:
@@ -237,7 +231,7 @@ physics:
         moby_transform_joint_to_world(obj,0,&frame.matrix[3]);
         frame.matrix[3].f[2]+=g_vehicle_l30_probe_radius;
         FastVecSub(&frame.pos,&obj->position,&frame.matrix[3]);
-        if(coll_test_point(&frame.matrix[3],0,obj,g_vehicle_l30_probe_radius) && g_collision_l30_result.hit!=g_hero_state.moby) {
+        if(coll_test_point(&frame.matrix[3],0,obj,g_vehicle_l30_probe_radius) && g_collision_l30_result.hit!=g_hero.moby) {
             FastVecAdd(&obj->position,&g_collision_l30_result.point,&frame.pos);
             FastVecCross(&frame.scratch.contact.normal,&g_collision_l30_result.normal,st);
             FastVecCross(&frame.scratch.contact.delta,&frame.scratch.contact.normal,&g_collision_l30_result.normal);
@@ -253,19 +247,19 @@ physics:
             moby_transform_joint_to_world(obj,3,&frame.scratch.contact.delta);
             coll_process_hit(&frame.scratch.contact.delta,0,obj,&frame.matrix[0],g_vehicle_contact_damage);
         }
-        if(!in.active && P(g_held_object_ptr,0)==obj && (g_pad_held_flags&16))obj->state=4;
+        if(!in.active && P(&g_hero.ship_moby,0)==obj && (g_pad_held_flags&16))obj->state=4;
         break;
     case 4:
         obj->flags=obj->mclass->flags;
-        I(g_hero_state.moby,0x9c)=0;
-        hero_l00_set_move_state_pal(0,1);
-        g_hero_state.vehicle=0;
+        I((char *)g_hero.moby,0x9c)=0;
+        hero_l00_set_move_state_pal(HERO_STATE_IDLE,1);
+        g_hero.ship_moby=0;
         obj->state=1;
         break;
     case 5:
         obj->flags=obj->mclass->flags;
-        I(g_hero_state.moby,0x9c)=0;
-        hero_l00_set_move_state_pal(0,1);
+        I((char *)g_hero.moby,0x9c)=0;
+        hero_l00_set_move_state_pal(HERO_STATE_IDLE,1);
         moby_transform_joint_to_world(obj,0,&frame.dir);
         SpawnExplosionEffects_pal(obj,st,&frame.dir,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);
         DeleteMoby(obj);
@@ -283,8 +277,8 @@ physics:
     obj->rotation.f[0]=FastAddRotations(obj->rotation.f[0],st->lean);
     obj->rotation.f[1]=FastAddRotations(obj->rotation.f[1],st->pitch);
     if(obj->state==3) {
-        moby_transform_joint_to_world(obj,1,&g_hero_state.position);
-        qcopy_nc(&g_hero_state.rotation,&obj->rotation);
+        moby_transform_joint_to_world(obj,1,(Vec *)&g_hero.motion);
+        qcopy_nc((Vec *)g_hero.motion.rot,&obj->rotation);
         gfx_add_draw_callback_first(hud_draw_vehicle_gauges_pal,obj);
     }
     obj->flags=obj->mclass->flags;

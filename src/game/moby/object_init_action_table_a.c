@@ -1,6 +1,23 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct PartDrawVars {
+    /* 0x00 */ u8 pad_00[0x30];
+    /* 0x30 */ f32 origin[4];
+    /* 0x40 */ f32 unk_40[4];
+    /* 0x50 */ u8 pad_50[0x14];
+    /* 0x64 */ f32 unk_64;
+    /* 0x68 */ u8 pad_68[0x10];
+    /* 0x78 */ s32 unk_78;
+} PartDrawVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct VehicleVars {
+    /* 0x00 */ u8 pad_00[0x58];
+    /* 0x58 */ f32 unk_58;
+} VehicleVars;
+
 /* Functions of 0032EB28.c whose retail body reaches its resident object through $gp
    (`addiu $v0,$gp,-0x16C8`). A file named *-g8.c is built with -G8 (config/cflags.txt),
    which is what makes the compiler emit that form. */
@@ -46,13 +63,13 @@ extern float g_ring_effect_draw_limit __attribute__((sda));
 /* Draws the ring effect while it is small and draws its trail while it is active. */
 void part_draw_ring_effect_and_trail(Moby *owner)
 {
-    char *data;
+    PartDrawVars *data;
     gfx_append_vu1_preset_c();
     data = owner->pvars;
-    if (*(float *)(data + 0x64) < g_ring_effect_draw_limit)
+    if (data->unk_64 < g_ring_effect_draw_limit)
         gfx_draw_shockwave_ring(owner);
-    if (*(int *)(data + 0x78))
-        part_draw_spinning_billboard_pair(data + 0x30, data + 0x40, 0, 0.2f);
+    if (data->unk_78)
+        part_draw_spinning_billboard_pair(data->origin, data->unk_40, 0, 0.2f);
 }
 
 extern int g_game_time;
@@ -98,27 +115,27 @@ extern void vehicle_settle_on_ground(void *);
 /* Speeds up or slows down the vehicle and moves it forward by that speed. It then updates its corners, ground probes and ground contact. */
 void vehicle_update_speed_and_move(Moby *object)
 {
-    char *data = object->pvars;
+    VehicleVars *data = object->pvars;
     float value;
     int flag;
     char buffer[16];
 
     if (g_stick_length != 0.0f && g_vehicle_steer_active_flag != 0) {
-        value = *(float *)(data + 0x58) + g_stick_length * (1.0f / 120.0f);
-        *(float *)(data + 0x58) = value;
+        value = data->unk_58 + g_stick_length * (1.0f / 120.0f);
+        data->unk_58 = value;
         if (math_fabs(value) > g_vehicle_max_speed * (1.0f / 60.0f))
-            *(float *)(data + 0x58) = g_vehicle_max_speed * g_stick_length_sda * (1.0f / 60.0f);
+            data->unk_58 = g_vehicle_max_speed * g_stick_length_sda * (1.0f / 60.0f);
     } else {
-        *(float *)(data + 0x58) = *(float *)(data + 0x58) * 0.85f;
+        data->unk_58 = data->unk_58 * 0.85f;
     }
 
     flag = g_vehicle_steer_active_flag;
-    value = *(float *)(data + 0x58) * 25.0f;
+    value = data->unk_58 * 25.0f;
     object->anim_speed = value;
     if (flag == 0)
         object->anim_speed = value + (g_vehicle_steer_damping + g_vehicle_steer_damping);
 
-    vec_scale_to_length(buffer, object->rot_rows, *(float *)(data + 0x58));
+    vec_scale_to_length(buffer, object->rot_rows, data->unk_58);
     FastVecAdd(object->position, object->position, buffer);
     BuildObjectBasisVectors(object);
     SweepMobyArcProbe(object);

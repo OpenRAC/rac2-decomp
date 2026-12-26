@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* Field accesses at byte offsets, written as members of an unnamed struct. */
 #define S32_AT(p,o) (((struct { char pad[o]; int v; } *)(p))->v)
@@ -9,7 +10,7 @@ extern int g_race_select_initialized __attribute__((sda)), g_selected_race_index
 /* The flag at +0x14 is element 5, as in L04_00412308-g8.c; the offset form keeps
    retail's two-word $at store, which never takes a call's delay slot. */
 extern int g_race_state_flags[] MACRO_ADDR;
-extern char g_hero_state[] NOT_SDA, g_pad_state[] NOT_SDA;
+extern char g_pad_state[] NOT_SDA;
 extern char *g_moby_l04_pool, *g_race_bike_child_moby __attribute__((sda));
 /* Five 64-byte entries; a set bit 28 in flags lets the entry be chosen. The
    entries are members of one object, so the row address adds base first. */
@@ -40,7 +41,7 @@ void UpdateRaceSelectionMenu(char *controller, char *vars)
         g_selected_race_index = g_current_race_index;
         g_race_select_initialized = 1;
     }
-    if (S32_AT(g_hero_state,0x2294) != 0x31) hero_l04_set_move_state(0x31,1);
+    if (S32_AT((char *)&g_hero,0x2294) != 0x31) hero_l04_set_move_state(HERO_STATE_RIDE,1);
     U16_AT(controller,0x34) |= 0x41;
     if (S32_AT(vars,0x1dc) != -1) {
         obj = g_moby_l04_pool + (S32_AT(vars,0x1dc) << 8);
@@ -59,9 +60,9 @@ void UpdateRaceSelectionMenu(char *controller, char *vars)
         }
     }
     racer_release_sound_handles(controller,vars);
-    S32_AT(g_hero_state,0x24a0)=26;
-    g_hero_state[0x22b5]=1;
-    S32_AT(PTR_AT(g_hero_state,0x2290),0x98)=0;
+    S32_AT((char *)&g_hero,0x24a0)=26;
+    g_hero.hide_hero=1;
+    S32_AT(PTR_AT((char *)&g_hero,0x2290),0x98)=0;
     if (S32_AT(g_pad_state,0x1c4)&0x8000) {
         snd_play_from_global_bank(3,0,0);
         g_selected_race_index=g_selected_race_index-1;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 
@@ -31,7 +32,6 @@ extern void vec_local_offset_to_world(char *, void *, float, float, float);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float,
                           float, float, int, float, int, int, int, int, int);
 
-extern char g_hero_position[];
 /* Paired absolute views of the same small-data floats. */
 extern float D_L03_001B0AE0_1[] MACRO_ADDR;
 extern float D_L03_001B0AE8_1[] MACRO_ADDR;
@@ -98,14 +98,14 @@ void swaying_floater_update(char *obj)
                 moby_set_state(obj, 2, -1);
             }
         }
-        if (vec_distance_squared_xy(obj + 0x10, g_hero_position) < 200.0f) {
-            char *hero = g_hero_position - 0x80;
+        if (vec_distance_squared_xy(obj + 0x10, g_hero.motion.pos) < 200.0f) {
+            char *hero = ((char *)&g_hero + 0x80) - 0x80;
             angle = FastAddRotations(fast_arc_tan(*(float *)(hero + 0x80) - *(float *)(obj + 0x10),
                                             *(float *)(hero + 0x84) - *(float *)(obj + 0x14)),
                               1.5707964f);
             math_approach_target_with_direction_mode(obj + 0xF8, vars + 0x34, 0, angle, *(float *)(vars + 0x38),
                           *(float *)(vars + 0x38), *(float *)(vars + 0x3C));
-            angle = fast_arc_tan(vec_distance_xy(g_hero_position, obj + 0x10),
+            angle = fast_arc_tan(vec_distance_xy(g_hero.motion.pos, obj + 0x10),
                               *(float *)(obj + 0x18) - *(float *)(hero + 0x88)) * 0.63661975f;
             if (angle > 1.0f)
                 angle = 1.0f;

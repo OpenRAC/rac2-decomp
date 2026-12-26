@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/maktar_nebula_arena.h"
 
 /* func_PAL_L02_003FF858, the PAL copy of func_L02_003FB120: the same C, where the timer reload is
    read as a word and scaled for 50 Hz at the store, and the callee is func_PAL_L02_00405040. */
@@ -9,7 +11,6 @@ extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
 
 extern u32 g_entity_group_lists[];
 
-extern char g_hero_state[];
 
 extern f32 g_arena_tally_sum_weight __attribute__((sda));
 
@@ -25,7 +26,6 @@ extern int snd_start_in_slot(s32, s32, s32);
 
 extern s32 FastDecTimer(char *);
 
-#define GROUP(off) (*(s32 *)(state + (off)))
 
 /* Counts the entities of the object's group (state word 0x40) whose state byte (+0x20) is not 0xFE,
    0xFD or 1 and that are of one of six kinds, and sums a float of their private data (+0x20; for
@@ -43,11 +43,11 @@ extern s32 FastDecTimer(char *);
    the division is a statement of its own, and by one when the statement shares its source line
    with the two before it, as written here. */
 void arena_update_enemy_tally_pal(Moby *moby) {
-    char *state = moby->pvars;
+    MaktarNebulaArenaVars *state = moby->pvars;
     u16 *group_start;
 
-    if (GROUP(0x40) != 0xFF) {
-        group_start = (u16 *)g_entity_group_lists[GROUP(0x40)];
+    if (state->unk_40 != 0xFF) {
+        group_start = (u16 *)g_entity_group_lists[state->unk_40];
         if (group_start != 0) {
             u16 *entry_ptr = group_start;
             Moby *member;
@@ -58,7 +58,7 @@ void arena_update_enemy_tally_pal(Moby *moby) {
 
             do {
                 member = (char *)g_moby_l02_pool[0] + ((*entry_ptr & 0x7FFF) << 8);
-                if (member != 0 && member->state != 0xFE && member->state != 0xFD &&
+                if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED &&
                     member->state != 1) {
                     kind = member->oclass;
                     if (kind == 0x9CA || kind == 0xB22 || kind == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || kind == MOBY_CLASS_PX6_BLADEBALL) {
@@ -73,7 +73,7 @@ void arena_update_enemy_tally_pal(Moby *moby) {
                 }
             } while ((s16)*entry_ptr++ >= 0);
             {
-                char *hero = g_hero_state;
+                Hero *hero = &g_hero;
                 s32 i;
                 s32 slot;
                 s32 slot_sum;
@@ -82,28 +82,28 @@ void arena_update_enemy_tally_pal(Moby *moby) {
                 f32 sum_avg;
                 f32 hero_avg;
 
-                actor_pick_idle_message_pal(moby, *(s32 *)(state + 0x60) - count, *(f32 *)(state + 0x64) - sum,
-                                  *(f32 *)(state + 0x68) - (f32) * (s32 *)(hero + 0x24CC));
-                if (*(f32 *)(state + 0x68) - (f32) * (s32 *)(hero + 0x24CC) > 0.0f)
+                actor_pick_idle_message_pal(moby, state->alive_count - count, state->health_sum - sum,
+                                  state->unk_68 - (f32) hero->health.hp);
+                if (state->unk_68 - (f32) hero->health.hp > 0.0f)
                     snd_start_in_slot(0x17, 0, 0);
-                if (count < *(s32 *)(state + 0x60))
-                    *(s32 *)(state + ((s16) * (s16 *)(state + 0x11C) << 4)) +=
-                        *(s32 *)(state + 0x60) - count;
-                if (sum < *(f32 *)(state + 0x64)) {
-                    char *b4 = state + 4;
-                    f32 *field_ptr = (f32 *)(b4 + ((s16) * (s16 *)(state + 0x11C) << 4));
+                if (count < state->alive_count)
+                    *(s32 *)((char *)state + ((s16) state->unwrapped_index << 4)) +=
+                        state->alive_count - count;
+                if (sum < state->health_sum) {
+                    char *b4 = (char *)state + 4;
+                    f32 *field_ptr = (f32 *)(b4 + ((s16) state->unwrapped_index << 4));
 
-                    *field_ptr += *(f32 *)(state + 0x64) - sum;
+                    *field_ptr += state->health_sum - sum;
                 }
-                if ((f32) * (s32 *)(hero + 0x24CC) < *(f32 *)(state + 0x68)) {
-                    char *b8 = state + 8;
-                    f32 *field_ptr = (f32 *)(b8 + ((s16) * (s16 *)(state + 0x11C) << 4));
+                if ((f32) hero->health.hp < state->unk_68) {
+                    char *b8 = (char *)state + 8;
+                    f32 *field_ptr = (f32 *)(b8 + ((s16) state->unwrapped_index << 4));
 
-                    *field_ptr += *(f32 *)(state + 0x68) - (f32) * (s32 *)(hero + 0x24CC);
+                    *field_ptr += state->unk_68 - (f32) hero->health.hp;
                 }
-                *(f32 *)(state + 0x64) = sum;
-                *(s32 *)(state + 0x60) = count;
-                *(f32 *)(state + 0x68) = (f32) * (s32 *)(hero + 0x24CC);
+                state->health_sum = sum;
+                state->alive_count = count;
+                state->unk_68 = (f32) hero->health.hp;
                 count_avg = 0.0f;
                 sum_avg = 0.0f;
                 hero_avg = 0.0f;
@@ -111,32 +111,32 @@ void arena_update_enemy_tally_pal(Moby *moby) {
                     char *b4;
                     char *b8;
 
-                    slot_sum = *(s16 *)(state + 0x11C) + i; slot = slot_sum - slot_sum / 4 * 4; weight = 1.0f / (5.0f - (f32)i);
-                    b4 = state + 4;
-                    b8 = state + 8;
+                    slot_sum = state->unwrapped_index + i; slot = slot_sum - slot_sum / 4 * 4; weight = 1.0f / (5.0f - (f32)i);
+                    b4 = (char *)state + 4;
+                    b8 = (char *)state + 8;
                     sum_avg += weight * *(f32 *)(b4 + (slot << 4));
-                    count_avg += weight * (f32) * (s32 *)(state + (slot << 4));
+                    count_avg += weight * (f32) * (s32 *)((char *)state + (slot << 4));
                     hero_avg += weight * *(f32 *)(b8 + (slot << 4));
                 }
-                *(f32 *)(state + 0x6C) =
+                state->unk_6C =
                     g_arena_tally_sum_weight * sum_avg + g_arena_tally_count_weight * count_avg + g_arena_tally_hero_weight * hero_avg;
                 {
-                    char *timer = state + 0x11E;
+                    char *timer = &state->reload_time;
 
                     if (FastDecTimer(timer)) {
-                        char *b4 = state + 4;
-                        char *b8 = state + 8;
+                        char *b4 = (char *)state + 4;
+                        char *b8 = (char *)state + 8;
                         s32 reload = g_arena_tally_reload_time;
                         s32 next_index;
                         s32 new_index;
 
-                        next_index = (s16)(*(u16 *)(state + 0x11C) + 1);
+                        next_index = (s16)((u16)state->unwrapped_index + 1);
                         new_index = next_index - next_index / 4 * 4;
-                        *(s16 *)(state + 0x11C) = new_index;
-                        *(s32 *)(state + ((s16)new_index << 4)) = 0;
-                        *(s32 *)(b4 + ((s16) * (s16 *)(state + 0x11C) << 4)) = 0;
-                        *(s32 *)(b8 + ((s16) * (s16 *)(state + 0x11C) << 4)) = 0;
-                        *(u16 *)(state + 0x11E) = ((s32)reload * 5 + 2) / 6;
+                        state->unwrapped_index = new_index;
+                        *(s32 *)((char *)state + ((s16)new_index << 4)) = 0;
+                        *(s32 *)(b4 + ((s16) state->unwrapped_index << 4)) = 0;
+                        *(s32 *)(b8 + ((s16) state->unwrapped_index << 4)) = 0;
+                        state->reload_time = ((s32)reload * 5 + 2) / 6;
                     }
                 }
             }

@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_L00_003EB610 has a unit of its own, as its twin func_L00_003D3DE0 does: the four-slot
  * table is a 16-byte small-data object (-G16), and its three-row copy loop keeps retail's
@@ -9,16 +11,14 @@ typedef int Quad __attribute__((mode(TI)));
 typedef struct { char pad[0x58]; int value; char tail[0x84]; } ClassEntry;
 extern char *g_synthenoid_slots[4] __attribute__((sda));
 /* The hero moby pointer: resident data, not small data. */
-extern char *g_hero_moby NOT_SDA;
 extern unsigned char g_item_slot_to_record[];
 extern ClassEntry g_weapon_l00_table[];
 extern int weapon_spend_ammo(int, int);
-extern char *CreateMoby(int);
 
 /* Spawn the owner's companion moby into the first free one of four slots. */
 char *SpawnCB2Moby(char *owner, Quad *position)
 {
-    char *moby;
+    Moby *moby;
     char *state;
     char *src, *dst;
     int slot = -1;
@@ -39,29 +39,29 @@ char *SpawnCB2Moby(char *owner, Quad *position)
         return 0;
     moby = CreateMoby(MOBY_CLASS_SYNTHENOID);
     if (moby != 0) {
-        state = *(char **)(moby + 0x68);
+        state = moby->pvars;
         *(char **)(state + 0x34) = owner;
-        *(unsigned char *)(moby + 0x30) = 0xFF;
-        *(short *)(moby + 0x32) = 0x7F;
-        moby[0x31] = 1;
-        *(long long *)(moby + 0x38) = *(long long *)(owner + 0x38);
-        src = g_hero_moby + 0xC0;
-        dst = moby + 0xC0; /* the moby's 3x4 rotation matrix takes the hero's */
+        moby->update_dist = 0xFF;
+        *(short *)((u8 *)moby + 0x32) = 0x7F;
+        moby->in_view = 1;
+        *(long long *)&moby->light = *(long long *)(owner + 0x38);
+        src = g_hero.moby->rot_rows;
+        dst = moby->rot_rows; /* the moby's 3x4 rotation matrix takes the hero's */
         for (j = 0; j < 3; j++) {
             qcopy(dst + j * 16, src);
             src += 16;
         }
-        qzero(moby + 0xF0);
-        *(unsigned short *)(moby + 0x34) |= 0x100;
-        qcopy(moby + 0x10, position);
-        *(float *)(moby + 0x2C) *= 0.1f;
+        qzero(moby->rot);
+        moby->flags |= MOBY_OWN_MATRIX;
+        qcopy(moby->position, position);
+        moby->scale *= 0.1f;
         *(int *)(state + 0x38) = -1;
         *(int *)(state + 0x3C) = 0;
         *(int *)(state + 0x40) = ((ClassEntry *)((unsigned int)g_weapon_l00_table
                                    + g_item_slot_to_record[0x1F] * sizeof(ClassEntry)))->value;
         g_synthenoid_slots[slot] = moby;
         *(int *)(state + 0x38) = slot;
-        moby[0x20] = 0;
+        moby->state = 0;
     }
     return moby;
 }

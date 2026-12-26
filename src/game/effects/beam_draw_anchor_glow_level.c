@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* Adapted from RAC1 draw_beam_anchor_camera_facing_quads (OpenRAC, GPL-3.0). */
 typedef struct { float f[4]; } __attribute__((aligned(16))) Vec;
@@ -9,7 +10,7 @@ extern u64 GetEffectTextureDescriptor(int);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *), FastVecCross(void *, void *, void *), transform_vector(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float), FastVecScale(void *, void *, float), draw_world_quad(void *, int, int);
 extern float math_random_signed_float_range(float, float);
-extern Vec g_camera_eye_state, g_hero_state_block;
+extern Vec g_camera_eye_state;
 extern Vec g_anchor_glow_level_offsets[4] __attribute__((sda));
 extern float g_anchor_glow_level_uv_u[8] __attribute__((sda));
 /* V is the suffix view of the interleaved UV table. */
@@ -39,7 +40,7 @@ void beam_draw_anchor_glow_level(Moby *moby) {
     basis[3].f[3] = 1.0f;
     FastVecSub(&basis[0], &g_camera_eye_state, &basis[3]);
     vec_scale_to_length(&basis[0], &basis[0], 1.0f);
-    FastVecCross(&basis[1], &basis[0], &g_hero_state_block);
+    FastVecCross(&basis[1], &basis[0], ((Vec *)g_hero.gravity_dir));
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);
     FastVecCross(&basis[2], &basis[1], &basis[0]);
     quad.color[3] = g_anchor_glow_level_color;

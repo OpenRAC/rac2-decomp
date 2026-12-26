@@ -3,11 +3,10 @@
    held and pressed words masked while the player's 0x1E0 timer runs and restored on every exit. */
 
 #include "common.h"
+#include "structs/hero.h"
 
 extern char g_pad_state[];
-extern char g_hero_state[];
 extern int g_game_l00_mode MACRO_ADDR;
-extern char g_hero_position[];
 
 extern void hero_l00_update_frame(void);
 extern void AdvanceHeroAnimation(void);
@@ -52,8 +51,8 @@ extern void UpdateHeroMobyProbedHeightBounds(void);
 /* Per-frame hero update: advances the animation and input, runs the hero logic and every hero helper in order, and restores the pad state afterwards. */
 void hero_l00_update_frame_2_us2(void) {
     char *pad;
-    char *player;
-    char *p;
+    Hero *player;
+    Hero *p;
     int held;
     int pressed;
     int timer;
@@ -61,10 +60,10 @@ void hero_l00_update_frame_2_us2(void) {
     int masked_pressed;
 
     pad = g_pad_state;
-    player = g_hero_state;
+    player = &g_hero;
     held = *(int *)(pad + 0x1A0);
     pressed = *(int *)(pad + 0x1A4);
-    timer = *(short *)(player + 0x1E0);
+    timer = player->move_lock_timer;
     /* Tested through the value being built, so jump1 keeps both arms and cse1 stops at their join. */
     masked = timer;
     if (masked != 0)
@@ -76,10 +75,10 @@ void hero_l00_update_frame_2_us2(void) {
     if (timer == 0)
         masked_pressed = *(int *)(pad + 0x1A4);
     *(int *)(pad + 0x1A4) = masked_pressed;
-    p = g_hero_state;
-    *(short *)(p + 0x2162) = 0;
-    *(short *)(p + 0x2160) = 0;
-    if (*(unsigned char *)(p + 0x22B4) != 0) {
+    p = &g_hero;
+    p->glow_draw_queued = 0;
+    p->draw_queue_count = 0;
+    if (p->vehicle_mode != HERO_AS_RATCHET) {
         hero_l00_update_frame();
         *(int *)(pad + 0x1A0) = held;
         *(int *)(pad + 0x1A4) = pressed;
@@ -88,12 +87,12 @@ void hero_l00_update_frame_2_us2(void) {
     AdvanceHeroAnimation();
     UpdateHeroInputAndHistory();
     hero_process_action_command();
-    hero_find_ledge_grab(p + 0x80, p + 0x90, p + 0x550);
+    hero_find_ledge_grab(&p->motion, p->motion.rot, p->unk_550);
     FindGrindRail();
     hero_find_ledge_candidate();
     hero_l00_update_move_decider_us2();
     if (g_game_l00_mode == 2 || g_game_l00_mode == 6) {
-        if (*(unsigned char *)(p + 0x22B5) != 0)
+        if (p->hide_hero != 0)
             hero_set_objects_flag_bit();
         else
             hero_clear_objects_flag_bit();
@@ -105,7 +104,7 @@ void hero_l00_update_frame_2_us2(void) {
         return;
     }
     RebuildRegionObjectMembership();
-    if (*(unsigned char *)(p + 0x22B4) != 0) {
+    if (p->vehicle_mode != HERO_AS_RATCHET) {
         *(int *)(pad + 0x1A0) = held;
         *(int *)(pad + 0x1A4) = pressed;
         return;
@@ -127,7 +126,7 @@ void hero_l00_update_frame_2_us2(void) {
     hero_play_collection_voice_line_us2();
     hero_update_items_frame();
     {
-        char *q = g_hero_state;
+        char *q = &g_hero;
         if (*(unsigned char *)(q + 0x22B5) != 0 || hero_is_action_allowed() != 0)
             hero_set_objects_flag_bit();
         else
@@ -140,13 +139,13 @@ void hero_l00_update_frame_2_us2(void) {
     hero_check_targeting_triggers();
     UpdateHeroAimAndTransitions();
     {
-        char *q = g_hero_state;
+        char *q = &g_hero;
         if ((*(int *)(q + 0x229C) != 0x16 && *(int *)(q + 0x229C) != 0x1F
              && *(int *)(q + 0x2294) != 0x31) || hero_is_in_swing_or_grind_mode() != 0)
-            coll_clear_map_bits_around_pos(g_hero_position);
+            coll_clear_map_bits_around_pos(&g_hero.motion);
     }
     {
-        char *q = g_hero_state;
+        char *q = &g_hero;
         func_002A677C(*(void **)(q + 0x2290));
     }
     UpdateHeroBlinkAndItemTint();

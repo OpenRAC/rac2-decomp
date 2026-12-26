@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -36,14 +37,6 @@ typedef struct {
 } GroundMoby;
 
 /* The hero fields func_L00_004208C8 reads; ground is the moby the hero stands on. */
-typedef struct {
-    char pad0[0x33C];
-    GroundMoby *ground;           /* 0x33C */
-    char pad340[8];
-    short flag348;                /* 0x348 */
-    char pad34A[0x2294 - 0x34A];
-    int state;                    /* 0x2294 */
-} HeroMove;
 
 /* The level object at D_L00_001B8E20, as func_L00_004208C8 reads it. */
 typedef struct {
@@ -88,7 +81,6 @@ typedef struct {
     MoveState *state;             /* 0x70 */
 } MoveObject;
 
-extern HeroMove g_hero_state;
 
 extern int g_hero_locked_flag[] __attribute__((sda));
 
@@ -477,18 +469,18 @@ void TranslateObjectAndView(MoveObject *camera, TI128 *movement)
     float height, along;
 
     delta = *movement;
-    ground = g_hero_state.ground;
+    ground = g_hero.ground_moby;
     if (ground != 0) {
         if (g_hero_locked_flag[0] == 0) {
-            if (g_hero_state.flag348 == 0) {
+            if (g_hero.magnet_mode == 0) {
                 if (ground == view->ground) {
                     height = ground->height - view->groundHeight;
                     if (height > 0.0f && ((float *)step)[2] < height)
                         ((float *)step)[2] = height;
-                    view->groundHeight = g_hero_state.ground->height;
+                    view->groundHeight = ((GroundMoby *)g_hero.ground_moby)->height;
                 } else {
                     view->ground = ground;
-                    view->groundHeight = g_hero_state.ground->height;
+                    view->groundHeight = ((GroundMoby *)g_hero.ground_moby)->height;
                 }
             } else
                 view->ground = 0;
@@ -506,11 +498,11 @@ void TranslateObjectAndView(MoveObject *camera, TI128 *movement)
     along = FastVecDot(step, &camera_state->axis);
     FastVecScale(&projected, &camera_state->axis, along);
     FastVecAdd(&view->v10, &view->v10, &projected);
-    if (g_hero_state.flag348 == 0 &&
-        !(g_hero_state.ground != 0 && g_hero_state.ground->type == 0x22D &&
+    if (g_hero.magnet_mode == 0 &&
+        !(g_hero.ground_moby != 0 && ((GroundMoby *)g_hero.ground_moby)->type == 0x22D &&
           g_coll_grid_limit < 31))
         camera->state->f1E0 = ((float *)step)[3];
-    if ((unsigned int)(g_hero_state.state - 11) < 2) {
+    if ((unsigned int)(g_hero.state.current - 11) < 2) {
         MoveState *next = camera->state;
 
         next->h10 = 0;

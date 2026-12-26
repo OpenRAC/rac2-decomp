@@ -1,6 +1,25 @@
-#include "include_asm.h"
-#include "moby_classes.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyAimVars {
+    /* 0x00 */ u8 pad_00[0x2A4];
+    /* 0x2A4 */ f32 pitch_2A4;
+    /* 0x2A8 */ f32 yaw_2A8;
+    /* 0x2AC */ u8 pad_2AC[0x78];
+    /* 0x324 */ f32 pitch_324;
+    /* 0x328 */ f32 yaw_328;
+} MobyAimVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyTurnVars {
+    /* 0x00 */ u8 pad_00[0x194];
+    /* 0x194 */ void *target;
+    /* 0x198 */ u8 pad_198[0x18];
+    /* 0x1B0 */ f32 unk_1B0[4];
+    /* 0x1C0 */ u8 pad_1C0[0x60];
+    /* 0x220 */ void *unk_220;
+} MobyTurnVars;
 
 /* Big level-side array: keep the absolute materialisation (`lui+addiu`), never $gp. */
 extern unsigned char g_hero_l03_state_block[] __attribute__((nosda));
@@ -82,25 +101,25 @@ extern float g_aim_height_offset_d __attribute__((sda));
 
 /* Builds a vector with the engine's VU0 helpers, trims its z by the constant the state at
    0xAA names, and stores the two clamped, halved angles in the moby at 0x68. */
-void moby_aim_body_toward_point(unsigned char *object, void *target) {
+void moby_aim_body_toward_point(Moby *object, void *target) {
     Vec4 toTarget;
     Vec4 inverseFrame[4];
     float pitch;
     float yaw;
-    void *vars;
+    MobyAimVars *vars;
 
-    if (*(short *)(object + 0xAA) == 0x93C /* moby class 2364 */) {
-        if (object[0x43] == 1)
+    if (object->oclass == 0x93C /* moby class 2364 */) {
+        if (object->next_seq == 1)
             return;
     }
 
-    vars = *(void **)(object + 0x68);
+    vars = object->pvars;
 
-    FastVecSub(&toTarget, target, object + 0x10);
-    matrix_from_basis_rows(inverseFrame, object + 0xC0);
+    FastVecSub(&toTarget, target, object->position);
+    matrix_from_basis_rows(inverseFrame, object->rot_rows);
     matrix_mul_vec3(&toTarget, &toTarget, inverseFrame);
 
-    switch (*(short *)(object + 0xAA)) {
+    switch (object->oclass) {
     case MOBY_CLASS_GADGEBOT:
         toTarget.z -= g_aim_height_offset_a;
         break;
@@ -130,10 +149,10 @@ void moby_aim_body_toward_point(unsigned char *object, void *target) {
     yaw = yaw * 0.5f;
     pitch = pitch * 0.5f;
 
-    *(float *)(vars + 0x2A8) = yaw;
-    *(float *)(vars + 0x2A4) = pitch;
-    *(float *)(vars + 0x324) = pitch;
-    *(float *)(vars + 0x328) = yaw;
+    vars->yaw_2A8 = yaw;
+    vars->pitch_2A4 = pitch;
+    vars->pitch_324 = pitch;
+    vars->yaw_328 = yaw;
 }
 
 /* The group count is read through $gp here; the group table is absolute and the entity base is
@@ -151,37 +170,37 @@ extern void euler_to_matrix(void *, void *);
 /* Walks the entities of the object's group (the others of its team at +0x95, not in state 0xFE or
    0xFD), puts each one's offset from the object into the frame that faces the point a1, and
    counts -1 when its y is then positive, +1 otherwise; returns the sum clamped to -5..5. */
-int moby_count_teammates_by_side(unsigned char *object, float *point) {
+int moby_count_teammates_by_side(Moby *object, float *point) {
     float angles[4];
     float offset[4];
     float frame[16];
     int score;
     unsigned short *entryList;
-    unsigned char *other;
+    Moby *other;
 
-    if (object[0x21] == 0xFF)
+    if (object->group == 0xFF)
         return 0;
     vec_clear_128(angles);
     score = 0;
-    angles[2] = fast_arc_tan(point[0] - *(float *)(object + 0x10), point[1] - *(float *)(object + 0x14));
+    angles[2] = fast_arc_tan(point[0] - object->position[0], point[1] - object->position[1]);
     euler_to_matrix(frame, angles);
     matrix_from_basis_rows(frame, frame);
-    for (entryList = g_entity_id_lists[object[0x21]];
-         object[0x21] != 0xFF && object[0x21] <= g_object_group_count && entryList != 0 &&
-         ((entryList != 0 && (short)entryList[-1] >= 0) || entryList == g_entity_id_lists[object[0x21]]);
+    for (entryList = g_entity_id_lists[object->group];
+         object->group != 0xFF && object->group <= g_object_group_count && entryList != 0 &&
+         ((entryList != 0 && (short)entryList[-1] >= 0) || entryList == g_entity_id_lists[object->group]);
          entryList++) {
         other = g_moby_record_base[0] + ((*entryList & 0x7FFF) << 8);
         if (other == 0)
             break;
-        if (other[0x20] == 0xFE)
+        if (other->state == 0xFE)
             continue;
-        if (other[0x20] == 0xFD)
+        if (other->state == 0xFD)
             continue;
         if (other == object)
             continue;
-        if (other[0x95] != object[0x95])
+        if (other->behavior != object->behavior)
             continue;
-        FastVecSub(offset, other + 0x10, object + 0x10);
+        FastVecSub(offset, other->position, object->position);
         matrix_mul_vec3(offset, offset, frame);
         if (offset[1] > 0.0f)
             score--;
@@ -356,29 +375,29 @@ extern float g_turn_move_speed __attribute__((sda));
 
 /* Turns the object with its state: it stops when the state has no time left, otherwise it
    spreads the turn over the frame and lets the state and the object react to it. */
-void moby_turn_toward_move_direction(unsigned char *object) {
-    unsigned char *vars = *(unsigned char **)(object + 0x68);
-    unsigned char *target;
+void moby_turn_toward_move_direction(Moby *object) {
+    MobyTurnVars *vars = object->pvars;
+    Moby *target;
     float turnValue;
     float turnSize;
 
-    turnValue = FastVecLength((float *)(vars + 0x1B0));
+    turnValue = FastVecLength(vars->unk_1B0);
     if (turnValue <= 0.0f)
         return;
-    turnSize = FastVecLength((float *)(vars + 0x1B0));
+    turnSize = FastVecLength(vars->unk_1B0);
     if (turnSize > 0.016666668f) {
-        turnValue = fast_arc_tan(*(float *)(vars + 0x1B0), *(float *)(vars + 0x1B4));
+        turnValue = fast_arc_tan(vars->unk_1B0[0], vars->unk_1B0[1]);
         turnValue = FastAddRotations(turnValue, 3.14159274f);
         ref_L03_003C4240_00(object, turnValue);
     }
-    ref_L03_003C4240_01(object, object + 0x10, 0x10, *(float *)(object + 0xF8),
+    ref_L03_003C4240_01(object, object->position, 0x10, object->rot[2],
                         g_turn_move_speed * 0.016666668f,
                         g_turn_move_accel * 0.00027777778f);
-    ref_L03_003C4240_02(*(void **)(vars + 0x220), object + 0x10, vars + 0x368);
-    target = *(unsigned char **)(vars + 0x194);
+    ref_L03_003C4240_02(vars->unk_220, object->position, (unsigned char *)vars + 0x368);
+    target = vars->target;
     if (target != 0) {
-        if (*(short *)(target + 0xAA) == MOBY_CLASS_BRIDGEBOT || *(short *)(target + 0xAA) == 0x93C /* moby class 2364 */ ||
-            *(short *)(target + 0xAA) == 0x964)
-            ref_L03_003C4240_03(*(unsigned char **)(vars + 0x194), object + 0x10);
+        if (target->oclass == MOBY_CLASS_BRIDGEBOT || target->oclass == 0x93C /* moby class 2364 */ ||
+            target->oclass == 0x964)
+            ref_L03_003C4240_03(vars->target, object->position);
     }
 }

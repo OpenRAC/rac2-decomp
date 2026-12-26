@@ -1,39 +1,10 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
-typedef unsigned char u8;
-typedef int s32;
-typedef float f32;
-extern u8 D_00189E20_7[];
 extern float math_spring_float_to_goal(f32 *a, f32 *b, f32 c, f32 d, f32 e, f32 f);
 extern f32 math_fabs(f32 v);
 extern f32 ApproachValue(f32 *p, f32 v, f32 w);
-typedef struct {
-    u8 pad000[0x88];
-    f32 f088;
-    u8 pad08C[0x1B8 - 0x08C];
-    s32 i1B8;
-    u8 pad1BC[0x330 - 0x1BC];
-    f32 f330;
-    u8 pad334[0x790 - 0x334];
-    f32 f790;
-    f32 f794;
-    u8 pad798[4];
-    f32 f79C;
-    f32 f7A0;
-    u8 pad7A4[0x9B0 - 0x7A4];
-    f32 f9B0;
-    u8 pad9B4[0xA3C - 0x9B4];
-    f32 fA3C;
-    u8 padA40[0x2294 - 0xA40];
-    s32 i2294;
-    u8 pad2298[4];
-    s32 i229C;
-    u8 pad22A0[4];
-    s32 i22A4;
-    u8 pad22A8[8];
-    s32 i22B0;
-} Res;
 
 /* func_L00_002C8CB0 is built in its dedicated unit. */
 
@@ -44,54 +15,53 @@ void hero_update_height_offset_pal(void)
 {
     f32 old, v, r, sum;
 
-    if (((Res *)D_00189E20_7)->i1B8 >= 9
-        || ((Res *)D_00189E20_7)->f790 < 0.0f
-        || ((Res *)D_00189E20_7)->i22A4 == 17
-        || ((Res *)D_00189E20_7)->i22B0 == 17) {
-        if (((Res *)D_00189E20_7)->i2294 == 53) {
-            math_spring_float_to_goal(&((Res *)D_00189E20_7)->f790,
-                    &((Res *)D_00189E20_7)->fA3C,
+    if (g_hero.state_timer >= 9
+        || g_hero.surface_bob < 0.0f
+        || g_hero.state.prev_control_mode == HERO_MODE_SWIM
+        || g_hero.state.prev2_control_mode == HERO_MODE_SWIM) {
+        if (g_hero.state.current == HERO_STATE_WATER_SURFACE_MOVE) {
+            math_spring_float_to_goal(&g_hero.surface_bob,
+                    &g_hero.water_spring_vel,
                     0.0f, 0.0432f, 0.43200004f, 0.030000001f);
-            ((Res *)D_00189E20_7)->f794 = 0.0f;
+            g_hero.surface_bob_vel = 0.0f;
         } else {
-            old = ((Res *)D_00189E20_7)->f790;
-            v = ((Res *)D_00189E20_7)->f794;
-            ((Res *)D_00189E20_7)->f794 =
+            old = g_hero.surface_bob;
+            v = g_hero.surface_bob_vel;
+            g_hero.surface_bob_vel =
                 v - (old * 0.0072000003f + v * 0.054000005f);
             r = math_fabs(old);
             if (r < 0.001f) {
-                if (((Res *)D_00189E20_7)->f794 < 0.0001f)
-                    ((Res *)D_00189E20_7)->f794 = 0.0f;
+                if (g_hero.surface_bob_vel < 0.0001f)
+                    g_hero.surface_bob_vel = 0.0f;
             }
         }
     }
-    sum = ((Res *)D_00189E20_7)->f790
-        + ((Res *)D_00189E20_7)->f794;
-    ((Res *)D_00189E20_7)->f790 = sum;
-    if (((Res *)D_00189E20_7)->i2294 == 53) {
+    sum = g_hero.surface_bob
+        + g_hero.surface_bob_vel;
+    g_hero.surface_bob = sum;
+    if (g_hero.state.current == HERO_STATE_WATER_SURFACE_MOVE) {
         if (sum > 0.0f) {
-            if (((Res *)D_00189E20_7)->f794 > 0.0f)
-                ((Res *)D_00189E20_7)->f794 = 0.0f;
-            ApproachValue(&((Res *)D_00189E20_7)->f790,
+            if (g_hero.surface_bob_vel > 0.0f)
+                g_hero.surface_bob_vel = 0.0f;
+            ApproachValue(&g_hero.surface_bob,
                     0.0f, 0.014f);
         }
     }
-    if (((Res *)D_00189E20_7)->i2294 != 124) {
-        f32 x = ((Res *)D_00189E20_7)->f330;
-        if (((Res *)D_00189E20_7)->i229C == 22)
-            x = ((Res *)D_00189E20_7)->f9B0;
-        math_spring_float_to_goal(&((Res *)D_00189E20_7)->f79C,
-                &((Res *)D_00189E20_7)->f7A0,
+    if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER) {
+        f32 x = g_hero.water_surface_z;
+        if (g_hero.state.control_mode == 22)
+            x = g_hero.unk_9B0;
+        math_spring_float_to_goal(&g_hero.surface_z,
+                &g_hero.surface_z_vel,
                 x, 0.03888f, 0.43200004f, 0.0f);
     }
-    ((Res *)D_00189E20_7)->f088 =
-        (((Res *)D_00189E20_7)->f79C + (-0.12f))
-        + ((Res *)D_00189E20_7)->f790;
+    g_hero.motion.pos[2] =
+        (g_hero.surface_z + (-0.12f))
+        + g_hero.surface_bob;
 }
 
 
 
-extern char g_hero_state_transition_view[];
 extern s32 hero_l00_set_move_state(int a0, int a1);
 extern int PadPressedWithin(int, int, int *);
 extern int hero_get_step_offset_from_direction(void);
@@ -106,29 +76,29 @@ int hero_try_start_move_from_buffer_pal(int window, int no_idle_fallback)
 {
     int index;
     int r;
-    char *p;
+    Hero *p;
 
     if (PadPressedWithin(0x40, window, &index) == 0)
         return 0;
     r = hero_get_step_offset_from_direction();
     if ((g_pad_pressed_flags[0] & 8) && r > 0) {
         if (pad_presses_within_frames(0x40, 0x1F000, window + r, r) != 0) {
-            hero_l00_set_move_state(0xB, 1);
+            hero_l00_set_move_state(HERO_STATE_HIGH_JUMP, 1);
             return 1;
         }
     }
-    p = g_hero_state_transition_view;
-    if (*(short *)(p + 0x1454) != 0) {
-        if (0.9f < *(float *)(p + 0x24B8)) {
+    p = &g_hero;
+    if (p->locked_on != 0) {
+        if (0.9f < p->stick_magnitude) {
             if (hero_classify_input_direction() != 2) {
-                hero_l00_set_move_state(0xB, 1);
+                hero_l00_set_move_state(HERO_STATE_HIGH_JUMP, 1);
                 return 1;
             }
         }
     }
     if (no_idle_fallback != 0)
         return 0;
-    hero_l00_set_move_state(7, 1);
+    hero_l00_set_move_state(HERO_STATE_JUMP, 1);
     return 1;
 }
 

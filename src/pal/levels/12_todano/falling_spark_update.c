@@ -3,6 +3,26 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FallingL12SparkUpdateVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} FallingL12SparkUpdateVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ThrownL12ShardUpdateVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} ThrownL12ShardUpdateVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union {
     Quad q;
@@ -11,7 +31,6 @@ typedef union {
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 extern unsigned char g_item_slot_to_record[];
-extern char *g_hero_moby NOT_SDA;
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
 extern Collision g_collision_result;
@@ -57,7 +76,8 @@ void falling_l12_spark_update_pal(Moby *moby) {
         } packet;
         Vec position, spread;
     } frame;
-    char *vars = moby->pvars, *position = moby->position;
+    FallingL12SparkUpdateVars *vars = moby->pvars;
+    char *position = moby->position;
     int i, lifetime;
     float angle, speed;
 
@@ -67,14 +87,14 @@ void falling_l12_spark_update_pal(Moby *moby) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, vars, position);
-    part_steer_effect_direction(*(int *)(vars + 0x1C), vars, 0);
+    part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0044f);
     part_emit_sparkle_pal(moby);
     frame.packet.moby = moby;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0xF2)
+    if (vars->timer < 0xF2)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material =
@@ -87,14 +107,14 @@ void falling_l12_spark_update_pal(Moby *moby) {
     frame.packet.class_id = (u16)moby->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(vars + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_object, g_ripple_param, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
-            *(int *)(vars + 0x14) = 1;
+            vars->unk_14 = 1;
             vec_clear_128(vars);
-            *(float *)(vars + 8) = -0.030000001f;
+            vars->unk_08 = -0.030000001f;
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
             frame.position.f[2] = g_collision_result.point.f[2];
@@ -122,7 +142,7 @@ void falling_l12_spark_update_pal(Moby *moby) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) > 0xF1)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0xF1)
                     goto finish;
                 reread = &g_collision_result;
                 model = reread->hit;
@@ -143,13 +163,13 @@ void falling_l12_spark_update_pal(Moby *moby) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (moby->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
+        table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
     }
 }
@@ -175,7 +195,7 @@ void thrown_l12_shard_update_pal(Moby *moby) {
             int enabled;
         } packet;
     } frame;
-    char *vars = moby->pvars;
+    ThrownL12ShardUpdateVars *vars = moby->pvars;
     char *position = moby->position;
     char *hit;
     Collision *collision;
@@ -191,7 +211,7 @@ void thrown_l12_shard_update_pal(Moby *moby) {
     part_spawn_random_bubble_pal(moby);
     frame.packet.moby = moby;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0xF2)
+    if (vars->timer < 0xF2)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_weapon_l00_table)->material;
@@ -202,14 +222,14 @@ void thrown_l12_shard_update_pal(Moby *moby) {
     frame.packet.class_id = (u16)moby->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(vars + 0x14))++;
+    (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_collision_result;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) >= 0xF2)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0xF2)
                 goto finish;
             reread = &g_collision_result;
             model = reread->hit;
@@ -234,14 +254,14 @@ void thrown_l12_shard_update_pal(Moby *moby) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (moby->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
-        if (*(int *)(vars + 0x14) < 17)
+        table_clear_entry_flag(vars->unk_1C);
+        if (vars->unk_14 < 17)
             part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst_pal(moby, &frame.velocity, &frame.normal);
@@ -329,22 +349,6 @@ struct CrateMoby {
     float up[4];                /* 0xE0 */
 };
 
-/* Prefix of the hero. */
-typedef struct {
-    char pad000[0x26C];
-    CrateMoby *coll_hit_moby;     /* 0x26C */
-    CrateMoby *f270;            /* 0x270 */
-    char pad274[0x33C - 0x274];
-    CrateMoby *ground_moby;      /* 0x33C */
-    char pad340[0x34E - 0x340];
-    short air_frames;            /* 0x34E */
-    char pad350[0x588 - 0x350];
-    CrateMoby *ledge_moby;       /* 0x588 */
-    char pad58C[0x2290 - 0x58C];
-    CrateMoby *moby;            /* 0x2290 */
-    char pad2294[0x229C - 0x2294];
-    int f229C;                  /* 0x229C */
-} CrateHero;
 
 typedef struct {
     float position[4];          /* 0x00 */
@@ -357,9 +361,7 @@ typedef struct {
 } __attribute__((aligned(16))) CrateBurst;
 
 extern int g_game_time MACRO_ADDR;   /* the frame counter */
-extern char g_hero_state[];
 extern char g_nearby_mobys[];
-extern int g_hero_mode;
 
 
 extern void UpdateCrateStackMotion_pal(CrateMoby *);
@@ -448,10 +450,10 @@ void todano_crate_update_pal(CrateMoby *moby)
             vars->f100 = 0;
         }
         if (moby->class_id == MOBY_CLASS_EXPLOSIVE_CRATE &&
-            (((CrateHero *)g_hero_state)->f270 == moby || ((CrateHero *)g_hero_state)->coll_hit_moby == moby ||
-             (((CrateHero *)g_hero_state)->ground_moby == moby && ((CrateHero *)g_hero_state)->air_frames == 0) ||
-             ((CrateHero *)g_hero_state)->ledge_moby == moby || touched)) {
-            if (((CrateHero *)g_hero_state)->f229C == 15) {
+            (g_hero.moby_ahead == moby || g_hero.coll_hit_moby == moby ||
+             (g_hero.ground_moby == moby && g_hero.air_frames == 0) ||
+             g_hero.ledge_moby == moby || touched)) {
+            if (g_hero.state.control_mode == HERO_MODE_GRIND) {
                 DestroyCrate_pal(moby, 1, 0);
                 crate_drop_loot_pal(moby);
                 break;
@@ -504,9 +506,9 @@ void todano_crate_update_pal(CrateMoby *moby)
             burst.f14 = 1;
             coll_process_hit(position, 16, moby, &burst, radius + radius);
             burst.f14 = 0x30000;
-            target = coll_process_hit(position, 16, ((CrateHero *)g_hero_state)->moby, 0, radius * 3.0f);
+            target = coll_process_hit(position, 16, g_hero.moby, 0, radius * 3.0f);
             if (target != 0) {
-                moby_queue_knockback_for_nodes(moby, position, g_nearby_mobys, target, ((CrateHero *)g_hero_state)->moby, 0x10000, 0, 0x30000, 4.0f, 1.0f, 1.0f);
+                moby_queue_knockback_for_nodes(moby, position, g_nearby_mobys, target, g_hero.moby, 0x10000, 0, 0x30000, 4.0f, 1.0f, 1.0f);
             }
             vars->burst_frame++;
         } else if (vars->respawns != 0) {
@@ -588,7 +590,7 @@ void todano_crate_update_pal(CrateMoby *moby)
         } else {
             moby->color = vars->saved_color;
         }
-        if (moby->command == 1 || g_hero_mode == 22) {
+        if (moby->command == 1 || g_hero.state.control_mode == 22) {
             moby->color = vars->saved_color;
             DestroyCrate_pal(moby, 1, 0);
             crate_drop_loot_pal(moby);

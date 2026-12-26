@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct SceneObject {
     char pad0[0x24]; unsigned char *model; char pad28[0xA]; unsigned short flags32, flags34;
     char pad36[2]; unsigned long long color; char pad40[2]; unsigned char slot, slot2;
@@ -16,8 +17,6 @@ typedef struct {
 extern SceneList g_scene_playback_state;
 typedef struct { char pad0[0x24]; int pending; char pad28[0x40]; int busy; char pad6C[6]; unsigned short state; } SceneContextEnd;
 extern SceneContextEnd g_scene_music_state;
-typedef struct { char pad[0x12C0]; SceneObject *object; } SceneEndRoot;
-extern SceneEndRoot g_hero_state_scene_view;
 typedef struct { char pad[0xB0]; float fade; } SceneFade;
 extern SceneFade g_view_params;
 typedef struct { char pad[0xFC]; SceneObject *object; } SceneOwnerEnd;
@@ -38,7 +37,7 @@ extern void DeleteMoby(SceneObject *);
    calls func_0027D330(12) and waits until the transition is idle with
    nothing pending, then until func_00132028 returns 0; sets the fade to
    0.63, clears the control words, releases every scene object (dropping its
-   model's use count and entry) and the object held at D_00189E20+0x12C0,
+   model's use count and entry) and the object held at g_hero+0x12C0,
    and clears bit 0 of flags34 on the objects held at D_001B178C+4 and
    D_001F2840+0xFC. */
 void cutscene_end_scripted_pal(void)
@@ -68,8 +67,8 @@ void cutscene_end_scripted_pal(void)
             DeleteMoby(obj);
         }
     }
-    { SceneEndRoot *owner = &g_hero_state_scene_view;
-    if (owner->object) { DeleteMoby(owner->object); owner->object = 0; } }
+    { Hero *owner = &g_hero;
+    if (owner->items[2].moby) { DeleteMoby(owner->items[2].moby); owner->items[2].moby = 0; } }
     if (g_dialogue_talk_state.moby) g_dialogue_talk_state.moby->flags34 &= ~1;
     obj = g_pause_menu_state.object;
     if (obj) { obj->flags34 &= ~1; g_pause_menu_state.object = 0; }

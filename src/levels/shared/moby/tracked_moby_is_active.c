@@ -2,6 +2,23 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ProjectileSpawnVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ void *unk_08;
+} ProjectileSpawnVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SmallProjectileVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 owner;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s32 platform;
+} SmallProjectileVars;
+
 /* func_L00_003DC2D0 is matched in its own unit, src/levels/shared/effects/effect_clear_finished_entry.c (default flags). */
 
 extern int g_spider_bot_moby __attribute__((sda));
@@ -85,12 +102,12 @@ void moby_find_nearby_same_kind(char *target)
 }
 
 /* A moby's update distance (0x30) and draw distance (0x32), as in RAC1's moby layout. */
-struct BFObject {
+typedef struct BFObject {
     char pad[0x30];
     unsigned char field_30;
     unsigned char field_31;
     unsigned short field_32;
-};
+} BFObject;
 
 extern char *ref_L00_003DBF50_00(int);
 extern float ref_L00_003DBF50_01(void);
@@ -102,7 +119,7 @@ extern char *g_projectile_effect_buffer_c;
 extern char *ref_L00_003DBF50_07(char *);
 extern void ref_L00_003DBF50_08(void);
 /* The resident block at 0x189E20 (hero position at +0x80, hero moby at +0x2290). */
-extern struct BFPlayer { char pad[0xbf8]; char *target; } g_hero_state NOT_SDA;
+extern struct BFPlayer { char pad[0xbf8]; char *target; } g_hero NOT_SDA;
 extern float ref_L00_003DBF50_10(char *);
 extern void ref_L00_003DBF50_11(char *, char *, char *, float);
 extern void ref_L00_003DBF50_12(char *, char *);
@@ -112,7 +129,7 @@ extern void ref_L00_003DBF50_15(void *, void *, float);
 extern int ref_L00_003DBF50_16(char *, float, float, float, int);
 
 /* Spawns moby class 0xB2E at pos for parent and sets its state up (the three shared buffers
- * on first use), hands dir to the target record at D_00189E20 + 0xBF8 when there is one,
+ * on first use), hands dir to the target record at g_hero + 0xBF8 when there is one,
  * and passes dir with a random spread and a random speed through ref_L00_003DBF50_15. */
 /* Creates a small projectile for the parent, aimed with a little random spread. */
 char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
@@ -125,22 +142,22 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
     if (object) {
         object->state = 0;
         state = object->pvars;
-        ((struct BFObject *)object)->field_30 = 255;
-        ((struct BFObject *)object)->field_32 = 255;
+        ((BFObject *)object)->field_30 = 255;
+        ((BFObject *)object)->field_32 = 255;
         *(float *)(state + 0x64) = ref_L00_003DBF50_01();
         *(float *)(state + 0x68) = ref_L00_003DBF50_02(0.3723369836807251f, 0.6283186078071594f);
         *(int *)(state + 0x74) = parent->oclass;
         *(int *)(state + 0x7c) = 0;
         qcopy(object->position, pos);
         object->scale = ref_L00_003DBF50_02(0.01f, 0.0125f);
-        object->flags |= 0x100;
+        object->flags |= MOBY_OWN_MATRIX;
         object->glow_color = 0x7f4080ff;
         *(int *)(state + 0x70) = arg;
         {
-            char *parentState = parent->pvars;
+            ProjectileSpawnVars *parentState = parent->pvars;
 
             if (!g_projectile_buffers_ready) {
-                char *buffer = *(char **)(parentState + 8);
+                char *buffer = parentState->unk_08;
 
                 g_projectile_effect_buffer_a = buffer;
                 buffer = ref_L00_003DBF50_07(buffer + 0x100);
@@ -152,11 +169,11 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
                 g_projectile_buffers_ready = 1;
             }
         }
-        if (g_hero_state.target) {
+        if (g_hero.target) {
             length = ref_L00_003DBF50_10(dir);
             if (length == 0.0f)
                 length = 1.0f;
-            ref_L00_003DBF50_11(g_hero_state.target, pos, dir, length);
+            ref_L00_003DBF50_11(g_hero.target, pos, dir, length);
             qcopy(state, dir);
         } else {
             ref_L00_003DBF50_12(object, state);
@@ -212,29 +229,29 @@ void small_projectile_update(Moby *object)
     float velocity[4];
     float zero[4];
     float pos[4];
-    char *vars = object->pvars;
+    SmallProjectileVars *vars = object->pvars;
     float size0, size1, size2, spread;
 
     switch (object->state) {
     case 0:
-        *(float *)(vars + 0x18) = FastAddRotations(*(float *)(vars + 0x18), *(float *)(vars + 0x1c));
+        vars->unk_18 = FastAddRotations(vars->unk_18, vars->unk_1C);
         vec_clear_128(scale);
-        scale[1] = *(float *)(vars + 0x18) * 0.25f;
-        scale[0] = *(float *)(vars + 0x18) * 0.5f;
-        scale[2] = *(float *)(vars + 0x18);
+        scale[1] = vars->unk_18 * 0.25f;
+        scale[0] = vars->unk_18 * 0.5f;
+        scale[2] = vars->unk_18;
         euler_rotation_basis(object->rot_rows, scale);
         FastVecAdd(next, object->position, vars);
-        make_hit_descriptor(query, *(int *)(vars + 0x10), 1, vars, *(float *)(vars + 0x14));
+        make_hit_descriptor(query, vars->owner, 1, vars, vars->unk_14);
         *(unsigned short *)(query + 0x1a) = (u16)object->oclass;
         if (CollLine(object->position, next, 0, object, query) || coll_test_point(object->position, 0, object, 0.3f)) {
             if (g_hit_l00_result) {
-                if (g_hit_l00_result != *(int *)(vars + 0x10)) {
-                    coll_sweep_from_object(*(int *)(vars + 0x10), 0.3f, object->position, 0x10001, *(float *)(vars + 0x14), 0, 0, 1, 0);
+                if (g_hit_l00_result != vars->owner) {
+                    coll_sweep_from_object(vars->owner, 0.3f, object->position, 0x10001, vars->unk_14, 0, 0, 1, 0);
                     moby_set_state(object, 1, -1);
                     return;
                 }
             } else {
-                coll_sweep_from_object(*(int *)(vars + 0x10), 0.3f, object->position, 0x10001, *(float *)(vars + 0x14), 0, 0, 1, 0);
+                coll_sweep_from_object(vars->owner, 0.3f, object->position, 0x10001, vars->unk_14, 0, 0, 1, 0);
                 moby_set_state(object, 1, -1);
                 return;
             }
@@ -242,32 +259,32 @@ void small_projectile_update(Moby *object)
         qcopy(object->position, next);
         FastVecScale(velocity, vars, -0.5f);
         vec_clear_128(zero);
-        if (*(int *)(vars + 0x24)) {
-            moby_transform_point_by_attachment(object, *(int *)(vars + 0x24), object->position, pos);
+        if (vars->platform) {
+            moby_transform_point_by_attachment(object, vars->platform, object->position, pos);
             FastVecAdd(velocity, velocity, pos);
         }
-        size0 = math_random_float_range(1.0f, 1.5f) * (*(float *)(vars + 0x20) * 210000.0f);
+        size0 = math_random_float_range(1.0f, 1.5f) * (vars->unk_20 * 210000.0f);
         spread = math_random_float_range(0.2f, 0.4f);
         part_spawn_gravity_fade(object->position, velocity, 5, g_small_projectile_particle_color, 3, 0x4f, 0, size0,
-                      spread * (*(float *)(vars + 0x20) * 210000.0f), 0.0f, 0);
+                      spread * (vars->unk_20 * 210000.0f), 0.0f, 0);
         qcopy(pos, object->position);
         pos[0] += math_random_signed_float_range(0.0f, 0.15f);
         pos[1] += math_random_signed_float_range(0.0f, 0.15f);
         pos[2] += math_random_signed_float_range(0.0f, 0.15f);
-        size1 = math_random_float_range(1.0f, 1.5f) * (*(float *)(vars + 0x20) * 210000.0f);
+        size1 = math_random_float_range(1.0f, 1.5f) * (vars->unk_20 * 210000.0f);
         spread = math_random_float_range(0.1f, 0.3f);
         part_spawn_gravity_fade(pos, velocity, 5, g_small_projectile_particle_color, 7, 0x5f, 0, size1,
-                      spread * (*(float *)(vars + 0x20) * 210000.0f), 0.0f, 0);
+                      spread * (vars->unk_20 * 210000.0f), 0.0f, 0);
         pos[0] += math_random_signed_float_range(0.0f, 0.15f);
         pos[1] += math_random_signed_float_range(0.0f, 0.15f);
         pos[2] += math_random_signed_float_range(0.0f, 0.15f);
-        size2 = math_random_float_range(1.0f, 1.5f) * (*(float *)(vars + 0x20) * 210000.0f);
+        size2 = math_random_float_range(1.0f, 1.5f) * (vars->unk_20 * 210000.0f);
         spread = math_random_float_range(0.2f, 0.4f);
         part_spawn_gravity_fade(pos, velocity, 5, g_small_projectile_particle_color, 12, 0x7f, 0, size2,
-                      spread * (*(float *)(vars + 0x20) * 210000.0f), 0.0f, 0);
-        if (*(int *)(vars + 0x24)) {
-            moby_transform_point_and_rotation_by_parent(object, *(int *)(vars + 0x24), object->position, object->rot, object->position, object->rot);
-            moby_get_parent_transformed_point(object, *(int *)(vars + 0x24), vars, vars);
+                      spread * (vars->unk_20 * 210000.0f), 0.0f, 0);
+        if (vars->platform) {
+            moby_transform_point_and_rotation_by_parent(object, vars->platform, object->position, object->rot, object->position, object->rot);
+            moby_get_parent_transformed_point(object, vars->platform, vars, vars);
         }
         break;
     case 1:
@@ -276,8 +293,8 @@ void small_projectile_update(Moby *object)
         DeleteMoby(object);
         return;
     }
-    if (*(float *)(vars + 0x20) < 1.0f)
-        *(float *)(vars + 0x20) += 0.025f;
-    object->scale = math_random_float_range(0.01f, 0.0125f) * *(float *)(vars + 0x20);
+    if (vars->unk_20 < 1.0f)
+        vars->unk_20 += 0.025f;
+    object->scale = math_random_float_range(0.01f, 0.0125f) * vars->unk_20;
     gfx_add_draw_callback_third(part_spawn_bursts_at_moby, object);
 }

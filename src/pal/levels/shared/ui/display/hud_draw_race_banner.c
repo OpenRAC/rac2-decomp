@@ -3,6 +3,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct HudDrawRaceBannerVars {
+    /* 0x00 */ u8 pad_00[0x28C];
+    /* 0x28C */ f32 turn;
+    /* 0x290 */ u8 pad_290[0x104];
+    /* 0x394 */ s32 unk_394;
+} HudDrawRaceBannerVars;
+
 /* func_PAL_L04_00410E40: the PAL copy of func_L04_0040C880 (src/levels/shared/ui/display/hud_draw_race_banner.c),
    with the same flags. PAL runs at 50 Hz, so the fade-in timeline is shorter: its 150-frame base is 125,
    every window bound goes through pal_frames, and the fade rates are 1/25 and 1/12 (v1.01: 1/30, 1/15).
@@ -56,12 +64,12 @@ void hud_draw_race_banner_pal(Moby *moby)
     B1202Five start = g_race_banner_keys_start;
     B1202Five end = g_race_banner_keys_end;
     int colors[5];
-    unsigned char *vars = moby->pvars;
+    HudDrawRaceBannerVars *vars = moby->pvars;
     int frame,i,j,right,a,b,c,d;
     int sprite,icon;
     float angle, sine, sign, fx, fy;
     int one, top, off;
-    if (moby->unk_BC==3 || moby->unk_BC==4 || moby->unk_BC==1 || moby->unk_BC==2) frame=125-*(int *)(vars+0x394);
+    if (moby->unk_BC==3 || moby->unk_BC==4 || moby->unk_BC==1 || moby->unk_BC==2) frame=125-vars->unk_394;
     else frame=g_race_time_ticks+125;
     if (!g_popup_resource_table) return;
     for(i=0;i<5;i++) {
@@ -101,7 +109,7 @@ void hud_draw_race_banner_pal(Moby *moby)
     }
     if(moby->state!=3) {
         float turn, ratio;
-        turn=*(float *)(vars+0x28c);
+        turn=vars->turn;
         turn*=0.008726647f;
         ratio=FastSin(turn);
         ratio=ratio/FastCos(turn);

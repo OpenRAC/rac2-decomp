@@ -40,8 +40,8 @@ void trooper_legs_destroy_group(s32 group) {
             goto end;
         }
         if (member->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS) {
-            if (member->state != 0xFE) {
-                if (member->state != 0xFD) {
+            if (member->state != MOBY_FREE) {
+                if (member->state != MOBY_DELETED) {
                     *(int *)(member->pvars + 0x20) = 0;
                     shared_counter_release(member);
                     moby_destroy_linked(member);

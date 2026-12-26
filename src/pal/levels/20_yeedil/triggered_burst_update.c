@@ -79,7 +79,7 @@ void triggered_l20_burst_update_pal(char *moby_arg) {
         break;
     case 3:
         if (flag_set_first_pending(moby) != 0) {
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
             moby->collision = 0;
             moby->in_view = 0;
             *(u32 *)(state + 8) = 0x64;

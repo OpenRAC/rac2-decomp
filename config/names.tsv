@@ -1054,7 +1054,7 @@ D_00141838	g_registered_frame_objects	descriptive	config/names_local.tsv
 D_0014B540	g_copy_setup_data	descriptive	config/names_local.tsv		
 D_00152C00	g_hero_moby_default	descriptive	config/names_local.tsv		
 D_00188660	g_sound_state	descriptive	config/names_local.tsv		
-D_00189E20	g_hero_state	descriptive	config/names_local.tsv		
+D_00189E20	g_hero	descriptive	config/names_local.tsv		g_hero_state
 D_00189EA0	g_hero_position	descriptive	config/names_local.tsv		
 D_0018C0B0	g_hero_moby	descriptive	config/names_local.tsv		
 D_0018C2BC	g_active_attacker_robot	descriptive	config/names_local.tsv		

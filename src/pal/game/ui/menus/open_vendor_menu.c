@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_002F90E8, the PAL copy of func_002F8178: the same C, where 0x112A880 becomes 0xE4E1C0
    and func_0026F720 becomes func_0026F728. */
@@ -39,15 +40,6 @@ typedef struct { char pad[0xC]; int baseC, base10; } Resources;
 extern Resources g_loader_memory;
 typedef struct { char pad[0x20]; short level; } Settings;
 extern Settings g_player_bolts MACRO_ADDR;
-typedef struct {
-    char pad[0x1248];
-    int mode;
-    char pad124C[0x1069];
-    char flag22B5;
-    char pad22B6[6];
-    char flag22BC;
-} Hero;
-extern Hero g_hero_state;
 extern char g_camera_eye_state[];
 extern unsigned char g_language[] __attribute__((sda));
 extern unsigned char g_display_mode_flag;
@@ -192,7 +184,7 @@ void OpenVendorMenu_pal(Moby *moby)
     g_vendor_menu_state.field6C = (visible - count / 2) * 40;
     weapon_menu_reset();
     if (g_vendor_menu_state.mode != 2) level_forward_value(0xE4E1C0);
-    if (g_vendor_menu_state.mode == 0 && g_vendor_menu_state.slots[g_vendor_menu_state.index].kind == 1 && g_hero_state.mode != 10)
+    if (g_vendor_menu_state.mode == 0 && g_vendor_menu_state.slots[g_vendor_menu_state.index].kind == 1 && g_hero.items[0].item_id != 10)
         level_forward_pair(g_vendor_menu_state.slots[g_vendor_menu_state.index].id, 0xE4E1C0);
     g_vendor_menu_state.state = 0;
     g_vendor_menu_state.base10 = g_loader_memory.base10 + 0x60000;
@@ -209,8 +201,8 @@ void OpenVendorMenu_pal(Moby *moby)
     g_screen_fade = 0.0f;
     g_screen_flash_alpha = 0;
     stub_empty_8(97, 1);
-    g_hero_state.flag22BC = 1;
-    g_hero_state.flag22B5 = 1;
+    g_hero.item_use_locked = 1;
+    g_hero.hide_hero = 1;
     stub_empty_3();
     if (!g_vendor_menu_state.restore) {
         if (g_display_mode_flag) matrix_mul_vec3(g_vendor_menu_state.position, g_shop_moby_offset_b, g_vendor_menu_state.moby + 0xC0);

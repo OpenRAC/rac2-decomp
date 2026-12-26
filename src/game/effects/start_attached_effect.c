@@ -67,8 +67,8 @@ int StartAttachedEffect(Moby *target, int weapon_id, int tag)
     if (!(g_movie_seen_flags[base_weapon_id] & 8)) return result;
     alternate = 0;
     if (EffectAlternate(base_weapon_id) || EffectThird(base_weapon_id)) alternate = 1;
-    if (*(short *)(target->pclass + 0x46) != 5) return 1;
-    if (!(target->flags & 0x1000)) return 1;
+    if (target->pclass->type != MOBY_TYPE_CREATURE) return 1;
+    if (!(target->flags & MOBY_IS_TARGET)) return 1;
     if ((signed char)target->state < 0) return 1;
     if (!target->collision) return 1;
     health = moby_get_private_value_0(target);

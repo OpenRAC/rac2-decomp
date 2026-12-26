@@ -1,6 +1,61 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "enums/hero_state.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosActorPlayVars {
+    /* 0x00 */ u8 pad_00[0x740];
+    /* 0x740 */ f32 unk_740;
+    /* 0x744 */ f32 unk_744;
+    /* 0x748 */ u8 pad_748[0x20];
+    /* 0x768 */ f32 unk_768;
+    /* 0x76C */ u8 pad_76C[0xA];
+    /* 0x776 */ s16 unk_776;
+    /* 0x778 */ u8 pad_778[0x2];
+    /* 0x77A */ s16 unk_77A;
+} AranosActorPlayVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosActorRestartVars {
+    /* 0x00 */ u8 pad_00[0x776];
+    /* 0x776 */ u16 unk_776;
+    /* 0x778 */ u16 unk_778;
+    /* 0x77A */ u16 unk_77A;
+} AranosActorRestartVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosActorAimVars {
+    /* 0x00 */ u8 pad_00[0x664];
+    /* 0x664 */ f32 angle_664;
+    /* 0x668 */ u8 pad_668[0x7C];
+    /* 0x6E4 */ f32 angle_6E4;
+    /* 0x6E8 */ u8 pad_6E8[0x5C];
+    /* 0x744 */ f32 angle_744;
+    /* 0x748 */ u8 pad_748[0x2E];
+    /* 0x776 */ u16 unk_776;
+} AranosActorAimVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SndVars {
+    /* 0x00 */ u8 pad_00[0x68];
+    /* 0x68 */ f32 unk_68;
+} SndVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosActorVars {
+    /* 0x00 */ u8 pad_00[0x2D0];
+    /* 0x2D0 */ f32 unk_2D0[4];
+    /* 0x2E0 */ u8 pad_2E0[0x1C];
+    /* 0x2FC */ f32 unk_2FC;
+} AranosActorVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosHudInitVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10;
+} AranosHudInitVars;
+
 extern void moby_set_state(void *, int, int);
 extern int math_random_int_range(int, int);
 extern int flag_set_first_pending(void *);
@@ -48,7 +103,6 @@ typedef struct {
 extern PrisonMatrix g_billboard_matrix;
 
 
-typedef struct { char pad[0x20]; float rate[4]; unsigned int start[4]; unsigned int end[4]; int timer[4]; float angle[4]; } PrisonVisualState;
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
 extern float math_wrap_angle_full_turn(float);
 extern void part_draw_spark_quads(void *);
@@ -359,7 +413,7 @@ extern void *jtbl_002AA360[];
 void actor_play_bone_anim(Moby *object)
 {
     static void * volatile tab[] = { &&cA, &&cC };
-    char *state;
+    AranosActorPlayVars *state;
     unsigned int sel;
 
     sel = object->seq - 1;
@@ -369,17 +423,17 @@ void actor_play_bone_anim(Moby *object)
     }
     goto end;
 cA:
-    if (*(short *)(state + 0x776) != 0) {
-        moby_step_at_own_position_factor(object, *(float *)(state + 0x744));
+    if (state->unk_776 != 0) {
+        moby_step_at_own_position_factor(object, state->unk_744);
     } else {
         moby_step_at_own_position(object);
     }
     goto out;
 cC:
-    if (*(short *)(state + 0x77A) != 0) {
-        moby_step_controller(object, state + 0x700, *(float *)(state + 0x768));
+    if (state->unk_77A != 0) {
+        moby_step_controller(object, (char *)state + 0x700, state->unk_768);
     } else {
-        moby_turn_toward_target_and_step(object, state + 0x700, *(float *)(state + 0x740));
+        moby_turn_toward_target_and_step(object, (char *)state + 0x700, state->unk_740);
     }
 out:
 end:
@@ -399,21 +453,21 @@ extern void func_803240F8(char *a0);
 /* Restarts the owner's animation: two timed fades, the counter, then the panic state. */
 void actor_restart_anim(Moby *self)
 {
-    char *vars;
+    AranosActorRestartVars *vars;
     float fade_limit;
     float fade_speed;
 
     vars = self->pvars;
     fade_speed = 0.03f;
     fade_limit = 0.3f;
-    func_80326928(self, vars + 0x50);
-    func_8032AA20(self, vars + 0x680, 1, fade_speed, fade_limit);
-    func_8032AA20(self, vars + 0x600, 0, fade_speed, fade_limit);
+    func_80326928(self, (char *)vars + 0x50);
+    func_8032AA20(self, (char *)vars + 0x680, 1, fade_speed, fade_limit);
+    func_8032AA20(self, (char *)vars + 0x600, 0, fade_speed, fade_limit);
     if (self->state_time <= 0xFFFE)
         self->state_time = self->state_time + 1;
-    *(unsigned short *)(vars + 0x776) = 0;
-    *(unsigned short *)(vars + 0x778) = 0;
-    *(unsigned short *)(vars + 0x77A) = 0;
+    vars->unk_776 = 0;
+    vars->unk_778 = 0;
+    vars->unk_77A = 0;
     if (self->in_view != 0) {
         if (func_802F5DF8(self->position, g_tether_l14_origin_vec) < 24.0f) {
             func_803240F8(self);
@@ -431,19 +485,19 @@ extern float func_2F5DB0(float *p);
 void actor_aim_at_target(Moby *self, int target_pos)
 {
     float to_target[4];
-    char *vars;
+    AranosActorAimVars *vars;
     float angle;
 
     vars = self->pvars;
-    *(unsigned short *)(vars + 0x776) = 1;
+    vars->unk_776 = 1;
     func_318ED0(self, 2, to_target);
     func_2F5C68(to_target, target_pos, to_target);
     angle = func_2F62F0(to_target[0], to_target[1]);
-    *(float *)(vars + 0x744) = angle;
+    vars->angle_744 = angle;
     angle = func_2F5DB0(to_target);
     angle = -func_2F62F0(angle, to_target[2]) * 0.5f;
-    *(float *)(vars + 0x6E4) = angle;
-    *(float *)(vars + 0x664) = angle;
+    vars->angle_6E4 = angle;
+    vars->angle_664 = angle;
 }
 
 /* func_L14_00423E50 is defined in L14_00423E50-gu.c (it needs -frac2-gcse-unsplit-edges). */
@@ -491,7 +545,7 @@ extern int g_lift_l14_scene_flag;
 extern char g_lift_module_handler_arg[];
 extern u8 g_moby_group_flags[];
 extern char g_hero_position[];
-extern u8 g_hero_state[];
+extern u8 g_hero[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_player_stats __attribute__((sda));
 extern int g_hero_mode_state __attribute__((sda));
@@ -606,7 +660,7 @@ void lift_scene_update(Moby *moby) {
             hero_reset_carried_objects(0);
             hero_reset_position_and_direction(moby->position, moby->rot, 0, 1);
             moby_activate_group_entities(moby);
-            *(int *)(g_hero_state + 0x24CC) = g_player_stats;
+            *(int *)(g_hero + 0x24CC) = g_player_stats;
             if (g_current_music_id[0] != state->music80)
                 script_queue_keyed_request(state->music80, state->music88);
         }
@@ -647,11 +701,11 @@ void lift_scene_update(Moby *moby) {
             beam->flags = (beam->flags & ~0x41) | 0x1000;
             beam->target = *(int *)(beam->info + 0x10);
             qcopy(&pos, g_platform_projection_table + state->gateCamera * 128 + 0x30);
-            if (g_hero_state[0x22B4] == 1)
+            if (g_hero[0x22B4] == 1)
                 hero_reset_carried_objects(0);
             hero_reset_position_and_direction(&pos, g_platform_projection_table + state->gateCamera * 128 + 0x70, 0, 1);
             lift_set_moving_state(panel);
-            *(int *)(g_hero_state + 0x24CC) = g_player_stats;
+            *(int *)(g_hero + 0x24CC) = g_player_stats;
             if (g_current_music_id[0] != state->music80)
                 script_queue_keyed_request(state->music80, state->music88);
         }
@@ -671,7 +725,7 @@ void lift_scene_update(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             state->waitTimer = state->fadeLength;
             state->fadeTimer = state->fadeLength * 2;
-            hero_l00_set_move_state(0x6F, 1);
+            hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
         }
         if (fast_dec_word_timer(&state->waitTimer))
             moby_set_state(moby, state->nextState, -1);
@@ -704,11 +758,11 @@ extern void func_2EF6D8(int, int, int, int, int);
 /* Queues the level jingle for the owner with the volume its state block asks for. */
 void snd_queue_level_jingle(Moby *self)
 {
-    char *vars;
+    SndVars *vars;
     int fade_color;
 
     vars = self->pvars;
-    fade_color = ((int)((1.0f - *(float *)(vars + 0x68)) * 128.0f)) << 24;
+    fade_color = ((int)((1.0f - vars->unk_68) * 128.0f)) << 24;
     func_385CB8(0x42, 9);
     func_2EF6D8(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], fade_color);
 }
@@ -767,23 +821,23 @@ void group_marker_alert_guards(Moby *self)
 
 /* Keeps the actor's walking animation in step with how far it moved this frame. */
 void actor_update_walk_motion(Moby *self) {
-    unsigned char *state = self->pvars;
+    AranosActorVars *state = self->pvars;
     float delta[4] __attribute__((aligned(16)));
-    fast_dec_word_timer(state + 0x30c);
-    fast_dec_word_timer(state + 0x310);
+    fast_dec_word_timer((unsigned char *)state + 0x30c);
+    fast_dec_word_timer((unsigned char *)state + 0x310);
     if (self->state_time < 65535)
         ++self->state_time;
-    group_sync_counter(self, state + 0x308);
-    FastVecSub(delta, self->position, state + 0x2d0);
-    qcopy(state + 0x2d0, self->position);
+    group_sync_counter(self, (unsigned char *)state + 0x308);
+    FastVecSub(delta, self->position, state->unk_2D0);
+    qcopy(state->unk_2D0, self->position);
     if (self->behavior == 1) {
-        *(float *)(state + 0x2fc) = FastAddRotations(*(float *)(state + 0x2fc), 0.2094395459f);
-        enemy_attach_turn_child_parts(self, state + 0x300, 1, delta, *(float *)(state + 0x2fc));
+        state->unk_2FC = FastAddRotations(state->unk_2FC, 0.2094395459f);
+        enemy_attach_turn_child_parts(self, (unsigned char *)state + 0x300, 1, delta, state->unk_2FC);
     } else {
-        *(float *)(state + 0x2fc) = FastAddRotations(*(float *)(state + 0x2fc), 0.01163553074002266f);
-        enemy_attach_turn_child_parts(self, state + 0x300, 0, delta, *(float *)(state + 0x2fc));
+        state->unk_2FC = FastAddRotations(state->unk_2FC, 0.01163553074002266f);
+        enemy_attach_turn_child_parts(self, (unsigned char *)state + 0x300, 0, delta, state->unk_2FC);
     }
-    value_set_and_smooth(self, state + 0x230, 7, 1, 2.0f);
+    value_set_and_smooth(self, (unsigned char *)state + 0x230, 7, 1, 2.0f);
 }
 
 
@@ -802,7 +856,7 @@ extern void func_80321F58(char *a0, int a1, int a2);
 /* Fills the owner's screen slot with the width the display state reports. */
 void hud_init_display_width_value(Moby *self)
 {
-    char *vars;
+    AranosHudInitVars *vars;
     void *operand;
     long long result;
 
@@ -813,7 +867,7 @@ void hud_init_display_width_value(Moby *self)
     result = func_80131430(0x4000000000000000LL);
     result = func_80122B00(result, 0x4090000000000000LL);
     result = func_80122DA8(operand, result);
-    *(float *)(vars + 0x10) = func_80123298(result);
+    vars->unk_10 = func_80123298(result);
     func_80321F58(self, 1, -1);
 }
 

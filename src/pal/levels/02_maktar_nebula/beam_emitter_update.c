@@ -1,6 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarBeamEmitterVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ s32 sound;
+} MaktarBeamEmitterVars;
+
 extern void moby_set_state();
 extern float FastSin(float);
 extern char g_sound_l02_record_table[];
@@ -49,7 +60,7 @@ extern int PlayMobySound(int, int, void *);
    down by 1/15, wrapping it into [-1, 1]. The first slot lookup is a separate block-local pointer
    from the one in the state-2 arm (retail keeps them in different registers). */
 void beam_emitter_update_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    MaktarBeamEmitterVars *vars = moby->pvars;
     u8 *contact;
     Moby *target;
     s32 slot;
@@ -61,31 +72,31 @@ void beam_emitter_update_pal(Moby *moby) {
             DeleteMoby(moby);
             return;
         }
-        moby->scale = *(float *)(moby->pclass + 0x24) * 2.0f;
+        moby->scale = moby->pclass->scale * 2.0f;
         if (math_random_int_below(2))
-            moby->flags |= 0x8000;
+            moby->flags |= MOBY_MIRRORED;
         else
-            moby->flags &= 0x7FFF;
+            moby->flags &= ~MOBY_MIRRORED;
         moby_set_state(moby, 1, -1);
-        *(float *)(vars + 8) = moby->position[2];
-        *(float *)(vars + 4) = math_random_angle();
-        *(float *)(vars + 0x14) = math_random_angle();
+        vars->unk_08 = moby->position[2];
+        vars->unk_04 = math_random_angle();
+        vars->unk_14 = math_random_angle();
         break;
     case 1:
         if (moby->in_view != 0)
             part_throw_front_sparks_pal(moby);
         {
-            u8 *own_record = (u8 *)g_sound_l02_record_table + *(s32 *)(vars + 0x18) * 0x70;
+            u8 *own_record = (u8 *)g_sound_l02_record_table + vars->sound * 0x70;
 
             if (*(u8 **)(own_record + 0x88) != moby || own_record[0x74] == 0)
-                *(s32 *)(vars + 0x18) = PlayMobySound(0, 4, moby);
+                vars->sound = PlayMobySound(0, 4, moby);
         }
         value = vec_distance_xy(moby->position, g_camera_l02_position);
         if (value > 64.0f)
-            ApproachValue((float *)(vars + 0xC), 0.0f, 0.020000001f);
+            ApproachValue(&vars->unk_0C, 0.0f, 0.020000001f);
         else
-            ApproachValue((float *)(vars + 0xC), 1.0f, 0.020000001f);
-        if (*(float *)(vars + 0xC) != 0.0f)
+            ApproachValue(&vars->unk_0C, 1.0f, 0.020000001f);
+        if (vars->unk_0C != 0.0f)
             gfx_add_draw_callback_first((void *)beam_draw_wavy_to_target_pal, moby);
         contact = moby_get_hit(moby, 0x10000, 0);
         if (contact != 0) {
@@ -94,31 +105,31 @@ void beam_emitter_update_pal(Moby *moby) {
                 fast_vec_dist(moby->position, target->position) < 5.0f) {
                 g_beam_emitter_id = 0xFFFF;
                 moby_set_state(moby, 2, -1);
-                moby->flags = (moby->flags | 0x41) & 0xEFFF;
+                moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
                 moby->collision = 0;
-                slot = *(s32 *)(vars + 0x18);
+                slot = vars->sound;
                 if (slot != -1) {
                     u8 *sound_record = (u8 *)g_sound_l02_record_table + slot * 0x70;
 
                     if (*(u8 **)(sound_record + 0x88) == moby && sound_record[0x74] != 0)
                         snd_stop_voice(slot);
                 }
-                *(s32 *)(vars + 0x18) = -1;
+                vars->sound = -1;
             }
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         break;
     }
-    *(float *)(vars + 4) = FastAddRotations(*(float *)(vars + 4), 0.06981318f);
-    *(float *)(vars + 0x14) = FastAddRotations(*(float *)(vars + 0x14), -0.12566373f);
-    moby->position[2] = FastSin(*(float *)(vars + 4)) * 0.5f + *(float *)(vars + 8);
-    value = *(float *)(vars + 0x10) + -0.080000006f;
-    *(float *)(vars + 0x10) = value;
+    vars->unk_04 = FastAddRotations(vars->unk_04, 0.06981318f);
+    vars->unk_14 = FastAddRotations(vars->unk_14, -0.12566373f);
+    moby->position[2] = FastSin(vars->unk_04) * 0.5f + vars->unk_08;
+    value = vars->unk_10 + -0.080000006f;
+    vars->unk_10 = value;
     if (value > 1.0f)
-        *(float *)(vars + 0x10) = value - 1.0f;
+        vars->unk_10 = value - 1.0f;
     else if (value < -1.0f)
-        *(float *)(vars + 0x10) = value + 1.0f;
+        vars->unk_10 = value + 1.0f;
 }
 

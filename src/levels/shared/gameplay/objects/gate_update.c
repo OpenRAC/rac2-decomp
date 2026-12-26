@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef struct { char pad[0x10]; int collision; } GateClass;
 typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
 typedef struct {
@@ -11,7 +12,6 @@ typedef struct {
 } GateObject;
 extern short *g_turn_state_table[];
 extern GateObject *g_moby_array_base;
-extern char g_hero_position[];
 extern char g_default_vector[] MACRO_ADDR;
 extern int moby_count_group_not_in_state(int,int);
 extern float vec_distance_xy(void *,void *);
@@ -46,9 +46,9 @@ void gate_l00_update(GateObject *gate)
                 member->collision=0;
             } while(*group_entry++>=0);
         }
-        if(vec_distance_xy(gate->position,g_hero_position)<6.0f &&
-           !IsPointInCuboid(g_hero_position,context->close_volume) &&
-           !IsPointInCuboid(g_hero_position,context->block_volume)) {
+        if(vec_distance_xy(gate->position,g_hero.motion.pos)<6.0f &&
+           !IsPointInCuboid(&g_hero.motion,context->close_volume) &&
+           !IsPointInCuboid(&g_hero.motion,context->block_volume)) {
             gate->state=1; gate->render_flags=0x24c102;
             if(gate->animation!=1) anim_start_blended(gate,1,0,0);
             gate->collision=0;
@@ -61,7 +61,7 @@ void gate_l00_update(GateObject *gate)
                     member->collision=member->object_class->collision;
                 } while(*group_entry++>=0);
             }
-        } else if(IsPointInCuboid(g_hero_position,context->close_volume)) gate->state=5;
+        } else if(IsPointInCuboid(&g_hero.motion,context->close_volume)) gate->state=5;
         for(i=0;i<4;i++) {
             if(context->child[i]!=-1) {
                 GateObject *member=g_moby_array_base+context->child[i];
@@ -122,7 +122,7 @@ void gate_l00_update(GateObject *gate)
     part_spawn_masked_debris(gate,255,probe_mid,3,6,3,6,255);
     DeleteMoby(gate);return;
 closing:
-    if(gate->state==3 && IsPointInCuboid(g_hero_position,context->close_volume)) {
+    if(gate->state==3 && IsPointInCuboid(&g_hero.motion,context->close_volume)) {
         gate->state=4;
         if(gate->animation!=3)anim_start_blended(gate,3,0,0);
     }

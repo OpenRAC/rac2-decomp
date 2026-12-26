@@ -21,7 +21,7 @@ void weapon_update_hit_sweep(Moby *object)
     unsigned char *table=(unsigned char *)g_weapon_l00_table;
     float limit, amount;
     int effect;
-    object->flags|=0x41;
+    object->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
     limit=(IntToFloat(table[globals[12]*0xE0+4]!=0)+1.0f)*3.0f-0.5f;
     amount=IntToFloat(object->unk_BC);
     amount=math_lerp_float(0.5f,limit,amount*0.06666667014360428f);

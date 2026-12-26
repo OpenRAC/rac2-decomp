@@ -5,6 +5,7 @@
    pointer arithmetic (product + base, as retail adds them) and the colour is masked in the
    loop, where loop.c hoists the mask into the preheader as retail does. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -34,7 +35,6 @@ extern float g_sheepinator_spark_sizes[] __attribute__((sda));
 extern Vec g_sheepinator_spark_positions[] __attribute__((sda));
 extern Vec g_sheepinator_spark_directions[] __attribute__((sda));
 extern Vec g_beam_l00_corner_table[4] __attribute__((sda));
-extern Vec g_hero_state_block __attribute__((nosda));
 
 /* Draws a quad for each of the three active sparks of func_L00_00406150's table: basis from
    the spark's direction D_L00_001B2CC0[i] and the up vector D_0018A0E0, placed at
@@ -63,7 +63,7 @@ void DrawLightningArcSparks(void)
             packet.colours[0] = packet.colours[1] = packet.colours[2] = packet.colours[3] = c;
             qcopy(&basis[3], &g_sheepinator_spark_positions[i]);
             qcopy(&basis[0], &g_sheepinator_spark_directions[i]);
-            FastVecScale(&basis[2], &g_hero_state_block, -1.0f);
+            FastVecScale(&basis[2], ((Vec *)g_hero.gravity_dir), -1.0f);
             FastVecCross(&basis[1], &basis[0], &basis[2]);
             vec_scale_to_length(&basis[1], &basis[1], 1.0f);
             FastVecCross(&basis[2], &basis[1], &basis[0]);

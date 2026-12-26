@@ -1,6 +1,13 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PartEmitVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} PartEmitVars;
 
 /* func_L00_00412FF8 reads its spawn counters through $gp, and func_L00_004173B0 its
  * spawn configurations, hence -G8. */
@@ -8,7 +15,6 @@
 extern int g_lightning_arc_counter __attribute__((sda));
 extern int g_lightning_arc_value __attribute__((sda));
 extern unsigned short g_lightning_arc_flags __attribute__((sda));
-extern char g_hero_turn_rotation[];
 extern char g_lightning_arc_point_buffers[];
 extern char g_lightning_arc_state_buffers[];
 extern void euler_rotation_basis(char *dst, char *src);
@@ -47,7 +53,7 @@ char *lightning_arc_spawn(char *owner)
         vars = moby->pvars;
         *(unsigned short *)(vars + 0x1E) = g_lightning_arc_flags;
         *(int *)(vars + 0x18) = -1;
-        euler_rotation_basis(moby->rot_rows, g_hero_turn_rotation);
+        euler_rotation_basis(moby->rot_rows, g_hero.motion.rot);
         counter = g_lightning_arc_counter;
         *(char **)(vars + 0) = g_lightning_arc_point_buffers + counter * 0xA0;
         *(char **)(vars + 4) = g_lightning_arc_state_buffers + counter * 0x140;
@@ -56,8 +62,8 @@ char *lightning_arc_spawn(char *owner)
         g_lightning_arc_counter = (g_lightning_arc_counter + 1) % 4;
         *(int *)(vars + 0x24) = g_lightning_arc_value;
         *(char **)(vars + 0x20) = owner;
-        FastVecScale(offset, *(char **)(g_hero_turn_rotation + 0x2200) + 0xE0, 0.75f);
-        FastVecAdd(moby->position, g_hero_turn_rotation - 0x10, offset);
+        FastVecScale(offset, g_hero.moby->rot_rows[2], 0.75f);
+        FastVecAdd(moby->position, ((char *)&g_hero + 0x90) - 0x10, offset);
         wave_line_reset_effect(moby);
     }
     return moby;
@@ -67,12 +73,12 @@ char *lightning_arc_spawn(char *owner)
 void part_emit_spark_burst_at_moby(Moby *moby)
 {
     Vec up, velocity, pos, pos2, pos3, pos4;
-    char *vars = moby->pvars;
+    PartEmitVars *vars = moby->pvars;
     int i;
     float angle, random, life, speed, spread, frame;
 
     gravity_get_up_direction(moby->position, &up, 1);
-    if (*(int *)(vars + 4) != 0)
+    if (vars->unk_04 != 0)
         return;
     frame = 0.016666668f;
     for (i = 0; i < 3; i++) {

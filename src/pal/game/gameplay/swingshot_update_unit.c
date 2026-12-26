@@ -1,16 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; TI128 q[0x260]; } Hero;
-typedef struct {
-    u8 pad0[0x14];
-    u8 *target;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-} FollowVars;
-extern char g_hero_state[];
 extern u32 g_pad_pressed_flags;
 extern unsigned int stub_empty(int);
 extern unsigned int stub_empty_8(int, int);

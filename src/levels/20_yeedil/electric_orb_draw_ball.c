@@ -4,6 +4,7 @@
  * overlapping strips, then draws 32 quads whose corners come from D_L20_0029FD60. */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/electric_orb.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 typedef struct { Vector vertex[4]; unsigned int color[4]; float uv[8]; unsigned long long reserved,texture,state,flags; } QuadPacket;
@@ -37,7 +38,7 @@ void electric_orb_draw_ball(Moby *object)
     QuadPacket packet;
     Vector basis[4], up, relative, transformed;
     unsigned int colors[290];
-    u8 *state=object->pvars;
+    ElectricOrbVars *state=object->pvars;
     short *face;
     float wide,narrow;
     unsigned int rgba;
@@ -58,8 +59,8 @@ void electric_orb_draw_ball(Moby *object)
     FastVecScale(&basis[0],&basis[0],g_electric_ball_basis_scale);
     FastVecScale(&basis[1],&basis[1],g_electric_ball_basis_scale);
     FastVecScale(&basis[2],&basis[2],g_electric_ball_basis_scale);
-    rgba=FloatToInt((float)g_electric_ball_alpha * *(float *)(state+0x14));
-    packet.color[0]=packet.color[1]=packet.color[2]=packet.color[3]=(rgba&0xffffff)|*(u32 *)(state+4);
+    rgba=FloatToInt((float)g_electric_ball_alpha * state->unk_14);
+    packet.color[0]=packet.color[1]=packet.color[2]=packet.color[3]=(rgba&0xffffff)|state->unk_04;
     VU1_addGSregister(6,GetEffectTextureDescriptor(g_electric_ball_texture));
     VU1_addGSregister(0x42,0x8000000044ULL);
     VU1_addGSregister(8,0);
@@ -78,8 +79,8 @@ void electric_orb_draw_ball(Moby *object)
     part_draw_glint_effect(36,g_electric_orb_transformed_verts[254],colors+254,g_electric_orb_glint_uvs[254],1);
     packet.texture=GetEffectTextureDescriptor(11);
     packet.flags=0x8000000048ULL;
-    rgba=FloatToInt(*(float *)(state+0x14)*64.0f);
-    packet.color[0]=packet.color[1]=(rgba<<24)|*(u32 *)(state+4);
+    rgba=FloatToInt(state->unk_14*64.0f);
+    packet.color[0]=packet.color[1]=(rgba<<24)|state->unk_04;
     packet.color[3]=0;packet.color[2]=0;
     wide=g_electric_ball_narrow_size*g_electric_ball_wide_ratio;
     narrow=g_electric_ball_narrow_size;

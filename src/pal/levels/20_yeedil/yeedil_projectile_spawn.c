@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/yeedil_turret.h"
 
 extern float g_yeedil_projectile_radius __attribute__((sda));
 extern void moby_init_child_from_parent(u8 *, u8 *);
@@ -60,19 +61,19 @@ extern float ApproachValue(float *, float, float);
 
 /* Turns the turret to face its target and eases its yaw and pitch toward the aimed angles. */
 void turret_turn_toward_target_pal(Moby *moby) {
-    char *state = moby->pvars;
+    YeedilTurretVars *state = moby->pvars;
     char *p = &moby->rot[2];
-    float a = *(float *)(state + 0x140) - moby->position[0];
-    float b = *(float *)(state + 0x144) - moby->position[1];
+    float a = state->unk_140[0] - moby->position[0];
+    float b = state->unk_140[1] - moby->position[1];
     float c = g_turret_small_turn_step * 6.981318e-06f;
     float d = g_turret_turn_step * 0.0003490659f;
     float r;
 
     r = fast_arc_tan(a, b);
-    math_approach_target_with_direction_mode(p, state + 0x1A4, 0, r, c, c, d);
+    math_approach_target_with_direction_mode(p, (char *)state + 0x1A4, 0, r, c, c, d);
     d = d * 4.0f;
-    ApproachValue(moby->rot, *(float *)(state + 0x1A8), d);
-    *(float *)(state + 0x1A8) = 0.0f;
-    ApproachValue(&moby->rot[1], *(float *)(state + 0x1AC), d);
-    *(float *)(state + 0x1AC) = 0.0f;
+    ApproachValue(moby->rot, state->yaw, d);
+    state->yaw = 0.0f;
+    ApproachValue(&moby->rot[1], state->pitch, d);
+    state->pitch = 0.0f;
 }

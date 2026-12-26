@@ -1,6 +1,7 @@
 /* func_PAL_00309A30, the PAL copy of func_00308768: the same C. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 /* Adapted from RAC1 visibomb_and_pyrocitor.c (OpenRAC, GPL-3.0). */
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) BeamVec;
 typedef int Quadword __attribute__((mode(TI)));
@@ -24,7 +25,6 @@ extern UV g_beam_uvs[];
 extern float g_beam_vectors[][4];
 extern P3 g_beam_glint_points[];
 extern int g_beam_colors[];
-extern char g_hero_state[];
 extern void moby_transform_point_list(void *, int, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -124,7 +124,7 @@ void draw_joint_aligned_beam_effect_pal(Moby *moby) {
     FastVecAdd(&glow_pos, &glow_pos, &basis[3]);
     FastVecSub(&view_dir, g_camera_eye_state, &glow_pos);
     vec_scale_to_length(&view_dir, &view_dir, 1.0f);
-    FastVecCross(&view_right, &view_dir, g_hero_state + 0x2C0);
+    FastVecCross(&view_right, &view_dir, g_hero.gravity_dir);
     vec_scale_to_length(&view_right, &view_right, -1.0f);
     FastVecCross(&view_up, &view_right, &view_dir);
     packet.col[0] = packet.col[1] = packet.col[2] = packet.col[3] = 0x7F2020FF;

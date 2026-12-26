@@ -40,7 +40,7 @@ void beam_to_target_update(Moby *self) {
             PlayMobySound(0, 0, self);
             func_002A7750_3(self, 2, -1);
         }
-        self->hit_slot = 0xFF;
+        self->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         DeleteMoby(self);

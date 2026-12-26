@@ -1,8 +1,7 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef struct { unsigned char pad[0x108]; float x,y,z,baseX,baseY,baseZ; unsigned char gap[0x80]; int flags; } SteeringInputs;
 extern SteeringInputs g_pad_state;
-typedef struct { unsigned char pad[0x1FB4]; float bank; unsigned char gap[0x24B8-0x1FB8]; float tickScale; } SteeringHero;
-extern SteeringHero g_hero_state;
 extern int g_vehicle_steering_flag __attribute__((sda)),g_vehicle_active_flag __attribute__((sda));
 extern float g_vehicle_bank_limit_a __attribute__((sda));
 extern float g_vehicle_bank_limit_b __attribute__((sda));
@@ -53,7 +52,7 @@ void vehicle_update_steering(SteeringObject *vehicle,char *steer,float inputScal
     float limit=g_vehicle_steer_limit_a;
     float bank_limit,turn_rate,turn_step;
     float magnitude;
-    SteeringHero *hero;
+    Hero *hero;
     if (vehicle->mode==8) {
         limit=g_vehicle_steer_limit_c;
         if (I(steer,0x50)==0) pitch_bias=-2.0f;
@@ -92,11 +91,11 @@ void vehicle_update_steering(SteeringObject *vehicle,char *steer,float inputScal
         if (F(steer,0x14)>bank_limit) F(steer,0x14)=bank_limit;
         else if (F(steer,0x14)<-bank_limit) F(steer,0x14)=-bank_limit;
     } else {
-        hero=&g_hero_state;
-        magnitude=math_fabs(hero->bank);
+        hero=&g_hero;
+        magnitude=math_fabs(hero->stick_y);
         if (magnitude<math_fabs(F(steer,0x60)))
-            ApproachValue((float *)(steer+0x60),-hero->bank,g_vehicle_bank_approach_rate);
-        else F(steer,0x60)=-hero->bank;
+            ApproachValue((float *)(steer+0x60),-hero->stick_y,g_vehicle_bank_approach_rate);
+        else F(steer,0x60)=-hero->stick_y;
         turn_step=(F(steer,0x60)*0.01745329424738884f)*g_vehicle_turn_step_scale;
         if (math_fabs(F(steer,0x60))>0.2f) {
             turn_rate=fast_subtract_rotations(turn_step,F(steer,0x14));
@@ -104,7 +103,7 @@ void vehicle_update_steering(SteeringObject *vehicle,char *steer,float inputScal
             if (turn_rate>bank_limit) turn_rate=bank_limit;
             else if (turn_rate<-bank_limit) turn_rate=-bank_limit;
             ApproachValue((float *)(steer+0x44),turn_rate,
-                         g_vehicle_tick_turn_scale*(g_hero_state.tickScale*4.848137450608192e-06f));
+                         g_vehicle_tick_turn_scale*(g_hero.stick_magnitude*4.848137450608192e-06f));
             F(steer,0x14)=FastAddRotations(F(steer,0x14),F(steer,0x44));
         } else {
             math_approach_with_velocity((float *)(steer+0x14),0.0f,(float *)(steer+0x44),

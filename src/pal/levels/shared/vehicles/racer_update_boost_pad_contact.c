@@ -2,6 +2,67 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RacerResetForRaceVars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ u8 pad_58[0x34];
+    /* 0x8C */ void *child;
+    /* 0x90 */ u8 pad_90[0x16];
+    /* 0xA6 */ s16 unk_A6;
+    /* 0xA8 */ f32 fraction;
+    /* 0xAC */ s32 unk_AC;
+    /* 0xB0 */ u8 pad_B0[0x60];
+    /* 0x110 */ void *route;
+    /* 0x114 */ s32 unk_114;
+    /* 0x118 */ s32 track;
+    /* 0x11C */ s32 unk_11C;
+    /* 0x120 */ s32 unk_120;
+    /* 0x124 */ s32 unk_124;
+    /* 0x128 */ s32 unk_128;
+    /* 0x12C */ s32 unk_12C;
+    /* 0x130 */ s32 unk_130;
+    /* 0x134 */ f32 unk_134;
+    /* 0x138 */ s32 unk_138;
+    /* 0x13C */ s32 unk_13C;
+    /* 0x140 */ s16 unk_140;
+    /* 0x142 */ s16 unk_142;
+    /* 0x144 */ s32 unk_144;
+    /* 0x148 */ s32 unk_148;
+    /* 0x14C */ s32 unk_14C;
+    /* 0x150 */ s32 unk_150;
+    /* 0x154 */ s32 unk_154;
+    /* 0x158 */ s32 unk_158;
+    /* 0x15C */ s32 unk_15C;
+    /* 0x160 */ s32 unk_160;
+    /* 0x164 */ u8 pad_164[0x8];
+    /* 0x16C */ f32 unk_16C;
+    /* 0x170 */ s32 unk_170;
+    /* 0x174 */ s32 unk_174;
+    /* 0x178 */ s32 unk_178;
+    /* 0x17C */ s16 unk_17C;
+    /* 0x17E */ s16 unk_17E;
+    /* 0x180 */ s32 unk_180;
+    /* 0x184 */ u8 pad_184[0x18];
+    /* 0x19C */ s32 unk_19C;
+    /* 0x1A0 */ s32 unk_1A0;
+    /* 0x1A4 */ u8 pad_1A4[0x4];
+    /* 0x1A8 */ s32 unk_1A8;
+    /* 0x1AC */ s32 unk_1AC;
+    /* 0x1B0 */ u8 pad_1B0[0x10];
+    /* 0x1C0 */ s32 unk_1C0;
+    /* 0x1C4 */ u8 pad_1C4[0x30];
+    /* 0x1F4 */ s32 unk_1F4;
+    /* 0x1F8 */ f32 unk_1F8;
+    /* 0x1FC */ u8 pad_1FC[0x44];
+    /* 0x240 */ s32 unk_240;
+    /* 0x244 */ s32 unk_244;
+    /* 0x248 */ s32 unk_248;
+    /* 0x24C */ s32 unk_24C;
+} RacerResetForRaceVars;
+
 typedef int Quadword __attribute__((mode(TI)));
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
@@ -73,69 +134,69 @@ extern int FloatToInt(float);
 extern void *moby_spawn_at_parent_pose(unsigned char *a0, void *a1, float f12);
 
 void racer_reset_for_race_pal(Moby *moby) {
-    unsigned char *vars = moby->pvars;
+    RacerResetForRaceVars *vars = moby->pvars;
     float rank_step;
     unsigned char *route;
-    vars[0xA2] = vars[0x9C];
-    *(Quadword *)moby->position = *(Quadword *)(vars+0xB0);
-    *(Quadword *)moby->rot = *(Quadword *)(vars+0xC0);
-    vars[0xA0] = 0;
-    rank_step = IntToFloat(vars[0xA2]-1);
-    *(float *)(vars+0x134) = 0.44300002f - rank_step * 0.014f - (1.0f - (float)*(int *)(vars+0x1A8)*0.1f)*0.040000003f;
-    *(int *)(vars+0x138)=0;
-    *(int *)(vars+0x158)=0;
-    *(int *)(vars+0x13C)=0;
-    *(short *)(vars+0x142)=0;
-    *(short *)(vars+0x140)=0;
-    *(int *)(vars+0x160)=0;
-    *(int *)(vars+0x24C)=0;
-    if (*(int *)(vars+0x54)==-1) *(char **)(vars+0x110)=g_route_path_table[*(int *)(vars+0x50)];
-    else *(char **)(vars+0x110)=g_route_path_table[*(int *)(vars+0x54)];
-    *(float *)(vars+0xA8)=5.0f;
-    *(float *)(vars+0x1F8)=1.0f;
-    *(int *)(vars+0xAC)=0;
-    *(int *)(vars+0x114)=0;
-    *(int *)(vars+0x118)=0;
-    *(int *)(vars+0x128)=0;
-    *(int *)(vars+0x12C)=0;
-    *(int *)(vars+0x130)=0;
-    *(int *)(vars+0x244)=0;
-    *(int *)(vars+0x1F4)=0;
-    *(int *)(vars+0x144)=0;
-    vars[0xA4]=0; vars[0xA5]=0; *(short *)(vars+0xA6)=0;
-    *(int *)(vars+0x154)=0;
-    *(int *)(vars+0x150)=0;
-    *(int *)(vars+0x148)=0;
-    *(int *)(vars+0x178)=0;
-    *(int *)(vars+0x248)=0;
-    *(int *)(vars+0x14C)=0;
-    *(int *)(vars+0x15C)=0;
-    vars[0xA1]=0;
-    qzero(vars+0xD0); qzero(vars+0xE0); qzero(vars+0x100);
-    route=*(unsigned char **)(vars+0x110);
-    anim_sample_key_track(route,vars+0x114,vars+0x118,vars+0xF0,*(float *)(vars+0xA8),*(float *)(route+0x1C));
-    *(float *)(vars+0x16C)=func_002A7878_range(-1.5f,1.5f);
-    *(int *)(vars+0x174)=FloatToInt((func_002A7878_range(3.0f,6.0f)*300.0f + 2.0f) * 0.16666667f);
-    *(int *)(vars+0x170)=0;
-    moby->collision=*(int *)(moby->pclass+0x10);
-    moby->flags=(moby->flags&0xFFBE)|0x1400;
-    if (!*(void **)(vars+0x8C)) {
-        *(void **)(vars+0x8C)=moby_spawn_at_parent_pose(moby,(void *)MOBY_CLASS_ENEMY_HOVERBIKE_RACER,0.25f);
-        if (!*(void **)(vars+0x8C)) goto done;
+    ((unsigned char *)vars)[0xA2] = ((unsigned char *)vars)[0x9C];
+    *(Quadword *)moby->position = *(Quadword *)((unsigned char *)vars + 0xB0);
+    *(Quadword *)moby->rot = *(Quadword *)((unsigned char *)vars + 0xC0);
+    ((unsigned char *)vars)[0xA0] = 0;
+    rank_step = IntToFloat(((unsigned char *)vars)[0xA2]-1);
+    vars->unk_134 = 0.44300002f - rank_step * 0.014f - (1.0f - (float)vars->unk_1A8*0.1f)*0.040000003f;
+    vars->unk_138=0;
+    vars->unk_158=0;
+    vars->unk_13C=0;
+    vars->unk_142=0;
+    vars->unk_140=0;
+    vars->unk_160=0;
+    vars->unk_24C=0;
+    if (vars->unk_54==-1) vars->route=g_route_path_table[vars->unk_50];
+    else vars->route=g_route_path_table[vars->unk_54];
+    vars->fraction=5.0f;
+    vars->unk_1F8=1.0f;
+    vars->unk_AC=0;
+    vars->unk_114=0;
+    vars->track=0;
+    vars->unk_128=0;
+    vars->unk_12C=0;
+    vars->unk_130=0;
+    vars->unk_244=0;
+    vars->unk_1F4=0;
+    vars->unk_144=0;
+    ((unsigned char *)vars)[0xA4]=0; ((unsigned char *)vars)[0xA5]=0; vars->unk_A6=0;
+    vars->unk_154=0;
+    vars->unk_150=0;
+    vars->unk_148=0;
+    vars->unk_178=0;
+    vars->unk_248=0;
+    vars->unk_14C=0;
+    vars->unk_15C=0;
+    ((unsigned char *)vars)[0xA1]=0;
+    qzero((unsigned char *)vars+0xD0); qzero((unsigned char *)vars+0xE0); qzero((unsigned char *)vars+0x100);
+    route=vars->route;
+    anim_sample_key_track(route,&vars->unk_114,&vars->track,(unsigned char *)vars+0xF0,vars->fraction,*(float *)(route+0x1C));
+    vars->unk_16C=func_002A7878_range(-1.5f,1.5f);
+    vars->unk_174=FloatToInt((func_002A7878_range(3.0f,6.0f)*300.0f + 2.0f) * 0.16666667f);
+    vars->unk_170=0;
+    moby->collision=moby->pclass->collision;
+    moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1400;
+    if (!vars->child) {
+        vars->child=moby_spawn_at_parent_pose(moby,(void *)MOBY_CLASS_ENEMY_HOVERBIKE_RACER,0.25f);
+        if (!vars->child) goto done;
     }
     {
-    Moby *child=*(unsigned char **)(vars+0x8C);
-    child->flags&=0xFFBE;
+    Moby *child=vars->child;
+    child->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
     }
-    *(Quadword *)(*(unsigned char **)(vars+0x8C)+0x10)=*(Quadword *)moby->position;
-    *(Quadword *)(*(unsigned char **)(vars+0x8C)+0xF0)=*(Quadword *)moby->rot;
-    (*(unsigned char **)(vars+0x8C))[0x30]=0;
-    func_PAL_002A0F68(*(void **)(vars+0x8C));
-    func_002A0F48(*(void **)(vars+0x8C));
+    *(Quadword *)(((unsigned char *)vars->child)+0x10)=*(Quadword *)moby->position;
+    *(Quadword *)(((unsigned char *)vars->child)+0xF0)=*(Quadword *)moby->rot;
+    (((unsigned char *)vars->child))[0x30]=0;
+    func_PAL_002A0F68(vars->child);
+    func_002A0F48(vars->child);
 done:
-    *(short *)(vars+0x17E)=0; *(short *)(vars+0x17C)=-1;
-    *(int *)(vars+0x180)=0; moby->state=2;
-    *(int *)(vars+0x120)=-1;
-    *(int *)(vars+0x240)=*(int *)(vars+0x1C0)=*(int *)(vars+0x124)=
-    *(int *)(vars+0x11C)=*(int *)(vars+0x1AC)=*(int *)(vars+0x1A0)=*(int *)(vars+0x19C)=0;
+    vars->unk_17E=0; vars->unk_17C=-1;
+    vars->unk_180=0; moby->state=2;
+    vars->unk_120=-1;
+    vars->unk_240=vars->unk_1C0=vars->unk_124=
+    vars->unk_11C=vars->unk_1AC=vars->unk_1A0=vars->unk_19C=0;
 }

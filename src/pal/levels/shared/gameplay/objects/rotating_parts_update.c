@@ -72,7 +72,7 @@ void rotating_parts_update_pal(Moby *self)
         }
         if (!vars->mode) {
             vars->update = 1;
-            self->flags |= 0x104;
+            self->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
             euler_rotation_basis(self->rot_rows, self->rot);
         }
         vars->height = self->position[2];

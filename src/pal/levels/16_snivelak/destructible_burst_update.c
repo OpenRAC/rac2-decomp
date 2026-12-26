@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DestructibleBurstUpdateVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 timer;
+} DestructibleBurstUpdateVars;
+
 extern char g_destructible_burst_params_c[8] __attribute__((sda));
 extern char g_destructible_burst_params_b[8] __attribute__((sda));
 extern char g_destructible_burst_params_a[8] __attribute__((sda));
@@ -19,23 +26,23 @@ extern void DeleteMoby(char *);
 /* Alternates its hit color, then emits the three configured destruction bursts. */
 void destructible_burst_update_pal(Moby *moby) {
     char pos[16];
-    char *state = moby->pvars;
+    DestructibleBurstUpdateVars *state = moby->pvars;
     s32 i;
     switch (moby->state) {
     case 0:
-        moby->flags |= 16;
+        moby->flags |= MOBY_GLOWS;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (fast_dec_word_timer(state + 4)) {
+        if (fast_dec_word_timer(&state->timer)) {
             if (moby->glow_color & 1)
                 moby->glow_color = 0x7F60800E;
             else moby->glow_color = 0x7F4C6C01;
-            *(s32 *)(state + 4) = 2;
+            state->timer = 2;
         }
         if (moby_get_hit(moby, 0x04010000, 0) && *(s32 *)state == 0)
             moby_set_state(moby, 2, -1);
-        moby->hit_slot = 255;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, g_destructible_burst_params_c, g_destructible_burst_params_b, g_destructible_burst_params_a, 65535, 0, g_destructible_burst_group_bit, 0, 65535, 255, 0);

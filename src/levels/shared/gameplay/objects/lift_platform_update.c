@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { char pad[0x80]; Vec position; } PlayerView;
@@ -19,7 +21,6 @@ typedef struct {
     float speed;
     int hold_cuboid;
 } Lift;
-extern PlayerView g_hero_state;
 typedef struct { char pad[0x74]; unsigned char active; char pad75[0x13]; void *owner; char pad8c[0x70-0x8c+0x70]; } SoundSlot;
 extern struct { char pad[0x70]; } g_sound_state[];
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
@@ -44,10 +45,10 @@ extern int PlayMobySound(int, int, void *);
 #define SLOT(id) ((SoundSlot *)&D_00188660[id])
 
 /* Updates a lift platform: waits for the player, then rides up or down between two heights with sound. */
-void lift_platform_update(unsigned char *moby)
+void lift_platform_update(Moby *moby)
 {
     Vec old_position, old_rotation, delta;
-    Lift *lift = *(Lift **)(moby + 0x68);
+    Lift *lift = moby->pvars;
     int sound_id;
     unsigned char *counter;
     int uid;
@@ -56,14 +57,14 @@ void lift_platform_update(unsigned char *moby)
     int moby_uid;
     unsigned int counter_value;
 
-    qcopy(old_position, moby + 0x10);
-    qcopy(old_rotation, moby + 0xF0);
-    switch (moby[0x20]) {
+    qcopy(old_position, moby->position);
+    qcopy(old_rotation, moby->rot);
+    switch (moby->state) {
     case 0:
         lift->active = 0;
         lift->flags |= 1;
-        qcopy(lift->home, moby + 0x10);
-        moby[0x20] = 1;
+        qcopy(lift->home, moby->position);
+        moby->state = 1;
         if (lift->startDown == 0) {
             lift->upperZ = lift->home[2];
             lift->lowerZ = lift->travel;
@@ -79,7 +80,7 @@ void lift_platform_update(unsigned char *moby)
     case 1:
         if (hero_is_current_selected_id(moby)) {
             lift->active = 1;
-            uid = W(moby);
+            uid = W((unsigned char *)moby);
             /* Each byte of the table holds two 3-bit counters, one per nibble. */
             if (uid & 1) {
                 counter = &g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index << 10)];
@@ -106,9 +107,9 @@ void lift_platform_update(unsigned char *moby)
                 }
             }
         }
-        if (math_fabs(Z(moby) - g_hero_state.position[2]) > 3.0f && lift->down == 0 && Z(moby) > g_hero_state.position[2]) {
-            if (lift->active != 1 && !(g_moby_group_flags[moby[0xB0] + (g_current_map_index << 4)] & 0x80)) {
-                moby_uid = W(moby);
+        if (math_fabs(Z((unsigned char *)moby) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 0 && Z((unsigned char *)moby) > ((PlayerView *)&g_hero)->position[2]) {
+            if (lift->active != 1 && !(g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
+                moby_uid = W((unsigned char *)moby);
                 if (g_level_save_state_backup.locked[(short)moby_uid] == 0) {
                     descent_counters = g_moby_nibble_table[((short)moby_uid >> 1) + (g_current_map_index << 10)];
                     if (moby_uid & 1) {
@@ -126,9 +127,9 @@ play:
             break;
         }
 second:
-        if (math_fabs(Z(moby) - g_hero_state.position[2]) > 3.0f && lift->down == 1 && g_hero_state.position[2] > Z(moby)) {
-            if (lift->active != 1 && !(g_moby_group_flags[moby[0xB0] + (g_current_map_index << 4)] & 0x80)) {
-                moby_uid = W(moby);
+        if (math_fabs(Z((unsigned char *)moby) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 1 && ((PlayerView *)&g_hero)->position[2] > Z((unsigned char *)moby)) {
+            if (lift->active != 1 && !(g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
+                moby_uid = W((unsigned char *)moby);
                 if (g_level_save_state_backup.locked[(short)moby_uid] == 0) {
                     ascent_counters = g_moby_nibble_table[((short)moby_uid >> 1) + (g_current_map_index << 10)];
                     if (moby_uid & 1) {
@@ -146,10 +147,10 @@ play2:
         }
         break;
     case 2:
-        qcopy(delta, moby + 0x10);
+        qcopy(delta, moby->position);
         delta[2] = lift->upperZ;
-        if (fast_vec_dist(moby + 0x10, delta) > 0.04f) {
-            math_step_value_toward_target((float *)(moby + 0x18), (float *)&lift->speed, delta[2], 0.00194444449f, 0.00166666671f, 0.100000009f);
+        if (fast_vec_dist(moby->position, delta) > 0.04f) {
+            math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, delta[2], 0.00194444449f, 0.00166666671f, 0.100000009f);
             lift->timer++;
         } else if (!hero_is_current_selected_id(moby)) {
             sound_id = lift->sound;
@@ -159,7 +160,7 @@ play2:
             }
             lift->sound = -1;
             moby_set_state(moby, 1, -1);
-            qcopy(moby + 0x10, delta);
+            qcopy(moby->position, delta);
             lift->timer = 0;
         } else {
             sound_id = lift->sound;
@@ -171,17 +172,17 @@ play2:
         break;
     case 3:
         flag_set_first_pending(moby);
-        if (lift->lowerZ < Z(moby)) {
-            if (Z(moby) - g_hero_state.position[2] < 2.8f && Z(moby) > g_hero_state.position[2]) {
-                if (IsPointInCuboid((char *)&g_hero_state + 0x80, lift->hold_cuboid) == 0) {
-                    math_step_value_toward_target((float *)(moby + 0x18), (float *)&lift->speed, lift->lowerZ, 0.00194444449f, 0.00166666671f, 0.100000009f);
+        if (lift->lowerZ < Z((unsigned char *)moby)) {
+            if (Z((unsigned char *)moby) - ((PlayerView *)&g_hero)->position[2] < 2.8f && Z((unsigned char *)moby) > ((PlayerView *)&g_hero)->position[2]) {
+                if (IsPointInCuboid(&g_hero.motion, lift->hold_cuboid) == 0) {
+                    math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, lift->lowerZ, 0.00194444449f, 0.00166666671f, 0.100000009f);
                     lift->timer++;
                 }
             } else {
-                math_step_value_toward_target((float *)(moby + 0x18), (float *)&lift->speed, lift->lowerZ, 0.00194444449f, 0.00166666671f, 0.100000009f);
+                math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, lift->lowerZ, 0.00194444449f, 0.00166666671f, 0.100000009f);
                 lift->timer++;
             }
-        } else if (!hero_is_current_selected_id(moby) && Z(moby) <= lift->lowerZ) {
+        } else if (!hero_is_current_selected_id(moby) && Z((unsigned char *)moby) <= lift->lowerZ) {
             sound_id = lift->sound;
             lift->down = 1;
             if (sound_id != -1 && SLOT(sound_id)->owner == moby && SLOT(sound_id)->active) {
@@ -199,6 +200,6 @@ play2:
         }
         break;
     }
-    FastVecSub(delta, moby + 0x10, old_position);
-    mat_combine_and_store(lift->body, delta, old_rotation, moby + 0xF0);
+    FastVecSub(delta, moby->position, old_position);
+    mat_combine_and_store(lift->body, delta, old_rotation, moby->rot);
 }

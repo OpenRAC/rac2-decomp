@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 extern void gravity_get_up_direction(char *, void *, int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -8,11 +9,9 @@ extern float FastArcSin(float);
 extern float g_camera_l00_position[4];
 
 typedef struct SoundSlotA4A8 { char pad[0x74]; unsigned char active; char pad75[0x13]; void *object; } SoundSlotA4A8;
-typedef struct PlayerLinkA4A8 { char pad[0x2290]; void *object; } PlayerLinkA4A8;
 typedef struct CollisionResultA4A8 { char pad[0x18]; void *object; int surface; float position[4]; char pad30[0x10]; float normal[4]; } CollisionResultA4A8;
 typedef struct TuningA4A8 { char pad[0x70]; float damage; char tail[0x6c]; } TuningA4A8;
-extern char g_sound_state[], g_hero_position[];
-extern PlayerLinkA4A8 g_hero_state;
+extern char g_sound_state[];
 extern unsigned char g_item_slot_to_record[];
 extern TuningA4A8 g_weapon_l00_table[];
 extern char g_shot_history_points[];
@@ -227,9 +226,9 @@ void homing_l00_shot_update_3(ProjectileObjectA4A8 *object)
             scratch.record.kind = 3;
             scratch.record.enabled = 1;
             scratch.record.class_id = object->class_id;
-            if (CollLine(old, object->position, 0, g_hero_state.object, &scratch.record)) {
+            if (CollLine(old, object->position, 0, g_hero.moby, &scratch.record)) {
                 if (g_collision_result.object != 0) {
-                    if (g_collision_result.object != g_hero_state.object &&
+                    if (g_collision_result.object != g_hero.moby &&
                         g_collision_result.object != state->owner) {
                         object->hit = 2;
                         qcopy(object->position, g_collision_result.position);
@@ -269,7 +268,7 @@ void homing_l00_shot_update_3(ProjectileObjectA4A8 *object)
                 RemoveMobyFromIndexList(object, g_homing_moby_index_list);
                 table_clear_entry_flag(state->handle);
                 DeleteMoby(object);
-            } else if (FastDecTimer(&state->life) || vec_distance_xy(object->position, g_hero_position) > 60.0f) {
+            } else if (FastDecTimer(&state->life) || vec_distance_xy(object->position, g_hero.motion.pos) > 60.0f) {
                 {
                     int sound_index = state->sound;
                     if (sound_index != -1) {

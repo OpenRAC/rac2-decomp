@@ -1,53 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef unsigned char u8;
 typedef int Quadword __attribute__((mode(TI)));
-typedef union { Quadword word; float f[4]; } Vector;
-/* Partial resident view. Field offsets and widths follow the retail accesses. */
-typedef struct {
-    u8 prefix[0x80];
-    Vector position;
-    u8 pad90[0xf0 - 0x90];
-    Vector velocity, pad100, motion;
-    u8 pad120[0x1dc - 0x120];
-    short timer, inputLock;
-    u8 pad1e0[0x21c - 0x1e0];
-    short soundTimer;
-    u8 pad21e[0x31c - 0x21e];
-    float elapsed;
-    u8 pad320[0x334 - 0x320];
-    float jumpTime;
-    u8 pad338[8];
-    int busy;
-    u8 pad344[4];
-    short pendingJump;
-    u8 pad34a[2];
-    short jumpCount;
-    u8 pad34e[0x49e - 0x34e];
-    u8 animationDone;
-    u8 pad49f[0x1490 - 0x49f];
-    short command;
-    u8 pad1492[3];
-    u8 attack, jump, jumpPressed, pad1498[2], hover, cancel, pad149c, saved;
-    u8 pad149e[0x1500 - 0x149e];
-    int interrupted;
-    u8 pad1504[0x2290 - 0x1504];
-    u8 *object;
-    int state, phase, movement;
-    u8 pad22a0[0x22b4 - 0x22a0];
-    u8 mode;
-    u8 pad22b5[0x22b9 - 0x22b5];
-    u8 request;
-    u8 pad22ba[3];
-    u8 disabled;
-    u8 pad22be[0x249c - 0x22be];
-    u8 *contact;
-    u8 pad24a0[0x24cc - 0x24a0];
-    int health;
-} PlayerInputView;
 
-extern PlayerInputView g_hero_state;
 extern int g_current_map_index __attribute__((sda));
 extern int g_arena_l11_active_flag __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
@@ -58,58 +14,58 @@ extern int hero_l11_set_move_state(int, int);
 /* Reads the newest button command and sets the hero's attack, jump, cancel and hover flags. It then starts the matching hero state, such as a swing, a jump or a glide. */
 void hero_process_input_command(void)
 {
-    short command = g_hero_state.command;
-    u8 saved = g_hero_state.saved;
+    short command = g_hero.ground_type;
+    u8 saved = g_hero.ground_sound_class;
     int active;
 
-    FastMemZero16(&g_hero_state.command, 16);
-    g_hero_state.command = command;
-    g_hero_state.saved = saved;
-    g_hero_state.request = 0;
-    g_hero_state.pendingJump = 0;
-    if (g_hero_state.disabled) return;
+    FastMemZero16((short *)&g_hero.ground_type, 16);
+    g_hero.ground_type = command;
+    g_hero.ground_sound_class = saved;
+    g_hero.wading = 0;
+    g_hero.magnet_mode = 0;
+    if (g_hero.tilt_disabled) return;
     active = 0;
-    if (g_hero_state.busy || (g_hero_state.state == 0x7b && g_hero_state.elapsed < 0.4f)) active = 1;
+    if (g_hero.grounded_frames || (g_hero.state.current == HERO_STATE_CHARGE_BOOTS && g_hero.ground_distance < 0.4f)) active = 1;
     if (command == -1) return;
-    if (command == 2 && !g_hero_state.inputLock &&
-        (!g_hero_state.jumpCount || g_hero_state.elapsed < 2.5f)) {
-        g_hero_state.jumpPressed = 1;
-        if (!g_hero_state.mode && g_hero_input_enabled) g_hero_state.pendingJump = 1;
+    if (command == GROUND_MAGNET && !g_hero.grab_lockout &&
+        (!g_hero.frames_off_ground || g_hero.ground_distance < 2.5f)) {
+        g_hero.on_magnet_ground = 1;
+        if (!g_hero.vehicle_mode && g_hero_input_enabled) g_hero.magnet_mode = 1;
     }
-    if (command == 3) g_hero_state.jump = 1;
-    if (command == 11) g_hero_state.cancel = 1;
-    if (command == 1) g_hero_state.attack = 1;
-    if (command == 8) g_hero_state.hover = 1;
-    if (command == 12) g_hero_state.hover = 1;
-    if (g_hero_state.attack) {
-        if (active && g_hero_state.mode == 1 && g_hero_state.state != 0x7a) {
-            hero_l11_set_move_state(0x7a,1); return;
+    if (command == GROUND_QUICKSAND) g_hero.on_quicksand = 1;
+    if (command == GROUND_DEADLY) g_hero.on_deadly_ground = 1;
+    if (command == GROUND_BURNING) g_hero.on_burning_ground = 1;
+    if (command == GROUND_SLIPPERY) g_hero.on_slip_ground = 1;
+    if (command == GROUND_SLIPPERY_NO_LEDGE) g_hero.on_slip_ground = 1;
+    if (g_hero.on_burning_ground) {
+        if (active && g_hero.vehicle_mode == HERO_AS_CLANK && g_hero.state.current != HERO_STATE_CLANK_BURN_DEATH) {
+            hero_l11_set_move_state(HERO_STATE_CLANK_BURN_DEATH,1); return;
         }
-        if (g_hero_state.attack && active &&
-            (g_hero_state.state != 0x38 || g_hero_state.animationDone)) {
-            if (g_hero_state.health) { hero_l11_set_move_state(0x38,1); return; }
-            if (g_current_map_index == 2 && g_arena_l11_active_flag) { hero_l11_set_move_state(0x7d,1); return; }
-            if (*(int *)(*(u8 **)(g_hero_state.object + 0x24) + 0x1f0)) { hero_l11_set_move_state(0x79,1); return; }
-            hero_l11_set_move_state(0x39,1); return;
+        if (g_hero.on_burning_ground && active &&
+            (g_hero.state.current != HERO_STATE_BURN_JUMP || g_hero.past_jump_apex)) {
+            if (g_hero.health.hp) { hero_l11_set_move_state(HERO_STATE_BURN_JUMP,1); return; }
+            if (g_current_map_index == 2 && g_arena_l11_active_flag) { hero_l11_set_move_state(HERO_STATE_ELECTRIC_DEATH,1); return; }
+            if (*(int *)(((u8 *)g_hero.moby->pclass) + 0x1f0)) { hero_l11_set_move_state(HERO_STATE_BURN_DEATH,1); return; }
+            hero_l11_set_move_state(HERO_STATE_DYING,1); return;
         }
     }
-    if (g_hero_state.jump && g_hero_state.state != 0x65 && g_hero_state.state != 0x78 &&
-        math_fabs(g_hero_state.jumpTime-(g_hero_state.position.f[2]+0.25f)) < 1.0f &&
-        g_hero_state.jumpTime-g_hero_state.position.f[2] > 0.0f &&
-        (g_hero_state.state != 0x66 || g_hero_state.animationDone) &&
-        (g_hero_state.motion.f[2] < 0.0f || g_hero_state.state == 0x7b)) {
-        if (!g_hero_state.health) { hero_l11_set_move_state(0x78,1); return; }
-        hero_l11_set_move_state(0x65,1); return;
+    if (g_hero.on_quicksand && g_hero.state.current != HERO_STATE_QUICKSAND_STUCK && g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&
+        math_fabs(g_hero.sink_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f &&
+        g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f &&
+        (g_hero.state.current != HERO_STATE_QUICKSAND_JUMP || g_hero.past_jump_apex) &&
+        (g_hero.motion.displacement[2] < 0.0f || g_hero.state.current == HERO_STATE_CHARGE_BOOTS)) {
+        if (!g_hero.health.hp) { hero_l11_set_move_state(HERO_STATE_DEADLY_GROUND_SINK,1); return; }
+        hero_l11_set_move_state(HERO_STATE_QUICKSAND_STUCK,1); return;
     }
-    if (!g_hero_state.cancel || g_hero_state.state == 0x78 || g_hero_state.state == 0x74) return;
-    if (!(math_fabs(g_hero_state.jumpTime-(g_hero_state.position.f[2]+0.25f)) < 1.0f)) return;
-    if (!(g_hero_state.jumpTime-g_hero_state.position.f[2] > 0.0f)) return;
-    if (!(g_hero_state.motion.f[2] < 0.0f) && g_hero_state.state != 0x7b) return;
+    if (!g_hero.on_deadly_ground || g_hero.state.current == HERO_STATE_DEADLY_GROUND_SINK || g_hero.state.current == HERO_STATE_FATAL_FALL) return;
+    if (!(math_fabs(g_hero.sink_surface_z-(g_hero.motion.pos[2]+0.25f)) < 1.0f)) return;
+    if (!(g_hero.sink_surface_z-g_hero.motion.pos[2] > 0.0f)) return;
+    if (!(g_hero.motion.displacement[2] < 0.0f) && g_hero.state.current != HERO_STATE_CHARGE_BOOTS) return;
     if (g_current_map_index == 13) {
-        hero_l11_set_move_state(0x74, 1);
+        hero_l11_set_move_state(HERO_STATE_FATAL_FALL, 1);
         return;
     }
-    hero_l11_set_move_state(0x78, 1);
+    hero_l11_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
 }
 
 

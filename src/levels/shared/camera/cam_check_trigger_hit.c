@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 extern float FastVecDot(char *, char *);
 extern float FastVecLength(char *);
 extern float FastCos(float);
@@ -14,14 +16,8 @@ typedef struct { char *table; } Table_b0898;
 extern Table_b0898 g_camera_def_table[] __attribute__((section(".sdata")));
 extern int g_cam_trigger_skip_once __attribute__((sda));
 extern char *g_follow_camera_object __attribute__((section(".data")));
-extern char g_hero_position[];
 extern unsigned int g_frame_counter[] __attribute__((section(".sdata")));
 extern int g_current_map_index[] __attribute__((section(".sdata")));
-typedef struct {
- char pad[0x98]; float angle; char pad9c[0x2290-0x9C]; char *owner;
- char pad2294[0x24A0-0x2294]; int identity;
-} Global_6C78;
-extern Global_6C78 D_00189E20_6C78;
 typedef struct { char pad[0x190]; char *owner; char pad194[0x3C]; char axis[16]; } Global_6C78B;
 extern Global_6C78B D_L00_001B8C80_6C78;
 typedef struct { char pad[0x198]; unsigned short count; char pad19a[2]; unsigned int time; unsigned int flags; } Global_6C78C;
@@ -43,16 +39,16 @@ int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
     int otherType, ownerType;
     float length_product, dot_value;
     if (g_cam_trigger_skip_once) { g_cam_trigger_skip_once = 0; return 0; }
-    hero_identity = D_00189E20_6C78.identity;
+    hero_identity = g_hero.camera_id;
     { int identity = *(short *)(trigger_obj + 0x86);
     g_cam_trigger_skip_once = 0;
-    if (hero_identity == identity || hero_identity == 0x51) {
+    if (hero_identity == identity || hero_identity == HERO_CAMERA_LOOK_WITH_WEAPON) {
         owner = g_follow_camera_object;
         otherType = *(short *)(other_obj + 0x86);
         if (!(otherType == 0 || otherType == 10 || otherType == 14 || otherType == 2)) goto clear;
         ownerType = *(short *)(owner + 0x86);
         if (!(ownerType == 0 || ownerType == 10 || ownerType == 14 || ownerType == 2)) goto clear;
-        *(CameraQuad *)scratch = *(CameraQuad *)g_hero_position;
+        *(CameraQuad *)scratch = *(CameraQuad *)&g_hero.motion;
         blocker = FindIntersectingGridPrimitive((char *)scratch, 0.25f);
         if (blocker && (*(int *)(blocker + 0x18) & 1)) return 0;
         transition->timer = 0;
@@ -62,8 +58,8 @@ int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
             if (*(short *)(owner + 0x86) == 0) *(char *)(trigger_obj + 0x7C) = 5;
             return 1;
         }
-        scratch[0] = FastCos(D_00189E20_6C78.angle);
-        scratch[1] = FastSin(D_00189E20_6C78.angle);
+        scratch[0] = FastCos(g_hero.motion.rot[2]);
+        scratch[1] = FastSin(g_hero.motion.rot[2]);
         scratch[2] = 0;
         cam_set_strength_and_steer((char *)scratch, 0.06981317698955536f, scratch[2]);
         goto timer;
@@ -83,9 +79,9 @@ clear:
     dot_value = FastVecDot(D_L00_001B8C80_6C78.axis, D_L00_001B8C80_6C78.owner);
     FastVecScale((char *)scratch, D_L00_001B8C80_6C78.axis, dot_value);
     FastVecSub(dir_a, D_L00_001B8C80_6C78.owner, (char *)scratch);
-    dot_value = FastVecDot(D_L00_001B8C80_6C78.axis, D_00189E20_6C78.owner + 0xC0);
+    dot_value = FastVecDot(D_L00_001B8C80_6C78.axis, g_hero.moby->rot_rows);
     FastVecScale((char *)scratch, D_L00_001B8C80_6C78.axis, dot_value);
-    FastVecSub(dir_b, D_00189E20_6C78.owner + 0xC0, (char *)scratch);
+    FastVecSub(dir_b, g_hero.moby->rot_rows, (char *)scratch);
     length_product = FastVecLength(dir_b);
     if (length_product != 0.0f) {
         length_product *= FastVecLength(dir_a);
@@ -98,8 +94,8 @@ clear:
 timer:
     if (transition->timer) {
         FastDecTimer((char *)&transition->timer);
-        scratch[0] = FastCos(D_00189E20_6C78.angle);
-        scratch[1] = FastSin(D_00189E20_6C78.angle);
+        scratch[0] = FastCos(g_hero.motion.rot[2]);
+        scratch[1] = FastSin(g_hero.motion.rot[2]);
         scratch[2] = 0;
         cam_set_strength_and_steer((char *)scratch, 0.13962635397911072f, scratch[2]);
     }

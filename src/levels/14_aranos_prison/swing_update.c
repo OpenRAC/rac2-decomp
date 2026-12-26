@@ -1,5 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosPrisonSwingVars {
+    /* 0x00 */ u8 pad_00[0x5C];
+    /* 0x5C */ s32 unk_5C;
+    /* 0x60 */ u8 pad_60[0x10];
+    /* 0x70 */ f32 unk_70[4];
+    /* 0x80 */ f32 angle;
+    /* 0x84 */ f32 unk_84;
+} AranosPrisonSwingVars;
 
 /* func_L14_003CB258: a three-state moby update (spawn and link a 0xF4D moby, wait for the
    animation, then swing through a bounded angle with restitution). Its tuning floats are
@@ -14,7 +25,6 @@ extern void lift_clamp_group_riders_wide(void *);
 extern void UpdateLaunchVolume(void *);
 extern void swing_apply_to_object(void *);
 extern int PlayMobySound(int, int, void *);
-extern char *g_platform_actor_ref NOT_SDA;
 extern unsigned short g_swing_id NOT_SDA;
 extern char g_identity_l14_matrix[] __attribute__((sda));
 extern float g_swing_angle_speed __attribute__((sda));
@@ -27,15 +37,15 @@ extern float g_swing_offset __attribute__((sda));
    to be triggered, and state 2 lets it swing down, bouncing with restitution between 0 and the
    maximum angle until it settles back into state 1. */
 void swing_update(Moby *self) {
- char *vars = self->pvars;
+ AranosPrisonSwingVars *vars = self->pvars;
  Moby *child;
  float max_angle,acceleration,velocity,angle,restitution;
  switch ((unsigned char)(s8)self->state) {
  case 0:
   moby_set_state(self,1,-1);
-  *(int *)(vars+0x5C) |= 1;
-  qcopy(vars+0x70,self->position);
-  *(float *)(vars+0x78) += g_swing_offset;
+  vars->unk_5C |= 1;
+  qcopy(vars->unk_70,self->position);
+  vars->unk_70[2] += g_swing_offset;
   child=CreateMoby(0xF4D /* moby class 3917 */);
   if(child) {
    unsigned short flags,link;
@@ -51,8 +61,8 @@ void swing_update(Moby *self) {
   }
   break;
  case 1:
-  if(flag_set_first_pending(self))mat_combine_and_store(vars+0x20,g_identity_l14_matrix,self->rot,self->rot);
-  if(g_platform_actor_ref==self)lift_clamp_group_riders_wide(self);
+  if(flag_set_first_pending(self))mat_combine_and_store((char *)vars+0x20,g_identity_l14_matrix,self->rot,self->rot);
+  if(g_hero.ground_moby==self)lift_clamp_group_riders_wide(self);
   if(flag_is_third_pending_set(self)) {
    moby_set_state(self,2,-1);
    moby_set_flag_bit(self,0);
@@ -60,25 +70,25 @@ void swing_update(Moby *self) {
   }
   break;
  case 2:
-  if(flag_set_first_pending(self))*(float *)(vars+0x84)=g_swing_start_angle*0.0002908882452175021f;
+  if(flag_set_first_pending(self))vars->unk_84=g_swing_start_angle*0.0002908882452175021f;
   acceleration=g_swing_angle_speed*4.848137450608192e-06f;
-  velocity=*(float *)(vars+0x84)-acceleration;
+  velocity=vars->unk_84-acceleration;
   max_angle=g_swing_max_angle*0.01745329424738884f;
-  angle=*(float *)(vars+0x80);
+  angle=vars->angle;
   angle+=velocity;
-  *(float *)(vars+0x84)=velocity;
-  *(float *)(vars+0x80)=angle;
-  if(*(float *)(vars+0x80)>max_angle) {
+  vars->unk_84=velocity;
+  vars->angle=angle;
+  if(vars->angle>max_angle) {
    restitution=g_swing_restitution;
-   *(float *)(vars+0x80)=max_angle;
-   *(float *)(vars+0x84)*=restitution;
+   vars->angle=max_angle;
+   vars->unk_84*=restitution;
    PlayMobySound(0,0,self);
-  } else if(*(float *)(vars+0x80)<0.0f) {
+  } else if(vars->angle<0.0f) {
    restitution=g_swing_restitution;
-   *(float *)(vars+0x80)=0.0f;
-   *(float *)(vars+0x84)*=restitution;
+   vars->angle=0.0f;
+   vars->unk_84*=restitution;
    PlayMobySound(0,0,self);
-   if(*(float *)(vars+0x84)<=g_swing_stop_angle*0.0002908882452175021f)moby_set_state(self,1,-1);
+   if(vars->unk_84<=g_swing_stop_angle*0.0002908882452175021f)moby_set_state(self,1,-1);
   }
   g_swing_id=-1;
   swing_apply_to_object(self);

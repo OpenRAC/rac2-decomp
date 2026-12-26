@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Q __attribute__((mode(TI)));
 typedef union { Q q; float f[4]; } V;
@@ -26,8 +27,6 @@ extern PriceTable g_item_l14_price_table;
 extern s32 g_item_price_low NOT_SDA, g_item_price_high NOT_SDA;
 #define PRICE_LT(m) (D_L14_001A7C8F ? (m) < D_L14_0029187C : (m) < D_L14_00291878)
 
-typedef struct { char pad[0x80]; char obj[0x60]; V pos; } HeroRecord;
-extern HeroRecord g_hero_state;
 
 extern void part_spawn_effect_on_matching_things(s32, s32, s32, float);
 extern s8 *moby_get_or_create_linked(s32);
@@ -188,14 +187,14 @@ void item_seller_update(s32 obj) {
     }
 
     speed = .02f;
-    if (vec_distance_xy(obj + 0x10, g_hero_state.obj) < 8.f
-        && FastDiffRots(F(obj, 0xf8), fast_arc_tan(g_hero_state.pos.f[0] - F(obj, 0x10),
-                                                     g_hero_state.pos.f[1] - F(obj, 0x14))) < 1.5707964897155762f) {
-        if (FastVecLength(g_hero_state.obj + 0x90) > .01f) I(data, 0x114) = 120;
+    if (vec_distance_xy(obj + 0x10, (&g_hero.motion)) < 8.f
+        && FastDiffRots(F(obj, 0xf8), fast_arc_tan(g_hero.motion.body_center[0] - F(obj, 0x10),
+                                                     g_hero.motion.body_center[1] - F(obj, 0x14))) < 1.5707964897155762f) {
+        if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) I(data, 0x114) = 120;
         else fast_dec_word_timer(data + 0x114);
     } else if (I(data, 0x114)) {
         I(data, 0x114) = 0;
-        qcopy((void *)(data + 0x100), &g_hero_state.pos);
+        qcopy((void *)(data + 0x100), (V *)g_hero.motion.body_center);
     }
     if (fast_dec_word_timer(data + 0x118)) {
         I(data, 0x118) = FloatToInt(math_random_float_range(180.f, 300.f));
@@ -205,7 +204,7 @@ void item_seller_update(s32 obj) {
         FastVecAdd(data + 0x100, data + 0x100, obj + 0x10);
     }
     if (I(data, 0x114)) {
-        qcopy(&target, &g_hero_state.pos);
+        qcopy(&target, (V *)g_hero.motion.body_center);
         speed = .04f;
     } else {
         qcopy(&target, (void *)(data + 0x100));

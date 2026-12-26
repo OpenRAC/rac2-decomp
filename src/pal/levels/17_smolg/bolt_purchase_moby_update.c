@@ -1,6 +1,7 @@
 /* func_PAL_L17_00423A58, the PAL copy of func_L17_0041E208: the same C, with the frame counts, the
    random timers and the joint speed and rate scaled for 50 Hz, and 0x27d7/0x27d8 becoming 0x1329/0x132a. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Q __attribute__((mode(TI)));
 typedef union { Q q; float f[4]; } V;
@@ -26,8 +27,6 @@ extern PriceTable g_vendor_l17_price_table;
 extern s32 g_vendor_price_low NOT_SDA, g_vendor_price_high NOT_SDA;
 #define PRICE_LT(m) (D_L17_001A7C88[7] ? (m) < D_L17_0028C584 : (m) < D_L17_0028C580)
 
-typedef struct { char pad[0x80]; char obj[0x60]; V pos; } HeroRecord;
-extern HeroRecord g_hero_state;
 
 extern void moby_reset_matching_effects(s32);
 extern void moby_set_state(s32, s32, s32);
@@ -73,7 +72,7 @@ void bolt_purchase_moby_update_pal(s32 obj) {
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero_state.obj, I(data, 0x120)) && req_push_queue(g_request_l17_queue, 0x89)) {
+        if (IsPointInCuboid((&g_hero.motion), I(data, 0x120)) && req_push_queue(g_request_l17_queue, 0x89)) {
             level_apply_index_for_key(obj);
             req_launch_queued(g_request_l17_queue);
             moby_set_state(obj, 2, -1);
@@ -175,14 +174,14 @@ destroy:
     active = 0;
     if (!B(obj, 0x43)) {
         active = 1;
-        if (vec_distance_xy(obj + 0x10, g_hero_state.obj) < 8.f
-            && FastDiffRots(F(obj, 0xf8), fast_arc_tan(g_hero_state.pos.f[0] - F(obj, 0x10),
-                                                         g_hero_state.pos.f[1] - F(obj, 0x14))) < 1.5707964897155762f) {
-            if (FastVecLength(g_hero_state.obj + 0x90) > .01f) I(data, 0x114) = 100;
+        if (vec_distance_xy(obj + 0x10, (&g_hero.motion)) < 8.f
+            && FastDiffRots(F(obj, 0xf8), fast_arc_tan(g_hero.motion.body_center[0] - F(obj, 0x10),
+                                                         g_hero.motion.body_center[1] - F(obj, 0x14))) < 1.5707964897155762f) {
+            if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) I(data, 0x114) = 100;
             else fast_dec_word_timer(data + 0x114);
         } else if (I(data, 0x114)) {
             I(data, 0x114) = 0;
-            qcopy((void *)(data + 0x100), &g_hero_state.pos);
+            qcopy((void *)(data + 0x100), (V *)g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(data + 0x118)) {
             I(data, 0x118) = FloatToInt((math_random_float_range(180.f, 300.f) * 5.f + 2.f) * 0.16666667f);
@@ -192,7 +191,7 @@ destroy:
             FastVecAdd(data + 0x100, data + 0x100, obj + 0x10);
         }
         if (I(data, 0x114)) {
-            qcopy(&target, &g_hero_state.pos);
+            qcopy(&target, (V *)g_hero.motion.body_center);
             speed = .04f;
             rate = .3f;
         } else {

@@ -3,6 +3,33 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct RotorReaimVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x8];
+    /* 0x2E */ u8 unk_2E;
+    /* 0x2F */ u8 pad_2F[0x15B];
+    /* 0x18A */ u8 unk_18A;
+    /* 0x18B */ u8 pad_18B[0x1D];
+    /* 0x1A8 */ s16 unk_1A8;
+    /* 0x1AA */ u8 pad_1AA[0x12A];
+    /* 0x2D4 */ f32 spin_angle;
+    /* 0x2D8 */ u8 pad_2D8[0x4];
+    /* 0x2DC */ f32 spin_rate;
+    /* 0x2E0 */ u8 pad_2E0[0xE];
+    /* 0x2EE */ s16 unk_2EE;
+} RotorReaimVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RotorVars {
+    /* 0x00 */ u8 pad_00[0x364];
+    /* 0x364 */ s32 unk_364;
+    /* 0x368 */ u8 pad_368[0x10];
+    /* 0x378 */ s16 unk_378;
+} RotorVars;
+
 /* Small-data unit: the bodies whose state lives at $gp-relative offsets. */
 
 extern float g_rotor_timer_step __attribute__((sda));
@@ -40,35 +67,35 @@ extern void AttachManipulator(unsigned char *, unsigned int, unsigned char *);
    clears the two rotation slots of the state. */
 void rotor_reaim_random_spin(Moby *obj)
 {
-    char *state = obj->pvars;
+    RotorReaimVars *state = obj->pvars;
     float spin_angle;
     float spin_rate;
 
-    *(unsigned char *)(state + 0x2E) = 3;
-    *(float *)(state + 0x20) = (float)*(short *)(state + 0x24);
-    *(short *)(state + 0x1A8) = 0;
-    *(unsigned char *)(state + 0x18A) = 0;
+    state->unk_2E = 3;
+    state->unk_20 = (float)state->unk_24;
+    state->unk_1A8 = 0;
+    state->unk_18A = 0;
     obj->in_view = 1;
-    obj->flags &= 0xFFFE;
-    obj->collision = *(int *)((int)obj->pclass + 0x10);
-    obj->flags = (obj->flags | 0x1000) & 0xFFB9;
+    obj->flags &= ~MOBY_HIDDEN;
+    obj->collision = *(int *)((int)((u8 *)obj->pclass) + 0x10);
+    obj->flags = (obj->flags | MOBY_IS_TARGET) & ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
     obj->unk_7F = 0;
     if (obj->next_seq != 1)
         anim_start_blended(obj, 1, 0, 0);
     spin_angle = math_random_float_range(10.0f, 30.0f) * 0.017453294f;
     if (math_random_int_below(2) != 0)
         spin_angle = -spin_angle;
-    *(float *)(state + 0x2D4) = spin_angle;
+    state->spin_angle = spin_angle;
     if (math_random_int_below(2) != 0)
         spin_rate = -g_rotor_random_spin_rate;
     else
         spin_rate = g_rotor_random_spin_rate;
-    *(short *)(state + 0x2EE) = 0;
-    *(float *)(state + 0x2DC) = spin_rate;
-    FastMemSet((unsigned int *)(state + 0x220), 0, 0x40);
-    AttachManipulator((unsigned char *)obj, 2, (unsigned char *)(state + 0x220));
-    FastMemSet((unsigned int *)(state + 0x260), 0, 0x40);
-    AttachManipulator((unsigned char *)obj, 3, (unsigned char *)(state + 0x260));
+    state->unk_2EE = 0;
+    state->spin_rate = spin_rate;
+    FastMemSet((unsigned int *)((char *)state + 0x220), 0, 0x40);
+    AttachManipulator((unsigned char *)obj, 2, (unsigned char *)((char *)state + 0x220));
+    FastMemSet((unsigned int *)((char *)state + 0x260), 0, 0x40);
+    AttachManipulator((unsigned char *)obj, 3, (unsigned char *)((char *)state + 0x260));
 }
 
 extern float g_rotor_aim_motion_speed __attribute__((sda));
@@ -96,7 +123,7 @@ extern void InitializeRandomizedObjectMotion(void *a0, void *a1, float f0, float
    keeps it in the caller-saved registers. */
 void rotor_aim_at_entry(Moby *obj, int index, int flag)
 {
-    char *state = obj->pvars;
+    RotorVars *state = obj->pvars;
     char *base1;
     char *base2;
     char *base3;
@@ -117,7 +144,7 @@ void rotor_aim_at_entry(Moby *obj, int index, int flag)
     random_value = math_random_int_below(5) + 5;
     aim_vec[2] = (float)random_value * (1.0f / 60.0f);
 
-    falloff = 1.0f - ((float)*(short *)(state + 0x378) - 4.0f) * (1.0f / 6.0f);
+    falloff = 1.0f - ((float)state->unk_378 - 4.0f) * (1.0f / 6.0f);
     if (falloff > 1.0f)
         falloff = 1.0f;
     if (falloff < 0.0f)
@@ -131,13 +158,13 @@ void rotor_aim_at_entry(Moby *obj, int index, int flag)
     *(int *)((char *)((*(int *)(obj->pvars + offset + 0x330) << 8) + (int)base3)
             + 0xB8) = (int)obj->parent;
     record = (int)((char *)(base3 + (*(int *)(obj->pvars + offset + 0x330) << 8)));
-    *(int *)(state + 0x364) = record;
+    state->unk_364 = record;
     if (flag != 0)
         arena_set_boss_owner(obj->parent, record);
     else
         arena_set_boss_owner(obj->parent, 0);
 
-    *(unsigned char *)(state + index + 0x380) = 1;
+    *(unsigned char *)((char *)state + index + 0x380) = 1;
 }
 
 typedef int TI128 __attribute__((mode(TI)));

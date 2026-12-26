@@ -2,11 +2,11 @@
  * 0.003888889f becomes 0.0056000003f, 0.0019444445f becomes 0.0028000001f and 0.5f becomes 0.6f.
  */
 #include "common.h"
+#include "structs/hero.h"
 #define W(p,o) (*(int *)((char *)(p)+(o)))
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 #define P(p,o) (*(char **)((char *)(p)+(o)))
-struct LiftHero { char pad0[0x80]; float pos[4]; char pad1[0x28c]; float unk_31c; char pad2[0x1c]; char *standing; int active; };
-extern char g_hero_state[];
+typedef struct LiftHero { char pad0[0x80]; float pos[4]; char pad1[0x28c]; float unk_31c; char pad2[0x1c]; char *standing; int active; } LiftHero;
 extern char g_sound_state[], g_camera_l02_position[];
 extern void ref_L02_003EB8F8_02(void *);
 extern void ref_L02_003EB8F8_03(void *, int, int);
@@ -19,7 +19,7 @@ extern void ref_L02_003EB8F8_09(void *, void *, float, float, float, float);
 extern int ref_L02_003EB8F8_10(int, int, void *);
 extern void ref_L02_003EB8F8_11(int);
 extern void ref_L02_003EB8F8_12(void *, void *, void *, void *);
-struct LiftData {
+typedef struct LiftData {
     char pad0[0x60];
     int waypoint;
     char pad64[4];
@@ -28,27 +28,27 @@ struct LiftData {
     float origin[4];
     int sound;
     int latched;
-};
-struct LiftPoint { char pad0[0x38]; float z; char pad3c[0x44]; };
-struct LiftMoby {
+} LiftData;
+typedef struct LiftPoint { char pad0[0x38]; float z; char pad3c[0x44]; } LiftPoint;
+typedef struct LiftMoby {
     char pad0[0x10]; float pos[4];
     unsigned char state; char pad21[0x47];
-    struct LiftData *data;
+    LiftData *data;
     char pad6c[0x3e]; short kind;
     char padac[0x44]; float rotation[4];
-};
-extern struct LiftPoint *g_elevator_stop_cuboids __attribute__((sda));
-extern struct LiftPoint *g_elevator_stop_cuboids_abs MACRO_ADDR;
+} LiftMoby;
+extern LiftPoint *g_elevator_stop_cuboids __attribute__((sda));
+extern LiftPoint *g_elevator_stop_cuboids_abs MACRO_ADDR;
 /* Updates a lift platform: moves it between its waypoints, reverses when the hero stands on it
    or calls it, and plays its motion sound (PAL: 50 Hz rates). */
-void elevator_l02_l02_update_pal(struct LiftMoby *obj) {
-    struct LiftData *data = obj->data;
+void elevator_l02_l02_update_pal(LiftMoby *obj) {
+    LiftData *data = obj->data;
     int oldpos[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float target, speed;
     float endpoint;
     float *delta_ptr;
-    struct LiftHero *h, *h2;
+    LiftHero *h, *h2;
     qcopy(oldpos,obj->pos);
     switch (obj->state) {
     case 0:
@@ -61,25 +61,25 @@ void elevator_l02_l02_update_pal(struct LiftMoby *obj) {
         if (ref_L02_003EB8F8_04(target-obj->pos[2]) < 2.0f) {
             endpoint = g_elevator_stop_cuboids_abs[data->waypoint].z;
             
-            if (((struct LiftHero *)g_hero_state)->standing==obj && ((struct LiftHero *)g_hero_state)->active) {
+            if (g_hero.ground_moby==obj && g_hero.grounded_frames) {
                 if (!data->latched) data->direction=(data->direction+1)&1;
                 data->latched=1;
             } else {
-                if (((struct LiftHero *)g_hero_state)->standing!=obj || ((struct LiftHero *)g_hero_state)->unk_31c>0.2f) data->latched=0;
+                if (g_hero.ground_moby!=obj || g_hero.ground_distance>0.2f) data->latched=0;
                 if (data->direction) {
-                        if (ref_L02_003EB8F8_04(((struct LiftHero *)g_hero_state)->pos[2]-data->origin[2])<4.0f && ref_L02_003EB8F8_05(((struct LiftHero *)g_hero_state)->pos,obj->pos)<24.0f) data->direction=0;
+                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-data->origin[2])<4.0f && ref_L02_003EB8F8_05((&g_hero.motion),obj->pos)<24.0f) data->direction=0;
                     } else {
-                        if (ref_L02_003EB8F8_04(((struct LiftHero *)g_hero_state)->pos[2]-endpoint)<4.0f && ref_L02_003EB8F8_05(((struct LiftHero *)g_hero_state)->pos,obj->pos)<24.0f) data->direction=1;
+                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-endpoint)<4.0f && ref_L02_003EB8F8_05((&g_hero.motion),obj->pos)<24.0f) data->direction=1;
                     }
             }
         }
         speed=0.0056000003f;
         delta_ptr=delta;
         if (data->direction) {
-            if (((struct LiftHero *)g_hero_state)->pos[2]<obj->pos[2]-1.0f || F(g_camera_l02_position,8)<obj->pos[2]) {
+            if (g_hero.motion.pos[2]<obj->pos[2]-1.0f || F(g_camera_l02_position,8)<obj->pos[2]) {
                 ref_L02_003EB8F8_06(delta_ptr,g_camera_l02_position,(char *)&g_elevator_stop_cuboids_abs[data->waypoint]+0x30);
                 ref_L02_003EB8F8_07(delta_ptr,delta_ptr,(char *)&g_elevator_stop_cuboids_abs[data->waypoint]+0x40);
-                if (ref_L02_003EB8F8_08(((struct LiftHero *)g_hero_state)->pos,data->waypoint) || (ref_L02_003EB8F8_04(delta[0])<1.0f && ref_L02_003EB8F8_04(delta[1])<1.0f)) {
+                if (ref_L02_003EB8F8_08((&g_hero.motion),data->waypoint) || (ref_L02_003EB8F8_04(delta[0])<1.0f && ref_L02_003EB8F8_04(delta[1])<1.0f)) {
                     if (obj->kind==0xbf5) target+=5.0f; else target+=3.0f;
                 }
                 speed+=speed;

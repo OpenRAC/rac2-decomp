@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_L11_00472E10: per-frame update of a Joba moby tied to a save-data nibble.
    On its first frame it may call func_L00_002B9D60 with a fixed position; within 32 units
@@ -15,7 +16,6 @@ extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
 typedef struct { u8 prefix[0x464]; u8 flags[1]; } LevelFlags;
 extern LevelFlags g_level_flags;
-extern u8 g_hero_position[];
 extern u8 g_sound_state[];
 extern u8 *g_moby_l11_table __attribute__((sda));
 extern int moby_is_in_selected_zone(void *);
@@ -57,17 +57,17 @@ void collectible_spot_update(Moby *moby) {
         }
         moby->state = 1;
     }
-    if (vec_distance_xy(moby->position, g_hero_position) < 32.0f) {
+    if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
         if (g_current_map_index == 11) {
             record = g_sound_state + childIds[8] * 0x70;
-            if (*(int *)(record + 0x88) != *(int *)(g_hero_position + 0x2210) || record[0x74] == 0)
-                childIds[8] = snd_start_in_slot(27, 6, *(int *)(g_hero_position + 0x2210));
+            if (*(int *)(record + 0x88) != (int)g_hero.moby || record[0x74] == 0)
+                childIds[8] = snd_start_in_slot(27, 6, (int)g_hero.moby);
         }
     } else {
         slot = childIds[8];
         if (slot != -1) {
             record = g_sound_state + slot * 0x70;
-            if (*(int *)(record + 0x88) == *(int *)(g_hero_position + 0x2210) && record[0x74]) snd_stop_voice(slot);
+            if (*(int *)(record + 0x88) == (int)g_hero.moby && record[0x74]) snd_stop_voice(slot);
         }
         childIds[8] = -1;
     }
@@ -100,7 +100,7 @@ cleanup:
         int final_slot = childIds[8];
         if (final_slot != -1) {
             record = g_sound_state + final_slot * 0x70;
-            if (*(int *)(record + 0x88) == *(int *)(g_hero_position + 0x2210) && record[0x74]) snd_stop_voice(final_slot);
+            if (*(int *)(record + 0x88) == (int)g_hero.moby && record[0x74]) snd_stop_voice(final_slot);
         }
         childIds[8] = -1;
         DeleteMoby(moby);

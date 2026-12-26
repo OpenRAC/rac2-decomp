@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawIndexedRibbonSegmentsVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+} DrawIndexedRibbonSegmentsVars;
+
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern u64 GetEffectTextureDescriptor(int);
@@ -28,7 +34,7 @@ void DrawIndexedRibbonSegments(Moby *obj)
         u64 primitive, texture, flags, blend;
     } frame;
     Vec start, current, offset, delta, camera, side, world;
-    char *state = obj->pvars;
+    DrawIndexedRibbonSegmentsVars *state = obj->pvars;
     float along, length, amount;
     u64 texture = GetEffectTextureDescriptor(15);
     u64 blend = (u64)g_blend_field_a | ((u64)g_blend_field_b << 2);
@@ -56,7 +62,7 @@ void DrawIndexedRibbonSegments(Moby *obj)
     matrix_mul_vec3(&offset, &offset, obj->rot_rows);
     add_vectors(&world, &offset, obj->position);
     {
-        unsigned int index = *(int *)(state + 0x10);
+        unsigned int index = state->unk_10;
         unsigned int address = index << 8;
         address += (unsigned int)g_moby_l17_pool;
         start.q = *(Quad *)(address + 0x10);

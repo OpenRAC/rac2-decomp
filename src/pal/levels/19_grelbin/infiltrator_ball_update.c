@@ -77,7 +77,7 @@ void infiltrator_ball_update_pal(Moby *moby)
         for (i = 0; i < 52; i++)
             snd_stop_voice(i);
         path_puzzle_init_pal(moby);
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         ComputePathPuzzleTurn(moby);
         moby_set_state(moby, g_current_map_index[0] == 11 ? 1 : 3, -1);
         break;

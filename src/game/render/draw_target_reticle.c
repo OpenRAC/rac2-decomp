@@ -1,18 +1,10 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* The target reticle needs -g for the nop pair before its div.s, and retail's macro-form
    absolute reads of D_001A7348 beside $gp-relative tunables. */
 
-typedef struct {
-    char pad[0x1450];
-    char *requested;
-    char gap[0x2C];
-    char *current;
-    float fade;
-    float angle;
-} TargetReticleState;
 
-extern TargetReticleState g_hero_state;
 extern char g_camera_eye_state[];
 extern int g_reticle_screen_params[] __attribute__((sda));
 extern float g_target_scale_factor SDATA(D_001A85C0);
@@ -80,21 +72,21 @@ void DrawTargetReticle(void)
     long x;
     long y;
 
-    if (!g_hero_state.requested && g_hero_state.fade == 0.0f) {
+    if (!g_hero.lock_target && g_hero.unk_1484 == 0.0f) {
         return;
     }
-    if (g_hero_state.requested != g_hero_state.current) {
-        ApproachValue(&g_hero_state.fade, 0.0f, g_target_fade_speed * (1.0f / 60.0f));
-        if (g_hero_state.fade <= 0.0f) {
-            g_hero_state.current = g_hero_state.requested;
+    if (g_hero.lock_target != g_hero.unk_1480) {
+        ApproachValue(&g_hero.unk_1484, 0.0f, g_target_fade_speed * (1.0f / 60.0f));
+        if (g_hero.unk_1484 <= 0.0f) {
+            g_hero.unk_1480 = g_hero.lock_target;
         }
-    } else if (g_hero_state.requested && g_hero_state.fade < 1.0f) {
-        ApproachValue(&g_hero_state.fade, 1.0f, g_target_fade_speed * (1.0f / 60.0f));
-        g_hero_state.angle = FastAddRotations(g_hero_state.angle, g_target_spin_speed * 0.0002908882452175021f);
+    } else if (g_hero.lock_target && g_hero.unk_1484 < 1.0f) {
+        ApproachValue(&g_hero.unk_1484, 1.0f, g_target_fade_speed * (1.0f / 60.0f));
+        g_hero.unk_1488 = FastAddRotations(g_hero.unk_1488, g_target_spin_speed * 0.0002908882452175021f);
     }
-    g_hero_state.angle = FastAddRotations(g_hero_state.angle, g_target_spin_speed * 0.0002908882452175021f);
-    obj = g_hero_state.current;
-    if (!obj || g_hero_state.fade == 0.0f) {
+    g_hero.unk_1488 = FastAddRotations(g_hero.unk_1488, g_target_spin_speed * 0.0002908882452175021f);
+    obj = g_hero.unk_1480;
+    if (!obj || g_hero.unk_1484 == 0.0f) {
         return;
     }
     health = 0.0f;
@@ -126,10 +118,10 @@ void DrawTargetReticle(void)
     for (i = 0; i < 3; i++) {
         switch (i) {
         case 0:
-            angle = g_hero_state.angle;
+            angle = g_hero.unk_1488;
             break;
         case 1:
-            angle = -g_hero_state.angle;
+            angle = -g_hero.unk_1488;
             break;
         case 2:
         default:
@@ -137,8 +129,8 @@ void DrawTargetReticle(void)
             break;
         }
         texture = GetEffectTextureDescriptor(i + 0x33);
-        color = FastTweenColor(g_target_colors_idle[i], g_target_colors_active[i], g_hero_state.fade);
-        size = ((g_target_size_table[i] - 1.0f) * (1.0f - g_hero_state.fade) + 1.0f) * scale;
+        color = FastTweenColor(g_target_colors_idle[i], g_target_colors_active[i], g_hero.unk_1484);
+        size = ((g_target_size_table[i] - 1.0f) * (1.0f - g_hero.unk_1484) + 1.0f) * scale;
         AppendRotatedSpriteQuad(offset[0], offset[1], size, size, angle, 64, 64, texture, 0xFFFFF3, color,
                       0, 0, 0.0f, 0.0f);
         AppendRotatedSpriteQuad(offset[0], offset[1], size, size, FastAddRotations(angle, 1.57079637f), 64, 64,
@@ -154,7 +146,7 @@ void DrawTargetReticle(void)
         uv[2] = g_target_uv_table[2];
         uv[3] = g_target_uv_table[3];
         colors[0] = colors[1] = colors[2] = colors[3] =
-            FastTweenColor(g_target_color_a & 0xFFFFFF, g_target_color_a, g_hero_state.fade);
+            FastTweenColor(g_target_color_a & 0xFFFFFF, g_target_color_a, g_hero.unk_1484);
         x = FloatToInt(screen[0]);
         y = FloatToInt(screen[1]);
         bar = g_target_bar_scale_b * fast_arc_tan(g_target_bar_scale_a, maxHealth);
@@ -163,7 +155,7 @@ void DrawTargetReticle(void)
         height = FloatToInt(scale * (float)g_target_height);
         DrawTexturedArc(x, y, width, height, colors, uv, g_target_arc_param, 16, bar, edge);
         colors[0] = colors[1] = colors[2] = colors[3] =
-            FastTweenColor(g_target_color_b & 0xFFFFFF, g_target_color_b, g_hero_state.fade);
+            FastTweenColor(g_target_color_b & 0xFFFFFF, g_target_color_b, g_hero.unk_1484);
         edge = bar - (bar + bar) * (health / maxHealth);
         width2 = FloatToInt(scale * (float)g_target_width);
         height2 = FloatToInt(scale * (float)g_target_height);

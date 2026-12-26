@@ -1,5 +1,65 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SceneEffectVars {
+    /* 0x00 */ u8 pad_00[0x4B0];
+    /* 0x4B0 */ s32 unk_4B0;
+    /* 0x4B4 */ s32 unk_4B4;
+    /* 0x4B8 */ f32 unk_4B8;
+} SceneEffectVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaTurretEnemyVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ void *unk_18;
+    /* 0x1C */ u8 pad_1C[0x4];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ u8 pad_24[0x4];
+    /* 0x28 */ u8 unk_28;
+    /* 0x29 */ u8 pad_29[0x5];
+    /* 0x2E */ u8 unk_2E;
+    /* 0x2F */ u8 pad_2F[0x19];
+    /* 0x48 */ u8 unk_48;
+    /* 0x49 */ u8 pad_49[0x1];
+    /* 0x4A */ u8 unk_4A;
+    /* 0x4B */ u8 pad_4B[0x15];
+    /* 0x60 */ u8 unk_60;
+    /* 0x61 */ u8 pad_61[0x1F];
+    /* 0x80 */ f32 unk_80;
+    /* 0x84 */ f32 unk_84;
+    /* 0x88 */ u8 pad_88[0x4];
+    /* 0x8C */ f32 unk_8C;
+    /* 0x90 */ u8 pad_90[0x8];
+    /* 0x98 */ s32 unk_98;
+    /* 0x9C */ u8 pad_9C[0x44];
+    /* 0xE0 */ s32 unk_E0;
+    /* 0xE4 */ f32 unk_E4;
+    /* 0xE8 */ u8 pad_E8[0x18];
+    /* 0x100 */ f32 unk_100;
+    /* 0x104 */ f32 unk_104;
+    /* 0x108 */ f32 unk_108;
+    /* 0x10C */ f32 unk_10C;
+    /* 0x110 */ f32 unk_110;
+    /* 0x114 */ u8 pad_114[0x18];
+    /* 0x12C */ f32 unk_12C;
+    /* 0x130 */ f32 unk_130;
+    /* 0x134 */ f32 unk_134;
+    /* 0x138 */ u8 pad_138[0xE8];
+    /* 0x220 */ s32 unk_220;
+    /* 0x224 */ u8 pad_224[0x6C];
+    /* 0x290 */ f32 unk_290;
+    /* 0x294 */ u8 pad_294[0x4];
+    /* 0x298 */ s32 unk_298;
+    /* 0x29C */ u8 pad_29C[0x28];
+    /* 0x2C4 */ s32 unk_2C4;
+    /* 0x2C8 */ f32 unk_2C8;
+    /* 0x2CC */ s32 unk_2CC;
+    /* 0x2D0 */ s16 unk_2D0;
+    /* 0x2D2 */ u8 pad_2D2[0x6];
+    /* 0x2D8 */ s16 unk_2D8;
+} JobaTurretEnemyVars;
 
 /* Bodies of L11_004465F8.c whose globals the compiler reaches through $gp (-G8). */
 
@@ -15,7 +75,6 @@ extern void FastVecAdd(void *, void *, void *);
 extern float FastCos(float);
 extern float FastSin(float);
 extern char *joba_swirl_effect_create(void *, void *, void *, float, float, float, float);
-extern TI128 g_hero_position;
 extern u16 g_timed_effect_duration __attribute__((sda));
 extern s32 g_timed_effect_chance __attribute__((sda));
 extern float g_timed_effect_gravity __attribute__((sda));
@@ -65,7 +124,7 @@ s32 joba_group_has_three_live_objects(Moby *moby)
     Moby *member;
     s32 count;
 
-    if (moby->group == 0xFF)
+    if (moby->group == MOBY_NO_GROUP)
         return 0;
     id_list = g_group_id_lists[moby->group];
     if (id_list == 0)
@@ -75,7 +134,7 @@ s32 joba_group_has_three_live_objects(Moby *moby)
     count = 0;
     for (;;) {
         member = moby_table + (*id_ptr & 0x7FFF) * 256;
-        if (member != 0 && member->state != 0xFE && member->state != 0xFD && member->oclass == 0xD98 /* moby class 3480 */
+        if (member != 0 && member->state != MOBY_FREE && member->state != MOBY_DELETED && member->oclass == 0xD98 /* moby class 3480 */
             && member->behavior == 6 && *(s16 *)(member->pvars + 0x366) == 1) {
             count++;
             if (count >= 3)
@@ -101,12 +160,12 @@ extern s32 g_scene_effect_param_b;
    own 0x1B1C50/0x1B1C54 state to the scene manager */
 void joba_submit_scene_effect_params(Moby *moby)
 {
-    char *vars = moby->pvars;
+    SceneEffectVars *vars = moby->pvars;
 
-    func_2FD7E8(&g_scene_effect_param_bytes, 4, vars + 0x270, vars + 0x370,
-                *(s32 *)(vars + 0x4B4), *(s32 *)(vars + 0x4B0),
+    func_2FD7E8(&g_scene_effect_param_bytes, 4, (char *)vars + 0x270, (char *)vars + 0x370,
+                vars->unk_4B4, vars->unk_4B0,
                 g_scene_effect_param_a, g_scene_effect_param_b,
-                *(f32 *)(vars + 0x4B8));
+                vars->unk_4B8);
 }
 
 typedef struct JobObject JobObject;
@@ -204,7 +263,7 @@ void part_spawn_timed_effect_near_anchor(JobObject *object)
         chance = g_timed_effect_chance;
         state->spawnTimer = timer;
         if (!math_random_int_below(chance)) {
-            qcopy(position, &g_hero_position);
+            qcopy(position, ((TI128 *)&g_hero.motion));
             FastVecSub(velocity, position, arena_get_center_point(object));
             velocity[2] = 0;
             vec_scale_to_length(velocity, velocity, g_timed_effect_radius);
@@ -345,7 +404,7 @@ extern s32 weapon_select_aim_target(void *, s32, s32, s32, float, float);
    and tracking checks. */
 void turret_enemy_update_b(Moby *object)
 {
-    char *state = object->pvars;
+    JobaTurretEnemyVars *state = object->pvars;
     char *aim;
     char *hit;
     Moby *source;
@@ -354,30 +413,30 @@ void turret_enemy_update_b(Moby *object)
     s16 kind;
 
     if (object->state == 0) {
-        *(char **)(state + 0x18) = state + 0x100;
+        state->unk_18 = &state->unk_100;
         turnRate = math_random_float_range(15.0f, 40.0f) * 0.017453294f;
         if (math_random_int_below(2) != 0)
             turnRate = -turnRate;
-        *(f32 *)(state + 0x2C8) = turnRate;
+        state->unk_2C8 = turnRate;
         if (math_random_int_below(2) == 1)
             object->flags |= 0x8000;
-        *(u8 *)(state + 0x48) = FloatToInt(15.0f);
-        *(u8 *)(state + 0x4A) = FloatToInt(12.0f);
-        *(u8 *)(state + 0x60) = 0xB;
-        *(s32 *)(state + 0x98) = 4;
-        *(f32 *)(state + 0x100) = 0.8f;
-        *(f32 *)(state + 0x104) = *(f32 *)(state + 0x84) = *(f32 *)(state + 0x80) = 0.5f;
-        *(f32 *)(state + 0x10C) = *(f32 *)(state + 0x108) = *(f32 *)(state + 0x8C) = 0.4f;
-        *(f32 *)(state + 0x110) = 1.5707965f;
-        *(f32 *)(state + 0x130) = 0.52359885f;
-        *(f32 *)(state + 0x12C) = 0.0055555557f;
-        *(f32 *)(state + 0x134) = 2.8f;
+        state->unk_48 = FloatToInt(15.0f);
+        state->unk_4A = FloatToInt(12.0f);
+        state->unk_60 = 0xB;
+        state->unk_98 = 4;
+        state->unk_100 = 0.8f;
+        state->unk_104 = state->unk_84 = state->unk_80 = 0.5f;
+        state->unk_10C = state->unk_108 = state->unk_8C = 0.4f;
+        state->unk_110 = 1.5707965f;
+        state->unk_130 = 0.52359885f;
+        state->unk_12C = 0.0055555557f;
+        state->unk_134 = 2.8f;
         moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f,
                       0.0011635529808700085f, 0.10471977293491364f);
-        *(u8 *)(state + 0x28) = 3;
+        state->unk_28 = 3;
         flamethrower_robot_deactivate(object);
     }
-    if (*(s16 *)(state + 0x2D8) == 0 && object->state != 0xC && g_enemy_ai_frozen == 0) {
+    if (state->unk_2D8 == 0 && object->state != 0xC && g_enemy_ai_frozen == 0) {
         object->flags |= 0x400;
         if (object->in_view != 0 && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
@@ -386,13 +445,13 @@ void turret_enemy_update_b(Moby *object)
     } else {
         object->flags &= 0xFBFF;
     }
-    aim = state + 0x290;
-    moby_transform_joint_to_world(object, 1, state + 0x270);
-    moby_transform_joint_to_world(object, 2, state + 0x280);
+    aim = &state->unk_290;
+    moby_transform_joint_to_world(object, 1, (char *)state + 0x270);
+    moby_transform_joint_to_world(object, 2, (char *)state + 0x280);
     moby_transform_joint_point(object, 3, matrix);
     vec_clear_128(aim);
-    *(s32 *)(state + 0x298) = 0;
-    *(f32 *)(state + 0x290) = 0.25f;
+    state->unk_298 = 0;
+    state->unk_290 = 0.25f;
     transform_vector(aim, aim, matrix);
     FastVecAdd(aim, aim, matrix + 12);
     if (object->state >= 3) {
@@ -405,23 +464,23 @@ void turret_enemy_update_b(Moby *object)
                     *(s32 *)(hit + 0x2C) = 0;
             }
         }
-        if (moby_apply_damage_to_object(object, state + 0x50, 0) == 5) {
-            *(s32 *)(state + 0xE0) = 0;
-            *(f32 *)(state + 0xE4) = 0.8377582f;
+        if (moby_apply_damage_to_object(object, (char *)state + 0x50, 0) == 5) {
+            state->unk_E0 = 0;
+            state->unk_E4 = 0.8377582f;
         }
-        if (*(s16 *)(state + 0x2D8) != 0) {
+        if (state->unk_2D8 != 0) {
             char *pos;
-            matrix_from_basis_rows(state + 0x230, object->rot_rows);
+            matrix_from_basis_rows((char *)state + 0x230, object->rot_rows);
             pos = object->position;
-            gravity_get_up_direction(pos, state + 0x260, 0);
+            gravity_get_up_direction(pos, (char *)state + 0x260, 0);
             if (arena_is_point_in_inner_zone((s32)object->parent, pos) == 0) {
-                *(s32 *)(state + 0x20) = 0;
+                state->unk_20 = 0;
                 moby_set_state(object, 0xC, 4);
             }
         }
-        if (object->state >= 2 && *(u8 *)(state + 0x2E) == 2)
+        if (object->state >= 2 && state->unk_2E == 2)
             flamethrower_robot_deactivate(object);
-        *(s16 *)(state + 0x2D0) = weapon_select_aim_target(object, *(s32 *)(state + 0x2CC), 0, 0, 100.0f, 100.0f);
-        *(s32 *)(state + 0x2C4) = *(s32 *)(state + 0x220);
+        state->unk_2D0 = weapon_select_aim_target(object, state->unk_2CC, 0, 0, 100.0f, 100.0f);
+        state->unk_2C4 = state->unk_220;
     }
 }

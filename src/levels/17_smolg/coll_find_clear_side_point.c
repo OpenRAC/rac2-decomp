@@ -1,5 +1,32 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SmolgPlatformAttachVars {
+    /* 0x00 */ u8 pad_00[0xD0];
+    /* 0xD0 */ s32 path_ref_D0;
+    /* 0xD4 */ u8 pad_D4[0x54];
+    /* 0x128 */ s32 path_ref_128;
+} SmolgPlatformAttachVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SplashProjectileVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} SplashProjectileVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AgingProjectileVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} AgingProjectileVars;
 
 extern unsigned char g_bouncing_weapon_index;
 extern void gravity_get_up_direction(void *, void *, int);
@@ -12,7 +39,6 @@ typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 extern unsigned char g_item_slot_to_record[];
-extern char *g_hero_moby NOT_SDA;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_projectile_model_id __attribute__((sda));
 extern int g_splash_ripple_param_a __attribute__((sda)), g_splash_ripple_param_b __attribute__((sda));
@@ -61,7 +87,6 @@ extern void part_spawn_big_explosion(void *, void *, void *);
 extern void FastVecAdd(char *, char *, char *);
 
 
-extern char g_hero_state[];
 
 extern char g_path_l17_table[];
 
@@ -284,7 +309,8 @@ void splash_projectile_update(Moby *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *vars = obj->pvars, *position = obj->position;
+    SplashProjectileVars *vars = obj->pvars;
+    char *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -294,14 +320,14 @@ void splash_projectile_update(Moby *obj) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, vars, position);
-    part_steer_effect_direction(*(int *)(vars + 0x1C), vars, 0);
+    part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0030555557f);
     part_emit_sparkle(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0x122)
+    if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material =
@@ -314,14 +340,14 @@ void splash_projectile_update(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(vars + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_splash_ripple_param_a, g_splash_ripple_param_b, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
-            *(int *)(vars + 0x14) = 1;
+            vars->unk_14 = 1;
             vec_clear_128(vars);
-            *(float *)(vars + 8) = -0.025000002f;
+            vars->unk_08 = -0.025000002f;
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_l17_result.point.f[2];
@@ -349,7 +375,7 @@ void splash_projectile_update(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) > 0x121)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0x121)
                     goto finish;
                 reread = &g_collision_l17_result;
                 model = reread->hit;
@@ -370,13 +396,13 @@ void splash_projectile_update(Moby *obj) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
+        table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
@@ -398,7 +424,7 @@ void aging_projectile_update(Moby *obj) {
             int enabled;
         } packet;
     } frame;
-    char *vars = obj->pvars;
+    AgingProjectileVars *vars = obj->pvars;
     char *position = obj->position;
     char *hit;
     Collision *collision;
@@ -414,7 +440,7 @@ void aging_projectile_update(Moby *obj) {
     part_spawn_random_bubble(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0x122)
+    if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_item_l17_material_table)->material;
@@ -425,14 +451,14 @@ void aging_projectile_update(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(vars + 0x14))++;
+    (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_l17_result;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) >= 0x122)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0x122)
                 goto finish;
             reread = &g_collision_l17_result;
             model = reread->hit;
@@ -457,14 +483,14 @@ void aging_projectile_update(Moby *obj) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
-        if (*(int *)(vars + 0x14) < 20)
+        table_clear_entry_flag(vars->unk_1C);
+        if (vars->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
@@ -492,17 +518,17 @@ finish:
    remembers that path in the player data. */
 void platform_attach_path_to_lift(Moby *moby)
 {
-    char *vars;
+    SmolgPlatformAttachVars *vars;
     char *point;
     char *template;
     char *position;
     char *matrix;
-    char *hero;
+    Hero *hero;
     int path_ref;
     int i;
 
     vars = moby->pvars;
-    path_ref = *(int *)(vars + 0xD0);
+    path_ref = vars->path_ref_D0;
     if (path_ref == -1)
         return;
     path_ref = *(int *)(g_path_l17_table + path_ref * 4);
@@ -518,8 +544,8 @@ void platform_attach_path_to_lift(Moby *moby)
         func_2EEEB8(point, point, position);
         point += 0x10;
     }
-    hero = g_hero_state;
-    *(unsigned short *)(hero + 0x24FE) = *(unsigned short *)(vars + 0xD0);
+    hero = &g_hero;
+    hero->path_constrain_pending = *(unsigned short *)&vars->path_ref_D0;
 }
 
 /* func_L17_003C3330 is defined in L17_0032C070-lift-g8.c. */
@@ -571,16 +597,16 @@ int ride_platform_is_carrying(int moby)
 /* Returns 1 when the given object is the one the player is standing on or attached to. */
 int platform_is_object_under_player(int moby)
 {
-    char *hero = g_hero_state;
+    Hero *hero = &g_hero;
 
-    if (*(int *)(hero + 0x229C) == 3 || *(int *)(hero + 0x2294) == 0x1B) {
-        if (*(int *)(hero + 0x588) != moby)
+    if (hero->state.control_mode == HERO_MODE_LEDGE || hero->state.current == HERO_STATE_LEDGE_JUMP) {
+        if ((int)hero->ledge_moby != moby)
             goto zero;
         return 1;
     }
-    if (*(short *)(hero + 0x34E) != 0)
+    if (hero->air_frames != 0)
         goto zero;
-    if (*(int *)(hero + 0x33C) == moby)
+    if ((int)hero->ground_moby == moby)
         return 1;
 zero:
     return 0;
@@ -590,17 +616,17 @@ zero:
 /* Same as func_L17_003C3250, but for the second path of the platform. */
 void platform_attach_path_to_transform(Moby *moby)
 {
-    char *vars;
+    SmolgPlatformAttachVars *vars;
     char *point;
     char *template;
     char *position;
     char *matrix;
-    char *hero;
+    Hero *hero;
     int path_ref;
     int i;
 
     vars = moby->pvars;
-    path_ref = *(int *)(vars + 0x128);
+    path_ref = vars->path_ref_128;
     if (path_ref == -1)
         return;
     path_ref = *(int *)(g_path_l17_table + path_ref * 4);
@@ -616,8 +642,8 @@ void platform_attach_path_to_transform(Moby *moby)
         func_2EEEB8(point, point, position);
         point += 0x10;
     }
-    hero = g_hero_state;
-    *(unsigned short *)(hero + 0x24FE) = *(unsigned short *)(vars + 0x128);
+    hero = &g_hero;
+    hero->path_constrain_pending = *(unsigned short *)&vars->path_ref_128;
 }
 
 

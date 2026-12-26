@@ -34,7 +34,7 @@ char *CreateTransformClone(char *source, float scale_factor)
                 i++;
             } while (i < 3);
         }
-        new_obj->scale = *(float *)(new_obj->pclass + 0x24) * scale_factor;
+        new_obj->scale = new_obj->pclass->scale * scale_factor;
         func_002A0F48(new_obj);
     }
     return new_obj;

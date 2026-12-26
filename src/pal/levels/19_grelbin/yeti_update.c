@@ -1,8 +1,8 @@
 #include "names.h"
 /* func_PAL_L19_004205C8, the PAL copy of func_L19_0041B078: the same C, where rename func_L19_0041BFD0 becomes func_PAL_L19_00421568; rename func_002A7470 becomes func_PAL_002A7E68; rename func_002A6C58 becomes func_PAL_002A7650; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L02_00331440 becomes func_PAL_L02_00333638; scale timer; scale func_002A7820(480,600). */
 #include "common.h"
+#include "structs/hero.h"
 
-extern int g_hero_current_state NOT_SDA;
 extern int g_active_yeti_count __attribute__((sda));
 extern int g_max_active_yetis __attribute__((sda));
 extern char *g_moby_l19_array __attribute__((sda));
@@ -69,7 +69,7 @@ void yeti_update_pal(char *obj)
     float vec[4] __attribute__((aligned(16)));
     float distance, angle;
     int ai_mode, path_result;
-    if (!moby_is_in_selected_zone(obj+0x10) || g_hero_current_state==111) return;
+    if (!moby_is_in_selected_zone(obj+0x10) || g_hero.state.current==HERO_STATE_STAND_STILL) return;
     data=*(char **)(obj+0x68);
     if (yeti_init_stats_pal(obj)) { DeleteMoby(obj); return; }
     if(B(obj,0x20)==1) H(obj)&=0xEFFF;

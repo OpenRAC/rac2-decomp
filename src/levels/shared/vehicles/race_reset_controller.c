@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/hero.h"
 #define F(p,T,o) (((struct { char pad[o]; T v; } *)(p))->v)
 typedef int B971Quad __attribute__((mode(TI)));
 /* Only the first pointer slot at each absolute symbol is described here. */
 extern char *g_linked_record_table[] __attribute__((sda)) NOT_SDA, *g_racer_moby_list[] __attribute__((sda)) NOT_SDA, *g_moby_l04_pool[] __attribute__((sda)) NOT_SDA;
-extern char g_camera_l04_state[] NOT_SDA, g_hero_state[] NOT_SDA;
+extern char g_camera_l04_state[] NOT_SDA;
 extern int g_current_lap, g_race_time_ticks;
 extern int g_race_progress_counter __attribute__((sda));
 extern char *g_race_bike_child_moby __attribute__((sda));
@@ -36,12 +37,12 @@ void race_reset_controller(char *controller,int hidden)
         if ((unsigned int)(type-0xabd /* moby class 2749 */)<2 || (short)type==0xb3d /* moby class 2877 */ || (short)type==0xb3e /* moby class 2878 */ || (short)type==0xb3f /* moby class 2879 */ || (short)type==0xb40 /* moby class 2880 */ || (short)type==0x27f /* moby class 639 */ || (short)type==0x70 /* moby class 112 */ || (short)type==0x7a /* moby class 122 */) DeleteMoby(obj);
     }
     part_refresh_active_records(controller);racer_activate_linked(controller);
-    F(g_hero_state,int,0x24a0)=26;
+    F((char *)&g_hero,int,0x24a0)=26;
     F(g_camera_l04_state,int,0x400)=0;
-    F(g_hero_state,unsigned char,0x22b7)=1;
-    F(g_hero_state,unsigned char,0x22b5)=1;
-    F(F(g_hero_state,char *,0x2290),int,0x98)=0;
-    F(g_hero_state,unsigned char,0x22c2)=1;
+    F((char *)&g_hero,unsigned char,0x22b7)=1;
+    F((char *)&g_hero,unsigned char,0x22b5)=1;
+    F(F((char *)&g_hero,char *,0x2290),int,0x98)=0;
+    F((char *)&g_hero,unsigned char,0x22c2)=1;
     if (hidden) {
         char *hiddenObj;
         F(controller,unsigned char,0xbc)=0;

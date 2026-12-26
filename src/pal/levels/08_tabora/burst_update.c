@@ -31,7 +31,7 @@ void burst_update_pal(Moby *moby)
             if (*(int *)vars == 0)
                 moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         *(TI128 *)vec = 0;

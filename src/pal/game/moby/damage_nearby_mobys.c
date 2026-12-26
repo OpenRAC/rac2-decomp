@@ -1,6 +1,7 @@
 /* func_PAL_003292E8, the PAL copy of func_00327B40: the same C, where rename func_0032D758 becomes func_PAL_0032F0B8; wrap ref_L00_00327B40_00 - 20 (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* The thresholds live in small data, so this unit is built with -G8 (and -ffast-math for the
    min.s); they differ from program to program, so they carry no level. */
@@ -12,8 +13,6 @@ typedef struct { unsigned char pad[0x20]; unsigned char selection; } SettingsB40
 extern SettingsB40 g_item_slot_to_record;
 typedef struct { char pad[0x70]; float damage; char tail[0x6C]; } B40Class;
 extern B40Class g_weapon_table[];
-typedef struct { char pad[0x2290]; char *object; } ContextB40;
-extern ContextB40 g_hero_state;
 extern int coll_process_hit(void *, int, void *, int, float);
 extern char *moby_get_private_value_0(void *);
 extern void FastVecSub(void *, void *, void *);
@@ -61,8 +60,8 @@ void DamageNearbyMobys_pal(ObjectB40 *self)
         remaining = count;
         do {
             obj = (char *)*list;
-            if ((moby_get_private_value_0(obj) || (obj->flags & 0x4000))
-                && obj != g_hero_state.object) {
+            if ((moby_get_private_value_0(obj) || (obj->flags & MOBY_TAKES_HITS))
+                && obj != g_hero.moby) {
                 FastVecSub(direction, obj->position, self->pos);
                 vec_scale_to_length(direction, direction, 1.0f);
                 vec_scale_to_length(&hit, &hit, 1.0f);

@@ -66,7 +66,7 @@ void ship_build_trail_slices(void)
             point = (char *)g_ship_trail_mesh + 0x20;
             local_point = (char *)&g_ship_trail_constants;
             i = 3;
-            scale = moby->scale / *(float *)((int)moby->pclass + 0x24);
+            scale = moby->scale / *(float *)((int)((u8 *)moby->pclass) + 0x24);
             for (; i >= 0; i--) {
                 matrix_mul_vec3(point, local_point, matrix);
                 FastVecScale(point, point, scale);

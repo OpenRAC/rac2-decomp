@@ -1,22 +1,14 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
 typedef int Q128 __attribute__((mode(TI)));
-typedef struct {
-    char pad0[0xAA4];
-    int fAA4;
-    char padAA8[0xAD4 - 0xAA8];
-    int fAD4;
-    char padAD8[0x2294 - 0xAD8];
-    int state;
-} Hero;
 typedef struct {
     char pad0[0x194];
     char *dst;
     char pad198[0x314 - 0x198];
     int f314;
 } Ctl;
-extern Hero g_hero_state;
 extern Ctl g_camera_l00_state;
 extern void cam_swingshot_init_pal(char *);
 extern void ref_L00_00428F00_00(char *);
@@ -26,20 +18,20 @@ extern void ResolveCameraMovementCollisions(char *, float);
 void cam_swingshot_update_node_switch_pal(char *moby)
 {
     int *tracking = (int *)(*(char **)(moby + 0x70) + 0xB8);
-    int state = g_hero_state.state;
+    int state = g_hero.state.current;
     char *pos;
     int cur_node, hero_node;
 
     if (state == 0x2B) {
         cur_node = tracking[2];
         pos = moby + 0x30;
-        hero_node = g_hero_state.fAD4;
+        hero_node = (int)g_hero.swing_target_moby;
     } else {
         pos = moby + 0x30;
         if ((unsigned int)(state - 0x23) >= 3)
             goto done;
         cur_node = tracking[2];
-        hero_node = g_hero_state.fAA4;
+        hero_node = (int)g_hero.grapple_target;
     }
     if (cur_node != hero_node) {
         char *dst = g_camera_l00_state.dst;

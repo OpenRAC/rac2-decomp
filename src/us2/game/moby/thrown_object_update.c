@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern char g_spider_bot_vector[] __attribute__((section(".sdata")));
 extern int g_spider_bot_timer MACRO_ADDR;
 extern char *g_spider_bot_effect_slot[] MACRO_ADDR;
@@ -11,12 +12,10 @@ extern float g_spider_bot_timer_rate __attribute__((sda)), g_ground_probe_distan
 extern int g_spider_bot_moby __attribute__((sda)), g_spider_bot_state_value __attribute__((sda));
 extern int g_game_l00_mode __attribute__((sda));
 extern int g_bolt_counter_base[] MACRO_ADDR;
-extern int g_hero_current_state[], g_pad_held_flags[];
+extern int g_pad_held_flags[];
 extern char *g_active_tether_object[] MACRO_ADDR;
 extern char *g_follow_camera_object[];
 extern char g_hero_l00_velocity[], g_collision_result[];
-typedef struct { char pad[0x2290]; char *target; int state; } PlayerState;
-extern PlayerState g_hero_state_scene_view;
 extern float g_wobbling_ball_angles[][2];
 extern void ref_L00_003DD6A8_00(char *, char *, int);
 extern void ref_L00_003DD6A8_01(char *, char *);
@@ -54,7 +53,7 @@ void thrown_object_update_us2(char *moby)
 {
     char old_pos[16], ahead[16], behind[16];
     char *vars = *(char **)(moby + 0x68);
-    PlayerState *hero;
+    Hero *hero;
     int i, result;
     float (*randoms)[2];
     if ((unsigned char)moby[0x20] >= 2) {
@@ -103,9 +102,9 @@ void thrown_object_update_us2(char *moby)
     }
         /* fall through */
     case 1: {
-        hero = &g_hero_state_scene_view;
-        if (hero->state == 98 || g_game_l00_mode == 2 || hero->state == 111 || hero->state == 100 || hero->state == 99 ||
-            hero->state == 23 || hero->state == 24 || hero->state == 129 || hero->state == 39) {
+        hero = &g_hero;
+        if (hero->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == 2 || hero->state.current == HERO_STATE_STAND_STILL || hero->state.current == HERO_STATE_AT_TARGET_POSE || hero->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
+            hero->state.current == HERO_STATE_LEDGE_HANG_ENTRY || hero->state.current == HERO_STATE_LEDGE_HANG || hero->state.current == HERO_STATE_BOUNCE_JUMP || hero->state.current == HERO_STATE_GRIND) {
             ref_L00_003DD6A8_11();
             moby[0x20] = 7;
             ref_L00_003DD6A8_12();
@@ -124,7 +123,7 @@ void thrown_object_update_us2(char *moby)
         if (ref_L00_003DD6A8_04(old_pos, moby + 0x10, 2, moby, 0)) {
             char *hit_info = g_collision_result;
             char *hit = *(char **)(hit_info + 0x18);
-            if (hit && (hit == hero->target || *(short *)(hit + 0xAA) == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
+            if (hit && (hit == hero->moby || *(short *)(hit + 0xAA) == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
             qcopy(moby + 0x10, hit_info + 0x20);
             ref_L00_003DD6A8_17(vars);
             ref_L00_003DD6A8_07(6, 0, 1);
@@ -140,7 +139,7 @@ void thrown_object_update_us2(char *moby)
     case 2: {
         moby[0x20] = 3;
         ref_L00_003DD6A8_21(2, 0, moby);
-        if (g_hero_current_state[0] != 28 || g_game_l00_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
             ref_L00_003DD6A8_11();
             moby[0x20] = 9;
             *(int *)(vars + 0x20) = 0;
@@ -161,7 +160,7 @@ void thrown_object_update_us2(char *moby)
             moby[0x20] = 9;
             *(int *)(vars + 0x20) = 10;
         }
-        if (g_hero_current_state[0] != 28 || g_game_l00_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
             ref_L00_003DD6A8_11();
             moby[0x20] = 9;
             *(int *)(vars + 0x20) = 0;
@@ -224,7 +223,7 @@ void thrown_object_update_us2(char *moby)
             ref_L00_003DD6A8_21(1, 0, moby);
             moby[0x20] = 6;
             *(unsigned short *)(moby + 0x34) |= 0x41;
-            if (g_hero_current_state[0] != 28 || g_game_l00_mode == 2) {
+            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
                 ref_L00_003DD6A8_11();
                 *(int *)(vars + 0x20) = 0;
             } else *(int *)(vars + 0x20) = g_spider_bot_state_value;
@@ -243,7 +242,7 @@ void thrown_object_update_us2(char *moby)
         break;
     }
     case 8: {
-        if (g_hero_current_state[0] == 28) ref_L00_003DD6A8_18(0, 1);
+        if (g_hero.state.current == HERO_STATE_VISIBOMB) ref_L00_003DD6A8_18(0, 1);
         if (*(short *)(g_follow_camera_object[0] + 0x86) == 27) ref_L00_003DD6A8_11();
         g_spider_bot_moby = 0;
         ref_L00_003DD6A8_10(0, 0);

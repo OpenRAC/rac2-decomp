@@ -1,5 +1,21 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TodanoPathFindVars {
+    /* 0x00 */ u8 pad_00[0x298];
+    /* 0x298 */ s32 unk_298;
+    /* 0x29C */ u8 pad_29C[0x14];
+    /* 0x2B0 */ s32 unk_2B0;
+    /* 0x2B4 */ s32 unk_2B4;
+} TodanoPathFindVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TodanoPartSpawnVars {
+    /* 0x00 */ u8 pad_00[0x7C];
+    /* 0x7C */ f32 unk_7C;
+} TodanoPartSpawnVars;
 
 /* func_L12_0041E3E8 is defined in L12_0041E3E8-update-g8.c. */
 
@@ -9,7 +25,6 @@ s32 linked_moby_is_finished(Moby *self) {
 }
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
-extern char g_hero_position[];
 extern void FastVecSub(f32 *, const f32 *, const f32 *);
 extern void vec_transform_and_set_height(char *, char *, char *, char *, f32);
 extern void vec_scale_to_length(f32 *, f32 *, f32);
@@ -21,7 +36,7 @@ void linked_moby_trigger_burst(u8 *moby) {
     f32 vec[4];
     u16 raw_id;
 
-    FastVecSub(vec, self->position, (f32 *)g_hero_position);
+    FastVecSub(vec, self->position, g_hero.motion.pos);
     vec_transform_and_set_height((char *)self, (char *)vec, (char *)vec, 0, 0.0f);
     vec_scale_to_length(vec, vec, 0.10000000894069672f);
     part_spawn_masked_debris(self, 31, vec, 6.0f, 12.0f, 6.0f, 12.0f, 255);
@@ -75,40 +90,39 @@ s32 path_find_visible_point(Moby *object)
 {
     f32 from[4] __attribute__((aligned(16)));
     f32 to[4] __attribute__((aligned(16)));
-    u8 *state = object->pvars;
-    s32 *list = g_path_zone_table[*(s32 *)(state + 0x298)];
+    TodanoPathFindVars *state = object->pvars;
+    s32 *list = g_path_zone_table[state->unk_298];
     s32 i;
 
     qcopy(from, object->position);
     from[2] += 0.5f;
     for (i = 0; i < list[0]; i++) {
-        if (i == *(s32 *)(state + 0x2B0))
+        if (i == state->unk_2B0)
             continue;
         qcopy(to, (L12_25070Quad *)list + i + 1);
         to[2] += 0.5f;
         if (CollLine(from, to, 2, object, 0) == 0)
             return i;
     }
-    return *(s32 *)(state + 0x2B0);
+    return state->unk_2B0;
 }
 
 /* func_L12_00425178 is defined in L12_00425178-g8.c. */
 
 extern s32 *g_path_zone_table[];
-extern char g_hero_position[];
 extern f32 math_fabs(f32);
 extern f32 vec_distance_xy(void *, void *);
 
 /* Looks along the path for a point at the hero's height that the hero is close to, and remembers it as the target point. */
 void path_find_nearby_point_at_hero_height(Moby *self) {
-    u8 *state = self->pvars;
-    s32 i = *(s32 *)(state + 0x2B4) + 1;
-    u32 *entry = g_path_zone_table[*(s32 *)(state + 0x298)];
+    TodanoPathFindVars *state = self->pvars;
+    s32 i = state->unk_2B4 + 1;
+    u32 *entry = g_path_zone_table[state->unk_298];
 
     while (i < *(s32 *)entry) {
         if (math_fabs(*(f32 *)((u8 *)entry + (i * 16 + 0x18)) - *(f32 *)((u8 *)entry + 0x18)) < 2.0f) {
-            if (vec_distance_xy(g_hero_position, (u8 *)entry + (i * 16 + 0x10)) < 6.0f)
-                *(s32 *)(state + 0x2B4) = i;
+            if (vec_distance_xy(g_hero.motion.pos, (u8 *)entry + (i * 16 + 0x10)) < 6.0f)
+                state->unk_2B4 = i;
         }
         i++;
     }
@@ -131,7 +145,7 @@ void zone_event_trigger_update(u8 *moby) {
     if (self->state == 0) {
         vars = self->pvars;
         if (*vars != -1) {
-            if (IsPointInCuboid(g_hero_position, *vars) != 0) {
+            if (IsPointInCuboid(&g_hero.motion, *vars) != 0) {
                 g_zone_event_flag = 1;
                 func_L12_0031E1D0(self, 1, -1);
             }
@@ -151,14 +165,14 @@ extern u8 *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u
 /* Sprays three small spark particles upward from the object. */
 void part_spawn_three_sparks(Moby *self)
 {
-    u8 *state = self->pvars;
+    TodanoPartSpawnVars *state = self->pvars;
     f32 pos[4];
     f32 velocity[4];
     u8 *spark1;
     u8 *spark2;
 
     qcopy(pos, self->position);
-    pos[2] = *(f32 *)(state + 0x7C);
+    pos[2] = state->unk_7C;
     math_random_planar_offset(velocity, 0.5f);
     velocity[2] = 0.083333336f;
     spark1 = SpawnSpinningSparkParticle(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF202020, 0);

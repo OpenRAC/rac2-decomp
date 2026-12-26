@@ -39,7 +39,7 @@ s32 CountActiveLinkedListObjects(char *list) {
     do {
         objectBase = D_L15_001B261C_base[0];
         entry = (char *)(((*cursor & 0x7FFF) << 8) + (u32)objectBase);
-        if ((entry->flags & 0x20) != 0) {
+        if ((entry->flags & MOBY_HAS_BLOCKS) != 0) {
             vars = entry->pvars;
             info = moby_get_motion_data(entry);
             if (*(s32 *)vars != 0 && *(s32 *)(info + 0x110) != 0 &&

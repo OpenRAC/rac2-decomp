@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
@@ -23,7 +24,6 @@ extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
 extern int PlayMobySound(int, int, void *);
 extern int g_tether_l15_active[] __attribute__((sda));
-extern char g_camera_position[];
 extern int math_random_int_below(int);
 extern int func_001163B0(void);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
@@ -45,7 +45,7 @@ void gorn_part_spawn_spark_burst_pal(char *pos, int count, int mode) {
         direction[2] = 0.0f;
         axis[0] = 0.0f; axis[1] = 0.0f; axis[2] = 1.0f; axis[3] = 1.0f;
     } else {
-        FastVecSub(extra, pos, g_camera_position);
+        FastVecSub(extra, pos, g_hero.motion.gravity_point);
         vec_scale_to_length(axis, extra, 1.0f);
         FastVecScale(extra, axis, FastVecDot(axis, direction));
         FastVecSub(direction, direction, extra);

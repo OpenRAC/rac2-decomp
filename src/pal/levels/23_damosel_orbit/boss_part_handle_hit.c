@@ -2,9 +2,10 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/damosel_orbit_boss_part.h"
 extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern s32 g_charged_l23_blast_timer __attribute__((sda));
-extern s32 g_hero_moby __attribute__((nosda));
 extern float g_mothership_max_health;
 extern char g_hero_l23_state_block[];
 extern u8 *moby_get_hit(u8 *, s32, s32);
@@ -27,36 +28,36 @@ extern void moby_fade_out_update_pal(void);
    or the hit filter rejects the hit), then spawns one particle per set bit of the mask word, at
    most ten, fewer the more of the timer is left. */
 void boss_part_handle_hit_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    DamoselOrbitBossPartVars *vars = moby->pvars;
     u8 *hit;
     s32 spark_count;
     s32 i;
     float spark_vel[3];
 
     hit = moby_get_hit(moby, 0x30000, 1);
-    moby->hit_slot = 0xFF;
-    FastDecTimer(vars + 0x26);
+    moby->hit_slot = MOBY_NO_HIT;
+    FastDecTimer(&vars->timer);
     if (hit != 0) {
-        if (mothership_is_attack_state() == 0 || *(s16 *)(vars + 0x26) != 0 ||
+        if (mothership_is_attack_state() == 0 || vars->timer != 0 ||
             (g_mothership_boss_moby != 0 && mothership_is_held() != 0) ||
-            (*(s32 *)(hit + 0x20) == g_hero_moby && g_charged_l23_blast_timer < 0)) {
+            (*(s32 *)(hit + 0x20) == (s32)g_hero.moby && g_charged_l23_blast_timer < 0)) {
             if (mothership_is_held() != 0)
                 boss_start_fight_once_pal();
             hit = 0;
         }
     }
     if (hit != 0) {
-        *(float *)(vars + 0x20) = *(float *)(vars + 0x20) - *(float *)(hit + 0x2C);
-        if (*(float *)(vars + 0x20) > 0.0f) {
-            vars[0x147] = 0xFF;
-            gfx_start_color_fade_pal(moby, vars + 0x140);
+        vars->health_ratio = vars->health_ratio - *(float *)(hit + 0x2C);
+        if (vars->health_ratio > 0.0f) {
+            ((u8 *)vars)[0x147] = 0xFF;
+            gfx_start_color_fade_pal(moby, (u8 *)vars + 0x140);
             part_l23_spawn_hit_sparks_pal(*(u8 **)(hit + 0x20));
             if (*(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) != 0x118F)
-                *(s16 *)(vars + 0x26) = 0x11;
+                vars->timer = 0x11;
             if (moby->parts_left != 0) {
                 float health_ratio;
 
-                health_ratio = *(float *)(vars + 0x20) / g_mothership_max_health;
+                health_ratio = vars->health_ratio / g_mothership_max_health;
                 spark_count = 10 - (s32)(health_ratio * 10.0f);
                 for (i = 0; i < spark_count; i++) {
                     s32 mask = moby->parts_left;
@@ -86,5 +87,5 @@ void boss_part_handle_hit_pal(Moby *moby) {
             }
         }
     }
-    gfx_update_color_fade_pal(moby, vars + 0x140);
+    gfx_update_color_fade_pal(moby, (u8 *)vars + 0x140);
 }

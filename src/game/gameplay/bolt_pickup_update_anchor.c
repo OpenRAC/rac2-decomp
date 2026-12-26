@@ -1,6 +1,21 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BoltPickupVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ f32 unk_30[4];
+    /* 0x40 */ u8 pad_40[0x10];
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ u8 pad_54[0x1];
+    /* 0x55 */ u8 unk_55;
+    /* 0x56 */ u8 pad_56[0x2];
+    /* 0x58 */ f32 unk_58;
+    /* 0x5C */ void *parent;
+} BoltPickupVars;
+
 /* -frac2-qcopy -frac2-qcopy-barrier: the grouped lq/sq copies with their barrier.
    `slot` holds the parent link address, then the final add's origin. */
 
@@ -21,38 +36,38 @@ extern void FastVecScale(void *, void *, float);
 /* Keeps a bolt pickup attached to what it sits on, spins it and works out its drawn position and angle. */
 void bolt_pickup_update_anchor(Moby *object, void *outPosition, void *outAngles)
 {
-    char *state=object->pvars;
+    BoltPickupVars *state=object->pvars;
     ParticleVector spinMatrix[3], anchorMatrix[3];
     ParticleVector rotation, offset, position, angles;
     char *parent;
     float step, tilt, radius, lift;
     int detach;
     u8 *origin; char *slot;
-    if (*(char **)(state+0x5c)) {
-        coll_apply_push_to_object(object,*(char **)(state+0x5c),state,state+0x10,&position,&angles);
+    if (state->parent) {
+        coll_apply_push_to_object(object,state->parent,state,state->unk_10,&position,&angles);
     } else {
         qcopy(&position, state);
-        qcopy(&angles, state+0x10);
+        qcopy(&angles, state->unk_10);
     }
     origin = object->position;
     do {
-    if (object->state==3 && *(char **)(state+0x5c)) {
-        parent=*(char **)(state+0x5c);
+    if (object->state==3 && state->parent) {
+        parent=state->parent;
         detach=0;
         if (*(u8 *)(parent+0x20)==254) detach=1;
         else if (*(u8 *)(parent+0x20)==253) detach=1;
         else if (!coll_test_point(object->position,0x22,object,0.25f)) detach=1;
         if (detach) {
             object->state=1;
-            vec_clear_128((ParticleWord *)(state+0x30));
-            *(float *)(state+0x3c)=1.0f;
-            parent=(char *)moby_get_private_value_2((u8 *)*(char **)(state+0x5c));
-            slot = state+0x5c;
+            vec_clear_128((ParticleWord *)state->unk_30);
+            state->unk_30[3]=1.0f;
+            parent=(char *)moby_get_private_value_2((u8 *)state->parent);
+            slot = &state->parent;
             if (parent) {
-                qcopy(state+0x20, parent+0x10);
+                qcopy(state->unk_20, parent+0x10);
                 *(char **)slot=0;
             } else {
-                vec_clear_128((ParticleWord *)(state+0x20));
+                vec_clear_128((ParticleWord *)state->unk_20);
                 *(char **)slot=0;
             }
         }
@@ -63,14 +78,14 @@ void bolt_pickup_update_anchor(Moby *object, void *outPosition, void *outAngles)
     case 15: step=0.025f; tilt=-0.4f; radius=0.05625f; lift=0.375f; break;
     default: step=0.0175f; tilt=-0.35f; radius=0.135f; lift=0.3f; break;
     }
-    if (*(u8 *)(state+0x55)&1) {
-        *(float *)(state+0x50)=FastAddRotations(*(float *)(state+0x50),step);
-        *(float *)(state+0x58)=FastAddRotations(*(float *)(state+0x58),-0.0125f);
+    if (state->unk_55&1) {
+        state->unk_50=FastAddRotations(state->unk_50,step);
+        state->unk_58=FastAddRotations(state->unk_58,-0.0125f);
     } else {
-        *(float *)(state+0x50)=fast_subtract_rotations(*(float *)(state+0x50),step);
-        *(float *)(state+0x58)=fast_subtract_rotations(*(float *)(state+0x58),-0.0125f);
+        state->unk_50=fast_subtract_rotations(state->unk_50,step);
+        state->unk_58=fast_subtract_rotations(state->unk_58,-0.0125f);
     }
-    qcopy(&rotation, state+0x50);
+    qcopy(&rotation, &state->unk_50);
     rotation.f[1]=tilt;
     euler_rotation_basis(spinMatrix,&rotation);
     euler_rotation_basis(anchorMatrix,&angles);

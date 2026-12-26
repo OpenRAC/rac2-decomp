@@ -2,6 +2,7 @@
 /* func_PAL_L00_003B0230, the PAL copy of func_L00_003ACA60: emits randomized particles along the motion from the previous position. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef unsigned int Quadword __attribute__((mode(TI)));
 #define FIELD_F32(p,o) (*(float *)((char *)(p)+(o)))
 extern void FastVecSub(void *,void *,void *);
@@ -15,7 +16,6 @@ extern int math_random_int_range(int,int);
 extern int func_001163B0(void);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern char g_hero_state_block[];
 typedef struct {char pad[0x5C]; unsigned char *data;} ParticleGlobals;
 extern ParticleGlobals g_part_tex_l00_by_type;
 extern char *part_spawn_cloud_pal(void *,void *,int,int,int,int,float,float,float,float,float);
@@ -41,7 +41,7 @@ void part_emit_shot_trail_pal(Moby *moby,void *previous)
  vec_scale_to_length(step,step,ratio);
  if(n>0) do {
  type=FloatToInt(math_random_signed_float_range(1.0f,3.0f));
- FastVecScale(-(math_random_float_range(0.2f,1.0f)*0.020000001f),velocity,g_hero_state_block);
+ FastVecScale(-(math_random_float_range(0.2f,1.0f)*0.020000001f),velocity,g_hero.gravity_dir);
  time=math_random_int_range(30,45);
  speed=math_random_float_range(200.0f,1000.0f);
  if(func_001163B0()&2) {flags=32;color=0x404040;speed+=speed;}

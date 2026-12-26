@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern unsigned char *g_region_group_table[] __attribute__((sda));
 /* Only the two entry words and the byte count are needed by the reset. */
@@ -15,7 +16,6 @@ extern short g_decoy_moby_index_list[] __attribute__((sda));
 extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
 extern unsigned char *g_region_object_table[];
 extern int g_dynamic_region_count[] __attribute__((sda));
-extern unsigned char g_hero_state[];
 extern int FastDecTimer(short *);
 extern int coll_point_inside_region(void *, int);
 extern void AppendIndexedObjectRecord(unsigned char *, int, int);
@@ -31,12 +31,12 @@ void RebuildRegionObjectMembership(void) {
         (*members)->secondEntry = 0;
         (*members)->count = 0;
         if (FastDecTimer((short *)(region * 0x30 + (unsigned int)g_region_group_table[0] + 0x3A))) continue;
-        if (coll_point_inside_region(g_hero_state + 0x80, region))
-            AppendIndexedObjectRecord(*(unsigned char **)(g_hero_state + 0x2290), region, 1);
+        if (coll_point_inside_region(&g_hero.motion, region))
+            AppendIndexedObjectRecord(g_hero.moby, region, 1);
         for (index = 1; index <= g_decoy_moby_index_list[0]; ++index) {
             object = g_moby_array_base[0] + (g_decoy_moby_index_list[index] << 8);
             if (object && object->oclass == MOBY_CLASS_DECOY &&
-                object->state != 0xFE && object->state != 0xFD && object->state == 3) {
+                object->state != MOBY_FREE && object->state != MOBY_DELETED && object->state == 3) {
                 if (coll_point_inside_region(object->position, region))
                     AppendIndexedObjectRecord(object, region, 2);
             }
@@ -51,7 +51,7 @@ void RebuildRegionObjectMembership(void) {
         for (index = 1; index <= g_dark_sheep_moby_index_list[0]; ++index) {
             object = g_moby_array_base[0] + (g_dark_sheep_moby_index_list[index] << 8);
             if (object && object->oclass == MOBY_CLASS_DARK_SHEEP &&
-                object->state != 0xFE && object->state != 0xFD) {
+                object->state != MOBY_FREE && object->state != MOBY_DELETED) {
                 if (coll_point_inside_region(object->position, region))
                     AppendIndexedObjectRecord(object, region, 4);
             }

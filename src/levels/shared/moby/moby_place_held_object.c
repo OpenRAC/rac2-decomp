@@ -1,5 +1,73 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyIsVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+} MobyIsVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyGetVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ u32 unk_10;
+} MobyGetVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyDecrementVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 pad_14[0x8];
+    /* 0x1C */ u32 unk_1C;
+} MobyDecrementVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RouteInitVars {
+    /* 0x00 */ u8 pad_00[0x480];
+    /* 0x480 */ u32 unk_480;
+} RouteInitVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyInitVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ f32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x10];
+    /* 0x40 */ f32 unk_40;
+    /* 0x44 */ f32 unk_44;
+    /* 0x48 */ f32 unk_48;
+    /* 0x4C */ f32 unk_4C;
+} MobyInitVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobySetVars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ u32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x10];
+    /* 0x40 */ u32 unk_40;
+} MobySetVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct InfiltratorBallVars {
+    /* 0x00 */ u8 pad_00[0x58];
+    /* 0x58 */ u32 child;
+} InfiltratorBallVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct Gadget2Vars {
+    /* 0x00 */ u8 pad_00[0x58];
+    /* 0x58 */ void *unk_58;
+    /* 0x5C */ u8 pad_5C[0x8];
+    /* 0x64 */ s32 active_gadget_item;
+    /* 0x68 */ u8 pad_68[0x4];
+    /* 0x6C */ f32 unk_6C;
+} Gadget2Vars;
+
+
+
 
 
 
@@ -56,7 +124,6 @@ extern void route_set_node_enabled_flag(u32, u8 *, s32);
 extern s32 coll_test_point(void *, s32, void *, f32);
 extern void anim_start_blended(void *, int, int, int);
 extern void moby_set_flag_bit(u8 *entity, s32 enabled);
-extern char g_hero_position[];
 
 typedef struct {
     u8 pad0[0x110];
@@ -93,7 +160,7 @@ void moby_place_held_object(L03_5EE8Moby *moby) {
     L03_5EE8Vars *vars = moby->f68;
 
     route_set_node_enabled_flag(vars->f220, vars->f358 + 0x10, 0);
-    route_choose_target_point(vars->f358, g_hero_position, pos);
+    route_choose_target_point(vars->f358, &g_hero.motion, pos);
     qcopy(test, pos);
     test[2] += vars->f110 + vars->f114;
     if (coll_test_point(test, 0, moby, vars->f110) == 0) {
@@ -143,7 +210,7 @@ void toggling_moby_update(Moby *moby) {
         if (flag_is_third_pending_set(moby) != 0) {
             moby_set_state(moby, 2, -1);
             moby->collision =
-                *(u32 *)(moby->pclass + 0x10);
+                moby->pclass->collision;
         }
         break;
     case 2:
@@ -381,7 +448,7 @@ extern void euler_rotation_basis(u8 *, u8 *);
 
 /* Creates an Infiltrator Ball, links it to this object and remembers it in this object's data. */
 void infiltrator_ball_spawn_for_moby(Moby *moby) {
-    u8 *vars = moby->pvars;
+    InfiltratorBallVars *vars = moby->pvars;
     Moby *child = CreateMoby(MOBY_CLASS_INFILTRATOR_BALL);
 
     if (child == 0)
@@ -389,8 +456,8 @@ void infiltrator_ball_spawn_for_moby(Moby *moby) {
     moby_init_child_from_parent(child, moby);
     euler_rotation_basis(child->rot_rows, child->rot);
     child->flags =
-        (child->flags | 0x100);
-    *(u32 *)(vars + 0x58) = (u32)child;
+        (child->flags | MOBY_OWN_MATRIX);
+    vars->child = (u32)child;
 }
 
 /* func_L03_003E50E0 lives in the -g8 sibling: its first call reads a float
@@ -413,19 +480,19 @@ extern f32 g_gadget_approach_value __attribute__((sda));
 /* Hands the entity's gadget class id to the active-gadget global, clears the entity's
  * gadget state and releases the resident class it was holding. */
 void gadget_reset_state(Moby *moby) {
-    u8 *vars = moby->pvars;
+    Gadget2Vars *vars = moby->pvars;
     f32 zero = 0.0f;
     f32 scale = 1.12434113f;    /* bits 0x3F8FEA69 (0x3F8FEA69 != 1.12434f) */
 
     cam_set_mode_state(3);
     g_gadget_scale = scale;
     cam_set_value_target(1, 0, scale, 0.005f, 0.2f, zero);
-    *(f32 *)(vars + 0x6C) = zero;
-    g_activeGadgetItem = *(s32 *)(vars + 0x64);
+    vars->unk_6C = zero;
+    g_activeGadgetItem = vars->active_gadget_item;
     g_gadget_approach_value = zero;
-    if (*(u8 **)(vars + 0x58) != 0) {
-        DeleteMoby(*(u8 **)(vars + 0x58));
-        *(u32 *)(vars + 0x58) = 0;
+    if (*(u8 **)((u8 *)vars + 0x58) != 0) {
+        DeleteMoby(vars->unk_58);
+        *(u32 *)&vars->unk_58 = 0;
     }
 }
 
@@ -444,19 +511,19 @@ extern f32 math_fabs(f32);
 
 /* Tells whether the object's height is almost exactly a stored height. */
 int moby_is_at_stored_height(Moby *moby) {
-    u8 *vars = moby->pvars;
+    MobyIsVars *vars = moby->pvars;
 
-    return math_fabs(moby->position[2] - *(f32 *)(vars + 0x8)) < 0.01f;
+    return math_fabs(moby->position[2] - vars->unk_08) < 0.01f;
 }
 
 /* func_L03_00419578 lives in L03_00419578-g8.c. */
 
 /* Returns the stored count while the object is in state 2, otherwise 0. */
 u32 moby_get_count_in_state_two(Moby *moby) {
-    u8 *vars = moby->pvars;
+    MobyGetVars *vars = moby->pvars;
 
     if (moby->state == 2)
-        return *(u32 *)(vars + 0x10);
+        return vars->unk_10;
     return 0;
 }
 
@@ -465,11 +532,11 @@ u32 moby_get_count_in_state_two(Moby *moby) {
 
 /* Saves a value and counts down a stored number. When the count reaches zero, the object moves to state 3. */
 void moby_decrement_count_and_finish(Moby *moby, u32 value) {
-    u8 *vars = moby->pvars;
-    s32 count = *(s32 *)(vars + 0x10);
-    *(u32 *)(vars + 0x1C) = value;
+    MobyDecrementVars *vars = moby->pvars;
+    s32 count = vars->unk_10;
+    vars->unk_1C = value;
     count--;
-    *(s32 *)(vars + 0x10) = count;
+    vars->unk_10 = count;
     if (count == 0)
         moby_set_state(moby, 3, -1);
 }
@@ -481,14 +548,14 @@ extern u32 path_build_region_link_graph(u8 *, u8 *, u8 *, s32);
 
 /* On the first state, frees the object if it has no data. Otherwise it sets up its route table and moves to state 1. */
 void route_init_pool_record(Moby *moby) {
-    u8 *vars = moby->pvars;
+    RouteInitVars *vars = moby->pvars;
 
     if (moby->state == 0) {
         if (vars == 0) {
             DeleteMoby(moby);
         } else {
-            *(u32 *)(vars + 0x480) =
-                path_build_region_link_graph(moby, vars, vars + 0x80, 0x20);
+            vars->unk_480 =
+                path_build_region_link_graph(moby, vars, (u8 *)vars + 0x80, 0x20);
             moby_set_state(moby, 1, -1);
         }
     }
@@ -595,20 +662,20 @@ extern s32 math_random_int_below(s32);
 
 /* Sets up the object's data with random color values and fixed numbers. */
 void moby_init_random_colors(Moby *moby) {
-    u8 *vars = moby->pvars;
-    f32 *color = (f32 *)(vars + 0x10);
+    MobyInitVars *vars = moby->pvars;
+    f32 *color = (f32 *)((u8 *)vars + 0x10);
     s32 i;
 
     for (i = 3; i >= 0; i--) {
         *color++ = (f32)math_random_int_below(0xFF);
     }
-    *(f32 *)(vars + 0x20) = -1.0f;
-    *(f32 *)(vars + 0x24) = -2.25f;
-    *(f32 *)(vars + 0x28) = 1.25f;
-    *(f32 *)(vars + 0x2C) = 2.5f;
+    vars->unk_20 = -1.0f;
+    vars->unk_24 = -2.25f;
+    vars->unk_28 = 1.25f;
+    vars->unk_2C = 2.5f;
     {
         s32 k = 3;
-        u32 *target = (u32 *)(vars + 0x3C);
+        u32 *target = (u32 *)((u8 *)vars + 0x3C);
         u32 level = 0xFF;
 
         for (; k >= 0; k--) {
@@ -617,10 +684,10 @@ void moby_init_random_colors(Moby *moby) {
             level -= 0x40;
         }
     }
-    *(f32 *)(vars + 0x40) = 2.0f;
-    *(f32 *)(vars + 0x44) = 2.46f;
-    *(f32 *)(vars + 0x4C) = 2.0f;
-    *(f32 *)(vars + 0x48) = 2.46f;
+    vars->unk_40 = 2.0f;
+    vars->unk_44 = 2.46f;
+    vars->unk_4C = 2.0f;
+    vars->unk_48 = 2.46f;
 }
 
 
@@ -672,9 +739,9 @@ u8 *moby_create_configured(void *position, void *velocity, u32 packed, Moby *par
    (stored at +0x40). Does nothing for a null moby. */
 void moby_set_packed_fields(Moby *moby, u32 packed) {
     if (moby != 0) {
-        u8 *vars = moby->pvars;
-        *(u32 *)(vars + 0x2C) = (s32)packed >> 24;
-        *(u32 *)(vars + 0x40) = packed & 0xFFFFFF;
+        MobySetVars *vars = moby->pvars;
+        vars->unk_2C = (s32)packed >> 24;
+        vars->unk_40 = packed & 0xFFFFFF;
     }
 }
 

@@ -116,15 +116,15 @@ void sandfly_init(Moby *object)
     case 0:
         object->position[2]=state->f1B0-1.7f;
         qcopy((char *)state+0x150,object->position); qzero_nc((char *)state+0x170);
-        object->flags&=0xEFFF;
+        object->flags&=~MOBY_IS_TARGET;
         if((unsigned char)object->next_seq!=1) anim_start_blended(object,1,0,3);
-        object->in_view=0; object->flags|=1;
+        object->in_view=0; object->flags|=MOBY_HIDDEN;
         moby_set_state(object,1,-1); break;
     case 1:
         object->position[2]=state->f1B0+2.7f;
         qcopy((char *)state+0x150,object->position); qzero_nc((char *)state+0x170);
         sandfly_pick_random_target((Ent *)object);
-        object->flags|=0x1000;
+        object->flags|=MOBY_IS_TARGET;
         if((unsigned char)object->next_seq!=1) anim_start_blended(object,1,0,3);
         moby_set_state(object,6,0); break;
     case 2:
@@ -133,7 +133,7 @@ void sandfly_init(Moby *object)
         qcopy((char *)state+0x150,object->position);
         if((unsigned char)object->next_seq!=5) anim_start_blended(object,5,0,3);
         object->in_view=1;
-        object->flags=(object->flags|0x1000)&0xFFFE;
+        object->flags=(object->flags|MOBY_IS_TARGET)&~MOBY_HIDDEN;
         moby_set_state(object,4,-1); break;
     }
     state->f15C=func_3278F0(0,1);

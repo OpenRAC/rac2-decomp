@@ -1,18 +1,7 @@
 #include "common.h"
-extern char g_hero_state[];
+#include "structs/hero.h"
 extern char g_hero_item_attach_records[];
-typedef struct {
-    char reserved000[0x174];
-    float weight;
-    char reserved178[0x2C];
-    float x, y;
-    char reserved1AC[0x20E8];
-    int mode;
-    int reserved2298;
-    int submode;
-} CameraPlayerPrefix;
 
-#define PLAYER (*(CameraPlayerPrefix *)D_00189E20)
 
 extern float math_fabs(float);
 
@@ -31,13 +20,13 @@ typedef struct {
 void UpdateHeroMotionResponseParameters(void)
 {
     float opposite_turn, weight;
-    if (PLAYER.mode == 64) {
+    if (g_hero.state.current == HERO_STATE_CLANK_RUN) {
         float turn, scaled;
-        turn = PLAYER.x * 9.0f;
+        turn = g_hero.motion.yaw_rate * 9.0f;
         if (turn > 0.7f) turn = 0.7f;
         else if (turn < -0.7f) turn = -0.7f;
         turn = turn * math_fabs(turn) * 1.25f;
-        weight = PLAYER.weight * 19.999998f;
+        weight = g_hero.motion.flat_speed * 19.999998f;
         opposite_turn = -turn;
         scaled = opposite_turn * 0.2f;
         ((MotionPose *)g_hero_item_attach_records)->f1240 = scaled;
@@ -48,9 +37,9 @@ void UpdateHeroMotionResponseParameters(void)
         ((MotionPose *)g_hero_item_attach_records)->f10E0 = opposite_turn * 0.35f;
         ((MotionPose *)g_hero_item_attach_records)->f1198 = turn * 1.35f;
         ((MotionPose *)g_hero_item_attach_records)->f1194 = math_fabs(turn) * 0.25f;
-    } else if (PLAYER.mode == 75) {
+    } else if (g_hero.state.current == HERO_STATE_CLANK_GLIDE) {
         float turn, sway, bend, twist, twist_limit;
-        turn = PLAYER.y * 1.6f;
+        turn = g_hero.motion.yaw_error * 1.6f;
         if (turn > 1.25f) turn = 1.25f;
         else if (turn < -1.25f) turn = -1.25f;
         sway = -turn * 0.52f;
@@ -72,9 +61,9 @@ void UpdateHeroMotionResponseParameters(void)
             ((MotionPose *)g_hero_item_attach_records)->f1194 = twist_limit;
         }
         ((MotionPose *)g_hero_item_attach_records)->f1190 = math_fabs(turn) * 0.16f;
-    } else if (PLAYER.submode == 2 || PLAYER.submode == 4) {
+    } else if (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP) {
         float turn;
-        turn = PLAYER.y;
+        turn = g_hero.motion.yaw_error;
         if (turn > 1.4f) turn = 1.4f;
         else if (turn < -1.4f) turn = -1.4f;
         ((MotionPose *)g_hero_item_attach_records)->f10E8 = turn * 0.29f;

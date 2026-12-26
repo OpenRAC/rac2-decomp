@@ -2,7 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
-extern u8 g_hero_position[];
+#include "structs/hero.h"
 extern u32 g_current_map_index MACRO_ADDR;
 extern s32 g_bolt_amount_by_level[];
 extern f32 fast_vec_dist(u8 *, u8 *);
@@ -14,7 +14,7 @@ void part_spawn_scaled_bolts_pal(u8 *object, s32 multiplier, f32 height) {
     u32 i;
     s32 v;
 
-    if (fast_vec_dist(object + 0x10, g_hero_position) < 7.0f)
+    if (fast_vec_dist(object + 0x10, g_hero.motion.pos) < 7.0f)
         mode = 3;
     i = g_current_map_index;
     if (i > 25)
@@ -76,7 +76,7 @@ void part_spawn_glow_fade_effects_pal(char *owner, void *origin, int count, int 
             *(void (**)(char *))&effect->update = glow_fade_update_pal;
             r = color & 0xff;
             t = (unsigned int)color >> 24;
-            effect->scale = *(float *)(effect->pclass + 0x24)
+            effect->scale = effect->pclass->scale
                                         * math_random_float_range(low_scale, high_scale);
             b = (color >> 16) & 0xff;
             g = (color >> 8) & 0xff;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/smasher_robot.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -11,18 +12,18 @@ extern float FastSin(float f12);
 /* Picks a spot near a point for the smasher robot to walk to, a little off to one side of the line between them. */
 void smasher_robot_pick_wander_point(Moby *object, TI128 *point)
 {
-    char *state = object->pvars;
+    SmasherRobotVars *state = object->pvars;
     float dx, dy;
-    if (*(s16 *)(state + 0x4D2) != 0) {
+    if (state->unk_4D2 != 0) {
         float angle, scale;
         dx = object->position[0] - *(float *)point;
         dy = object->position[1] - *(float *)((char *)point + 4);
         angle = fast_arc_tan(dx, dy) + math_random_float_range(-0.78539825f, 0.78539825f);
         scale = 15.0f;
-        qcopy((state + 0x470), point);
-        *(float *)(state + 0x470) += FastCos(angle) * scale;
-        *(float *)(state + 0x474) += FastSin(angle) * scale;
-        *(float *)(state + 0x478) = math_random_float_range(0.0f, 4.0f) + 466.0f;
+        qcopy(state->unk_470, point);
+        state->unk_470[0] += FastCos(angle) * scale;
+        state->unk_470[1] += FastSin(angle) * scale;
+        state->unk_470[2] = math_random_float_range(0.0f, 4.0f) + 466.0f;
     } else {
         float angle, k;
         dx = object->position[0] - *(float *)point;
@@ -31,9 +32,9 @@ void smasher_robot_pick_wander_point(Moby *object, TI128 *point)
         angle += math_random_float_range(-0.78539825f, 0.78539825f);
         k = math_random_float_range(-2.0f, 2.0f);
         k += 8.0f;
-        qcopy((state + 0x470), point);
-        *(float *)(state + 0x470) = *(float *)(state + 0x470) + k * FastCos(angle);
+        qcopy(state->unk_470, point);
+        state->unk_470[0] = state->unk_470[0] + k * FastCos(angle);
         k *= FastSin(angle);
-        *(float *)(state + 0x474) += k;
+        state->unk_470[1] += k;
     }
 }

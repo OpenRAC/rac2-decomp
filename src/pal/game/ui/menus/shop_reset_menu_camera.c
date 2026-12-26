@@ -6,12 +6,12 @@
 /* Level reset: frees the two sound handles, restores the camera pose from the 16-byte
    default (a quadword copy of the small-data vector, so this unit is built with -G16). */
 #include "common.h"
+#include "structs/hero.h"
 typedef struct { char pad[0x28]; char *obj; char pad2[0x60 - 0x2C]; int f60; char pad3[0x78 - 0x64]; int f78; int f7C; char pad4[0x8C - 0x80]; int f8C; } Reset;
 typedef struct { float v[4]; } Vec4 __attribute__((aligned(16)));
 typedef struct { char pad[0x72]; unsigned short mode; } Mode;
 extern Reset g_vendor_menu_state;
 extern Mode g_music_state;
-extern char g_hero_state[];
 extern int g_current_game_mode __attribute__((sda));
 extern Vec4 g_shop_camera_vec __attribute__((sda));
 extern void set_animation_parameter(int, int);
@@ -46,7 +46,7 @@ void shop_reset_menu_camera_pal(void)
     hud_tick_countdown();
     g_current_game_mode = 0;
     stub_empty_8(0, 1);
-    g_hero_state[0x22B5] = 0;
+    g_hero.hide_hero = 0;
     stub_empty_4();
     if (g_vendor_menu_state.f60 == 0) {
         pose_flag = mode_is_two_pal();

@@ -4,6 +4,28 @@
  * use: its later pseudo number gives the gcse buckets, and so the spill slots, retail's order. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpawnerMobyUpdate2Vars {
+    /* 0x00 */ u8 pad_00[0x70];
+    /* 0x70 */ f32 radius;
+    /* 0x74 */ s32 unk_74;
+    /* 0x78 */ s32 unk_78;
+    /* 0x7C */ s16 unk_7C;
+    /* 0x7E */ s16 timer;
+    /* 0x80 */ u8 unk_80;
+    /* 0x81 */ u8 unk_81;
+    /* 0x82 */ u8 unk_82;
+    /* 0x83 */ u8 unk_83;
+    /* 0x84 */ s32 group;
+    /* 0x88 */ u8 pad_88[0x68];
+    /* 0xF0 */ f32 unk_F0[4];
+    /* 0x100 */ u8 pad_100[0x30];
+    /* 0x130 */ void *target;
+    /* 0x134 */ s32 unk_134;
+} SpawnerMobyUpdate2Vars;
+
 typedef int VectorBits __attribute__((mode(TI)));
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void spawner_update_damage_timer_pal(char *, char *);
@@ -15,7 +37,6 @@ extern int flock_count_members_find_free(void *, void *);
 extern char *g_path_list[];
 extern char *g_region_table __attribute__((sda));
 extern int g_game_l06_frame_counter __attribute__((sda));
-extern Vector g_hero_position;
 extern Vector g_hero_l06_position;
 extern char g_effect_vector[] MACRO_ADDR;
 extern float fast_vec_dist(void *, void *);
@@ -60,7 +81,7 @@ void spawner_moby_update_pal(Moby *moby)
     char *path;
     char *target;
     int first;
-    char *state = moby->pvars;
+    SpawnerMobyUpdate2Vars *state = moby->pvars;
 
     spawner_update_damage_timer_pal(moby, state);
     switch (moby->state) {
@@ -68,7 +89,7 @@ void spawner_moby_update_pal(Moby *moby)
         char *child;
         if (g_game_l06_frame_counter) {
             child = 0;
-            while (!GetFirstMobyInGroup(&child, *(int *)(state + 0x84), 0, 0))
+            while (!GetFirstMobyInGroup(&child, state->group, 0, 0))
                 DeleteMoby(child);
             moby->state = 1;
         }
@@ -76,50 +97,50 @@ void spawner_moby_update_pal(Moby *moby)
     }
     case 1: {
         spawner_update_damage_timer_pal(moby, state);
-        if (!FastDecTimer(state + 0x7E))
+        if (!FastDecTimer(&state->timer))
             break;
         if (!math_random_int_below(7)) {
             anchor = 0;
             has_anchor = 0;
             path_points = 0;
             path_count = 0;
-            if (*(int *)(state + 0x74) != -1) {
-                anchor = state + 0x74;
+            if (state->unk_74 != -1) {
+                anchor = &state->unk_74;
                 has_anchor = 1;
             }
-            if (*(int *)(state + 0x78) != -1) {
-                path = g_path_list[*(int *)(state + 0x78)];
+            if (state->unk_78 != -1) {
+                path = g_path_list[state->unk_78];
                 path_points = path + 0x10;
                 path_count = *(int *)path;
             }
-            FindHeroOrMobyTarget(moby, state + 0xF0, anchor, has_anchor,
+            FindHeroOrMobyTarget(moby, state->unk_F0, anchor, has_anchor,
                              path_points, path_count,
-                             *(float *)(state + 0x70));
+                             state->radius);
         } else {
-            target = *(char **)(state + 0x130);
+            target = state->target;
             if (target && *(unsigned char *)(target + 0x20) != 0xFE &&
                 *(unsigned char *)(target + 0x20) != 0xFD) {
-                qcopy((state + 0xF0), (target + 0x10));
+                qcopy(state->unk_F0, (target + 0x10));
             } else {
-                *(int *)(state + 0x130) = 0;
-                *(int *)(state + 0x134) = 2;
+                *(int *)&state->target = 0;
+                state->unk_134 = 2;
             }
         }
-        if (*(int *)(state + 0x134) == 2)
+        if (state->unk_134 == 2)
             break;
         {
             int slot = flock_count_members_find_free(moby, state);
-            if (*(unsigned char *)(state + 0x81) >= *(unsigned char *)(state + 0x80) || slot == -1)
+            if (state->unk_81 >= state->unk_80 || slot == -1)
                 break;
             region = 0;
-            if (*(unsigned char *)(state + 0x82)) {
+            if (state->unk_82) {
                 int i;
                 float nearest = 100000.0f;
                 for (i = 0; i < 4; i++) {
-                    int index = ((int *)(state + 0x90))[i];
+                    int index = ((int *)((char *)state + 0x90))[i];
                     if (index != -1) {
                         char *candidate = g_region_table + index * 0x80;
-                        float current = fast_vec_dist(g_hero_position, candidate + 0x30);
+                        float current = fast_vec_dist((*(Vector *)&g_hero.motion), candidate + 0x30);
                         if (current < nearest) {
                             region = candidate;
                             nearest = current;
@@ -127,9 +148,9 @@ void spawner_moby_update_pal(Moby *moby)
                     }
                 }
                 if (!region) {
-                    FastVecSub(point, state + 0xF0, moby->position);
+                    FastVecSub(point, state->unk_F0, moby->position);
                     FastVecScale(point, point, 0.5f);
-                    if (*(float *)(state + 0x70) > 3.0f)
+                    if (state->radius > 3.0f)
                         clamp_vector_length(point, point, 3.0f);
                     if (FastVecLength(point) < 3.0f)
                         vec_scale_to_length(point, point, 3.0f);
@@ -151,7 +172,7 @@ void spawner_moby_update_pal(Moby *moby)
                     }
                 }
                 if (!region) {
-                    float radius = *(float *)(state + 0x70);
+                    float radius = state->radius;
                     if (radius < 3.0f)
                         radius = 3.0f;
                     math_random_planar_offset(point, radius);
@@ -182,15 +203,15 @@ void spawner_moby_update_pal(Moby *moby)
                 delta[2] = weapon_compute_shot_launch_speed(origin, point, 0, distance, -0.00392f);
             }
             ((SpawnerSlots *)state)->children[slot] = flock_create_member_pal(moby, origin, delta,
-                                               *(unsigned char *)(state + 0x83), (unsigned char)slot);
+                                               state->unk_83, (unsigned char)slot);
             PlayMobySound(0, 0, moby);
-            *(short *)(state + 0x7E) = ((s32)(*(short *)(state + 0x7C)) * 5 + 2) / 6;
-            (*(unsigned char *)(state + 0x81))++;
+            state->timer = ((s32)(state->unk_7C) * 5 + 2) / 6;
+            (state->unk_81)++;
         }
         break;
     }
     case 2:
-        SpawnExplosionEffects(moby, state + 0x60, 0, 0.0f, 0.0f, 30, 8, 20, 8.0f, 4.0f, 18.0f, 1.0f, 1, 15.0f, 1, 1, -1, 0,
+        SpawnExplosionEffects(moby, (char *)state + 0x60, 0, 0.0f, 0.0f, 30, 8, 20, 8.0f, 4.0f, 18.0f, 1.0f, 1, 15.0f, 1, 1, -1, 0,
                       0x810001);
         snd_play_from_class_bank(1, 0, moby, 0x75D);
         part_spawn_flying_fragment(moby, 0x6C5, moby->position, moby->rot, 0, 0, 0.0f,

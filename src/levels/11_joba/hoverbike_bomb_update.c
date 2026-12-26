@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct HoverbikeBombVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+} HoverbikeBombVars;
+
 /* func_L11_003DCEB0: a Joba moby's update. State 0 moves it along its velocity and, on a
    func_002761F8 hit, snaps to the hit point and switches to state 1; state 1 counts frames
    at 0x96. It is removed with an effect (func_002ABBB8) when func_002A9640 finds a target,
@@ -25,14 +32,14 @@ extern void moby_set_state(void *, int, int);
    hit, and blows up when something touches it or after a short time. */
 void hoverbike_bomb_update(Moby *moby) {
     u8 vec[16] __attribute__((aligned(16)));
-    u8 *vars = moby->pvars;
+    HoverbikeBombVars *vars = moby->pvars;
     s32 expired = 0;
     u8 state = moby->state;
 
     switch (state) {
     case 0:
         FastVecAdd(vec, moby->position, vars);
-        *(f32 *)(vars + 8) = *(f32 *)(vars + 8) - *(f32 *)(vars + 0xC);
+        vars->unk_08 = vars->unk_08 - vars->unk_0C;
         if (CollLine(moby->position, vec, 2, 0, 0) != 0) {
             qcopy(moby->position, g_aim_position);
             moby->position[2] = moby->position[2] + g_bomb_fall_rate * g_bomb_velocity_scale;

@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
-extern char g_hero_position[];
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *);
@@ -21,12 +21,12 @@ void cam_aim_at_hero(char *camera) {
     float turn_axis[4] __attribute__((aligned(16)));
     float scale, aim_angle;
 
-    qcopy(aim_point, g_hero_position);
+    qcopy(aim_point, g_hero.motion.pos);
     aim_point[2] += *(float *)(a40 + 0x4C);
     FastVecSub(aim_dir, aim_point, camera + 0x30);
     vec_scale_to_length(aim_dir, aim_dir, 1.0f);
     aim_angle = 1.5707964f - FastArcSin(FastVecDot(aim_dir, camera));
-    if (*(int *)(g_hero_position + 0x2214) == 0x24) {
+    if (g_hero.state.current == HERO_STATE_GRAPPLE_PULL) {
         *(float *)a30 = *(float *)a30 + 0.017f;
         if (1.0f < *(float *)a30)
             *(float *)a30 = 1.0f;

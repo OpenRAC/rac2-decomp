@@ -2,6 +2,13 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FeltzinBeamFireVars {
+    /* 0x00 */ u8 pad_00[0x268];
+    /* 0x268 */ s32 unk_268;
+} FeltzinBeamFireVars;
+
 typedef struct { char pad[0x160]; float strength; int unused; int timer, mode; } Camera05;
 extern Camera05 g_camera_l05_state;
 extern struct { char pad[0x18]; char *hit; } g_collision_l05_result;
@@ -30,11 +37,11 @@ void beam_fire_burst_pal(Moby *object)
     char end[16] __attribute__((aligned(16)));
     char origin[16] __attribute__((aligned(16)));
     char colors[8];
-    char *state = object->pvars;
+    FeltzinBeamFireVars *state = object->pvars;
     char *motion = moby_get_motion_data(object);
     int i;
     char *position;
-    if (!motion || !*(char **)(motion + 0x120) || *(int *)(state + 0x268)) return;
+    if (!motion || !*(char **)(motion + 0x120) || state->unk_268) return;
     position = object->position;
     FastVecSub(delta, *(char **)(motion + 0x120) + 0x10, position);
     {
@@ -80,5 +87,5 @@ void beam_fire_burst_pal(Moby *object)
             }
         }
     }
-    *(int *)(state + 0x268) = 3;
+    state->unk_268 = 3;
 }

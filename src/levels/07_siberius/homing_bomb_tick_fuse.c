@@ -15,10 +15,10 @@ void homing_bomb_tick_fuse(Moby *moby)
         f32 scale;
         vars->flags = 0;
         scale = g_bomb_scale;
-        moby->scale = *(f32 *)(moby->pclass + 0x24) * scale;
+        moby->scale = moby->pclass->scale * scale;
         moby_set_state(moby, 1, -1);
         moby->collision = 0;
-        moby->flags = (moby->flags | 0x41) & 0xEFFF;
+        moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         return;
     }
     {
@@ -28,6 +28,6 @@ void homing_bomb_tick_fuse(Moby *moby)
     }
     if (vars->angle <= 0.0f)
         moby_set_state(moby, 3, -1);
-    moby->hit_slot = 0xFF;
+    moby->hit_slot = MOBY_NO_HIT;
 }
 

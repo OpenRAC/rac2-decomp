@@ -94,7 +94,7 @@ Destroy0:
 
         if (fast_dec_word_timer(state + 0x14)) {
             self->collision = 0;
-            self->flags = (self->flags | 0x41) & 0xEFFF;
+            self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             vec_scale_to_length(push_vec, self->rot_rows, -0.120000005f);
             part_spawn_masked_debris_pal(self, 63, push_vec, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             links = (int *)state;

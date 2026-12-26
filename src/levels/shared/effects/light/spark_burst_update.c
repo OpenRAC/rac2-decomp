@@ -1,5 +1,21 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkBurst2Vars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ u8 pad_30[0x10];
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ void *unk_48;
+    /* 0x4C */ f32 unk_4C;
+    /* 0x50 */ u16 unk_50;
+    /* 0x52 */ u8 pad_52[0x6];
+    /* 0x58 */ f32 unk_58;
+    /* 0x5C */ f32 unk_5C;
+} SparkBurst2Vars;
+
 extern void moby_set_state(void *, int, int);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void spark_burst_draw_glows(void *);
@@ -24,35 +40,35 @@ extern int g_spark_burst_explosion_j SDATA(D_L04_001B13BC);
 void spark_l04_burst_update(Moby *moby)
 {
     float temporary[4];
-    unsigned char *vars = moby->pvars;
+    SparkBurst2Vars *vars = moby->pvars;
     switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         gfx_add_draw_callback_first(spark_burst_draw_glows, moby);
-        ApproachValue(vars + 0x4c, 1.0f, *(float *)(vars + 0x5c));
-        if (*(float *)(vars + 0x4c) >= 1.0f) {
+        ApproachValue(&vars->unk_4C, 1.0f, vars->unk_5C);
+        if (vars->unk_4C >= 1.0f) {
             moby_set_state(moby, 2, -1);
-            SpawnExplosion(vars + 0x20, 0, g_spark_burst_explosion_a, g_spark_burst_explosion_b, g_spark_burst_explosion_c, g_spark_burst_explosion_d, g_spark_burst_explosion_e, g_spark_burst_explosion_f, g_spark_burst_explosion_g, g_spark_burst_explosion_h, g_spark_burst_explosion_i, g_spark_burst_explosion_j, *(int *)(vars + 0x44), 20.0f);
+            SpawnExplosion(vars->unk_20, 0, g_spark_burst_explosion_a, g_spark_burst_explosion_b, g_spark_burst_explosion_c, g_spark_burst_explosion_d, g_spark_burst_explosion_e, g_spark_burst_explosion_f, g_spark_burst_explosion_g, g_spark_burst_explosion_h, g_spark_burst_explosion_i, g_spark_burst_explosion_j, vars->unk_44, 20.0f);
         }
         break;
     case 2:
-        if (!(*(float *)(vars + 0x58) < 1.0f)) {
-            *(unsigned short *)(*(unsigned char **)(vars + 0x48) + 0x34) = *(unsigned short *)(vars + 0x50);
-            set_moby_color(*(void **)(vars + 0x48), vars[0x54], vars[0x55], vars[0x56]);
+        if (!(vars->unk_58 < 1.0f)) {
+            *(unsigned short *)(((unsigned char *)vars->unk_48) + 0x34) = vars->unk_50;
+            set_moby_color(vars->unk_48, ((unsigned char *)vars)[0x54], ((unsigned char *)vars)[0x55], ((unsigned char *)vars)[0x56]);
             DeleteMoby(moby);
             return;
         }
         moby_apply_fade_color_to_linked(moby);
-        ApproachValue(vars + 0x58, 1.0f, g_spark_burst_fade_rate * 0.016666668f);
+        ApproachValue(&vars->unk_58, 1.0f, g_spark_burst_fade_rate * 0.016666668f);
         break;
     }
-    if (*(int *)(vars + 0x40))
-        moby_transform_point_and_rotation_by_parent(moby, *(void **)(vars + 0x40), vars, temporary, vars, temporary);
-    if (*(int *)(vars + 0x44)) {
-        unsigned char *other = *(unsigned char **)(vars + 0x48);
-        moby_transform_point_and_rotation_by_parent(other, *(void **)(vars + 0x44), other + 0x10, other + 0xf0, other + 0x10, other + 0xf0);
-        qcopy(vars + 0x20, other + 0x10);
+    if (vars->unk_40)
+        moby_transform_point_and_rotation_by_parent(moby, (void *)vars->unk_40, vars, temporary, vars, temporary);
+    if (vars->unk_44) {
+        unsigned char *other = vars->unk_48;
+        moby_transform_point_and_rotation_by_parent(other, (void *)vars->unk_44, other + 0x10, other + 0xf0, other + 0x10, other + 0xf0);
+        qcopy(vars->unk_20, other + 0x10);
     }
 }

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-extern char g_hero_state[];
+#include "structs/hero.h"
 extern void moby_transform_joint_point(void *, int, void *);
 extern void copy_matrix3x4(void *, void *);
 extern void mat_get_euler_angles(void *, void *);
@@ -14,15 +14,15 @@ typedef struct { char pad[0x48]; char *animations[1]; } AnimationTable_b0847;
 /* Plays the companion's carried-pose animation and keeps it attached to the hero's hand while the hero holds it, blending between animation frames. */
 void companion_update_carry_anim(void) {
     char matrix[64] __attribute__((aligned(16)));
-    char *hero = g_hero_state;
-    Moby *companion = *(char **)(hero + 0xC18);
+    Hero *hero = &g_hero;
+    Moby *companion = hero->own_moby;
     companion->shadow_range = 0;
-    if ((*(u16 *)(*(char **)(hero + 0x2290) + 0x34) ^ 1) & 1) {
-        moby_transform_joint_point(*(void **)(hero + 0x2290), 5, matrix);
+    if ((hero->moby->flags ^ 1) & 1) {
+        moby_transform_joint_point(hero->moby, 5, matrix);
         qcopy(companion->position, matrix + 0x30);
         copy_matrix3x4(companion->rot_rows, matrix);
         mat_get_euler_angles(matrix, companion->rot);
-        companion->flags &= 0xFFBE;
+        companion->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
         if (companion->next_seq != 0x7A) {
             char *buf = g_carry_anim_buffer;
             companion->frame = 1;
@@ -50,6 +50,6 @@ void companion_update_carry_anim(void) {
         }
         func_002A0F48(companion);
     } else {
-        companion->flags |= 0x41;
+        companion->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     }
 }

@@ -1,7 +1,6 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
-typedef unsigned char u8;
-typedef unsigned long u64;
 typedef int TI128 __attribute__((mode(TI)));
 typedef struct { u8 pad[0x70]; long f70, f78, f80, f88; } QuadPacket;
 extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
@@ -13,7 +12,6 @@ typedef struct {
     u64 primitive, texture, state, flags;
 } UiDrawPacket;
 extern float g_camera_eye_state[];
-extern float g_hero_state_block[];
 extern UiVector g_billboard_quad_corners[];
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -38,7 +36,7 @@ void gfx_draw_billboard_quad_with_uv(UiVector *position, int alpha, float **uv,
     matrix[3].bits = position->bits;
     FastVecSub(&matrix[0], g_camera_eye_state, &matrix[3]);
     vec_scale_to_length(&matrix[0], &matrix[0], 1.0f);
-    FastVecCross(&matrix[1], &matrix[0], g_hero_state_block);
+    FastVecCross(&matrix[1], &matrix[0], (g_hero.gravity_dir));
     vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);
     FastVecCross(&matrix[2], &matrix[1], &matrix[0]);
     FastVecScale(&offset, &matrix[0], distance);

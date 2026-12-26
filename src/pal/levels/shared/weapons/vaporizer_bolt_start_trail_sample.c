@@ -1,5 +1,6 @@
 /* func_PAL_L00_003FA3D0, the PAL copy of func_L00_003F5F90: the same C, where the sample count is an int scaled to 50 Hz (flags in config/cflags.txt). */
 #include "common.h"
+#include "structs/hero.h"
 typedef int qword __attribute__((mode(TI)));
 typedef union { qword q; float f[4]; } Vec;
 
@@ -29,7 +30,6 @@ typedef struct {
     Source *source;     /* 0x68 */
 } Actor;
 
-extern int g_hero_current_state __attribute__((nosda));
 extern int g_hero_locked_flag MACRO_ADDR;
 extern int g_vaporizer_trail_sample_count __attribute__((sda));
 extern char *level_get_slot_body(int, int);
@@ -47,7 +47,7 @@ void vaporizer_bolt_start_trail_sample_pal(Actor *self)
     char *base;
 
     source = self->source;
-    if (g_hero_current_state == 0x1D) return;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) return;
     base = level_get_slot_body(0xC04, source->id);
     slots = (Slot *)(base + *level_get_slot_header(0xC04, source->id));
     vec_scale_to_length(&m, source, 1.0f);

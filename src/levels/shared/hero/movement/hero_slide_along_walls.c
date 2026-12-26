@@ -1,5 +1,5 @@
 #include "common.h"
-extern char g_hero_state[];
+#include "structs/hero.h"
 extern void hero_build_relative_point(void *, float, float, float, int);
 extern float cam_get_view_space_vector_length(void *);
 extern float vec_length_xy(void *);
@@ -22,7 +22,7 @@ void hero_slide_along_walls(int force) {
     float start[4], end[4], extended_start[4], extended_end[4];
     float reach, scale, zero, angle;
     int hit;
-    char *velocity = g_hero_state + 0xF0;
+    char *velocity = g_hero.motion.velocity;
     if (cam_get_view_space_vector_length(velocity) < 0.0016666668f) return;
     {
         char *hero = velocity - 0xF0;
@@ -42,11 +42,11 @@ void hero_slide_along_walls(int force) {
         hero_build_relative_point(start, zero, zero, reach, 1);
         hero_build_relative_point(extended_start, zero, zero, reach * 0.3f, 1);
     }
-    if (force != 0 || vec_length_xy(g_hero_state + 0xF0) < 0.01f) {
-        vec_scale_to_length(end, g_hero_state, scale);
-        vec_scale_to_length(extended_end, g_hero_state, scale * 1.4f);
+    if (force != 0 || vec_length_xy((char *)&g_hero + 0xF0) < 0.01f) {
+        vec_scale_to_length(end, &g_hero, scale);
+        vec_scale_to_length(extended_end, &g_hero, scale * 1.4f);
     } else {
-        cam_set_view_space_height(end, g_hero_state + 0xF0, 0);
+        cam_set_view_space_height(end, g_hero.motion.velocity, 0);
         vec_scale_to_length(end, end, scale);
         FastVecScale(extended_end, end, 1.4f);
     }
@@ -54,18 +54,18 @@ void hero_slide_along_walls(int force) {
     hit = -1;
     FastVecAdd(extended_end, extended_end, extended_start);
     {
-        char *hero = g_hero_state;
+        char *hero = &g_hero;
         if (CollLine(extended_start, extended_end, 2, *(void **)(hero + 0x2290), 0) && g_collision_l22_result.count > 0)
             hit = GetCollHitMaterial();
     }
     angle = 0;
     {
-        char *hero = g_hero_state;
+        char *hero = &g_hero;
         if (CollLine(start, end, 2, *(void **)(hero + 0x2290), 0) && g_collision_l22_result.count > 0)
             angle = cam_get_view_space_angle(g_collision_l22_result.normal);
     }
     if (angle >= 0.8726647f || hit == 8 || hit == 12) {
-        char *hero = g_hero_state;
+        char *hero = &g_hero;
         CollisionResult *contact = &g_collision_l22_result;
         float *normal = contact->normal;
         float dot;

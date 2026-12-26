@@ -2,6 +2,15 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct CollectibleMarkerVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ s32 unk_08;
+} CollectibleMarkerVars;
+
 typedef struct { u8 data[256]; } AttachObject;
 extern AttachObject *g_moby_l01_table __attribute__((sda));
 extern u8 *g_path_l01_table[] NOT_SDA;
@@ -29,8 +38,6 @@ extern f32 FastAddRotations(f32, f32);
 extern f32 FastSin(f32);
 extern s32 FloatToInt(f32);
 extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
-typedef struct { u8 pad[0x80]; f32 position[4]; u8 pad90[0x2AC]; u8 *object; s32 active; } PlayerECC;
-extern PlayerECC g_hero_state;
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
@@ -43,18 +50,18 @@ extern s32 cam_is_hero_in_trigger(void *);
    and plays sound 0x8A1 once. */
 void collectible_marker_update_pal(Moby *moby) {
     f32 position[4] __attribute__((aligned(16)));
-    u8 *vars = moby->pvars;
+    CollectibleMarkerVars *vars = moby->pvars;
     f32 distance;
     s32 shade;
     u16 moby_id;
     u32 color;
     if (!vars) return;
-    *(f32 *)(vars + 4) = FastAddRotations(*(f32 *)(vars + 4), 0.12566373f);
+    vars->unk_04 = FastAddRotations(vars->unk_04, 0.12566373f);
     if (moby->state == 0) {
         moby_transform_joint_to_world(moby, 0, position);
-        distance = vec_distance_xy(g_hero_state.position, position);
-        *(s32 *)(vars + 8) = 0;
-        if (g_hero_state.object == moby && g_hero_state.active && distance < 0.5f) {
+        distance = vec_distance_xy((&g_hero.motion), position);
+        vars->unk_08 = 0;
+        if (g_hero.ground_moby == moby && g_hero.grounded_frames && distance < 0.5f) {
             u16 object_id;
             object_id = (u16)moby->uid;
             if (object_id & 1) {
@@ -65,7 +72,7 @@ void collectible_marker_update_pal(Moby *moby) {
                     g_moby_nibble_table[((s16)object_id >> 1) + (g_current_map_index[0] << 10)] += 1;
             }
         }
-        if (moby->mission != 255) {
+        if (moby->mission != MISSION_NONE) {
             s32 nibble;
             moby_id = (u16)moby->uid;
             if (g_level_save_state_backup.collected[(s16)moby_id] != 0) goto activate;
@@ -77,15 +84,15 @@ activate:
                 if (*(s32 *)vars != -1) g_moby_l01_table[*(s32 *)vars].data[0xBC] = 1;
             }
         }
-        shade = FloatToInt((FastSin(*(f32 *)(vars + 4)) * 4.0f - 3.0f) * 128.0f);
+        shade = FloatToInt((FastSin(vars->unk_04) * 4.0f - 3.0f) * 128.0f);
         if (shade > 128) shade = 128;
         else if (shade < 32) shade = 32;
         color = (shade << 8) | 0x80000000;
         moby->glow_color = (shade << 16) | color | shade;
     } else {
-        if (!*(s32 *)(vars + 8)) {
+        if (!vars->unk_08) {
             snd_play_from_class_bank(0, 0, moby, 0x8A1);
-            *(s32 *)(vars + 8) = 1;
+            vars->unk_08 = 1;
         }
         moby->glow_color = 0x80208010;
     }

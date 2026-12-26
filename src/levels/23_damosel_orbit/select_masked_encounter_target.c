@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
 
 /* The level state fields the target picker reads. */
@@ -36,7 +37,6 @@ extern PickKeys g_path_end_masks[];
 
 extern float (*g_path_lists[])[4];
 
-extern char g_hero_position[];
 
 extern int mothership_collect_masked_path_indices(PickMoby *, u64, int *, int);
 
@@ -148,7 +148,7 @@ void SelectMaskedEncounterTarget(PickMoby *moby, u64 mask, int mode, int check) 
 
             if (check != 0)
                 ok = mothership_is_single_rejected_bit(*exit_masks[j]);
-            FastVecSub(ref_vec, (float *)g_hero_position, moby->pos);
+            FastVecSub(ref_vec, g_hero.motion.pos, moby->pos);
             FastVecSub(exit_vec, exit_points[j], moby->pos);
             d = FastVecDot(ref_vec, exit_vec);
             if ((best_score < d && ok == 0) || candidate_count == 1) {
@@ -170,7 +170,7 @@ void SelectMaskedEncounterTarget(PickMoby *moby, u64 mask, int mode, int check) 
 
                 if (check != 0)
                     ok = mothership_is_single_rejected_bit(*exit_masks[j]);
-                FastVecSub(ref_vec, (float *)g_hero_position, moby->pos);
+                FastVecSub(ref_vec, g_hero.motion.pos, moby->pos);
                 FastVecSub(exit_vec, exit_points[j], moby->pos);
                 d = FastVecDot(ref_vec, exit_vec);
                 if ((d < best_score && ok == 0) || candidate_count == 1) {

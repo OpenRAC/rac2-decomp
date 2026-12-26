@@ -82,7 +82,7 @@ void swaying_actor_update_pal(Moby *moby) {
         state->b48 = FloatToInt(15.0f);
         state->b4A = FloatToInt(12.0f);
         if (math_random_int_below(2) == 1)
-            moby->flags |= 0x8000;
+            moby->flags |= MOBY_MIRRORED;
         state->f4CC = 8.0f;
         state->f90 = 0.8f;
         state->b70 = 10;

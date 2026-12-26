@@ -97,7 +97,7 @@ void UpdatePrisonPulseEffect(Moby *self)
         }
         s->wb8=71; s->wbc=1.0f;
         s->wc0=0x80800000;
-        self->in_view=0; self->flags|=1;
+        self->in_view=0; self->flags|=MOBY_HIDDEN;
         s->sound=-1;
         moby_set_state(self,1,-1);
         break;

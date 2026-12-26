@@ -1,19 +1,27 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct PathIsVars {
+    /* 0x00 */ u8 pad_00[0x134];
+    /* 0x134 */ f32 unk_134;
+    /* 0x138 */ u8 pad_138[0x92];
+    /* 0x1CA */ s16 unk_1CA;
+} PathIsVars;
+
 extern unsigned int g_path_l09_table[];
 extern float vec_distance_xy(char *a, int b);
 
 /* Reports whether the index still names a reachable entry, or whether the frame moved close enough */
 int path_is_entry_reachable_pal(Moby *object, int index) {
-    char *frame = object->pvars;
+    PathIsVars *frame = object->pvars;
     int entry = path_check_entry_for_moby(object, index);
 
     if (entry == 0 && index != -1) {
-        int off = (*(short *)(frame + 0x1CA) << 4) + 0x10;
+        int off = (frame->unk_1CA << 4) + 0x10;
 
         if (vec_distance_xy(object->position, g_path_l09_table[index] + off) <
-            *(float *)(frame + 0x134))
+            frame->unk_134)
             entry = 1;
     }
     return entry;

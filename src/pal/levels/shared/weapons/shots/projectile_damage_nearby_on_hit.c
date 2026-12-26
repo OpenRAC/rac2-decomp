@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
 extern void vec_scale_to_length(void *, void *, float);
 extern int StartAttachedEffect_pal(int, int, int);
-extern int g_hero_moby;
 extern unsigned char g_item_slot_to_record[];
 extern unsigned char g_weapon_l00_table[];
 extern unsigned int g_area_hit_targets[];
@@ -42,7 +42,7 @@ void projectile_damage_nearby_on_hit_pal(Moby *moby, char *direction, char *posi
     damage.kind = 3;
     damage.kind2 = 2;
     damage.id = (u16)moby->oclass;
-    count = coll_process_hit(6.0f, (int)position, 1, g_hero_moby, (int)&damage);
+    count = coll_process_hit(6.0f, (int)position, 1, (int)g_hero.moby, (int)&damage);
     if (((Entry *)(g_weapon_l00_table + g_item_slot_to_record[0x19] * 224))->flag != 0) {
         targets = g_area_hit_targets;
         for (i = 0; i < count; i++)

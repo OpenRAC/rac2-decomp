@@ -1,5 +1,6 @@
 /* func_US2_003144C8, the USA v2.00 copy of func_003136D0: the same C, where rename func_0029B720 becomes func_US2_0029C510. */
 #include "common.h"
+#include "structs/hero.h"
 
 /*
  * func_US2_003144C8, the nanotech ball update (RAC1 nanotech_ball_update). It has a unit of its own
@@ -16,7 +17,6 @@
 /* Adapted from RAC1 nanotech_ball_update (OpenRAC/rac1-decomp, GPL-3.0). */
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) Vec;
 typedef struct Moby { char pad0[16]; Vec pos; unsigned char state; char pad21[15]; unsigned char update_dist; char pad31[3]; unsigned short flags; char pad36[0x32]; void *pvars; char pad6c[0x2c]; int collision; char pad9c[0x1c]; struct Moby *owner; unsigned char command; char padbd[3]; Vec rot_row0,rot_row1,rot_row2,rot; } Moby;
-typedef struct { char pad0[0x80]; struct { Vec pos; } motion; char pad90[0x14c]; short invulnerable_frames; char pad1de[0xe2]; Vec gravity_dir; char pad2d0[0x1fe4]; unsigned char vehicle_mode; char pad22b5[0x217]; struct { int hp; } health; } Hero;
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) V_2D9EA0;
 typedef struct { float x, y, z; } V3;
 typedef struct Part {
@@ -56,7 +56,6 @@ typedef struct D_2D9EA0 {
     char p70[0xC];
     int f7C;
 } D_2D9EA0;
-extern char g_hero_state[], g_hero_position[];
 extern Vec g_nanotech_ball_axes[], g_nanotech_ball_basis_vectors[];
 extern float D_001AF180_gp[] SDATA(D_001AF180);
 extern char g_camera_l00_position[];
@@ -205,22 +204,22 @@ void nanotech_ball_update_us2(Moby *moby) {
             }
         }
         {
-            Hero *hero = (Hero *)g_hero_state;
+            Hero *hero = &g_hero;
             int max_health = g_player_stats;
-            if (hero->vehicle_mode == 1) max_health = 4;
+            if (hero->vehicle_mode == HERO_AS_CLANK) max_health = 4;
             if (moby->state != 1 && g_nanotech_ball_moby != 0 && (D_2D9EA0 *)g_nanotech_ball_moby->pvars != 0 && hero->health.hp != 0
                 && (hero->health.hp + ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending < max_health || (g_cheat_flags[2] != 0 && hero->invulnerable_frames == 0))
                 && (vars->slots[0] || vars->slots[1] || vars->slots[2] || vars->slots[3] || vars->slots[4] || vars->slots[5] || vars->slots[6] || vars->slots[7])
-                && fast_vec_dist(&moby->pos, g_hero_position) < 10.0f
+                && fast_vec_dist(&moby->pos, g_hero.motion.pos) < 10.0f
                 && is_nanotech_ball_target_line_clear(moby)) {
                 int i;
                 moby->state = 3;
                 ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending++;
-                if (g_cheat_flags[2] != 0) *(short *)(g_hero_position + 0x15C) = 0x258;
+                if (g_cheat_flags[2] != 0) g_hero.invulnerable_frames = 0x258;
                 vars->h54 = g_nanotech_timer_init;
-                FastVecScale(&vec_d, g_hero_position + 0x240, -g_nanotech_hero_offset);
-                FastVecAdd(&vec_d, g_hero_position, &vec_d);
-                FastVecScale(&vec_a, g_hero_position + 0x240, -g_nanotech_hero_push);
+                FastVecScale(&vec_d, ((char *)&g_hero + 0x80) + 0x240, -g_nanotech_hero_offset);
+                FastVecAdd(&vec_d, g_hero.motion.pos, &vec_d);
+                FastVecScale(&vec_a, ((char *)&g_hero + 0x80) + 0x240, -g_nanotech_hero_push);
                 FastVecSub(&vec_c, &vec_d, &moby->pos);
                 gravity_offset_position(&moby->pos, &vec_c, &vec_c, 0.5f);
                 FastVecCross(&vec_e, &vec_c, &vec_a);
@@ -311,15 +310,15 @@ void nanotech_ball_update_us2(Moby *moby) {
     case 3:
         if (g_nanotech_ball_moby == moby) update_nanotech_ball_slot_offsets();
         if (vars->h56 != 0) {
-            FastVecScale(&moby->pos, g_hero_state + 0x2C0, -g_nanotech_hero_offset);
-            FastVecAdd(&moby->pos, g_hero_state + 0x80, &moby->pos);
+            FastVecScale(&moby->pos, g_hero.gravity_dir, -g_nanotech_hero_offset);
+            FastVecAdd(&moby->pos, g_hero.motion.pos, &moby->pos);
             moby->rot.w = 0.523598849773407f;
             if (EmitFourTimedParticlePairs(moby) != 0 && math_random_int_below(5) == 0) part_spawn_sparkles(moby);
         }
         {
-            Hero *hero = (Hero *)g_hero_state;
+            Hero *hero = &g_hero;
             int max_health = g_player_stats;
-            if (hero->vehicle_mode == 1) max_health = 4;
+            if (hero->vehicle_mode == HERO_AS_CLANK) max_health = 4;
             if (hero->health.hp == max_health && hero->invulnerable_frames != 0 && g_cheat_flags[2] != 0) {
                 int random_value = g_nanotech_random_value;
                 if (vars->h54 < random_value) {
@@ -341,8 +340,8 @@ void nanotech_ball_update_us2(Moby *moby) {
             else DeleteMoby(moby);
         } else {
             int i;
-            FastVecScale(&vec_c, g_hero_state + 0x2C0, -g_nanotech_hero_offset);
-            FastVecAdd(&vec_c, g_hero_state + 0x80, &vec_c);
+            FastVecScale(&vec_c, g_hero.gravity_dir, -g_nanotech_hero_offset);
+            FastVecAdd(&vec_c, g_hero.motion.pos, &vec_c);
             for (i = 0; i < 8; i++) {
                 Part *part = vars->slots[i];
                 Ext *ext;
@@ -350,10 +349,10 @@ void nanotech_ball_update_us2(Moby *moby) {
                 ext = (Ext *)(part + 1);
                 if (FastDecTimer(&ext->h1E)) {
                     if (vars->h56 == 0) {
-                        Hero *hero = (Hero *)g_hero_state;
+                        Hero *hero = &g_hero;
                         int max_health = g_player_stats;
                         int old_health = 0;
-                        if (hero->vehicle_mode == 1) max_health = 4;
+                        if (hero->vehicle_mode == HERO_AS_CLANK) max_health = 4;
                         old_health = hero->health.hp;
                         if (hero->health.hp != 0) {
                             int amount = 1;
@@ -365,7 +364,7 @@ void nanotech_ball_update_us2(Moby *moby) {
                                 int new_health = hero->health.hp + amount;
                                 hero->health.hp = (max_health < new_health) ? max_health : new_health;
                             }
-                            if (old_health != ((Hero *)g_hero_state)->health.hp) level_forward_value_b_us2(0x168);
+                            if (old_health != g_hero.health.hp) level_forward_value_b_us2(0x168);
                         }
                         {
                             D_2D9EA0 *ball_vars = (D_2D9EA0 *)g_nanotech_ball_moby->pvars;

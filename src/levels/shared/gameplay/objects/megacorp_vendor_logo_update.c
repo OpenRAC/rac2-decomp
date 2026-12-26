@@ -1,5 +1,36 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MegacorpVendorVars {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ f32 unk_40;
+} MegacorpVendorVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct FlashingRingVars {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 pad_08[0x4];
+    /* 0x0C */ s32 timer_0C;
+    /* 0x10 */ s32 timer_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x38];
+    /* 0x50 */ s32 unk_50;
+} FlashingRingVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpiderbotGloveVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 normal[4];
+    /* 0x20 */ s32 timer;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+} SpiderbotGloveVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -17,21 +48,21 @@ extern float math_random_angle(void);
 /* Updates the Megacorp Vendor Logo: it spins and turns its inner part the opposite way. */
 void megacorp_vendor_logo_update(Moby *moby)
 {
-    char *moby_vars = moby->pvars;
+    MegacorpVendorVars *moby_vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
         moby->state = 1;
         moby->metal_dist = 0x20;
-        *(float *)(moby_vars + 0x40) = math_random_angle();
+        moby_vars->unk_40 = math_random_angle();
         AttachManipulator(moby, 1, moby_vars);
         break;
     case 1: {
         float spin_step = g_vendor_logo_spin_speed * 0.000290888245f;
 
         moby->rot[2] = FastAddRotations(moby->rot[2], spin_step);
-        *(float *)(moby_vars + 0x40) = FastAddRotations(*(float *)(moby_vars + 0x40), spin_step * -2.0f);
-        build_axis_rotation_quaternion(moby_vars + 0x10, 2, *(float *)(moby_vars + 0x40));
+        moby_vars->unk_40 = FastAddRotations(moby_vars->unk_40, spin_step * -2.0f);
+        build_axis_rotation_quaternion((char *)moby_vars + 0x10, 2, moby_vars->unk_40);
         break;
     }
     }
@@ -186,7 +217,6 @@ void part_spawn_sparkle_drift(Moby *moby)
 }
 
 /* Same body as func_L01_00417090, with this function's own callees. */
-extern float g_ground_height __attribute__((nosda));
 
 extern float g_ground_sparkle_drift_a_min __attribute__((sda));
 extern float g_ground_sparkle_drift_a_max __attribute__((sda));
@@ -208,7 +238,7 @@ void part_spawn_sparkle_trail_above_ground(Moby *moby)
         FastVecScale(&spark_pos, moby, 0.0009765625f);
     } else {
         moby_transform_joint_to_world(moby, 0, &spark_pos);
-        if (((float *)&spark_pos)[2] < g_ground_height) return;
+        if (((float *)&spark_pos)[2] < g_hero.motion.body_center[2]) return;
     }
     i = 2;
     vec_random_direction(&drift_a, g_ground_sparkle_drift_a_min * 0.016666668f, g_ground_sparkle_drift_a_max * 0.016666668f);
@@ -315,7 +345,7 @@ extern const int g_flashing_ring_color_b __attribute__((sda));
 /* Updates a ring moby: it lifts out of the ground, flashes between two colors while active, then resets. */
 void flashing_ring_update(Moby *moby)
 {
-    char *moby_vars;
+    FlashingRingVars *moby_vars;
 
     moby_vars = moby->pvars;
     moby_release_and_reset_impact_slot(moby);
@@ -323,11 +353,11 @@ void flashing_ring_update(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->position[2] = moby->position[2] + 1.0f;
-        *(float *)(moby_vars + 0x14) = moby->rot[0];
+        moby_vars->unk_14 = moby->rot[0];
         moby->state = 1;
         if (moby->next_seq != 0)
             anim_start_blended(moby, 0, 0, 0xC);
-        *(int *)(moby_vars + 0x50) = 0;
+        moby_vars->unk_50 = 0;
         moby->flags |= 0x1000;
         break;
     case 1:
@@ -339,26 +369,26 @@ void flashing_ring_update(Moby *moby)
             break;
         moby->flags &= 0xEFFF;
         anim_start_immediate(moby, 1, 0);
-        if (*(int *)(moby_vars + 0x0) != 0) {
-            *(int *)(moby_vars + 0x10) = 10;
+        if (moby_vars->unk_00 != 0) {
+            moby_vars->timer_10 = 10;
             moby->state = 2;
-            *(int *)(moby_vars + 0xC) = *(int *)(moby_vars + 0x4);
+            moby_vars->timer_0C = moby_vars->unk_04;
         } else {
             moby->state = 2;
             moby->glow_color = g_flashing_ring_color_b;
-            *(int *)(moby_vars + 0xC) = 0;
+            moby_vars->timer_0C = 0;
         }
         break;
     case 2:
-        if (*(int *)(moby_vars + 0x0) != 0) {
-            if (fast_dec_word_timer(moby_vars + 0x10) != 0) {
+        if (moby_vars->unk_00 != 0) {
+            if (fast_dec_word_timer((char *)moby_vars + 0x10) != 0) {
                 if (moby->glow_color == g_flashing_ring_color_a)
                     moby->glow_color = g_flashing_ring_color_b;
                 else
                     moby->glow_color = g_flashing_ring_color_a;
-                *(int *)(moby_vars + 0x10) = 10;
+                moby_vars->timer_10 = 10;
             }
-            if (fast_dec_word_timer(moby_vars + 0xC) != 0)
+            if (fast_dec_word_timer((char *)moby_vars + 0xC) != 0)
                 moby->unk_BC = 0;
         }
         if ((moby->anim_flags & 2) != 0) {
@@ -379,12 +409,10 @@ void flashing_ring_update(Moby *moby)
 
 extern float FastAddRotations(float, float);
 extern void FastVecAdd(void *, void *, void *);
-extern char g_hero_state[];
 
 
 
 extern int fast_dec_word_timer(char *);
-extern char g_hero_state[];
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, char **, int *, float);
 extern int weapon_get_group(int);
@@ -410,85 +438,85 @@ void spiderbot_glove_update(Moby *moby) {
     float *sweep;
     char *hit;
     int aux;
-    char *moby_vars = moby->pvars;
+    SpiderbotGloveVars *moby_vars = moby->pvars;
     int result, state, ready;
     float height;
 
     {
-        char *hero = g_hero_state;
+        Hero *hero = &g_hero;
 
-        if (*(int *)(hero + 0x1244) == 3)
+        if (hero->items[0].state == HERO_ITEM_RELEASED)
             g_spiderbot_glove_target = 0;
         moby_transform_joint_to_world(moby, 0, pos);
-        *(int *)(moby_vars + 0x2C) = 0;
+        moby_vars->unk_2C = 0;
         sweep = sweep_storage;
-        height = (*(int *)(hero + 0x2294) == 29) ? 11.0f : 4.5f;
+        height = (hero->state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
         CalculateAimedLaunchVelocity(sweep, pos, 0, 0, 1.6f, height, 0.13333334028720856f, 0.003055555745959282f);
     }
-    *(int *)(moby_vars + 0x24) = coll_trace_projectile_to_impact(pos, sweep, moby_vars, moby_vars + 0x10, moby, &hit, &aux, 0.003055555745959282f);
+    moby_vars->unk_24 = coll_trace_projectile_to_impact(pos, sweep, moby_vars, moby_vars->normal, moby, &hit, &aux, 0.003055555745959282f);
     result = weapon_get_group(aux);
     if (g_hero_l01_control_mode || g_hero_aux_mode != -2)
-        *(int *)(moby_vars + 0x2C) = 1;
-    if (g_hero_input_lock_alt && *(float *)(moby_vars + 8) < 462.42999267578125f)
-        *(int *)(moby_vars + 0x2C) = 1;
-    if (result || !*(int *)(moby_vars + 0x24) || !*(int *)(moby_vars + 0x28))
+        moby_vars->unk_2C = 1;
+    if (g_hero_input_lock_alt && moby_vars->unk_08 < 462.42999267578125f)
+        moby_vars->unk_2C = 1;
+    if (result || !moby_vars->unk_24 || !moby_vars->unk_28)
         goto blocked;
     {
-        char *hero = g_hero_state;
+        Hero *hero = &g_hero;
 
-        state = *(int *)(hero + 0x2294);
+        state = hero->state.current;
         if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6 ||
             state == 116 || state == 129)
             goto blocked;
-        if (*(char **)(hero + 0x33C) && (*(short *)(*(char **)(hero + 0x33C) + 0xAA) == MOBY_CLASS_TAXI ||
-                                      *(short *)(*(char **)(hero + 0x33C) + 0xAA) == 0xB21 /* moby class 2849 */))
+        if (hero->ground_moby && (hero->ground_moby->oclass == MOBY_CLASS_TAXI ||
+                                      hero->ground_moby->oclass == 0xB21 /* moby class 2849 */))
             goto blocked;
         if (hit && (*(short *)(hit + 0xAA) == 0xB21 /* moby class 2849 */ || *(short *)(hit + 0xAA) == 0xB5B /* moby class 2907 */))
             goto blocked;
     }
     moby_get_facing_direction(moby_vars, normal);
-    if (!(FastVecDot(moby_vars + 0x10, normal) < 0.75f))
+    if (!(FastVecDot(moby_vars->normal, normal) < 0.75f))
         goto timer;
 blocked:
-    *(int *)(moby_vars + 0x2C) = 1;
+    moby_vars->unk_2C = 1;
 timer:
     {
-        char *hero = g_hero_state;
+        Hero *hero = &g_hero;
 
         ready = 1;
-        if (*(int *)(hero + 0x2294) == 29) {
-            if (!fast_dec_word_timer(hero + 0x2534))
+        if (hero->state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+            if (!fast_dec_word_timer(&hero->weapon_cooldown))
                 ready = 0;
         } else
-            *(int *)(hero + 0x2534) = 40;
+            hero->weapon_cooldown = 40;
     }
     switch (moby->state) {
     case 0:
         g_spiderbot_glove_target = moby;
         moby->state = 1;
-        *(int *)(moby_vars + 0x28) = 1;
-        *(int *)(moby_vars + 0x24) = 0;
+        moby_vars->unk_28 = 1;
+        moby_vars->unk_24 = 0;
         /* falls through */
     case 1: {
-        char *hero = g_hero_state;
+        Hero *hero = &g_hero;
 
-        if ((g_pad_held_flags & *(int *)(hero + 0x1230)) && !*(unsigned char *)(hero + 0x22BC) &&
-            !*(int *)(moby_vars + 0x2C) && ready) {
+        if ((g_pad_held_flags & hero->items[0].button_mask) && !hero->item_use_locked &&
+            !moby_vars->unk_2C && ready) {
             if (weapon_spend_ammo(-1, 1)) {
-                *(short *)(hero + 0x1E0) = 120;
+                hero->move_lock_timer = 120;
                 ForceClaimNotice(6, 0, 1);
-                *(short *)(hero + 0x1D2) = 0;
+                hero->item_select_unlock_timer = 0;
                 start_equipped_item_animation();
                 moby->state = 2;
-                *(int *)(moby_vars + 0x20) = 12;
-                *(int *)(moby_vars + 0x28) = 0;
+                moby_vars->timer = 12;
+                moby_vars->unk_28 = 0;
             } else
                 PlayMobySound(0, 0, moby);
         }
         break;
     }
     case 2:
-        if (fast_dec_word_timer(moby_vars + 0x20)) {
+        if (fast_dec_word_timer(&moby_vars->timer)) {
             char *effect_moby = spider_bot_spawn(pos, sweep);
 
             if (effect_moby)
@@ -496,11 +524,11 @@ timer:
             PlayMobySound(1, 0, moby);
             cancel_hero_item_animation();
             moby->state = 3;
-            *(int *)(moby_vars + 0x20) = 5;
+            moby_vars->timer = 5;
         }
         break;
     case 3:
-        if (fast_dec_word_timer(moby_vars + 0x20))
+        if (fast_dec_word_timer(&moby_vars->timer))
             moby->state = 1;
         break;
     }

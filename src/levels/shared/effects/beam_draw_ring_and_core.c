@@ -1,5 +1,22 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BeamDrawVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ s16 unk_08;
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ f32 angle_0C;
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 angle_28;
+    /* 0x2C */ f32 angle_2C;
+    /* 0x30 */ f32 unk_30[4];
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ f32 unk_44;
+} BeamDrawVars;
+
 typedef int VectorBits __attribute__((mode(TI)));
 typedef struct { u8 pad[0x70]; long f70, f78, f80, f88; } QuadPacket;
 typedef struct { float vertex[4][4]; unsigned int color[4]; float uv[4][2]; long registers[4]; } EffectQuad;
@@ -36,16 +53,16 @@ void beam_draw_ring_and_core(Moby *moby)
     EffectQuad quad;
     float position[4], normal[4], view[4], radius[4], center[4], rotation[4];
     float spoke[4], side[4], up[4], horizontal[4], vertical[4], corner[4], temporary[4];
-    char *state = moby->pvars;
+    BeamDrawVars *state = moby->pvars;
     float alpha, scale;
     unsigned int color;
     int i;
-    qcopy(position, state + 0x10);
+    qcopy(position, state->unk_10);
     gravity_get_up_direction((char *)position, (char *)normal, 1);
     FastVecSub(view, g_camera_l00_position, position);
     vec_scale_to_length(view, view, 1.0f);
-    if (*(short *)(state + 8)) {
-        float ringAlpha = IntToFloat(*(short *)(state + 8)) * *(float *)(state + 0x20);
+    if (state->unk_08) {
+        float ringAlpha = IntToFloat(state->unk_08) * state->unk_20;
         gfx_init_quad_packet_state((QuadPacket *)&quad, 11, 1, 0x80);
         quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = (FloatToInt(ringAlpha * 255.0f) << 24) | 0x2040FF;
         quad.uv[0][0] = 0.5f; quad.uv[0][1] = 0.0f;
@@ -54,7 +71,7 @@ void beam_draw_ring_and_core(Moby *moby)
         quad.uv[3][0] = 1.0f; quad.uv[3][1] = 1.0f;
         FastVecScale(radius, normal, g_beam_ring_radius_scale);
         FastVecAdd(center, position, radius);
-        math_build_axis_angle_quat(rotation, view, *(float *)(state + 0xC));
+        math_build_axis_angle_quat(rotation, view, state->angle_0C);
         vec_rotate_by_quaternion(radius, radius, rotation);
         for (i = 0; i < 8; i++) {
             FastVecCross(spoke, view, radius);
@@ -72,12 +89,12 @@ void beam_draw_ring_and_core(Moby *moby)
             }
         }
     }
-    alpha = IntToFloat(*(short *)(state + 10)) * *(float *)(state + 0x24);
+    alpha = IntToFloat(state->unk_0A) * state->unk_24;
     {
-        float first = FastAddRotations(*(float *)(state + 0x28), g_beam_ring_first_angle_deg * 0.017453294f);
+        float first = FastAddRotations(state->angle_28, g_beam_ring_first_angle_deg * 0.017453294f);
         float secondStep = g_beam_ring_step_angle_deg * 0.017453294f;
-        *(float *)(state + 0x28) = first;
-        *(float *)(state + 0x2C) = FastAddRotations(*(float *)(state + 0x2C), secondStep);
+        state->angle_28 = first;
+        state->angle_2C = FastAddRotations(state->angle_2C, secondStep);
     }
     gfx_init_quad_packet_state((QuadPacket *)&quad, 0x38, 1, 0x80);
     quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = (FloatToInt(alpha * 20.0f) << 24) | 0x8080FF;
@@ -85,11 +102,11 @@ void beam_draw_ring_and_core(Moby *moby)
     quad.uv[1][0] = 0.0f; quad.uv[1][1] = 1.0f;
     quad.uv[2][0] = 1.0f; quad.uv[2][1] = 0.0f;
     quad.uv[3][0] = 1.0f; quad.uv[3][1] = 1.0f;
-    FastVecScale(radius, state + 0x30, alpha * -16.0f + 16.0f);
+    FastVecScale(radius, state->unk_30, alpha * -16.0f + 16.0f);
     FastVecAdd(center, position, radius);
     FastVecSub(rotation, g_camera_l00_position, center);
     vec_scale_to_length(rotation, rotation, 1.0f);
-    math_build_axis_angle_quat(spoke, rotation, *(float *)(state + 0x28));
+    math_build_axis_angle_quat(spoke, rotation, state->angle_28);
     FastVecCross(side, rotation, normal);
     FastVecCross(up, side, rotation);
     vec_rotate_by_quaternion(horizontal, up, spoke);
@@ -104,7 +121,7 @@ void beam_draw_ring_and_core(Moby *moby)
     FastVecAdd(quad.vertex[2], corner, vertical);
     FastVecSub(quad.vertex[3], corner, vertical);
     draw_world_quad(&quad, 0, 0);
-    math_build_axis_angle_quat(spoke, rotation, *(float *)(state + 0x2C));
+    math_build_axis_angle_quat(spoke, rotation, state->angle_2C);
     vec_rotate_by_quaternion(horizontal, up, spoke);
     FastVecScale(horizontal, horizontal, scale);
     FastVecCross(vertical, rotation, horizontal);
@@ -116,8 +133,8 @@ void beam_draw_ring_and_core(Moby *moby)
     FastVecAdd(quad.vertex[2], corner, vertical);
     FastVecSub(quad.vertex[3], corner, vertical);
     draw_world_quad(&quad, 0, 0);
-    if (*(int *)(state + 0x40)) {
-        alpha = IntToFloat(*(int *)(state + 0x40)) * *(float *)(state + 0x44);
+    if (state->unk_40) {
+        alpha = IntToFloat(state->unk_40) * state->unk_44;
         gfx_init_quad_packet_state((QuadPacket *)&quad, 11, 4, 0x80);
         quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = (FloatToInt(alpha * 255.0f) << 24) | 0x808080;
         FastVecScale(temporary, view, -0.1f);

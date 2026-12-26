@@ -3,6 +3,18 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BeamUpdateEndpointAndParticlesVars {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ f32 unk_40[4];
+    /* 0x50 */ void *unk_50;
+    /* 0x54 */ u8 pad_54[0x4];
+    /* 0x58 */ s32 timer;
+    /* 0x5C */ u8 pad_5C[0x4];
+    /* 0x60 */ f32 unk_60;
+    /* 0x64 */ f32 unk_64;
+} BeamUpdateEndpointAndParticlesVars;
+
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 typedef struct { Vector direction; u8 *source; u32 mask; u8 kind,enabled; u16 type; float strength; int mode; } ImpactInfo;
@@ -36,37 +48,37 @@ void beam_update_endpoint_and_particles_pal(Moby *object)
 {
     BeamQuery query;
     ImpactInfo impact;
-    u8 *state=object->pvars;
+    BeamUpdateEndpointAndParticlesVars *state=object->pvars;
 
     qcopy(&query.previous,object->position);
     gravity_get_up_direction(object->position,&query.normal,1);
     qcopy(&query.start,object->position);
     if(object->state==0) {
-        FastVecAdd(object->position,object->position,state+0x40);
+        FastVecAdd(object->position,object->position,state->unk_40);
         query.impact.source=object;
         query.impact.mask=0x10000;
-        query.impact.strength=*(float *)(state+0x64);
+        query.impact.strength=state->unk_64;
         query.impact.mode=1;
-        qcopy(&query.impact.direction,state+0x40);
+        qcopy(&query.impact.direction,state->unk_40);
         vec_scale_to_length(&query.impact.direction,&query.impact.direction,1.0f);
         query.impact.direction.f[3]=5627.9248046875f;
         query.impact.kind=1;
         query.impact.enabled=1;
         query.impact.type=(u16)object->oclass;
-        if(CollLine(&query.start,object->position,0,object,0) && g_collision_l02_result.other!=*(u8 **)(state+0x50)) {
+        if(CollLine(&query.start,object->position,0,object,0) && g_collision_l02_result.other!=state->unk_50) {
             PlayMobySound(0,0,object);
             if(!g_collision_l02_result.other) part_spawn_impact_particles_pal(&g_collision_l02_result.position,5,0);
             else if(*(int *)(g_collision_l02_result.other+0x98)) part_spawn_impact_particles_pal(&g_collision_l02_result.position,10,1);
             part_spawn_spark_ring_burst_pal(object,&g_collision_l02_result.position);
-            part_init_effect_record((char *)&impact,(int)object,0x810001,*(float *)(state+0x64));
+            part_init_effect_record((char *)&impact,(int)object,0x810001,state->unk_64);
             impact.kind=2;impact.enabled=1;
-            impact.type=*(u16 *)(*(u8 **)(state+0x50)+0xAA);
+            impact.type=*(u16 *)(((u8 *)state->unk_50)+0xAA);
             coll_process_hit(&g_collision_l02_result.position,16,object,&impact,0.8f);
             DeleteMoby(object);
             return;
         }
     }
-    if(fast_dec_word_timer((int *)(state+0x58))) {
+    if(fast_dec_word_timer((int *)&state->timer)) {
         u8 *position=object->position;
         float size;
         int sign,left;
@@ -91,8 +103,8 @@ void beam_update_endpoint_and_particles_pal(Moby *object)
         DeleteMoby(object);
         return;
     }
-    if(*(int *)(state+0x58)<13) {
-        *(float *)(state+0x60)=IntToFloat(*(int *)(state+0x58))/IntToFloat(12);
+    if(state->timer<13) {
+        state->unk_60=IntToFloat(state->timer)/IntToFloat(12);
         if(func_001163B0()%3==0) {
             int sign;
             float size;

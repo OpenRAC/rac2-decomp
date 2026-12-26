@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/homing_shot.h"
 typedef int QuadWord __attribute__((mode(TI)));
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
@@ -46,7 +47,8 @@ void homing_l04_shot_update(Moby *moby)
     TurnRecord turn = *(TurnRecord *)g_homing_turn_record;
     SweepProbe probe;
     float delta[4], spark_dir[4], spark[4], velocity[4];
-    unsigned char *vars = moby->pvars, *particle;
+    HomingShotVars *vars = moby->pvars;
+    unsigned char *particle;
     int i, trail_index, shot_age;
     unsigned char **trail;
     float scale, length;
@@ -58,7 +60,7 @@ void homing_l04_shot_update(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    probe.owner = *(void **)(vars + 0x18);
+    probe.owner = vars->unk_18;
     probe.flags = 0x30000;
     probe.radius = 13;
     probe.active = 1;
@@ -69,14 +71,14 @@ void homing_l04_shot_update(Moby *moby)
     probe.mode = 1;
     probe.enabled = 1;
     probe.kind = (u16)moby->oclass;
-    if (fast_dec_word_timer(vars + 0x10)) {
+    if (fast_dec_word_timer(&vars->timer_10)) {
         moby_destroy_effects_with_burst(moby, 0);
         DeleteMoby(moby);
         return;
     }
-    if (CollLine(prev_pos, moby->position, 0, *(void **)(vars + 0x18), &probe)) {
+    if (CollLine(prev_pos, moby->position, 0, vars->unk_18, &probe)) {
         if (!GetCollHitMaterial()) {
-            if (*(int *)(vars + 0x10) >= 4) *(int *)(vars + 0x10) = 3;
+            if (vars->timer_10 >= 4) vars->timer_10 = 3;
         } else {
             qcopy(moby->position, g_spark_origin_quad);
             for (i = 4; i >= 0; i--) {
@@ -97,16 +99,16 @@ void homing_l04_shot_update(Moby *moby)
         }
     }
     moby->rot[1] = FastAddRotations(moby->rot[1], ((float *)&turn)[1]);
-    shot_age = *(int *)(vars + 0x14) - *(int *)(vars + 0x10);
+    shot_age = vars->shot_age - vars->timer_10;
     if (shot_age < 13) scale = (IntToFloat(shot_age) / IntToFloat(13)) * 0.15f;
     else scale = 0.15f;
     FastVecSub(delta, prev_pos, moby->position);
     vec_scale_to_length((char *)delta, (char *)delta, scale);
     qcopy(spark_dir, moby->position);
-    { unsigned char *head = *(unsigned char **)(vars + 0x1C);
+    { unsigned char *head = vars->target;
       if (head) qcopy(head + 0x10, spark_dir); }
     for (trail_index = 0; trail_index < 16; trail_index++) {
-        particle = ((unsigned char **)(vars + 0x20))[trail_index];
+        particle = ((unsigned char **)vars->unk_20)[trail_index];
         if (particle) {
             FastVecAdd(particle + 0x10, spark_dir, delta);
             qcopy(spark_dir, (particle + 0x10));

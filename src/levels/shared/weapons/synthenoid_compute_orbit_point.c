@@ -1,10 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int OrbitQuad __attribute__((mode(TI)));
 typedef union { OrbitQuad q; float v[4]; } OrbitVector;
 
-extern char g_hero_state[] __attribute__((nosda));
 extern float IntToFloat(int value);
 extern float FastCos(float angle);
 extern float FastSin(float angle);
@@ -17,22 +17,22 @@ void synthenoid_compute_orbit_point(void *unused, char *vars)
     OrbitVector offset;
     float scale = 1.2f;
     float angle = IntToFloat(*(int *)(vars + 0x38));
-    char *hero;
+    Hero *hero;
     char *axis0, *axis1, *axis2;
     float wave;
     wave = IntToFloat(3);
     wave = 3.1415927f / wave;
     angle *= wave;
-    hero = g_hero_state;
-    axis0 = *(char **)(hero + 0x2290) + 0xd0;
+    hero = &g_hero;
+    axis0 = hero->moby->rot_rows[1];
     wave = FastCos(angle);
     vec_scale_to_length(&offset, axis0, wave * scale);
-    FastVecAdd(vars, &offset, hero + 0x80);
-    axis1 = *(char **)(hero + 0x2290) + 0xe0;
+    FastVecAdd(vars, &offset, hero->motion.pos);
+    axis1 = hero->moby->rot_rows[2];
     wave = FastSin(angle);
     vec_scale_to_length(&offset, axis1, wave * scale + 2.2f);
     FastVecAdd(vars, vars, &offset);
-    axis2 = *(char **)(hero + 0x2290) + 0xc0;
+    axis2 = hero->moby->rot_rows;
     wave = FastSin(angle);
     vec_scale_to_length(&offset, axis2, wave + wave);
     FastVecAdd(vars, vars, &offset);

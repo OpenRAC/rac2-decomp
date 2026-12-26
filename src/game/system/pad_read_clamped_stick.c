@@ -24,22 +24,22 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern void vec_clear_128(f32 *v);
 extern f32 FastVecLength(f32 *v);
-extern s8 g_hero_state[];
 extern f32 g_stick_length;
 
 /* Reads the stick input stored in the hero data, limits each axis to the range -1 to 1, saves it in the object and stores the stick length. */
 void pad_read_clamped_stick(Moby *moby) {
-    s8 *hero_data;
+    Hero *hero_data;
     s8 *vars;
     f32 stick_vec[2];
 
     vars = moby->pvars;
-    hero_data = g_hero_state;
-    (*(f32 *)((s8 *)(vars) + (0x54))) = -(*(f32 *)((s8 *)(hero_data) + (0x1FB0)));
-    (*(f32 *)((s8 *)(vars) + (0x50))) = -(*(f32 *)((s8 *)(hero_data) + (0x1FB4)));
+    hero_data = &g_hero;
+    (*(f32 *)((s8 *)(vars) + (0x54))) = -(*(f32 *)((char *)hero_data + (0x1FB0)));
+    (*(f32 *)((s8 *)(vars) + (0x50))) = -(*(f32 *)((char *)hero_data + (0x1FB4)));
     if ((*(f32 *)((s8 *)(vars) + (0x54))) > 1.0f) {
         (*(f32 *)((s8 *)(vars) + (0x54))) = 1.0f;
     } else if ((*(f32 *)((s8 *)(vars) + (0x54))) < -1.0f) {

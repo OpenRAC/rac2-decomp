@@ -2,6 +2,15 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DroneKillWithEffectsVars {
+    /* 0x00 */ u8 pad_00[0x221];
+    /* 0x221 */ u8 unk_221;
+    /* 0x222 */ u8 pad_222[0x3F];
+    /* 0x261 */ u8 unk_261;
+} DroneKillWithEffectsVars;
+
 extern int PlayMobySound(int, int, char *);
 extern float math_random_float_range(float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -24,7 +33,7 @@ extern void moby_detach_manipulator(char *list, char *node);
 /* Spawns the object's jitter effect while its flag byte is set, then retires the state. */
 void drone_kill_with_effects_pal(Moby *obj)
 {
-    char *state;
+    DroneKillWithEffectsVars *state;
     unsigned short flags;
     float v[3];
 
@@ -52,9 +61,9 @@ void drone_kill_with_effects_pal(Moby *obj)
     obj->collision = 0;
     obj->flags = (flags & 0xEFFF) | 0x47;
 
-    if (*(unsigned char *)(state + 0x221))
-        moby_detach_manipulator(obj, state + 0x220);
-    if (*(unsigned char *)(state + 0x261))
-        moby_detach_manipulator(obj, state + 0x260);
+    if (state->unk_221)
+        moby_detach_manipulator(obj, (char *)state + 0x220);
+    if (state->unk_261)
+        moby_detach_manipulator(obj, (char *)state + 0x260);
 }
 

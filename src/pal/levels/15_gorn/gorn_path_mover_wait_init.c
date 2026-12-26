@@ -4,18 +4,27 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GornPathMoverWaitInitVars {
+    /* 0x00 */ u8 pad_00[0x180];
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ u8 pad_184[0xEC];
+    /* 0x270 */ s32 unk_270;
+    /* 0x274 */ s32 unk_274;
+} GornPathMoverWaitInitVars;
+
 /* func_L15_00435E80 is in L15_00435E80.c. */
 
 /* Puts a path-mover object into its waiting state: sets its timers, speed and flags. */
 void gorn_path_mover_wait_init_pal(Moby *moby) {
-    char *vars = moby->pvars;
+    GornPathMoverWaitInitVars *vars = moby->pvars;
 
-    *(int *)(vars + 0x270) = 1;
-    *(int *)(vars + 0x274) = 0x190;
+    vars->unk_270 = 1;
+    vars->unk_274 = 0x190;
     moby->alpha = 0x20;
     moby->state = 2;
     moby->flags |= 8;
-    *(float *)(vars + 0x180) = 450.0f;
+    vars->unk_180 = 450.0f;
     moby->collision = 0;
 }
 
@@ -136,7 +145,7 @@ void gorn_path_mover_init_pal(char *object) {
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     moby->scale = 0.20000000298023224f;
     *(float *)(vars + 0x278) = 12.0f;
     *(int *)(vars + 0x26C) = 0;

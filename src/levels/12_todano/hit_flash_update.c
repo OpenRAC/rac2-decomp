@@ -27,7 +27,7 @@ void hit_l12_flash_update(Moby *self) {
             func_3248E0(self, 2, -1);
             func_00364DF8(0, 0, self);
         }
-        self->hit_slot = 0xFF;
+        self->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         func_333240(self, &ref_L12_00420838_02, &ref_L12_00420838_01, &ref_L12_00420838_00, 0xFFFF, 0, ref_L12_00420838_03, 0,

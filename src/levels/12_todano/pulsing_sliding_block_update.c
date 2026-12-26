@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -10,7 +11,6 @@ extern int flag_is_third_pending_set(char *);
 extern int PlayMobySound(int, int, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern char *g_platform_actor_ref[3] __attribute__((sda));
 typedef struct { unsigned short value; } Flag;
 extern Flag g_tether_flag_state NOT_SDA;
 extern float g_block_max_position __attribute__((sda));
@@ -44,7 +44,7 @@ void pulsing_sliding_block_update(Moby *actor) {
         brightness = FloatToInt((FastSin(vars->angle) * 4.0f - 3.0f) * 208.0f);
         if (brightness > 208) brightness = 208;
         else if (brightness < 80) brightness = 80;
-        if (g_platform_actor_ref[0] != 0 && *(short *)(g_platform_actor_ref[0] + 0xAA) == 0xA61 /* moby class 2657 */ && brightness >= 101) {
+        if (g_hero.ground_moby != 0 && g_hero.ground_moby->oclass == 0xA61 /* moby class 2657 */ && brightness >= 101) {
             part_spawn_object_following_effect(&offset_vec, actor, 0x20000012, 315000.0f, -1, 0, 0.0f, 15, 0, -1);
             part_spawn_object_following_effect(&offset_vec, actor, 0x20000012, 315000.0f, -1, 1, 0.0f, 15, 0, -1);
         }

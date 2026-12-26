@@ -43,7 +43,7 @@ char *projectile_spawn_with_target(char *pos, char *vec, int a2, char *target, i
         *(char **)(vars + 0x20) = target;
         *(int *)(vars + 0x14) = 0;
         *(float *)(vars + 0x1C) = one / travel_frames;
-        projectile->flags = projectile->flags | 0x100;
+        projectile->flags = projectile->flags | MOBY_OWN_MATRIX;
         qcopy(projectile->position, pos);
         vec_scale_to_length(vars, vec, frame_time);
         vec_scale_to_length(projectile->rot_rows, vars, one);
@@ -81,7 +81,7 @@ char *projectile_l05_spawn(char *pos, char *vec, int a2, char *target, int flag)
         *(char **)(vars + 0x20) = target;
         *(int *)(vars + 0x14) = 0;
         *(float *)(vars + 0x1C) = one / travel_frames;
-        projectile->flags = projectile->flags | 0x100;
+        projectile->flags = projectile->flags | MOBY_OWN_MATRIX;
         qcopy(projectile->position, pos);
         vec_scale_to_length(vars, vec, frame_time);
         vec_scale_to_length(projectile->rot_rows, vars, one);

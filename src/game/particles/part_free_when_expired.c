@@ -2,6 +2,7 @@
 #include "structs/particle.h"
 #include "names.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "structs/particles/attached_spark_emitter.h"
 #include "structs/particles/burst_effect.h"
 #include "structs/particles/burst_ember.h"
@@ -34,7 +35,7 @@ typedef struct {
     /* 0x330 */ f32 water_z; /* the surface of the water the hero is in */
     u8 unk_334[0x1F5C];
     /* 0x2290 */ Moby *moby;
-} HeroState;
+} HeroStateView;
 
 /* A hit as its sender describes it, for CollLine and coll_process_hit. */
 typedef struct {
@@ -162,11 +163,6 @@ void *part_spawn_ripple(void *position, float size, void *surface_z, float size_
 extern int g_game_time[] __attribute__((sda));
 extern char *g_particle_pool_base[] __attribute__((sda));
 extern void *g_particle_drift_target MACRO_ADDR;
-extern HeroState g_hero_state;
-extern HeroState g_hero_state_basis_view; /* g_hero_state. KEPT: another linker name for it. */
-extern f32 g_hero_position[]; /* HeroState.position */
-extern f32 g_hero_up_vector[];
-extern f32 g_hero_target_point[];
 extern f32 g_camera_eye_state[];
 extern f32 g_camera_yaw[]; /* the yaw of the camera (assumed). KEPT: an array, for the order of a load. */
 extern f32 g_coll_hit_position[]; /* where CollLine hit */
@@ -276,10 +272,10 @@ void part_update_water_drop(Particle *particle)
         return;
     } else if (mode == DROP_RINGS_ON_HERO_WATER) {
         FastVecAdd(particle->position, particle->position, drop->velocity);
-        if (particle->position[2] < g_hero_state.water_z) {
+        if (particle->position[2] < g_hero.water_surface_z) {
             void *surface_z = g_particle_drift_target;
 
-            particle->position[2] = g_hero_state.water_z;
+            particle->position[2] = g_hero.water_surface_z;
             part_spawn_ripple(particle->position, 0.2f, surface_z, 5250.0f, -1);
             part_kill(particle);
             return;
@@ -659,7 +655,7 @@ void part_update_cloud(Particle *particle)
         }
         particle->position[3] = CARRIED_FROM_NOW;
     }
-    func_00282D30_12(up, g_hero_up_vector, cloud->up_speed);
+    func_00282D30_12(up, (g_hero.gravity_dir), cloud->up_speed);
     func_00282CC0_17(velocity, velocity, up);
     func_00282D30_12(velocity, velocity, cloud->velocity_scale);
     cloud->velocity[0] = velocity[0];
@@ -995,11 +991,11 @@ void part_update_burst_effect(Particle *particle)
             part_kill(particle);
         }
         {
-            f32 *hero_position = g_hero_position;
-            HeroState *hero;
+            f32 *hero_position = (&g_hero.motion);
+            HeroStateView *hero;
 
             if (vec_distance_xy(particle->position, hero_position) < 0.3f) {
-                hero = (HeroState *)((char *)hero_position - 0x80);
+                hero = (HeroStateView *)((char *)hero_position - 0x80);
                 if (hero->position[2] < particle->position[2] + 1.2f) {
                     FastVecSub(&place, hero_position, particle->position);
                     vec_scale_to_length(&place, &place, 1.0f);
@@ -1053,7 +1049,7 @@ Particle *part_spawn_fading(float size, void *position, int color, u8 spin, int 
 
         picture->follows_hero = follows_hero;
         if (follows_hero == 1) {
-            r1_func_001F9BF0(picture, position, g_hero_position);
+            r1_func_001F9BF0(picture, position, (&g_hero.motion));
         }
         qcopy(particle->position, position);
         particle->color = color;
@@ -1078,7 +1074,7 @@ void part_update_view_anchored(Particle *particle)
     TimedPicture *picture = (TimedPicture *)particle->data;
 
     if (picture->follows_hero == 1) {
-        FastVecAdd(particle->position, g_hero_position, picture);
+        FastVecAdd(particle->position, (&g_hero.motion), picture);
     }
     if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
@@ -1094,15 +1090,15 @@ void part_update_size_fade(Particle *particle)
     float left;
 
     if (glow->follows_hero == 1) {
-        HeroState *hero = &g_hero_state_basis_view;
+        Hero *hero = &g_hero;
 
-        particle->position[0] = hero->position[0] + glow->hero_offset[0];
-        particle->position[1] = hero->position[1] + glow->hero_offset[1];
-        particle->position[2] = hero->position[2] + glow->hero_offset[2];
+        particle->position[0] = hero->motion.pos[0] + glow->hero_offset[0];
+        particle->position[1] = hero->motion.pos[1] + glow->hero_offset[1];
+        particle->position[2] = hero->motion.pos[2] + glow->hero_offset[2];
         func_00282CC0_19(particle->position, particle->position, glow);
-        glow->hero_offset[0] = particle->position[0] - hero->position[0];
-        glow->hero_offset[1] = particle->position[1] - hero->position[1];
-        glow->hero_offset[2] = particle->position[2] - hero->position[2];
+        glow->hero_offset[0] = particle->position[0] - hero->motion.pos[0];
+        glow->hero_offset[1] = particle->position[1] - hero->motion.pos[1];
+        glow->hero_offset[2] = particle->position[2] - hero->motion.pos[2];
     } else {
         func_00282CC0_19(particle->position, particle->position, glow);
     }
@@ -1400,7 +1396,7 @@ void part_update_attracted(Particle *particle)
     if (g_game_time[0] & 1) {
         particle->spin++;
     }
-    distance = fast_vec_dist(particle->position, g_hero_target_point);
+    distance = fast_vec_dist(particle->position, (g_hero.motion.body_center));
     if ((distance < 5.0f) && (motion->target[2] > 0.0f)) {
         f32 *to_target = start_velocity;
 
@@ -1589,7 +1585,7 @@ void part_update_burst_ember(Particle *particle)
         }
         vec_clear_128(&info);
         {
-            HeroState *hero = &g_hero_state;
+            Hero *hero = &g_hero;
 
             info.source = hero->moby;
             info.flags = HIT_FROM_MOBY;
@@ -1890,7 +1886,6 @@ typedef struct {
     /* 0x0B */ s8 max_alpha;
 } FollowingGlow;
 
-#define MOBY_FLAG_2 2 /* Moby.flags: it is hidden (assumed) */
 
 /* Follows the target of a light, or one of its joints, a little towards the camera. The alpha fades towards its limit
    while the target is shown and out otherwise. When the target is missing or gone the light fades out and is freed. */
@@ -1917,7 +1912,7 @@ void part_update_moby_following_emitter(Particle *particle)
     }
     alpha = particle->color >> 24;
     max_alpha = glow->max_alpha;
-    if ((target->in_view != 0) && !(target->flags & MOBY_FLAG_2)) {
+    if ((target->in_view != 0) && !(target->flags & MOBY_NO_UPDATE)) {
         if (alpha < max_alpha) {
             alpha += 4;
             if (max_alpha < alpha) {

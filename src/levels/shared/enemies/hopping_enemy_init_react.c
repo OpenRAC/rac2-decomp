@@ -1,11 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-#define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
-#define H(p,o) (*(short *)((char *)(p)+(o)))
-#define U(p,o) (*(unsigned short *)((char *)(p)+(o)))
-#define W(p,o) (*(int *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
+#include "pvars/hopping_enemy.h"
 extern int g_robot_kill_counter[3] __attribute__((sda));
 extern int g_hero_l12_lock_flag __attribute__((sda));
 extern char *g_hopping_enemy_vertex_table[3] __attribute__((sda));
@@ -27,128 +22,73 @@ extern void hopping_enemy_alert_group(void *);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
 extern void gravity_get_up_direction(void *, void *, int);
 
-struct L12Private277 {
-    char pad0[0x28];
-    unsigned char f28;
-    char pad29[0x7];
-    float f30;
-    char pad34[0x14];
-    unsigned char f48;
-    char pad49[0x1];
-    unsigned char f4A;
-    char pad4B[0x15];
-    unsigned char f60;
-    char pad61[0x1F];
-    float f80;
-    float f84;
-    char pad88[0x4];
-    float f8C;
-    float f90;
-    char pad94[0x4];
-    int f98;
-    char pad9C[0x30];
-    int fCC;
-    char padD0[0x30];
-    float f100;
-    float f104;
-    float f108;
-    float f10C;
-    float f110;
-    char pad114[0x1C];
-    float f130;
-    float f134;
-    int f138;
-    int f13C;
-    char pad140[0x90];
-    float f1D0;
-    float f1D4;
-    char pad1D8[0x4];
-    float f1DC;
-    char pad1E0[0x2];
-    short f1E2;
-    short f1E4;
-    char pad1E6[0x2];
-    unsigned char f1E8;
-    unsigned char f1E9;
-    char pad1EA[0x46];
-    int f230;
-    int f234;
-    int f238;
-    char pad23C[0xF8];
-    short f334;
-    char pad336[0xE];
-    float f344;
-    float f348;
-    char pad34C[0xC];
-    short f358;
-};
 
 /* Sets up the hopping enemy on its first frame, then handles its hit reactions and its distance check to the hero. */
 void hopping_enemy_init_react(Moby *obj) {
-    struct L12Private277 *vars = obj->pvars;
+    HoppingEnemyVars *vars = obj->pvars;
     int hit_result;
 
-    if (!B(obj,0x20)) {
-        if (g_robot_kill_counter[0] == 2 && F(obj,0x18) > 400.0f) {
+    if (!obj->state) {
+        if (g_robot_kill_counter[0] == 2 && obj->position[2] > 400.0f) {
             if (!g_hero_l12_lock_flag) return;
             coll_get_ground_distance_below(obj->position,obj,obj->position);
-            vars->f358=1;
-            W(obj,0x9C)=3;
-            U(obj,0x34)|=0x100;
-            vars->f90=fast_vec_dist(obj->position,g_hopping_enemy_target_pos)-1.5f;
+            vars->on_sphere=1;
+            obj->ray_collision=3;
+            obj->flags|=0x100;
+            vars->reaction.min_height=fast_vec_dist(obj->position,g_hopping_enemy_target_pos)-1.5f;
         } else {
-            W(obj,0x9C)=12;
-            vars->f90=F(obj,0x18)-1.0f;
+            obj->ray_collision=12;
+            vars->reaction.min_height=obj->position[2]-1.0f;
         }
-        if (vars->f230==-1) { DeleteMoby(obj); return; }
-        { char *v=g_hopping_enemy_vertex_table[0]+vars->f230*0x30;
-        if (H(v,0x30)) {
-            vars->f238=W(P(v,0x3C),0);
-            vars->f13C=vars->f238;
-        } else vars->f238=-1; }
-        vars->f344=math_random_float_range(1.0f,1.3329999446868896f);
-        F(obj,0x2C)=F(P(obj,0x24),0x24)*vars->f344;
-        vars->f48=FloatToInt(15.0f);
-        vars->f4A=FloatToInt(6.4f);
-        vars->f60=11; vars->f98=3;
-        vars->f80=0.2f; vars->f84=0.2f; vars->f8C=0.4f;
-        if(vars->f230!=-1) {
-            char *v=g_hopping_enemy_vertex_table[0]+(vars->f230*0x30+0x20);
-            if(v && H(v,0x10)>0) vars->fCC=W(P(v,0x1C),0);
+        if (vars->area==-1) { DeleteMoby(obj); return; }
+        { char *v=g_hopping_enemy_vertex_table[0]+vars->area*0x30;
+        if (*(short *)((u8 *)v + 0x30)) {
+            vars->area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x3C) + 0);
+            vars->move.area_path=vars->area_path;
+        } else vars->area_path=-1; }
+        vars->size=math_random_float_range(1.0f,1.3329999446868896f);
+        obj->scale=obj->pclass->scale*vars->size;
+        vars->info.look_range=FloatToInt(15.0f);
+        vars->info.look_height=FloatToInt(6.4f);
+        vars->reaction.state=11; vars->reaction.behavior=3;
+        vars->reaction.radius=0.2f; vars->reaction.height=0.2f; vars->reaction.bounce=0.4f;
+        if(vars->area!=-1) {
+            char *v=g_hopping_enemy_vertex_table[0]+(vars->area*0x30+0x20);
+            if(v && *(short *)((u8 *)v + 0x10)>0) vars->reaction.area_path=*(int *)((u8 *)*(char **)((u8 *)v + 0x1C) + 0);
         }
-        vars->f28=3;
-        vars->f30=0.3330000042915344f;
-        vars->f134=0.05f;
-        vars->f104=vars->f344*0.2f;
-        vars->f100=vars->f344*0.3f;
-        vars->f10C=vars->f108=0.4f;
-        vars->f110=1.5707964897155762f;
-        vars->f130=0.523598849773407f;
-        vars->f138|=0x280;
+        vars->info.weight=3;
+        vars->info.aim_height=0.3330000042915344f;
+        vars->move.arrive_distance=0.05f;
+        vars->move.clearance=vars->size*0.2f;
+        vars->move.radius=vars->size*0.3f;
+        vars->move.max_step_down=vars->move.max_step_up=0.4f;
+        vars->move.max_slope=1.5707964897155762f;
+        vars->move.walk_angle=0.523598849773407f;
+        vars->move.flags|=0x280;
         { float angle=math_random_signed_float_range(18.0f,22.0f);
-        vars->f1E8=7; vars->f1E9=6; vars->f1E2=120; vars->f1E4=180;
-        vars->f1DC=angle*0.01745329424738884f;
-        vars->f1D4=3.0f; vars->f1D0=g_hopping_enemy_hop_rate*0.01666666753590107f; }
-        vars->f348=math_random_angle();
-        if(vars->f234) {
-            W(obj,0x98)=0; U(obj,0x34)=(U(obj,0x34)|0x41)&0xEFFF;
+        vars->move.walk_anim=7; vars->move.run_anim=6; vars->move.weave_min_frames=120; vars->move.weave_max_frames=180;
+        vars->move.weave_angle=angle*0.01745329424738884f;
+        vars->move.max_anim_speed=3.0f; vars->move.anim_base_speed=g_hopping_enemy_hop_rate*0.01666666753590107f; }
+        vars->phase=math_random_angle();
+        if(vars->stays_in_path) {
+            obj->collision=0; obj->flags=(obj->flags|0x41)&0xEFFF;
             moby_set_state(obj,13,4);
-            if(B(obj,0x43)!=10) anim_start_blended(obj,10,0,0);
+            if(obj->next_seq!=10) anim_start_blended(obj,10,0,0);
         } else {
-            moby_set_state(obj,1,0);
-            if(B(obj,0x43)) anim_start_blended(obj,0,0,0);
+            moby_set_state(obj,HOPPING_ENEMY_STANDS,HOPPING_ENEMY_IS_CALM);
+            if(obj->next_seq) anim_start_blended(obj,0,0,0);
         }
-        qcopy((char *)vars+0x300,obj->position);
+        qcopy(vars->home,obj->position);
     }
-    if(B(obj,0x31) && fast_vec_dist(obj->position,g_hero_prev_position)<24.0f) {
-        moby_update_ground_check(obj); B(obj,0x6F)=22;
+    if(obj->in_view && fast_vec_dist(obj->position,g_hero_prev_position)<24.0f) {
+        moby_update_ground_check(obj); obj->shadow_range=22;
     }
-    hit_result=moby_apply_damage_to_object(obj,(char *)vars+0x50,0);
+    hit_result=moby_apply_damage_to_object(obj,&vars->reaction,0);
     if(hit_result) {
         hopping_enemy_alert_group(obj);
-        if(hit_result>=4) moby_set_state(obj,12,-1);
+        if(hit_result>=4) moby_set_state(obj,HOPPING_ENEMY_EXPLODES,-1);
     }
-    if((unsigned)(B(obj,0x95)-3)>=2)
-        vars->f334=weapon_select_aim_target(obj,vars->f230,0,0,16.0f,0.0f);
-    if(vars->f358) gravity_get_up_direction(obj->position,(char *)vars+0x320,0);
+    if((unsigned)(obj->behavior-3)>=2)
+        vars->sees_hero=weapon_select_aim_target(obj,vars->area,0,0,16.0f,0.0f);
+    if(vars->on_sphere) gravity_get_up_direction(obj->position,vars->up,0);
 }

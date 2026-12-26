@@ -124,14 +124,11 @@ void racer_update_checkpoint_progress(void *racer, Record *record)
 }
 
 #include "common.h"
-#define I(p,o) (*(int *)((p)+(o)))
-#define F(p,o) (*(float *)((p)+(o)))
-#define P(p,o) (*(unsigned char **)((p)+(o)))
-#define H(p,o) (*(short *)((p)+(o)))
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef unsigned int AttackQuad __attribute__((mode(TI)));
 typedef struct { int v[5]; } AttackChoices;
 extern AttackChoices g_attack_choices;
-extern struct { unsigned char pad[0x80]; float position[4]; unsigned char pad90[0x2290-0x90]; unsigned char *hero; } g_hero_state;
 typedef struct {
  unsigned char pad0[0x260]; int triggerList;
  unsigned char pad264[0x10]; short elevated;
@@ -163,7 +160,6 @@ extern int math_random_int_range(int,int);
 extern int snd_play_from_class_bank(int,int,void *,int);
 extern void part_l04_spawn_burst(void *,void *,int,int);
 extern int fast_dec_word_timer(void *);
-extern void moby_transform_joint_to_world(void *,int,void *);
 extern void vec_build_spherical_offset(void *,float,float,float);
 extern void add_vectors(void *,void *,void *);
 extern unsigned char *SpawnHomingShot(void *,void *,void *,int);
@@ -173,33 +169,33 @@ extern int actuator_play_pattern(int);
 extern void * homing_rocket_spawn(void *,void *,void *,float,float,float,float,float);
 extern void * shield_dome_spawn(void *,void *);
 /* Lets the racer pick up item boxes and fire its chosen weapon: shots, homing rockets or a dome blast. */
-void racer_update_item_use(unsigned char *racer)
+void racer_update_item_use(Moby *racer)
 {
  AttackChoices choices;
  float origin[4],dir[4],delta[4],probe[4],temp[4];
- unsigned char *target; float pitch,yaw,aimPitch,aimYaw,extra; AttackState *racerState=*(AttackState **)(racer+0x68); unsigned char *boxVars; int count,i,state,choice;
+ Moby *target; float pitch,yaw,aimPitch,aimYaw,extra; AttackState *racerState=racer->pvars; unsigned char *boxVars; int count,i,state,choice;
  choices=g_attack_choices;
  FastVecScale(probe,racerState->offset,3);
- FastVecAdd(probe,probe,((unsigned char *)&g_hero_state + 0xe0));
- count=coll_process_hit(probe,0.7f,0,g_hero_state.hero,0);
+ FastVecAdd(probe,probe,g_hero.motion.body_center);
+ count=coll_process_hit(probe,0.7f,0,g_hero.moby,0);
  if(count) {
   FastVecScale(delta,racerState->offset,7);
-  for(i=0;i<count;i++) if(moby_is_in_special_class_range(g_special_moby_list[i]) || H(g_special_moby_list[i],0xaa)==0x85 /* moby class 133 */)
-   moby_queue_hit(g_special_moby_list[i],g_hero_state.hero,0x10000,g_hero_state.position,delta,1);
+  for(i=0;i<count;i++) if(moby_is_in_special_class_range(g_special_moby_list[i]) || *(short *)((g_special_moby_list[i]) + 0xaa)==0x85 /* moby class 133 */)
+   moby_queue_hit(g_special_moby_list[i],g_hero.moby,0x10000,(&g_hero.motion),delta,1);
  }
  racer_update_boost(racer);
  if((g_race_challenge_table[g_current_race_index].flags&1) && racerState->triggerList!=-1) {
   GetFirstMobyInGroup(&target,racerState->triggerList,0,0);
   while(target) {
-   if(H(target,0xaa)==MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX) {
-    boxVars=P(target,0x68);FastVecSub(delta,target+16,racer+16);
-    if(!I(boxVars,0) && func_L00_002EE290(delta)<1) {
+   if(target->oclass==MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX) {
+    boxVars=target->pvars;FastVecSub(delta,target->position,racer->position);
+    if(!*(int *)(boxVars + 0) && func_L00_002EE290(delta)<1) {
      choice=racerState->state;state=choice;
-     if(I(boxVars,4)==-1) do {choice=math_random_int_range(1,4);} while(state==choice && I(boxVars,4)==-1);
+     if(*(int *)(boxVars + 4)==-1) do {choice=math_random_int_range(1,4);} while(state==choice && *(int *)(boxVars + 4)==-1);
      if(choice==4) {racerState->alternate=1;racerState->alternateTimer=choices.v[4];}
      else {int duration; racerState->state=choice;duration=choices.v[choice];racerState->timer=0;racerState->duration=duration;}
-     if(racer[0x20]!=3)snd_play_from_class_bank(0,0,racer,MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX);
-     part_l04_spawn_burst(target+16,racerState->offset,8,0);I(boxVars,0)=300;
+     if(racer->state!=3)snd_play_from_class_bank(0,0,racer,MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX);
+     part_l04_spawn_burst(target->position,racerState->offset,8,0);*(int *)(boxVars + 0)=300;
     }
    }
    GetNextMobyInGroup(&target,target,0,0);
@@ -210,27 +206,27 @@ void racer_update_item_use(unsigned char *racer)
   if(fast_dec_word_timer(&racerState->alternateTimer)) {racerState->alternate=0;racerState->ready=1;}
  }
  if(racerState->ready && fast_dec_word_timer(&racerState->cooldown)) {racerState->ready=0;racerState->cooldown=40;}
- if(racer[0x20]==3)return;
+ if(racer->state==3)return;
  switch(racerState->state) {
  case 0: break;
  case 1:
   if(fast_dec_word_timer(&racerState->timer) && (g_pad_pressed_flags&5)) {
    racerState->timer=3;moby_transform_joint_to_world(racer,((racerState->duration^1)&1),origin);
-   if(racerState->elevated)vec_build_spherical_offset(dir,racerState->length+0.5f,F(racer,0xf8),-racerState->tilt);
-   else vec_build_spherical_offset(dir,racerState->length+0.5f,F(racer,0xf8),-F(racer,0xf4));
+   if(racerState->elevated)vec_build_spherical_offset(dir,racerState->length+0.5f,racer->rot[2],-racerState->tilt);
+   else vec_build_spherical_offset(dir,racerState->length+0.5f,racer->rot[2],-racer->rot[1]);
    add_vectors(temp,origin,dir);SpawnHomingShot(racer,origin,dir,120);PlayMobySound(7,0,racer);
    if(fast_dec_word_timer(&racerState->duration))racerState->state=0;
   }return;
  case 2: {
-  unsigned char *target; float tilt;
+  Moby *target; float tilt;
   if(fast_dec_word_timer(&racerState->timer) && (g_pad_held_flags&5)) {
-   yaw=0;extra=0;racerState->timer=30;moby_transform_joint_to_world(racer,((racerState->duration^1)&1),origin);tilt=F(racer,0xf8);
+   yaw=0;extra=0;racerState->timer=30;moby_transform_joint_to_world(racer,((racerState->duration^1)&1),origin);tilt=racer->rot[2];
    if(racerState->elevated)vec_build_spherical_offset(dir,racerState->length+0.5f+racerState->height,tilt,yaw);
-   else {vec_build_spherical_offset(dir,racerState->length+0.5f+racerState->height,tilt,-F(racer,0xf4));yaw=F(racer,0xf4);}
+   else {vec_build_spherical_offset(dir,racerState->length+0.5f+racerState->height,tilt,-racer->rot[1]);yaw=racer->rot[1];}
    pitch=tilt;yaw-=0.3490659f;
    target=bike_find_aim_target(racer,origin,dir,&aimPitch,&aimYaw,&extra,0.78539824f,30);
    if(target) {
-    FastVecSub(delta,origin,target+16);
+    FastVecSub(delta,origin,target->position);
     if(func_L00_002EE290(delta)<25) {pitch=aimPitch;yaw=aimYaw;}
    } else {aimPitch=pitch;aimYaw=yaw;extra=0.2f;}
    actuator_play_pattern(47);add_vectors(temp,origin,dir);
@@ -239,7 +235,7 @@ void racer_update_item_use(unsigned char *racer)
   }return; }
  case 3:
   if(fast_dec_word_timer(&racerState->timer) && (g_pad_held_flags&5)) {
-   racerState->timer=30;FastVecAdd(temp,racer+16,racerState->offset);*(AttackQuad *)origin=*(AttackQuad *)temp;shield_dome_spawn(racer,origin);
+   racerState->timer=30;FastVecAdd(temp,racer->position,racerState->offset);*(AttackQuad *)origin=*(AttackQuad *)temp;shield_dome_spawn(racer,origin);
    if(fast_dec_word_timer(&racerState->duration))racerState->state=0;
   }
   break;

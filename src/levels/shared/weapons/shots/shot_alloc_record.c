@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern void *func_003100D8(int id);
 
@@ -181,17 +182,6 @@ typedef struct ProjectileObject {
     /* 0xE0 */ Vector up;
 } ProjectileObject;
 
-typedef struct PlayerState {
-    /* 0x0000 */ char pad0000[0x750];
-    /* 0x0750 */ Vector up;
-    /* 0x0760 */ Vector forward;
-    /* 0x0770 */ char pad0770[0x1b20];
-    /* 0x2290 */ char *object;
-    /* 0x2294 */ int mode;
-    /* 0x2298 */ char pad2298[0x254];
-    /* 0x24EC */ short orientation;
-} PlayerState;
-extern PlayerState g_hero_state;
 
 extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
 extern float g_camera_l00_position[4]; /* camera position */
@@ -229,7 +219,7 @@ char *SpawnAimedProjectile(char *owner, void *position, char *target, void *colo
             qzero(aim);
         }
 
-        if (g_hero_state.mode == 29) {
+        if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
             qcopy(m->forward, g_cam_follow_matrix[0]);
             qcopy(m->right, g_cam_follow_matrix[1]);
             qcopy(m->up, g_cam_follow_matrix[2]);
@@ -243,33 +233,33 @@ char *SpawnAimedProjectile(char *owner, void *position, char *target, void *colo
             if (target) {
                 FastVecSub(m->forward, aim, m->position);
                 vec_scale_to_length(m->forward, m->forward, 1.0f);
-                FastVecCross(m->right, m->forward, g_hero_state.object + 0xe0);
+                FastVecCross(m->right, m->forward, g_hero.moby->rot_rows[2]);
                 vec_scale_to_length(m->right, m->right, 1.0f);
                 FastVecCross(m->up, m->right, m->forward);
             } else {
                 FastVecScale(tmp3, g_cam_follow_matrix[0], 30.0f);
                 FastVecAdd(tmp3, g_camera_l00_position, tmp3);
-                if (CollLine(g_camera_l00_position, tmp3, 0, g_hero_state.object, 0))
+                if (CollLine(g_camera_l00_position, tmp3, 0, g_hero.moby, 0))
                     qcopy(tmp3, g_hero_l00_position);
                 FastVecSub(tmp4, tmp3, m->position);
                 vec_scale_to_length(m->forward, tmp4, 1.0f);
-                FastVecCross(m->right, m->forward, g_hero_state.object + 0xe0);
+                FastVecCross(m->right, m->forward, g_hero.moby->rot_rows[2]);
                 vec_scale_to_length(m->right, m->right, 1.0f);
                 FastVecCross(m->up, m->right, m->forward);
             }
-        } else if (g_hero_state.orientation == 1) {
+        } else if (g_hero.item_near_wall == 1) {
             vec_scale_to_length(m->forward, owner + 0xd0, -1.0f);
             FastVecScale(m->right, owner + 0xc0, -1.0f);
             qcopy(m->up, owner + 0xe0);
         } else if (target) {
             FastVecSub(m->forward, aim, m->position);
             vec_scale_to_length(m->forward, m->forward, 1.0f);
-            FastVecCross(m->right, m->forward, g_hero_state.object + 0xe0);
+            FastVecCross(m->right, m->forward, g_hero.moby->rot_rows[2]);
             vec_scale_to_length(m->right, m->right, 1.0f);
             FastVecCross(m->up, m->right, m->forward);
         } else {
-            qcopy(m->forward, g_hero_state.forward);
-            FastVecCross(m->right, m->forward, g_hero_state.up);
+            qcopy(m->forward, *(Vector *)g_hero.facing);
+            FastVecCross(m->right, m->forward, *(Vector *)g_hero.basis[2]);
             vec_scale_to_length(m->right, m->right, 1.0f);
             FastVecCross(m->up, m->right, m->forward);
         }
@@ -308,7 +298,7 @@ char *SpawnAimedProjectile(char *owner, void *position, char *target, void *colo
         /* Trace from the owner (at the spawn height) to the spawn point. */
         *(Quadword *)offset = *(Quadword *)(owner + 0x10);
         offset[2] = ((float *)position)[2];
-        if (CollLine(offset, position, 0, g_hero_state.object, 0)) {
+        if (CollLine(offset, position, 0, g_hero.moby, 0)) {
             m->hit = 1;
             qcopy(m->position, g_hero_l00_position);
         }
@@ -326,7 +316,6 @@ extern void math_l00_interpolate_cubic_vector(void *, void *, void *, void *, vo
 extern short g_strand_timers[] __attribute__((sda));
 extern short g_strand_alphas[] __attribute__((sda));
 extern short g_strand_periods[] __attribute__((sda));
-extern float g_hero_aim_vector[4];
 extern float g_lightning_strand_step_length __attribute__((sda));
 extern float g_lightning_strand_jitter __attribute__((sda));
 extern Vector g_lightning_strand_points[][10];
@@ -346,14 +335,14 @@ void lightning_strands_update(Moby *object)
             point[0] += math_random_float_range(-0.5f, 0.5f);
             point[1] += math_random_float_range(-0.5f, 0.5f);
             point[2] += math_random_float_range(-0.5f, 0.5f);
-            FastVecSub(delta, point, g_hero_aim_vector);
+            FastVecSub(delta, point, (g_hero.glow_pos[3]));
             vec_scale_to_length(delta, delta, g_lightning_strand_step_length);
             FastVecAdd(delta, point, delta);
             for (i = 0; i < 10; i++) {
                 float t = i * 0.1f;
                 if (i == 9)
                     t = 1.0f;
-                math_l00_interpolate_cubic_vector(out, g_hero_aim_vector, point, state + 0x40, delta, t);
+                math_l00_interpolate_cubic_vector(out, (g_hero.glow_pos[3]), point, state + 0x40, delta, t);
                 qcopy(g_lightning_strand_points[strand][i], out);
             }
         } else {
@@ -363,7 +352,7 @@ void lightning_strands_update(Moby *object)
                 segments[j][1] += math_random_signed_float_range(0.0f, 0.05f);
                 segments[j][2] += math_random_signed_float_range(0.0f, 0.05f);
             }
-            qcopy(g_lightning_strand_points[strand][0], g_hero_aim_vector);
+            qcopy(g_lightning_strand_points[strand][0], (g_hero.glow_pos[3]));
             for (k = 1; k < 10; k++)
                 FastVecAdd(g_lightning_strand_points[strand][k], (&((Vector *)g_lightning_strand_points)[strand * 10 + k])[-1], segments[k]);
         }

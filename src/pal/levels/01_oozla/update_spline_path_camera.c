@@ -1,6 +1,7 @@
 /* func_PAL_L01_00432438, the PAL copy of func_L01_0042C8D8: the same C, where 0.016666668f becomes
    0.020000001f; func_L01_002BEB90 becomes func_PAL_L01_002BEC60. */
 #include "common.h"
+#include "structs/hero.h"
 typedef float RouteVector[4] __attribute__((aligned(16)));
 typedef struct { short idx[8]; float angle[8]; float roll; } PathKeys;
 typedef struct { char pad0[0x20]; int path; int look; int target; float offset[3]; char pad38; unsigned char finished; char pad3a[2]; float speed; char pad40[0x18]; int lock; } CameraPath;
@@ -9,7 +10,6 @@ extern unsigned char *g_camera_path_configs;
 extern unsigned char *g_path_l01_table[];
 extern unsigned char *g_moby_l01_table;
 extern unsigned char g_water_view_matrix[];
-extern unsigned char g_hero_state_block[];
 extern int g_camera_lock_flag;
 extern int D_L01_001B1FA8_gp SDATA(D_L01_001B1FA8);
 extern int Spline_AdvanceByDistance(void *, void *, void *, void *, int, float);
@@ -53,7 +53,7 @@ void UpdateSplinePathCamera_pal(unsigned char *camera)
             FastVecAdd(direction, entity + 0x10, up);
             FastVecSub(old, direction, camera + 0x30);
         } else FastVecSub(old, look + 0x10, camera + 0x30);
-        FastVecScale(up, g_hero_state_block, -1.0f);
+        FastVecScale(up, g_hero.gravity_dir, -1.0f);
         vec_scale_to_length(camera, old, 1.0f);
         FastVecCross(camera + 0x10, camera, up);
         vec_scale_to_length(camera + 0x10, camera + 0x10, 1.0f);
@@ -101,7 +101,7 @@ void UpdateSplinePathCamera_pal(unsigned char *camera)
         Spline_AdvanceByDistance(g_path_l01_table[path_config->look], direction, &local_segment, &local_distance, 0, progress);
         FastVecSub(up, direction, camera + 0x30);
     }
-    FastVecScale(direction, g_hero_state_block, -1.0f);
+    FastVecScale(direction, g_hero.gravity_dir, -1.0f);
     vec_scale_to_length(camera, up, 1.0f);
     FastVecCross(camera + 0x10, camera, direction);
     vec_scale_to_length(camera + 0x10, camera + 0x10, 1.0f);

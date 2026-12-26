@@ -23,7 +23,7 @@ extern struct {
     char reserved90[0x33C - 0x90];
     unsigned char *owner;
     int active;
-} D_00189E20;
+} g_hero;
 typedef struct {
     int objects[4];
     int modes[4];
@@ -45,15 +45,15 @@ void floor_l20_switch_update_pal(Moby *object)
     if (color > 128) color = 128;
     else if (color < 32) color = 32;
     if (object->state == 0) {
-        object->flags |= 0x10;
+        object->flags |= MOBY_GLOWS;
         moby_set_state(object, 1, -1);
     } else if (object->state == 1) {
         float distance;
         moby_transform_joint_to_world((char *)object, 0, (char *)point);
-        distance = vec_distance_xy(g_hero_state.position, point);
+        distance = vec_distance_xy(g_hero.position, point);
         state->activated = 0;
-        if (g_hero_state.owner == object && g_hero_state.active &&
-            distance < object->scale * 0.5f / *(float *)(object->pclass + 0x24)) {
+        if (g_hero.owner == object && g_hero.active &&
+            distance < object->scale * 0.5f / *(float *)(((u8 *)object->pclass) + 0x24)) {
             int missing = -1;
             int enabled;
             int *entry;

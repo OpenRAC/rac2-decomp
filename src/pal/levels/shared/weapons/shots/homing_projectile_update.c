@@ -3,6 +3,7 @@
    becomes func_PAL_L05_0039B1F0; func_L05_00424990 becomes func_PAL_L05_0042A240. */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/homing_projectile.h"
 
 extern float math_random_angle(void);
 
@@ -63,7 +64,7 @@ void homing_l05_projectile_update_pal(Moby *obj)
     float old[4];
     float target[4];
     HitRecord97B30 hit;
-    char *state = obj->pvars;
+    HomingProjectileVars *state = obj->pvars;
     float speed;
     int i;
     int collided;
@@ -71,7 +72,7 @@ void homing_l05_projectile_update_pal(Moby *obj)
     qcopy(old, obj->position);
     FastVecAdd(obj->position, obj->position, state);
     speed = FastVecLength(state);
-    if (*(int *)(state + 0x24))
+    if (state->unk_24)
         speed *= 0.986f;
     else
         speed *= 0.982f;
@@ -79,7 +80,7 @@ void homing_l05_projectile_update_pal(Moby *obj)
     obj->rot[2] = FastAddRotations(obj->rot[2], 0.05f);
     obj->rot[1] = FastAddRotations(obj->rot[1], 0.03f);
 
-    if (fast_dec_word_timer(state + 0x18)) {
+    if (fast_dec_word_timer((char *)state + 0x18)) {
         for (i = 0; i < 24; i++)
             g_effect_records[i].owner = 0;
         space_explosion_allocate_slot(obj->position, 0, 0);
@@ -96,7 +97,7 @@ void homing_l05_projectile_update_pal(Moby *obj)
         return;
     }
 
-    if (fast_dec_word_timer(state + 0x28)) {
+    if (fast_dec_word_timer((char *)state + 0x28)) {
         vec_build_spherical_offset(target, 21.0f, math_random_angle(), math_random_angle());
         FastVecAdd(target, target, obj->position);
         if (CollLine(obj->position, target, 0, obj, 0))
@@ -107,7 +108,7 @@ void homing_l05_projectile_update_pal(Moby *obj)
 
         hit.owner = obj;
         hit.flags = 0x810000;
-        if (*(int *)(state + 0x24))
+        if (state->unk_24)
             hit.value = g_homing_hit_value_b;
         else
             hit.value = g_homing_hit_value_a;
@@ -118,23 +119,23 @@ void homing_l05_projectile_update_pal(Moby *obj)
         hit.v[3] = 5627.925f;
         hit.mode = 2;
         hit.id = (u16)obj->oclass;
-        if (*(int *)(state + 0x24))
+        if (state->unk_24)
             speed = g_homing_speed_alt;
         else
             speed = g_homing_speed_normal;
-        coll_process_hit(obj->position, speed, 1, *(char **)(state + 0x20), &hit);
+        coll_process_hit(obj->position, speed, 1, state->unk_20, &hit);
     }
 
     if (GetCollHitMaterial() != 6) {
         collided = 0;
-        if (coll_test_point(obj->position, 1.0f, 16, *(void **)(state + 0x20))) {
+        if (coll_test_point(obj->position, 1.0f, 16, state->unk_20)) {
             collided = 1;
             qcopy(obj->position, g_projectile_pos_scratch);
         }
-        if (collided || CollLine(old, obj->position, 16, *(void **)(state + 0x20), 0)) {
+        if (collided || CollLine(old, obj->position, 16, state->unk_20, 0)) {
             qcopy(obj->position, g_projectile_target_pos);
             SubmitFlightStateHitRecord(obj, state, obj->position);
-            if (*(int *)(state + 0x24))
+            if (state->unk_24)
                 moby_spawn_large_explosion_pal(obj->position, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
             space_explosion_allocate_slot(obj->position, 0, 0);
             DeleteMoby(obj);

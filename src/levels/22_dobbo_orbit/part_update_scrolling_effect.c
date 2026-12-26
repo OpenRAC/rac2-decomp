@@ -1,8 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
-
-
+/* The private data of the object, as far as this file uses it. */
+typedef struct DobboPartVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ f32 phase;
+    /* 0x18 */ f32 unk_18;
+} DobboPartVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -38,30 +42,30 @@ extern void func_002F2990(void *, void *, s32, u32, s32, s32, float, float, floa
    limit emits three more through the shared emitter with the local direction {0, 0, 0, 1} */
 void part_update_scrolling_effect(Moby *obj) {
     float direction[4];
-    u8 *vars = obj->pvars;
+    DobboPartVars *vars = obj->pvars;
     float phase;
     float phase_step;
     float size;
 
     *(TI128 *)direction = 0;
     direction[3] = 1.0f;
-    phase = *(float *)(vars + 0x14) - 0.1f;
-    *(float *)(vars + 0x14) = phase;
+    phase = vars->phase - 0.1f;
+    vars->phase = phase;
     if (phase <= -8.0f) {
-        *(float *)(vars + 0x14) = phase + 8.0f;
+        vars->phase = phase + 8.0f;
     }
     phase_step = func_002F3BC8(vars);
     size = g_scroll_effect_size * 0.2f;
-    *(float *)(vars + 0x18) = *(float *)(vars + 0x18) + phase_step;
+    vars->unk_18 = vars->unk_18 + phase_step;
     func_002F2BB8(obj->position, 0x31, g_scroll_effect_id_a, 1, size, 0.0f, func_0031FDE8());
     func_002F2BB8(obj->position, 0x31, g_scroll_effect_id_b, 1, g_scroll_effect_size * 0.1f, 0.0f, func_0031FDE8());
     func_002F2BB8(obj->position, 0x2F, g_scroll_effect_id_c, 1, g_scroll_effect_size * 0.05f, 0.0f, func_0031FDE8());
-    if (*(float *)(vars + 0x18) > 1.0f) {
+    if (vars->unk_18 > 1.0f) {
         func_002F2990(obj, direction, 1, g_scroll_burst_type_a, g_scroll_burst_count_a, 0x17, g_scroll_effect_size * 0.02f,
-                          g_scroll_effect_size * 0.4f, *(float *)(vars + 0x14));
+                          g_scroll_effect_size * 0.4f, vars->phase);
         func_002F2990(obj, direction, 1, g_scroll_burst_type_b, g_scroll_burst_count_b, 0x17, g_scroll_effect_size * 0.07f,
-                          g_scroll_effect_size * 0.4f, *(float *)(vars + 0x14));
+                          g_scroll_effect_size * 0.4f, vars->phase);
         func_002F2990(obj, direction, 1, g_scroll_burst_type_c, g_scroll_burst_count_c, 0x17, g_scroll_effect_size * 0.07f,
-                          g_scroll_effect_size * 0.4f, *(float *)(vars + 0x14));
+                          g_scroll_effect_size * 0.4f, vars->phase);
     }
 }

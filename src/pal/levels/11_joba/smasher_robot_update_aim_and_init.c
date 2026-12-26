@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/smasher_robot.h"
 extern float math_random_float_range(float, float);
 extern s32 math_random_int_below(s32);
 extern s32 FloatToInt(float);
@@ -26,74 +27,74 @@ extern void smasher_robot_update_pairing(char *);
 /* Initializes the object and its child rig, then updates aim, damage and activation. */
 void smasher_robot_update_aim_and_init_pal(Moby *object)
 {
-    char *state = object->pvars;
+    SmasherRobotVars *state = object->pvars;
     char *hit;
     Moby *other;
     float speed, angle;
     if (object->state == 0) {
-        *(char **)(state + 0x18) = state + 0x100;
+        state->unk_18 = &state->unk_100;
         speed = math_random_float_range(15.0f, 40.0f) * 0.01745329424738884f;
         if (math_random_int_below(2)) speed = -speed;
-        *(float *)(state + 0x494) = speed;
-        if (math_random_int_below(2) == 1) object->flags |= 0x8000;
-        *(u8 *)(state + 0x48) = FloatToInt(15.0f);
-        *(u8 *)(state + 0x4A) = FloatToInt(12.0f);
-        *(float *)(state + 0x80) = 0.8f;
-        *(float *)(state + 0x8C) = 0.4f;
-        *(s8 *)(state + 0xBC) = -1;
-        *(s8 *)(state + 0xBD) = -1;
-        *(s8 *)(state + 0xBE) = -1;
-        *(s8 *)(state + 0xBF) = -1;
-        *(s8 *)(state + 0xC2) = -1;
-        *(float *)(state + 0x108) = 0.4f;
-        *(float *)(state + 0x4AC) = 8.0f;
-        *(u8 *)(state + 0x60) = 10;
-        *(int *)(state + 0x98) = 5;
-        *(float *)(state + 0x84) = 0.8f;
-        *(s8 *)(state + 0xC3) = -1;
-        *(float *)(state + 0x100) = 0.6f;
-        *(float *)(state + 0x104) = 0.2f;
-        *(float *)(state + 0x10C) = 0.4f;
-        *(float *)(state + 0x110) = 1.5707964897155762f;
-        *(float *)(state + 0x130) = 0.523598849773407f;
-        *(float *)(state + 0x12C) = 0.008f;
-        *(u8 *)(state + 0x28) = 3;
-        *(int *)(state + 0x49C) = 0;
-        enemy_spawn_child_parts(object, state + 0x4A0, 0, 1);
-        *(short *)(state + 0x4CA) = 0;
+        state->speed = speed;
+        if (math_random_int_below(2) == 1) object->flags |= MOBY_MIRRORED;
+        state->unk_48 = FloatToInt(15.0f);
+        state->unk_4A = FloatToInt(12.0f);
+        state->unk_80 = 0.8f;
+        state->unk_8C = 0.4f;
+        state->unk_BC = -1;
+        state->unk_BD = -1;
+        state->unk_BE = -1;
+        state->unk_BF = -1;
+        state->unk_C2 = -1;
+        state->unk_108 = 0.4f;
+        state->unk_4AC = 8.0f;
+        state->unk_60 = 10;
+        state->unk_98 = 5;
+        state->unk_84 = 0.8f;
+        state->unk_C3 = -1;
+        state->unk_100 = 0.6f;
+        state->unk_104 = 0.2f;
+        state->unk_10C = 0.4f;
+        state->unk_110 = 1.5707964897155762f;
+        state->unk_130 = 0.523598849773407f;
+        state->unk_12C = 0.008f;
+        state->unk_28 = 3;
+        state->angle = 0;
+        enemy_spawn_child_parts(object, (char *)state + 0x4A0, 0, 1);
+        state->unk_4CA = 0;
         smasher_robot_deactivate_pal(object);
     }
-    if (*(short *)(state + 0x4D2) == 0 && object->state != 11 && !g_enemy_ai_frozen) {
-        object->flags |= 0x400;
+    if (state->unk_4D2 == 0 && object->state != 11 && !g_enemy_ai_frozen) {
+        object->flags |= MOBY_HAS_SHADOW;
         if (object->in_view && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 22;
         }
-    } else object->flags &= 0xFBFF;
-    angle = FastAddRotations(*(float *)(state + 0x49C), *(float *)(state + 0x4AC) * 0.01745329424738884f);
-    *(float *)(state + 0x49C) = angle;
-    enemy_attach_turn_child_parts_pal(object, state + 0x4A0, 1, g_identity_l11_matrix, angle);
-    group_sync_counter(object, state + 0x4BC);
+    } else object->flags &= ~MOBY_HAS_SHADOW;
+    angle = FastAddRotations(state->angle, state->unk_4AC * 0.01745329424738884f);
+    state->angle = angle;
+    enemy_attach_turn_child_parts_pal(object, (char *)state + 0x4A0, 1, g_identity_l11_matrix, angle);
+    group_sync_counter(object, (char *)state + 0x4BC);
     if (object->state >= 3) {
         hit = moby_get_hit(object, 0x10000, 1);
         if (hit && (other = *(char **)(hit + 0x20)) && !object->in_view) {
             if (other->oclass == 0xA03 || other->oclass == 0xB89)
                 *(int *)(hit + 0x2C) = 0;
         }
-        if (moby_apply_damage_to_object_pal(object, state + 0x50, 0) == 5) {
-            *(int *)(state + 0xE0) = 0;
-            *(float *)(state + 0xE4) = 1.0053098f;
+        if (moby_apply_damage_to_object_pal(object, (char *)state + 0x50, 0) == 5) {
+            state->unk_E0 = 0;
+            state->unk_E4 = 1.0053098f;
         }
         smasher_robot_update_pairing(object);
-        if (*(short *)(state + 0x4D2)) {
-            matrix_from_basis_rows(state + 0x230, object->rot_rows);
-            gravity_get_up_direction(object->position, state + 0x260, 0);
+        if (state->unk_4D2) {
+            matrix_from_basis_rows(state->unk_230, object->rot_rows);
+            gravity_get_up_direction(object->position, (char *)state + 0x260, 0);
             if (!arena_is_point_in_inner_zone((int)object->parent, object->position)) {
-                *(int *)(state + 0x20) = 0;
+                state->unk_20 = 0;
                 moby_set_state(object, 11, 5);
             }
         }
     }
-    if (object->state >= 2 && *(u8 *)(state + 0x2E) == 2)
+    if (object->state >= 2 && state->unk_2E == 2)
         smasher_robot_deactivate_pal(object);
 }

@@ -42,7 +42,7 @@ u8 *snivelak_spawn_shot_from_matrix(u8 *owner, SnivelakMatrix *matrix)
                       g_snivelak_shot_angles * 0.00027777778f,
                       g_snivelak_shot_times * 0.016666668f);
         if (obj->next_seq != 1) anim_start_blended(obj, 1, 0, 1);
-        obj->scale = *(float *)(obj->pclass + 0x24) * g_snivelak_shot_size_factor;
+        obj->scale = obj->pclass->scale * g_snivelak_shot_size_factor;
     }
     return obj;
 }

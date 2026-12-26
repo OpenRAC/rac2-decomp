@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TaboraMobyReplaceVars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s32 unk_2C;
+} TaboraMobyReplaceVars;
+
 typedef int TaboraReplacementQuad __attribute__((mode(TI)));
 extern char *g_moby_array SDATA(D_L08_001B29DC);
 extern void func_002A0F48(void *), DeleteMoby(void *);
@@ -7,27 +14,28 @@ extern void func_002A0F48(void *), DeleteMoby(void *);
 /* Replaces a tracked object with a fresh one of another kind that copies its position, rotation and size, then removes the old one. */
 void moby_replace_tracked(Moby *object)
 {
-    char *state = object->pvars;
-    char *source, *replacement;
+    TaboraMobyReplaceVars *state = object->pvars;
+    Moby *source;
+    Moby *replacement;
     float scale, numerator, denominator, ratio;
-    if (*(int *)(state + 0x2c) != -1) {
-        source = g_moby_array + *(int *)(state + 0x2c) * 256;
+    if (state->unk_2C != -1) {
+        source = g_moby_array + state->unk_2C * 256;
         replacement = CreateMoby(0x131d /* moby class 4893 */);
-        scale = *(float *)(replacement + 0x2c);
-        *(unsigned short *)(replacement + 0x32) = *(unsigned short *)(source + 0x32);
-        replacement[0x30] = source[0x30];
-        *(long long *)(replacement + 0x38) = *(long long *)(source + 0x38);
-        *(int *)(replacement + 0x78) = *(int *)(source + 0x78);
-        numerator = *(float *)(source + 0x2c);
-        denominator = *(float *)(*(char **)(source + 0x24) + 0x24);
-        replacement[0x31] = 1;
+        scale = replacement->scale;
+        replacement->draw_dist = (unsigned short)source->draw_dist;
+        replacement->update_dist = (char)source->update_dist;
+        *(long long *)&replacement->light = *(long long *)&source->light;
+        replacement->glow_color = source->glow_color;
+        numerator = source->scale;
+        denominator = source->pclass->scale;
+        replacement->in_view = 1;
         ratio = numerator / denominator;
-        *(float *)(replacement + 0x2c) = scale * ratio;
-        *(TaboraReplacementQuad *)(replacement + 0xf0) = *(TaboraReplacementQuad *)(source + 0xf0);
-        *(TaboraReplacementQuad *)(replacement + 0x10) = *(TaboraReplacementQuad *)(source + 0x10);
+        replacement->scale = scale * ratio;
+        *(TaboraReplacementQuad *)replacement->rot = *(TaboraReplacementQuad *)source->rot;
+        *(TaboraReplacementQuad *)replacement->position = *(TaboraReplacementQuad *)source->position;
         func_002A0F48(replacement);
-        if (*(int *)(state + 0x2c) != -1)
-            DeleteMoby(g_moby_array + *(int *)(state + 0x2c) * 256);
-        *(int *)(state + 0x2c) = -1;
+        if (state->unk_2C != -1)
+            DeleteMoby(g_moby_array + state->unk_2C * 256);
+        state->unk_2C = -1;
     }
 }

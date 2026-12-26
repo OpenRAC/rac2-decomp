@@ -1,5 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusGfxDrawVars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ f32 unk_2C;
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+} SiberiusGfxDrawVars;
+
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef struct BeamPacket72E8 {
     float pos[4][4];
@@ -37,7 +46,7 @@ void gfx_draw_fading_beam_pair(Moby *moby)
     float phase[2];
     float ends[2][4] __attribute__((aligned(16)));
     float temp[2][4] __attribute__((aligned(16)));
-    char *vars=moby->pvars;
+    SiberiusGfxDrawVars *vars=moby->pvars;
     char *pos=moby->position;
     int color;
     float rotation,step,alpha;
@@ -62,8 +71,8 @@ void gfx_draw_fading_beam_pair(Moby *moby)
     FastVecCross(matrix[0],matrix[1],matrix[2]);
     gfx_init_quad_packet_state(&beam[0],0x2F,1,0x80);
     gfx_init_quad_packet_state(&beam[1],0x2F,1,0x80);
-    phase[0]=*(float *)(vars+0x30);
-    phase[1]=*(float *)(vars+0x30)+0.5f;
+    phase[0]=vars->unk_30;
+    phase[1]=vars->unk_30+0.5f;
     if(phase[1]>1) phase[1]-=1;
     *(u128 *)temp[0]=0;
     *(u128 *)temp[1]=0;
@@ -79,7 +88,7 @@ void gfx_draw_fading_beam_pair(Moby *moby)
         for(j=0;j<2;j++) {
             qcopy(beam[j].pos[i],ends[j]);
             if(i&1) beam[j].pos[i][0]=-beam[j].pos[i][0];
-            beam[j].uv[i][0]=g_beam_uv_offsets[i][0]+(*(float *)(vars+0x2C)+j*0.5f);
+            beam[j].uv[i][0]=g_beam_uv_offsets[i][0]+(vars->unk_2C+j*0.5f);
             beam[j].uv[i][1]=g_beam_uv_scale_table[i][0];
         }
     }
@@ -88,9 +97,9 @@ void gfx_draw_fading_beam_pair(Moby *moby)
     step=alpha/IntToFloat(g_beam_pair_draw_count);
     ((int *)temp)[0]=FastTweenColor(D_L07_001AFF30_gp[0],g_fading_beam_color_pair[1],phase[0]);
     ((int *)temp)[1]=FastTweenColor(D_L07_001AFF30_gp[0],g_fading_beam_color_pair[1],phase[1]);
-    if(*(float *)(vars+0x34)<alpha) {
-        ((int *)temp)[0]=FastTweenColor(((int *)temp)[0]&0xFFFFFF,((int *)temp)[0],*(float *)(vars+0x34));
-        ((int *)temp)[1]=FastTweenColor(((int *)temp)[1]&0xFFFFFF,((int *)temp)[1],*(float *)(vars+0x34));
+    if(vars->unk_34<alpha) {
+        ((int *)temp)[0]=FastTweenColor(((int *)temp)[0]&0xFFFFFF,((int *)temp)[0],vars->unk_34);
+        ((int *)temp)[1]=FastTweenColor(((int *)temp)[1]&0xFFFFFF,((int *)temp)[1],vars->unk_34);
     }
     { int i,j;
     for(i=0;i<g_beam_pair_draw_count;i++) {

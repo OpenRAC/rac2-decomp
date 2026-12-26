@@ -20,14 +20,14 @@ char *part_spawn_spinning_fragment(s32 owner, char *position, char *velocity, s3
         vec_random_direction(obj->rot, -3.141592741012573f, 3.141592741012573f);
         euler_rotation_basis(obj->rot_rows, obj->rot);
         st = obj->pvars;
-        obj->flags |= 0x100;
+        obj->flags |= MOBY_OWN_MATRIX;
         vec_random_direction(st + 0x10, 1.0f, 1.0f);
         vec_set_direction_with_complement(st + 0x10, st + 0x10, math_random_signed_float_range(180.0f, 360.0f) * 0.01745329424738884f);
         *(quad *)st = *(quad *)velocity;
         *(f32 *)(st + 0x24) = speed;
         *(s32 *)(st + 0x20) = kind;
         *(f32 *)(st + 0x28) = life;
-        obj->scale = *(f32 *)(obj->pclass + 0x24) * 0.2f;
+        obj->scale = obj->pclass->scale * 0.2f;
         moby_set_light_color(obj, 0x800000C0);
         moby_set_state(obj, 0, -1);
     }

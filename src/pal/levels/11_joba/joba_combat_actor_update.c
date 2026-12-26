@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int ActorQuadword __attribute__((mode(TI)));
 typedef struct ActorObject ActorObject;
 typedef struct {
@@ -47,13 +48,6 @@ struct ActorObject {
     float heading;
     char padFC[4];
 };
-typedef struct {
-    char pad00[0x80];
-    float position[4];
-    char pad90[0x249C - 0x90];
-    ActorObject *attack_target;
-} ActorPlayerBlock;
-extern ActorPlayerBlock g_hero_state;
 extern s32 g_arena_progress_level[] __attribute__((sda));
 extern ActorObject *g_moby_l11_table[] __attribute__((sda));
 extern s32 g_tribe_group_limit[] __attribute__((sda));
@@ -129,9 +123,9 @@ void joba_combat_actor_update_pal(ActorObject *fighter)
         heading = fast_arc_tan(vars->target->pos[0] - fighter->pos[0],
                                 vars->target->pos[1] - fighter->pos[1]);
     } else {
-        *(ActorQuadword *)target = *(ActorQuadword *)g_hero_state.position;
-        heading = fast_arc_tan(g_hero_state.position[0] - fighter->pos[0],
-                                g_hero_state.position[1] - fighter->pos[1]);
+        *(ActorQuadword *)target = *(ActorQuadword *)(&g_hero.motion);
+        heading = fast_arc_tan(g_hero.motion.pos[0] - fighter->pos[0],
+                                g_hero.motion.pos[1] - fighter->pos[1]);
     }
     delta = FastDiffRots(fighter->heading, heading);
     distance = vec_distance_xy(fighter->pos, target);
@@ -273,7 +267,7 @@ void joba_combat_actor_update_pal(ActorObject *fighter)
         moby_transform_joint_to_world(fighter, 1, scratch);
         joba_damage_objects_in_radius(fighter, (int)scratch, g_fighter_damage_radius, (float)vars->contact_damage, 100.0f, g_fighter_damage_param_b,
                           g_fighter_hit_param_b, g_fighter_hit_param_c, g_fighter_hit_param_e);
-        if (g_hero_state.attack_target == fighter) moby_set_state(fighter, 10, -1);
+        if (g_hero.damage_source_moby == fighter) moby_set_state(fighter, 10, -1);
         if (0.38397247f < delta) moby_set_state(fighter, 8, -1);
         break;
     case 10:

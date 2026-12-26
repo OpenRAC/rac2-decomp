@@ -2,6 +2,7 @@
    nops before a divide. */
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 #include "structs/particles/owner_orbiting.h"
 #include "vector_math.h"
 
@@ -21,7 +22,6 @@ typedef struct {
 #define FIRST_FRAMES 5 /* in which it goes to its middle size and half its alpha */
 
 extern void vec_transform_or_copy(void *out, void *vector);
-extern char g_hero_state_block[]; /* a vector that points up (assumed) */
 extern float g_particle_side_length __attribute__((sda));
 
 /* Updates a particle that circles its owner: near the owner it moves sideways and towards it. Its size goes from one
@@ -59,7 +59,7 @@ void UpdateOwnerOrbitingParticle(Particle *particle)
         FastVecSub(to_owner, orbit->owner->position, particle->position);
         /* BUG: only the upper limits are tested, so any place on the far side of the owner counts as near too. */
         if ((to_owner[0] <= 2.0f) && (to_owner[1] <= 2.0f)) {
-            FastVecCross(side, to_owner, g_hero_state_block);
+            FastVecCross(side, to_owner, g_hero.gravity_dir);
             vec_scale_to_length(side, side, g_particle_side_length);
             FastVecAdd(particle->position, particle->position, side);
             if ((to_owner[0] <= 0.5f) && (to_owner[1] <= 0.5f)) {

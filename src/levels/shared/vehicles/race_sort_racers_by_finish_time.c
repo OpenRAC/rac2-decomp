@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 
 extern u8 *g_moby_l04_pool;
@@ -13,7 +14,9 @@ extern int FloatToInt(float);
    the next racer in the ordered list. */
 void race_sort_racers_by_finish_time(u8 *player) {
     u8 *racers[24], **next_racer;
-    u8 *vars = *(u8 **)(player + 0x68), *racer, *racer_vars, *route;
+    u8 *vars = *(u8 **)(player + 0x68);
+    Moby *racer;
+    u8 *racer_vars, *route;
     int *racer_slot = (int *)(vars + 0x1E4);
     int i, j, racer_count = 1, finish_a, finish_b, slots_left;
     float length, distance;
@@ -24,7 +27,7 @@ void race_sort_racers_by_finish_time(u8 *player) {
     for (slots_left = 19; slots_left >= 0; slots_left--, racer_slot++) {
         if (*racer_slot != -1) {
             racer = g_moby_l04_pool + (*racer_slot << 8);
-            racer_vars = *(u8 **)(racer + 0x68);
+            racer_vars = racer->pvars;
             *next_racer++ = racer;
             racer_count++;
             if (*(int *)(racer_vars + 0x1A0) == 0) {
@@ -50,23 +53,23 @@ void race_sort_racers_by_finish_time(u8 *player) {
                 finish_a = 0;
                 finish_b = 0;
                 {
-                    u8 *racer = racers[j];
-                    if (*(s16 *)(racer + 0xAA) == 0xBBC /* moby class 3004 */) {
+                    Moby *racer = racers[j];
+                    if (racer->oclass == 0xBBC /* moby class 3004 */) {
                         finish_a = g_race_time_ticks[0];
-                    } else if (*(s16 *)(racer + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE) {
-                        finish_a = *(int *)(*(u8 **)(racer + 0x68) + 0x1A0);
+                    } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
+                        finish_a = *(int *)(((u8 *)racer->pvars) + 0x1A0);
                     }
                 }
                 {
-                    u8 *racer = racers[j + 1];
-                    if (*(s16 *)(racer + 0xAA) == 0xBBC /* moby class 3004 */) {
+                    Moby *racer = racers[j + 1];
+                    if (racer->oclass == 0xBBC /* moby class 3004 */) {
                         finish_b = g_race_time_ticks[0];
-                    } else if (*(s16 *)(racer + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE) {
-                        finish_b = *(int *)(*(u8 **)(racer + 0x68) + 0x1A0);
+                    } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
+                        finish_b = *(int *)(((u8 *)racer->pvars) + 0x1A0);
                     }
                 }
                 if (finish_b < finish_a) {
-                    u8 *racer = racers[j];
+                    Moby *racer = racers[j];
                     racers[j] = racers[j + 1];
                     racers[j + 1] = racer;
                 }
@@ -75,17 +78,18 @@ void race_sort_racers_by_finish_time(u8 *player) {
     }
     *(u8 **)(vars + 0x39C) = racers[0];
     for (i = 0; i < racer_count; i++) {
-        u8 *racer, *racer_vars;
+        Moby *racer;
+        u8 *racer_vars;
         racer = racers[i];
-        if (*(s16 *)(racer + 0xAA) == 0xBBC /* moby class 3004 */) {
+        if (racer->oclass == 0xBBC /* moby class 3004 */) {
             *(int *)(vars + 0x320) = i + 1;
             if (i == racer_count - 1) {
                 *(u8 **)(vars + 0x3A0) = 0;
             } else {
                 *(u8 **)(vars + 0x3A0) = racers[i + 1];
             }
-        } else if (*(s16 *)(racer + 0xAA) == MOBY_CLASS_ENEMY_HOVERBIKE) {
-            racer_vars = *(u8 **)(racer + 0x68);
+        } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
+            racer_vars = racer->pvars;
             racer_vars[0xA2] = i + 1;
             if (i == racer_count - 1) {
                 *(u8 **)(racer_vars + 0x1A4) = 0;
@@ -113,7 +117,6 @@ typedef struct Trail {
     int tail;
 } Trail;
 extern Trail g_racer_trail_pool[] __attribute__((sda));
-extern unsigned char g_hero_state[];
 extern int g_race_bike_mode __attribute__((sda));
 extern void *g_race_controller __attribute__((sda));
 extern void FastVecAdd(float *, float *, float *);
@@ -142,7 +145,7 @@ void racer_update_trails(void)
         count = trail->count;
         if (owner->oclass == 0xbbc /* moby class 3004 */) {
             /* Through a pointer, as retail keeps the hero base in a register. */
-            unsigned char *hero = g_hero_state;
+            unsigned char *hero = &g_hero;
             floor_z = *(float *)(hero + 0x318) + 0.1f;
         } else {
             floor_z = owner->position[2] - 0.25f;

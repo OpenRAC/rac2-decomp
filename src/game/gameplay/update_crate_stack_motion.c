@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct Moby Moby;
 
@@ -38,15 +39,6 @@ struct Moby {
     float rotation[4];          /* 0xF0 */
 };
 
-/* Prefix of the hero. */
-typedef struct {
-    char pad000[0x80];
-    float position[4];          /* 0x80 */
-    char pad090[0x250 - 0x90];
-    float f250;                 /* 0x250 */
-    char pad254[0x264 - 0x254];
-    float f264;                 /* 0x264 */
-} Hero;
 
 /* The record func_002AD0B0 returns for an attachment. */
 typedef struct {
@@ -61,7 +53,6 @@ typedef struct {
 } Collision;
 
 extern int g_game_time __attribute__((sda));     /* the frame counter */
-extern Hero g_hero_state;
 extern Collision g_collision_hit;
 
 extern int moby_is_in_special_class_range(Moby *moby);
@@ -124,10 +115,10 @@ void UpdateCrateStackMotion(Moby *moby)
         vars->frame = g_game_time;
         if (moby->state != 0) {
             /* A crate the hero touches from below breaks and drops its loot. */
-            FastVecSub(delta, g_hero_state.position, moby->position);
+            FastVecSub(delta, g_hero.motion.pos, moby->position);
             matrix_mul_vec3(delta, delta, moby->matrix);
             if (math_fabs(delta[0]) < 0.55f && math_fabs(delta[1]) < 0.55f &&
-                delta[2] < 0.0f && delta[2] > -(g_hero_state.f250 + g_hero_state.f264) &&
+                delta[2] < 0.0f && delta[2] > -(g_hero.capsule_top + g_hero.capsule_radius) &&
                 (moby->state == 1 || moby->state == 5)) {
                 DestroyCrate(moby, moby->oClass == MOBY_CLASS_EXPLOSIVE_CRATE, 0);
                 crate_drop_loot(moby);

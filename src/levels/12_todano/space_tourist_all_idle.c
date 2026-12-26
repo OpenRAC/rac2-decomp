@@ -1,5 +1,74 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SlotTimersVars {
+    /* 0x00 */ u8 pad_00[0x2E0];
+    /* 0x2E0 */ s16 unk_2E0;
+    /* 0x2E2 */ u8 pad_2E2[0x6];
+    /* 0x2E8 */ u16 unk_2E8;
+    /* 0x2EA */ u8 unk_2EA;
+    /* 0x2EB */ u8 pad_2EB[0xD];
+    /* 0x2F8 */ void *unk_2F8;
+} SlotTimersVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct TodanoGuardCreatureVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0x58];
+    /* 0x7C */ f32 unk_7C;
+    /* 0x80 */ f32 unk_80;
+    /* 0x84 */ f32 unk_84;
+    /* 0x88 */ f32 unk_88;
+    /* 0x8C */ f32 unk_8C;
+    /* 0x90 */ f32 unk_90;
+    /* 0x94 */ f32 unk_94;
+    /* 0x98 */ u8 pad_98[0x4];
+    /* 0x9C */ f32 unk_9C;
+    /* 0xA0 */ u8 pad_A0[0x8];
+    /* 0xA8 */ s32 unk_A8;
+    /* 0xAC */ u8 pad_AC[0x74];
+    /* 0x120 */ void *unk_120;
+    /* 0x124 */ u8 pad_124[0xC];
+    /* 0x130 */ s32 unk_130;
+    /* 0x134 */ u8 pad_134[0x8];
+    /* 0x13C */ s32 unk_13C;
+    /* 0x140 */ s32 unk_140;
+    /* 0x144 */ u8 pad_144[0xC];
+    /* 0x150 */ f32 unk_150;
+    /* 0x154 */ f32 unk_154;
+    /* 0x158 */ f32 unk_158;
+    /* 0x15C */ f32 unk_15C;
+    /* 0x160 */ f32 unk_160;
+    /* 0x164 */ u8 pad_164[0x18];
+    /* 0x17C */ f32 unk_17C;
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ f32 unk_184;
+    /* 0x188 */ u8 pad_188[0x10];
+    /* 0x198 */ void *unk_198;
+    /* 0x19C */ void *unk_19C;
+    /* 0x1A0 */ u8 pad_1A0[0x1A0];
+    /* 0x340 */ f32 unk_340[4];
+    /* 0x350 */ u8 pad_350[0x14];
+    /* 0x364 */ s16 unk_364;
+    /* 0x366 */ u8 pad_366[0x2];
+    /* 0x368 */ void *unk_368;
+    /* 0x36C */ f32 range;
+    /* 0x370 */ f32 unk_370;
+    /* 0x374 */ u8 pad_374[0x4];
+    /* 0x378 */ s32 unk_378;
+} TodanoGuardCreatureVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateTodanoSubtitleTriggersVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 cuboid_index_04;
+    /* 0x08 */ s32 cuboid_index_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 timer;
+} UpdateTodanoSubtitleTriggersVars;
 
 extern u8 *g_moby_list_start __attribute__((sda));
 
@@ -84,23 +153,23 @@ void sub_object_start_move(Moby *object, u8 *source_obj, u8 *dims, s32 first_ent
 
 /* Steps the measured slot timer and restarts the tracked sub-object. */
 void slot_timers_update(Moby *object) {
-    u8 *state = object->pvars;
+    SlotTimersVars *state = object->pvars;
     u16 age;
 
-    if (*(u8 *)(state + 0x2EA) != 0) {
-        *(u8 *)(state + 0x2EA) = 0;
-        if (*(s16 *)(state + 0x2E0) < g_slot_timer_threshold)
-            *(u16 *)(state + 0x2E0) = func_31E2E0(g_guard_cooldown_min, g_guard_cooldown_max);
+    if (state->unk_2EA != 0) {
+        state->unk_2EA = 0;
+        if (state->unk_2E0 < g_slot_timer_threshold)
+            state->unk_2E0 = func_31E2E0(g_guard_cooldown_min, g_guard_cooldown_max);
     }
-    if (func_2F15C8(state + 0x2E0) == 0)
-        *(u16 *)(state + 0x2E8) = g_slot_timer_reset_value;
-    func_2F15C8(state + 0x2E2);
-    func_2F15C8(state + 0x2E6);
-    func_2F15C8(state + 0x2E8);
+    if (func_2F15C8(&state->unk_2E0) == 0)
+        state->unk_2E8 = g_slot_timer_reset_value;
+    func_2F15C8((u8 *)state + 0x2E2);
+    func_2F15C8((u8 *)state + 0x2E6);
+    func_2F15C8(&state->unk_2E8);
     age = object->state_time;
     if (age <= 0xFFFE)
         object->state_time = age + 1;
-    func_3296A8(*(void **)(state + 0x2F8), state + 0x420, 3, g_slot_timer_effect_param, 1);
+    func_3296A8(state->unk_2F8, (u8 *)state + 0x420, 3, g_slot_timer_effect_param, 1);
 }
 
 extern u8 *g_tracked_object_ptr __attribute__((sda));
@@ -152,59 +221,58 @@ extern int weapon_select_aim_target(void *,int,int,int,float,float);
 extern int point_in_path_xy(void *,void *,int,float);
 extern void value_set_and_smooth(void *,void *,int,int,float);
 extern u8 g_hero_prev_position[];
-extern u8 *g_hero_moby NOT_SDA;
 extern u8 *g_path_zone_table[];
 extern float g_guard_zone_range __attribute__((sda));
 
 /* Sets up the object's AI parameters on its first update, then refreshes its target state and
    clears it when the target leaves the object's zone. */
 void guard_creature_update(Moby *creature) {
-    u8 *vars=creature->pvars;
+    TodanoGuardCreatureVars *vars=creature->pvars;
     if(!creature->state) {
-        *(short *)(creature->pclass+0x46)=5;
-        creature->flags|=0x1000;
-        vars[0x48]=FloatToInt(15.0f);vars[0x4A]=FloatToInt(6.0f);
-        vars[0x29]=1;
-        vars[0x70]=8; *(int *)(vars+0xA8)=3; vars[0x71]=11; vars[0x72]=11;
-        vars[0x76]=13; vars[0x77]=14;
-        *(float *)(vars+0x7C)=1.0f/6.0f; *(float *)(vars+0x80)=1.0f/12.0f;
-        *(float *)(vars+0x84)=0.0055555557f;
-        *(float *)(vars+0x88)=1.0f/120.0f; *(float *)(vars+0x8C)=1.0f/240.0f;
-        *(float *)(vars+0x90)=0.5f; *(float *)(vars+0x94)=0.5f; *(float *)(vars+0x9C)=0.4f;
-        vars[0xCC]=7; vars[0xCD]=10; vars[0xCE]=7; vars[0xCF]=10; vars[0xD2]=8; vars[0xD3]=12;
-        if(*(float *)(vars+0x36C)==0) *(float *)(vars+0x36C)=16;
-        if(*(float *)(vars+0x370)==0) *(float *)(vars+0x370)=24;
-        if(*(int *)(vars+0x140)) *(float *)(vars+0x20)=1;
-        vars[0x28]=3;
-        qcopy_nc(vars+0x340,creature->position);
-        *(u8 **)(vars+0x198)=vars+0x240;*(u8 **)(vars+0x19C)=vars+0x2C0;
-        *(float *)(vars+0x184)=1;*(float *)(vars+0x154)=0.25f;*(float *)(vars+0x150)=0.5f;
-        *(float *)(vars+0x158)=0.4f;*(float *)(vars+0x15C)=0.4f;
-        *(float *)(vars+0x160)=0.78539824f;*(float *)(vars+0x180)=0.52359885f;
-        *(float *)(vars+0x17C)=0.0055555557f;
-        if(*(int *)(vars+0x378)!=-1) moby_set_state(creature,14,5);
-        else if(*(int *)(vars+0x13C)==-1) {
+        creature->pclass->type=5;
+        creature->flags|=MOBY_IS_TARGET;
+        ((u8 *)vars)[0x48]=FloatToInt(15.0f);((u8 *)vars)[0x4A]=FloatToInt(6.0f);
+        ((u8 *)vars)[0x29]=1;
+        ((u8 *)vars)[0x70]=8; vars->unk_A8=3; ((u8 *)vars)[0x71]=11; ((u8 *)vars)[0x72]=11;
+        ((u8 *)vars)[0x76]=13; ((u8 *)vars)[0x77]=14;
+        vars->unk_7C=1.0f/6.0f; vars->unk_80=1.0f/12.0f;
+        vars->unk_84=0.0055555557f;
+        vars->unk_88=1.0f/120.0f; vars->unk_8C=1.0f/240.0f;
+        vars->unk_90=0.5f; vars->unk_94=0.5f; vars->unk_9C=0.4f;
+        ((u8 *)vars)[0xCC]=7; ((u8 *)vars)[0xCD]=10; ((u8 *)vars)[0xCE]=7; ((u8 *)vars)[0xCF]=10; ((u8 *)vars)[0xD2]=8; ((u8 *)vars)[0xD3]=12;
+        if(vars->range==0) vars->range=16;
+        if(vars->unk_370==0) vars->unk_370=24;
+        if(vars->unk_140) vars->unk_20=1;
+        ((u8 *)vars)[0x28]=3;
+        qcopy_nc(vars->unk_340,creature->position);
+        vars->unk_198=(u8 *)vars+0x240;vars->unk_19C=(u8 *)vars+0x2C0;
+        vars->unk_184=1;vars->unk_154=0.25f;vars->unk_150=0.5f;
+        vars->unk_158=0.4f;vars->unk_15C=0.4f;
+        vars->unk_160=0.78539824f;vars->unk_180=0.52359885f;
+        vars->unk_17C=0.0055555557f;
+        if(vars->unk_378!=-1) moby_set_state(creature,14,5);
+        else if(vars->unk_13C==-1) {
             moby_set_state(creature,1,0);
             if(creature->next_seq) anim_start_blended(creature,0,0,0);
         } else {
             moby_set_state(creature,9,4);
             if(creature->next_seq!=14) anim_start_blended(creature,14,0,0);
             creature->position[2]+=4;creature->collision=0;
-            creature->flags=(creature->flags|0x41)&0xEFFF;
+            creature->flags=(creature->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
         }
     }
     if(creature->in_view && fast_vec_dist(creature->position,g_hero_prev_position)<24) {moby_update_ground_check(creature);creature->shadow_range=22;}
-    if(moby_apply_damage_to_object(creature,vars+0x60,0)) squirrel_alert_group(creature);
-    *(short *)(vars+0x364)=weapon_select_aim_target(creature,-1,0,0,*(float *)(vars+0x36C),3);
-    if(*(u8 **)(vars+0x120)) *(u8 **)(vars+0x368)=*(u8 **)(vars+0x120); else *(u8 **)(vars+0x368)=g_hero_moby;
-    if(*(short *)(vars+0x364)==1) {
+    if(moby_apply_damage_to_object(creature,(u8 *)vars+0x60,0)) squirrel_alert_group(creature);
+    vars->unk_364=weapon_select_aim_target(creature,-1,0,0,vars->range,3);
+    if(vars->unk_120) vars->unk_368=vars->unk_120; else vars->unk_368=g_hero.moby;
+    if(vars->unk_364==1) {
         float zone_range=g_guard_zone_range;
-        if(*(int *)(vars+0x130)!=-1) {
-            u8 *zone_info=g_path_zone_table[*(int *)(vars+0x130)];
-            if(!point_in_path_xy(*(u8 **)(vars+0x120)+0x10,zone_info+0x10,*(int *)zone_info,zone_range)) *(short *)(vars+0x364)=0;
+        if(vars->unk_130!=-1) {
+            u8 *zone_info=g_path_zone_table[vars->unk_130];
+            if(!point_in_path_xy(((u8 *)vars->unk_120)+0x10,zone_info+0x10,*(int *)zone_info,zone_range)) vars->unk_364=0;
         }
     }
-    value_set_and_smooth(creature,vars+0x3C0,1,1,g_guard_zone_range);
+    value_set_and_smooth(creature,(u8 *)vars+0x3C0,1,1,g_guard_zone_range);
 }
 
 /* The subtitle history (src/game/gameplay/subtitle_update_state_machine.c): per record, its play count, the time it was last
@@ -218,31 +286,29 @@ extern int subtitle_request_voice_line(int,int);
 /* Plays subtitle lines, each gated on its record in the subtitle history (the record index is
    the second argument of func_00288E18). */
 
-extern u8 g_hero_position[];
 extern SubtitleHistory g_subtitle_history[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u32 g_frame_counter;
 extern int g_current_map_index[] __attribute__((sda));
-extern int g_hero_current_state NOT_SDA;
 extern int IsPointInCuboid(void *,int);
 extern int fast_dec_word_timer(void *);
 
 /* Plays subtitle lines, each gated on its record in the subtitle history (the record index is
    the second argument of func_00288E18). */
 void UpdateTodanoSubtitleTriggers(Moby *creature) {
-    u8 *vars = creature->pvars;
+    UpdateTodanoSubtitleTriggersVars *vars = creature->pvars;
 
     switch (creature->state) {
     case 0:
         creature->update_dist = 255;
-        *(int *)(vars + 0x10) = -1;
+        vars->timer = -1;
         moby_set_state(creature, 1, -1);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero_position, *(int *)vars) && *(int *)(g_hero_position + 0x540)
+        if (IsPointInCuboid(&g_hero.motion, *(int *)vars) && (int)g_hero.lock_moby
             && !g_subtitle_history[121].count)
             subtitle_request_voice_line(0xA22, 121);
-        if (IsPointInCuboid(g_hero_position, *(int *)(vars + 4)) && !g_item_owned_flags[0x33]) {
+        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_04) && !g_item_owned_flags[0x33]) {
             if (g_subtitle_history[92].count) {
                 u32 now_time = g_frame_counter;
                 u32 last_time = g_subtitle_history[92].time;
@@ -259,13 +325,13 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
                 g_subtitle_history[92].levels = (g_subtitle_history[92].levels | (1u << g_current_map_index[0])) | 0x80000000u;
             }
         }
-        if (IsPointInCuboid(g_hero_position, *(int *)(vars + 8))) {
-            u8 *watched = g_moby_list_start + (*(int *)(vars + 0xC) << 8);
+        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_08)) {
+            u8 *watched = g_moby_list_start + (vars->unk_0C << 8);
 
             if (watched && *(s16 *)(watched + 0xAA) == 0xFB8 /* moby class 4024 */ && watched[0x20] != 254 && watched[0x20] != 253) {
-                if (*(int *)(vars + 0x10) < 0)
-                    *(int *)(vars + 0x10) = 0x2A30;
-                else if (!*(int *)(vars + 0x10)) {
+                if (vars->timer < 0)
+                    vars->timer = 0x2A30;
+                else if (!vars->timer) {
                     u32 seen_before = g_subtitle_history[93].levels & (1 << g_current_map_index[0]);
 
                     if (!seen_before)
@@ -273,14 +339,14 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
                 }
             }
         }
-        if (g_item_owned_flags[7] && g_hero_current_state != 0x6F) {
+        if (g_item_owned_flags[7] && g_hero.state.current != HERO_STATE_STAND_STILL) {
             u32 seen_before = g_subtitle_history[127].levels & (1 << g_current_map_index[0]);
 
             if (!seen_before)
                 subtitle_request_voice_line(0xA28, 127);
         }
-        if (*(int *)(vars + 0x10) >= 0)
-            fast_dec_word_timer(vars + 0x10);
+        if (vars->timer >= 0)
+            fast_dec_word_timer(&vars->timer);
         break;
     }
 }

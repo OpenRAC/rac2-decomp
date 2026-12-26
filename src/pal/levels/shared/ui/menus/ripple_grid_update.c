@@ -1,6 +1,7 @@
 /* func_PAL_L06_003E93C8, the PAL copy of func_L06_003E5D30: the same C, where expr 0.016666668f becomes 0.020000001f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef struct { float f[4]; } __attribute__((aligned(16))) L06GridVector;
 typedef struct {
     L06GridVector point[4][30][20];
@@ -9,7 +10,6 @@ typedef struct {
     float phase;
 } L06Grid;
 extern int g_current_map_index;
-extern u8 g_screen_mode_flag[] NOT_SDA;
 extern int g_ripple_grid_duration;
 extern int g_ripple_grid_fade_start;
 extern float g_ripple_phase_speed __attribute__((sda));
@@ -30,7 +30,7 @@ void ripple_grid_update_pal(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (g_current_map_index == 10 && g_screen_mode_flag[0] == 1) {
+        if (g_current_map_index == 10 && g_hero.vehicle_mode == HERO_AS_CLANK) {
             DeleteMoby(moby);
             break;
         }

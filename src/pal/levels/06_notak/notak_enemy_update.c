@@ -2,15 +2,11 @@
 /* func_PAL_L06_004485C0, the PAL copy of func_L06_00443A38: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L06_00443F30 becomes func_PAL_L06_00448AB8; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002AC728 becomes func_PAL_002AD288. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
-typedef struct {
-    char pad00[0x1830]; unsigned char *player;
-    char pad1834[0xA60]; int mode;
-} ControllerGlobals;
-extern ControllerGlobals g_hero_state;
 extern char g_effect_target_records[], g_hero_l06_position[];
 extern int g_effect_group_counts[] SDATA(D_L06_001B1858);
 extern int g_effect_context_a SDATA(D_L06_001B187C);
@@ -90,7 +86,7 @@ void notak_enemy_update_pal(Moby *moby)
         F(0x328) = math_random_angle();
         if (I(0x214) != 0) {
             moby->collision = 0;
-            moby->flags = (moby->flags | 0x41) & 0xEFFF;
+            moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             moby_set_state((char *)moby, 9, 4);
             if (moby->next_seq != 10)
                 anim_start_blended_pal((char *)moby, 10, 0, 0);

@@ -1,14 +1,11 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
 /* func_PAL_L18_002C4000, the PAL copy of func_L18_002C41F0: the same C, where the resident
    counter is scaled to 50 Hz at each use, every read of it goes through $gp, and the 0xB5
    threshold becomes 0x97. */
-typedef unsigned char u8;
-typedef short s16;
-typedef int s32;
 
-extern char g_hero_state[];
 extern char g_subtitle_history[];
 extern unsigned char g_hero_frame_flag __attribute__((nosda));
 extern int g_current_map_index;
@@ -37,21 +34,21 @@ extern void func_002A677C(int a0);
 /* Runs once per frame for the hero: handles the frame input, the held-object timer, sounds, attachments and the collision cleanup (PAL: 50 Hz timings). */
 void hero_l18_update_frame_pal(void)
 {
-    char *base;
-    char *hero;
+    Hero *base;
+    Hero *hero;
     char *blk;
 
     AdvanceHeroAnimation_pal();
     hero_update_frame_input_pal();
     ref_L18_002C41F0_00();
 
-    base = g_hero_state;
-    if (*(u8 *)(base + 0x22B4) == 4) {
+    base = &g_hero;
+    if (base->vehicle_mode == 4) {
         if (g_hero_frozen_flag == 0) {
-            if (*(s16 *)(base + 0x1E0) == 0) {
-                if (*(int *)(base + 0x2294) != 0x6F) {
-                    if (FastDecTimer(*(int *)(*(int *)(base + 0x2290) + 0x68) + 0x3BC) != 0) {
-                        *(int *)(base + 0x24CC) = 0;
+            if (base->move_lock_timer == 0) {
+                if (base->state.current != HERO_STATE_STAND_STILL) {
+                    if (FastDecTimer(*(int *)((int)base->moby + 0x68) + 0x3BC) != 0) {
+                        base->health.hp = 0;
                         ref_L18_002C41F0_01(0x91, 1);
                     }
                     if (g_current_map_index == 0x14) {
@@ -73,23 +70,23 @@ void hero_l18_update_frame_pal(void)
 
     ref_L18_002C41F0_02();
 
-    base = g_hero_state;
+    base = &g_hero;
     RebuildRegionObjectMembership();
-    if (*(u8 *)(base + 0x22B4) == 0)
+    if (base->vehicle_mode == HERO_AS_RATCHET)
         return;
     UpdateDelayedSounds_pal();
     attachment_update_all();
-    if (*(u8 *)(base + 0x22B4) == 0)
+    if (base->vehicle_mode == HERO_AS_RATCHET)
         return;
     hero_update_moby_from_hero();
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();
-    coll_clear_map_bits_around_pos(base + 0x80);
-    if (*(u8 *)(base + 0x22B4) == 4 && D_L18_001AFBB0_sda == 0 && *(s16 *)(base + 0x1E0) == 0 &&
-        *(int *)(base + 0x2294) != 0x6F) {
-        receiver_bot_start_sequence(*(int *)(base + 0x2290));
+    coll_clear_map_bits_around_pos(&base->motion);
+    if (base->vehicle_mode == 4 && D_L18_001AFBB0_sda == 0 && base->move_lock_timer == 0 &&
+        base->state.current != HERO_STATE_STAND_STILL) {
+        receiver_bot_start_sequence((int)base->moby);
     }
     UpdateHeroMobyProbedHeightBounds();
-    hero = g_hero_state;
-    func_002A677C(*(int *)(hero + 0x2290));
+    hero = &g_hero;
+    func_002A677C((int)hero->moby);
 }

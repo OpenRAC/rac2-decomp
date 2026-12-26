@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
-extern char g_hero_movement_mode_fields[];
 
 extern int hero_pick_linked_anim_pair(int, int *, int *);
 
@@ -10,72 +10,54 @@ typedef unsigned int BatchA_A14_u32;
 
 typedef struct { unsigned char pad[0x2494]; BatchA_A14_u32 a; BatchA_A14_u32 b; } BatchA_A14_S;
 
-extern BatchA_A14_S g_hero_state;
 
 typedef struct { short key; short val; } Entry;
 
-extern Entry *g_hero_anim_table;
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
 
-typedef struct {
-    u8 prefix[0xc40];
-    s32 selected;
-    s32 index;
-    u8 gap[0x1648];
-    u8 *object;
-} NativeResidentView;
-
-extern NativeResidentView g_hero_state_object_view;
-
-extern char g_hero_state_object_flags_base[];
 
 
-extern u8 g_hero_state_byte_view[];
+
+
 
 typedef struct { u8 prefix[0x34]; unsigned short flags; } FlagPairObjectView;
 
-typedef struct {
-    u8 prefix[0x1860];
-    FlagPairObjectView *secondary;
-    u8 between[0xa2c];
-    FlagPairObjectView *primary;
-} FlagPairResidentView;
 
 /* Guards three fields of a level state block, calls one helper with two stack outputs, then copies a shared float into offset 72 of two optional objects. */
 void hero_update_linked_object_clock(void)
 {
-    char *level = g_hero_movement_mode_fields;
+    Hero *level = &g_hero;
     int animA;
     int animB;
     int *linkedObj;
 
-    if (*(unsigned char *)(level + 8884) != 0)
+    if (level->vehicle_mode != HERO_AS_RATCHET)
         return;
-    if (*(int *)(level + 4916) != 2)
+    if (level->items[3].state != HERO_ITEM_READY)
         return;
-    if (hero_pick_linked_anim_pair(*(unsigned char *)(*(int *)(level + 8848) + 67), &animA, &animB) == 0)
+    if (hero_pick_linked_anim_pair(*(unsigned char *)((int)level->moby + 67), &animA, &animB) == 0)
         return;
-    linkedObj = (int *)*(int *)(level + 4880);
+    linkedObj = (int *)(int)level->items[3].moby;
     if (linkedObj != 0)
-        *(float *)((char *)linkedObj + 72) = *(float *)(level + 3104);
-    linkedObj = (int *)*(int *)(level + 4884);
+        *(float *)((char *)linkedObj + 72) = level->anim_speed;
+    linkedObj = (int *)(int)level->items[3].moby2;
     if (linkedObj != 0)
-        *(float *)((char *)linkedObj + 72) = *(float *)(level + 3104);
+        *(float *)((char *)linkedObj + 72) = level->anim_speed;
 }
 
 /* A14-struct-2field-20 freshly exact-verified under family reservation */
 void hero_clear_anim_flags(void) {
-    g_hero_state.a = 0;
-    g_hero_state.b = 0;
+    ((BatchA_A14_S *)&g_hero)->a = 0;
+    ((BatchA_A14_S *)&g_hero)->b = 0;
 }
 
 /* shared native body of family c68ad20a */
 /* Looks up a key in the current table and gives back its value. Returns 1 when found, otherwise 0. */
 int hero_lookup_anim_by_key(int key, int *out)
 {
-    Entry *table = g_hero_anim_table;
+    Entry *table = *(Entry * *)((char *)&g_hero + 0x2498);
     Entry *entry;
 
     if (table == 0)
@@ -98,7 +80,6 @@ notfound:
 }
 
 /* The resident block this reads its state from. */
-extern char g_hero_state_base[];
 
 extern void anim_start_blended(void *, int, int, int);
 
@@ -107,17 +88,17 @@ extern void anim_start_blended(void *, int, int, int);
    object's own flag picks the fixed mode 7. Same two gates as its sibling below. */
 void hero_start_linked_object_anim(int seq, int frame, float speed)
 {
-    char *base = g_hero_state_base;
+    Hero *base = &g_hero;
     int animId;
 
-    if (*(int *)(base + 0x2494) == 0)
+    if ((int)base->linked_moby == 0)
         return;
-    if (*(int *)(base + 0x2498) == 0)
+    if (*(int *)((char *)(u8 *)base + 0x2498) == 0)
         return;
     if (hero_lookup_anim_by_key(seq, &animId) != 0) {
-        anim_start_blended(*(void **)(base + 0x2494), animId, frame, (int)speed);
-    } else if (*(unsigned char *)(*(char **)(base + 0x2494) + 0x43) != 0) {
-        anim_start_blended(*(void **)(base + 0x2494), 0, 0, 7);
+        anim_start_blended(base->linked_moby, animId, frame, (int)speed);
+    } else if (base->linked_moby->next_seq != 0) {
+        anim_start_blended(base->linked_moby, 0, 0, 7);
     }
 }
 
@@ -125,18 +106,18 @@ void hero_start_linked_object_anim(int seq, int frame, float speed)
    the second gate are both set and the helper accepts the object's key. */
 void hero_sync_linked_object_clock(void)
 {
-    char *base = g_hero_state_base;
+    Hero *base = &g_hero;
     int animId;
     int linkedObj;
 
-    if (*(int *)(base + 0x2494) == 0)
+    if ((int)base->linked_moby == 0)
         return;
-    if (*(int *)(base + 0x2498) == 0)
+    if (*(int *)((char *)(u8 *)base + 0x2498) == 0)
         return;
-    if (hero_lookup_anim_by_key(*(unsigned char *)(*(char **)(base + 0x2290) + 0x43), &animId) == 0)
+    if (hero_lookup_anim_by_key(base->moby->next_seq, &animId) == 0)
         return;
-    linkedObj = *(int *)(base + 0x2494);
-    *(float *)(linkedObj + 0x48) = *(float *)(base + 0xC20);
+    linkedObj = (int)base->linked_moby;
+    *(float *)(linkedObj + 0x48) = base->anim_speed;
 }
 
 
@@ -146,33 +127,32 @@ void hero_sync_linked_object_clock(void)
 /* updates the resident selection and index after validating the selected table entry */
 void hero_select_anim_frame(s32 selected, s32 index) {
     if (selected >= 0) {
-        Moby *object = g_hero_state_object_view.object;
+        Moby *object = g_hero.moby;
         s32 offset = object->next_seq * 4;
         u8 *table = object->pclass;
         u8 *entry = *(u8 **)(table + offset + 0x48);
         if (index < entry[0x10]) {
-            g_hero_state_object_view.selected = selected;
-            g_hero_state_object_view.index = index;
+            g_hero.anim_loop_frame = selected;
+            g_hero.queued_anim_frame = index;
         }
     }
 }
 
 /* Marks no slot as running and parks the cursor past the end of the list. */
 void hero_clear_queued_anim(void) {
-    char *hero = g_hero_movement_mode_fields;
-    *(int *)(hero + 0xC40) = -1;
-    *(int *)(hero + 0xC48) = 0;
+    Hero *hero = &g_hero;
+    hero->anim_loop_frame = -1;
+    hero->queued_frame_request = 0;
 }
 
 /* The resident word published below. */
-extern int g_hero_anim_mode;
 
 /* Publishes the argument into the resident word, with 0xFFFFFFFF becoming 5. */
 void hero_set_anim_mode(int value)
 {
     if (value == -1)
         value = 5;
-    g_hero_anim_mode = value;
+    g_hero.queued_frame_request = value;
 }
 
 
@@ -182,95 +162,94 @@ void hero_set_anim_mode(int value)
 /* Clears the flag bit on the hero and its attached objects, and sets other bits on them in some special cases. */
 void hero_clear_objects_flag_bit(void)
 {
-    char *hero = g_hero_state_object_flags_base;
+    Hero *hero = &g_hero;
     Moby *obj;
     int i;
 
-    obj = *(char **)(hero + 3096);
-    obj->flags &= 0xFFFE;
+    obj = hero->own_moby;
+    obj->flags &= ~MOBY_HIDDEN;
 
     for (i = 0; i < 7; i++) {
-        obj = *(char **)(hero + 4640 + i * 80);
+        obj = *(char **)((char *)(u8 *)hero + 4640 + i * 80);
         if (obj != 0)
-            obj->flags &= 0xFFFE;
-        obj = *(char **)(hero + 4644 + i * 80);
+            obj->flags &= ~MOBY_HIDDEN;
+        obj = *(char **)((char *)(u8 *)hero + 4644 + i * 80);
         if (obj != 0)
-            obj->flags &= 0xFFFE;
-        obj = *(char **)(hero + 4648 + i * 80);
+            obj->flags &= ~MOBY_HIDDEN;
+        obj = *(char **)((char *)(u8 *)hero + 4648 + i * 80);
         if (obj != 0)
-            obj->flags &= 0xFFFE;
+            obj->flags &= ~MOBY_HIDDEN;
     }
 
     if (1) {
-        char *heroBlock = g_hero_state_object_flags_base;
-        obj = *(char **)(heroBlock + 4892);
+        Hero *heroBlock = &g_hero;
+        obj = heroBlock->items[3].glow_moby;
         if (obj != 0)
-            obj->flags &= 0xFFFE;
+            obj->flags &= ~MOBY_HIDDEN;
     }
 
     if (1) {
-        char *heroBlock = g_hero_state_object_flags_base;
-        if (*(unsigned char *)(heroBlock + 8884) == 1) {
-            heroBlock = g_hero_state_object_flags_base;
-            obj = *(char **)(heroBlock + 6244);
+        Hero *heroBlock = &g_hero;
+        if (heroBlock->vehicle_mode == HERO_AS_CLANK) {
+            heroBlock = &g_hero;
+            obj = heroBlock->antenna_moby;
             if (obj != 0)
-                obj->flags &= 0xFFFE;
+                obj->flags &= ~MOBY_HIDDEN;
         }
     }
 
     if (1) {
-        char *heroBlock = g_hero_state_object_flags_base;
-        if (*(short *)(heroBlock + 9468) != 0 || *(int *)(heroBlock + 8860) == 31) {
-            heroBlock = g_hero_state_object_flags_base;
-            obj = *(char **)(heroBlock + 4880);
+        Hero *heroBlock = &g_hero;
+        if (heroBlock->pack_disabled != 0 || heroBlock->state.control_mode == 31) {
+            heroBlock = &g_hero;
+            obj = heroBlock->items[3].moby;
             if (obj != 0)
-                obj->flags |= 0x41;
-            heroBlock = g_hero_state_object_flags_base;
-            obj = *(char **)(heroBlock + 4884);
+                obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+            heroBlock = &g_hero;
+            obj = heroBlock->items[3].moby2;
             if (obj != 0)
-                obj->flags |= 0x41;
-            heroBlock = g_hero_state_object_flags_base;
-            obj = *(char **)(heroBlock + 4892);
+                obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+            heroBlock = &g_hero;
+            obj = heroBlock->items[3].glow_moby;
             if (obj != 0)
-                obj->flags |= 0x41;
+                obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         }
     }
 
     if (1) {
-        char *heroBlock = g_hero_state_object_flags_base;
-        if ((*(unsigned char *)(heroBlock + 8894) != 0 && *(int *)(heroBlock + 4680) == 10) ||
-            *(unsigned char *)(heroBlock + 8895) != 0) {
-            char *heroBlock2 = g_hero_state_object_flags_base;
-            obj = *(char **)(heroBlock2 + 4640);
+        Hero *heroBlock = &g_hero;
+        if ((heroBlock->hide_wrench != 0 && heroBlock->items[0].item_id == 10) ||
+            heroBlock->hide_item != 0) {
+            Hero *heroBlock2 = &g_hero;
+            obj = heroBlock2->items[0].moby;
             if (obj != 0)
-                obj->flags |= 0x41;
+                obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         }
     }
 }
 
 /* Set bit0 of the primary object's halfword flags and of the optional secondary object's flags */
 void hero_set_pair_flag_bit(void) {
-    FlagPairResidentView *root = (FlagPairResidentView *)g_hero_state_byte_view;
-    FlagPairObjectView *primary = root->primary;
+    Hero *root = &g_hero;
+    FlagPairObjectView *primary = root->moby;
     FlagPairObjectView *secondary;
     primary->flags |= 1;
-    secondary = root->secondary;
+    secondary = *(FlagPairObjectView * *)((char *)(u8 *)root + 0x1860);
     if (secondary) secondary->flags |= 1;
 }
 
 /* Clear bit0 of the primary object's halfword flags and of the optional secondary object's flags */
 void hero_clear_pair_flag_bit(void) {
-    FlagPairResidentView *root = (FlagPairResidentView *)g_hero_state_byte_view;
-    FlagPairObjectView *primary = root->primary;
+    Hero *root = &g_hero;
+    FlagPairObjectView *primary = root->moby;
     FlagPairObjectView *secondary;
     primary->flags &= ~1;
-    secondary = root->secondary;
+    secondary = *(FlagPairObjectView * *)((char *)(u8 *)root + 0x1860);
     if (secondary) secondary->flags &= ~1;
 }
 
 
 /* The matrix the level state keeps 0x90 bytes in; the state itself is 0x90 below it. */
-extern char g_hero_turn_rotation[];
 
 extern float FastCos(float);
 extern float FastSin(float);
@@ -296,9 +275,9 @@ float hero_compute_aim_angle(void)
     aimVec[0] = FastCos(0.0f);
     aimVec[1] = FastSin(0.0f);
     aimVec[2] = 0.0f;
-    euler_to_matrix(matrix, g_hero_turn_rotation);
+    euler_to_matrix(matrix, g_hero.motion.rot);
     transform_vector(aimVec, aimVec, matrix);
-    heroState = g_hero_turn_rotation - 0x90;
+    heroState = ((char *)&g_hero + 0x90) - 0x90;
 
     if (*(float *)(heroState + 0x2A0) != 0.0f || *(float *)(heroState + 0x2A4) != 0.0f) {
         *(Quadword *)aimCopy = *(Quadword *)(heroState + 0x2A0);

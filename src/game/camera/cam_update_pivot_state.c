@@ -1,8 +1,7 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef int Qword_34A88 __attribute__((mode(TI)));
 typedef union { Qword_34A88 q; float f[4]; } V651;
-typedef struct { char p0[0x31C]; float distance; char p320[0x28]; short h348,h34A,h34C,h34E; char p350[0x14E]; unsigned char b49E; char p49F[15]; short h4AE; char p4B0[0x1DE4]; int i2294; } Hero651;
-extern Hero651 g_hero_state;
 extern char g_camera_follow_state[];
 extern int g_ground_check_inhibit;
 extern float g_cam_pivot_offset_scale __attribute__((sda));
@@ -27,7 +26,7 @@ void cam_update_pivot_state(char *moby, void *result)
     char *axis;
     int mode, blocked;
     float scalar;
-    if (g_hero_state.h348 || g_ground_check_inhibit || (H651(state,0xEE) && g_hero_state.h34E)) {
+    if (g_hero.magnet_mode || g_ground_check_inhibit || (H651(state,0xEE) && g_hero.air_frames)) {
         H651(state,0xEC)=15;
         B651(state,0xD6)=1;
         H651(state,0xEE)=1;
@@ -63,7 +62,7 @@ void cam_update_pivot_state(char *moby, void *result)
         }
     }
     hero_copy_vector_to_out((int)moby,&base_vec.q);
-    if (g_hero_state.i2294==0x74) {
+    if (g_hero.state.current==HERO_STATE_FATAL_FALL) {
         FastVecScale(result,axis,FastVecDot(state,axis));
         FastVecSub(state,state,result);
         FastVecScale(result,axis,FastVecDot(axis,state+0x60));
@@ -81,13 +80,13 @@ void cam_update_pivot_state(char *moby, void *result)
     switch (B651(state,0xC4)) {
     case 2: {
         float angle;
-        if (g_hero_state.i2294==17 || (g_hero_state.b49E && g_hero_state.distance>0.2f && ((angle=cam_compute_signed_angle_to_point(moby,F651(state,0xB0)))<g_cam_pivot_angle_limit_b || angle>g_cam_pivot_angle_limit_a))) {
+        if (g_hero.state.current==HERO_STATE_WALL_JUMP || (g_hero.past_jump_apex && g_hero.ground_distance>0.2f && ((angle=cam_compute_signed_angle_to_point(moby,F651(state,0xB0)))<g_cam_pivot_angle_limit_b || angle>g_cam_pivot_angle_limit_a))) {
             B651(state,0xC4)=1;
             H651(state,0xC6)=g_cam_pivot_state_value_a;
             F651(state,0xC8)=1.0f/IntToFloat(H651(state,0xC6));
         }
         blocked=0;
-        if (g_hero_state.h34C && (!g_hero_state.b49E || g_hero_state.h4AE>=16)) blocked=1;
+        if (g_hero.frames_off_ground && (!g_hero.past_jump_apex || g_hero.past_apex_frames>=16)) blocked=1;
         else if (cam_resolve_position(&temp_vec,1)!=1) blocked=1;
         else {
             scalar=FastVecDot(&temp_vec,axis);

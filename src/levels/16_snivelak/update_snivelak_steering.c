@@ -1,5 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateSnivelakSteeringVars {
+    /* 0x00 */ u8 pad_00[0x80];
+    /* 0x80 */ f32 unk_80;
+    /* 0x84 */ f32 speed;
+    /* 0x88 */ u8 pad_88[0x8];
+    /* 0x90 */ f32 unk_90;
+    /* 0x94 */ u8 pad_94[0x10];
+    /* 0xA4 */ s32 handle;
+} UpdateSnivelakSteeringVars;
 
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct {
@@ -15,12 +27,6 @@ typedef struct {
 } SteeringWorkspace;
 
 extern char g_sound_state[];
-extern struct {
-    char pad[0x1fb0];
-    float x, y;
-} D_00189E20;
-#define D_0018BDD0 D_00189E20.x
-#define D_0018BDD4 D_00189E20.y
 extern float g_steering_filtered_turn __attribute__((sda));
 extern float g_steering_accel_rate __attribute__((sda));
 extern float g_steering_accel_rate_alt[] MACRO_ADDR;
@@ -54,21 +60,21 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 void UpdateSnivelakSteering(Moby *object)
 {
     SteeringWorkspace local;
-    char *state = object->pvars;
+    UpdateSnivelakSteeringVars *state = object->pvars;
     float acceleration, target, deceleration, newMagnitude;
 
     qcopy(&local.position, object->position);
     qcopy(&local.angles, object->rot);
-    if (math_fabs(g_player_state) < g_steering_filtered_turn)
-        g_steering_filtered_turn = math_fabs(g_player_state);
-    else if (g_steering_filtered_turn < -math_fabs(g_player_state))
-        g_steering_filtered_turn = -math_fabs(g_player_state);
-    if (math_fabs(g_pad_stick_y) < g_steering_angle_settings.filteredY)
-        g_steering_angle_settings.filteredY = math_fabs(g_pad_stick_y);
-    else if (g_steering_angle_settings.filteredY < -math_fabs(g_pad_stick_y))
-        g_steering_angle_settings.filteredY = -math_fabs(g_pad_stick_y);
-    ApproachValue(&g_steering_filtered_turn, g_player_state, 0.15f);
-    ApproachValue(&g_steering_angle_settings.filteredY, g_pad_stick_y, 0.15f);
+    if (math_fabs(g_hero.stick_x) < g_steering_filtered_turn)
+        g_steering_filtered_turn = math_fabs(g_hero.stick_x);
+    else if (g_steering_filtered_turn < -math_fabs(g_hero.stick_x))
+        g_steering_filtered_turn = -math_fabs(g_hero.stick_x);
+    if (math_fabs(g_hero.stick_y) < g_steering_angle_settings.filteredY)
+        g_steering_angle_settings.filteredY = math_fabs(g_hero.stick_y);
+    else if (g_steering_angle_settings.filteredY < -math_fabs(g_hero.stick_y))
+        g_steering_angle_settings.filteredY = -math_fabs(g_hero.stick_y);
+    ApproachValue(&g_steering_filtered_turn, g_hero.stick_x, 0.15f);
+    ApproachValue(&g_steering_angle_settings.filteredY, g_hero.stick_y, 0.15f);
     deceleration = g_steering_decel_rate*0.000004848137451f;
     if (g_steering_filtered_turn != 0.0f) {
         if (math_fabs(g_steering_filtered_turn) >= 1.0f) {
@@ -83,12 +89,12 @@ void UpdateSnivelakSteering(Moby *object)
         target = 0.0f;
     }
     {
-        float oldMagnitude = math_fabs(*(float *)(state + 0x80));
+        float oldMagnitude = math_fabs(state->unk_80);
         newMagnitude = math_fabs(target);
         if (newMagnitude < oldMagnitude)
-            ApproachValue((float *)(state + 0x80), target, deceleration);
+            ApproachValue(&state->unk_80, target, deceleration);
         else
-            ApproachValue((float *)(state + 0x80), target, acceleration);
+            ApproachValue(&state->unk_80, target, acceleration);
     }
     {
         float inputY = g_steering_angle_settings.filteredY;
@@ -108,44 +114,44 @@ void UpdateSnivelakSteering(Moby *object)
         }
     }
     {
-        float oldMagnitude = math_fabs(*(float *)(state + 0x84));
+        float oldMagnitude = math_fabs(state->speed);
         newMagnitude = math_fabs(target);
         if (newMagnitude < oldMagnitude)
-            ApproachValue((float *)(state + 0x84), target, deceleration);
+            ApproachValue(&state->speed, target, deceleration);
         else
-            ApproachValue((float *)(state + 0x84), target, acceleration);
+            ApproachValue(&state->speed, target, acceleration);
     }
-    if (*(float *)(state + 0x80) != 0.0f)
-        object->rot[2] = FastAddRotations(object->rot[2], *(float *)(state + 0x80));
-    if (*(float *)(state + 0x84) != 0.0f) {
+    if (state->unk_80 != 0.0f)
+        object->rot[2] = FastAddRotations(object->rot[2], state->unk_80);
+    if (state->speed != 0.0f) {
         local.limits.high = g_steering_limit_high_deg*0.017453294f;
         local.limits.low = g_steering_angle_settings.minAngle*0.017453294f;
         local.work.bounds = local.limits;
-        math_clamp_speed_to_braking_limit((float *)(state + 0x84), local.work.bounds.high - *(float *)(state + 0x90), deceleration);
-        math_clamp_speed_to_braking_limit((float *)(state + 0x84), local.work.bounds.low - *(float *)(state + 0x90), deceleration);
-        *(float *)(state + 0x90) = FastAddRotations(*(float *)(state + 0x90), *(float *)(state + 0x84));
-        if (*(float *)(state + 0x90)>local.work.bounds.high) {
-            *(float *)(state + 0x90) = local.work.bounds.high;
-            *(float *)(state + 0x84) = 0.0f;
-        } else if (*(float *)(state + 0x90)<local.work.bounds.low) {
-            *(float *)(state + 0x90) = local.work.bounds.low;
-            *(float *)(state + 0x84) = 0.0f;
+        math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.high - state->unk_90, deceleration);
+        math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.low - state->unk_90, deceleration);
+        state->unk_90 = FastAddRotations(state->unk_90, state->speed);
+        if (state->unk_90>local.work.bounds.high) {
+            state->unk_90 = local.work.bounds.high;
+            state->speed = 0.0f;
+        } else if (state->unk_90<local.work.bounds.low) {
+            state->unk_90 = local.work.bounds.low;
+            state->speed = 0.0f;
         }
     }
-    if (math_fabs(*(float *)(state + 0x80))>0.0f || math_fabs(*(float *)(state + 0x84))>0.0f) {
-        int handle = *(int *)(state + 0xa4);
+    if (math_fabs(state->unk_80)>0.0f || math_fabs(state->speed)>0.0f) {
+        int handle = state->handle;
         char *sound = g_sound_state + 0x70*handle;
         if ((*(char **)(sound + 0x88)) != object || (*(unsigned char *)(sound + 0x74)) == 0)
-            *(int *)(state + 0xa4) = PlayMobySound(4, 4, object);
+            state->handle = PlayMobySound(4, 4, object);
     } else {
-        int handle = *(int *)(state + 0xa4);
+        int handle = state->handle;
         if (handle != -1) {
             char *sound = g_sound_state + 0x70*handle;
             if ((*(char **)(sound + 0x88)) == object && (*(unsigned char *)(sound + 0x74)) != 0)
                 snd_stop_voice(handle);
         }
-        *(int *)(state + 0xa4) = -1;
+        state->handle = -1;
     }
     FastVecSub(&local.work.delta, object->position, &local.position);
-    mat_combine_and_store(state + 0x20, &local.work.delta, &local.angles, object->rot);
+    mat_combine_and_store((char *)state + 0x20, &local.work.delta, &local.angles, object->rot);
 }

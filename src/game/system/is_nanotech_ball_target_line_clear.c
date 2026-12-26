@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -9,7 +10,6 @@ typedef int TI128 __attribute__((mode(TI)));
 
 extern void gravity_offset_position(void *p, float *a1, float *a2, float f);
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);
-extern char g_hero_target_point[];
 
 /* Checks that nothing blocks the line from a nanotech ball to its target. Returns 1 when the way is clear. */
 int is_nanotech_ball_target_line_clear(char *ball)
@@ -19,7 +19,7 @@ int is_nanotech_ball_target_line_clear(char *ball)
 
     *(TI128 *)start_point = *(TI128 *)position;
     gravity_offset_position(position, (float *)start_point, (float *)start_point, -0.5f);
-    return CollLine(start_point, g_hero_target_point, 0x12, 0, 0) == 0;
+    return CollLine(start_point, g_hero.motion.body_center, 0x12, 0, 0) == 0;
 }
 
 /* func_00314E28: the distance test passes target and origin straight through from $a0/$a1. */

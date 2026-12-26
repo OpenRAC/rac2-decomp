@@ -6,6 +6,7 @@
  * would otherwise carry the constant across the plain assignment to that call.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int L00PoolQuad __attribute__((mode(TI)));
 
@@ -64,7 +65,6 @@ extern unsigned int g_sheepinator_record_count __attribute__((sda));
 extern int g_sheepinator_pool_initialized __attribute__((sda));
 extern L00PoolParticle *g_pool_particles MACRO_ADDR;
 extern L00PoolTrail *g_pool_trails MACRO_ADDR;
-extern char g_hero_position[];
 extern int sheepinator_is_mode_four(void);
 extern L00PoolMoby *CreateMoby(int);
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
@@ -74,7 +74,7 @@ extern void part_spawn_pool_particle(void *);
 
 /* Unless func_L00_003CBBD0 reports the table full, creates a 0xA9B moby at position, takes the
    first free of the five D_L00_002472C0 slots for it and counts it in D_L00_001B0138. Its
-   effect slot is allocated with the moby moved to D_00189EA0 for the call. The first call
+   effect slot is allocated with the moby moved to g_hero.motion.pos for the call. The first call
    also carves the 64 particle records (D_L00_001B2AD4) and 12 trail records (D_L00_001B2AD8)
    out of the owner's pvars + 8 buffer and clears them; each call then seeds 20 particles
    through func_L00_003CB538. */
@@ -101,7 +101,7 @@ L00PoolMoby *SpawnParticlePoolMoby_pal(L00PoolMoby *owner, int value, void *posi
         scale = 1.2f;
 
         qcopy(saved, object->position);
-        *(L00PoolQuad *)object->position = *(L00PoolQuad *)g_hero_position;
+        *(L00PoolQuad *)object->position = *(L00PoolQuad *)&g_hero.motion;
         state->effect_slot = part_alloc_effect_slot(object, 1.0f, 1.0f, 1.0f, 0);
         *(L00PoolQuad *)object->position = *(L00PoolQuad *)saved;
         vec_scale_to_length(state, direction, scale);

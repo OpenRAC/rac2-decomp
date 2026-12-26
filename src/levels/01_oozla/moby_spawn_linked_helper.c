@@ -16,7 +16,7 @@ void *moby_spawn_linked_helper(Moby *parent, void *position, u32 param, f32 size
         spawned->in_view = 1;
         spawned->state = 0;
         *(u32 *)(vars + 0x50) = (u32)parent;
-        spawned->scale = *(f32 *)((u32)spawned->pclass + 0x24) * size_scale;
+        spawned->scale = *(f32 *)((u32)((u8 *)spawned->pclass) + 0x24) * size_scale;
         qcopy(spawned->position, position);
         if (parent != 0) {
             *(u32 *)(vars + 0x54) = parent->oclass;

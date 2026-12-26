@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L01_003C1C70, the PAL copy of func_L01_003BE058: the same C, where lit 0.0008726647356525064f becomes 0.0012566373f; lit 0.0008726647356525064f becomes 0.0012566373f. */
 #include "common.h"
+#include "structs/hero.h"
 
 #define I32(p,o) (*(int *)((p)+(o)))
 #define F32(p,o) (*(float *)((p)+(o)))
@@ -10,9 +11,7 @@ struct family_27f9_object;
 extern float MobySpringTurn(struct family_27f9_object *,float,float *,float,float,float);
 extern float FastCos(float),FastSin(float);
 extern float coll_get_ground_height_with_limit(void *,float,float,float,float);
-extern float g_hero_position[];
-/* Scalar view of D_00189EA0[2] (its z): retail addresses it on its own. */
-extern float g_hero_height_limit;
+/* Scalar view of g_hero.motion.pos[2] (its z): retail addresses it on its own. */
 extern void vec_build_spherical_offset(float *,float,float,float);
 extern int moby_move_and_collide(void *,void *,int,float,float,float);
 extern float math_turn_angle_toward_target(float *,float,float,float,float,float);
@@ -51,9 +50,9 @@ int moby_l01_steer_toward_target_pal(u8 *moby,float turn,float turn2,float rate,
     proposed[2]=0.0f;
     FastVecAdd(proposed,proposed,moby+0x10);
     height=F32(state,0x27c);
-    if(moby[0x20]==8) height = height > g_hero_height_limit ? height : g_hero_height_limit;
+    if(moby[0x20]==8) height = height > g_hero.motion.pos[2] ? height : g_hero.motion.pos[2];
     proposed[2]=coll_get_ground_height_with_limit(proposed,F32(state,0x1d8)+2.0f,F32(state,0x1d8)-3.0f,height,F32(state,0x288));
-    if(vec_distance_xy(moby+0x10,g_hero_position)<5.0f && g_hero_position[2]<proposed[2]) proposed[2]=g_hero_position[2];
+    if(vec_distance_xy(moby+0x10,(&g_hero.motion))<5.0f && g_hero.motion.pos[2]<proposed[2]) proposed[2]=g_hero.motion.pos[2];
     proposed[2]+=altitude;
     pitch=fast_arc_tan(vec_distance_xy(moby+0x10,proposed),proposed[2]-F32(moby,0x18));
     vec_build_spherical_offset((float *)(state+0x1f0),F32(state,0x240),F32(moby,0xf8),pitch);

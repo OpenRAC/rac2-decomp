@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_004177A8, the PAL copy of func_L00_00412928: the same C, where the 60 Hz step 1/60 becomes 0.020000001f, the lifetimes 60 and 40 become 50 and 33, and the last particle argument gains a * 1.44f. */
 #include "common.h"
+#include "structs/hero.h"
 extern char g_camera_l00_state[]; extern char g_camera_position[];
 extern int g_hero_locked_flag;
 extern float g_spark_l00_speed_min_3 __attribute__((sda));

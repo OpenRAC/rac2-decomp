@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* Small-data companion of L12_004149B8.c: the guard's tuning words live at
    $gp-relative offsets. */
@@ -129,7 +130,6 @@ extern s32 g_guard_color_red MACRO_ADDR;
 extern s32 g_guard_color_green MACRO_ADDR;
 extern s32 g_guard_color_blue MACRO_ADDR;
 extern char *g_path_zone_table[];
-extern char g_hero_position[];
 extern char g_str_guard_debug_a[];
 extern char g_str_guard_alarm_debug[];
 extern char g_str_guard_debug_b[];
@@ -220,7 +220,7 @@ void todano_guard_update(GuardMoby *moby)
         moby->f30 = vars->f31E;
 
     if (vars->f314 != -1 && moby->f95 == 0) {
-        if (coll_point_inside_region(g_hero_position, vars->f314) == 0) {
+        if (coll_point_inside_region(&g_hero.motion, vars->f314) == 0) {
             if (vars->f31D == 0)
                 vars->f31C = -1;
             else

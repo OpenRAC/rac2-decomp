@@ -1,5 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SwingingGlowUs2Vars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 cuboid_index;
+    /* 0x10 */ void *unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 glow;
+    /* 0x1C */ f32 unk_1C;
+} SwingingGlowUs2Vars;
 
 /* func_US2_L14_003DFE88, the USA v2.00 copy of func_L14_003DE9B0: case 0 also records the
  * current angle at vars + 0x1C, and case 2 fades the colour by the angle left to turn instead
@@ -9,7 +22,6 @@
  * the original color-expression grouping with the pinned compiler. */
 
 extern char *g_moby_l14_pool __attribute__((sda));
-extern char g_hero_position[];
 /* One unsplit `la`: it cannot fill the guard branch'vars delay slot, so the slot comes from the target. */
 extern char g_identity_l14_matrix[] MACRO_ADDR;
 extern void moby_set_state(void *, int, int);
@@ -25,71 +37,71 @@ extern void euler_rotation_basis(void *, void *);
    pulsing its colour. */
 void swinging_glow_update_us2(Moby *moby) {
     float pivot[4] __attribute__((aligned(16)));
-    char *vars = moby->pvars;
+    SwingingGlowUs2Vars *vars = moby->pvars;
     int brightness, fade;
 
     switch ((unsigned char)(s8)moby->state) {
     case 0:
         if (*(int *)vars >= 0) {
-            *(char **)(vars + 0x10) = g_moby_l14_pool + (*(int *)vars << 8);
+            vars->unk_10 = g_moby_l14_pool + (*(int *)vars << 8);
             moby->glow_color = 0x80404040;
-            moby->flags |= 0x10;
-            *(int *)(vars + 0x14) = 0;
+            moby->flags |= MOBY_GLOWS;
+            vars->unk_14 = 0;
         } else {
-            *(int *)(vars + 0x10) = 0;
+            *(int *)&vars->unk_10 = 0;
         }
-        if (*(int *)(vars + 8)) {
-            *(float *)(vars + 0x1C) = moby->rot[1];
+        if (vars->unk_08) {
+            vars->unk_1C = moby->rot[1];
         } else {
-            *(float *)(vars + 0x1C) = moby->rot[2];
+            vars->unk_1C = moby->rot[2];
         }
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        brightness = *(int *)(vars + 0x18);
+        brightness = vars->glow;
         moby->glow_color = (long long)(int)(0x80000000 | (brightness << 16) | (brightness << 8)) | brightness;
-        if (*(int *)(vars + 0xC) == -1) {
-            if (fast_vec_dist(g_hero_position, moby->position) < 10.0f) {
+        if (vars->cuboid_index == -1) {
+            if (fast_vec_dist(g_hero.motion.pos, moby->position) < 10.0f) {
                 moby_set_state(moby, 2, -1);
             }
-        } else if (IsPointInCuboid(g_hero_position, *(int *)(vars + 0xC))) {
+        } else if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (*(int *)(vars + 8)) {
-            fade = (int)((float)*(int *)(vars + 0x18) * (moby->rot[1] + 3.1415927f) * 0.31830987f);
+        if (vars->unk_08) {
+            fade = (int)((float)vars->glow * (moby->rot[1] + 3.1415927f) * 0.31830987f);
         } else {
-            fade = (int)((float)*(int *)(vars + 0x18) * (3.1415927f - moby->rot[2]) * 0.31830987f);
+            fade = (int)((float)vars->glow * (3.1415927f - moby->rot[2]) * 0.31830987f);
         }
-        moby->glow_color = (long long)(int)(0x80000000 | (fade << 16) | (fade << 8)) | *(int *)(vars + 0x18);
-        if ((moby->rot[2] >= 3.1415927f && !*(int *)(vars + 8)) ||
-            (moby->rot[1] <= -3.1415927f && *(int *)(vars + 8))) {
+        moby->glow_color = (long long)(int)(0x80000000 | (fade << 16) | (fade << 8)) | vars->glow;
+        if ((moby->rot[2] >= 3.1415927f && !vars->unk_08) ||
+            (moby->rot[1] <= -3.1415927f && vars->unk_08)) {
             moby_set_state(moby, 3, -1);
             break;
         }
-        if (*(int *)(vars + 8)) {
-            moby->rot[1] -= *(float *)(vars + 4);
+        if (vars->unk_08) {
+            moby->rot[1] -= vars->unk_04;
         } else {
-            moby->rot[2] += *(float *)(vars + 4);
+            moby->rot[2] += vars->unk_04;
         }
-        if (*(char **)(vars + 0x10)) {
+        if (vars->unk_10) {
             qcopy(pivot, g_identity_l14_matrix);
             pivot[2] -= 0.5f;
-            moby_rotate_about_point(*(char **)(vars + 0x10), pivot, *(float *)(vars + 4), 0.0f, 0.0f);
-            euler_rotation_basis(*(char **)(vars + 0x10) + 0xC0, *(char **)(vars + 0x10) + 0xF0);
+            moby_rotate_about_point(vars->unk_10, pivot, vars->unk_04, 0.0f, 0.0f);
+            euler_rotation_basis(((char *)vars->unk_10) + 0xC0, ((char *)vars->unk_10) + 0xF0);
         }
         break;
     case 3:
         if (flag_set_first_pending(moby)) {
             moby->rot[2] = 3.1415927f;
-            if (*(char **)(vars + 0x10)) {
-                moby_set_flag_bit(*(char **)(vars + 0x10), 1);
+            if (vars->unk_10) {
+                moby_set_flag_bit(vars->unk_10, 1);
             }
         }
-        moby->glow_color = *(int *)(vars + 0x18) | 0x80000000;
+        moby->glow_color = vars->glow | 0x80000000;
         break;
     }
-    ++*(int *)(vars + 0x14);
-    *(int *)(vars + 0x18) = (int)(FastSin((float)(*(int *)(vars + 0x14) % 150) * 0.041887905f) * 48.0f) + 80;
+    ++vars->unk_14;
+    vars->glow = (int)(FastSin((float)(vars->unk_14 % 150) * 0.041887905f) * 48.0f) + 80;
 }

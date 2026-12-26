@@ -2,6 +2,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct CurvedProjectileVars {
+    /* 0x00 */ u8 pad_00[0x44];
+    /* 0x44 */ f32 unk_44;
+    /* 0x48 */ f32 unk_48;
+} CurvedProjectileVars;
+
 /* Per-segment tuning tables (three entries each), read $gp-relative through explicit SDATA
    views: the blend limits in degrees and the blend gains per second, then the weight above
    which the next segment starts blending. */
@@ -26,7 +33,7 @@ extern s32 coll_sweep_from_object(char *, char *, f32, u32, s32, s32, s32, f32, 
 /* Blends three motion segments and finishes with the object's destruction effect. */
 void snivelak_curved_projectile_update(Moby *self) {
     char delta[16] __attribute__((aligned(16)));
-    char *vars = self->pvars;
+    CurvedProjectileVars *vars = self->pvars;
     char *current;
     char *next;
     f32 *weight, *rate;
@@ -37,9 +44,9 @@ void snivelak_curved_projectile_update(Moby *self) {
         qcopy(self->position, vars);
         i = 0;
         current = vars;
-        next = vars + 16;
-        weight = (f32 *)(vars + 0x40);
-        rate = (f32 *)(vars + 0x50);
+        next = (char *)vars + 16;
+        weight = (f32 *)((char *)vars + 0x40);
+        rate = (f32 *)((char *)vars + 0x50);
         w = weight;
         for (; i < 3; current += 16, weight++, next += 16, rate++, w++, i++) {
             if (i == 0 || weight[-1] > g_curved_projectile_weight_limit)
@@ -55,7 +62,7 @@ void snivelak_curved_projectile_update(Moby *self) {
         if (moby_get_hit(self, 0x10000, 0)) {
             SpawnExplosion(self->position, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 1.0f, 20.0f);
             DeleteMoby(self);
-        } else if (*(f32 *)(vars + 0x48) >= 1.0f || (*(f32 *)(vars + 0x44) >= 0.5f && coll_test_point(self->position, 0, self, 0.5f)))
+        } else if (vars->unk_48 >= 1.0f || (vars->unk_44 >= 0.5f && coll_test_point(self->position, 0, self, 0.5f)))
             moby_set_state(self, 1, -1);
         break;
     case 1:

@@ -1,6 +1,7 @@
 /* func_US2_L20_00311A60, the USA v2.00 copy of func_L20_00310E38: the same C,
  * where the 0xFA0 objects also skip the call while D_001A79F0 is 0x33. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
@@ -28,7 +29,6 @@ typedef struct {
 extern YeedilStatePrefix g_yeedil_state_prefix;
 extern u32 g_current_map_index;
 typedef struct { u8 before_owner[0x5C0]; int owner; } YeedilHeroPrefix;
-extern YeedilHeroPrefix g_hero_state;
 extern u8 g_hero_matrix[];
 typedef struct {
     Vector origin, point;
@@ -106,7 +106,7 @@ void level_script_update_us2(void *incoming)
     {
         if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
             {
-                YeedilHeroPrefix *hero = &g_hero_state;
+                YeedilHeroPrefix *hero = ((YeedilHeroPrefix *)&g_hero);
                 int owner = g_yeedil_state_prefix.refs.named.owner;
                 hero->owner = owner;
                 if (g_yeedil_state_prefix.mode == 4) {
@@ -150,7 +150,7 @@ void level_script_update_us2(void *incoming)
                             vec_scale_to_length(&work,&work,1.0f);
                             part_spawn_blast_effect_moby(*(void **)(g_hero_matrix-0x170),&offset,&work,0.0f);
                         }
-                    } else g_hero_state.owner = 0;
+                    } else ((YeedilHeroPrefix *)&g_hero)->owner = 0;
                 }
             }
         }

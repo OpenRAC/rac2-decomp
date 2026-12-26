@@ -2,6 +2,24 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct Projectile3Vars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ u8 pad_30[0x30];
+    /* 0x60 */ f32 unk_60;
+    /* 0x64 */ f32 unk_64;
+    /* 0x68 */ u8 pad_68[0x4];
+    /* 0x6C */ f32 unk_6C;
+    /* 0x70 */ u8 pad_70[0xC];
+    /* 0x7C */ s32 sound_id;
+} Projectile3Vars;
+
 typedef int TI128 __attribute__((mode(TI)));
 extern void moby_set_state(void *, int, int);
 extern float fast_arc_tan(float, float);
@@ -42,7 +60,7 @@ void projectile_l02_update_pal(Moby *obj)
     float step[4] __attribute__((aligned(16)));
     char packet[48] __attribute__((aligned(16)));
     float impact[4] __attribute__((aligned(16)));
-    unsigned char *vars = obj->pvars;
+    Projectile3Vars *vars = obj->pvars;
     char *hit, *info;
     int i;
 
@@ -54,44 +72,44 @@ void projectile_l02_update_pal(Moby *obj)
         int random;
         moby_set_state(obj, 1, -1);
         random = func_001163B0();
-        *(int *)(vars + 0x60) = 0;
-        *(int *)(vars + 0x7c) = -1;
-        vars[0x74] = random & 1;
-        obj->rot[2] = fast_arc_tan(*(float *)vars, *(float *)(vars + 4));
-        obj->rot[1] = -fast_arc_tan(vec_length_xy(vars), *(float *)(vars + 8));
+        vars->unk_60 = 0;
+        vars->sound_id = -1;
+        ((unsigned char *)vars)[0x74] = random & 1;
+        obj->rot[2] = fast_arc_tan(*(float *)vars, vars->unk_04);
+        obj->rot[1] = -fast_arc_tan(vec_length_xy(vars), vars->unk_08);
         euler_rotation_basis(obj->rot_rows, obj->rot);
         matrix_mul_vec3(&point, &point, obj->rot_rows);
         FastVecAdd(&point, &point, obj->position);
         vec_scale_to_length((char *)&step, (char *)&point, 0.01f);
-        qcopy(vars + 0x20, &point);
+        qcopy(vars->unk_20, &point);
         for (i = 0; i < 3; i++) {
-            FastVecAdd(vars + 0x30 + i * 16, vars + 0x20 + i * 16, &step);
+            FastVecAdd((unsigned char *)vars + 0x30 + i * 16, (unsigned char *)vars + 0x20 + i * 16, &step);
         }
-        vars[0x79] = 2;
+        ((unsigned char *)vars)[0x79] = 2;
     }
     /* Fall through to the first movement update. */
     case 1: {
         unsigned char *p;
         int voice_id;
-        obj->rot[2] = fast_arc_tan(*(float *)vars, *(float *)(vars + 4));
-        obj->rot[1] = -fast_arc_tan(vec_length_xy(vars), *(float *)(vars + 8));
-        *(float *)(vars + 0x60) -= 0.1f;
-        if (*(float *)(vars + 0x60) <= -8.0f) {
-            *(float *)(vars + 0x60) += 8.0f;
+        obj->rot[2] = fast_arc_tan(*(float *)vars, vars->unk_04);
+        obj->rot[1] = -fast_arc_tan(vec_length_xy(vars), vars->unk_08);
+        vars->unk_60 -= 0.1f;
+        if (vars->unk_60 <= -8.0f) {
+            vars->unk_60 += 8.0f;
         }
         matrix_mul_vec3(&point, &point, obj->rot_rows);
         FastVecAdd(&point, &point, obj->position);
         qcopy(&old, obj->position);
         FastVecAdd(obj->position, obj->position, vars);
-        voice_id = *(int *)(vars + 0x7c);
+        voice_id = vars->sound_id;
         p = g_sound_state + voice_id * 0x70;
         if (*(char **)(p + 0x88) != obj || !p[0x74]) {
-            *(int *)(vars + 0x7c) = PlayMobySound(0, 4, obj);
+            vars->sound_id = PlayMobySound(0, 4, obj);
         }
         if (CollLine(&old, obj->position, 0, (int)obj->parent, 0)) {
             hit = g_hit_l02_result;
             if (hit) {
-                make_hit_descriptor(packet, obj, 0x10001, vars, *(float *)(vars + 0x6c));
+                make_hit_descriptor(packet, obj, 0x10001, vars, vars->unk_6C);
                 packet[0x18] = 5;
                 packet[0x19] = 3;
                 *(unsigned short *)(packet + 0x1a) = (u16)obj->oclass;
@@ -108,54 +126,54 @@ void projectile_l02_update_pal(Moby *obj)
             }
             moby_update_effect_by_class_pal(obj);
             obj->state = 2;
-            obj->flags |= 0x41;
+            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         }
-        if (fast_dec_word_timer(vars + 0x70) ||
+        if (fast_dec_word_timer((unsigned char *)vars + 0x70) ||
             obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||
             obj->position[1] < 2.0f || obj->position[1] > 1021.0f ||
             obj->position[2] < 2.0f || obj->position[2] > 1021.0f) {
             obj->state = 2;
-            obj->flags |= 0x41;
+            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             qcopy(obj->position, &old);
             break;
         }
-        if (!vars[0x7a]) {
-            FastVecSub((float *)&step, (float *)(vars + 0x10), (float *)vars);
-            if (*(float *)(vars + 0x64) < FastVecLength(&step)) {
-                vec_scale_to_length((char *)&step, (char *)&step, *(float *)(vars + 0x64));
+        if (!((unsigned char *)vars)[0x7a]) {
+            FastVecSub((float *)&step, vars->unk_10, (float *)vars);
+            if (vars->unk_64 < FastVecLength(&step)) {
+                vec_scale_to_length((char *)&step, (char *)&step, vars->unk_64);
             } else {
-                vars[0x7a] = 1;
+                ((unsigned char *)vars)[0x7a] = 1;
             }
             FastVecAdd(vars, vars, &step);
         }
-        if (!(unsigned char)vars[0x77]) {
+        if (!(unsigned char)((unsigned char *)vars)[0x77]) {
             spawn_actor_puff_pal(obj);
-            vars[0x77] = vars[0x78];
+            ((unsigned char *)vars)[0x77] = ((unsigned char *)vars)[0x78];
         } else {
-            vars[0x77]--;
+            ((unsigned char *)vars)[0x77]--;
         }
-        if (!(unsigned char)vars[0x79]) {
+        if (!(unsigned char)((unsigned char *)vars)[0x79]) {
             for (i = 3; i > 0; i--) {
-                qcopy(vars + 0x20 + i * 16, vars + 0x10 + i * 16);
+                qcopy((unsigned char *)vars + 0x20 + i * 16, (unsigned char *)vars + 0x10 + i * 16);
             }
-            qcopy(vars + 0x20, &point);
-            vars[0x79] = 2;
+            qcopy(vars->unk_20, &point);
+            ((unsigned char *)vars)[0x79] = 2;
         } else {
-            vars[0x79]--;
+            ((unsigned char *)vars)[0x79]--;
         }
         break;
     }
     case 2: {
         unsigned char *p;
         int voice_id;
-        voice_id = *(int *)(vars + 0x7c);
+        voice_id = vars->sound_id;
         if (voice_id != -1) {
             p = g_sound_state + voice_id * 0x70;
             if (*(char **)(p + 0x88) == obj && p[0x74]) {
                 snd_stop_voice(voice_id);
             }
         }
-        *(int *)(vars + 0x7c) = -1;
+        vars->sound_id = -1;
         DeleteMoby(obj);
         return;
     }

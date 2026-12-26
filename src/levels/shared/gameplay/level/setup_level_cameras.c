@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct { float x,y,z,w; } CameraVec9E;
 typedef struct {
@@ -37,15 +39,9 @@ typedef struct {
 typedef struct {
     char pad00[12]; unsigned short id; char pad0e[14]; CameraInfo9E *info;
 } CameraDef;
-typedef struct {
-    char pad00[0x80]; CameraVec9E pos;
-    char pad90[8]; float yaw;
-    char pad9c[0x2290-0x9c]; char *object;
-} CameraHero9E;
 extern CameraState9E g_camera_l00_state;
 extern CameraSlot9E g_camera_slot_table[];
 extern int g_camera_slot_flags[];
-extern CameraHero9E g_hero_state;
 extern float g_menu_scale_value __attribute__((sda));
 extern int g_camera_def_cursor MACRO_ADDR, g_camera_def_count MACRO_ADDR;
 extern CameraDef *g_camera_def_table MACRO_ADDR;
@@ -66,7 +62,7 @@ void SetupLevelCameras(void) {
     CameraState9E *cam_state2;
     CameraFollow9E *follow;
     CameraVec9E *up;
-    CameraHero9E *hero;
+    Hero *hero;
     int i,slot_index;
     cam_state->frames=0;
     cam_state->underwater=0;
@@ -83,15 +79,15 @@ void SetupLevelCameras(void) {
     cam_state2->blend.phase=0;
     qzero_nc(&cam_state2->clear);
     follow=&g_camera_l00_state.follow;
-    hero=&g_hero_state;
+    hero=&g_hero;
     up=&follow->up;
-    func_L00_002EE3D0(up,hero->object+0xe0,1.0f);
+    func_L00_002EE3D0(up,hero->moby->rot_rows[2],1.0f);
     qcopy(&follow->target,up);
     qcopy(&follow->previous,up);
     func_L00_002EE0D0(&follow->velocity);
-    qcopy(&follow->hero,&hero->pos);
+    qcopy(&follow->hero,(CameraVec9E *)hero->motion.pos);
     {
-        float yaw=hero->yaw;
+        float yaw=hero->motion.rot[2];
         follow->c4=0;
         follow->e4=0;
         follow->c0=0;

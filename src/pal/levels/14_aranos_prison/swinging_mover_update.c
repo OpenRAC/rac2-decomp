@@ -2,8 +2,28 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SwingingMoverVars {
+    /* 0x00 */ u8 pad_00[0x5C];
+    /* 0x5C */ s32 unk_5C;
+    /* 0x60 */ f32 unk_60[4];
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ s32 cuboid_index;
+    /* 0x78 */ s32 sound;
+    /* 0x7C */ f32 angle_step;
+    /* 0x80 */ f32 unk_80;
+    /* 0x84 */ f32 unk_84;
+    /* 0x88 */ f32 unk_88;
+    /* 0x8C */ s32 timer;
+    /* 0x90 */ f32 unk_90[4];
+    /* 0xA0 */ f32 unk_A0[4];
+    /* 0xB0 */ f32 unk_B0[4];
+    /* 0xC0 */ f32 unk_C0[4];
+} SwingingMoverVars;
+
 extern char *g_moby_l14_pool __attribute__((sda));
-extern char g_hero_position[];
 extern unsigned char g_sound_state[];
 extern void moby_set_state(void *, int, int);
 extern void FastVecSub(void *dst, void *a, void *b);
@@ -35,7 +55,7 @@ void swinging_mover_update_pal(Moby *self)
     float delta[4] __attribute__((aligned(16)));
     float d1[4] __attribute__((aligned(16)));
     float d2[4] __attribute__((aligned(16)));
-    char *vars = self->pvars;
+    SwingingMoverVars *vars = self->pvars;
     char **ent;
     float *dist;
     int i;
@@ -48,43 +68,43 @@ void swinging_mover_update_pal(Moby *self)
 
     switch ((unsigned char)(s8)self->state) {
     case 0:
-        self->flags |= 0x100;
-        *(float *)(vars + 0x7C) = 0.0087266471f;
-        *(int *)(vars + 0x78) = -1;
-        *(int *)(vars + 0x5C) |= 1;
-        if (*(int *)(vars + 0x70) != 0) {
-            qcopy(vars + 0x90, self->position);
-            qcopy(vars + 0xA0, vars + 0x60);
-            *(float *)(vars + 0x80) = 1.5707964f;
+        self->flags |= MOBY_OWN_MATRIX;
+        vars->angle_step = 0.0087266471f;
+        vars->sound = -1;
+        vars->unk_5C |= 1;
+        if (vars->unk_70 != 0) {
+            qcopy(vars->unk_90, self->position);
+            qcopy(vars->unk_A0, vars->unk_60);
+            vars->unk_80 = 1.5707964f;
             moby_set_state(self, 4, -1);
         } else {
-            qcopy(vars + 0xA0, self->position);
-            qcopy(vars + 0x90, vars + 0x60);
-            *(float *)(vars + 0x80) = 0.0f;
+            qcopy(vars->unk_A0, self->position);
+            qcopy(vars->unk_90, vars->unk_60);
+            vars->unk_80 = 0.0f;
             moby_set_state(self, 3, -1);
         }
-        qcopy(vars + 0xB0, vars + 0xA0);
-        *(float *)(vars + 0xB8) = *(float *)(vars + 0x98);
-        FastVecSub(d1, vars + 0xA0, vars + 0xB0);
-        *(float *)(vars + 0x84) = FastVecLength(d1);
-        FastVecSub(d2, vars + 0x90, vars + 0xB0);
-        *(float *)(vars + 0x88) = FastVecLength(d2);
-        FastVecCross(vars + 0xC0, d2, d1);
-        ent = (char **)(vars + 0xE0);
-        dist = (float *)(vars + 0xF0);
+        qcopy(vars->unk_B0, vars->unk_A0);
+        vars->unk_B0[2] = vars->unk_90[2];
+        FastVecSub(d1, vars->unk_A0, vars->unk_B0);
+        vars->unk_84 = FastVecLength(d1);
+        FastVecSub(d2, vars->unk_90, vars->unk_B0);
+        vars->unk_88 = FastVecLength(d2);
+        FastVecCross(vars->unk_C0, d2, d1);
+        ent = (char **)((char *)vars + 0xE0);
+        dist = (float *)((char *)vars + 0xF0);
         /* The four linked-entity ids are the words at st+0xD0, just before the distances at
            st+0xF0, so each one is read eight words back from its distance. */
         for (i = 3; i >= 0; i--) {
             if (*(int *)(dist - 8) > 0) {
                 *ent = g_moby_l14_pool + (*(int *)(dist - 8) << 8);
-                FastVecSub(d1, *ent + 0x10, vars + 0xB0);
+                FastVecSub(d1, *ent + 0x10, vars->unk_B0);
                 length = FastVecLength(d1);
                 if ((unsigned char)(s8)self->state == 4) {
                     dist[0] = length;
-                    dist[4] = *(float *)(vars + 0x84) - *(float *)(vars + 0x88) + length;
+                    dist[4] = vars->unk_84 - vars->unk_88 + length;
                 } else {
                     dist[4] = length;
-                    dist[0] = *(float *)(vars + 0x88) - *(float *)(vars + 0x84) + length;
+                    dist[0] = vars->unk_88 - vars->unk_84 + length;
                 }
             } else {
                 *ent = 0;
@@ -92,13 +112,13 @@ void swinging_mover_update_pal(Moby *self)
             ent++;
             dist++;
         }
-        if (moby_count_used_child_slots(self) != 0 && *(int *)(vars + 0x74) >= 0) {
+        if (moby_count_used_child_slots(self) != 0 && vars->cuboid_index >= 0) {
             moby_set_state(self, 1, -1);
         }
         break;
     case 1:
         flag_set_first_pending(self);
-        if (IsPointInCuboid(g_hero_position, *(int *)(vars + 0x74)) != 0) {
+        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
             moby_set_state(self, 2, -1);
         }
         break;
@@ -108,20 +128,20 @@ void swinging_mover_update_pal(Moby *self)
     case 4:
         if (flag_set_first_pending(self) != 0) {
             moby_wake_children(self);
-            *(int *)(vars + 0x8C) = 83;
+            vars->timer = 83;
         }
-        fast_dec_word_timer((int *)(vars + 0x8C));
+        fast_dec_word_timer((int *)&vars->timer);
         if (hero_is_current_selected_id(self) == 0) {
-            if (!(fast_vec_dist(g_hero_position, self->position) < 30.0f)) {
+            if (!(fast_vec_dist(g_hero.motion.pos, self->position) < 30.0f)) {
                 break;
             }
             /* Which end the player is nearer; the object's own nearer end must differ. */
-            side = fast_vec_dist(g_hero_position, vars + 0x90) > fast_vec_dist(g_hero_position, vars + 0xA0);
-            if ((side ^ (fast_vec_dist(self->position, vars + 0x90) > fast_vec_dist(self->position, vars + 0xA0))) == 0) {
+            side = fast_vec_dist(g_hero.motion.pos, vars->unk_90) > fast_vec_dist(g_hero.motion.pos, vars->unk_A0);
+            if ((side ^ (fast_vec_dist(self->position, vars->unk_90) > fast_vec_dist(self->position, vars->unk_A0))) == 0) {
                 break;
             }
         }
-        if (moby_count_used_child_slots(self) == 0 && *(int *)(vars + 0x8C) <= 0) {
+        if (moby_count_used_child_slots(self) == 0 && vars->timer <= 0) {
             if ((unsigned char)(s8)self->state == 4) {
                 moby_set_state(self, 5, -1);
             } else {
@@ -131,19 +151,19 @@ void swinging_mover_update_pal(Moby *self)
         break;
     case 5:
         if (flag_set_first_pending(self) != 0) {
-            *(int *)(vars + 0x78) = PlayMobySound(0, 4, self);
+            vars->sound = PlayMobySound(0, 4, self);
         }
-        if (*(float *)(vars + 0x80) > 0.0f) {
-            moby_place_from_group_matrices(self, -*(float *)(vars + 0x7C));
+        if (vars->unk_80 > 0.0f) {
+            moby_place_from_group_matrices(self, -vars->angle_step);
         } else {
-            if (*(int *)(vars + 0x78) >= 0) {
-                if (*(int *)(vars + 0x78) != -1) {
-                    sound = g_sound_state + *(int *)(vars + 0x78) * 0x70;
+            if (vars->sound >= 0) {
+                if (vars->sound != -1) {
+                    sound = g_sound_state + vars->sound * 0x70;
                     if (*(char **)(sound + 0x88) == self && sound[0x74]) {
-                        snd_stop_voice(*(int *)(vars + 0x78));
+                        snd_stop_voice(vars->sound);
                     }
                 }
-                *(int *)(vars + 0x78) = -1;
+                vars->sound = -1;
             }
             if (hero_is_current_selected_id(self) == 0) {
                 moby_set_state(self, 3, -1);
@@ -152,19 +172,19 @@ void swinging_mover_update_pal(Moby *self)
         break;
     case 6:
         if (flag_set_first_pending(self) != 0) {
-            *(int *)(vars + 0x78) = PlayMobySound(0, 4, self);
+            vars->sound = PlayMobySound(0, 4, self);
         }
-        if (*(float *)(vars + 0x80) < 1.5707964f) {
-            moby_place_from_group_matrices(self, *(float *)(vars + 0x7C));
+        if (vars->unk_80 < 1.5707964f) {
+            moby_place_from_group_matrices(self, vars->angle_step);
         } else {
-            if (*(int *)(vars + 0x78) >= 0) {
-                if (*(int *)(vars + 0x78) != -1) {
-                    sound = g_sound_state + *(int *)(vars + 0x78) * 0x70;
+            if (vars->sound >= 0) {
+                if (vars->sound != -1) {
+                    sound = g_sound_state + vars->sound * 0x70;
                     if (*(char **)(sound + 0x88) == self && sound[0x74]) {
-                        snd_stop_voice(*(int *)(vars + 0x78));
+                        snd_stop_voice(vars->sound);
                     }
                 }
-                *(int *)(vars + 0x78) = -1;
+                vars->sound = -1;
             }
             if (hero_is_current_selected_id(self) == 0) {
                 moby_set_state(self, 4, -1);
@@ -174,5 +194,5 @@ void swinging_mover_update_pal(Moby *self)
     }
     moby_clear_dead_linked(self);
     FastVecSub(delta, self->position, pos);
-    mat_combine_and_store(vars + 0x20, delta, rot, self->rot);
+    mat_combine_and_store((char *)vars + 0x20, delta, rot, self->rot);
 }

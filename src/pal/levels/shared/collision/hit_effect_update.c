@@ -33,7 +33,7 @@ void hit_effect_update_pal(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if ((moby->anim_flags & 2) && moby->next_seq)
+    if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq)
         anim_start_blended_pal(moby, 0, 0, 0);
     if (moby->unk_BC) {
         moby->unk_BC = 0;

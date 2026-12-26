@@ -57,7 +57,7 @@ void capture_lift_update_pal(Moby *object)
         }
         *(float *)(state->child+0x18)+=state->speed;
         *(float *)(state->child+0xF8)=FastAddRotations(*(float *)(state->child+0xF8),state->turn);
-        if (!(object->anim_flags&2)) return;
+        if (!(object->anim_flags&MOBY_ANIM_ENDED)) return;
         moby_set_state(object,3,-1);
         return;
     case 3:
@@ -81,7 +81,7 @@ void capture_lift_update_pal(Moby *object)
             if(object->next_seq!=2) anim_start_blended(object,2,0,6);
             object->anim_speed=1;
         }
-        if (!(object->anim_flags&2)) return;
+        if (!(object->anim_flags&MOBY_ANIM_ENDED)) return;
         if (state->child) state->height=*(float *)(state->child+0x18);
         moby_set_state(object,1,-1);
         if(object->next_seq) anim_start_blended(object,0,0,6);

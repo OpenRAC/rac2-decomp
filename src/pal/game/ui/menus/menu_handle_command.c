@@ -24,6 +24,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_PAL_002CC7B8, the PAL copy of func_002CB950: the same C, where the
  * stored 10 becomes 8 and case 4 also sets a PAL-only flag. */
@@ -32,11 +33,6 @@
  * label list keeps each C branch available; it is not read by the program. */
 extern void *g_menu_command_jump_table[];
 
-struct S18A000 {
-    s16 a;
-    s8 pad[10];
-};
-extern struct S18A000 g_menu_command_flag;
 extern s32 g_menu_action_callback_a;
 extern s32 g_menu_action_callback_b;
 extern s8 g_menu_request_screen_data[];
@@ -57,12 +53,12 @@ s32 menu_handle_command_pal(s32 action) {
 goto *g_menu_command_jump_table[rc2_selector];
 
     rc2_case_0:
-        g_menu_command_flag.a = 8;
+        g_hero.move_lock_timer = 8;
         result = 1;
         goto rc2_switch_end;
     rc2_case_1:
         result = 1;
-        g_menu_command_flag.a = 8;
+        g_hero.move_lock_timer = 8;
         if (g_menu_action_callback_a != 0) {
             select_moby_context(0);
             ((void (*)(s32))g_menu_action_callback_a)(0);
@@ -71,7 +67,7 @@ goto *g_menu_command_jump_table[rc2_selector];
         goto rc2_switch_end;
     rc2_case_2:
         result = 1;
-        g_menu_command_flag.a = 8;
+        g_hero.move_lock_timer = 8;
         if (g_menu_action_callback_b != 0) {
             select_moby_context(0);
             ((void (*)(s32))g_menu_action_callback_b)(0);

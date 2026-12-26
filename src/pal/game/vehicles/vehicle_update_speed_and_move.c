@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct VehicleUpdateSpeedAndMoveVars {
+    /* 0x00 */ u8 pad_00[0x58];
+    /* 0x58 */ f32 speed;
+} VehicleUpdateSpeedAndMoveVars;
+
 extern float g_stick_length;
 extern float g_stick_length_sda __attribute__((sda));
 extern int g_vehicle_steer_active_flag;
@@ -17,27 +23,27 @@ extern void vehicle_settle_on_ground_pal(void *);
    direction, and runs the ground probe and settle steps (PAL: 50 Hz rates). */
 void vehicle_update_speed_and_move_pal(Moby *object)
 {
-    char *vars = object->pvars;
+    VehicleUpdateSpeedAndMoveVars *vars = object->pvars;
     float speed;
     int steering;
     char step[16];
 
     if (g_stick_length != 0.0f && g_vehicle_steer_active_flag != 0) {
-        speed = *(float *)(vars + 0x58) + g_stick_length * (0.010000001f);
-        *(float *)(vars + 0x58) = speed;
+        speed = vars->speed + g_stick_length * (0.010000001f);
+        vars->speed = speed;
         if (math_fabs(speed) > g_vehicle_max_speed * (0.020000001f))
-            *(float *)(vars + 0x58) = g_vehicle_max_speed * g_stick_length_sda * (0.020000001f);
+            vars->speed = g_vehicle_max_speed * g_stick_length_sda * (0.020000001f);
     } else {
-        *(float *)(vars + 0x58) = *(float *)(vars + 0x58) * 0.85f;
+        vars->speed = vars->speed * 0.85f;
     }
 
     steering = g_vehicle_steer_active_flag;
-    speed = *(float *)(vars + 0x58) * 25.0f;
+    speed = vars->speed * 25.0f;
     object->anim_speed = speed;
     if (steering == 0)
         object->anim_speed = speed + (g_vehicle_steer_damping + g_vehicle_steer_damping);
 
-    vec_scale_to_length(step, object->rot_rows, *(float *)(vars + 0x58));
+    vec_scale_to_length(step, object->rot_rows, vars->speed);
     FastVecAdd(object->position, object->position, step);
     BuildObjectBasisVectors(object);
     SweepMobyArcProbe_pal(object);

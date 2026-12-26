@@ -4,6 +4,19 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct NotakObjectStartVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+} NotakObjectStartVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct WakeActorsVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} WakeActorsVars;
+
 extern void FastVecAdd(char *, char *, char *);
 extern int FloatToInt(float);
 extern void set_moby_color(char *, int, int, int);
@@ -17,7 +30,7 @@ extern int FloatToInt(float);
 /* Pushes the moby away and starts its tumbling fall with a burst of effects. */
 void object_start_tumble_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    NotakObjectStartVars *vars = moby->pvars;
     int red;
 
     FastVecAdd(moby->position, moby->position, vars);
@@ -25,7 +38,7 @@ void object_start_tumble_pal(Moby *moby)
     set_moby_color(moby, red, FloatToInt((float)g_machine_hit_counter * 1.25f), g_machine_hit_counter);
     if (g_machine_hit_flag != 0) {
         vec_scale_to_length(vars, vars, 0.14000002f);
-        *(float *)(vars + 0x8) = *(float *)(vars + 0x8) + 0.22000001f;
+        vars->unk_08 = vars->unk_08 + 0.22000001f;
         *(unsigned int *)&moby->update = (unsigned int)moby_fade_out_update_pal;
         moby->scale = moby->scale * 0.75f;
         set_moby_color(moby, 0x10, 0x10, 0x10);
@@ -57,7 +70,7 @@ void breakable_l06_object_update_pal(Moby *moby)
                 moby_set_state((char *)moby, 2, -1);
             }
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2: {
         char impulse[16];
@@ -90,7 +103,7 @@ void breakable_object_alt_update_pal(Moby *moby)
                 moby_set_state((char *)moby, 2, -1);
             }
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2: {
         char impulse[16];
@@ -115,7 +128,7 @@ extern void anim_start_blended_pal(char *, int, int, int);
 /* When hit, wakes up the actors in its linked groups and then removes itself. */
 void wake_actors_trigger_update_pal(Moby *obj)
 {
-    char *data;
+    WakeActorsVars *data;
     char *hit;
     short *list, *cursor;
     Moby *target;
@@ -152,8 +165,8 @@ void wake_actors_trigger_update_pal(Moby *obj)
                 } while (*cursor++ >= 0);
             }
         }
-        if (*(int *)(data + 4) == 255) goto destroy;
-        list = g_group_l06_id_lists[*(int *)(data + 4)];
+        if (data->unk_04 == 255) goto destroy;
+        list = g_group_l06_id_lists[data->unk_04];
         if (list == 0) {
  destroy:
             part_emit_spark_burst_remove_pal((char *)obj); return;
@@ -176,7 +189,7 @@ void wake_actors_trigger_update_pal(Moby *obj)
         }
         part_emit_spark_burst_remove_pal((char *)obj);
     }
-    obj->hit_slot = 255;
+    obj->hit_slot = MOBY_NO_HIT;
 }
 
 

@@ -1,5 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateBouncingMobyVars {
+    /* 0x00 */ u8 pad_00[0x7C];
+    /* 0x7C */ f32 unk_7C;
+    /* 0x80 */ u8 pad_80[0x60];
+    /* 0xE0 */ f32 unk_E0;
+    /* 0xE4 */ u8 pad_E4[0x14];
+    /* 0xF8 */ f32 unk_F8;
+    /* 0xFC */ u8 pad_FC[0x134];
+    /* 0x230 */ s32 path_index;
+} UpdateBouncingMobyVars;
+
 typedef struct {
     unsigned char pad0[0x30];
     float point_x;
@@ -11,7 +25,6 @@ extern float g_yeedil_grab_turn_scale __attribute__((sda));
 
 extern float g_yeedil_jump_velocity_scale __attribute__((sda));
 
-extern char g_hero_state[];
 
 extern Rec_42550 *g_linked_moby_table;
 
@@ -32,8 +45,8 @@ extern int PlayMobySound(int, int, char *);
 /* Makes the enemy fall and bounce on the ground while it turns toward the hero or its target. Returns 1 when the bouncing has stopped. */
 int UpdateBouncingMoby(Moby *moby) {
     Moby *self = moby;
-    char *vars = moby->pvars;
-    char *hero;
+    UpdateBouncingMobyVars *vars = moby->pvars;
+    Hero *hero;
     char *hero_pos;
     float value;
     int path_index;
@@ -42,46 +55,46 @@ int UpdateBouncingMoby(Moby *moby) {
     ApproachValue(&self->anim_speed, 1.0f, 0.033333335f);
 
     if (self->prev_state == 2) {
-        StepAngleTowardTarget(vars + 0x1804, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00014544412f);
+        StepAngleTowardTarget((char *)vars + 0x1804, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00014544412f);
     }
-    value = *(float *)(vars + 0xF8);
-    hero = g_hero_state;
+    value = vars->unk_F8;
+    hero = &g_hero;
     self->position[2] += value;
 
-    *(float *)(vars + 0xF8) -= *(float *)(vars + 0x7C);
+    vars->unk_F8 -= vars->unk_7C;
 
-    if (*(int *)(hero + 0x2294) == 0x8C) {
+    if (hero->state.current == HERO_STATE_SURFACE_HURT) {
         float value;
-        hero_pos = hero + 0x80;
+        hero_pos = &hero->motion;
         value = vec_distance_xy(hero_pos, self->position);
         if (value <= 4.0f) {
-            value = *(float *)(hero + 0x88);
+            value = hero->motion.pos[2];
             value += 5.0f;
-            *(float *)(hero + 0x88) = value;
+            hero->motion.pos[2] = value;
             value = coll_probe_ground_height_below(hero_pos, 0, 0.5f);
-            *(float *)(hero + 0x88) = value;
-            *(unsigned short *)(hero + 0x1E0) = 5;
-            *(unsigned short *)(hero + 0x1F0) = 5;
+            hero->motion.pos[2] = value;
+            hero->move_lock_timer = 5;
+            hero->collision_off_frames = 5;
         }
-        path_index = *(int *)(vars + 0x230);
+        path_index = vars->path_index;
         path_point = (Rec_42550 *)((path_index << 7) + (unsigned int)g_linked_moby_table);
         value = fast_arc_tan(path_point->point_x - self->position[0], path_point->point_y - self->position[1]);
         moby_start_effect_from_entry(self, value);
 
     } else {
         moby_start_effect_from_entry(self, fast_arc_tan(
-            *(float *)(hero + 0x80) - self->position[0],
-            *(float *)(hero + 0x84) - self->position[1]));
+            hero->motion.pos[0] - self->position[0],
+            hero->motion.pos[1] - self->position[1]));
     }
 
-    if (self->position[2] <= *(float *)(vars + 0xE0)) {
+    if (self->position[2] <= vars->unk_E0) {
         float velocity;
-        self->position[2] = *(float *)(vars + 0xE0);
+        self->position[2] = vars->unk_E0;
         PlayMobySound(0, 0, self);
-        velocity = *(float *)(vars + 0xF8) * -g_yeedil_jump_velocity_scale;
-        *(float *)(vars + 0xF8) = velocity;
+        velocity = vars->unk_F8 * -g_yeedil_jump_velocity_scale;
+        vars->unk_F8 = velocity;
         if (velocity < 0.016666668f) {
-            *(int *)(vars + 0xF8) = 0;
+            vars->unk_F8 = 0;
             return 1;
         }
     }

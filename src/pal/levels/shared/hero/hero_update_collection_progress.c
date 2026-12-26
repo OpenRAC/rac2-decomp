@@ -7,20 +7,11 @@
  * func_002B0A18 is func_PAL_002B1588.
  */
 #include "common.h"
+#include "structs/hero.h"
 
-/* The hero block: the two fields the loop tests. */
-typedef struct {
-    char pad0000[0x340];
-    int f340;                   /* 0x0340 */
-    char pad0344[0xF04];
-    int weapon;                 /* 0x1248 */
-} Hero5940;
 
-extern Hero5940 g_hero_state;
 extern int g_frame_l00_counter[] __attribute__((sda));
-extern int g_collection_progress_table[];
 extern unsigned char g_player_stats[] __attribute__((sda));
-extern int g_request_enabled_flag[];
 extern unsigned char g_collection_progress_flags[] MACRO_ADDR;
 extern unsigned char g_item_slot_to_record[];
 extern int g_collection_progress_flag;
@@ -98,7 +89,7 @@ void hero_update_collection_progress_pal(void)
         return;
     count = 4;
     {
-        int *p = g_collection_progress_table;
+        int *p = ((int *)&g_hero.unk_2530);
         math_sum_table_entries_under_limit(p, p - 1, &count);
     }
     for (j = 0; j < 10; j++)
@@ -113,7 +104,7 @@ void hero_update_collection_progress_pal(void)
             value_set_entry_by_index_pal(0x1235, -1);
             snd_play_from_global_bank(6, 0, 0);
         }
-        g_request_enabled_flag[0] = count;
+        g_hero.health.hp = count;
         *(int *)g_player_stats = count;
     }
 
@@ -142,8 +133,8 @@ void hero_update_collection_progress_pal(void)
                 gfx_set_screen_pair_run_effect(i, g_weapon_l00_table[g_item_slot_to_record[i]].value);
                 continue;
             }
-            if (g_hero_state.weapon == i) {
-                if (!g_hero_state.f340)
+            if (g_hero.items[0].item_id == i) {
+                if (!g_hero.grounded_frames)
                     continue;
                 if (g_menu_choice_table[e->index] != i)
                     continue;

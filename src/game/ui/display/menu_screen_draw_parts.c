@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -54,11 +55,8 @@ extern unsigned long long menu_pass_through_handle(unsigned long long);
 
 extern char *hud_construct_widget_base(unsigned long long);
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef float f32;
 
 extern void menu_set_entry_table(unsigned char *owner, float *records);
 
@@ -123,7 +121,6 @@ typedef struct ScalarChange48Owner {
     int previous_3fc;
 } ScalarChange48Owner;
 
-extern unsigned char g_screen_mode_flag[];
 
 extern void func_00349630_2(char *, int);
 
@@ -678,7 +675,7 @@ void menu_set_first_field(u8 *object, s32 value) { *(s32 *)(object + 0x0) = valu
 void meter_set_value_start_timers(ScalarChange48Owner *owner, int value)
 {
     int previous = owner->value_04;
-    if (previous != value && g_screen_mode_flag[0] == 0) {
+    if (previous != value &&g_hero.vehicle_mode == HERO_AS_RATCHET) {
         owner->previous_3fc = previous;
         owner->counter_3f8 = 180;
         owner->counter_3f4 = 300;

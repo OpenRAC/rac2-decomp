@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/swing_platform.h"
 
 /* func_L02_003EAE10 is a unit of its own: it reads $gp data (hence -G8) and needs the opt-in
    clear profile (-frac2-zero-ti-barrier, docs/build/compiler-notes.md): with it, the load of the
@@ -20,7 +21,7 @@ extern float math_fabs(float);
 /* Checks that no other waiting platform of the group sits farther along its
    swing than this one. */
 int swing_platform_is_leading(Moby *actor) {
-    char *state = actor->pvars;
+    SwingPlatformVars *state = actor->pvars;
     float angles[4];
     float rotation[12];
     float inverse[16];
@@ -30,17 +31,17 @@ int swing_platform_is_leading(Moby *actor) {
     u16 *listEntry;
     Moby *entity;
 
-    if (actor->group == 0xFF)
+    if (actor->group == MOBY_NO_GROUP)
         return 1;
     *(TI128 *)angles = 0;
-    angles[2] = *(float *)(state + 0x3C);
+    angles[2] = state->unk_30[3];
     euler_rotation_basis(rotation, angles);
     matrix_from_basis_rows(inverse, rotation);
-    FastVecSub(offset, (float *)(state + 0x30), actor->position);
+    FastVecSub(offset, state->unk_30, actor->position);
     matrix_mul_vec3(offset, offset, inverse);
     limit = math_fabs(offset[1]);
     for (listEntry = g_entity_group_lists[actor->group];
-         actor->group != 0xFF && actor->group <= g_group_max_index && listEntry != 0 &&
+         actor->group != MOBY_NO_GROUP && actor->group <= g_group_max_index && listEntry != 0 &&
          ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_entity_group_lists[actor->group]);
          listEntry++) {
         entity = D_L02_001B359C_1[0] + ((*listEntry & 0x7FFF) << 8);

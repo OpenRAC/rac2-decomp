@@ -4,6 +4,7 @@
 
 
 #include "common.h"
+#include "structs/hero.h"
 extern void FastVecSub(char *local, char *first, char *second);
 extern float fast_arc_tan(float a, float b);
 extern void FastVecScale(char *dst, char *src, float scale);
@@ -18,7 +19,6 @@ extern char *part_spawn_spinning_spark_pal(char *p, float fa, float fb, float fc
 extern void *part_spawn_cloud_pal(float *out, float *dir, int a, int b, unsigned int color, int id,
                            float fa, float fb, float fc, float fd, float fe);
 extern char g_camera_l20_position[];
-extern char g_hero_state_block[];
 
 /* Throws 20 bursts of sparks and smoke out from a point. */
 void part_l20_spawn_spark_burst_pal(float *origin)
@@ -41,7 +41,7 @@ void part_l20_spawn_spark_burst_pal(float *origin)
 
     for (i = 19; i >= 0; i--) {
         rand_value = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)dir, g_hero_state_block, -(rand_value * 0.020000001f));
+        FastVecScale((char *)dir, g_hero.gravity_dir, -(rand_value * 0.020000001f));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         rand_value = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);

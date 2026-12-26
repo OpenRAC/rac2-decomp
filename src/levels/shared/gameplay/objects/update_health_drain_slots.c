@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -10,7 +11,6 @@ typedef union { Quad q; float f[4]; } Vec;
 typedef struct { Vec vector; int owner, flags; u8 kind, active; unsigned short id; int pad; int enabled; } Impact;
 typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
 
-extern unsigned char g_hero_state[];
 extern Slot g_health_l00_drain_slots[30];
 extern float FastAddRotations(float, float);
 extern float *moby_get_private_value_0(char *);
@@ -37,7 +37,7 @@ void UpdateHealthDrainSlots(Moby *object)
     Impact impact;
     int i;
 
-    qcopy(object->position, g_hero_state);
+    qcopy(object->position, &g_hero);
     for (i = 0; i < 30; i++) {
         if (g_health_l00_drain_slots[i].object != 0) {
             Slot *record = &g_health_l00_drain_slots[i];

@@ -1,4 +1,5 @@
 /* func_L00_003A5DC0: trace a beam and apply distance-scaled damage at its contact point. */
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -22,7 +23,6 @@ extern float fast_vec_dist(void *, void *);
 extern char *spark_trail_create(char *, char *, char *, int);
 extern void QueueMobyImpact(int, void *);
 extern int StartAttachedEffect(int, int, char *);
-extern int g_hero_moby;
 extern unsigned char g_ray_weapon_index;
 extern L00AimState g_collision_result;
 extern L00AimEntry g_weapon_l00_table[];
@@ -38,7 +38,7 @@ char *beam_trace_and_apply_damage(char *source, char *start, char *end, char *im
     FastVecSub(impactInfo, end, start);
     vec_scale_to_length(impactInfo, impactInfo, 1.5f);
     *(float *)(impactInfo + 0xC) = 5627.9248046875f;
-    if (CollLine(start, end, 0x10, g_hero_moby, 0) != 0) {
+    if (CollLine(start, end, 0x10, (int)g_hero.moby, 0) != 0) {
         FastVecSub(ray, end, start);
         vec_scale_to_length(ray, ray, 1.0f);
         FastVecSub(ray, (char *)g_collision_result.vector_20, start);

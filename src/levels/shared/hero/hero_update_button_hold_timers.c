@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
-extern char g_hero_button_hold_timers[];
 extern char g_pad_state[];
 extern int g_input_block_flag __attribute__((section(".sdata")));
 extern s32 FastDecTimer(s32);
@@ -14,9 +14,9 @@ void hero_update_button_hold_timers(void)
     char *pad;
     u64 timer;
 
-    FastDecTimer(g_hero_button_hold_timers);
-    FastDecTimer(g_hero_button_hold_timers + 2);
-    hero = g_hero_button_hold_timers - 0x24F8;
+    FastDecTimer(&g_hero.quick_swap_tap_timer);
+    FastDecTimer(&g_hero.quick_swap_tap_window);
+    hero = ((char *)&g_hero + 0x24F8) - 0x24F8;
     if (0x37 == *(int *)(hero + 0x2294))
         return;
     if (*(u8 *)(hero + 0x22BC) != 0)

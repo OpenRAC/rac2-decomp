@@ -1,23 +1,13 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "moby_classes.h"
 #include "names.h"
 
-typedef unsigned char u8;
 
-typedef int s32;
 
-extern u8 g_hero_state_byte_view[];
 
 typedef struct { u8 prefix[0xaa]; short class_id; } ClassFilterObject;
 
-typedef struct {
-    u8 prefix[0x33c];
-    ClassFilterObject *fallback;
-    u8 middle[0x14f0];
-    ClassFilterObject *primary;
-    u8 trailing[0xa60];
-    s32 mode;
-} ClassFilterRoot;
 
 typedef int BatchA_A07_s32;
 
@@ -25,11 +15,8 @@ extern BatchA_A07_s32 g_current_map_index[] __attribute__((sda));
 
 extern s32 level_run_mode_update_three(void);
 
-extern int g_hero_current_state_absolute;
 
-typedef unsigned int u32;
 
-extern u32 g_hero_current_state;
 
 extern u8 g_wave_l24_channels[];
 
@@ -41,7 +28,7 @@ extern u8 g_wave_l24_channels[];
 /* One wave of a vibration pattern, as the level program stores it: WaveChannel's fields, except
  * that PEAK is the highest level, where WaveChannel keeps AMPLITUDE (PEAK - BIAS). A KIND of 0xFF
  * ends the list. */
-struct WaveRecord {
+typedef struct WaveRecord {
     unsigned char kind;
     unsigned char permanent;
     unsigned char output;
@@ -53,7 +40,7 @@ struct WaveRecord {
     unsigned short fall;
     unsigned char peak;
     unsigned char bias;
-};
+} WaveRecord;
 
 /* A wave channel, as in L00_002D67A8-envelope.c. */
 typedef struct {
@@ -69,9 +56,9 @@ extern WaveChannel g_wave_l00_channels[8];
 /* Checks if the tracked object is a certain kind of object, picked by the selection number. */
 s32 level_is_tracked_object_of_selected_class(s32 selection) {
     s32 found = 0;
-    ClassFilterObject *primary = ((ClassFilterRoot *)g_hero_state_byte_view)->primary;
-    ClassFilterObject *fallback = ((ClassFilterRoot *)g_hero_state_byte_view)->fallback;
-    if (((ClassFilterRoot *)g_hero_state_byte_view)->mode == 0x31) {
+    ClassFilterObject *primary = g_hero.ship_moby;
+    ClassFilterObject *fallback = g_hero.ground_moby;
+    if (g_hero.state.current == HERO_STATE_RIDE) {
         if (primary) {
             switch (selection) {
                 case 0: found = primary->class_id == 0xfbf /* moby class 4031 */; break;
@@ -101,14 +88,14 @@ unsigned int level_return_zero(void)
 /* Reads one global number and returns it. */
 /* returns the resident 32-bit field at core address 0x0018c0b4 */
 u32 level_get_global_word(void) {
-    return g_hero_current_state;
+    return g_hero.state.current;
 }
 
 
 /* The level's vibration patterns: 48 lists of waves (0 to 47), data in the level program. */
-extern struct WaveRecord *g_actuator_patterns[];
+extern WaveRecord *g_actuator_patterns[];
 
-int actuator_play_waves(struct WaveRecord *src);
+int actuator_play_waves(WaveRecord *src);
 
 /* Plays vibration pattern INDEX, a fixed rumble the game picks by number (18 when the hero is
  * hurt, for example). Returns what actuator_play_waves returns, or -1 when INDEX is 0x62 or more.
@@ -139,7 +126,7 @@ s32 actuator_is_channel_active(s32 index) {
  * too few channels are free; otherwise returns the channel of the last wave, which callers keep
  * as a handle. A wave with no period (rise and fall both 0) gets a rise of 1, since the mixer
  * divides by it. */
-int actuator_play_waves(struct WaveRecord *src)
+int actuator_play_waves(WaveRecord *src)
 {
     int n = 0;
     int i;

@@ -48,7 +48,7 @@ char *projectile_spawn_with_target_pal(char *pos, char *vec, int value_10, char 
         *(float *)(vars + 0x1C) = one / travel_frames;
         *(int *)(vars + 0x28) = ((s32)(spawn_delay) * 5 + 2) / 6;
         *(int *)(vars + 0x2C) = value_2c;
-        obj->flags = obj->flags | 0x100;
+        obj->flags = obj->flags | MOBY_OWN_MATRIX;
         qcopy(obj->position, pos);
         vec_scale_to_length(vars, vec, frame_step);
         vec_scale_to_length(obj->rot_rows, vars, one);
@@ -88,7 +88,7 @@ char *projectile_l05_spawn_pal(char *pos, char *vec, int value_10, char *owner, 
         *(int *)(vars + 0x14) = 0;
         *(float *)(vars + 0x1C) = one / travel_frames;
         *(int *)(vars + 0x28) = ((s32)(spawn_delay) * 5 + 2) / 6;
-        obj->flags = obj->flags | 0x100;
+        obj->flags = obj->flags | MOBY_OWN_MATRIX;
         qcopy(obj->position, pos);
         vec_scale_to_length(vars, vec, frame_step);
         vec_scale_to_length(obj->rot_rows, vars, one);

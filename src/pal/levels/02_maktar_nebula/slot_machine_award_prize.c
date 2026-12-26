@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/slot_machine.h"
 extern void moby_set_state(char *, int, int);
 extern void moby_set_state();
 extern void FastVecAdd(void *, void *, void *);
@@ -25,10 +26,6 @@ extern int g_one_shot_flag __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern void *D_L02_002A52D0[5];
 typedef struct {
-    char pad0[0xA4];
-    int flag;
-} State;
-typedef struct {
     char pad0[0x79];
     u8 once;
 } Global;
@@ -46,7 +43,7 @@ extern u8 g_actor_match_key;
    with 3. */
 void slot_machine_award_prize_pal(Moby *moby) {
     static void *tab[] = { &&c1, &&c2, &&c3, &&c4, &&c5 };
-    char *state = moby->pvars;
+    SlotMachineVars *state = moby->pvars;
     float spawn_point[4];
     float offset[4];
     int ammo_item;
@@ -57,7 +54,7 @@ void slot_machine_award_prize_pal(Moby *moby) {
     math_random_planar_offset(offset, 1.0f);
     moby_compute_local_point(moby, spawn_point, 3.0f, 0.0f, 2.0f);
     FastVecAdd(spawn_point, offset, spawn_point);
-    jump_index = *(int *)(state + 0x5C) - 1;
+    jump_index = state->mode_5C - 1;
     if (jump_index < 5)
         goto *D_L02_002A52D0[jump_index];
     goto other;
@@ -66,7 +63,7 @@ c1:
     part_spawn_bolt_pickups(moby, 0xF, 0x41, 3, -1, 4, 0.0f);
     goto done;
 c2:
-    ((State *)state)->flag = 1;
+    state->unk_A4 = 1;
     g_hovering_object_count--;
     moby_set_state(moby, 5, -1);
     goto done;

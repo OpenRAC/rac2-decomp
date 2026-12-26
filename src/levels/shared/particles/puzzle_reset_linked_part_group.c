@@ -42,7 +42,6 @@ typedef struct {
     /* 0x10 */ Moby *start;
 } SpinningPart;
 
-#define MOBY_HIDDEN 0x41 /* two bits of Moby.flags: not drawn and not solid (assumed) */
 
 /* Sets a puzzle back to its start: its three kinds of parts, and a timer of one second. */
 void puzzle_reset_linked_part_group(Moby *moby)
@@ -66,9 +65,9 @@ void puzzle_reset_linked_part_group(Moby *moby)
             vars->value = vars->start_value;
             vars->unk_08 = 0;
             if (vars->linked != 0) {
-                vars->linked->flags |= MOBY_HIDDEN;
+                vars->linked->flags |= (MOBY_HIDDEN | MOBY_NO_ANIM);
             }
-            lists[i]->flags &= 0xFFFF ^ MOBY_HIDDEN;
+            lists[i]->flags &= 0xFFFF ^ (MOBY_HIDDEN | MOBY_NO_ANIM);
         } while (++i < group->list_count);
     }
     j = 0;

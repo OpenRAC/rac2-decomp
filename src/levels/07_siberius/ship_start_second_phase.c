@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/siberius_ship.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -16,8 +18,6 @@ extern u16 **g_group_l07_id_lists;
 extern u8 *g_joint_record_table;
 extern s32 g_ship_phase_state;
 extern s32 g_music_state[];
-extern char g_hero_position[];
-extern f32 g_hero_state[];
 extern void func_002A0F48(u8 *a);
 extern void math_approach_target_with_braking(void *a, f32 b, f32 c, f32 d, f32 e);
 extern void hero_reset_position_and_direction(void *obj, void *pos, s32 a2, s32 a3);
@@ -32,7 +32,7 @@ void ship_start_second_phase(Moby *moby, s32 group)
 {
     f32 look_angles[4];
     f32 eye_pos[4];
-    u8 *vars;
+    SiberiusShipVars *vars;
     u16 *entry;
     u8 *record;
     f32 flat_dist;
@@ -41,23 +41,23 @@ void ship_start_second_phase(Moby *moby, s32 group)
     moby_set_state(moby, 5, -1);
     qcopy(moby->position, &g_ship_second_phase_pos);
     qcopy(moby->rot, &g_ship_second_phase_hero_pos);
-    moby->flags &= 0xFFFD;
+    moby->flags &= ~MOBY_NO_UPDATE;
     func_002A0F48(moby);
     vars = moby->pvars;
-    g_music_state[9] = (*(s32 *)(vars + 0xD4) & 0x3FFF) + 3000;
+    g_music_state[9] = (vars->unk_D4 & 0x3FFF) + 3000;
     g_music_state[10] = 0;
-    math_approach_target_with_braking(vars + 0x11C, 400.0f - g_ship_second_phase_pos, 5.0f,
+    math_approach_target_with_braking(&vars->unk_11C, 400.0f - g_ship_second_phase_pos, 5.0f,
                   g_ship_approach_minutes_param * 0.00027777778f, g_ship_fade_seconds_param * 0.016666668f);
-    *(s32 *)(vars + 0x16B0) = 0;
-    *(s32 *)(vars + 0xD0) = group;
-    *(f32 *)(vars + 0x16B8) = 1.0f;
-    *(s32 *)(vars + 0x16BC) = 0;
+    vars->unk_16B0 = 0;
+    vars->mode = group;
+    vars->unk_16B8 = 1.0f;
+    vars->unk_16BC = 0;
     hero_reset_position_and_direction(&g_ship_second_phase_hero_rot, &g_ship_second_phase_hero_pos, 0x6F, 1);
-    *(TI128 *)eye_pos = *(TI128 *)g_hero_position;
+    *(TI128 *)eye_pos = *(TI128 *)&g_hero.motion;
     eye_pos[2] = eye_pos[2] + 1.0f;
     qzero_nc(look_angles);
     camera_origin = &g_ship_second_phase_camera_origin;
-    look_angles[2] = fast_arc_tan(g_hero_state[0x20] - g_ship_second_phase_camera_origin, g_hero_state[0x21] - g_ship_second_phase_camera_y);
+    look_angles[2] = fast_arc_tan(g_hero.motion.pos[0] - g_ship_second_phase_camera_origin, g_hero.motion.pos[1] - g_ship_second_phase_camera_y);
     flat_dist = vec_distance_xy(eye_pos, camera_origin);
     look_angles[1] = fast_arc_tan(flat_dist, g_ship_second_phase_camera_z - eye_pos[2]);
     SetCamera5Pose(camera_origin, look_angles, 1, 0, 0);

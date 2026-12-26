@@ -3,10 +3,10 @@
  */
 
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
-typedef struct { char pad[0x2290]; char *object; int mode; } WorldState;
-extern WorldState g_hero_state;
 extern float g_weapon_effect_scale NOT_SDA;
 extern short g_arc_timers[] MACRO_ADDR, g_arc_alphas[] MACRO_ADDR, g_arc_kinds[] MACRO_ADDR, g_arc_flags[] MACRO_ADDR;
 extern int g_arc_duration_ticks_a __attribute__((sda));
@@ -41,7 +41,7 @@ void UpdateLightningArcs(char *object)
     int emitting = 0;
     int i, j, k, active;
     float distance;
-    if (*(unsigned char *)(g_hero_state.object + 0x43) != 0x7B)
+    if (g_hero.moby->next_seq != 0x7B)
         g_weapon_effect_scale = 0.1f;
     switch (*(unsigned char *)(object + 0x20)) {
     case 0:
@@ -58,7 +58,7 @@ void UpdateLightningArcs(char *object)
         g_arc_cooldown_b = g_arc_duration_ticks_b;
         break;
     case 2:
-        if (g_hero_state.mode == 31) {
+        if (g_hero.state.current == HERO_STATE_WALLOPER_ATTACK) {
             distance = moby_get_anim_value(object);
             if (distance >= 6.0f) {
                 emitting = 1;

@@ -1,9 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern u8 g_sound_state[];
-extern u8 g_hero_position[];
 extern u8 g_moby_group_flags[][16];
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 *g_path_l11_table[];
@@ -97,7 +97,7 @@ void joba_path_follower_update_pal(u8 *object) {
             FastVecAdd((object + 0x10), (object + 0x10), step);
             if (vec_distance_xy((object + 0x10), point) < 0.05f) ++*(s32 *)(state + 0x64);
         }
-        if (IsPointInCuboid(g_hero_position, *(s32 *)(state + 0x6C))) {
+        if (IsPointInCuboid(&g_hero.motion, *(s32 *)(state + 0x6C))) {
             moby_set_byte_on_group(object[0x21], 0);
             *(TI128 *)((object + 0x10)) = *(TI128 *)(path + 0x10);
             object[0x20] = 0;
@@ -114,7 +114,7 @@ void joba_path_follower_update_pal(u8 *object) {
     position = object + 0x10;
     if (object[0x20] == 2) {
         u8 *path;
-        if (IsPointInCuboid(g_hero_position, *(s32 *)(state + 0x6C))) {
+        if (IsPointInCuboid(&g_hero.motion, *(s32 *)(state + 0x6C))) {
             path = g_path_l11_table[*(s32 *)(state + 0x60)];
             moby_set_byte_on_group(object[0x21], 0);
             *(TI128 *)(position) = *(TI128 *)(path + 0x10);

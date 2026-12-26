@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/muckdweller.h"
 
 /* func_PAL_L01_003E0710, the PAL copy of func_L01_003DC078: the same C, where speeds and
    accelerations grow by 6/5, and particle lifetimes take (x * 5 + 2) / 6 for 50 Hz. */
@@ -25,12 +26,12 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
     f32 velocity[4] __attribute__((aligned(16)));
     f32 acceleration[4] __attribute__((aligned(16)));
     f32 particle_pos[4] __attribute__((aligned(16)));
-    u8 *state = moby->pvars;
+    MuckdwellerVars *state = moby->pvars;
     f32 angle, yaw, distance, height;
     u8 *particle;
 
-    distance = vec_distance_xy(moby->position, *(u8 **)(state + 0x2F0) + 0x10);
-    height = *(f32 *)(*(u8 **)(state + 0x2F0) + 0x18) - moby->position[2];
+    distance = vec_distance_xy(moby->position, ((u8 *)state->target_2F0) + 0x10);
+    height = *(f32 *)(((u8 *)state->target_2F0) + 0x18) - moby->position[2];
     angle = fast_subtract_rotations(fast_arc_tan(distance, height), moby->rot[1]);
     if (angle > 0.3490659f) angle = 0.3490659f;
     else if (angle < -0.3490659f) angle = -0.3490659f;
@@ -43,24 +44,24 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
     vec_scale_to_length(offset, moby->rot_rows[2], 0.3f);
     FastVecAdd(pos, pos, offset);
 
-    if (*(s16 *)(*(u8 **)(state + 0x2F0) + 0xAA) == 0xB1A) {
-        coll_sweep_from_object(moby, pos, 1.0f, 0x4000001, (f32)state[0x34], 1.0f, 0, 1, 0);
+    if (*(s16 *)(((u8 *)state->target_2F0) + 0xAA) == 0xB1A) {
+        coll_sweep_from_object(moby, pos, 1.0f, 0x4000001, (f32)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
         return;
     }
 
-    particle = *(u8 **)(state + 0x3F0);
+    particle = state->particle;
     if (particle) {
         if (particle[0] == 2 && particle[1] != 0x80) {
             distance = vec_distance_xy(pos, particle + 0x10);
-            if (*(f32 *)(state + 0x3F4) < distance) *(f32 *)(state + 0x3F4) = distance;
+            if (state->distance < distance) state->distance = distance;
         } else {
-            *(u8 **)(state + 0x3F0) = 0;
-            *(f32 *)(state + 0x3F4) = 3.0f;
+            state->particle = 0;
+            state->distance = 3.0f;
         }
-        vec_build_spherical_offset(end, *(f32 *)(state + 0x3F4), yaw, angle);
+        vec_build_spherical_offset(end, state->distance, yaw, angle);
         FastVecAdd(end, end, pos);
-        coll_cast_object_line(moby, pos, end, (f32)state[0x34], 0x4000001, 1.0f, 0, 1, 0);
-        coll_sweep_from_object(moby, end, 0.3f, 0x4000001, (f32)state[0x34], 1.0f, 0, 1, 0);
+        coll_cast_object_line(moby, pos, end, (f32)((u8 *)state)[0x34], 0x4000001, 1.0f, 0, 1, 0);
+        coll_sweep_from_object(moby, end, 0.3f, 0x4000001, (f32)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
     }
     if (skip) return;
 
@@ -94,7 +95,7 @@ void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
             spawned = part_spawn_trail(particle_pos, velocity, acceleration, color1, color2,
                                     life, size, duration, -1);
             if (spawned) {
-                if (!*(u8 **)(state + 0x3F0)) *(u8 **)(state + 0x3F0) = spawned;
+                if (!state->particle) state->particle = spawned;
                 if (variant) spawned[3] = 0x48;
             }
         }

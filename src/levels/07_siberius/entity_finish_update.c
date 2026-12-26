@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusEntityFinishVars {
+    /* 0x00 */ u8 pad_00[0x2DC];
+    /* 0x2DC */ f32 smoothed_angle;
+} SiberiusEntityFinishVars;
+
 /* func_L07_003E6E00 copies a 16-byte vector, which needs the grouped quadword
    copy: it is in this sibling file, and config/cflags.txt gives it the
    -frac2-qcopy flag. */
@@ -30,7 +36,7 @@ extern void enemy_attach_turn_child_parts(char *, char *, int, void *, float);
    shared launcher. */
 void entity_finish_update(Moby *moby)
 {
-    char *vars;
+    SiberiusEntityFinishVars *vars;
     char *src;
     char *dst;
     TI128 oldPos;
@@ -38,26 +44,26 @@ void entity_finish_update(Moby *moby)
     float smoothedAngle;
 
     vars = moby->pvars;
-    fast_dec_word_timer(vars + 0x344);
-    fast_dec_word_timer(vars + 0x348);
+    fast_dec_word_timer((char *)vars + 0x344);
+    fast_dec_word_timer((char *)vars + 0x348);
     timer = moby->state_time;
     if (timer <= 0xFFFE)
         moby->state_time = timer + 1;
-    group_sync_counter(moby, vars + 0x340);
+    group_sync_counter(moby, (char *)vars + 0x340);
     src = moby->position;
-    dst = vars + 0x2E0;
+    dst = (char *)vars + 0x2E0;
     FastVecSub(&oldPos, src, dst);
     *(TI128 *)dst = *(TI128 *)src;
     if (g_cutscene_l07_active_flag != 0)
         RideMobyBelow(moby);
     if (moby->behavior == 2) {
-        smoothedAngle = FastAddRotations(*(float *)(vars + 0x2DC), 0.20943954586982727f);
-        *(float *)(vars + 0x2DC) = smoothedAngle;
-        enemy_attach_turn_child_parts(moby, vars + 0x330, 1, &oldPos, smoothedAngle);
+        smoothedAngle = FastAddRotations(vars->smoothed_angle, 0.20943954586982727f);
+        vars->smoothed_angle = smoothedAngle;
+        enemy_attach_turn_child_parts(moby, (char *)vars + 0x330, 1, &oldPos, smoothedAngle);
     } else {
-        smoothedAngle = FastAddRotations(*(float *)(vars + 0x2DC), 0.011635531f);
-        *(float *)(vars + 0x2DC) = smoothedAngle;
-        enemy_attach_turn_child_parts(moby, vars + 0x330, 0, &oldPos, smoothedAngle);
+        smoothedAngle = FastAddRotations(vars->smoothed_angle, 0.011635531f);
+        vars->smoothed_angle = smoothedAngle;
+        enemy_attach_turn_child_parts(moby, (char *)vars + 0x330, 0, &oldPos, smoothedAngle);
     }
-    value_set_and_smooth(moby, vars + 0x230, 7, 1, 2.5f);
+    value_set_and_smooth(moby, (char *)vars + 0x230, 7, 1, 2.5f);
 }

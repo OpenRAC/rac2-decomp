@@ -2,8 +2,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern void *memset(void *, int, unsigned int);
-extern float g_hero_position[4];
 extern float vec_distance_squared_xy(void *, void *);
 extern int moby_is_state_two(unsigned char *);
 extern int moby_enter_hit_state_pal(unsigned char *, int);
@@ -39,7 +39,7 @@ int SelectGroupMembersAndTarget_pal(Moby *owner, int slot) {
             if (entity == 0) break;
             if (entity != 0 && entity->state != 0xfe &&
                 entity->state != 0xfd &&
-                (entity->flags & 1) != 0) {
+                (entity->flags & MOBY_HIDDEN) != 0) {
                 source = entity;
                 break;
             }
@@ -59,7 +59,7 @@ int SelectGroupMembersAndTarget_pal(Moby *owner, int slot) {
                 if (entity != secondary[0] && entity != 0 &&
                     entity->state != 0xfe &&
                     entity->state != 0xfd &&
-                    (entity->flags & 1) != 0) {
+                    (entity->flags & MOBY_HIDDEN) != 0) {
                     secondary[i] = entity;
                     break;
                 }
@@ -77,7 +77,7 @@ int SelectGroupMembersAndTarget_pal(Moby *owner, int slot) {
             entity = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100;
             if (entity == 0) break;
             if (entity->in_view != 0 &&
-                vec_distance_squared_xy(g_hero_position, entity->position) > 16.0f &&
+                vec_distance_squared_xy((&g_hero.motion), entity->position) > 16.0f &&
                 moby_is_state_two((unsigned char *)entity) == 0) {
                 selected = entity;
                 break;

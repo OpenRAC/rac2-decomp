@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ObjectGroupVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 cuboid_index;
+} ObjectGroupVars;
 
 extern int g_game_l00_mode __attribute__((sda));
 extern void gfx_set_clamped_view_distance(float value);
@@ -41,7 +48,6 @@ extern int level_get_difficulty_scaled(int);
 
 extern void STUB_printf(void *, ...);
 
-extern unsigned char g_hero_position[];
 
 extern unsigned char g_moby_group_flags[];
 
@@ -247,9 +253,9 @@ void collectible_pickup_update(Moby *object) {
     int result, index, shift;
     unsigned char *entry;
 
-    if (!IsPointInCuboid(g_hero_position, state[1]))
+    if (!IsPointInCuboid(&g_hero.motion, state[1]))
         return;
-    g_hero_position[0x2246] = object->mission;
+    g_hero.unk_22C6 = object->mission;
     if (state[2])
         return;
     if ((g_moby_group_flags[object->mission + g_current_map_index * 16] >>
@@ -337,7 +343,7 @@ void rotating_parts_update(Moby *self)
         }
         if (!st->mode) {
             st->update = 1;
-            self->flags |= 0x104;
+            self->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
             euler_rotation_basis(self->rot_rows, self->rot);
         }
         if (st->firstAngle != 0.0f)
@@ -399,10 +405,10 @@ extern int g_str_object_group_toggle_b[];
 void object_group_toggle_update(Moby *self)
 {
     int i;
-    char *state = self->pvars;
+    ObjectGroupVars *state = self->pvars;
 
     if (self->state == 0) {
-        if (IsPointInCuboid(g_hero_position, *(int *)(state + 0x10)))
+        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index))
             self->state = 1;
     }
     if (self->state == 1) {
@@ -421,7 +427,7 @@ void object_group_toggle_update(Moby *self)
             if (moby_count_group_not_in_state(groupId, -1) < 2)
                 continue;
             records = g_moby_array_base;
-            idList = (unsigned short *)g_turn_state_table[*(int *)(state + i * 4)];
+            idList = (unsigned short *)g_turn_state_table[*(int *)((char *)state + i * 4)];
             do {
                 entry = records + (*idList & 0x7FFF) * 256;
                 *(unsigned short *)(entry + 0x34) |= 0x43;
@@ -431,7 +437,7 @@ void object_group_toggle_update(Moby *self)
         self->state = 2;
     }
     if (self->state == 2) {
-        if (IsPointInCuboid(g_hero_position, *(int *)(state + 0x10)) == 0)
+        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) == 0)
             self->state = 3;
     }
     if (self->state == 3) {
@@ -450,7 +456,7 @@ void object_group_toggle_update(Moby *self)
             if (moby_count_group_not_in_state(groupId, -1) < 2)
                 continue;
             records = g_moby_array_base;
-            idList = (unsigned short *)g_turn_state_table[*(int *)(state + i * 4)];
+            idList = (unsigned short *)g_turn_state_table[*(int *)((char *)state + i * 4)];
             do {
                 entry = records + (*idList & 0x7FFF) * 256;
                 *(unsigned short *)(entry + 0x34) &= 0xFFBC;
@@ -479,7 +485,6 @@ void synthenoid_clear_slots(void)
         g_synthenoid_slots[i] = 0;
 }
 
-typedef struct { char pad[0x2290]; char *tbl; } ConstBlock;
 
 /* Calls the four table-driven float helpers over a 16-byte scratch record and a
    second record at +0x10, then when the probe result is not zero computes
@@ -494,7 +499,6 @@ void moby_aim_part_at_target(char *obj, void *rec, char *mob, float fa, float fb
     extern float func_2EE238(char *);
     extern float func_2EE710(float);
     extern void func_31DE50(char *, float, char *, float, float, float, int);
-    extern ConstBlock g_hero_state;
 
     char delta[0x10];
     char upPart[0x10];
@@ -507,22 +511,21 @@ void moby_aim_part_at_target(char *obj, void *rec, char *mob, float fa, float fb
 
     func_2EE138(delta, rec, obj + 0x10);
 
-    upDot = func_2EE1F8(delta, g_hero_state.tbl + 0xE0);
-    func_2EE178(upPart, g_hero_state.tbl + 0xE0, upDot);
+    upDot = func_2EE1F8(delta, g_hero.moby->rot_rows[2]);
+    func_2EE178(upPart, g_hero.moby->rot_rows[2], upDot);
     func_2EE138(delta, delta, upPart);
 
-    angle = func_2EE1F8(delta, g_hero_state.tbl + 0xC0);
+    angle = func_2EE1F8(delta, g_hero.moby->rot_rows);
     length = func_2EE238(delta);
     if (length == zero)
         return;
     angle = 1.57079637050628662f - func_2EE710(angle / length);
-    if (func_2EE1F8(delta, g_hero_state.tbl + 0xD0) < zero)
+    if (func_2EE1F8(delta, g_hero.moby->rot_rows[1]) < zero)
         angle = -angle;
 
     func_31DE50(obj + 0xF8, angle, mob, fa, fb, fc, 0);
 }
 
-extern ConstBlock g_hero_state;
 
 /* Tries to create a Kilonoid or Synthenoid at a place, and starts a fallback effect if it cannot. */
 void synthenoid_spawn_or_kilonoid(char *spawnPos, int classId)
@@ -537,17 +540,17 @@ void synthenoid_spawn_or_kilonoid(char *spawnPos, int classId)
     cls = classId;
     do {
         if (cls == MOBY_CLASS_KILONOID) {
-            if (kilonoid_spawn(g_hero_state.tbl, pos) != 0)
+            if (kilonoid_spawn(g_hero.moby, pos) != 0)
                 spawned = 1;
         } else {
-            if (SpawnCB2Moby(g_hero_state.tbl, pos) != 0)
+            if (SpawnCB2Moby(g_hero.moby, pos) != 0)
                 spawned = 1;
         }
     } while (++i < 4);
     if (spawned != 0)
         return;
     func_L00_0035F180((char *)(*(int *)(*(int *)(g_sound_bank_table + *(unsigned char *)(g_class_slot_indices + cls) * 4) + 0x28) + 0xC0),
-                      0, 0, (char *)g_hero_position, 0x400);
+                      0, 0, &g_hero.motion, 0x400);
 }
 
 
@@ -581,7 +584,6 @@ extern void *part_spawn_cloud(float *out, float *dir, int a, int b, unsigned int
 
 extern char g_camera_l00_position[];
 
-extern char g_hero_state_block[];
 
 /* Twenty times over: take the angle of the constant vector at D_L00_001B8DC0 and the point,
    scale the hero facing direction by a random small amount, spawn a particle at the point
@@ -609,7 +611,7 @@ void part_l00_spawn_impact_spark_burst(float *origin)
 
     for (i = 19; i >= 0; i--) {
         randomValue = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)direction, g_hero_state_block, -(randomValue * 0.01666666753590107f));
+        FastVecScale((char *)direction, g_hero.gravity_dir, -(randomValue * 0.01666666753590107f));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         randomValue = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);

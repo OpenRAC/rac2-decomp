@@ -1,18 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef struct {
-    char pad0[128];
-    float x;
-    float y;
-    char pad88[16];
-    float angle;
-    char pad9c[660];
-    float z;
-    char pad334[1812];
-    unsigned short counter;
-} ParticleResidentFields;
-extern ParticleResidentFields g_hero_state_spawn_base;
+#include "structs/hero.h"
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern float FastAddRotations(float, float);
@@ -32,25 +21,25 @@ void part_emit_hero_side_particles_pal(char *self, int threshold)
     int i;
 
 
-    n = g_hero_state_spawn_base.counter + 1;
-    g_hero_state_spawn_base.counter = n;
+    n = g_hero.wake_count + 1;
+    g_hero.wake_count = n;
     if (threshold < (short)n) {
         for (i = 0; i < 2; i++) {
             if (i == 0)
-                f = FastAddRotations(g_hero_state_spawn_base.angle, 0.785398006f);
+                f = FastAddRotations(g_hero.motion.rot[2], 0.785398006f);
             else
-                f = fast_subtract_rotations(g_hero_state_spawn_base.angle, 0.785398006f);
+                f = fast_subtract_rotations(g_hero.motion.rot[2], 0.785398006f);
             v[0] = FastCos(f) * 0.012000001f;
             v[1] = FastSin(f) * 0.012000001f;
-            w[0] = g_hero_state_spawn_base.x + v[0] * 18.0f;
-            w[1] = g_hero_state_spawn_base.y + v[1] * 18.0f;
-            w[2] = g_hero_state_spawn_base.z;
+            w[0] = g_hero.motion.pos[0] + v[0] * 18.0f;
+            w[1] = g_hero.motion.pos[1] + v[1] * 18.0f;
+            w[2] = g_hero.water_surface_z;
             v[2] = 0.0f;
-            v[0] = v[0] - FastCos(g_hero_state_spawn_base.angle) * 0.030000001f;
-            v[1] = v[1] - FastSin(g_hero_state_spawn_base.angle) * 0.030000001f;
+            v[0] = v[0] - FastCos(g_hero.motion.rot[2]) * 0.030000001f;
+            v[1] = v[1] - FastSin(g_hero.motion.rot[2]) * 0.030000001f;
             r = math_random_float_range(0.4f, 0.5f);
-            part_spawn_random_tinted_effect(r, i == 0 ? 2.0f : -2.0f, w, v, &g_hero_state_spawn_base.z);
-            g_hero_state_spawn_base.counter = self == 0 ? 0 : math_random_int_below((int)self);
+            part_spawn_random_tinted_effect(r, i == 0 ? 2.0f : -2.0f, w, v, &g_hero.water_surface_z);
+            g_hero.wake_count = self == 0 ? 0 : math_random_int_below((int)self);
         }
     }
 }
@@ -64,19 +53,6 @@ typedef struct {
     f32 fC, pos[4];
     Spark s;
 } Effect;
-typedef struct {
-    char prefix[0x80];
-    float x, y;
-    char gap088[0x110 - 0x88];
-    float vx, vy;
-    char gap118[0x330 - 0x118];
-    float z;
-    char gap334[0xA46 - 0x334];
-    short counter;
-    char gapA48[0x24C4 - 0xA48];
-    float amount;
-} EmissionStateView;
-extern char g_hero_state[];
 extern float math_random_angle(void);
 extern int math_random_int_range(int, int);
 extern Effect *part_spawn_water_drop_pal(void *, void *, int, int);
@@ -84,28 +60,28 @@ extern Effect *part_spawn_water_drop_pal(void *, void *, int, int);
 /* Every so often, sprinkles a small spark particle near the hero that drifts the way the hero moves (PAL). */
 void part_emit_hero_trail_spark_pal(int period, int threshold)
 {
-    EmissionStateView *state = (EmissionStateView *)g_hero_state;
+    Hero *state = &g_hero;
     float position[4];
     float velocity[4];
     float angle;
     float radius;
     int lifetime;
-    state->counter++;
-    if (threshold < state->counter) {
-        position[0] = state->x + math_random_float_range(-0.15f, 0.15f) + state->vx * 8.0f;
-        position[1] = state->y + math_random_float_range(-0.15f, 0.15f) + state->vy * 8.0f;
-        position[2] = state->z + 0.1f;
+    (state->spray_count)++;
+    if (threshold < state->spray_count) {
+        position[0] = state->motion.pos[0] + math_random_float_range(-0.15f, 0.15f) + state->motion.displacement[0] * 8.0f;
+        position[1] = state->motion.pos[1] + math_random_float_range(-0.15f, 0.15f) + state->motion.displacement[1] * 8.0f;
+        position[2] = state->water_surface_z + 0.1f;
         angle = math_random_angle();
         radius = math_random_float_range(0.0f, 0.060000002f);
-        velocity[0] = FastCos(angle) * radius + state->vx * 0.75f;
-        velocity[1] = FastSin(angle) * radius + state->vy * 0.75f;
+        velocity[0] = FastCos(angle) * radius + state->motion.displacement[0] * 0.75f;
+        velocity[1] = FastSin(angle) * radius + state->motion.displacement[1] * 0.75f;
         velocity[2] = math_random_float_range(0.060000002f, 0.13000001f);
         lifetime = math_random_int_range(90, 120);
-        if (state->amount < 0.25f)
+        if (state->water_depth < 0.25f)
             part_spawn_water_drop_pal(position, velocity, 3, lifetime);
         else
             part_spawn_water_drop_pal(position, velocity, 1, lifetime);
-        ((EmissionStateView *)g_hero_state)->counter = math_random_int_below(period);
+        g_hero.spray_count = math_random_int_below(period);
     }
 }
 

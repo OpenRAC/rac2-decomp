@@ -6,21 +6,20 @@
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
-typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; TI128 q[0x260]; } Hero;
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
-struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; };
+typedef struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; } RumbleWave;
 typedef struct { char prefix[0x50]; float speed, rate; char middle[0x18]; float damage; char tail[0x6C]; } WeaponEntry;
 typedef struct { float radius, spread, power, reserved; float position[4]; } MuzzleLight;
 
-extern char g_hero_state[];
 extern int g_pad_state[];
 extern u8 g_item_slot_to_record[];
 extern Statistics g_progress_statistics[];
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
-extern struct RumbleWave g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
+extern RumbleWave g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
 extern int g_game_l00_mode;
 extern float g_lancer_horizontal_arc;
 extern float g_lancer_range;
@@ -63,7 +62,7 @@ extern void cancel_hero_item_animation_pal(void);
 extern int gfx_add_point_light(void *, int, float, float);
 extern int snd_play_from_class_bank(int, int, char *, int);
 extern int PlayMobySound(int, int, char *);
-extern int actuator_play_waves(struct RumbleWave *);
+extern int actuator_play_waves(RumbleWave *);
 extern int actuator_is_channel_active(int);
 extern char *CreateTargetedMovingEffect_pal(void *, char *, char *, float);
 extern char *SpawnAimedShot_pal(void *, char *, char *);
@@ -86,7 +85,7 @@ void lancer_update_pal(char *moby)
     char *state = *(char **)(moby + 0x68);
     Moby *target = 0;
     float previousRange, horizontal, vertical;
-    int specialMode = ((Hero *)g_hero_state)->i[0x1244 / 4] == 3;
+    int specialMode = g_hero.items[0].state == HERO_ITEM_RELEASED;
 
     if (g_game_l00_mode == 8)
         return;
@@ -112,8 +111,8 @@ void lancer_update_pal(char *moby)
         dst[1] = muzzle[1];
         dst[2] = muzzle[2];
     }
-    FastVecScale(playerPoint, (char *)((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0xE0, 0.75f);
-    FastVecAdd(playerPoint, &((Hero *)g_hero_state)->f[0x80 / 4], playerPoint);
+    FastVecScale(playerPoint, g_hero.moby->rot_rows[2], 0.75f);
+    FastVecAdd(playerPoint, g_hero.motion.pos, playerPoint);
     vertical = g_lancer_vertical_arc;
     g_lancer_horizontal_arc = g_lancer_vertical_arc = 0.1047197655f;
     *(int *)(state + 0x2C) = 0;
@@ -132,19 +131,19 @@ void lancer_update_pal(char *moby)
             }
             if (!locked || *(u8 *)(locked + 0x20) == 0xFE || *(u8 *)(locked + 0x20) == 0xFD
                 || (component && *component <= 0.0f && !moby_is_in_special_class_range(locked))
-                || !*(u8 *)(locked + 0x31) || ((Hero *)g_hero_state)->h[0x24EC / 2]) {
+                || !*(u8 *)(locked + 0x31) || g_hero.item_near_wall) {
                 target = 0;
                 *(short *)(state + 4) = -1;
                 *(int *)state = 0;
                 *(int *)(state + 8) = 0;
             } else {
-                ((Hero *)g_hero_state)->ptr[0xBF8 / 4] = locked;
+                g_hero.unk_BF8 = locked;
             }
         }
     }
-    if (!((Hero *)g_hero_state)->i[0x1500 / 4] && *(u8 *)(moby + 0x20) == 1 && !((Hero *)g_hero_state)->h[0x24EC / 2] && *(short *)(state + 6) == 0) {
+    if (!g_hero.item_mode && *(u8 *)(moby + 0x20) == 1 && !g_hero.item_near_wall && *(short *)(state + 6) == 0) {
         char *candidate;
-        vec_build_spherical_offset(offset, 1.0f, ((Hero *)g_hero_state)->f[0x778 / 4], ((Hero *)g_hero_state)->f[0x774 / 4]);
+        vec_build_spherical_offset(offset, 1.0f, g_hero.held_pose_rot[2], g_hero.held_pose_rot[1]);
         candidate = moby_get_or_find_target(playerPoint, offset, vertical, horizontal, previousRange, 0.7853982449f, 0.6108652949f, 1);
         if (candidate) {
             if (candidate == *(char **)(state + 0x30)) {
@@ -178,10 +177,10 @@ void lancer_update_pal(char *moby)
                 *(int *)(state + 0x34) = ((s32)g_other_weapon_state_int * 5 + 2) / 6;
         }
         *(char **)(state + 0x30) = candidate;
-    } else if (((Hero *)g_hero_state)->i[0x1500 / 4]) {
+    } else if (g_hero.item_mode) {
         *(int *)state = 0;
     }
-    if (((Hero *)g_hero_state)->i[0x2294 / 4] == 29 || ((Hero *)g_hero_state)->i[0x1500 / 4]) {
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) {
         hud_add_moby_marker(moby, 1.0f, *(float *)(state + 0xC) > 0.0f && get_ammo(-1) ? 0x600000FF : 0x600FFF0F, 0, 0x26, 0.0f, -1, 90.0f, 4);
     }
     if (*(char **)state) {
@@ -189,25 +188,25 @@ void lancer_update_pal(char *moby)
         hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.006666667f * 0.65f), 0xFF0FFF0F, targetPosition, 0x26, 0.0f, -1, 90.0f, 4);
     }
     if (*(int *)(state + 0x28) > 0
-        && (*(int *)(state + 0x28) > 6 || !(g_pad_state[0x1A0 / 4] & ((Hero *)g_hero_state)->i[0x1230 / 4]) || !get_ammo(-1)))
+        && (*(int *)(state + 0x28) > 6 || !(g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) || !get_ammo(-1)))
         (*(int *)(state + 0x28))--;
     if (*(u8 *)(moby + 0x42) == *(u8 *)(moby + 0x43) && (*(u8 *)(moby + 0x60) & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     switch (*(u8 *)(moby + 0x20)) {
     case 1: {
         int ready;
-        if (((Hero *)g_hero_state)->i[0x2294 / 4] == 1)
-            hero_l00_set_move_state_pal(29, 1);
+        if (g_hero.state.current == HERO_STATE_LOOK)
+            hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
         ready = 1;
-        if (((Hero *)g_hero_state)->i[0x2294 / 4] == 29)
+        if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
         {
             ready = 0;
-            if (fast_dec_word_timer(&((Hero *)g_hero_state)->i[0x2534 / 4]))
+            if (fast_dec_word_timer(&g_hero.weapon_cooldown))
                 ready = 1;
         }
         else
-            ((Hero *)g_hero_state)->i[0x2534 / 4] = 33;
-        if (fast_dec_float_timer(state + 0xC) && !((Hero *)g_hero_state)->b[0x22BC] && (g_pad_state[0x1A0 / 4] & ((Hero *)g_hero_state)->i[0x1230 / 4]) && ready) {
+            g_hero.weapon_cooldown = 33;
+        if (fast_dec_float_timer(state + 0xC) && !g_hero.item_use_locked && (g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 int count, i;
                 g_lancer_fire_held = 1;
@@ -245,7 +244,7 @@ void lancer_update_pal(char *moby)
                 count = coll_process_hit(0.5f, muzzle, 0, moby, 0);
                 for (i = 0; i < count; i++) {
                     float *component;
-                    if (g_area_hit_targets[i] == ((Hero *)g_hero_state)->ptr[0x2290 / 4])
+                    if (g_area_hit_targets[i] == g_hero.moby)
                         continue;
                     component = moby_get_private_value_0(g_area_hit_targets[i]);
                     if (!component)
@@ -269,7 +268,7 @@ void lancer_update_pal(char *moby)
                     part_l00_spawn_spark_burst_3_pal(center, 0x19, 1);
                 }
             } else {
-                if ((g_pad_state[0x1A4 / 4] & ((Hero *)g_hero_state)->i[0x1230 / 4]) || g_lancer_fire_held == 1) {
+                if ((g_pad_state[0x1A4 / 4] & g_hero.items[0].button_mask) || g_lancer_fire_held == 1) {
                     PlayMobySound(1, 0, moby);
                     g_lancer_fire_held = 0;
                 }
@@ -279,7 +278,7 @@ void lancer_update_pal(char *moby)
                 }
             }
         }
-        if (!((g_pad_state[0x1A0 / 4] & ((Hero *)g_hero_state)->i[0x1230 / 4]) && get_ammo(-1) && ((Hero *)g_hero_state)->b[0x22B8])) {
+        if (!((g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active)) {
             if (*(int *)(state + 0x3C) >= 0) {
                 actuator_end_looping_waves(*(int *)(state + 0x3C));
                 *(int *)(state + 0x3C) = -1;
@@ -287,8 +286,8 @@ void lancer_update_pal(char *moby)
         }
         if (*(int *)(state + 0x3C) > 0 && !actuator_is_channel_active(*(int *)(state + 0x3C) - 1))
             *(int *)(state + 0x3C) = -1;
-        if (!((g_pad_state[0x1A0 / 4] & ((Hero *)g_hero_state)->i[0x1230 / 4]) && get_ammo(-1))
-            && !(((Hero *)g_hero_state)->i[0x1D8 / 4] < 8 && ((Hero *)g_hero_state)->b[0x22B8])) {
+        if (!((g_pad_state[0x1A0 / 4] & g_hero.items[0].button_mask) && get_ammo(-1))
+            && !(g_hero.item_anim_frames < 8 && g_hero.item_anim_active)) {
             cancel_hero_item_animation_pal();
             *(short *)(state + 0x10) = 0;
         }
@@ -309,10 +308,10 @@ void lancer_update_pal(char *moby)
             qzero_nc(offset);
             offset[0] = 2.0f;
             offset[2] = 2.0f;
-            matrix_mul_vec3(offset, offset, &((Hero *)g_hero_state)->f[0x730 / 4]);
-            (*(int *)(state + 0x24) + g_light_table)->position[0] = ((Hero *)g_hero_state)->f[0x80 / 4] + offset[0];
-            (*(int *)(state + 0x24) + g_light_table)->position[1] = ((Hero *)g_hero_state)->f[0x84 / 4] + offset[1];
-            (*(int *)(state + 0x24) + g_light_table)->position[2] = ((Hero *)g_hero_state)->f[0x88 / 4] + offset[2];
+            matrix_mul_vec3(offset, offset, g_hero.basis);
+            (*(int *)(state + 0x24) + g_light_table)->position[0] = g_hero.motion.pos[0] + offset[0];
+            (*(int *)(state + 0x24) + g_light_table)->position[1] = g_hero.motion.pos[1] + offset[1];
+            (*(int *)(state + 0x24) + g_light_table)->position[2] = g_hero.motion.pos[2] + offset[2];
             (*(int *)(state + 0x24) + g_light_table)->position[3] = 4.0f;
             {
                 float b;

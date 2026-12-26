@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 typedef struct {
@@ -36,15 +37,6 @@ extern void hero_start_loader_state(int);
 extern void load_scene_chunk(int,int);
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
-typedef struct {
-    u8 reserved0[0x33C];
-    u8 *selected;
-    u8 reserved340[0xE];
-    short busy;
-    u8 reserved350[0x1F65];
-    u8 active;
-} Resident;
-extern Resident g_hero_state;
 extern u32 g_pad_held_flags NOT_SDA;
 extern int g_teleporter_state __attribute__((sda));
 extern u8 *g_moby_l02_pool MACRO_ADDR;
@@ -68,7 +60,7 @@ void teleporter_l02_update_us2(Moby *moby)
     case 1:
         if(state->key>=0 && !(g_moby_group_flags[state->key+g_current_map_index*16]&0x80)) {
             moby->collision=0;
-            moby->flags=(moby->flags|0x41)&0xEFFF;
+            moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
             slot=state->children;left=2;
             do {
                 *(u16 *)(*slot+0x34)|=0x41;
@@ -78,8 +70,8 @@ void teleporter_l02_update_us2(Moby *moby)
             } while(--left>=0);
             break;
         }
-        moby->flags=(moby->flags&0xFFBE)|0x1000;
-        moby->collision=*(int *)(moby->pclass+0x10);
+        moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
+        moby->collision=moby->pclass->collision;
         slot=state->children;left=2;
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;
@@ -87,8 +79,8 @@ void teleporter_l02_update_us2(Moby *moby)
             *(int *)(*slot+0x98)=*(int *)(*(u8 **)(*slot+0x24)+0x10);
             slot++;
         } while(--left>=0);
-        if(state->primary!=-1 && g_hero_state.selected==moby) {
-            if(g_hero_state.busy) goto propagate;
+        if(state->primary!=-1 && g_hero.ground_moby==moby) {
+            if(g_hero.air_frames) goto propagate;
             hud_show_message_for_state_us2(moby);
             if((g_pad_held_flags&0x10) && g_teleporter_state==11) {
                 PlayMobySound(0,0,(char *)moby);
@@ -99,8 +91,8 @@ void teleporter_l02_update_us2(Moby *moby)
         }
         break;
     case 2:
-        moby->flags=(moby->flags&0xFFBE)|0x1000;
-        moby->collision=*(int *)(moby->pclass+0x10);
+        moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
+        moby->collision=moby->pclass->collision;
         slot=state->children;left=2;
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;*(u16 *)(*slot+0x34)|=0x1000;
@@ -112,7 +104,7 @@ void teleporter_l02_update_us2(Moby *moby)
         } else if(state->orbit_b<1.0f) {
             math_step_value_toward_target(&state->orbit_b,&state->rate_b,1.0f,g_teleporter_orbit_speed*0.00027777778f,g_teleporter_orbit_accel*0.00027777778f,g_teleporter_orbit_rate_limit*0.016666668f);
         } else if(g_teleporter_state!=11 || !(state->orbit_a>0.25f)) {
-            if(answer==2) {hero_l00_set_move_state_us2(0x6F,1);state->timer=1.95f;moby->state=3;}
+            if(answer==2) {hero_l00_set_move_state_us2(HERO_STATE_STAND_STILL,1);state->timer=1.95f;moby->state=3;}
             else if(answer==0) moby->state=4;
         }
         teleporter_update_orbiting_children(moby);
@@ -120,8 +112,8 @@ void teleporter_l02_update_us2(Moby *moby)
     case 3: {
         u8 *data;
         u8 *actor;
-        moby->flags=(moby->flags&0xFFBE)|0x1000;
-        moby->collision=*(int *)(moby->pclass+0x10);
+        moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
+        moby->collision=moby->pclass->collision;
         slot=state->children;left=2;
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;*(u16 *)(*slot+0x34)|=0x1000;
@@ -132,7 +124,7 @@ void teleporter_l02_update_us2(Moby *moby)
             ApproachValue(&state->timer,0,0.06666667f);
             break;
         }
-            g_hero_state.active=1;
+            g_hero.hide_hero=1;
             if(state->handle>=0) {moby_set_state(moby,5,-1);break;}
             {
                 actor=g_moby_l02_pool+state->primary*0x100;
@@ -151,8 +143,8 @@ void teleporter_l02_update_us2(Moby *moby)
     }
     case 4:
         flag_set_first_pending(moby);
-        moby->flags=(moby->flags&0xFFBE)|0x1000;
-        moby->collision=*(int *)(moby->pclass+0x10);
+        moby->flags=(moby->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
+        moby->collision=moby->pclass->collision;
         slot=state->children;left=2;
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;*(u16 *)(*slot+0x34)|=0x1000;
@@ -174,7 +166,7 @@ void teleporter_l02_update_us2(Moby *moby)
         if(flag_set_first_pending(moby)) {
             state->orbit_b=1;state->orbit_a=1;teleporter_update_orbiting_children(moby);state->opacity=0;
         }
-        state->opacity+=0.02f;g_hero_state.active=1;
+        state->opacity+=0.02f;g_hero.hide_hero=1;
         if(state->opacity>=1.2f) {
             hero_start_loader_state(0);moby->state=4;
             state->rate_a=0;state->rate_b=0;state->timer=0;state->orbit_a=1;state->orbit_b=1;
@@ -185,7 +177,7 @@ void teleporter_l02_update_us2(Moby *moby)
     case 5: {
         u8 *actor;
         if(flag_set_first_pending(moby)) state->opacity=1;
-        state->opacity-=0.02f;g_hero_state.active=1;
+        state->opacity-=0.02f;g_hero.hide_hero=1;
         if(state->opacity<=-0.2f) {
             actor=g_moby_l02_pool+state->primary*0x100;
             actor[0x20]=6;moby->state=1;state->timer=1.95f;

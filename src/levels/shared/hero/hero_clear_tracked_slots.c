@@ -23,26 +23,19 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 extern void ref_L00_002A6708_00(s32, void *);
 
-typedef struct {
-    s8 pad0[0x2290];
-    s32 f2290;
-    s8 pad1[0x198];
-    s32 slots[9];
-    void *ptrs[9];
-} Ctx;
 
-extern Ctx g_hero_state;
 extern s8 g_sound_state[];
 
 /* Goes through nine tracked slots. If a slot still points at a live entry it runs a cleanup on it, then marks the slot as empty. */
 void hero_clear_tracked_slots(void) {
-    Ctx *ctx = &g_hero_state;
+    Hero *ctx = &g_hero;
     s8 *table = g_sound_state;
-    void **owner_ptrs = ctx->ptrs;
-    s32 *slot_ptr = ctx->slots;
+    void **owner_ptrs = ((void **)ctx->sound_slot_mobys);
+    s32 *slot_ptr = ((s32 *)ctx->sound_slots);
     s32 byte_offset = 0;
     s32 remaining = 8;
     s32 slot_index;
@@ -72,7 +65,7 @@ void hero_clear_tracked_slots(void) {
             }
             entry = table + slot_index * 0x70;
             owner = entry;
-            if (*(s32 *)(entry + 0x88) != ctx->f2290) {
+            if (*(s32 *)(entry + 0x88) != (s32)ctx->moby) {
                 *slot_ptr = none;
                 goto L_inc;
             }

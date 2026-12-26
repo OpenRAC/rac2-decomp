@@ -33,7 +33,7 @@ void moby_copy_joint_transform_to_object(Moby *source, char *dest, int jointInde
     copy_matrix3x4(dest + 0xC0, (char *)&jointMatrix[0]);
     mat_normalize_columns(dest + 0xC0);
     func_002A10E8(dest);
-    if (source->flags & 1) {
+    if (source->flags & MOBY_HIDDEN) {
         *(unsigned short *)(dest + 0x34) |= 0x41;
     } else {
         *(unsigned short *)(dest + 0x34) &= 0xFFBE;

@@ -1,5 +1,7 @@
 /* func_US2_L03_003E5C90, the USA v2.00 copy of func_L03_003E4680: the same C, where rename func_L03_002C6F08 becomes func_US2_L03_002C7288. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef struct MuseumPlayer {
     char pad00[0x40];
     float matrix40[16];
@@ -22,7 +24,6 @@ typedef struct MuseumPlayer {
     char pad2298[0x30];
     int action;
 } MuseumPlayer;
-extern MuseumPlayer g_hero_state;
 typedef struct MuseumInput {
     char pad[0x1A0];
     union { unsigned long long mask; struct { unsigned low, high; } words; } buttons;
@@ -68,14 +69,10 @@ extern void script_queue_keyed_request(int,int);
 extern void object_copy_vector_to_selected(void *),cam_set_state_rotation(void *),SetCamera5Pose(void *,void *,int,int,int);
 typedef struct { char pad[0x3C]; short a; char p3e[10]; short b; } MenuState;
 extern MenuState g_music_state;
-#define U(p,o) (*(unsigned short *)((char *)(p)+(o)))
-#define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
-static __inline__ unsigned int AdvanceMuseumTimer(char *moby) {
-    unsigned int value = U(moby,0x96);
+static __inline__ unsigned int AdvanceMuseumTimer(Moby *moby) {
+    unsigned int value = moby->state_time;
     unsigned int old = value++;
-    U(moby,0x96) = value;
+    moby->state_time = value;
     return old;
 }
 typedef struct MuseumDisplayVars { char pad[0x6C]; unsigned short settings; } MuseumDisplayVars;
@@ -96,16 +93,16 @@ typedef struct MuseumExhibit {
     int resume;
 } MuseumExhibit;
 /* Runs the Infiltrator lock: waits for the player to press the button, plays the camera move, starts the puzzle and marks the lock as opened when it is solved (USA v2.00). */
-void infiltrator_lock_update_us2(char *moby) {
-    MuseumExhibit *exhibit = (MuseumExhibit *)P(moby,0x68);
+void infiltrator_lock_update_us2(Moby *moby) {
+    MuseumExhibit *exhibit = (MuseumExhibit *)moby->pvars;
     float vec[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
     float target[4] __attribute__((aligned(16)));
-    switch (B(moby,0x20)) {
+    switch (moby->state) {
     case 0: {
         int j, state;
-        unsigned short id = U(moby,0xB2);
+        unsigned short id = (unsigned short)moby->uid;
         char *display_moby;
         if (((MuseumCompletion *)g_trigger_l03_flags)->complete[(short)id]
             || (state = g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id & 1) ? (state>>4)&7 : state&7)) {
@@ -116,32 +113,32 @@ void infiltrator_lock_update_us2(char *moby) {
             moby_set_state(moby,1,-1);
             infiltrator_ball_spawn_for_moby(moby);
             display_moby=(char *)exhibit->display;
-            qcopy(display_moby+0x10,moby+0x10);
-            F(display_moby,0x18)+=1.0f;
-            U(exhibit->display,0x34)|=1;
-            B(exhibit->display,0x31)=0;
+            qcopy(display_moby+0x10,moby->position);
+            *(float *)((u8 *)display_moby + 0x18)+=1.0f;
+            *(unsigned short *)((u8 *)exhibit->display + 0x34)|=1;
+            *(unsigned char *)((u8 *)exhibit->display + 0x31)=0;
         }
         break;
     }
     case 1:
-        if (g_hero_state.focus!=moby || g_infiltrator_lock_timer<16 || !g_focus_lock_flag) break;
+        if (g_hero.ground_moby!=moby || g_infiltrator_lock_timer<16 || !g_focus_lock_flag) break;
         ForceClaimNotice(12,0x1342,1);
         if (!load_is_class_cached(((MuseumSound *)g_item_l03_record_table)[g_item_slot_to_record.mode].handle)) {
             LoadClassIntoFreeCacheSlot(((MuseumSound *)g_item_l03_record_table)[g_item_slot_to_record.mode].handle);
             break;
         }
         if (g_pad_state.buttons.words.high&0x10) {
-            exhibit->saved=g_hero_state.saved;
-            g_hero_state.action=0x33;
+            exhibit->saved=g_hero.items[0].item_id;
+            g_hero.pending_item[0]=0x33;
             moby_set_state(moby,2,-1);
         }
         break;
     case 2: {
         unsigned int camera_state;
         if (flag_set_first_pending(moby)) {
-            matrix_mul_vec3(vec,D_L03_001B0C70_gp,moby+0xC0);
-            FastVecAdd(vec,vec,moby+0x10);
-            hero_start_target_state(vec,0,FastAddRotations(F(moby,0xF8),3.1415927f));
+            matrix_mul_vec3(vec,D_L03_001B0C70_gp,moby->rot_rows);
+            FastVecAdd(vec,vec,moby->position);
+            hero_start_target_state(vec,0,FastAddRotations(moby->rot[2],3.1415927f));
         }
         camera_state=hero_get_target_state_kind();
         if (camera_state==2) moby_set_state(moby,3,-1);
@@ -152,26 +149,26 @@ void infiltrator_lock_update_us2(char *moby) {
     case 3:
         if (flag_set_first_pending(moby)) {
             PlayMobySound(0,0,moby);
-            hero_l03_set_move_state_us2(0x6F,0);set_hero_animation(0x54,0,20.0f);
-            FastVecSub(vec,g_camera_pose_buffer,g_hero_state.position);
-            matrix_mul_vec3(vec,vec,g_hero_state.matrix40);
+            hero_l03_set_move_state_us2(HERO_STATE_STAND_STILL,0);set_hero_animation(0x54,0,20.0f);
+            FastVecSub(vec,g_camera_pose_buffer,(&g_hero.motion));
+            matrix_mul_vec3(vec,vec,(g_hero.inv_rot_matrix));
             SetCamera5Pose(g_camera_pose_buffer,g_camera_pose_buffer,3,120,0);
             exhibit->fade=0;
         }
-        matrix_mul_vec3(vec,D_L03_001B0C70_gp,moby+0xC0);
-        FastVecAdd(vec,vec,moby+0x10);
-        FastVecSub(g_hero_state.velocity,vec,g_hero_state.position);
-        g_hero_state.velocity[2]=0;
-        vec_clamp_length(g_hero_state.velocity,0.012500001f);
-        StepAngleTowardTarget(g_hero_state.rotation,0,FastAddRotations(F(moby,0xF8),3.1415927f),0.017453296f);
-        g_hero_state.mode=3;
-        if ((g_hero_state.flags&2) && B(g_hero_state.animation,0x43)==0x54) set_hero_animation(0x55,0,7.0f);
-        if (g_hero_state.animation_id!=0x6F) {gadget_reset_state(moby);moby_set_state(moby,1,-1);}
-        matrix_mul_vec3(pos,D_L03_001B0C80_gp,&g_hero_state);
-        FastVecAdd(pos,pos,g_hero_state.position);
+        matrix_mul_vec3(vec,D_L03_001B0C70_gp,moby->rot_rows);
+        FastVecAdd(vec,vec,moby->position);
+        FastVecSub((g_hero.motion.platform_delta),vec,(&g_hero.motion));
+        g_hero.motion.platform_delta[2]=0;
+        vec_clamp_length((g_hero.motion.platform_delta),0.012500001f);
+        StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(moby->rot[2],3.1415927f),0.017453296f);
+        g_hero.unk_222=3;
+        if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x54) set_hero_animation(0x55,0,7.0f);
+        if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(moby);moby_set_state(moby,1,-1);}
+        matrix_mul_vec3(pos,D_L03_001B0C80_gp,((MuseumPlayer *)&g_hero));
+        FastVecAdd(pos,pos,(&g_hero.motion));
         qzero_nc(rot);
-        matrix_mul_vec3(target,D_L03_001B0C90_gp,&g_hero_state);
-        FastVecAdd(target,target,g_hero_state.position);
+        matrix_mul_vec3(target,D_L03_001B0C90_gp,((MuseumPlayer *)&g_hero));
+        FastVecAdd(target,target,(&g_hero.motion));
         rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
         rot[1]=-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]);
         object_copy_vector_to_selected(pos);cam_set_state_rotation(rot);
@@ -188,11 +185,11 @@ void infiltrator_lock_update_us2(char *moby) {
             g_infiltrator_lock_angle=0.017453294f;
             cam_set_value_target(30,1,0.017453294f,0.005f,0.2f,0.0f);
         }
-        g_hero_state.mode=3;
-        if (g_hero_state.animation_id!=0x6F) {gadget_reset_state(moby);moby_set_state(moby,1,-1);break;}
+        g_hero.unk_222=3;
+        if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(moby);moby_set_state(moby,1,-1);break;}
         if ((AdvanceMuseumTimer(moby)<21)) break;
         ApproachValue(&exhibit->fade,1.0f,0.116666675f);
-        elapsed=U(moby,0x96);
+        elapsed=moby->state_time;
         g_infiltrator_lock_fade=exhibit->fade;
         if (elapsed<31) break;
         g_infiltrator_lock_angle=1.1243411f;
@@ -216,12 +213,12 @@ void infiltrator_lock_update_us2(char *moby) {
                 g_path_puzzle_limit=exhibit->limit;
                 exhibit->display->vars->settings=exhibit->settings;
             }
-            U(exhibit->display,0x34)&=~1;
-            B(exhibit->display,0x31)=1;
-            U(exhibit->display,0x34)&=~0x80;
+            *(unsigned short *)((u8 *)exhibit->display + 0x34)&=~1;
+            *(unsigned char *)((u8 *)exhibit->display + 0x31)=1;
+            *(unsigned short *)((u8 *)exhibit->display + 0x34)&=~0x80;
             set_identity_rotation_rows(g_moby_basis_matrix);
             vec_clear_128((char *)exhibit->display+0xF0);
-            F(exhibit->display,0xF4)=-1.5707964f;
+            *(float *)((u8 *)exhibit->display + 0xF4)=-1.5707964f;
             euler_rotation_basis((char *)exhibit->display+0xC0,(char *)exhibit->display+0xF0);
             moby_set_state(moby,6,-1);
         } else if ((AdvanceMuseumTimer(moby)>=6)) {
@@ -237,10 +234,10 @@ void infiltrator_lock_update_us2(char *moby) {
         if (exhibit->cleanup_id!=-1) cam_reset_entry(exhibit->cleanup_id);
         if (exhibit->completed) {
             moby_set_state(moby,7,-1);
-            if (B(moby,0xB0)!=255) {
+            if (moby->mission!=255) {
                 unsigned short id;
                 unsigned char *p;
-                id=U(moby,0xB2);
+                id=(unsigned short)moby->uid;
                 if (id&1) {p=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if (((*p>>4)&7)!=7) *p+=16;}
                 else {p=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if ((*p&7)!=7) ++*p;}
             }

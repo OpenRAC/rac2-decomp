@@ -1,5 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/yeedil_trooper.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct YeedilGroupRaiseVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} YeedilGroupRaiseVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } Vector;
@@ -92,12 +101,12 @@ extern void anim_start_blended(void *, int, int, int);
 
 /* Plays one animation on the trooper and on its torso part. */
 void trooper_play_anim_with_torso(Moby *moby, int anim_id, int blend_time, float frame) {
-    char *state = moby->pvars;
+    YeedilTrooperVars *state = moby->pvars;
 
     if (moby->next_seq != anim_id) {
         anim_start_blended(moby, anim_id, (int)frame, blend_time);
     }
-    anim_start_blended(*(char **)(state + 0x254), anim_id, (int)frame, blend_time);
+    anim_start_blended(state->child_254, anim_id, (int)frame, blend_time);
 }
 
 /* func_L20_0039DBC8 is defined in L20_0039DBC8-g8.c (it needs the -G8 profile). */
@@ -108,18 +117,18 @@ extern void moby_set_state(char *, int, int);
 
 /* Takes the trooper apart: resets it and deletes its torso and leg parts. */
 void trooper_destroy_parts(Moby *moby) {
-    char *state = moby->pvars;
+    YeedilTrooperVars *state = moby->pvars;
     char **slot_ptr;
     int i;
 
     moby_set_state(moby, 6, 2);
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby->collision = 0;
-    if (*(int *)(state + 0x254) != 0) {
-        DeleteMoby(*(int *)(state + 0x254));
-        *(int *)(state + 0x254) = 0;
+    if ((int)state->child_254 != 0) {
+        DeleteMoby((int)state->child_254);
+        *(int *)&state->child_254 = 0;
     }
-    slot_ptr = (char **)(state + 0x258);
+    slot_ptr = (char **)&state->child_258;
     for (i = 1; i >= 0; i--) {
         if (*slot_ptr != 0) {
             DeleteMoby(*slot_ptr);
@@ -223,40 +232,39 @@ extern void FastVecSub(void *, void *, void *);
 extern f32 FastVecLength(void *);
 extern void vec_set_length_xy(char *, char *, f32);
 extern f32 vec_distance_xy(void *, void *);
-extern char g_hero_state[];
 extern float g_hero_aim_data;
 
 /* func_L20_0039E1E8: picks a point state[0x260] 8 to 12 units (in xy) from a target.
- * When the target at state[0x200] is the hero's moby (D_00189E20 + 0x2290), the point
- * is placed around the hero's position (D_00189E20 + 0x80) at an angle within 45
+ * When the target at state[0x200] is the hero's moby g_hero.moby, the point
+ * is placed around the hero's position g_hero.motion.pos at an angle within 45
  * degrees of D_L20_001B9FD8.  Otherwise it is the offset from the target to this
  * moby, shortened to that distance when longer, added back to the target's position.
  * state + 0x260 and arg0 + 0x10 are written at each use rather than kept in variables:
  * that is what gives retail's copy of the pointer in a register live after the if. */
 /* Picks a spot near the target where the trooper wants to stand. */
 void trooper_choose_stand_point(Moby *moby) {
-    char *state = moby->pvars;
+    YeedilTrooperVars *state = moby->pvars;
     f32 dist;
     f32 angle;
-    char *hero;
+    Hero *hero;
 
     dist = math_random_float_range(8.0f, 12.0f);
-    hero = g_hero_state;
-    if (*(char **)(state + 0x200) == *(char **)(hero + 0x2290)) {
+    hero = &g_hero;
+    if (state->unk_200 == hero->moby) {
         angle = math_random_float_range(-45.0f, 45.0f);
         angle = FastAddRotations(angle * 0.017453294f, g_hero_aim_data);
-        *(f32 *)(state + 0x260) = FastCos(angle) * dist;
-        *(f32 *)(state + 0x264) = FastSin(angle) * dist;
-        *(int *)(state + 0x268) = 0;
-        FastVecAdd(state + 0x260, state + 0x260, hero + 0x80);
+        state->unk_260 = FastCos(angle) * dist;
+        state->unk_264 = FastSin(angle) * dist;
+        state->unk_268 = 0;
+        FastVecAdd(&state->unk_260, &state->unk_260, hero->motion.pos);
     } else {
-        FastVecSub(state + 0x260, moby->position, *(char **)(state + 0x200) + 0x10);
-        if (dist < FastVecLength(state + 0x260)) {
-            vec_set_length_xy(state + 0x260, state + 0x260, dist);
+        FastVecSub(&state->unk_260, moby->position, ((char *)state->unk_200) + 0x10);
+        if (dist < FastVecLength(&state->unk_260)) {
+            vec_set_length_xy(&state->unk_260, &state->unk_260, dist);
         }
-        FastVecAdd(state + 0x260, state + 0x260, *(char **)(state + 0x200) + 0x10);
+        FastVecAdd(&state->unk_260, &state->unk_260, ((char *)state->unk_200) + 0x10);
     }
-    *(f32 *)(state + 0x11C) = vec_distance_xy(moby->position, state + 0x260);
+    state->unk_11C = vec_distance_xy(moby->position, &state->unk_260);
 }
 
 
@@ -328,7 +336,7 @@ extern float cubic_hermite_scalar(float, float, float, float, float);
 
 /* Lifts a group of objects back from their lowered height as a timer runs, then shows them again. */
 void group_raise_from_saved_heights(Moby *moby) {
-    char *vars = moby->pvars;
+    YeedilGroupRaiseVars *vars = moby->pvars;
     u16 *id_list = (u16 *)g_group_l20_id_lists[*(s32 *)vars];
     f32 *saved_z;
     char *base;
@@ -338,7 +346,7 @@ void group_raise_from_saved_heights(Moby *moby) {
         return;
     }
     {
-        f32 progress = IntToFloat(*(s32 *)(vars + 4)) * *(f32 *)(vars + 8);
+        f32 progress = IntToFloat(vars->unk_04) * vars->unk_08;
         scale = cubic_hermite_scalar(-1.0f, 0.0f, 1.0f, 0.0f, 1.0f - progress);
     }
     saved_z = g_group_saved_heights;

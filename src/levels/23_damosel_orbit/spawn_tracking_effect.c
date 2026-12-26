@@ -1,17 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI16 __attribute__((mode(TI)));
 
-typedef struct View {
-    u8 pad0[0x188C];
-    u8 *f188C;
-    u8 pad1[0x2290 - 0x1890];
-    u8 *f2290;
-    s32 f2294;
-} View;
 
-extern View g_hero_state;
 
 extern float g_shot_l23_speed_scale __attribute__((sda));
 
@@ -72,7 +65,7 @@ u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 trac
         vars = obj->pvars;
         moby_init_child_from_parent(obj, src);
         obj->scale = obj->scale * g_shot_l23_speed_scale;
-        obj->flags = obj->flags | 0x100;
+        obj->flags = obj->flags | MOBY_OWN_MATRIX;
         *(float *)(vars + 0x1C) = 0.33333334f;
         row0 = *(TI16 *)(src + 0xC0);
         *(TI16 *)obj->rot_rows = row0;
@@ -106,7 +99,7 @@ u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 trac
                 vars[0x28] = 0;
             }
         }
-        if (src == g_hero_state.f2290) {
+        if (src == g_hero.moby) {
             vars[0x29] = 1;
         }
         if (vars[0x28] == 0 && *(s32 *)(vars + 0x18) != 0) {
@@ -129,18 +122,18 @@ u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 trac
             }
             qcopy(&loc[3], obj->rot_rows);
             aim_dot = FastVecDot(&loc[2], &loc[3]);
-            if ((src == g_hero_state.f2290 && *(*(u8 **)(vars + 0x18) + 0x31) == 0) ||
+            if ((src == g_hero.moby && *(*(u8 **)(vars + 0x18) + 0x31) == 0) ||
                 aim_dot < g_shot_min_aim_dot || 50.0f < distance || too_far_off != 0 || mothership_is_held() != 0) {
                 *(s32 *)(vars + 0x18) = 0;
             }
-            if (src == g_hero_state.f2290) {
+            if (src == g_hero.moby) {
                 if (*(s32 *)(vars + 0x18) != 0) {
-                    g_hero_state.f188C = vars + 0x30;
-                } else if (g_hero_state.f2294 == 0x5B) {
+                    g_hero.unk_188C = vars + 0x30;
+                } else if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP) {
                     back_dir = (TI16 *)(src + 0xE0);
                     qcopy(&g_hero_back_dir, back_dir);
                     FastVecScale(&g_hero_back_dir, &g_hero_back_dir, -1.0f);
-                    g_hero_state.f188C = (u8 *)&g_hero_back_dir;
+                    g_hero.unk_188C = (u8 *)&g_hero_back_dir;
                     qcopy(vars + 0x30, &g_hero_back_dir);
                     vars[0x28] = 0;
                     *(s32 *)(vars + 0x18) = 1;
@@ -150,7 +143,7 @@ u8 *SpawnTrackingEffect(u8 *src, TI16 *pos, u8 *target, s32 track_moby, s32 trac
         }
         *(s32 *)(vars + 0x20) = 0;
         PlayMobySound(1, 0, obj);
-        obj->flags = obj->flags | 0x41;
+        obj->flags = obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM);
         obj->unk_BC = 0;
     }
     return obj;

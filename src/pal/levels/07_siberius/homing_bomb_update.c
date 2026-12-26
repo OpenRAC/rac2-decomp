@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern f32 func_2E5318(f32 a, f32 b);
 extern f32 func_2E4918(f32 a, f32 b);
 extern f32 g_unused_float_param __attribute__((sda));
@@ -34,11 +35,9 @@ extern f32 g_aim_yaw_max_turn_speed __attribute__((sda));
 extern u8 *g_world_info __attribute__((nosda));
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
 extern u8 g_aim_yaw_init_flag;
-extern u8 g_hero_state[];
 extern u32 g_frame_l07_counter MACRO_ADDR;
 extern f32 fast_vec_dist(u8 *a, u8 *b);
 extern f32 g_bomb_scale __attribute__((sda));
-extern char g_hero_position[];
 extern char g_hero_position_block[];
 extern u8 *g_hit_object_list[];
 extern int coll_process_hit(void *, float, int, char *, void *);
@@ -66,8 +65,8 @@ void homing_bomb_update_pal(Moby *moby)
         homing_bomb_tick_fuse_pal(moby);
     switch (moby->state) {
     case 2:
-        moby->scale = *(f32 *)(moby->pclass + 0x24) * g_bomb_scale;
-        homing_bomb_move_to_target_pal(moby, (float *)g_hero_position);
+        moby->scale = moby->pclass->scale * g_bomb_scale;
+        homing_bomb_move_to_target_pal(moby, &g_hero.motion);
         part_spawn_falling_puff_pal(moby);
         hit_count = coll_process_hit(moby->position, 0.333f, 0, (char *)moby, 0);
         if (hit_count > 0) {
@@ -96,7 +95,7 @@ void homing_bomb_update_pal(Moby *moby)
         *(s32 *)(tuning + 0x168) = 0x32;
         *(s32 *)(tuning + 0x16C) = 0;
         moby->collision = 0;
-        moby->flags = (moby->flags | 0x41) & 0xEFFF;
+        moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby_set_state(moby, 1, -1);
         break;
     }

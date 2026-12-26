@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef struct GrelbinMoby {
     u8 pad0[0x10];
     float position[4];
@@ -36,7 +37,6 @@ typedef struct GrelbinMoby {
 #define I(p,o) (*(int *)((p)+(o)))
 #define F(p,o) (*(float *)((p)+(o)))
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_hero_position[];
 typedef struct { u8 pad0[0x464]; u8 active[0]; } GrelbinEntityFlags;
 extern GrelbinEntityFlags g_trigger_active_table;
 extern GrelbinMoby *g_moby_l19_array __attribute__((sda));
@@ -59,16 +59,6 @@ extern int func_002EB5C0(void *);
 extern float func_0031A928(void *,void *);
 extern void func_0031CD08(void *,void *);
 extern int g_active_yeti_count MACRO_ADDR;
-typedef struct {
-    u8 pad0[0x80];
-    float position[4];
-    u8 pad90[0x40];
-    float previousPosition[4];
-    u8 padE0[0x21B0];
-    GrelbinMoby *object;
-    int mode;
-} GrelbinPlayer;
-extern GrelbinPlayer g_hero_state;
 extern GrelbinMoby *g_leviathan_other_moby MACRO_ADDR;
 extern int func_00326D70(void *,int,float,int,float,int);
 extern float func_002EBB00(void *,void *);
@@ -245,8 +235,8 @@ int leviathan_update_helper(GrelbinMoby *moby)
             if(target && target->classId==MOBY_CLASS_YETI) {
                 g_active_yeti_count=g_active_yeti_count-1;
                 func_0030DFE8(target);
-                vars->target=g_hero_state.object;
-                vars->targetSet=1;qcopy(vars->targetPosition,g_hero_state.previousPosition);
+                vars->target=g_hero.moby;
+                vars->targetSet=1;qcopy(vars->targetPosition,g_hero.motion.near_ground_point);
             }
         }
         moby->hit_flash=255;
@@ -257,11 +247,11 @@ int leviathan_update_helper(GrelbinMoby *moby)
     if(moby->ai_mode) {
         vars->w2F8=func_00326D70(moby,vars->w2F4,vars->f214*1.5f,0,0.f,0);
         if(vars->w2F4==-1) {
-            if(func_002EBB00(moby->position,g_hero_position)<32.f) vars->w2F8=1;
+            if(func_002EBB00(moby->position,&g_hero.motion)<32.f) vars->w2F8=1;
             else vars->w2F8=0;
         }
     }
-    if(g_hero_state.mode==49) qcopy(vars->targetPosition,g_hero_state.position);
+    if(g_hero.state.current==HERO_STATE_RIDE) qcopy(vars->targetPosition,g_hero.motion.pos);
     other_moby=g_leviathan_other_moby;
     while(other_moby) {
         if(((GrelbinMoby *)other_moby)->classId==MOBY_CLASS_YETI && moby->state!=4 && moby->state!=9 && moby->state!=8 && vars->health>0.f) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 /* Camera id/state fields are independently observed at the same offsets
  * as the public RAC1 Camera prefix (origin/main 1d8228cc). */
 typedef struct {
@@ -7,7 +8,6 @@ typedef struct {
     unsigned char bytes74[0x12];
     short id;
 } CameraInitPrefix;
-extern unsigned char g_hero_state[];
 
 
 #ifndef RAC2_T_V4_F0FBA48D3
@@ -47,7 +47,7 @@ void cam_follow_init_from_hero(CameraInitPrefix *camera)
     if (camera->id != 0)
         return;
 
-    hero = (char *)g_hero_state + 0x2C0;
+    hero = g_hero.gravity_dir;
     work_ptr = camera->state;
     movement = work_ptr + 0x160;
     transform = work_ptr + 0x60;

@@ -64,7 +64,7 @@ void decaying_enemy_update_pal(char *moby_arg)
             }
         }
         scale = moby_update_aim_target_strength_pal(moby, effect);
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         *(f32 *)(vars + 0x20) -= scale;
         part_spawn_damage_debris_pal(moby, vars + 0x100, vars + 0x20);
         if (*(f32 *)(vars + 0x20) <= 0.0f) {

@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -12,7 +13,6 @@ extern int flag_is_third_pending_set(char *);
 extern int PlayMobySound(int, int, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern char *g_platform_actor_ref[3] __attribute__((sda));
 typedef struct { unsigned short value; } FlagA180;
 extern FlagA180 g_tether_flag_state NOT_SDA;
 extern float g_tether_anchor_max_position __attribute__((sda));
@@ -44,7 +44,7 @@ void tether_anchor_update_pal(Moby *moby) {
         color = FloatToInt((FastSin(anchor->angle) * 4.0f - 3.0f) * 208.0f);
         if (color > 208) color = 208;
         else if (color < 80) color = 80;
-        if (g_platform_actor_ref[0] != 0 && *(short *)(g_platform_actor_ref[0] + 0xAA) == 0xA61 && color >= 101) {
+        if (g_hero.ground_moby != 0 && g_hero.ground_moby->oclass == 0xA61 && color >= 101) {
             part_spawn_object_following_effect(&vector, moby, 0x20000012, 3.15e+05f, -1, 0, 0.0f, 12, 0, -1);
             part_spawn_object_following_effect(&vector, moby, 0x20000012, 3.15e+05f, -1, 1, 0.0f, 12, 0, -1);
         }

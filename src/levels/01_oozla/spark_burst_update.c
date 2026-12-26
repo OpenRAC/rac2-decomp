@@ -35,7 +35,7 @@ void spark_l01_burst_update(void *moby_arg) {
         break;
     case 1:
         if(moby_get_hit(obj,0x4010000,0) && !*(s32 *)state) moby_set_state(obj,2,-1);
-        obj->hit_slot=255;
+        obj->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces(obj,g_spark_piece_params_a,g_spark_piece_params_b,g_spark_piece_params_c,65535,0,g_spark_burst_flag_bit,1,0xC7F,255,0);

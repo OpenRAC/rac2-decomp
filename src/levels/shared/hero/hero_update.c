@@ -1,8 +1,5 @@
 #include "common.h"
-typedef struct {
-    char pad0[0x2290]; void *object;
-} UpdateHeroBase;
-extern UpdateHeroBase g_hero_state;
+#include "structs/hero.h"
 extern void companion_update_carry_anim(void);
 extern void hero_update_effect_slot(void);
 extern void vec_add_transformed_point(void *, void *, float, float, float);
@@ -58,7 +55,7 @@ void hero_update(void) {
     UpdateHeroInputAndHistory();
     hero_process_action_command();
     {
-        char *hero = (char *)&g_hero_state;
+        char *hero = &g_hero;
         if (*(u8 *)(hero + 0x22B4) == 1) {
             hero_find_ledge_grab(hero + 0x80, hero + 0x90, hero + 0x550);
             UpdateHeroMotionResponseParameters();
@@ -74,12 +71,12 @@ void hero_update(void) {
                         snd_stop_voice(effect_slot);
                 }
                 {
-                    char *hero = (char *)&g_hero_state;
+                    char *hero = &g_hero;
                     *(int *)(hero + 0x242C) = -1;
                 }
             }
             {
-                char *hero = (char *)&g_hero_state;
+                char *hero = &g_hero;
                 if (*(int *)(hero + 0x33C)) {
                     vec_add_transformed_point(*(void **)(hero + 0x2290), vec, 0, 0, 2.5f);
                     FastVecAdd(vec, vec, hero + 0x80);
@@ -108,7 +105,7 @@ void hero_update(void) {
     hero_update_actions();
     RebuildRegionObjectMembership();
     {
-        char *hero = (char *)&g_hero_state;
+        char *hero = &g_hero;
         if (!*(u8 *)(hero + 0x22B4)) return;
         UpdateDelayedSounds();
         attachment_update_all();
@@ -130,7 +127,7 @@ void hero_update(void) {
         }
     }
     {
-        char *pos = (char *)&g_hero_state + 0x80;
+        char *pos = &g_hero.motion;
         char *hero = pos - 0x80;
         coll_clear_map_bits_around_pos(pos);
         if (*(u8 *)(hero + 0x22B4) == 2) {
@@ -147,5 +144,5 @@ void hero_update(void) {
         }
         UpdateHeroMobyProbedHeightBounds();
     }
-    func_002A677C(g_hero_state.object);
+    func_002A677C(g_hero.moby);
 }

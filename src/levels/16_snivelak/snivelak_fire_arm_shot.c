@@ -1,6 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct ArmShotVars {
+    /* 0x00 */ u8 pad_00[0x1F0];
+    /* 0x1F0 */ void *unk_1F0;
+    /* 0x1F4 */ u8 pad_1F4[0x4C];
+    /* 0x240 */ s32 unk_240;
+} ArmShotVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 
 extern u8 *g_snivelak_target __attribute__((sda));
@@ -31,7 +39,7 @@ void snivelak_fire_arm_shot(Moby *moby)
     float hero[4];
     float child[4];
     float target[4];
-    u8 *state;
+    ArmShotVars *state;
     u8 **children;
     s32 index;
     float angle;
@@ -40,9 +48,9 @@ void snivelak_fire_arm_shot(Moby *moby)
     float spread;
     if (g_snivelak_target) {
         state = moby->pvars;
-        children = (u8 **)(state + 0x238);
-        moby_transform_joint_point(*(u8 **)((u32)children + (*(s32 *)(state + 0x240) << 2)), 0, matrix);
-        children = (u8 **)((u32)children + (*(s32 *)(state + 0x240) << 2));
+        children = (u8 **)((u8 *)state + 0x238);
+        moby_transform_joint_point(*(u8 **)((u32)children + (state->unk_240 << 2)), 0, matrix);
+        children = (u8 **)((u32)children + (state->unk_240 << 2));
         anim_start_blended(*children, 1, 0, 3);
         *(TI128 *)origin = *(TI128 *)(matrix + 12);
         vec_scale_to_length(forward, matrix, 20.0f);
@@ -58,15 +66,15 @@ void snivelak_fire_arm_shot(Moby *moby)
         vec_build_spherical_offset(random, g_snivelak_arm_shot_radius, angle, spread * degree);
         FastVecAdd(random, random, hero);
         snivelak_spawn_shot_from_matrix(moby, origin, 180);
-        index = (*(s32 *)(state + 0x240) + 1) & 1;
-        *(s32 *)(state + 0x240) = index;
+        index = (state->unk_240 + 1) & 1;
+        state->unk_240 = index;
         *(TI128 *)child = *(TI128 *)g_snivelak_child_template;
         if (index) child[1] = -child[1];
-        matrix_mul_vec3(child, child, *(u8 **)(state + 0x1F0) + 0xC0);
-        FastVecAdd(child, child, *(u8 **)(state + 0x1F0) + 0x10);
+        matrix_mul_vec3(child, child, ((u8 *)state->unk_1F0) + 0xC0);
+        FastVecAdd(child, child, ((u8 *)state->unk_1F0) + 0x10);
         *(TI128 *)target = *(TI128 *)(g_snivelak_target + 0x10);
         target[2] += 4.0f;
-        if (CollLine(child, target, 2, *(u8 **)(state + 0x1F0), 0))
-            *(s32 *)(state + 0x240) = (*(s32 *)(state + 0x240) + 1) & 1;
+        if (CollLine(child, target, 2, state->unk_1F0, 0))
+            state->unk_240 = (state->unk_240 + 1) & 1;
     }
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 
 typedef int Quadword __attribute__((mode(TI)));
@@ -14,11 +15,6 @@ extern float FastCos(float);
 extern float FastSin(float);
 extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(char *, char *);
-typedef struct {
-    char reserved_000[0x80];
-    float pos[4];
-} GameState;
-extern GameState g_hero_state;
 
 /* Hand-adapted from func_002AE8C0. */
 /* Moves a wandering enemy: picks a new heading when its timer runs out, turns away from walls and edges, and turns away from the hero when close. */
@@ -57,13 +53,13 @@ void enemy_update_wander_heading(Moby *obj, char *wander, char *context)
     } else {
         float limit;
 
-        amount = vec_distance_xy(selfPos, g_hero_state.pos);
+        amount = vec_distance_xy(selfPos, g_hero.motion.pos);
         limit = *(float *)(wander + 0x20);
         if (amount < limit) {
             amount = amount / limit;
             *(float *)(wander + 0x24) = math_move_angle_toward_target(*(float *)(wander + 0x24),
-                    fast_arc_tan(obj->position[0] - g_hero_state.pos[0],
-                                  obj->position[1] - g_hero_state.pos[1]), amount);
+                    fast_arc_tan(obj->position[0] - g_hero.motion.pos[0],
+                                  obj->position[1] - g_hero.motion.pos[1]), amount);
         }
     }
 }

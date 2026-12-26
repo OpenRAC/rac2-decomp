@@ -39,7 +39,7 @@ char *museum_projectile_spawn(char *owner, float *velocity, void *position, int 
         func_2F56B0(moby->rot_rows, moby->rot);
         moby->alpha = 0x80;
         moby->scale = g_projectile_spawn_scale;
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         *(int *)(vars + 0x24) = 0;
         size = func_321168(8.0f, 10.0f);
         func_33A020(moby->position, 15, g_spark_particle_texture_a, size * 0.3f, size, 0, 10, g_particle_spawn_template, 0.0f, 0);

@@ -1,6 +1,26 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/armed_enemy.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DebrisVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} DebrisVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MaktarEnemyFollowVars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ f32 margin;
+    /* 0x54 */ u8 pad_54[0x362];
+    /* 0x3B6 */ s16 unk_3B6;
+} MaktarEnemyFollowVars;
 
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
@@ -14,7 +34,6 @@ typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 extern unsigned char g_item_slot_to_record[];
-extern char *g_hero_moby NOT_SDA;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l02_model_id __attribute__((sda));
 extern int g_ripple_l02_x __attribute__((sda)), g_ripple_l02_y __attribute__((sda));
@@ -67,9 +86,6 @@ extern int coll_sweep_from_object(char *, void *, int, float, float, float, int,
 
 typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct {
-    int x, y, z, w;
-} V16;
 
 extern void func_31E6A0(char *, int, int);
 
@@ -156,17 +172,17 @@ int armed_enemy_is_holding_in_attack(Moby *self, void *candidate) {
 /* Walks the enemy along its path toward a point and turns it to face the way it is going. Returns the path result. */
 int enemy_follow_path_toward_point(Moby *self, int target_point) {
     float turn_angle;
-    char *state = self->pvars;
-    int result = ComputeRegionRouteHeading(self->position, target_point, &turn_angle, state + 0x290, *(short *)(state + 0x3B6),
-                              state + 0x3B8, state + 0x3BC, 0.0f, *(float *)(state + 0x50));
+    MaktarEnemyFollowVars *state = self->pvars;
+    int result = ComputeRegionRouteHeading(self->position, target_point, &turn_angle, (char *)state + 0x290, state->unk_3B6,
+                              (char *)state + 0x3B8, (char *)state + 0x3BC, 0.0f, state->margin);
     moby_step_controller(self, target_point, turn_angle);
     return result;
 }
 
 /* Sends the enemy back to its idle pose, with or without its held object. */
 void armed_enemy_return_to_idle(Moby *self) {
-    char *state = self->pvars;
-    if (*(int *)(state + 0x2E4) != 0) {
+    ArmedEnemyVars *state = self->pvars;
+    if ((int)state->child != 0) {
         moby_set_state(self, 4, 2);
         if (self->next_seq != 0)
             anim_start_blended(self, 0, 0, 0xA);
@@ -179,15 +195,15 @@ void armed_enemy_return_to_idle(Moby *self) {
 
 /* End-of-frame upkeep for the enemy: counts timers, moves the held object and checks for hits. */
 void armed_enemy_finish_frame(Moby *self) {
-    char *state = self->pvars;
-    FastDecTimer((short *)(state + 0x2F4));
+    ArmedEnemyVars *state = self->pvars;
+    FastDecTimer((short *)&state->timer);
     if (self->state_time < 0xFFFF)
         (self->state_time)++;
-    if (*(int *)(state + 0x2E4) != 0) {
-        moby_copy_joint_transform_to_object(self, *(char **)(state + 0x2E4), 2, 0);
-        *(unsigned short *)(*(char **)(state + 0x2E4) + 0x34) &= 0xFFFD;
+    if ((int)state->child != 0) {
+        moby_copy_joint_transform_to_object(self, state->child, 2, 0);
+        *(unsigned short *)(((char *)state->child) + 0x34) &= 0xFFFD;
     }
-    value_set_and_smooth(self, state + 0x210, 3.5f, 4, 1);
+    value_set_and_smooth(self, (char *)state + 0x210, 3.5f, 4, 1);
     coll_sweep_from_object(self, self->position, 0x4000000, 1.5f, 1.0f, 1.0f, 0, 1, 0);
 }
 
@@ -196,17 +212,17 @@ extern void func_002A0F48(char *);
 
 /* Creates the extra object (moby class 2520) the enemy carries and copies the enemy's settings to it. */
 void armed_enemy_spawn_held_object(Moby *self) {
-    char *state = self->pvars;
-    *(char **)(state + 0x2E4) = CreateMoby(0x9D8 /* moby class 2520 */);
-    if (*(char **)(state + 0x2E4) != 0) {
-        *(unsigned char *)(*(char **)(state + 0x2E4) + 0x30) = self->update_dist;
-        *(unsigned short *)(*(char **)(state + 0x2E4) + 0x32) = (u16)self->draw_dist;
-        *(unsigned char *)(*(char **)(state + 0x2E4) + 0x31) = 1;
-        *(unsigned long long *)(*(char **)(state + 0x2E4) + 0x38) =
+    ArmedEnemyVars *state = self->pvars;
+    state->child = CreateMoby(0x9D8 /* moby class 2520 */);
+    if (state->child != 0) {
+        *(unsigned char *)(((char *)state->child) + 0x30) = self->update_dist;
+        *(unsigned short *)(((char *)state->child) + 0x32) = (u16)self->draw_dist;
+        *(unsigned char *)(((char *)state->child) + 0x31) = 1;
+        *(unsigned long long *)(((char *)state->child) + 0x38) =
             *(unsigned long long *)&self->light;
-        func_002A0F48(*(char **)(state + 0x2E4));
-        *(int *)(*(char **)(state + 0x2E4) + 0x98) = 0;
-        *(int *)(*(char **)(*(char **)(state + 0x2E4) + 0x68) + 0x3C) = 1;
+        func_002A0F48(state->child);
+        *(int *)(((char *)state->child) + 0x98) = 0;
+        *(int *)(*(char **)(((char *)state->child) + 0x68) + 0x3C) = 1;
     }
 }
 
@@ -356,7 +372,8 @@ void debris_update_with_sparks(Moby *moby) {
         } packet;
         Vec position, spread;
     } frame;
-    char *vars = moby->pvars, *position = moby->position;
+    DebrisVars *vars = moby->pvars;
+    char *position = moby->position;
     int i, lifetime;
     float angle, speed;
 
@@ -366,14 +383,14 @@ void debris_update_with_sparks(Moby *moby) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, vars, position);
-    part_steer_effect_direction(*(int *)(vars + 0x1C), vars, 0);
+    part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0030555557f);
     part_emit_sparkle(moby);
     frame.packet.moby = moby;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0x122)
+    if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material =
@@ -386,14 +403,14 @@ void debris_update_with_sparks(Moby *moby) {
     frame.packet.class_id = (u16)moby->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(vars + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_l02_x, g_ripple_l02_y, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
-            *(int *)(vars + 0x14) = 1;
+            vars->unk_14 = 1;
             vec_clear_128(vars);
-            *(float *)(vars + 8) = -0.025000002f;
+            vars->unk_08 = -0.025000002f;
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
             frame.position.f[2] = g_collision_l02_result.point.f[2];
@@ -421,7 +438,7 @@ void debris_update_with_sparks(Moby *moby) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == 0xC0 /* moby class 192 */) && *(int *)(vars + 0x18) > 0x121)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == 0xC0 /* moby class 192 */) && vars->timer > 0x121)
                     goto finish;
                 reread = &g_collision_l02_result;
                 model = reread->hit;
@@ -442,13 +459,13 @@ void debris_update_with_sparks(Moby *moby) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (moby->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
+        table_clear_entry_flag(vars->unk_1C);
         part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
     }
 }
@@ -469,7 +486,7 @@ void debris_l02_update(Moby *moby) {
             int enabled;
         } packet;
     } frame;
-    char *vars = moby->pvars;
+    DebrisVars *vars = moby->pvars;
     char *position = moby->position;
     char *hit;
     Collision *collision;
@@ -485,7 +502,7 @@ void debris_l02_update(Moby *moby) {
     part_spawn_random_bubble(moby);
     frame.packet.moby = moby;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0x122)
+    if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_material_l02_table)->material;
@@ -496,14 +513,14 @@ void debris_l02_update(Moby *moby) {
     frame.packet.class_id = (u16)moby->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(vars + 0x14))++;
+    (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_collision_l02_result;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == 0xC0 /* moby class 192 */) && *(int *)(vars + 0x18) >= 0x122)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == 0xC0 /* moby class 192 */) && vars->timer >= 0x122)
                 goto finish;
             reread = &g_collision_l02_result;
             model = reread->hit;
@@ -528,14 +545,14 @@ void debris_l02_update(Moby *moby) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (moby->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
-        if (*(int *)(vars + 0x14) < 20)
+        table_clear_entry_flag(vars->unk_1C);
+        if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(moby, &frame.velocity, &frame.normal);
@@ -614,7 +631,7 @@ extern int math_random_int_below(int);
 /* Picks the idle variant the actor should play, from its distance and heading. */
 /* Starts a close-range attack when the target is near and in front. Returns 1 if an attack began. */
 int armed_enemy_try_close_attack(Moby *object) {
-    char *state = object->pvars;
+    ArmedEnemyVars *state = object->pvars;
     float dist;
     float ang;
 
@@ -622,10 +639,10 @@ int armed_enemy_try_close_attack(Moby *object) {
         return 0;
     dist = 100.0f;
     ang = 1.0f;
-    if (*(char **)(state + 0x2E0) != 0) {
-        dist = vec_distance_xy(object->position, *(char **)(state + 0x2E0) + 0x10);
-        ang = fast_arc_tan(*(float *)(*(char **)(state + 0x2E0) + 0x10) - object->position[0],
-                            *(float *)(*(char **)(state + 0x2E0) + 0x14) - object->position[1]);
+    if (state->partner != 0) {
+        dist = vec_distance_xy(object->position, ((char *)state->partner) + 0x10);
+        ang = fast_arc_tan(*(float *)(((char *)state->partner) + 0x10) - object->position[0],
+                            *(float *)(((char *)state->partner) + 0x14) - object->position[1]);
     }
     if (dist < 4.0f) {
         if (FastDiffRots(ang, object->rot[2]) < 0.26179942f) {
@@ -633,7 +650,7 @@ int armed_enemy_try_close_attack(Moby *object) {
                 moby_set_state(object, 0xC, 5);
                 if (object->next_seq != 7)
                     anim_start_blended(object, 7, 0, 0xA);
-            } else if (*(int *)(state + 0x2E4) != 0) {
+            } else if ((int)state->child != 0) {
                 moby_set_state(object, 0x12, 6);
                 if (object->next_seq != 0xD)
                     anim_start_blended(object, 0xD, 8, 0xF);
@@ -656,7 +673,7 @@ int armed_enemy_try_close_attack(Moby *object) {
 /* Chooses the variant the actor plays from how far along the path it has come. */
 void armed_enemy_update_attack_variant(Moby *object) {
     float start[4], end[4], closest[4], remaining[4], span[4];
-    char *state;
+    ArmedEnemyVars *state;
     float time, fraction;
 
     time = moby_get_anim_value(object);
@@ -664,7 +681,7 @@ void armed_enemy_update_attack_variant(Moby *object) {
     if (19.0f <= time && time <= 31.0f) {
         moby_transform_joint_to_world(object, 0, start);
         moby_transform_joint_to_world(object, 1, end);
-        coll_project_point_on_segment(closest, start, end, *(char **)(state + 0x2E0) + 0x10);
+        coll_project_point_on_segment(closest, start, end, ((char *)state->partner) + 0x10);
         FastVecSub(remaining, closest, end);
         FastVecSub(span, start, end);
         fraction = FastVecLength(remaining);
@@ -674,13 +691,13 @@ void armed_enemy_update_attack_variant(Moby *object) {
         if (fraction > 1.0f)
             fraction = 1.0f;
         if (coll_sweep_from_object(object, closest, 0x10001, fraction * 0.35f + 0.15f,
-                          (float)*(unsigned char *)(state + 0x34), 1.0f, 0, 1, 0) &&
-            *(short *)(state + 0x2F8) == 0) {
+                          (float)state->unk_34, 1.0f, 0, 1, 0) &&
+            state->unk_2F8 == 0) {
             PlayMobySound(5, 0, object);
-            *(short *)(state + 0x2F8) = 1;
+            state->unk_2F8 = 1;
         }
         coll_sweep_from_object(object, end, 0x10001, 0.5f,
-                      (float)*(unsigned char *)(state + 0x34), 1.0f, 0, 1, 0);
+                      (float)state->unk_34, 1.0f, 0, 1, 0);
     }
 }
 
@@ -700,52 +717,52 @@ extern char g_zero_l02_vector[] __attribute__((sda));
    caller's quadword is copied to the stack (as retail does) and not read again. */
 /* Lets go of the object the enemy holds: spawns a small burst for it and frees it. */
 void armed_enemy_release_held_object(Moby *self, TI128 *pos) {
-    char *state = self->pvars;
+    ArmedEnemyVars *state = self->pvars;
     float copy[4];
     float vec[4];
 
     *(TI128 *)copy = *pos;
-    if (self->in_view != 0 && *(char **)(state + 0x2E4) != 0) {
+    if (self->in_view != 0 && state->child != 0) {
         func_31EA58((char *)vec, 0.10000000894069672f, 0.16666667163372040f);
         func_002F1F70(vec, vec, g_zero_l02_vector);
-        func_0032B468(self, 0x9D8, *(char **)(state + 0x2E4) + 0x10, *(char **)(state + 0x2E4) + 0xF0,
+        func_0032B468(self, 0x9D8, ((char *)state->child) + 0x10, ((char *)state->child) + 0xF0,
                     0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.0027777778450399637f);
     }
-    func_003144D8(*(char **)(state + 0x2E4));
-    *(char **)(state + 0x2E4) = 0;
+    func_003144D8(state->child);
+    state->child = 0;
 }
 
 /* Brings the actor into its armed state and re-registers its sub-object. */
 void armed_enemy_setup(Moby *self, int delay) {
-    char *state = self->pvars;
+    ArmedEnemyVars *state = self->pvars;
 
-    *(short *)(state + 0x2F6) = 0;
-    *(float *)(state + 0x20) = (float)*(short *)(state + 0x24);
+    state->unk_2F6 = 0;
+    state->unk_20 = (float)state->unk_24;
     func_332710(0.0055555556900799274f, 0.10333333909511566f, 0.0034906589426100254f,
                 0.41887909173965454f);
     func_31E6A0(self, 3, 1);
     if (self->next_seq != 0)
         func_31E3C0(self, 0, 0, 0xA);
-    self->collision = *(int *)(self->pclass + 0x10);
-    *(unsigned char *)(state + 0x6A) = 0;
-    *(unsigned char *)(state + 0x2E) = 1;
+    self->collision = self->pclass->collision;
+    state->unk_6A = 0;
+    state->unk_2E = 1;
     self->unk_7F = 0;
     self->in_view = 1;
-    self->flags = (self->flags | 0x1000) & 0xFFB8;
+    self->flags = (self->flags | MOBY_IS_TARGET) & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
     armed_enemy_spawn_held_object(self);
-    *(short *)(state + 0x2FC) = delay;
-    *(short *)(state + 0x88) = 0;
-    if (*(short *)(state + 0x50) != 0) {
-        *(short *)(state + 0x50) = 0;
-        func_316150(self, *(unsigned char *)(state + 0x54), *(unsigned char *)(state + 0x55),
-                    *(unsigned char *)(state + 0x56));
-        *(short *)(state + 0x52) = 1;
+    state->delay = delay;
+    state->unk_88 = 0;
+    if (state->unk_50 != 0) {
+        state->unk_50 = 0;
+        func_316150(self, state->unk_54, state->unk_55,
+                    state->unk_56);
+        state->unk_52 = 1;
     }
-    if (*(char **)(state + 0x2E4) != 0) {
+    if (state->child != 0) {
         int red, green, blue;
 
         func_316180(self, &red, &green, &blue);
-        func_316150(*(char **)(state + 0x2E4), red, green, blue);
+        func_316150(state->child, red, green, blue);
     }
 }
 
@@ -768,18 +785,18 @@ extern void part_queue_moby_for_glow(char *, int, void *);
    otherwise func_L02_003D2390 runs at once. */
 /* Puts the enemy down: drops its held object, shrinks its effect and hides it. */
 void armed_enemy_drop_held_and_reset(Moby *self, int flag1, int flag2) {
-    char *state = self->pvars;
+    ArmedEnemyVars *state = self->pvars;
     float vec[4];
 
-    if (*(char **)(state + 0x2E4) != 0) {
-        *(TI128 *)vec = *(TI128 *)(*(char **)(state + 0x2E4) + 0x10);
+    if (state->child != 0) {
+        *(TI128 *)vec = *(TI128 *)(((char *)state->child) + 0x10);
         armed_enemy_release_held_object(self, (TI128 *)vec);
     }
-    if (*(unsigned char *)(state + 0x291) == 0) {
-        FastMemSet(state + 0x290, 0, 0x40);
-        AttachManipulator(self, 3, state + 0x290);
-        *(float *)(state + 0x2B0) = *(float *)(state + 0x2B4) = *(float *)(state + 0x2B8) = 0.0001f;
-        *(unsigned char *)(state + 0x292) = 1;
+    if (state->unk_291 == 0) {
+        FastMemSet((char *)state + 0x290, 0, 0x40);
+        AttachManipulator(self, 3, (char *)state + 0x290);
+        state->unk_2B0 = state->unk_2B4 = state->unk_2B8 = 0.0001f;
+        state->unk_292 = 1;
         vec_random_direction((char *)vec, 0.016666668f, 0.050000004f);
         part_spawn_masked_debris(self, 0x20, (char *)vec, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
@@ -798,7 +815,7 @@ extern float FastSin(float);
 /* Same body as func_L02_003F1A88, with this function's own callees. */
 /* Picks a random spot a few steps away from the target point for the enemy to walk to. */
 void armed_enemy_pick_point_near_target(Moby *self, char *target_point) {
-    char *state;
+    ArmedEnemyVars *state;
     float angle;
     float radius;
 
@@ -807,7 +824,7 @@ void armed_enemy_pick_point_near_target(Moby *self, char *target_point) {
     angle += math_random_float_range(-0.78539824f, 0.78539824f);
     radius = math_random_float_range(-2.0f, 2.0f) + 8.0f;
     state = self->pvars;
-    qcopy(state + 0x2D0, target_point);
-    *(float *)(state + 0x2D0) += radius * FastCos(angle);
-    *(float *)(state + 0x2D4) += radius * FastSin(angle);
+    qcopy(state->unk_2D0, target_point);
+    state->unk_2D0[0] += radius * FastCos(angle);
+    state->unk_2D0[1] += radius * FastSin(angle);
 }

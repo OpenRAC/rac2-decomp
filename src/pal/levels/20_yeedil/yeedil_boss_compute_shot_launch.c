@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/yeedil_boss.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union {
     TI128 v;
@@ -16,7 +17,7 @@ extern void FastVecScale(char *, char *, float);
 
 /* Works out where the enemy fires from and how fast and in which direction the shot flies, with a bit of randomness. (PAL) */
 void yeedil_boss_compute_shot_launch_pal(Moby *moby, char *out_position, char *out_velocity, float *aim_angle) {
-    char *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
     L20_V4 muzzle;
     L20_V4 throw_base;
     L20_V4 scratch;
@@ -35,7 +36,7 @@ void yeedil_boss_compute_shot_launch_pal(Moby *moby, char *out_position, char *o
     scratch.f.y = random_value;
     transform.adjustment.v = 0;
     throw_base.v = scratch.v;
-    transform.adjustment.f.z = *(float *)(state + 0x298) * 0.5f;
+    transform.adjustment.f.z = state->unk_298 * 0.5f;
     transform.angles = transform.adjustment.v;
     euler_rotation_basis(transform.basis, &transform.angles);
     multiply_matrix3x3(transform.basis, transform.basis, moby->rot_rows);

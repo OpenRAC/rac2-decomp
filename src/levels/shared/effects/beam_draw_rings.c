@@ -8,6 +8,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct BeamDraw2Vars {
+    /* 0x00 */ u8 pad_00[0x1A];
+    /* 0x1A */ s16 unk_1A;
+} BeamDraw2Vars;
+
 typedef float BeamVector[4] __attribute__((aligned(16)));
 typedef struct { BeamVector point[4]; u32 color[4]; float uv[4][2]; long a,b,c,d; } BeamQuad;
 typedef struct { BeamVector origin[3], basis[2]; short enabled, timer; float phase, phase2, rate; } BeamRing;
@@ -52,9 +58,9 @@ void beam_draw_rings(Moby *object)
     BeamVector matrix[4];
     BeamVector vertices[3][20];
     BeamVector temp, side;
-    unsigned char *vars = object->pvars;
-    char *base = level_get_slot_body(0x5cb, *(short *)(vars + 0x1a));
-    BeamRing *rings = (BeamRing *)(base + *level_get_slot_header(0x5cb, *(short *)(vars + 0x1a)));
+    BeamDraw2Vars *vars = object->pvars;
+    char *base = level_get_slot_body(0x5cb, vars->unk_1A);
+    BeamRing *rings = (BeamRing *)(base + *level_get_slot_header(0x5cb, vars->unk_1A));
     int row, j;
     u32 primary, col, alpha;
     float side_u, fade, phase, u, next, phase2;

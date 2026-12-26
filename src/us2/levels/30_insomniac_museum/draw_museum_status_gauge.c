@@ -2,6 +2,19 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawMuseumStatusGaugeVars {
+    /* 0x00 */ u8 pad_00[0x5C];
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ u8 pad_60[0x4];
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ u8 pad_68[0x2C];
+    /* 0x94 */ f32 unk_94;
+    /* 0x98 */ s32 unk_98;
+} DrawMuseumStatusGaugeVars;
+
 extern unsigned char g_gauge_mode_base __attribute__((sda));
 extern unsigned char g_gauge_mode_flag_a __attribute__((sda));
 extern unsigned char g_gauge_mode_flag_b __attribute__((sda));
@@ -29,12 +42,6 @@ extern float g_gauge_l30_screen_x __attribute__((sda));
 extern float g_vehicle_turn_speed __attribute__((sda));
 extern unsigned char g_gauge_palette_ptr[4] __attribute__((sda));
 extern int g_low_health_blink_timer __attribute__((sda));
-typedef struct {
-    char pad[0x183C];
-    float current;
-    float maximum;
-} GaugeState;
-extern GaugeState g_hero_state;
 extern int g_screen_height;
 extern unsigned g_palette_copy[];
 extern void gfx_append_vectors_to_packet(int, int, unsigned long, int, unsigned long);
@@ -54,7 +61,7 @@ static __inline__ unsigned long PackGaugeFlag(unsigned long flags,
 
 /* Draws the museum status gauge and updates its swizzled palette. */
 void DrawMuseumStatusGauge_us2(Moby *obj) {
-    char *s = obj->pvars;
+    DrawMuseumStatusGaugeVars *s = obj->pvars;
     unsigned long tex;
     float scale = 0.017453294f, delta, absdelta, angle;
     int n, lo, hi, i, j;
@@ -73,38 +80,38 @@ void DrawMuseumStatusGauge_us2(Moby *obj) {
     mode = PackGaugeFlag(mode, g_gauge_mode_flag_c, 6);
     gfx_append_vectors_to_packet(2, 0x47, flags | ((unsigned long)g_gauge_flags_high_bits << 17),
             0x42, mode | ((unsigned long)g_gauge_mode_high_byte << 32));
-    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_a + *(int *)(s + 0x64));
+    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_a + s->unk_64);
     DrawTexturedQuad(FloatToInt(g_gauge_l30_screen_x), g_screen_height - 80,
            64, 64, 0, 0, 64, 64, g_effect_texture_size_arg, tex);
-    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_b + *(int *)(s + 0x64));
+    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_b + s->unk_64);
     DrawTexturedQuad(FloatToInt(g_gauge_l30_screen_x) + 64, g_screen_height - 80,
            64, 64, 0, 0, 64, 64, g_effect_texture_size_arg, tex);
-    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_c + *(int *)(s + 0x64));
+    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_c + s->unk_64);
     angle = g_gauge_angle_scale * (FastVecLength(s) * scale);
     angle /= g_vehicle_turn_speed * 0.016666668f;
     angle = FastAddRotations(angle, g_gauge_angle_rate * scale);
     AppendRotatedSpriteQuad(g_gauge_l30_screen_x + 32.0f, (float)(g_screen_height - 48),
            32.0f, 32.0f, angle, 32, 32, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
-    absdelta = g_gauge_delta_scale * (math_fabs(*(float *)(s + 0x5C)) * scale);
+    absdelta = g_gauge_delta_scale * (math_fabs(s->unk_5C) * scale);
     angle = FastAddRotations(g_gauge_angle_offset_scale * scale, absdelta);
     AppendRotatedSpriteQuad(g_gauge_l30_screen_x + 64.0f + 32.0f, (float)(g_screen_height - 48),
            32.0f, 32.0f, angle, 32, 32, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
-    delta = g_hero_state.current - *(float *)(s + 0x94);
+    delta = g_hero.ship_hp - s->unk_94;
     delta *= 0.2f;
     absdelta = math_fabs(delta);
     if (absdelta > 1.0f) {
         delta /= absdelta;
     }
-    *(float *)(s + 0x94) += delta;
-    n = FloatToInt(*(float *)(s + 0x94) * 251.0f / g_hero_state.maximum) + 2;
+    s->unk_94 += delta;
+    n = FloatToInt(s->unk_94 * 251.0f / g_hero.ship_hp_max) + 2;
     if (n > 253) {
         n = 253;
     }
     if (n < 2) {
         n = 2;
     }
-    lo = *(int *)(s + 0x98) <= n ? *(int *)(s + 0x98) : n;
-    hi = *(int *)(s + 0x98) < n ? n : *(int *)(s + 0x98);
+    lo = s->unk_98 <= n ? s->unk_98 : n;
+    hi = s->unk_98 < n ? n : s->unk_98;
     for (i = lo; i <= hi; i++) {
         j = (i & 0xE7) | ((i & 16) >> 1) | ((i & 8) << 1);
         if (i < n) {
@@ -113,12 +120,12 @@ void DrawMuseumStatusGauge_us2(Moby *obj) {
             (*(unsigned **)&g_gauge_palette_ptr)[j] = 0x80000000;
         }
     }
-    tex = tex_get_effect_descriptor_us2(*(int *)(s + 0x64) + g_effect_texture_offset);
+    tex = tex_get_effect_descriptor_us2(s->unk_64 + g_effect_texture_offset);
     DrawTexturedQuad(368, g_screen_height - 144, 128, 128, 0, 0, 128, 128, 0x70808080, tex);
-    tex = tex_get_effect_descriptor_us2(*(int *)(s + 0x64) + g_effect_texture_offset_alt);
+    tex = tex_get_effect_descriptor_us2(s->unk_64 + g_effect_texture_offset_alt);
     DrawTexturedQuad(368, g_screen_height - 144, 128, 128, 0, 0, 128, 128, 0x70808080, tex);
-    *(int *)(s + 0x98) = n;
-    if (g_hero_state.current < g_hero_state.maximum * 0.1f && ((g_low_health_blink_timer / 90) & 1)) {
+    s->unk_98 = n;
+    if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f && ((g_low_health_blink_timer / 90) & 1)) {
         text_draw_centered_medium(256, 370, 0x80000080, GetLocalizedString(0x31D5), 100);
     }
     gfx_append_vectors_to_packet(2, 0x47, 0x5340B, 0x42, 0x8000000044UL);

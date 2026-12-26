@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
-#define H(p,o) (*(short *)((char *)(p)+(o)))
-#define U(p,o) (*(u8 *)((char *)(p)+(o)))
+#include "structs/impact.h"
+#include "structs/moby_blocks.h"
+#include "structs/hero.h"
 extern void gfx_update_color_fade(void *,void *);
 extern char *moby_get_hit(void *,int,int);
 extern int FastDecTimer(void *);
@@ -20,74 +18,75 @@ extern DamageClass g_weapon_table[];
 extern int subtract_integer_with_clamp(int);
 extern float vec_get_horizontal_offset_length(void *,void *,int);
 extern void FastVecSub(void *,void *,void *);
-extern char g_hero_position[];
 extern void vec_transform_and_scale(void *,void *,void *,int,float);
 extern void FastVecScale(void *,void *,float);
 extern int ApplyObjectReaction(void *,void *,void *,int);
 extern void moby_set_state(void *,int,int);
 
 /* Applies a hit to an object: takes health, decides how strong the reaction is, and starts it. */
-int moby_apply_damage_to_object(Moby *object,char *state,int special)
+int moby_apply_damage_to_object(Moby *object,HitReaction *state,int special)
 {
     float vector[4] __attribute__((aligned(16)));
-    char *health,*callback,*hit;
+    TargetInfo *health;
+    char *callback;
+    Impact *hit;
     float original,damage;
     int result=0,timeout;
     int kind;
-    if (!(object->flags&0x20)) return 0;
-    health=P(P(object,0x68),0);
-    callback=P(P(object,0x68),0x1c);
+    if (!(object->flags&MOBY_HAS_BLOCKS)) return 0;
+    health=((MobyBlocks *)object->pvars)->info;
+    callback=((MobyBlocks *)object->pvars)->parts;
     if (!state || !health) return 0;
     gfx_update_color_fade(object,state);
     original=0.0f;
     hit=moby_get_hit(object,0x10000,0);
-    if (!FastDecTimer(health+6)) hit=0;
+    if (!FastDecTimer(&health->hit_timer)) hit=0;
     if (hit) {
-        original=F(hit,0x2c);
-        if (F(state,0xa8)!=0.0f && P(hit,0x20) && H(object,0xaa)==H(P(hit,0x20),0xaa))
-            F(hit,0x2c)=original*F(state,0xa8);
-        if (special) F(hit,0x2c)*=F(state,0xac);
+        original=hit->damage;
+        if (state->own_class_damage!=0.0f && hit->source && object->oclass==hit->source->oclass)
+            hit->damage=original*state->own_class_damage;
+        if (special) hit->damage*=state->special_damage;
     }
     damage=moby_update_aim_target_strength(object,hit);
-    U(object,0xa8)=255;
-    F(health,0)-=damage;
+    object->hit_slot=MOBY_NO_HIT;
+    health->health-=damage;
     if (callback) part_spawn_damage_debris(object,callback,health);
     if (damage==0.0f) return 0;
-    H(state,0x70)=-1;
-    if (hit && P(hit,0x20)) H(state,0x70)=(P(hit,0x20)-g_moby_pool_start)>>8;
-    kind=U(health,0x17);
-    if (damage*((DamageClass *)(g_item_slot_to_record[kind]*224+(char *)g_weapon_table))->scale>=H(health,4)*F(state,0x58)) timeout=90;
+    state->attacker_slot=-1;
+    if (hit && hit->source) state->attacker_slot=((char *)hit->source-g_moby_pool_start)>>8;
+    kind=health->hit_kind;
+    if (damage*((DamageClass *)(g_item_slot_to_record[kind]*224+(char *)g_weapon_table))->scale>=health->max_health*state->small_hit) timeout=90;
     else timeout=300;
-    if (!U(state,0x77) && subtract_integer_with_clamp(g_game_time.frame-I(state,0x44))>timeout) {
-        if (damage<H(health,4)*F(state,0x58)) damage=H(health,4)*F(state,0x58);
+    if (!state->ignores_small && subtract_integer_with_clamp(g_game_time.frame-state->last_time)>timeout) {
+        if (damage<health->max_health*state->small_hit) damage=health->max_health*state->small_hit;
     }
-    if (F(health,0)<=0.0f) result=4;
-    else if (damage>=H(health,4)*F(state,0x5c)) result=3;
-    else if (damage>=H(health,4)*F(state,0x58)) result=2;
-    else if (damage!=0.0f && !U(state,0x77) && hit && P(hit,0x20) && H(P(hit,0x20),0xaa)==0x47 /* moby class 71 */) result=2;
+    if (health->health<=0.0f) result=4;
+    else if (damage>=health->max_health*state->big_hit) result=3;
+    else if (damage>=health->max_health*state->small_hit) result=2;
+    else if (damage!=0.0f && !state->ignores_small && hit && hit->source && hit->source->oclass==0x47 /* moby class 71 */) result=2;
     else if (original!=0.0f) result=1;
     if (special && (unsigned)(result-1)<=2) result=6;
-    if (result>=2 && hit && U(health,0x17)==10) {
-        damage=vec_get_horizontal_offset_length(object,hit+0x10,0);
-        FastVecSub(hit+0x10,object->position,g_hero_position);
-        vec_transform_and_scale(object,hit+0x10,hit+0x10,0,damage);
+    if (result>=2 && hit && health->hit_kind==10) {
+        damage=vec_get_horizontal_offset_length(object,hit->push,0);
+        FastVecSub(hit->push,object->position,g_hero.motion.pos);
+        vec_transform_and_scale(object,hit->push,hit->push,0,damage);
     }
-    if (!result || (*(u16 *)(state+0x38)&3)) return 0;
-    if (U(object,0x95)==I(state,0x48) && result<4) {
-        if (U(state,0x75)) return 0;
-        if (U(state,0x1a)<2) return 0;
+    if (!result || (state->flags&3)) return 0;
+    if (object->behavior==state->behavior && result<4) {
+        if (state->no_repeat) return 0;
+        if (state->phase<2) return 0;
     }
-    if (hit && (I(hit,0x30)&1)) qcopy(vector,hit+0x10);
+    if (hit && (hit->has_push&1)) qcopy(vector,hit->push);
     else {
         FastVecScale(vector,object->rot_rows,-1.0f);
         vector[2]=1.0f;
         vector[3]=5627.925f;
     }
     if (ApplyObjectReaction(object,state,vector,result)) {
-        I(state,0x44)=D_001B1688_1;
-        if (I(state,0x48)!=-1) moby_set_state(object,U(state,0x10),I(state,0x48));
-        else moby_set_state(object,U(state,0x10),-1);
-        U(state,0x1a)=0;
+        state->last_time=D_001B1688_1;
+        if (state->behavior!=-1) moby_set_state(object,state->state,state->behavior);
+        else moby_set_state(object,state->state,-1);
+        state->phase=0;
     }
     return result;
 }

@@ -8,9 +8,9 @@
  * a0-t0 and $f12 unchanged). With the float last both calls schedule the $f12 move into the jal slot;
  * computing the arguments into locals first changes nothing (v3767). */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
-#define F(p, o) (*(float *)((char *)(p) + (o)))
-#define P(p, o) (*(char **)((char *)(p) + (o)))
 
 extern unsigned short **g_yeedil_death_lists __attribute__((section(".sdata")));
 extern unsigned short *g_group_l20_id_lists[] __attribute__((nosda));
@@ -18,7 +18,6 @@ extern char *g_part_info_table __attribute__((section(".sdata")));
 extern char *g_group_l20_member_table __attribute__((section(".sdata")));
 extern char *g_linked_moby_table __attribute__((section(".sdata")));
 extern char *g_moby_l20_list_end __attribute__((section(".sdata")));
-extern char *g_hero_moby __attribute__((nosda));
 extern char g_effect_color_table[] __attribute__((section(".sdata")));
 extern int g_group_count __attribute__((sda));
 extern int g_yeedil_death_blast_count __attribute__((sda));
@@ -70,8 +69,8 @@ typedef struct {
 } State;
 
 /* Runs the big enemy death. It stops its sounds, removes nearby leftovers, damages everything in its two groups and bursts out sparks and debris. (PAL: 50 Hz timings) */
-void yeedil_boss_explode_death_pal(char *self) {
-    State *s = (State *)P(self, 0x68);
+void yeedil_boss_explode_death_pal(Moby *self) {
+    State *s = (State *)self->pvars;
     char *self_pos;
     char *obj;
     float height;
@@ -105,7 +104,7 @@ void yeedil_boss_explode_death_pal(char *self) {
         }
     }
     s->group_index++;
-    self_pos = self + 0x10;
+    self_pos = self->position;
     obj = g_group_l20_member_table;
     if (obj <= g_moby_l20_list_end && (unsigned char)obj[0x20] != 255) {
         char *bound;
@@ -127,7 +126,7 @@ void yeedil_boss_explode_death_pal(char *self) {
                 goto next_object;
             }
         hit:
-            if (!(math_fabs(F(self, 0x18) - F(obj, 0x18)) < 10.0f)) {
+            if (!(math_fabs(self->position[2] - *(float *)((u8 *)obj + 0x18)) < 10.0f)) {
                 bound = g_moby_l20_list_end;
                 goto next_object;
             }
@@ -167,7 +166,7 @@ objects_done:
                     }
                     damage = (float)*(short *)(info + 4) * 0.25f;
                 }
-                moby_queue_hit(member, (int)g_hero_moby, 0x10000, damage, member + 0x10, g_effect_color_table);
+                moby_queue_hit(member, (int)g_hero.moby, 0x10000, damage, member + 0x10, g_effect_color_table);
             }
         }
     }
@@ -193,12 +192,12 @@ objects_done:
                     }
                     damage = (float)*(short *)(info + 4) * 0.25f;
                 }
-                moby_queue_hit(member, (int)g_hero_moby, 0x10000, damage, member + 0x10, g_effect_color_table);
+                moby_queue_hit(member, (int)g_hero.moby, 0x10000, damage, member + 0x10, g_effect_color_table);
             }
         }
     }
     sample = coll_probe_ground_height_below(self_pos, 0, 0.5f) - 2.0f;
-    height = F(self, 0x18) - 0.5f;
+    height = self->position[2] - 0.5f;
     g_level_shared_float = sample;
     {
         int i;

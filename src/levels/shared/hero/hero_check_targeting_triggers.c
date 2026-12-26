@@ -1,7 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
-typedef unsigned char u8;
 
 extern void hero_play_footstep_sound_dust(int arg0, int arg1, int arg2, int arg3);
 
@@ -44,11 +44,9 @@ extern int g_current_map_index_small __attribute__((sda));
 
 extern int func_L00_002D67A8_1(int);
 
-extern char g_hero_state_base[];
 
 extern float ApproachValue(float *p, float a, float b);
 
-extern char g_hero_state_clock_base[];
 
 extern int func_00283CF0_6(float value);
 
@@ -59,7 +57,6 @@ extern float SplitFloatFraction(float *buffer, float value);
 typedef int Quadword __attribute__((mode(TI)));
 #endif
 
-extern char g_hero_turn_rotation[];
 
 extern void func_00283410_9(float *m, char *p);
 
@@ -77,22 +74,18 @@ extern void func_00282C88_2(void *);
 
 extern void func_L00_002A9FE8_1(void *, float, float, float);
 
-extern unsigned char g_screen_mode_flag[];
 
 #ifndef RAC2_T_S36_F39E097FB
 #define RAC2_T_S36_F39E097FB
 typedef struct { int w[9]; } S36;
 #endif
 
-extern int g_hero_moby_as_id;
 
-extern char g_effect_record_buffer[];
 
 extern S36 g_effect_l00_record_buffer;
 
 extern void func_L00_003116A8_1(int, int, S36 *, char *);
 
-extern char g_hero_state_spawn_base[];
 
 extern float func_002A7878_6(float a0, float a1);
 
@@ -122,22 +115,16 @@ typedef struct {
 } HeroBlock;
 #endif
 
-extern HeroBlock g_hero_position;
 
 extern short D_L00_001BF220_2[];
 
-extern float g_hero_reach_offset;
 
 
-typedef int s32;
 
-typedef float f32;
 
 extern void hero_build_relative_point(f32, f32, f32, f32 *, s32);
 
-typedef unsigned int u32;
 
-extern u8 g_hero_state_byte_view[];
 
 typedef struct {
     u8 prefix[0x1220];
@@ -146,12 +133,6 @@ typedef struct {
     s32 field1244, field1248;
 } NativeIndexedFieldsView;
 
-typedef struct {
-    u8 pad0000[0x2294];
-    u32 kind;
-    u32 unknown2298;
-    u32 mode;
-} ResidentFlags2294;
 
 /* Reads a resident mode word and the kind byte of a pointer field, then for kind 3, 4 or 20 tests two float thresholds through a predicate and triggers a four-argument action with selector zero or one. */
 void hero_check_targeting_triggers(void)
@@ -219,19 +200,19 @@ int hero_is_in_swing_or_grind_mode(void)
 /* Gives each of the seven weapon slot objects the same 8 bytes from the hero object. */
 void hero_copy_color_to_slot_objects(void)
 {
-    char *hero = g_hero_state_base;
+    Hero *hero = &g_hero;
     int slot, part;
 
     for (slot = 0; slot < 7; slot++) {
         for (part = 0; part < 3; part++) {
-            char *slotObject = *(char **)(hero + 4640 + slot * 80);
+            char *slotObject = *(char **)((char *)(u8 *)hero + 4640 + slot * 80);
 
             if (part == 1)
-                slotObject = *(char **)(hero + 4644 + slot * 80);
+                slotObject = *(char **)((char *)(u8 *)hero + 4644 + slot * 80);
             else if (part == 2)
-                slotObject = *(char **)(hero + 4648 + slot * 80);
+                slotObject = *(char **)((char *)(u8 *)hero + 4648 + slot * 80);
             if (slotObject != 0)
-                *(long long *)(slotObject + 56) = *(long long *)(*(char **)(hero + 8848) + 56);
+                *(long long *)(slotObject + 56) = *(long long *)&hero->moby->light;
         }
     }
 }
@@ -250,16 +231,16 @@ void hero_empty_hook(void)
    height once two resident flags are clear */
 void hero_update_model_wobble(void)
 {
-    char *hero = g_hero_state_base;
+    Hero *hero = &g_hero;
 
-    if (*(int *)(hero + 0x2294) == 124)
-        func_00323270(*(void **)(hero + 0x2290), hero + 0x7B0, hero + 0x7B4,
+    if (hero->state.current == HERO_STATE_FREEZE_IN_WATER)
+        func_00323270(hero->moby, &hero->rock_phase_a, &hero->rock_phase_b,
                       0.174532949924469f, 0.02617994323372841f, 0.03490659222006798f);
-    if (*(short *)(hero + 0x6BC) == 0)
+    if (*(short *)((char *)(u8 *)hero + 0x6BC) == 0)
         return;
-    if (*(int *)(hero + 0x660) != 0)
+    if (hero->rail_switching != 0)
         return;
-    *(float *)(*(char **)(hero + 0x2290) + 0xF4) = *(float *)(hero + 0x6B0);
+    hero->moby->rot[1] = hero->unk_6B0;
 }
 
 /* func_L00_002A7748 is defined in L00_002A7748.c. */
@@ -269,11 +250,11 @@ void hero_update_model_wobble(void)
 /* raises the pending flag once: registers an update routine with the resident pointer */
 void hero_queue_glow_draw_routine(void)
 {
-    char *hero = g_hero_state_base;
+    Hero *hero = &g_hero;
 
-    if (*(short *)(hero + 0x2162) == 0) {
-        *(short *)(hero + 0x2162) = 1;
-        func_002E6CF0(DrawHeroGlowQuads, *(void **)(hero + 0x2290));
+    if (hero->glow_draw_queued == 0) {
+        hero->glow_draw_queued = 1;
+        func_002E6CF0(DrawHeroGlowQuads, hero->moby);
     }
 }
 
@@ -288,11 +269,11 @@ void hero_queue_glow_draw_routine(void)
 /* Clamps two float fields of one object into [-1,1] through a repeated helper call and copies the clamped values into a second object. */
 void pad_clamp_stick_to_unit_range(float *outValues, float *stick, float rate)
 {
-    char *base = g_hero_state_base;
+    Hero *base = &g_hero;
     float target[2];
 
-    target[0] = -*(float *)(base + 8112);
-    target[1] = *(float *)(base + 8116);
+    target[0] = -base->stick_x;
+    target[1] = base->stick_y;
     ApproachValue(stick + 2, target[0], rate);
     if (stick[2] > 1.0f) stick[2] = 1.0f;
     if (stick[2] < -1.0f) stick[2] = -1.0f;
@@ -308,19 +289,19 @@ void pad_clamp_stick_to_unit_range(float *outValues, float *stick, float rate)
 /* blends two table entries by the fractional part of a clock value: the integer part is the index, one step back is wrapped over a count unless a flag selects the last slot, and the result is frac*table[index] + (scale-frac)*table[previous] */
 float math_blend_table_entries_by_clock(float *table, int count)
 {
-    char *hero = g_hero_state_clock_base;
+    Hero *hero = &g_hero;
     float scratch[4];
     float fraction;
     int index;
     int last;
     int previous;
-    index = func_00283CF0_6(*(float *)(hero + 3128));
+    index = func_00283CF0_6(hero->anim_frame);
     last = count - 1;
     previous = (index + last) % count;
-    if (*(int *)(hero + 3112) & 2)
+    if (hero->anim_flags & 2)
         previous = last;
-    fraction = SplitFloatFraction(scratch, *(float *)(hero + 3128));
-    return fraction * table[index] + (*(float *)(hero + 3132) - fraction) * table[previous];
+    fraction = SplitFloatFraction(scratch, hero->anim_frame);
+    return fraction * table[index] + (hero->anim_frame_delta - fraction) * table[previous];
 }
 
 /* Turns the hero by the three angle offsets x, y and z about a pivot point given relative to
@@ -328,7 +309,7 @@ float math_blend_table_entries_by_clock(float *table, int count)
    written back as angles. */
 void hero_offset_pose_by_vector(Quadword *pivot, float x, float y, float z)
 {
-    char *rotation = g_hero_turn_rotation;
+    char *rotation = g_hero.motion.rot;
     float local_pivot[4];
     float old_pivot[4];
     float new_pivot[4];
@@ -359,7 +340,7 @@ void hero_start_pose_offset(float angle_x, float angle_y, float angle_z)
 
     func_00282C88_2(pivot);
 
-    if (g_screen_mode_flag[0] == 1)
+    if (g_hero.vehicle_mode == HERO_AS_CLANK)
         pivot[2] = 0.35f;
     else
         pivot[2] = 0.6f;
@@ -373,9 +354,9 @@ void part_spawn_effect_from_record(int id)
     S36 buf;
 
     if (id == 0)
-        id = g_hero_moby_as_id;
+        id = (int)g_hero.moby;
     buf = g_effect_l00_record_buffer;
-    func_L00_003116A8_1(id, 9, &buf, g_effect_record_buffer);
+    func_L00_003116A8_1(id, 9, &buf, ((char *)&g_hero + 0xC50));
 }
 
 /* func_L00_002AA200 is defined in L00_002AA200-pose.c. */
@@ -385,19 +366,19 @@ void part_spawn_jittered_after_delay(char *owner, int threshold)
 {
     float position[3];
     int count;
-    char *hero;
+    Hero *hero;
     float speed;
 
-    hero = g_hero_state_spawn_base;
-    count = *(unsigned short *)(hero + 2628) + 1;
-    *(unsigned short *)(hero + 2628) = count;
+    hero = &g_hero;
+    count = (unsigned short)hero->puff_count + 1;
+    hero->puff_count = count;
     if (threshold < (short)count) {
-        position[0] = *(float *)(hero + 128) + func_002A7878_6(-0.05f, 0.05f);
-        position[1] = *(float *)(hero + 132) + func_002A7878_6(-0.05f, 0.05f);
-        position[2] = *(float *)(hero + 816);
+        position[0] = hero->motion.pos[0] + func_002A7878_6(-0.05f, 0.05f);
+        position[1] = hero->motion.pos[1] + func_002A7878_6(-0.05f, 0.05f);
+        position[2] = hero->water_surface_z;
         speed = func_002A7878_6(0.4f, 0.6f);
-        part_spawn_ripple(position, (float *)(hero + 816), -1, speed, 5250.0f);
-        *(unsigned short *)(hero + 2628) = func_002A77E0_2(owner);
+        part_spawn_ripple(position, &hero->water_surface_z, -1, speed, 5250.0f);
+        hero->puff_count = func_002A77E0_2(owner);
     }
 }
 
@@ -470,7 +451,7 @@ int hero_test_reach_blend(float *out, float scale, float amount)
 {
     char buffer[32];
 
-    hero_build_relative_offset(buffer, 1, g_hero_reach_offset - 0.02f, 0.0f, scale);
+    hero_build_relative_offset(buffer, 1, g_hero.capsule_radius - 0.02f, 0.0f, scale);
     hero_build_relative_offset(buffer + 16, 1, amount, 0.0f, scale);
     if (func_002761F8_2(buffer, buffer + 16, 2, 0, 0)) {
         if (out)
@@ -513,8 +494,8 @@ void cam_update_blend_angles(void)
     D_L00_0025BE10_1.f6D4 = 0.05f;
     D_L00_0025BE10_1.f6D8 = 0.3f;
 
-    surface_distance = fast_vec_dist(&g_hero_position, D_L00_001BF220_2);
-    closeness = 1.3f - (surface_distance - g_hero_position.f1E4);
+    surface_distance = fast_vec_dist(((HeroBlock *)&g_hero.motion), D_L00_001BF220_2);
+    closeness = 1.3f - (surface_distance - g_hero.capsule_radius);
     strength = closeness * 0.9615385f;
     pitch_angle = strength * (-70.0f * 0.017453294f);
     if (-30.0f * 0.017453294f < pitch_angle)
@@ -548,13 +529,13 @@ void cam_update_blend_angles(void)
 /* Clears the hero's saved values for the first slot and four more small records. */
 void hero_clear_slot_records(void)
 {
-    char *hero = g_hero_state_base;
+    Hero *hero = &g_hero;
     int i;
 
     char *entry;
 
-    *(int *)(hero + 0x1194) = 0;
-    *(int *)(hero + 0x1198) = 0;
+    hero->idle_look_pitch = 0;
+    hero->idle_look_yaw = 0;
     entry = hero;
     for (i = 3; i >= 0; i--) {
         *(int *)(entry + 0x11B4) = 0;
@@ -590,14 +571,14 @@ void hero_get_offset_vector(f32 *output) {
 
 /* returns indexed resident word 0x1220 when field 0x1244 equals two, otherwise zero */
 u32 hero_get_slot_object(s32 index) {
- NativeIndexedFieldsView *p=(NativeIndexedFieldsView *)((u8 *)&g_hero_state_byte_view+index*0x50);
+ NativeIndexedFieldsView *p=(NativeIndexedFieldsView *)((char *)&g_hero+index*0x50);
  if(p->field1244==2) return p->field1220;
  return 0;
 }
 
 /* returns indexed resident word 0x1248 when field 0x1244 equals two, otherwise minus one */
 s32 hero_slot_item_id(s32 index) {
- NativeIndexedFieldsView *p=(NativeIndexedFieldsView *)((u8 *)&g_hero_state_byte_view+index*0x50);
+ NativeIndexedFieldsView *p=(NativeIndexedFieldsView *)((char *)&g_hero+index*0x50);
  if(p->field1244==2) return p->field1248;
  return -1;
 }
@@ -628,11 +609,11 @@ s32 hero_is_slot_item_one_of_four(s32 index)
 /* tests the measured unsigned resident kind and mode alternatives */
 s32 hero_is_in_special_kind_or_mode(void)
 {
-    ResidentFlags2294 *root = (ResidentFlags2294 *)g_hero_state_byte_view;
+    Hero *root = &g_hero;
 
-    if (root->mode == 17 || root->mode == 18
-        || root->kind == 0x67 || root->kind == 0x7f
-        || root->kind == 0x73 || root->kind == 0x72) {
+    if (root->state.control_mode == HERO_MODE_SWIM || root->state.control_mode == HERO_MODE_WATER_SURFACE
+        || root->state.current == HERO_STATE_DROWN || root->state.current == HERO_STATE_DYING_UNDERWATER
+        || root->state.current == HERO_STATE_SWIM_HURT || root->state.current == HERO_STATE_WATER_SURFACE_HURT) {
         return 1;
     }
     return 0;
@@ -649,7 +630,7 @@ u32 hero_get_value_or_default(u8 *object,u32 value) {
 /* Returns a saved value from a ring of the last 32 float values, going back by the given number of steps. */
 float hero_get_recent_float(int count)
 {
-    char *hero = g_hero_state_base;
+    Hero *hero = &g_hero;
     char *ring;
     int back;
     int start;
@@ -658,10 +639,10 @@ float hero_get_recent_float(int count)
         back = 31;
     else
         back = count;
-    if (*(int *)(hero + 0x23C0) < back)
-        back = *(int *)(hero + 0x23C0);
-    start = *(int *)(hero + 0x23BC) - back;
-    ring = hero + 0x233C;
+    if (*(int *)((char *)(u8 *)hero + 0x23C0) < back)
+        back = *(int *)((char *)(u8 *)hero + 0x23C0);
+    start = *(int *)((char *)(u8 *)hero + 0x23BC) - back;
+    ring = &hero->yaw_history[1];
     return *(float *)(ring + ((start + 31) % 32) * 4);
 }
 

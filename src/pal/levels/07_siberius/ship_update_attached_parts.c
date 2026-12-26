@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/siberius_ship.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern void copy_matrix_rotation(void *,void *);
 extern void moby_init_child_from_parent(void *,void *);
@@ -24,7 +25,7 @@ typedef struct {u8 pad[0x108];u8 *children[2];f32 angles[2];} State;
 void ship_update_attached_parts_pal(Moby *moby)
 {
  f32 matrix[16],old_position[4],old_rotation[4],delta[4],rotation[4];
- u8 *vars=moby->pvars;
+ SiberiusShipVars *vars=moby->pvars;
  Moby *child;
  u8 *child_vars,*sound_slot;
  s32 i,sound_id,side_index;
@@ -40,7 +41,7 @@ void ship_update_attached_parts_pal(Moby *moby)
    child=CreateMoby(i?0x11e2:0x11e1);
    if(child) {
     moby_init_child_from_parent(child,moby);
-    child->flags|=0x120;
+    child->flags|=MOBY_HAS_BLOCKS | MOBY_OWN_MATRIX;
     created_vars=child->pvars;
     *(u8 **)(created_vars+8)=created_vars+0x20;
     *(u32 *)(created_vars+0x5c)|=2;
@@ -63,32 +64,32 @@ void ship_update_attached_parts_pal(Moby *moby)
    mat_combine_and_store(child_vars+0x20,delta,old_rotation,child->rot);
   }
  }
- attachment=*(u8 **)(vars+0x16c0);
+ attachment=vars->attachment;
  if(attachment==0) {
   attachment=CreateMoby(0xd3b);
   if(attachment) {
    moby_init_child_from_parent(attachment,moby);
-   attachment->scale=*(f32 *)(attachment->pclass+0x24)*1.1f;
-   attachment->flags=(attachment->flags&0xffdf)|0x102;
-   *(u8 **)(vars+0x16c0)=attachment;
+   attachment->scale=attachment->pclass->scale*1.1f;
+   attachment->flags=(attachment->flags&~MOBY_HAS_BLOCKS)|MOBY_NO_UPDATE | MOBY_OWN_MATRIX;
+   vars->attachment=attachment;
   }
  } else if((attachment->flags^1)&1) {
-  if(*(f32 *)(vars+0x16c8)!=0.0f) {
-   ApproachValue(vars+0x16c4,*(f32 *)(vars+0x16c8),0.040000003f);
-   if(*(f32 *)(vars+0x16c4)>=*(f32 *)(vars+0x16c8)) {
-    sound_id=*(s32 *)(vars+0x16cc);
+  if(vars->unk_16C8!=0.0f) {
+   ApproachValue(&vars->unk_16C4,vars->unk_16C8,0.040000003f);
+   if(vars->unk_16C4>=vars->unk_16C8) {
+    sound_id=vars->sound_id;
     if(sound_id!=-1) {
      sound_slot=g_sound_state+sound_id*0x70;
      if(*(u8 **)(sound_slot+0x88)==moby && sound_slot[0x74]) snd_stop_voice(sound_id);
     }
-    *(s32 *)(vars+0x16cc)=-1;
+    vars->sound_id=-1;
     attachment->in_view=0;
-    attachment->flags|=1;
+    attachment->flags|=MOBY_HIDDEN;
    }
   }
   side_index=moby->oclass!=0x11d9;
   qcopy(attachment->position,&g_ship_attach_offsets_right[side_index]);
-  attachment->position[2]+=*(f32 *)(vars+0x16c4);
+  attachment->position[2]+=vars->unk_16C4;
   transform_vector(attachment->position,attachment->position,matrix);
   *(TI128 *)old_position=0;
   old_position[2]=1.5707964f;

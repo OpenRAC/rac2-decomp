@@ -2,6 +2,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct FadingEffectVars {
+    /* 0x00 */ u8 pad_00[0x36];
+    /* 0x36 */ s16 unk_36;
+} FadingEffectVars;
+
 extern char g_barrel_entry_groups[];
 extern void level_init_pending_slot(u8 *, char *);
 extern void level_append_record_to_table(char *, s32, s32, float);
@@ -14,7 +20,7 @@ extern void DeleteMoby(void *);
 /* Runs a short effect that starts up, lingers, then fades out and removes itself. */
 void fading_effect_update(Moby *obj)
 {
-    u8 *p = obj->pvars;
+    FadingEffectVars *p = obj->pvars;
     char *tbl;
     s32 n;
     s32 index;
@@ -22,18 +28,18 @@ void fading_effect_update(Moby *obj)
 
     switch (obj->state) {
     case 0:
-        index = *(s16 *)(p + 0x36);
+        index = p->unk_36;
         n = 0x150;
         tbl = g_barrel_entry_groups;
         level_init_pending_slot(obj, &tbl[index * n]);
-        level_append_record_to_table(&tbl[*(s16 *)(p + 0x36) * n], 0x28, 2, 0.0f);
-        level_append_record_to_table(&tbl[*(s16 *)(p + 0x36) * n], 0x14, 4, 0.0f);
-        level_append_record_to_table(&tbl[*(s16 *)(p + 0x36) * n], 0xA, 6, 0.0f);
+        level_append_record_to_table(&tbl[p->unk_36 * n], 0x28, 2, 0.0f);
+        level_append_record_to_table(&tbl[p->unk_36 * n], 0x14, 4, 0.0f);
+        level_append_record_to_table(&tbl[p->unk_36 * n], 0xA, 6, 0.0f);
         moby_set_state(obj, 1, -1);
         break;
     case 1:
         k = 0x150;
-        tbl = &g_barrel_entry_groups[*(s16 *)(p + 0x36) * k];
+        tbl = &g_barrel_entry_groups[p->unk_36 * k];
         moby_update_transform_history_followers(tbl, 0);
         n = cam_moby_update(obj);
         if (n != 0) {
@@ -43,7 +49,7 @@ void fading_effect_update(Moby *obj)
         break;
     case 2:
         cam_moby_update(obj);
-        tbl = &g_barrel_entry_groups[*(s16 *)(p + 0x36) * 0x150];
+        tbl = &g_barrel_entry_groups[p->unk_36 * 0x150];
         level_release_slot_list(tbl);
         if (obj->alpha < 2) {
             DeleteMoby(obj);

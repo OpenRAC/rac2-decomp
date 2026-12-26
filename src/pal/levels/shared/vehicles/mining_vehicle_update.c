@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L08_00423EA0, the PAL copy of func_L08_0041EBF8: the same hover-vehicle update, where
    the per-frame float steps and timers are scaled for 50 Hz. D_L08_001B1B64 is read as a word here,
@@ -97,33 +98,6 @@ struct VehicleVars {
     float trail[4];           /* 0x1c0 */
 };
 
-typedef struct {
-    u8 pad00[0x80];
-    float position[4];
-    float rotation[4];
-    u8 padA0[0x2d0 - 0xa0];
-    float camera_position[4];
-    u8 pad2E0[0x33c - 0x2e0];
-    u8 *attachment;
-    s32 available;
-    u8 pad344[0x1830 - 0x344];
-    VehicleMoby *vehicle;
-    u8 pad1834[8];
-    float health;
-    float max_health;
-    u8 pad1844[4];
-    s32 health_bar;
-    u8 pad184C[0x2290 - 0x184c];
-    VehicleMoby *moby;
-    s32 animation_state;
-    u8 pad2298[4];
-    s32 movement_state;
-    u8 pad22A0[0x22b5 - 0x22a0];
-    u8 vehicle_control;
-    u8 pad22B6[0x24cc - 0x22b6];
-    s32 health_available;
-} VehiclePlayerState;
-extern VehiclePlayerState g_hero_state_vector_view;
 extern s32 g_cutscene_l08_active_flag;
 extern float g_mining_vehicle_class_scale __attribute__((sda));
 extern s32 g_mining_hit_cooldown __attribute__((sda));
@@ -302,7 +276,7 @@ void mining_vehicle_update_pal(VehicleMoby *moby)
      * are reused below as the probe point, its offset and the contact normal. */
     float forward[4], thrust[4], next_pos[4], basis[4][4], angles[4], scratch[16];
 
-    if (g_cutscene_l08_active_flag == 2 || g_hero_state_vector_view.animation_state == 97) {
+    if (g_cutscene_l08_active_flag == 2 || g_hero.state.current == HERO_STATE_CUTSCENE) {
         moby->drawn = 0;
         moby->mode_bits |= 1;
         return;
@@ -325,7 +299,7 @@ void mining_vehicle_update_pal(VehicleMoby *moby)
                 vars->flash_rgb[2] = 0xd2;
                 gfx_start_color_fade_pal(moby, vars->flash);
                 vars->health -= *(float *)(hit + 0x2c);
-                g_hero_state_vector_view.health = vars->health;
+                g_hero.ship_hp = vars->health;
                 if (vars->health <= 0.0f)
                     moby->state = 5;
                 vars->last_hit = *(u8 **)(hit + 0x20);
@@ -338,10 +312,10 @@ void mining_vehicle_update_pal(VehicleMoby *moby)
     }
     gfx_update_color_fade_pal(moby, vars->flash);
     moby->f2c = *(float *)(moby->class_ptr + 0x24) * g_mining_vehicle_class_scale;
-    if (g_hero_state_vector_view.vehicle == moby && moby->state)
-        g_hero_state_vector_view.health_bar = (s32)(g_hero_state_vector_view.health / g_hero_state_vector_view.max_health * 200.0f);
+    if (g_hero.ship_moby == moby && moby->state)
+        g_hero.ship_hp_percent = (s32)(g_hero.ship_hp / g_hero.ship_hp_max * 200.0f);
     else
-        g_hero_state_vector_view.health_bar = 200;
+        g_hero.ship_hp_percent = 200;
     fresh = 0;
     if (vars->sound != -1)
         moby_set_group_flags(vars->sound, -1, -1, 1);
@@ -360,17 +334,17 @@ void mining_vehicle_update_pal(VehicleMoby *moby)
         qzero(vars->vel);
         switch (g_current_map_index) {
         case 8:
-            g_hero_state_vector_view.max_health = g_mining_vehicle_max_health_b;
+            g_hero.ship_hp_max = g_mining_vehicle_max_health_b;
             break;
         case 19:
-            g_hero_state_vector_view.max_health = g_mining_vehicle_max_health_c;
+            g_hero.ship_hp_max = g_mining_vehicle_max_health_c;
             break;
         default:
-            g_hero_state_vector_view.max_health = g_mining_vehicle_max_health_a;
+            g_hero.ship_hp_max = g_mining_vehicle_max_health_a;
             break;
         }
-        vars->health = g_hero_state_vector_view.max_health;
-        g_hero_state_vector_view.health = vars->health;
+        vars->health = g_hero.ship_hp_max;
+        g_hero.ship_hp = vars->health;
         vars->f74 = 0;
         moby->state = 1;
         vars->fx1a4 = -1;
@@ -379,35 +353,35 @@ void mining_vehicle_update_pal(VehicleMoby *moby)
         vars->fx1b0 = 0;
         break;
     case 1:
-        if (g_hero_state_vector_view.animation_state != 28 && g_hero_state_vector_view.animation_state != 22 &&
-            g_hero_state_vector_view.animation_state != 57 && g_hero_state_vector_view.animation_state != 111 &&
-            g_hero_state_vector_view.movement_state != 2 && g_hero_state_vector_view.movement_state != 4 &&
-            g_hero_state_vector_view.movement_state != 3 && g_hero_state_vector_view.movement_state < 13 &&
-            g_hero_state_vector_view.movement_state != 7 && g_hero_state_vector_view.movement_state != 10 &&
-            g_hero_state_vector_view.movement_state != 16 && g_hero_state_vector_view.movement_state != 5 &&
-            g_hero_state_vector_view.animation_state != 98 && g_hero_state_vector_view.health_available > 0 &&
-            g_cutscene_l08_active_flag == 0 && g_hero_state_vector_view.available &&
-            (!g_hero_state_vector_view.attachment || (*(s16 *)(g_hero_state_vector_view.attachment + 0xaa) != 0x13e &&
-                                    *(s16 *)(g_hero_state_vector_view.attachment + 0xaa) != 0x46f)) &&
-            func_002A0558(moby, g_hero_state_vector_view.moby) < g_mining_vehicle_player_range &&
-            g_hero_state_vector_view.animation_state != 49) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.state.current != HERO_STATE_HURT &&
+            g_hero.state.current != HERO_STATE_DYING && g_hero.state.current != HERO_STATE_STAND_STILL &&
+            g_hero.state.control_mode != HERO_MODE_FALL && g_hero.state.control_mode != HERO_MODE_JUMP &&
+            g_hero.state.control_mode != HERO_MODE_LEDGE && g_hero.state.control_mode < 13 &&
+            g_hero.state.control_mode != HERO_MODE_HURT && g_hero.state.control_mode != HERO_MODE_PUSHBACK &&
+            g_hero.state.control_mode != HERO_MODE_SLIDE && g_hero.state.control_mode != HERO_MODE_GLIDE &&
+            g_hero.state.current != HERO_STATE_APPROACH_TARGET_POSE && g_hero.health.hp > 0 &&
+            g_cutscene_l08_active_flag == 0 && g_hero.grounded_frames &&
+            (!g_hero.ground_moby || (*(s16 *)(((u8 *)g_hero.ground_moby) + 0xaa) != 0x13e &&
+                                    *(s16 *)(((u8 *)g_hero.ground_moby) + 0xaa) != 0x46f)) &&
+            func_002A0558(moby, g_hero.moby) < g_mining_vehicle_player_range &&
+            g_hero.state.current != HERO_STATE_RIDE) {
             s32 ready = TryClaimNotice(7, 0x12ea, 1) != 0;
             if ((g_pad_state[0x69] & 16) && ready) {
                 vars->f190 = 0;
                 fresh = 1;
                 level_set_game_state_pair_pal(0, ref_L08_0041EBF8_00, 1);
                 script_queue_keyed_request(vars->f194, vars->f19c);
-                hero_l08_set_move_state_pal(49, 0);
+                hero_l08_set_move_state_pal(HERO_STATE_RIDE, 0);
                 set_hero_animation_pal(g_mining_vehicle_hero_animation, 0, 15.0f);
-                qcopy(g_hero_state_vector_view.rotation, moby->rot);
-                qcopy(g_hero_state_vector_view.position, moby->pos);
-                g_hero_state_vector_view.vehicle = moby;
+                qcopy((g_hero.motion.rot), moby->rot);
+                qcopy((&g_hero.motion), moby->pos);
+                g_hero.ship_moby = moby;
                 moby->state = 3;
                 if (vars->fx1b4 != -1 && EFFECT_LIVE(vars->fx1b4))
                     snd_stop_voice(vars->fx1b4);
                 vars->fx1b4 = -1;
-                g_hero_state_vector_view.moby->f9c = -1;
-                g_hero_state_vector_view.vehicle_control = 1;
+                (((VehicleMoby *)g_hero.moby))->f9c = -1;
+                g_hero.hide_hero = 1;
             }
         }
         if (!EFFECT_LIVE(vars->fx1b4))
@@ -418,7 +392,7 @@ void mining_vehicle_update_pal(VehicleMoby *moby)
         FastDecTimer(&vars->timer7c);
         input_strafe = input_brake = input_pitch = input_throttle = input_turn = 0.0f;
         if (moby->state == 3) {
-            g_hero_state_vector_view.vehicle_control = 1;
+            g_hero.hide_hero = 1;
             if (g_pad_state[0x68] & 0x80) {
                 if ((moby->seq_a < 1 || moby->seq_a > 3) && moby->seq_b != 1 && moby->seq_b != 2 &&
                     moby->seq_b != 3) {
@@ -603,10 +577,10 @@ void mining_vehicle_update_pal(VehicleMoby *moby)
             collision = coll_process_triangles(basis[0], g_mining_vehicle_collision_radius);
             if (!collision) {
                 if (g_current_map_index == 19) {
-                    s32 saved = g_hero_state_vector_view.moby->coll_data;
-                    g_hero_state_vector_view.moby->coll_data = 0;
+                    s32 saved = (((VehicleMoby *)g_hero.moby))->coll_data;
+                    (((VehicleMoby *)g_hero.moby))->coll_data = 0;
                     collision = coll_test_point(basis[0], 0, moby, g_mining_vehicle_collision_radius);
-                    g_hero_state_vector_view.moby->coll_data = saved;
+                    (((VehicleMoby *)g_hero.moby))->coll_data = saved;
                 } else {
                     collision = coll_test_point(basis[0], 2, moby, g_mining_vehicle_collision_radius);
                 }
@@ -615,7 +589,7 @@ void mining_vehicle_update_pal(VehicleMoby *moby)
             if (collision) {
                 if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 11)
                     moby->state = 5;
-                if (g_collision_l08_result.moby != g_hero_state_vector_view.moby) {
+                if (g_collision_l08_result.moby != g_hero.moby) {
                     float give = 1.0f;
                     if (grounded) {
                         g_collision_l08_result.point[0] -= basis[0][0];
@@ -708,7 +682,7 @@ void mining_vehicle_update_pal(VehicleMoby *moby)
             moby_transform_joint_to_world(moby, 1, scratch);
             coll_process_hit(scratch, 0, moby, basis[2], g_mining_vehicle_hit_radius_b);
         }
-        if (!fresh && g_hero_state_vector_view.vehicle == moby && (g_pad_state[0x69] & 16)) {
+        if (!fresh && g_hero.ship_moby == moby && (g_pad_state[0x69] & 16)) {
             vehicle_end_ride_pal(moby);
             moby->state = 1;
             if (!EFFECT_LIVE(vars->fx1b4))
@@ -795,10 +769,10 @@ void mining_vehicle_update_pal(VehicleMoby *moby)
         if (forward[2] < 0.0f)
             forward[2] = 0.0f;
         forward[2] += 1.5f;
-        FastVecAdd(g_hero_state_vector_view.position, forward, moby->pos);
-        qcopy(g_hero_state_vector_view.camera_position, g_hero_state_vector_view.position);
-        g_hero_state_vector_view.camera_position[2] = moby->pos[2];
-        qcopy(g_hero_state_vector_view.rotation, moby->rot);
+        FastVecAdd((&g_hero.motion), forward, moby->pos);
+        qcopy((g_hero.ground_point), (&g_hero.motion));
+        g_hero.ground_point[2] = moby->pos[2];
+        qcopy((g_hero.motion.rot), moby->rot);
     }
     moby->coll_data = *(s32 *)(moby->class_ptr + 0x10);
     if (moby->drawn && fast_vec_dist(moby->pos, g_hero_position_vec) < 64.0f) {

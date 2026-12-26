@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* The moby fields this unit reads. */
 typedef struct Moby {
@@ -21,17 +22,11 @@ typedef struct {
     float point[4];             /* 0x20 */
 } Collision;
 
-/* Prefix of the hero. */
-typedef struct {
-    char pad0000[0x2290];
-    Moby *moby;                 /* 0x2290 */
-} Hero;
 
 extern Moby *g_moby_list_head __attribute__((sda));   /* the first moby of the moby list */
 extern float g_nearest_search_range;                        /* the search range */
 extern char g_camera_eye_state[];                       /* the camera position */
 extern Collision g_collision_hit;
-extern Hero g_hero_state;
 
 extern int fast_bsphere_check(void *sphere, float);
 extern int CollLine(void *start, void *end, int, void *moby, int);
@@ -60,14 +55,14 @@ Moby *FindNearestEligibleTarget(Moby *self)
                 if (CollLine(g_camera_eye_state, moby->position, 6, moby, 0)) {
                     Moby *hit = g_collision_hit.moby;
 
-                    if (hit == 0 || (hit->oClass != 0xCB5 && g_hero_state.moby != hit))
+                    if (hit == 0 || (hit->oClass != 0xCB5 && g_hero.moby != hit))
                         accept = 0;
                     if (moby->oClass == 0x12EA &&
                         vec_distance_xy(g_collision_hit.point, moby->position) < 1.0f)
                         accept = 1;
                 }
                 if (accept) {
-                    float distance = fast_vec_dist(moby->position, g_hero_state.moby->position);
+                    float distance = fast_vec_dist(moby->position, g_hero.moby->position);
 
                     if (distance < nearest) {
                         nearest = distance;

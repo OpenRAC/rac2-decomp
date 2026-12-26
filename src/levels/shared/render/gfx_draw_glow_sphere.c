@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_L00_003C4B98 needs -fno-sched-interblock (config/cflags.txt): retail's inner-loop
    arms keep the index load common to both and the increments at the join. The basis pointer
@@ -13,7 +14,6 @@ extern float g_glow_sphere_inner_scale __attribute__((sda));
 extern float g_glow_sphere_outer_ratio __attribute__((sda));
 extern unsigned int g_glow_sphere_color __attribute__((sda));
 extern char g_camera_l00_position[];
-extern char g_hero_state_block[];
 extern float g_glow_sphere_points[][3];
 extern float g_glow_sphere_unit_points[][4];
 extern float g_glow_sphere_glint_uvs[][2];
@@ -77,7 +77,7 @@ void gfx_draw_glow_sphere(Moby *owner)
     basis = frame.basis;
     FastVecSub(frame.delta, g_camera_l00_position, frame.position);
     vec_scale_to_length(basis[0], frame.delta, 1.0f);
-    FastVecScale(frame.up, g_hero_state_block, -1.0f);
+    FastVecScale(frame.up, g_hero.gravity_dir, -1.0f);
     FastVecCross(basis[1], basis[0], frame.up);
     vec_scale_to_length(basis[1], basis[1], 1.0f);
     FastVecCross(basis[2], basis[1], basis[0]);

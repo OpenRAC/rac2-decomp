@@ -8,7 +8,7 @@ extern struct {
     int mode;
     char pad1248[0x104C];
     int planet;
-} D_00189E20;
+} g_hero;
 extern int g_pad_pressed_flags;
 extern int g_game_time[] __attribute__((sda));
 extern int g_thermanator_beam_colors[] __attribute__((sda));
@@ -83,7 +83,7 @@ void thermanator_update_us2(Target *moby)
     pos = vars->position;
     moby_transform_joint_to_world(moby, 0, pos);
     distance = game_get_override_value(4.5f);
-    if (g_hero_state.planet == 29) {
+    if (g_hero.planet == 29) {
         distance += 6.5f;
     }
     vars->hit = 0;
@@ -123,7 +123,7 @@ void thermanator_update_us2(Target *moby)
         moby->state = 2;
         break;
     case 2:
-        if ((g_pad_pressed_flags & g_hero_state.input) && vars->hit && vars->valid && !vars->disabled) {
+        if ((g_pad_pressed_flags & g_hero.input) && vars->hit && vars->valid && !vars->disabled) {
             stub_empty_10();
             moby->state = 3;
             if (!vars->reverse) {
@@ -140,7 +140,7 @@ void thermanator_update_us2(Target *moby)
         }
         break;
     case 3:
-        if (!(g_pad_pressed_flags & g_hero_state.input) || !vars->hit || !vars->valid || vars->disabled) {
+        if (!(g_pad_pressed_flags & g_hero.input) || !vars->hit || !vars->valid || vars->disabled) {
             stub_empty_11();
             moby->state = 2;
         } else if (fast_dec_word_timer(&vars->countdown)) {
@@ -167,7 +167,7 @@ void thermanator_update_us2(Target *moby)
         break;
     }
 
-    if (g_hero_state.mode == 3) {
+    if (g_hero.mode == 3) {
         moby->state = 4;
         vars->fade -= 0.02f;
     } else {

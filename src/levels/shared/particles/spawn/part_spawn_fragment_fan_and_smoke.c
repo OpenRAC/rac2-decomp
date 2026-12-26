@@ -27,7 +27,7 @@ typedef struct {
     f32 velocity[4]; /* velocity[3]: how much alpha it loses each frame */
 } Streak;
 
-extern HeroState g_hero_state;
+extern HeroState g_hero;
 
 extern float g_fragment_fan_angle __attribute__((sda)); /* degrees */
 extern float g_fragment_jitter_range __attribute__((sda));
@@ -63,7 +63,7 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
     matrix_mul_vec3(base, base, moby->rot_rows[0]);
     FastVecAdd(origin, moby->position, base);
     moby->unk_BC = 6;
-    math_apply_axis_rotation_to_quat(base, g_hero_state.aim, g_hero_state.aim_side, 0.3490659f /* 20 degrees */);
+    math_apply_axis_rotation_to_quat(base, g_hero.aim, g_hero.aim_side, 0.3490659f /* 20 degrees */);
     qcopy(direction, base);
     for (i = 0; i < STREAK_COUNT; i++) {
         Particle *particle;
@@ -89,17 +89,17 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
             *(s32 *)&particle->size = 0x307F7F7F; /* the colour of the other end (assumed) */
         }
         if (math_fabs(angle) > 0.00001f) {
-            math_build_axis_angle_quat(rotation, g_hero_state.aim, angle);
+            math_build_axis_angle_quat(rotation, g_hero.aim, angle);
             vec_rotate_by_quaternion(direction, base, rotation);
         }
     }
     angle = 0.0f;
-    math_apply_axis_rotation_to_quat(base, g_hero_state.aim, g_hero_state.aim_side,
+    math_apply_axis_rotation_to_quat(base, g_hero.aim, g_hero.aim_side,
                                      g_fragment_fan_angle * 0.017453294f);
     qcopy(direction, base);
     qzero_nc(hero_velocity);
-    if (g_hero_state.unk_340) {
-        FastVecScale(hero_velocity, g_hero_state.velocity, 1.7f);
+    if (g_hero.unk_340) {
+        FastVecScale(hero_velocity, g_hero.velocity, 1.7f);
     }
     for (i = 0; i < SMOKE_COUNT; i++) {
         unsigned int life;
@@ -121,7 +121,7 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
         part_spawn_cloud(position, velocity, life, g_fragment_cloud_alpha, g_fragment_cloud_color, spin_speed,
                          size, g_fragment_spawn_param_a, g_fragment_spawn_param_b, 0.0f, 0.0f);
         if (math_fabs(angle) > 0.00001f) {
-            math_build_axis_angle_quat(rotation, g_hero_state.aim, angle);
+            math_build_axis_angle_quat(rotation, g_hero.aim, angle);
             vec_rotate_by_quaternion(direction, base, rotation);
         }
     }

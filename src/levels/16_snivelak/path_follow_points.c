@@ -1,5 +1,126 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SnivelakPathFollowVars {
+    /* 0x00 */ u8 pad_00[0x294];
+    /* 0x294 */ s32 unk_294;
+    /* 0x298 */ u8 pad_298[0xC];
+    /* 0x2A4 */ s32 unk_2A4;
+    /* 0x2A8 */ u8 pad_2A8[0x4];
+    /* 0x2AC */ s32 unk_2AC;
+} SnivelakPathFollowVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SmallEnemyVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x2A];
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ f32 unk_58;
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ f32 unk_60;
+    /* 0x64 */ u8 pad_64[0x18];
+    /* 0x7C */ s32 unk_7C;
+    /* 0x80 */ f32 unk_80;
+    /* 0x84 */ u8 pad_84[0x4];
+    /* 0x88 */ s32 unk_88;
+    /* 0x8C */ u8 pad_8C[0xE4];
+    /* 0x170 */ f32 unk_170;
+    /* 0x174 */ f32 unk_174;
+    /* 0x178 */ u8 pad_178[0x4];
+    /* 0x17C */ f32 unk_17C;
+    /* 0x180 */ u8 pad_180[0x8];
+    /* 0x188 */ s32 unk_188;
+    /* 0x18C */ u8 pad_18C[0xA4];
+    /* 0x230 */ s32 unk_230;
+    /* 0x234 */ f32 unk_234;
+    /* 0x238 */ u8 pad_238[0x8];
+    /* 0x240 */ s32 unk_240;
+    /* 0x244 */ u8 pad_244[0x10C];
+    /* 0x350 */ s32 unk_350;
+    /* 0x354 */ s32 unk_354;
+    /* 0x358 */ f32 unk_358;
+} SmallEnemyVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct PositionPairVars {
+    /* 0x00 */ u8 pad_00[0x1F4];
+    /* 0x1F4 */ s32 unk_1F4;
+    /* 0x1F8 */ s32 unk_1F8;
+    /* 0x1FC */ u8 pad_1FC[0x24];
+    /* 0x220 */ s32 unk_220;
+    /* 0x224 */ s32 unk_224;
+} PositionPairVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SnivelakPathPickVars {
+    /* 0x00 */ u8 pad_00[0x170];
+    /* 0x170 */ s32 unk_170;
+    /* 0x174 */ u8 pad_174[0x8C];
+    /* 0x200 */ f32 point[4];
+    /* 0x210 */ u8 pad_210[0x3C];
+    /* 0x24C */ void *unk_24C;
+} SnivelakPathPickVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SnivelakMobyBobVars {
+    /* 0x00 */ u8 pad_00[0x264];
+    /* 0x264 */ f32 unk_264;
+} SnivelakMobyBobVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SnivelakAnimPlayVars {
+    /* 0x00 */ u8 pad_00[0x1F0];
+    /* 0x1F0 */ void *unk_1F0;
+    /* 0x1F4 */ u8 pad_1F4[0x78];
+    /* 0x26C */ s32 unk_26C;
+} SnivelakAnimPlayVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SnivelakBossIntroVars {
+    /* 0x00 */ u8 pad_00[0x190];
+    /* 0x190 */ s32 unk_190;
+    /* 0x194 */ u8 pad_194[0x4];
+    /* 0x198 */ s32 unk_198;
+    /* 0x19C */ u8 pad_19C[0x8];
+    /* 0x1A4 */ s32 request_key;
+    /* 0x1A8 */ u8 pad_1A8[0x4];
+    /* 0x1AC */ s32 request;
+    /* 0x1B0 */ s32 unk_1B0;
+    /* 0x1B4 */ s32 unk_1B4;
+    /* 0x1B8 */ s32 slot;
+    /* 0x1BC */ s32 unk_1BC;
+    /* 0x1C0 */ u8 pad_1C0[0x190];
+    /* 0x350 */ s32 unk_350;
+    /* 0x354 */ s32 unk_354;
+} SnivelakBossIntroVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct CleanUpVars {
+    /* 0x00 */ u8 pad_00[0x188];
+    /* 0x188 */ s32 unk_188;
+    /* 0x18C */ s32 unk_18C;
+    /* 0x190 */ s32 unk_190;
+    /* 0x194 */ u8 pad_194[0xC];
+    /* 0x1A0 */ s32 request_key;
+    /* 0x1A4 */ u8 pad_1A4[0x4C];
+    /* 0x1F0 */ s32 unk_1F0;
+    /* 0x1F4 */ u8 pad_1F4[0x44];
+    /* 0x238 */ s32 unk_238;
+    /* 0x23C */ s32 unk_23C;
+} CleanUpVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SnivelakDebrisPieceVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x28];
+    /* 0x34 */ f32 unk_34;
+} SnivelakDebrisPieceVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -99,21 +220,21 @@ s32 path_follow_points(Moby *moby)
 {
     float point[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
-    u8 *state = moby->pvars;
-    u8 *path = g_path_l16_table[*(s32 *)(state + 0x294)];
+    SnivelakPathFollowVars *state = moby->pvars;
+    u8 *path = g_path_l16_table[state->unk_294];
 
-    if (*(s32 *)(state + 0x2A4) >= *(s32 *)path)
+    if (state->unk_2A4 >= *(s32 *)path)
         return 1;
-    qcopy(point, path + 16 + *(s32 *)(state + 0x2A4) * 16);
+    qcopy(point, path + 16 + state->unk_2A4 * 16);
     FastVecSub(step, point, moby->position);
     vec_scale_to_length(step, step, 0.20000002f);
     hero_set_control_motion_and_step(moby, step);
-    if (*(s32 *)(state + 0x2AC) != 0) {
+    if (state->unk_2AC != 0) {
         if (fast_vec_dist(moby->position, point) < 0.5f)
-            (*(s32 *)(state + 0x2A4))++;
+            (state->unk_2A4)++;
     } else {
         if (vec_distance_xy(moby->position, point) < 0.5f)
-            (*(s32 *)(state + 0x2A4))++;
+            (state->unk_2A4)++;
     }
     return 0;
 }
@@ -146,44 +267,44 @@ extern float g_camera_l16_position[];
 /* Updates a small enemy part each frame: sets it up on the first frame and wakes the group when hurt. */
 void small_enemy_part_update(Moby *moby)
 {
-    u8 *state;
+    SmallEnemyVars *state;
 
     state = moby->pvars;
     if (moby->state == 0) {
-        *(s32 *)(state + 0x54) = 0;
-        *(s32 *)(state + 0x7C) = 0;
-        state[0x150] = 5;
-        *(s32 *)(state + 0x188) = 3;
-        *(float *)(state + 0x17C) = 0.15f;
-        *(float *)(state + 0x50) = 1.868f;
-        *(float *)(state + 0x170) = 0.5f;
-        *(float *)(state + 0x174) = 0.5f;
-        *(float *)(state + 0x58) = 0.5f;
-        *(float *)(state + 0x5C) = 0.5f;
-        *(float *)(state + 0x60) = 3.141593f;
-        *(float *)(state + 0x80) = 0.52359885f;
+        state->unk_54 = 0;
+        state->unk_7C = 0;
+        ((u8 *)state)[0x150] = 5;
+        state->unk_188 = 3;
+        state->unk_17C = 0.15f;
+        state->unk_50 = 1.868f;
+        state->unk_170 = 0.5f;
+        state->unk_174 = 0.5f;
+        state->unk_58 = 0.5f;
+        state->unk_5C = 0.5f;
+        state->unk_60 = 3.141593f;
+        state->unk_80 = 0.52359885f;
         moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.00043633237f, 0.034906592f);
-        *(s32 *)(state + 0x88) |= 2;
-        if (*(s16 *)(state + 0x24) == 0) {
-            *(s16 *)(state + 0x24) = 1;
-            *(float *)(state + 0x20) = 1.0f;
+        state->unk_88 |= 2;
+        if (state->unk_24 == 0) {
+            state->unk_24 = 1;
+            state->unk_20 = 1.0f;
         }
         moby_set_state(moby, 1, 0);
         if (moby->next_seq)
             anim_start_blended(moby, 0, 0, 0);
-        state[0x48] = FloatToInt(18.0f);
-        state[0x4A] = FloatToInt(16.0f);
-        *(float *)(state + 0x358) = moby->position[2];
+        ((u8 *)state)[0x48] = FloatToInt(18.0f);
+        ((u8 *)state)[0x4A] = FloatToInt(16.0f);
+        state->unk_358 = moby->position[2];
     }
     if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position) < 32.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 30;
     }
-    if (moby_apply_damage_to_object(moby, state + 0x140, 0))
+    if (moby_apply_damage_to_object(moby, (u8 *)state + 0x140, 0))
         group_wake_members(moby);
-    *(s32 *)(state + 0x240) = weapon_select_aim_target(moby, *(s32 *)(state + 0x230), *(float *)(state + 0x234), 0.0f, 0, 0);
-    *(s32 *)(state + 0x354) = weapon_select_aim_target(moby, *(s32 *)(state + 0x350), 0.0f, 0.0f, 0, 0);
-    moby->position[2] = *(float *)(state + 0x358);
+    state->unk_240 = weapon_select_aim_target(moby, state->unk_230, state->unk_234, 0.0f, 0, 0);
+    state->unk_354 = weapon_select_aim_target(moby, state->unk_350, 0.0f, 0.0f, 0, 0);
+    moby->position[2] = state->unk_358;
 }
 
 /* func_L16_0040CF98 is defined in L16_00403900-g8.c. */
@@ -203,10 +324,10 @@ void group_wake_members(Moby *moby)
     u16 *group_ids;
     Moby *other;
 
-    if (moby->group == 0xFF)
+    if (moby->group == MOBY_NO_GROUP)
         return;
     group_ids = g_group_l16_id_lists[moby->group];
-    while (moby->group != 0xFF && moby->group <= g_group_id_limit[0] && group_ids != 0 &&
+    while (moby->group != MOBY_NO_GROUP && moby->group <= g_group_id_limit[0] && group_ids != 0 &&
            ((group_ids != 0 && (s16)group_ids[-1] >= 0) || group_ids == g_group_l16_id_lists[moby->group])) {
         other = g_moby_instance_table[0] + ((*group_ids & 0x7FFF) << 8);
         if (other == 0)
@@ -233,12 +354,12 @@ void group_wake_members(Moby *moby)
 /* Copies the position pair of the object once its second half is ready. */
 void snivelak_copy_position_pair_after_setup(Moby *moby)
 {
-    u8 *vars;
+    PositionPairVars *vars;
 
     vars = moby->pvars;
     snivelak_find_closest_path_point(moby, moby->position);
-    *(s32 *)(vars + 0x220) = *(s32 *)(vars + 0x1F4);
-    *(s32 *)(vars + 0x224) = *(s32 *)(vars + 0x1F8);
+    vars->unk_220 = vars->unk_1F4;
+    vars->unk_224 = vars->unk_1F8;
 }
 
 /* func_L16_00410CC0 is defined in L16_00410CC0.c. */
@@ -253,7 +374,7 @@ extern s32 math_random_int_below(s32);
 void path_pick_new_slot(Moby *moby)
 {
     u8 **base;
-    u8 *state;
+    SnivelakPathPickVars *state;
     u8 *table;
     u8 *slot;
     s32 target;
@@ -272,8 +393,8 @@ void path_pick_new_slot(Moby *moby)
     best = -1;
     state = moby->pvars;
     bestf = 1024.0f;
-    table = base[*(s32 *)(state + 0x170)];
-    target = turret_get_model_index(*(void **)(state + 0x24C));
+    table = base[state->unk_170];
+    target = turret_get_model_index(state->unk_24C);
     p = table + 0x10;
     do {
         f = vec_distance_xy(moby->position, p);
@@ -290,7 +411,7 @@ void path_pick_new_slot(Moby *moby)
     while (i < 8) {
         /* Never read: the invariant also computed after the loop is what makes gcse insert
            it on the loop's entry path, which keeps loop.c off this loop (phony). */
-        slot = state + 0x200;
+        slot = state->point;
         rem = (i + start) % 8;
         result = IsPointInCuboid(table + (rem * 16 + 0x10), target);
         if (result == 0) {
@@ -303,8 +424,8 @@ void path_pick_new_slot(Moby *moby)
         }
         i++;
     }
-    qcopy(state + 0x200, table + (found * 16 + 0x10));
-    snivelak_find_closest_path_point(moby, state + 0x200);
+    qcopy(state->point, table + (found * 16 + 0x10));
+    snivelak_find_closest_path_point(moby, state->point);
 }
 
 /* func_L16_00410FA8 is in L16_00410CC0.c. */
@@ -315,7 +436,7 @@ void path_pick_new_slot(Moby *moby)
 void moby_bob_along_sine_wave(Moby *moby)
 {
     u8 *moby2;
-    u8 *vars;
+    SnivelakMobyBobVars *vars;
     float wave;
     float period = 120.0f;
 
@@ -325,7 +446,7 @@ void moby_bob_along_sine_wave(Moby *moby)
     if (moby2[0x20] == 0xD || moby2[0x20] == 0xF || moby2[0x20] == 0xE || moby2[0x20] == 0x11)
         wave = 25.0f;
     wave = wave + FastSin((float)(g_frame_l16_counter % FloatToInt(120.0f)) / period * 6.2831855f - 3.1415927f);
-    math_step_value_toward_target(moby2 + 0x18, vars + 0x268, *(float *)(vars + 0x264) + wave,
+    math_step_value_toward_target(moby2 + 0x18, (u8 *)vars + 0x268, vars->unk_264 + wave,
                   0.0083333338f, 0.0027777778f, 0.16666667f);
     snivelak_emit_fire_burst(moby2);
 }
@@ -339,10 +460,10 @@ void moby_bob_along_sine_wave(Moby *moby)
 /* Plays an animation on the object, or on its child when the object is in the other mode. */
 void anim_play_on_self_or_child(Moby *moby, s32 animation, s32 duration, float frame)
 {
-    u8 *vars;
+    SnivelakAnimPlayVars *vars;
 
     vars = moby->pvars;
-    if (*(s32 *)(vars + 0x26C) == 0) {
+    if (vars->unk_26C == 0) {
         if (moby->next_seq != animation)
             anim_start_blended(moby, animation, (s32)frame, duration);
     } else {
@@ -352,9 +473,9 @@ void anim_play_on_self_or_child(Moby *moby, s32 animation, s32 duration, float f
             animation = 0x16;
     }
     if (animation < 0x11)
-        anim_start_blended(*(u8 **)(vars + 0x1F0), animation, (s32)frame, duration);
+        anim_start_blended(vars->unk_1F0, animation, (s32)frame, duration);
     else
-        anim_start_blended(*(u8 **)(vars + 0x1F0), 0, (s32)frame, duration);
+        anim_start_blended(vars->unk_1F0, 0, (s32)frame, duration);
 }
 
 /* func_L16_004117A8 is defined in L16_004117A8.c. */
@@ -391,24 +512,24 @@ extern void func_002A6170(void *);
 void RequestVoiceLine(Moby *moby, s32 idx)
 {
     L16VoiceState *voice = &g_music_state;
-    u8 *vars;
+    SnivelakBossIntroVars *vars;
 
     vars = moby->pvars;
     if (voice->active == 0) {
-        if (voice->key == -1 && idx != *(s32 *)(vars + 0x354)) {
+        if (voice->key == -1 && idx != vars->unk_354) {
             if (idx < 20) {
-                s32 line_key = *(s32 *)(vars + (idx << 2) + 0x280);
+                s32 line_key = *(s32 *)((u8 *)vars + (idx << 2) + 0x280);
                 voice->selection = 0;
                 voice->key = (line_key & 0x3FFF) + 0x7D0;
             } else {
-                s32 line_key = *(s32 *)(vars + ((idx - 20) << 2) + 0x2D0);
+                s32 line_key = *(s32 *)((u8 *)vars + ((idx - 20) << 2) + 0x2D0);
                 voice->selection = 0;
                 voice->key = (line_key & 0x3FFF) + 0x7D0;
             }
             func_002A6170(g_snivelak_anim_params);
-            *(u8 *)(vars + idx + 0x310) = 1;
-            *(s32 *)(vars + 0x350) = 0x384;
-            *(s32 *)(vars + 0x354) = idx;
+            *(u8 *)((u8 *)vars + idx + 0x310) = 1;
+            vars->unk_350 = 0x384;
+            vars->unk_354 = idx;
         }
     }
 }
@@ -418,7 +539,7 @@ void RequestVoiceLine(Moby *moby, s32 idx)
 /* Picks a voice line in a range that was not played yet, and resets the range when all were played. */
 void snd_play_unplayed_voice_line(Moby *moby, s32 start, s32 end)
 {
-    u8 *vars;
+    SnivelakBossIntroVars *vars;
     s32 span;
     s32 i;
     s32 pick;
@@ -429,7 +550,7 @@ void snd_play_unplayed_voice_line(Moby *moby, s32 start, s32 end)
     span = end - start + 1;
     pick = func_313EA0(span);
     for (i = 0; i < span; i++) {
-        u8 *played = vars + 0x310;
+        u8 *played = (u8 *)vars + 0x310;
 
         if (played[start + pick] == 0) {
             RequestVoiceLine(moby, start + pick);
@@ -438,7 +559,7 @@ void snd_play_unplayed_voice_line(Moby *moby, s32 start, s32 end)
         pick = (pick + 1) % span;
     }
     for (i = 0; i < span; i++)
-        vars[0x310 + start + i] = 0;
+        ((u8 *)vars)[0x310 + start + i] = 0;
     RequestVoiceLine(moby, start + pick);
 }
 
@@ -447,55 +568,54 @@ void snd_play_unplayed_voice_line(Moby *moby, s32 start, s32 end)
 /* Finishes the cutscene state of the boss, restores positions and goes to state 2. */
 void snivelak_finish_boss_intro_state(Moby *moby)
 {
-    u8 *vars;
+    SnivelakBossIntroVars *vars;
     s32 slot;
     u8 *table;
 
     vars = moby->pvars;
-    if (*(s32 *)(vars + 0x1BC) != 0) {
-        s32 h = *(s32 *)(vars + 0x1B0);
-        s32 m = *(s32 *)(vars + 0x1B4);
+    if (vars->unk_1BC != 0) {
+        s32 h = vars->unk_1B0;
+        s32 m = vars->unk_1B4;
 
-        *(s32 *)(vars + 0x1BC) = 0;
+        vars->unk_1BC = 0;
         part_start_record_effect_by_index(h, m);
-        slot = *(s32 *)(vars + 0x1B8) << 7;
+        slot = vars->slot << 7;
         table = g_beam_definition_table[0];
         qcopy(moby->position, table + 0x30 + slot);
         qcopy(moby->rot, table + 0x70 + slot);
-        script_queue_keyed_request(*(s32 *)(vars + 0x1A4), -1);
+        script_queue_keyed_request(vars->request_key, -1);
     } else {
-        script_queue_keyed_request(*(s32 *)(vars + 0x1A4), *(s32 *)(vars + 0x1AC));
+        script_queue_keyed_request(vars->request_key, vars->request);
     }
     g_snivelak_boss_state = 1;
     snivelak_clean_up_arena_mobys(moby);
     SetMobyAndGroupsEnabled(moby, 1);
-    moby_set_flag_bit(g_moby_instance_table[0] + (*(s32 *)(vars + 0x190) << 8), 1);
-    level_capture_checkpoint_state(g_beam_definition_table[0] + (*(s32 *)(vars + 0x198) << 7) + 0x30,
-                  g_beam_definition_table[0] + (*(s32 *)(vars + 0x198) << 7) + 0x70);
+    moby_set_flag_bit(g_moby_instance_table[0] + (vars->unk_190 << 8), 1);
+    level_capture_checkpoint_state(g_beam_definition_table[0] + (vars->unk_198 << 7) + 0x30,
+                  g_beam_definition_table[0] + (vars->unk_198 << 7) + 0x70);
     snd_play_unplayed_voice_line(moby, 0, 2);
     MemcardSave(0, -1);
     moby_set_state(moby, 2, 1);
 }
 
 /* Level teardown: releases the handles the level state holds. */
-extern char g_hero_position[];
 
 /* Cleans up the boss and its parts when the fight ends, then frees the object. */
 void snivelak_clean_up_boss_and_free(Moby *moby) {
-    char *vars = moby->pvars;
+    CleanUpVars *vars = moby->pvars;
 
     g_snivelak_boss_state = 2;
-    moby_spin_group_entities(g_moby_instance_table[0] + (*(s32 *)(vars + 0x190) << 8), 0.0f);
-    part_start_record_effect_by_index(*(s32 *)(vars + 0x188), *(s32 *)(vars + 0x18C));
-    level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
+    moby_spin_group_entities(g_moby_instance_table[0] + (vars->unk_190 << 8), 0.0f);
+    part_start_record_effect_by_index(vars->unk_188, vars->unk_18C);
+    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
     moby_mark_flag_and_append_to_list(0x11);
-    if (*(s32 *)(vars + 0x1F0) != 0)
-        DeleteMoby((void *)*(s32 *)(vars + 0x1F0));
-    if (*(s32 *)(vars + 0x238) != 0)
-        DeleteMoby((void *)*(s32 *)(vars + 0x238));
-    if (*(s32 *)(vars + 0x23C) != 0)
-        DeleteMoby((void *)*(s32 *)(vars + 0x23C));
-    script_queue_keyed_request(*(s32 *)(vars + 0x1A0), -1);
+    if (vars->unk_1F0 != 0)
+        DeleteMoby((void *)vars->unk_1F0);
+    if (vars->unk_238 != 0)
+        DeleteMoby((void *)vars->unk_238);
+    if (vars->unk_23C != 0)
+        DeleteMoby((void *)vars->unk_23C);
+    script_queue_keyed_request(vars->request_key, -1);
     MemcardSave(0, -1);
     DeleteMoby(moby);
 }
@@ -527,7 +647,7 @@ void debris_l16_piece_update(Moby *moby)
     float spin[12];
     float toward[4];
     float velocity[4];
-    u8 *state;
+    SnivelakDebrisPieceVars *state;
     u8 *basis;
     u8 *angles;
     s32 hit;
@@ -542,14 +662,14 @@ void debris_l16_piece_update(Moby *moby)
     switch (moby->state) {
     case 0:
         FastVecAdd(moby->position, moby->position, state);
-        if (fast_dec_word_timer(state + 0x30) && !moby->in_view)
+        if (fast_dec_word_timer((u8 *)state + 0x30) && !moby->in_view)
             DeleteMoby(moby);
         break;
     case 2:
         FastVecAdd(moby->position, moby->position, state);
         basis = moby->rot_rows;
-        *(float *)(state + 8) -= *(float *)(state + 0x34);
-        quaternion_to_rotation_basis(state + 0x20, spin);
+        state->unk_08 -= state->unk_34;
+        quaternion_to_rotation_basis((u8 *)state + 0x20, spin);
         multiply_matrix3x3(basis, spin, basis);
         hit = 0;
         if (moby_get_hit(moby, 0x10000, 0))

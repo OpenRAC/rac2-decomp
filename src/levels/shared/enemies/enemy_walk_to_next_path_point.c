@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/trooper.h"
 
 /* func_L09_003F7B28 (292 bytes; 09_dobbo, 12_todano, 20_yeedil). The direction word that
  * retail builds in $t0 (-1, or 1 when the frame's index is below its end) is the fifth integer
@@ -22,7 +23,7 @@ extern float math_approach_target_with_direction_mode(void *, void *, int, float
 /* Walks the enemy along its path to the next point and turns it to face along the way. */
 int enemy_walk_to_next_path_point(Moby *object, int index)
 {
-    char *frame = object->pvars;
+    TrooperVars *frame = object->pvars;
     int ret = 1;
     int dir = -1;
     int step;
@@ -30,14 +31,14 @@ int enemy_walk_to_next_path_point(Moby *object, int index)
     short idx;
     float dist;
 
-    if (*(short *)(frame + 0x1C8) < *(short *)(frame + 0x1CA))
+    if (frame->move.path_point < frame->move.path_goal)
         dir = ret;
-    next = func_L09_0033E8B0_2(object, index, object->position, *(short *)(frame + 0x1C8), dir,
-                              *(float *)(frame + 0x128));
+    next = func_L09_0033E8B0_2(object, index, object->position, frame->move.path_point, dir,
+                              frame->move.max_speed);
     idx = (short)next;
-    *(short *)(frame + 0x1C8) = next;
+    frame->move.path_point = next;
     if (idx != -1) {
-        if (idx != *(short *)(frame + 0x1CA))
+        if (idx != frame->move.path_goal)
             ret = 0;
     }
     step = idx + 1;
@@ -47,10 +48,10 @@ int enemy_walk_to_next_path_point(Moby *object, int index)
         dist = fast_arc_tan(rec[4] - object->position[0],
                              rec[5] - object->position[1]);
     } else {
-        dist = fast_arc_tan(*(float *)(frame + 0x1F0) - object->position[0],
-                             *(float *)(frame + 0x1F4) - object->position[1]);
+        dist = fast_arc_tan(frame->aim.position[0] - object->position[0],
+                             frame->aim.position[1] - object->position[1]);
     }
-    math_approach_target_with_direction_mode(&object->rot[2], frame + 0x1B4, 0, dist, *(float *)(frame + 0x114), *(float *)(frame + 0x118),
-                  *(float *)(frame + 0x11C));
+    math_approach_target_with_direction_mode(&object->rot[2], &frame->move.turn_velocity, 0, dist, frame->move.turn_accel, frame->move.turn_braking,
+                  frame->move.max_turn_speed);
     return ret;
 }

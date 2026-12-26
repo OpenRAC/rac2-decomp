@@ -1,4 +1,5 @@
 #include "structs/lightning_bolt.h"
+#include "structs/hero.h"
 #include "names.h"
 #include "vector_math.h"
 
@@ -6,7 +7,6 @@ typedef int Quad __attribute__((mode(TI)));
 
 #define HALF_TURN 3.14159274f
 
-extern char g_hero_target_point[];
 
 /* Takes the first free lightning bolt for an owner. It goes from the hero's target point to a target in travel_time
    frames, and its two ends bend in random ways. */
@@ -22,7 +22,7 @@ void part_claim_lightning_bolt(char *owner, void *target, int travel_time)
             continue;
         }
         piece->owner = owner;
-        *(Quad *)piece->start = *(Quad *)g_hero_target_point;
+        *(Quad *)piece->start = *(Quad *)g_hero.motion.body_center;
         *(Quad *)piece->target = *(Quad *)target;
         piece->start_angles[0] = math_random_float_range(-HALF_TURN, HALF_TURN);
         piece->start_angles[1] = math_random_float_range(-HALF_TURN, HALF_TURN);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_002EAB18: sets up a level after its archive is read: resets the engine
  * and class tables, decompresses the archive, uploads textures, registers the

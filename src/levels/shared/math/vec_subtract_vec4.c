@@ -1,17 +1,17 @@
 #include "include_asm.h"
 #include "names.h"
 
-struct RouteNode {
+typedef struct RouteNode {
     int path;
     unsigned char neighbors[4];
     unsigned char portals[4];
     unsigned short flags;
     unsigned char unused[18];
-};
+} RouteNode;
 extern char *g_route_polygons[];
 extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
-extern int path_find_route_node_containing_point(void *, struct RouteNode *, int, int *);
+extern int path_find_route_node_containing_point(void *, RouteNode *, int, int *);
 extern float moby_clamp_heading_to_gap(void *, void *, void *, float, float);
 
 
@@ -208,7 +208,7 @@ int moby_count_group_side_toward_target(void *object, float *target, int index) 
 /* func_L02_0032E508 is matched in its own unit, src/levels/shared/gameplay/movement/path_build_route_nodes.c (-g). */
 
 /* Finds a route through linked areas to the target and turns the heading toward the next gap. */
-int ComputeRegionRouteHeading(float *position, float *target, float *heading, struct RouteNode *nodes, int count, int *sourceNode, int *targetNode, float override, float margin) {
+int ComputeRegionRouteHeading(float *position, float *target, float *heading, RouteNode *nodes, int count, int *sourceNode, int *targetNode, float override, float margin) {
     unsigned char visited[256];
     int i, j, found, portal, step, routeDepth;
     int layer;
@@ -321,7 +321,7 @@ extern float vec_distance_xy(void *a, void *b);
    every other node whose position (+0x10) is within its radius (+0x1C) of the point. The
    position's address is a single-use giv, which loop.c never combines with the node's own
    address, so retail walks two pointers; walking them by hand lets them fold into one. */
-int path_find_route_node_containing_point(void *point, struct RouteNode *nodes, int count, int *index) {
+int path_find_route_node_containing_point(void *point, RouteNode *nodes, int count, int *index) {
     int i;
 
     if (*index != -1) {
@@ -446,6 +446,34 @@ int moby_aim_move_record_at_target(char *moby, char *target_position, float hori
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct LampControllerVars {
+    /* 0x00 */ u8 pad_00[0xC];
+    /* 0x0C */ s32 unk_0C;
+} LampControllerVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BlinkingLampVars {
+    /* 0x00 */ u8 pad_00[0x74];
+    /* 0x74 */ u16 timer;
+    /* 0x76 */ u8 pad_76[0x16];
+    /* 0x8C */ u32 unk_8C;
+} BlinkingLampVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyFinishVars {
+    /* 0x00 */ u8 pad_00[0xFC];
+    /* 0xFC */ void *child;
+} MobyFinishVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct NanotechCrateVars {
+    /* 0x00 */ u8 pad_00[0xFC];
+    /* 0xFC */ u32 child;
+    /* 0x100 */ u32 unk_100;
+} NanotechCrateVars;
 
 typedef union { TI128 q; float f[4]; } MotionVector;
 extern float moby_measure_step_angle(char *, TI128 *, char *);
@@ -631,15 +659,7 @@ void *enemy_spawn_record(void *origin, void *direction, void *config, void *flag
 
 /* func_L02_0038A008 is matched in its own unit, L02_0038A008.c. */
 
-/* Two fields of the resident record at 0x189E20; retail shares its base between them. */
-typedef struct {
-    unsigned char pad00[0x88];
-    float f88;
-    unsigned char pad8C[0x2294 - 0x8C];
-    int f2294;
-} View;
 
-extern View g_hero_state;
 /* sda: the bare load `lui $v1 ; lw $v1,%lo($v1)` retail has twice; a plain extern keeps the %hi
    in a saved register across the calls. */
 extern int g_current_map_index __attribute__((sda));
@@ -659,17 +679,17 @@ extern void lamp_draw_all_glows(void *arg0);
    whole group off (+0x31 cleared, bit 0 of +0x34 set) when the record test passes, then runs
    func_L02_0038C998 and queues func_L02_0038DA00; state 2 switches the group back on. */
 void lamp_controller_update(Moby *controller) {
-    unsigned char *vars = controller->pvars;
+    LampControllerVars *vars = controller->pvars;
 
     if (g_current_map_index == 13) {
-        if (89.0f < g_hero_state.f88 || g_hero_state.f2294 == 0x74) {
+        if (89.0f < g_hero.motion.pos[2] || g_hero.state.current == HERO_STATE_FATAL_FALL) {
             controller->update_dist = 0xFF;
             controller->flags = (controller->flags | 0x41) & 0xEFFF;
             controller->collision = 0;
             return;
         }
         controller->flags = (controller->flags & 0xFFBE) | 0x1000;
-        controller->collision = *(int *)(controller->pclass + 0x10);
+        controller->collision = controller->pclass->collision;
     }
     if (controller->flags & 2)
         return;
@@ -681,9 +701,9 @@ void lamp_controller_update(Moby *controller) {
         break;
     case 1:
         /* each walk has its own idPtr and entity: retail gives the two walks different registers */
-        if (*(int *)(vars + 0xC) != -1 && coll_point_inside_region(g_camera_l02_position, *(int *)(vars + 0xC)) != 0) {
+        if (vars->unk_0C != -1 && coll_point_inside_region(g_camera_l02_position, vars->unk_0C) != 0) {
             unsigned short *idPtr;
-            unsigned char *entity;
+            Moby *entity;
 
             idPtr = (unsigned short *)g_entity_group_lists[controller->group];
             while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
@@ -691,20 +711,20 @@ void lamp_controller_update(Moby *controller) {
                 entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
                 if (entity == 0)
                     break;
-                entity[0x31] = 0;
-                *(unsigned short *)(entity + 0x34) |= 1;
+                entity->in_view = 0;
+                entity->flags |= 1;
                 idPtr++;
             }
             moby_set_state(controller, 2, -1);
         }
         target_update_moving_on_path(controller);
-        if (g_current_map_index != 13 || !(89.0f < g_hero_state.f88))
+        if (g_current_map_index != 13 || !(89.0f < g_hero.motion.pos[2]))
             gfx_add_draw_callback_first(lamp_draw_all_glows, controller);
         break;
     case 2:
-        if (coll_point_inside_region(g_camera_l02_position, *(int *)(vars + 0xC)) == 0) {
+        if (coll_point_inside_region(g_camera_l02_position, vars->unk_0C) == 0) {
             unsigned short *idPtr;
-            unsigned char *entity;
+            Moby *entity;
 
             idPtr = (unsigned short *)g_entity_group_lists[controller->group];
             while (controller->group != 0xFF && controller->group <= g_group_max_index && idPtr != 0 &&
@@ -712,8 +732,8 @@ void lamp_controller_update(Moby *controller) {
                 entity = (unsigned char *)(g_moby_l02_pool + ((*idPtr & 0x7FFF) << 8));
                 if (entity == 0)
                     break;
-                entity[0x31] = 1;
-                *(unsigned short *)(entity + 0x34) &= 0xFFFE;
+                entity->in_view = 1;
+                entity->flags &= 0xFFFE;
                 idPtr++;
             }
             moby_set_state(controller, 1, -1);
@@ -733,16 +753,16 @@ extern int FastTweenColor(int a0, int a1, float f12);
 
 /* Toggle the lamp and hand the new state to the colour routine. */
 void blinking_lamp_update(Moby *moby) {
-    char *vars = moby->pvars;
+    BlinkingLampVars *vars = moby->pvars;
 
     if (moby->oclass != 0x9B0 /* moby class 2480 */)
         return;
-    if (FastDecTimer(vars + 0x74) != 0) {
-        *(unsigned short *)(vars + 0x74) = 0x32;
-        *(unsigned int *)(vars + 0x8C) = (*(unsigned int *)(vars + 0x8C) == 0);
+    if (FastDecTimer((char *)vars + 0x74) != 0) {
+        vars->timer = 0x32;
+        vars->unk_8C = (vars->unk_8C == 0);
     }
     moby->glow_color = FastTweenColor(moby->glow_color,
-        *(unsigned int *)(vars + 0x8C) != 0 ? 0x50787878 : 0x50141414, 0.15f);
+        vars->unk_8C != 0 ? 0x50787878 : 0x50141414, 0.15f);
 }
 
 
@@ -1091,22 +1111,22 @@ extern void moby_release_slots_retire(Moby *arg0);
 
 /* Puts the object into its final state and lets go of the child object it holds. */
 void moby_finish_release_child(Moby *moby) {
-    unsigned char *vars;
+    MobyFinishVars *vars;
     Moby *child;
 
     moby->state = 6;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby->collision = 0;
     vars = moby->pvars;
-    vars[0xC8] = 1;
-    vars[0xC9] = 0xFF;
-    child = *(unsigned char **)(vars + 0xFC);
+    ((unsigned char *)vars)[0xC8] = 1;
+    ((unsigned char *)vars)[0xC9] = 0xFF;
+    child = vars->child;
     if (child != 0) {
         if (child->oclass == 0x326 /* moby class 806 */) {
             moby_release_slots_retire(child);
-            *(unsigned char **)(vars + 0xFC) = 0;
+            vars->child = 0;
         } else {
-            *(unsigned char **)(vars + 0xFC) = 0;
+            vars->child = 0;
         }
     }
 }
@@ -1117,19 +1137,19 @@ extern u8 *moby_spawn_linked_child(void *, int);
 
 /* Sets up a crate object and attaches the child object for its class. */
 void nanotech_crate_init(Moby *moby) {
-    char *vars;
+    NanotechCrateVars *vars;
     short classId;
 
     moby->flags = (moby->flags & 0xFFBE) | 0x1000;
     vars = moby->pvars;
-    moby->collision = *(unsigned int *)((unsigned int)moby->pclass + 0x10);
+    moby->collision = *(unsigned int *)((unsigned int)((u8 *)moby->pclass) + 0x10);
     moby->state = 1;
-    *(unsigned int *)(vars + 0x100) = 0;
+    vars->unk_100 = 0;
     classId = moby->oclass;
     if (classId == MOBY_CLASS_NANOTECH_CRATE) {
-        *(unsigned int *)(vars + 0xFC) = moby_spawn_linked_child(moby, 0);
+        vars->child = moby_spawn_linked_child(moby, 0);
     } else if (classId == MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
-        *(unsigned int *)(vars + 0xFC) = moby_spawn_linked_child(moby, 1);
+        vars->child = moby_spawn_linked_child(moby, 1);
     }
     moby->unk_7F = 0;
 }

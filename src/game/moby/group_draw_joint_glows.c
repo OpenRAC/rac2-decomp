@@ -19,7 +19,7 @@ void group_draw_joint_glows(Moby *self)
     float matrix[16] __attribute__((aligned(16)));
     short *list;
     Moby *object;
-    if ((unsigned char)self->group == 255) {
+    if ((unsigned char)self->group == MOBY_NO_GROUP) {
         if ((unsigned char)self->in_view) {
             *(GroupEffectQuad *)offset = 0;
             offset[0] = 0.25f; offset[3] = 1.0f;
@@ -33,11 +33,11 @@ void group_draw_joint_glows(Moby *self)
         }
     } else {
         list = g_moby_group_lists[(unsigned char)self->group];
-        while ((unsigned char)self->group != 255 && (unsigned char)self->group <= g_moby_group_count && list && ((list && list[-1] >= 0) || list == g_moby_group_lists[(unsigned char)self->group])) {
+        while ((unsigned char)self->group != MOBY_NO_GROUP && (unsigned char)self->group <= g_moby_group_count && list && ((list && list[-1] >= 0) || list == g_moby_group_lists[(unsigned char)self->group])) {
             object = g_moby_pool_start + ((unsigned short)*list & 0x7FFF) * 256;
             if (!object) break;
-            if (object->state == 254) goto next;
-            if (object->state == 253) goto next;
+            if (object->state == MOBY_FREE) goto next;
+            if (object->state == MOBY_DELETED) goto next;
             if ((unsigned char)object->in_view && object->oclass == self->oclass) {
                 *(GroupEffectQuad *)offset = 0;
                 offset[0] = 0.25f; offset[3] = 1.0f;

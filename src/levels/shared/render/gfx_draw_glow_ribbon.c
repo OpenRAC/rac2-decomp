@@ -1,6 +1,28 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw11Vars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ u8 pad_20[0x4];
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ u8 pad_28[0x14];
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ u8 pad_40[0x40];
+    /* 0x80 */ s32 unk_80;
+    /* 0x84 */ f32 unk_84;
+    /* 0x88 */ u8 pad_88[0x14];
+    /* 0x9C */ s32 unk_9C;
+    /* 0xA0 */ u8 pad_A0[0xC];
+    /* 0xAC */ f32 width;
+    /* 0xB0 */ f32 unk_B0;
+    /* 0xB4 */ u8 pad_B4[0x18];
+    /* 0xCC */ f32 phase_width;
+    /* 0xD0 */ f32 unk_D0;
+} GfxDraw11Vars;
+
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) RibbonVector;
 typedef struct { RibbonVector vertices[4]; int colors[4]; float uv[8]; unsigned long long flags; unsigned long long texture, alpha, test; } RibbonQuad;
 extern void part_l03_init_effect_record(unsigned char *, int, int, int);
@@ -22,7 +44,7 @@ extern RibbonVector g_camera_pose_buffer;
 void gfx_draw_glow_ribbon(Moby *object, RibbonVector *points, int count,
                       int colorA, int colorB, int glowA, int glowB,
                       float innerA, float innerB, float outerA, float outerB, float extension) {
-    unsigned char *state = object->pvars;
+    GfxDraw11Vars *state = object->pvars;
     RibbonVector view;
     RibbonQuad outer, inner;
     RibbonVector direction, side, origin, offset;
@@ -32,19 +54,19 @@ void gfx_draw_glow_ribbon(Moby *object, RibbonVector *points, int count,
     int startColor, endColor, startGlow, endGlow;
     int i, j;
     float *uv;
-    part_l03_init_effect_record((unsigned char *)&inner, *(int *)(state + 0x9C), 1, colorA);
+    part_l03_init_effect_record((unsigned char *)&inner, state->unk_9C, 1, colorA);
     inner.flags = 0;
     for (uv = inner.uv, j = 3; j >= 0; j--, uv += 2)
-        *uv += *(float *)(state + 0x84);
-    part_l03_init_effect_record((unsigned char *)&outer, *(int *)(state + 0x80), 1, glowA);
+        *uv += state->unk_84;
+    part_l03_init_effect_record((unsigned char *)&outer, state->unk_80, 1, glowA);
     outer.flags = 0;
     qcopy(&origin, object->position);
     origin.z += 1.1f;
     if (object->state == 3) {
-        float phaseWidth = *(float *)(state + 0xCC);
-        phase = (phaseWidth + phaseWidth + 1.0f) * (1.0f - (float)*(int *)(state + 0x24) / (float)*(int *)(state + 0x1C)) - phaseWidth;
-        if (1.0f - phaseWidth < phase && (*(int *)(state + 0x3C) & 2)) {
-            vec_scale_to_length(&offset, &g_glow_ribbon_offset, *(float *)(state + 0xD0));
+        float phaseWidth = state->phase_width;
+        phase = (phaseWidth + phaseWidth + 1.0f) * (1.0f - (float)state->unk_24 / (float)state->unk_1C) - phaseWidth;
+        if (1.0f - phaseWidth < phase && (state->unk_3C & 2)) {
+            vec_scale_to_length(&offset, &g_glow_ribbon_offset, state->unk_D0);
             FastVecAdd(object->position, state, &offset);
         }
     }
@@ -55,23 +77,23 @@ void gfx_draw_glow_ribbon(Moby *object, RibbonVector *points, int count,
             FastVecSub(&offset, &origin, &points[i]);
             distance = FastVecLength(&offset) * 0.9090909f;
             delta = phase - distance;
-            if (math_fabs(delta) < *(float *)(state + 0xCC))
-                startBlend = 1.0f - math_fabs(delta) / *(float *)(state + 0xCC);
+            if (math_fabs(delta) < state->phase_width)
+                startBlend = 1.0f - math_fabs(delta) / state->phase_width;
             FastVecSub(&offset, &origin, &points[i + 1]);
             distance = FastVecLength(&offset) * 0.9090909f;
             delta = phase - distance;
-            if (math_fabs(delta) < *(float *)(state + 0xCC))
-                endBlend = 1.0f - math_fabs(delta) / *(float *)(state + 0xCC);
+            if (math_fabs(delta) < state->phase_width)
+                endBlend = 1.0f - math_fabs(delta) / state->phase_width;
         } else if (object->state == 2) {
             FastVecSub(&offset, &origin, &points[i]);
             distance = FastVecLength(&offset) * 0.9090909f;
-            if (distance < *(float *)(state + 0xCC))
-                startBlend = (1.0f - distance / *(float *)(state + 0xCC)) *
-                             (1.0f - (float)*(int *)(state + 0x24) / (float)*(int *)(state + 0x18));
+            if (distance < state->phase_width)
+                startBlend = (1.0f - distance / state->phase_width) *
+                             (1.0f - (float)state->unk_24 / (float)state->unk_18);
             FastVecSub(&offset, &origin, &points[i + 1]);
             distance = FastVecLength(&offset) * 0.9090909f;
-            if (distance < *(float *)(state + 0xCC))
-                endBlend = 1.0f - distance / *(float *)(state + 0xCC);
+            if (distance < state->phase_width)
+                endBlend = 1.0f - distance / state->phase_width;
         }
         width = 1.0f;
         startColor = FastTweenColor(startBlend, colorA, colorB);
@@ -82,12 +104,12 @@ void gfx_draw_glow_ribbon(Moby *object, RibbonVector *points, int count,
         endGlow = FastTweenColor(endBlend, glowA, glowB);
         endInner = math_lerp_float(innerA, innerB, endBlend);
         endOuter = math_lerp_float(outerA, outerB, endBlend);
-        if (*(int *)(state + 0x3C) & 4) {
+        if (state->unk_3C & 4) {
             float reach;
             FastVecSub(&direction, &points[i], &origin);
             reach = FastVecLength(&direction);
-            if (reach < *(float *)(state + 0xB0))
-                width = *(float *)(state + 0xAC) * (1.0f - reach / *(float *)(state + 0xB0)) + 1.0f;
+            if (reach < state->unk_B0)
+                width = state->width * (1.0f - reach / state->unk_B0) + 1.0f;
         }
         FastVecSub(&view, &points[i], &g_camera_pose_buffer);
         FastVecSub(&direction, &points[i + 1], &points[i]);

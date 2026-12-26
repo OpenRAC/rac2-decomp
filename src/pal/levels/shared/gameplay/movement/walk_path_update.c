@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern void ref_L22_003A4FF8_00(void);
 extern int math_get_float_bit(int, float);
@@ -11,10 +12,6 @@ typedef struct RecordView {
     float angle;
 } RecordView;
 
-typedef union F32Bits {
-    float f;
-    unsigned int u;
-} F32Bits;
 
 extern RecordView *g_ship_path_table[];
 
@@ -25,7 +22,6 @@ extern RecordView *g_ship_path_table[];
 
 /* func_L22_003A1ED8 is defined in L22_003A1ED8.c. */
 
-extern char g_hero_position[];
 
 typedef int Quad_2160 __attribute__((mode(TI)));
 typedef union Path_2160 { Quad_2160 q; float f[4]; int count; } Path_2160;
@@ -65,7 +61,7 @@ void WalkPathUpdate_pal(Moby *obj) {
     qcopy_nc(target, st->target);
     qcopy_nc(flat, st->target);
     arena_push_point_out(flat, 0.0f);
-    if (st->target == g_hero_position) hit = st->target_hit;
+    if (st->target == &g_hero.motion) hit = st->target_hit;
     else hit = WalkPathIsClear(obj, (Quad_2160 *)obj->position, (Quad_2160 *)st->target);
     if (!hit && st->state == 0) st->state = 1;
     active = 1;
@@ -75,7 +71,7 @@ void WalkPathUpdate_pal(Moby *obj) {
         }
     } else if (st->state == 4) {
         if (hit) { st->avoiding = 0; active = 0; }
-    } else if (st->target == g_hero_position && st->target_hit) {
+    } else if (st->target == ((char *)&g_hero + 0x80) && st->target_hit) {
         st->avoiding = 0; active = 0;
     } else if (!st->state && hit) {
         st->avoiding = 0; active = 0;
@@ -182,7 +178,6 @@ extern void arena_push_point_out(void *, float);
 
 extern int list_is_key_missing(int);
 
-extern char g_hero_position[];
 extern void func_002F3AB0(void *, void *, void *);
 extern float func_002F3C40(void *, void *);
 extern int func_0031FC88(int);
@@ -192,24 +187,9 @@ extern float func_002F39F0(float);
 extern void func_002F3BB0(void *, void *, void *);
 extern void func_0032A5F8(void *, void *, int);
 extern void func_002F3D60(void *, void *, float);
-struct PathIds {
-    char pad[0x2A0];
-    int ids[32];
-};
 
 
 
-typedef struct PathState {
-    char pad[0x2A0];
-    int ids[32];
-    char pad320[0x20];
-    int other_id;
-} PathState;
-typedef struct PathRec {
-    int count;
-    int pad[3];
-    Quadword pts[1];
-} PathRec;
 extern Quadword g_spawn_point;
 extern void pickup_reset_tables(char *);
 extern int math_random_int_below(int);
@@ -240,7 +220,6 @@ extern void func_0039CDC0(void *, void *, int, int, int);
 /* func_L22_003A4938 is defined in L22_0039D708-scan.c. */
 
 extern float g_planet_radius __attribute__((sda));
-extern char *g_hero_moby;
 extern void func_002F3AB0(void *, void *, void *);
 extern void func_002F3D60(void *, void *, float);
 extern void func_002F3AF0(void *, void *, float);

@@ -1,6 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DebrisVars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ s16 timer;
+    /* 0x1E */ s16 unk_1E;
+} DebrisVars;
+
 extern float IntToFloat(int);
 extern float FastAddRotations(float, float);
 extern int FastDecTimer(short *);
@@ -10,18 +19,18 @@ extern void DeleteMoby(void *);
 /* Shrinks, spins and fades the object over its life, then removes it. */
 void debris_update_shrinking_spinning(Moby *object)
 {
-    char *data = object->pvars;
+    DebrisVars *data = object->pvars;
     float step = 0.05235988646745682f;
-    float numerator = IntToFloat(*(int *)(data + 0x14) - *(short *)(data + 0x1C));
-    float denominator = IntToFloat(*(int *)(data + 0x14));
-    object->scale = numerator * *(float *)(data + 0x18) / denominator;
+    float numerator = IntToFloat(data->unk_14 - data->timer);
+    float denominator = IntToFloat(data->unk_14);
+    object->scale = numerator * data->unk_18 / denominator;
     object->rot[0] = FastAddRotations(object->rot[0], step);
     object->rot[1] = FastAddRotations(object->rot[1], step);
     object->rot[2] = FastAddRotations(object->rot[2], step);
-    if (FastDecTimer((short *)(data + 0x1C))) DeleteMoby(object);
+    if (FastDecTimer((short *)&data->timer)) DeleteMoby(object);
     else {
-        int half = *(int *)(data + 0x14) / 2;
-        if (*(short *)(data + 0x1C) < half)
-            object->alpha = (*(short *)(data + 0x1C) * *(short *)(data + 0x1E)) / half;
+        int half = data->unk_14 / 2;
+        if (data->timer < half)
+            object->alpha = (data->timer * data->unk_1E) / half;
     }
 }

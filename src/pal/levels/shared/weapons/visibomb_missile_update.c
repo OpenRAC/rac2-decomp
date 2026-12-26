@@ -1,9 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vector;
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; f32 f[0x980]; void *ptr[0x980]; } Hero;
 typedef struct TetherState TetherState;
 typedef struct {
     u8 pad00[0x10];
@@ -54,7 +54,8 @@ typedef struct {
 } CollisionResult;
 typedef struct { u8 pad00[0x70]; float power; u8 pad74[0x6C]; } LevelClass;
 extern u32 g_pad_state[];
-extern u8 g_hero_state[], g_sound_state[], g_item_slot_to_record[];
+extern u8 g_sound_state[];
+extern u8 g_item_slot_to_record[];
 extern int g_visibomb_phase_flag, g_cinematic_phase_flag, g_active_tether_object, g_hero_locked_flag;
 extern int g_visibomb_missile_active __attribute__((sda)), g_pad_device_idle_flag __attribute__((sda));
 extern float g_visibomb_pitch_scale __attribute__((sda)), g_visibomb_min_speed __attribute__((sda)), g_visibomb_max_speed __attribute__((sda));
@@ -96,15 +97,15 @@ void visibomb_missile_update_pal(Moby *actor) {
     g_visibomb_phase_flag = 1; g_visibomb_missile_active = 1;
     level_start_timed_object_once_pal(); g_cinematic_phase_flag = 1; ForceClaimNotice(6, 0, 1);
     timer = --state->timer;
-    if (timer < -82 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x16 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x39 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x6F ||
-        ((Hero *)g_hero_state)->i[0x229C / 4] == 2 || ((Hero *)g_hero_state)->i[0x229C / 4] == 4 || ((Hero *)g_hero_state)->i[0x229C / 4] == 3 || ((Hero *)g_hero_state)->i[0x229C / 4] > 12 ||
-        ((Hero *)g_hero_state)->i[0x229C / 4] == 7 || ((Hero *)g_hero_state)->i[0x229C / 4] == 10 || ((Hero *)g_hero_state)->i[0x229C / 4] == 16 || ((Hero *)g_hero_state)->i[0x229C / 4] == 5 ||
-        ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x62 || !((Hero *)g_hero_state)->i[0x340 / 4] ||
-        ((mount = ((Hero *)g_hero_state)->ptr[0x33C / 4]) && (mount->objectClass == 0x13E || mount->objectClass == 0x46F)) || g_pad_device_idle_flag) {
+    if (timer < -82 || g_hero.state.current == HERO_STATE_HURT || g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL ||
+        g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode > 12 ||
+        g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GLIDE ||
+        g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || !g_hero.grounded_frames ||
+        ((mount = (void *)g_hero.ground_moby) && (mount->objectClass == 0x13E || mount->objectClass == 0x46F)) || g_pad_device_idle_flag) {
         tether_release(actor, state); return;
     }
     if (timer < 0) {
-        if (g_active_tether_object) { tether_release(actor, state); ((Hero *)g_hero_state)->h[0x1E0 / 2] = 10; return; }
+        if (g_active_tether_object) { tether_release(actor, state); g_hero.move_lock_timer = 10; return; }
         if (state->attached) cam_follow_update_target_pal(state->attached, actor);
         level_restore_lighting(actor, 0); tether_attach_to_parent_pal(actor, state); return;
     }
@@ -116,7 +117,7 @@ void visibomb_missile_update_pal(Moby *actor) {
     snd_set_voice_pitch_bend(state->sound, FloatToInt((state->targetSpeed - (g_visibomb_min_speed * 0.020000001f) /
                       (g_visibomb_max_speed * 0.020000001f - g_visibomb_min_speed * 0.020000001f)) * g_visibomb_pitch_scale));
     if ((u32)(state->timer - 1) < 0x9BF) {
-        float stick_x = ((Hero *)g_hero_state)->f[0x1FB0 / 4], stick_y = ((Hero *)g_hero_state)->f[0x1FB4 / 4];
+        float stick_x = g_hero.stick_x, stick_y = g_hero.stick_y;
         state->inputX += (stick_x - state->inputX) * 0.120000005f;
         state->inputY += (stick_y - state->inputY) * 0.120000005f;
         if (g_hero_locked_flag) {
@@ -175,7 +176,7 @@ void visibomb_missile_update_pal(Moby *actor) {
     damage.kind = 3; damage.direction.f[3] = 5627.925f;
     damage.objectClass = actor->objectClass; damage.direction.f[2] = 1; damage.response = 2;
     ignore = actor;
-    if (state->timer > 0x99C) ignore = ((Hero *)g_hero_state)->ptr[0x2290 / 4];
+    if (state->timer > 0x99C) ignore = (void *)g_hero.moby;
     if (moby_find_accepting_table_object(&actor->position)) {
         actor->hit = 2;
         qcopy(&contact_edge, &g_cam_follow_matrix);
@@ -191,7 +192,7 @@ void visibomb_missile_update_pal(Moby *actor) {
         CollisionResult *col = &g_collision_result;
         Moby *hit = col->hit;
         if (hit) {
-            if (hit == ((Hero *)g_hero_state)->ptr[0x2290 / 4]) player_hit = 1;
+            if (hit == (void *)g_hero.moby) player_hit = 1;
             actor->hit = 2;
             qcopy(&actor->position, &col->position);
             FastVecSub(&contact_edge, &col->edgeStart, &col->edgeEnd);

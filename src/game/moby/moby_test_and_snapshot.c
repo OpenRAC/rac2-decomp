@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 /* The three resident copy helpers in this unit need the grouped `lq`/`sq`
    profile with its scheduler barrier (-frac2-qcopy -frac2-qcopy-barrier). */
@@ -47,7 +48,6 @@ void moby_restore_vectors(void)
     }
 }
 
-extern char g_hero_velocity[];
 extern void FastVecAdd(char *first, char *second, char *third);
 
 /* Copies the resident object's two vectors and asks the engine to rebuild its
@@ -59,7 +59,7 @@ void moby_save_vectors(void)
     if (object[2] == 0) {
         *(TI128 *)(object + 0xC0) = *(TI128 *)(object + 0x50);
         if (object[3] == 2)
-            FastVecAdd((char *)(object + 0xC0), g_hero_velocity, (char *)(object + 0xC0));
+            FastVecAdd((char *)(object + 0xC0), g_hero.motion.platform_carry, (char *)(object + 0xC0));
         *(TI128 *)(object + 0xD0) = *(TI128 *)(object + 0x60);
     }
 }
@@ -76,7 +76,6 @@ typedef struct {
     int count;
 } Marks;
 
-extern int g_hero_current_state;
 extern int g_reticle_screen_params[] __attribute__((sda));
 extern Marks g_hud_reticle_marks;
 extern void DrawTargetReticle(void);
@@ -91,7 +90,7 @@ void hud_draw_reticle_and_markers(void) {
     Mark *m;
     int i;
 
-    if (g_hero_current_state == 111) {
+    if (g_hero.state.current == HERO_STATE_STAND_STILL) {
         g_hud_reticle_marks.count = 0;
         return;
     }
@@ -117,7 +116,6 @@ void hud_draw_reticle_and_markers(void) {
 }
 
 extern char g_active_camera[];
-extern char g_camera_state_block[];
 extern unsigned char g_cheat_flags[] __attribute__((sda));
 extern void cam_update_scalar_transition(void);
 extern void cam_update_second_scalar_transition(void);
@@ -161,9 +159,9 @@ void cam_update_state(void) {
     }
     if (stub_empty_21()) {
         vectors = g_active_camera + 0x140;
-        qcopy(vectors, g_camera_state_block);
-        qcopy(vectors + 0x230, g_camera_state_block + 0x10);
-        FastVecCross(vectors + 0x240, vectors + 0x230, g_camera_state_block - 0x14B0);
+        qcopy(vectors, ((char *)&g_hero + 0x14D0));
+        qcopy(vectors + 0x230, ((char *)&g_hero + 0x14D0) + 0x10);
+        FastVecCross(vectors + 0x240, vectors + 0x230, ((char *)&g_hero + 0x14D0) - 0x14B0);
         vec_scale_to_length(vectors + 0x240, vectors + 0x240, 1.0f);
         FastVecCross(vectors + 0x250, vectors + 0x240, vectors + 0x230);
         vec_scale_to_length(vectors + 0x250, vectors + 0x250, 1.0f);

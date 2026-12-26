@@ -2,13 +2,13 @@
 /* func_PAL_L08_00428528, the PAL copy of func_L08_00423010: the same C, where lit 0.0008726647356525064f becomes 0.0010471977f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/sandfly.h"
 typedef struct { float unk_0, unk_4, unk_8, unk_C; } Quad;
 extern float vec_distance_xy(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern float FastCos(float);
 extern float FastSin(float);
-extern f32 g_hero_height_limit;
-extern char g_hero_position[];
 extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 extern void FastVecSub(void *, void *, void *);
 extern float fast_arc_tan(float, float);
@@ -23,13 +23,13 @@ extern float math_turn_angle_toward_target(void *, float, float, float, float, f
 int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, float turn_damp,
                      float accel, float friction, float max_speed, float rise, float stop) {
     float delta[4], point[4];
-    char *state = object->pvars;
+    SandflyVars *state = object->pvars;
     float heading, distance, acceleration, speed, limit, height, pitch;
     float scaled_distance;
     int result = 0;
-    heading=fast_arc_tan(*(float *)(state+0x160)-object->position[0],
-                          *(float *)(state+0x164)-object->position[1]);
-    FastVecSub(delta,state+0x160,object->position);
+    heading=fast_arc_tan(state->unk_160[0]-object->position[0],
+                          state->unk_160[1]-object->position[1]);
+    FastVecSub(delta,state->unk_160,object->position);
     distance = vec_length_xy(delta);
     distance -= stop;
     if (distance < 0)
@@ -39,7 +39,7 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     acceleration *= scaled_distance;
     if (acceleration > accel * 0.00040000002f)
         acceleration = accel * 0.00040000002f;
-    speed = *(float *)(state + 0x1C0);
+    speed = state->speed;
     speed += acceleration;
     if (distance < speed * 10.0f)
         speed -= friction * speed;
@@ -51,28 +51,28 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     else if (speed < -limit)
         speed = -limit;
     MobySpringTurn(object,heading,turn*6.981318e-06f,
-                  turn_accel*6.981318e-06f,turn_damp*0.0003490659f,state+0x1C4);
+                  turn_accel*6.981318e-06f,turn_damp*0.0003490659f,(char *)state+0x1C4);
     point[0]=FastCos(heading)*speed*10.0f;
     point[1]=FastSin(heading)*speed*10.0f;
     point[2]=0;
     FastVecAdd(point,point,object->position);
-    height=*(float *)(state+0x1D4);
+    height=state->height;
     if ((unsigned char)(s8)object->state == 8)
-        height = height > g_hero_height_limit ? height : g_hero_height_limit;
-    point[2]=coll_find_ground_height((Quad *)point,*(float *)(state+0x158)+3.0f,
-                              *(float *)(state+0x158)-10.0f,height,*(float *)(state+0x1D0));
-    if (vec_distance_xy(object->position,g_hero_position)<5.0f && point[2]>*(float *)(g_hero_position+8))
-        point[2]=*(float *)(g_hero_position+8);
+        height = height > g_hero.motion.pos[2] ? height : g_hero.motion.pos[2];
+    point[2]=coll_find_ground_height((Quad *)point,state->unk_150[2]+3.0f,
+                              state->unk_150[2]-10.0f,height,state->unk_1D0);
+    if (vec_distance_xy(object->position,g_hero.motion.pos)<5.0f && point[2]>g_hero.motion.pos[2])
+        point[2]=g_hero.motion.pos[2];
     point[2]+=rise;
     pitch=fast_arc_tan(vec_distance_xy(object->position,point),point[2]-object->position[2]);
-    vec_build_spherical_offset(state+0x170,speed,object->rot[2],pitch);
+    vec_build_spherical_offset(state->movement,speed,object->rot[2],pitch);
     object->position[2]+=0.4f;
-    result |= moby_move_and_collide(object,state+0x170,0,0.0f,0.75f,0.0f);
+    result |= moby_move_and_collide(object,state->movement,0,0.0f,0.75f,0.0f);
     object->position[2]-=0.4f;
-    object->rot[1]=math_turn_angle_toward_target(state+0x1C8,object->rot[1],pitch,
+    object->rot[1]=math_turn_angle_toward_target((char *)state+0x1C8,object->rot[1],pitch,
                                           0.0025132746f,0.0012566373f,0.0012566373f);
     if (result&7) MobySpringTurn(object,heading,turn*2.0943955e-05f,
-                                turn_accel*6.981318e-06f,turn_damp*0.0010471977f,state+0x1C4);
-    *(float *)(state+0x1C0)=speed;
+                                turn_accel*6.981318e-06f,turn_damp*0.0010471977f,(char *)state+0x1C4);
+    state->speed=speed;
     return result;
 }

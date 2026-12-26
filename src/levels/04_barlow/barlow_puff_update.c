@@ -25,7 +25,7 @@ void barlow_puff_update(Moby *obj)
         vec_random_direction(vel, 0.06666667f, 0.100000009f);
         vel[2] = math_fabs(vel[2]) * 1.5f;
         SpawnTintedEffects(obj, pos, 15, 1, vel, 0.5f, 3.0f, 0.75f, 1.25f, 0x50404040, 0);
-        obj->hit_slot = 0xFF;
+        obj->hit_slot = MOBY_NO_HIT;
         DeleteMoby(obj);
         DeleteMoby(obj);
     }

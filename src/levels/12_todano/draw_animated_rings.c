@@ -2,6 +2,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawAnimatedRingsVars {
+    /* 0x00 */ u8 pad_00[0x6C];
+    /* 0x6C */ f32 radius;
+    /* 0x70 */ f32 phase;
+} DrawAnimatedRingsVars;
+
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef union { u128 quad; float value[4]; } RingVector;
 typedef struct { RingVector vertex[4]; unsigned int color[4]; float uv[4][2]; u64 tag[4]; } RingPacket;
@@ -30,7 +37,7 @@ void DrawAnimatedRings(Moby *moby)
     RingPacket packets[3];
     RingMatrix ring_matrix, step_rotation;
     RingVector step_angles, start_point, end_point;
-    unsigned char *pvars = moby->pvars;
+    DrawAnimatedRingsVars *pvars = moby->pvars;
     float alpha, phase, radius, start_angle, end_angle, half_height;
     int i, j, copy;
     int color;
@@ -40,8 +47,8 @@ void DrawAnimatedRings(Moby *moby)
     qcopy(&ring_matrix.column[3], moby->position);
     ring_matrix.column[3].value[3] = 1.0f;
     euler_to_matrix(&step_rotation, &step_angles);
-    phase = *(float *)(pvars + 0x70) - (float)FloatToInt(*(float *)(pvars + 0x70));
-    alpha = (g_ring_blast_max_radius - *(float *)(pvars + 0x6c)) * 0.5f;
+    phase = pvars->phase - (float)FloatToInt(pvars->phase);
+    alpha = (g_ring_blast_max_radius - pvars->radius) * 0.5f;
     if (alpha > 1.0f) alpha = 1.0f;
     else if (alpha < 0.0f) alpha = 0.0f;
     for (i = 0; i < 3; i++) {
@@ -49,7 +56,7 @@ void DrawAnimatedRings(Moby *moby)
         packets[i].tag[2] = 0xff9000000260UL;
         packets[i].tag[0] = 5;
         packets[i].tag[3] = ((u64)g_ring_gs_state_a << 2) | ((u64)g_ring_gs_state_b << 6) | 0x8000000000UL;
-        radius = *(float *)(pvars + 0x6c) - (float)i * 0.05f;
+        radius = pvars->radius - (float)i * 0.05f;
         start_angle = (float)i * 0.17453295f;
         end_angle = FastAddRotations(start_angle, 0.52359885f);
         start_point.value[0] = FastCos(start_angle) * radius;

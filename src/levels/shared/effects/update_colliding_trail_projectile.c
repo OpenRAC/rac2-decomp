@@ -1,6 +1,20 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateCollidingTrailProjectileVars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ s32 timer;
+    /* 0x64 */ f32 unk_64;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x4];
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ s32 unk_74;
+    /* 0x78 */ s32 unk_78;
+    /* 0x7C */ s32 unk_7C;
+} UpdateCollidingTrailProjectileVars;
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -29,7 +43,6 @@ extern char g_weapon_l00_table[];
 extern CollisionResult g_collision_result;
 extern struct { Vec position; Vec unk; Vec normal; } g_hero_l00_position;
 extern Vec g_hero_l00_velocity;
-extern char *g_hero_moby __attribute__((nosda));
 extern float g_direction_step_scale __attribute__((sda));
 extern float g_default_vector;
 
@@ -80,13 +93,13 @@ void UpdateCollidingTrailProjectile(Moby *moby)
     Vec rotation;
     Vec reverse_velocity;
     char *lifetime;
-    char *vars;
+    UpdateCollidingTrailProjectileVars *vars;
     int i;
     u8 *particle;
 
     vars = moby->pvars;
     if (moby->state != 0) {
-        char *trail_point = vars + 0x10;
+        char *trail_point = (char *)vars + 0x10;
         vec_transform_or_copy(moby->position, moby->position);
         for (i = 3; i >= 0; i--) {
             vec_transform_or_copy(trail_point, trail_point);
@@ -96,7 +109,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
     switch (moby->state) {
     case 0:
         for (i = 0; i < 4; i++) {
-            qcopy(vars + 0x10 + i * 0x10, moby->position);
+            qcopy((char *)vars + 0x10 + i * 0x10, moby->position);
         }
         moby->state = 1;
     case 1:
@@ -106,23 +119,23 @@ void UpdateCollidingTrailProjectile(Moby *moby)
         HitInfo hit;
         float spark_velocity[4] __attribute__((aligned(16)));
         previous_position.q = *(Quad *)moby->position;
-        lifetime = vars + 0x60;
-        part_steer_effect_direction(*(int *)(vars + 0x78), vars, 0);
+        lifetime = &vars->timer;
+        part_steer_effect_direction(vars->unk_78, vars, 0);
         FastVecAdd(moby->position, moby->position, vars);
         vec_add_object_direction_scaled(moby->position, vars, g_direction_step_scale * 0.00027777778f);
         for (i = 3; i > 0; i--) {
-            lerp_vector(vars + 0x10 + i * 0x10, vars + 0x10 + i * 0x10, vars + i * 0x10, 0.2f);
+            lerp_vector((char *)vars + 0x10 + i * 0x10, (char *)vars + 0x10 + i * 0x10, (char *)vars + i * 0x10, 0.2f);
         }
-        *(Quad *)(vars + 0x10) = *(Quad *)moby->position;
-        *(float *)(vars + 0x64) = FastAddRotations(*(float *)(vars + 0x64), *(float *)(vars + 0x68));
+        *(Quad *)((char *)vars + 0x10) = *(Quad *)moby->position;
+        vars->unk_64 = FastAddRotations(vars->unk_64, vars->unk_68);
         vec_clear_128(&rotation);
-        rotation.f[1] = *(float *)(vars + 0x64) * 0.5f;
-        rotation.f[0] = *(float *)(vars + 0x64) * 0.25f;
-        rotation.f[2] = *(float *)(vars + 0x64) * 0.375f;
+        rotation.f[1] = vars->unk_64 * 0.5f;
+        rotation.f[0] = vars->unk_64 * 0.25f;
+        rotation.f[2] = vars->unk_64 * 0.375f;
         euler_rotation_basis(moby->rot_rows, &rotation);
-        moby->rot_rows[0][0] = moby->rot_rows[0][0] * 0.4f * (FastSin(*(float *)(vars + 0x64)) + 2.0f);
-        moby->rot_rows[1][1] = moby->rot_rows[1][1] * 0.5f * (FastCos(*(float *)(vars + 0x64)) + 2.0f);
-        moby->rot_rows[2][2] = moby->rot_rows[2][2] * 0.75f * (FastSin(*(float *)(vars + 0x64)) + 2.0f);
+        moby->rot_rows[0][0] = moby->rot_rows[0][0] * 0.4f * (FastSin(vars->unk_64) + 2.0f);
+        moby->rot_rows[1][1] = moby->rot_rows[1][1] * 0.5f * (FastCos(vars->unk_64) + 2.0f);
+        moby->rot_rows[2][2] = moby->rot_rows[2][2] * 0.75f * (FastSin(vars->unk_64) + 2.0f);
         {
             int brightness = math_random_int_range(0x7F, 0xFF);
             moby->glow_color = ((brightness << 16) + (brightness << 8) + brightness) | 0x7F000000;
@@ -151,7 +164,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
             Moby *target = contact->object;
             if (target != 0) {
                 char *hero;
-                if ((*(long long *)&target->update_dist & ((long long)0xA000 << 31)) && target != (hero = g_hero_moby)
+                if ((*(long long *)&target->update_dist & ((long long)0xA000 << 31)) && target != (hero = g_hero.moby)
                     && target->oclass != MOBY_CLASS_LAVA_GUN) {
                     FastVecSub(scratch_a, target->position, hero + 0x10);
                     vec_scale_to_length(scratch_a, scratch_a, 1.0f);
@@ -174,9 +187,9 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                     scratch_a[2] = scratch_a[2] - 10.0f;
                     *(Quad *)moby->position = contact->position.q;
                     moby->state = 2;
-                    moby->flags |= 0x41;
-                    *(Quad *)(vars + 0x50) = contact->normal.q;
-                    *(int *)(vars + 0x7C) = 1;
+                    moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+                    *(Quad *)((char *)vars + 0x50) = contact->normal.q;
+                    vars->unk_7C = 1;
                     for (i = 0; i < 3; i++) {
                         vec_scale_to_length(spark_velocity, &g_hero_l00_velocity, math_random_float_range(0.16666667f, 0.33333334f));
                         spark_velocity[0] += math_random_float_range(-0.15f, 0.15f);
@@ -188,8 +201,8 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                 } else {
                     *(Quad *)moby->position = g_hero_l00_position.position.q;
                     moby->state = 2;
-                    moby->flags |= 0x41;
-                    *(Quad *)(vars + 0x50) = g_hero_l00_position.normal.q;
+                    moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+                    *(Quad *)((char *)vars + 0x50) = g_hero_l00_position.normal.q;
                     for (i = 0; i < 6; i++) {
                         vec_scale_to_length(scratch_a, &g_hero_l00_velocity, math_random_float_range(0.16666667f, 0.33333334f));
                         scratch_a[0] += math_random_float_range(-0.15f, 0.15f);
@@ -202,8 +215,8 @@ void UpdateCollidingTrailProjectile(Moby *moby)
             } else {
                 *(Quad *)moby->position = contact->position.q;
                 moby->state = 2;
-                moby->flags |= 0x41;
-                *(Quad *)(vars + 0x50) = contact->normal.q;
+                moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+                *(Quad *)((char *)vars + 0x50) = contact->normal.q;
                 for (i = 0; i < 6; i++) {
                     vec_scale_to_length(scratch_a, &g_hero_l00_velocity, math_random_float_range(0.16666667f, 0.33333334f));
                     scratch_a[0] += math_random_float_range(-0.15f, 0.15f);
@@ -213,7 +226,7 @@ void UpdateCollidingTrailProjectile(Moby *moby)
                     part_spawn_white_flash(moby->position, scratch_a, 0, -1.0f);
                 }
             }
-            *(int *)(vars + 0x60) = 15;
+            vars->timer = 15;
             EmitRingAndDirectionalParticles(moby, 15, moby->position, &g_hero_l00_velocity, 0.083333336f);
         }
         }
@@ -235,17 +248,17 @@ void UpdateCollidingTrailProjectile(Moby *moby)
             gfx_draw_directional_sprite(moby->position, 0x103080, math_random_float_range(0.75f, 1.2f), math_random_int_range(0x3F, 0x5F), 0xB, 2, vars, math_random_angle());
             gfx_draw_directional_sprite(moby->position, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.75f, math_random_int_range(0x4F, 0x6F), 0xB, 2, vars, math_random_angle());
             gfx_draw_directional_sprite(moby->position, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.5f, math_random_int_range(0x5F, 0x7F), 0xB, 2, vars, math_random_angle());
-            if (fast_dec_word_timer(vars + 0x60) != 0) goto kill;
-            if (*(int *)(vars + 0x7C) == 0) {
+            if (fast_dec_word_timer((char *)vars + 0x60) != 0) goto kill;
+            if (vars->unk_7C == 0) {
                 for (i = 3; i > 0; i--) {
-                    lerp_vector(vars + 0x10 + i * 0x10, vars + 0x10 + i * 0x10, vars + i * 0x10, 0.2f);
+                    lerp_vector((char *)vars + 0x10 + i * 0x10, (char *)vars + 0x10 + i * 0x10, (char *)vars + i * 0x10, 0.2f);
                 }
             } else {
                 for (i = 3; i > 0; i--) {
-                    lerp_vector(vars + 0x10 + i * 0x10, vars + 0x10 + i * 0x10, vars + i * 0x10, 0.5f);
+                    lerp_vector((char *)vars + 0x10 + i * 0x10, (char *)vars + 0x10 + i * 0x10, (char *)vars + i * 0x10, 0.5f);
                 }
             }
-            *(Quad *)(vars + 0x10) = *(Quad *)moby->position;
+            *(Quad *)((char *)vars + 0x10) = *(Quad *)moby->position;
             moby->scale = moby->scale + 0.0005f;
         }
         break;
@@ -289,9 +302,9 @@ void UpdateCollidingTrailProjectile(Moby *moby)
         }
     }
     effect_clear_finished_entry(moby);
-    if (save_is_record_value(*(int *)(vars + 0x74), *(int *)(vars + 0x70)) == 0) {
+    if (save_is_record_value(vars->unk_74, vars->unk_70) == 0) {
 kill:
-        table_clear_entry_flag(*(int *)(vars + 0x78));
+        table_clear_entry_flag(vars->unk_78);
         DeleteMoby(moby);
     } else {
         ref_L00_003DB118_00(part_l00_update_burst_effect, moby);

@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -5,11 +6,6 @@
    counter is scaled to 50 Hz at each use, every read of it goes through $gp, the 0xB5
    threshold becomes 0x97 and the 0x39 hand-off id becomes 0x2F. */
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef unsigned int u32;
-typedef signed int s32;
 
 extern s32 g_hero_hazard_flag __attribute__((sda));
 extern s32 g_frame_counter __attribute__((sda));
@@ -17,8 +13,6 @@ extern float g_hero_float_param __attribute__((sda));
 extern s32 g_current_map_index;
 extern u8 g_hero_frame_flag __attribute__((nosda));
 
-extern char g_hero_state[];
-extern char g_hero_position[];
 extern char g_subtitle_history[];
 extern float g_hero_frame_time __attribute__((nosda));
 
@@ -52,26 +46,26 @@ extern void func_002A677C(s32);
    func_L18_002C41F0. */
 void hero_l20_update_frame_pal(void)
 {
-    char *base;
+    Hero *base;
     char *history_block;
-    char *hero;
+    Hero *hero;
 
     AdvanceHeroAnimation_pal();
     hero_update_frame_input_pal();
     hero_process_action_command();
 
-    base = g_hero_state;
-    if (*(u8 *)(base + 0x22B4) == 1) {
-        hero_find_ledge_grab_pal(base + 0x80, base + 0x90, base + 0x550);
+    base = &g_hero;
+    if (base->vehicle_mode == HERO_AS_CLANK) {
+        hero_find_ledge_grab_pal(&base->motion, base->motion.rot, base->unk_550);
         UpdateHeroMotionResponseParameters_pal();
     }
-    if (*(u8 *)(base + 0x22B4) == 4) {
+    if (base->vehicle_mode == 4) {
         if (g_hero_hazard_flag == 0) {
-            if (*(s16 *)(base + 0x1E0) == 0) {
-                if (*(int *)(base + 0x2294) != 0x6F) {
-                    if (FastDecTimer(*(int *)(*(int *)(base + 0x2290) + 0x68) + 0x3BC) != 0) {
-                        *(int *)(base + 0x24CC) = 0;
-                        hero_l20_set_move_state_pal(0x91, 1);
+            if (base->move_lock_timer == 0) {
+                if (base->state.current != HERO_STATE_STAND_STILL) {
+                    if (FastDecTimer(*(int *)((int)base->moby + 0x68) + 0x3BC) != 0) {
+                        base->health.hp = 0;
+                        hero_l20_set_move_state_pal(HERO_STATE_DEATH_145, 1);
                     }
                     if (g_current_map_index == 0x14) {
                         if (g_hero_frame_flag == 0) {
@@ -90,34 +84,34 @@ void hero_l20_update_frame_pal(void)
         }
     }
 
-    base = g_hero_state;
+    base = &g_hero;
     hero_l20_decide_state_transition();
     RebuildRegionObjectMembership();
 
-    if (*(u8 *)(base + 0x22B4) == 0)
+    if (base->vehicle_mode == HERO_AS_RATCHET)
         return;
     UpdateDelayedSounds_pal();
     attachment_update_all();
-    if (*(u8 *)(base + 0x22B4) == 0)
+    if (base->vehicle_mode == HERO_AS_RATCHET)
         return;
     hero_update_moby_from_hero();
     gfx_fade_screen_effect();
     ApplyHeroAxisScales();
-    if (*(u8 *)(base + 0x22B4) == 1) {
+    if (base->vehicle_mode == HERO_AS_CLANK) {
         g_hero_frame_time = g_hero_float_param;
         UpdateHeroGlowAndExtraManipulators_pal();
         UpdateHeroJointEffect_pal();
         hero_update_held_object_pal();
-        if (*(u32 *)(base + 0x24E4) != 0) {
-            PlayMobySound((void *)(*(u32 *)(base + 0x24E4) + 0x10), 0,
-                          (void *)(*(u32 *)(base + 0x2290)));
-            *(u16 *)(base + 0x2520) = 0x2f;
-            *(u16 *)(base + 0x2522) = *(u16 *)(base + 0x24E4);
+        if (base->antenna_flash_request != 0) {
+            PlayMobySound((void *)(base->antenna_flash_request + 0x10), 0,
+                          (void *)((u32)base->moby));
+            base->antenna_flash_timer = 0x2f;
+            base->antenna_flash_kind = *(u16 *)&base->antenna_flash_request;
         }
-        *(s32 *)(base + 0x24E4) = 0;
+        base->antenna_flash_request = 0;
     }
     {
-        char *pos = g_hero_position;
+        char *pos = &g_hero.motion;
         char *hero_base;
 
         coll_clear_map_bits_around_pos(pos);
@@ -127,6 +121,6 @@ void hero_l20_update_frame_pal(void)
             receiver_bot_start_sequence(*(int *)(hero_base + 0x2290));
     }
     UpdateHeroMobyProbedHeightBounds();
-    hero = g_hero_state;
-    func_002A677C(*(int *)(hero + 0x2290));
+    hero = &g_hero;
+    func_002A677C((int)hero->moby);
 }

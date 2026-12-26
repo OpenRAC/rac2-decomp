@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/lava_gun.h"
 
 /* func_L00_0041A5C0 reads its entry table through $gp, hence -G8. */
 
@@ -20,7 +22,6 @@ extern Entry *g_lava_gun_ring_entries __attribute__((sda));
 extern Collision g_collision_result;
 extern char g_area_hit_targets[];
 extern unsigned char g_item_slot_to_record[];
-extern char g_hero_state[];
 extern ClassEntry g_weapon_l00_table[] NOT_SDA;
 
 extern void vec_transform_or_copy(void *, void *);
@@ -57,16 +58,16 @@ void lava_gun_update_blobs(Moby *object)
         int pad2, enabled;
         char tail[12];
     } hit;
-    char *state = object->pvars;
-    int i, index = *(int *)(state + 0x48);
-    char *hero;
+    LavaGunVars *state = object->pvars;
+    int i, index = state->ring_head;
+    Hero *hero;
     Entry *entry;
     Moby *target;
     int hit_count, hit_index, nextIndex;
     ClassEntry *class_entry;
 
-    for (i = 0; i < *(int *)(state + 0x44); i++) {
-        hero = g_hero_state;
+    for (i = 0; i < state->ring_count; i++) {
+        hero = &g_hero;
         entry = g_lava_gun_ring_entries + index;
         if (i)
             vec_transform_or_copy(entry, entry);
@@ -95,9 +96,9 @@ void lava_gun_update_blobs(Moby *object)
                 part_spawn_white_flash(entry, &small, 0, -1);
                 vec_clear_128(&angles);
                 target = g_collision_result.target;
-                if (target && target != *(char **)(hero + 0x2290)
+                if (target && target != hero->moby
                     && ((target->flags & 0x1000)
-                        || *(short *)(target->pclass + 0x46) == 5)) {
+                        || target->pclass->type == 5)) {
                     nextIndex = index - 1;
                     FastVecSub(&direction, target->position, object->position);
                     vec_scale_to_length(&direction, &direction, 1);
@@ -116,7 +117,7 @@ void lava_gun_update_blobs(Moby *object)
                     hit_count = coll_process_hit(g_collision_result.target + 0x10, 0x10, object, 0, 1.5f);
                     for (hit_index = 0; hit_index < hit_count; hit_index++) {
                         target = ((char **)g_area_hit_targets)[hit_index];
-                        if (target == *(char **)(hero + 0x2290))
+                        if (target == hero->moby)
                             continue;
                         FastVecSub(&direction, target->position, object->position);
                         vec_scale_to_length(&direction, &direction, 1);

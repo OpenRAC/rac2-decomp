@@ -37,7 +37,7 @@ void destructible_smoke_burst_update(Moby *object)
         FastVecScale(position,position,object->scale);
         state[1]=(int)part_spawn_object_following_effect(position,object,0x28202080u,-1,1,2,0,0x60,object->scale*3780000.0f,0.75f);
         if(moby_get_hit(object,0x4010000u,0)!=0 && state[0]==0) moby_set_state((unsigned char *)object,2,-1);
-        object->hit_slot=0xff;
+        object->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces(object,g_destructible_smoke_params_c,g_destructible_smoke_params_b,g_destructible_smoke_params_a,0xffff,0,g_destructible_smoke_group_bit,0,0xffff,0xff,0);
@@ -49,7 +49,7 @@ void destructible_smoke_burst_update(Moby *object)
         moby_l00_spawn_child(object,0x10f2,0);
         object->collision=0;
         object->in_view=0;
-        object->flags|=1;
+        object->flags|=MOBY_HIDDEN;
         state[2]=100;
         moby_set_state((unsigned char *)object,3,-1);
         break;

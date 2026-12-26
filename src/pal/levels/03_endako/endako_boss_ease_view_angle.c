@@ -1,5 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct EndakoBossEaseVars {
+    /* 0x00 */ u8 pad_00[0xCC];
+    /* 0xCC */ f32 unk_CC;
+    /* 0xD0 */ u8 pad_D0[0x1F8];
+    /* 0x2C8 */ void *camera_override;
+} EndakoBossEaseVars;
 
 extern u8 *cam_alloc_override_slot_pal(s32 a0);
 extern f32 fast_arc_tan(f32 a, f32 b);
@@ -8,14 +17,12 @@ extern f32 fast_subtract_rotations(f32 a, f32 b);
 extern f32 math_approach_target_with_direction_mode(void *a0, void *a1, f32 a3, f32 a4, f32 a5, f32 a6, void *a2);
 extern f32 g_endako_boss_view_angle_x __attribute__((sda));
 extern f32 g_endako_boss_view_angle_y __attribute__((sda));
-typedef struct { u8 pad[0x80]; f32 x, y; } Hero;
-extern Hero g_hero_state;
 extern u8 *g_endako_boss_state_ptr __attribute__((nosda));
 
 /* Eases the camera view angle toward the angle between the boss and the hero, then sets the
    camera override's tilt from it. */
 void endako_boss_ease_view_angle_pal(Moby *entity) {
-    u8 *state;
+    EndakoBossEaseVars *state;
     u8 *obj;
     u8 *parts;
     f32 angle;
@@ -29,15 +36,15 @@ void endako_boss_ease_view_angle_pal(Moby *entity) {
     state = entity->pvars;
     if (entity->behavior < 2)
         return;
-    if (*(u8 **)(state + 0x2C8) == 0)
-        *(u8 **)(state + 0x2C8) = cam_alloc_override_slot_pal(5);
-    obj = *(u8 **)(state + 0x2C8);
+    if (state->camera_override == 0)
+        state->camera_override = cam_alloc_override_slot_pal(5);
+    obj = state->camera_override;
     { f32 x = g_endako_boss_view_angle_x; f32 y = g_endako_boss_view_angle_y;
     *(f32 *)obj = x;
-    *(f32 *)(*(u8 **)(state + 0x2C8) + 4) = y; }
+    *(f32 *)(((u8 *)state->camera_override) + 4) = y; }
 
-    arg_a = entity->position[0] - g_hero_state.x;
-    arg_b = entity->position[1] - g_hero_state.y;
+    arg_a = entity->position[0] - g_hero.motion.pos[0];
+    arg_b = entity->position[1] - g_hero.motion.pos[1];
     parts = *(u8 **)(g_endako_boss_state_ptr + 0x70);
     first = fast_arc_tan(arg_a, arg_b);
     /* The base moves on between the two reads: combine cannot then fold the
@@ -57,8 +64,8 @@ void endako_boss_ease_view_angle_pal(Moby *entity) {
     arg_d = 0.25132746f;
     local = angle;
     arg_a = 0.0f;
-    math_approach_target_with_direction_mode(&local, state + 0xCC, arg_a, arg_b, arg_c, arg_d, 0);
+    math_approach_target_with_direction_mode(&local, &state->unk_CC, arg_a, arg_b, arg_c, arg_d, 0);
 
     *(f32 *)(parts + 0x1C) = 1.0f;
-    *(f32 *)(parts + 0x14) = -*(f32 *)(state + 0xCC);
+    *(f32 *)(parts + 0x14) = -state->unk_CC;
 }

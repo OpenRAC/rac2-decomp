@@ -1,11 +1,9 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef int s32;
 
 extern void weapon_menu_init_slots(void);
 
@@ -30,7 +28,6 @@ extern void hud_offset_element_for_slide(void *, int *, int *, int, int);
 extern int GetIconFrame(int, int);
 extern void hud_draw_sprite_sized_texture(int,int,int,int,int,int);
 extern void hud_draw_sprite(int,int,int,int,int,int);
-extern short g_progress_panel_flag;
 /* Draws a progress bar panel whose fill width follows how far along the value is. */
 int menu_draw_progress_bar_panel(char *panel) {
  int x=*(int *)(panel+0x50), y=*(int *)(panel+0x54);
@@ -41,7 +38,7 @@ int menu_draw_progress_bar_panel(char *panel) {
  fillWidth=*(int *)(panel+0x74)*221 / *(int *)(panel+8)+27;
  hud_draw_sprite_sized_texture(GetIconFrame(0x7558,1),x,y,fillWidth,64,128);
  hud_draw_sprite(GetIconFrame(0x7558,0),x,y,256,64,128);
- hud_draw_sprite(GetIconFrame(0x7558,2),x,y,32,32,g_progress_panel_flag?128:0);
+ hud_draw_sprite(GetIconFrame(0x7558,2),x,y,32,32,*(short *)((char *)&g_hero + 0x187A)?128:0);
  return *(int *)(panel+0x58);
 }
 
@@ -123,16 +120,14 @@ int hud_update_record_timers(int runHandlers)
     return count;
 }
 
-typedef struct { char reserved00[0x1248]; int selected; char reserved124C[0x1068]; unsigned char blocked; } MapSelection;
 typedef struct { char reserved00[0x88]; unsigned short valid; char reserved8A[0x56]; } MapRecord;
-extern MapSelection g_hero_state;
 extern unsigned char g_item_slot_to_record[];
 extern MapRecord g_weapon_usable_record_table[];
 /* Gives the selected weapon, or zero when it cannot be used right now. */
 int weapon_get_usable_selected(void)
 {
-    int selected = g_hero_state.selected;
-    int blocked = g_hero_state.blocked;
+    int selected = g_hero.items[0].item_id;
+    int blocked = g_hero.vehicle_mode;
     unsigned int index = g_item_slot_to_record[selected];
     if (((MapRecord *)(index * 0xE0 + (unsigned int)g_weapon_usable_record_table))->valid == 0) selected = 0;
     if (blocked) selected = 0;

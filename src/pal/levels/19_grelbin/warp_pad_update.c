@@ -2,18 +2,24 @@
 
 #include "common.h"
 #include "structs/moby.h"
-typedef struct {
-    char pad[0x1E0];
-    short state;
-    char pad2[0x14E];
-    int a, b;
-} HandlerState;
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct WarpPadVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ s32 voice_index;
+} WarpPadVars;
+
 extern void moby_set_state(void *, int, int);
 extern int hero_is_current_selected_id(void *);
 extern int TryClaimNotice(int, int, int);
 extern int g_pad_held_flags[];
 extern int g_warp_state __attribute__((sda));
-extern HandlerState g_hero_state;
 extern char *g_hero_ptr_table[];
 extern float g_warp_pad_glow_amount;
 extern char *g_linked_object_table;
@@ -25,23 +31,23 @@ extern void snd_stop_voice(int);
 /* Warp pad: when the hero stands on it and presses the button, glows, loads the linked scene and moves the hero to the target (PAL: 50 Hz timings). */
 void warp_pad_update_pal(Moby *obj)
 {
-    char *vars = obj->pvars;
+    WarpPadVars *vars = obj->pvars;
     char *target;
     unsigned timer;
     int waiting;
     if (obj->state == 0) {
         obj->update_dist = 255;
         moby_set_state(obj, 1, -1);
-        *(int *)(vars + 0x18) = -1;
+        vars->voice_index = -1;
     }
     if (obj->state == 1) {
         if (hero_is_current_selected_id(obj)) {
-            if (*(int *)(vars + 8) == 0) TryClaimNotice(8, 0x134C, 1);
-            else if (*(int *)(vars + 8) == 1) TryClaimNotice(8, 0x134E, 1);
+            if (vars->unk_08 == 0) TryClaimNotice(8, 0x134C, 1);
+            else if (vars->unk_08 == 1) TryClaimNotice(8, 0x134E, 1);
             else TryClaimNotice(8, 0x134B, 1);
-            if ((g_pad_held_flags[0] & 0x10) && g_warp_state == 8 && g_hero_state.state == 0 && *(short *)(g_hero_ptr_table[0]+0x86) != 5) {
+            if ((g_pad_held_flags[0] & 0x10) && g_warp_state == 8 && g_hero.move_lock_timer == 0 && *(short *)(g_hero_ptr_table[0]+0x86) != 5) {
                 obj->state_time = 0;
-                g_hero_state.state = 2;
+                g_hero.move_lock_timer = 2;
                 moby_set_state(obj, 2, -1);
             }
         }
@@ -52,23 +58,23 @@ void warp_pad_update_pal(Moby *obj)
         waiting = timer++ < 0x1B;
         obj->state_time = timer;
         if (!waiting) {
-            target = g_linked_object_table + (*(int *)(vars + 4)<<7);
-            g_hero_state.a = 0;
-            g_hero_state.b = 0;
-            load_scene_chunk_pal(*(int *)vars, *(int *)(vars + 0x10));
+            target = g_linked_object_table + (vars->unk_04<<7);
+            g_hero.water_surface_z = 0;
+            g_hero.sink_surface_z = 0;
+            load_scene_chunk_pal(*(int *)vars, vars->unk_10);
             hero_reset_position_and_direction_pal(target + 0x30, target + 0x70, 0, 1);
             g_warp_pad_glow_amount = 1.0f;
             moby_set_state(obj, 3, -1);
-        } else g_hero_state.state = 2;
+        } else g_hero.move_lock_timer = 2;
     }
     if (obj->state == 3) {
         ApproachValue(&g_warp_pad_glow_amount, 0.0f, 0.040000003f);
         if (g_warp_pad_glow_amount <= 0.0f) {
             g_warp_pad_glow_amount = 0.0f;
             moby_set_state(obj, 1, -1);
-            if (*(int *)(vars + 0x18) != -1) {
-                snd_stop_voice(*(int *)(vars + 0x18));
-                *(int *)(vars + 0x18) = -1;
+            if (vars->voice_index != -1) {
+                snd_stop_voice(vars->voice_index);
+                vars->voice_index = -1;
             }
         }
     }

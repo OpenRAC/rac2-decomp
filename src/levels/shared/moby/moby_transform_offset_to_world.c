@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* Small-data sibling of L00_003A8E28.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
@@ -114,16 +115,6 @@ extern unsigned char g_fireboot_debris_kind_base __attribute__((sda));
 extern int g_frame_l00_counter MACRO_ADDR;
 /* One 28-byte entry of the slot table (layout as in L00_003B0CE8-g8.c): used holds the frame it was taken. */
 typedef struct { unsigned char pad0[0xC]; int used; unsigned char pad10[4]; unsigned char id[8]; } SlotEntry1270;
-/* The hero record: its position at 0x80, the pad buttons word at 0x1230 and the hero moby at 0x2290. */
-typedef struct {
-    char pad0[0x80];
-    float position[4];
-    char pad90[0x11A0];
-    int buttons;
-    char pad1234[0x105C];
-    char *moby;
-} HeroL00;
-extern HeroL00 g_hero_state;
 extern int g_pad_pressed_flags NOT_SDA;
 extern float g_fireboot_trail_params_a[4];
 extern float g_fireboot_trail_params_b[4];
@@ -160,16 +151,16 @@ void fireboot_weapon_update(Moby *moby)
         moby->state = 2;
         break;
     case 2:
-        if (g_pad_pressed_flags & g_hero_state.buttons) {
-            entry = RecordHeroTrailNode(g_hero_state.position);
+        if (g_pad_pressed_flags & g_hero.items[0].button_mask) {
+            entry = RecordHeroTrailNode((&g_hero.motion));
             if (entry) {
                 slot = g_trail_slot_head - 1;
                 random = g_fireboot_debris_count_base + (func_001163B0() & 7);
-                result = part_spawn_debris_two_mode(g_hero_state.position, slot, 0, random, 1, (unsigned char)(g_fireboot_debris_kind_base + (func_001163B0() & 3)), moby, 1, 1);
+                result = part_spawn_debris_two_mode((&g_hero.motion), slot, 0, random, 1, (unsigned char)(g_fireboot_debris_kind_base + (func_001163B0() & 3)), moby, 1, 1);
                 *(int *)(entry + 0x10) = result;
             } else {
                 random2 = g_fireboot_debris_count_base + (func_001163B0() & 7);
-                part_spawn_debris_two_mode(g_hero_state.position, 0, 1, random2, 1, (unsigned char)(g_fireboot_debris_kind_base + (func_001163B0() & 3)), moby, 1, 1);
+                part_spawn_debris_two_mode((&g_hero.motion), 0, 1, random2, 1, (unsigned char)(g_fireboot_debris_kind_base + (func_001163B0() & 3)), moby, 1, 1);
             }
         }
         break;
@@ -245,7 +236,7 @@ void UpdateMobyLinks(void)
             if (!CollLine(moby->position, other->position, 0, moby, 0))
                 continue;
             hit = g_moby_link_line_hit.hit;
-            if (!hit || hit->oclass == moby->oclass || hit == g_hero_state.moby
+            if (!hit || hit->oclass == moby->oclass || hit == g_hero.moby
                 || !(hit->flags & 0x1000))
                 continue;
             if (fast_vec_dist(hit->position, moby->position) < fast_vec_dist(hit->position, other->position))

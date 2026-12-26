@@ -1,5 +1,6 @@
 /* KEPT: built with -fno-gcse, because retail keeps the position in a second pointer for the collision call. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -35,7 +36,6 @@ extern void FastVecScale(Vec4 *out, Vec4 *vector, float scale);
 extern int FastDecTimer(short *timer);
 extern void part_kill(void *particle);
 extern int gfx_pack_color_floats(float r, float g, float b, float alpha);
-extern int g_hero_moby;
 extern Vec4 g_coll_hit_position;
 extern int g_ground_check_inhibit __attribute__((sda));
 
@@ -68,7 +68,7 @@ void UpdateCollidingParticle(CollidingParticle *particle)
     FastVecAdd(&next_position, position, &data->velocity);
     collision_position = position;
     if ((data->velocity.x != 0.0f) || (data->velocity.y != 0.0f) || (data->velocity.z != 0.0f)) {
-        if (CollLine(collision_position, &next_position, 2, g_hero_moby, 0)) {
+        if (CollLine(collision_position, &next_position, 2, (int)g_hero.moby, 0)) {
             particle->position = *(TI128 *)&g_coll_hit_position;
             vec_clear_128(&data->velocity);
             particle->size += particle->size;

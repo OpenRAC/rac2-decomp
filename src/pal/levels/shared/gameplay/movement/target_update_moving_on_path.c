@@ -103,7 +103,7 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
                               15.0f, 1, 10, -1, 0, 0x810001);
             }
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         if (moby->in_view != 0) {
             if ((moby->flags ^ 1) & 1) {
                 height = -fast_subtract_rotations(moby->rot[2], prev) * 50.0f;

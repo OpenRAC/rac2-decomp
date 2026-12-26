@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_003004C8, the PAL copy of func_002FF450 (src/game/moby/update_object_preview_sequence.c):
    the same C with its frame counts at 50 Hz. In a unit of its own: it is built
@@ -57,7 +58,6 @@ extern int g_preview_start_frames_a SDATA(D_001AD7FC) __attribute__((sda));
 extern int g_preview_start_frames_b SDATA(D_001AD800) __attribute__((sda));
 extern int g_preview_start_frames_c SDATA(D_001AD804) __attribute__((sda));
 extern float g_fov_tangent;
-extern short g_menu_command_flag;
 
 extern int FastDecTimer(short *);
 extern int snd_resume_music_stream(void);
@@ -179,7 +179,7 @@ void UpdateObjectPreviewSequence_pal(void)
             g_object_preview_state.frames = 0;
             g_object_preview_state.rate = 1.0f / IntToFloat(((s32)(g_preview_frame_count) * 5 + 2) / 6);
             g_object_preview_state.b0D = g_object_preview_state.s0E = 1;
-            g_menu_command_flag = ((s32)(g_preview_frame_count + 5) * 5 + 2) / 6;
+            g_hero.move_lock_timer = ((s32)(g_preview_frame_count + 5) * 5 + 2) / 6;
             shop_setup_preview_object();
             g_object_preview_state.object = 0;
             menu_advance_chain_entry(g_object_preview_state.s08);

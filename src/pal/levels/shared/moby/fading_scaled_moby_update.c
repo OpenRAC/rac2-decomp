@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern f32 math_random_float_range(f32 low, f32 high);
 extern f32 FastVecDot(void *, void *);
 extern f32 FastAddRotations(f32, f32);
 extern f32 FastSin(f32);
 extern u8 g_music_stream_state[];
-extern u8 g_hero_state[];
 extern f32 fast_vec_dist(void *a0, void *a1);
 extern int FloatToInt(f32);
 extern int fast_dec_word_timer(void *);
@@ -23,7 +23,7 @@ void fading_scaled_moby_update_pal(u8 *moby) {
     Moby *obj = moby;
     u8 *class_data = obj->pclass;
     u8 *vars = obj->pvars;
-    u8 *resident;
+    Hero *resident;
     f32 scale;
     int timer;
 
@@ -33,8 +33,8 @@ void fading_scaled_moby_update_pal(u8 *moby) {
     obj->scale = obj->scale * *(f32 *)(class_data + 0x24);
     timer = *(int *)(vars + 0x8);
     if (timer < 0x21) obj->alpha = timer * 127 / 33;
-    resident = g_hero_state;
-    coll_sweep_from_object(*(void **)(resident + 0x2290), obj->position, 0x30000, scale,
+    resident = &g_hero;
+    coll_sweep_from_object(resident->moby, obj->position, 0x30000, scale,
                   (f32)FloatToInt(*(f32 *)(vars + 0xC)), 1.0f, 0, 1, 0);
     if (fast_dec_word_timer(vars + 0x8))
         DeleteMoby(obj);

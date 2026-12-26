@@ -46,7 +46,7 @@ void SpawnTintedEffects(char *owner, void *origin, int count, int mode,
             *(void (**)(char *))&effect->update = glow_fade_update;
             red = color & 0xff;
             alpha_or_tinted = (unsigned int)color >> 24;
-            effect->scale = *(float *)(effect->pclass + 0x24)
+            effect->scale = effect->pclass->scale
                                         * math_random_float_range(low_scale, high_scale);
             blue = (color >> 16) & 0xff;
             green = (color >> 8) & 0xff;

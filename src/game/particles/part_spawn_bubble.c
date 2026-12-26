@@ -1,25 +1,16 @@
 /* KEPT: a unit of its own, built with the grouped lq/sq copies. */
 #include "structs/particle.h"
+#include "structs/hero.h"
 #include "structs/particles/bubble.h"
 #include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
-/* The parts of the hero that this file reads. */
-typedef struct {
-    u8 unk_00[0x80];
-    /* 0x80 */ f32 position[4];
-    u8 unk_90[0x2A0];
-    /* 0x330 */ f32 water_z; /* the surface of the water the hero is in */
-    u8 unk_334[0x1F60];
-    /* 0x2294 */ s32 state;
-} HeroState;
 
 #define HERO_STATE_48 48 /* the hero moves near the surface (assumed) */
 #define SURFACE_AT_HERO -1.0f
 
 extern u8 *g_part_tex_bubble;
-extern HeroState g_hero_state;
 
 /* Creates a bubble that rises to a surface. For SURFACE_AT_HERO that is the water the hero is in, or in one hero state
    a place a little above the hero. */
@@ -39,12 +30,12 @@ Particle *part_spawn_bubble(void *position, f32 *velocity, float size, float sur
         particle->texture = *g_part_tex_bubble;
         particle->timer = math_random_int_range(70, 140);
         if (surface_z == SURFACE_AT_HERO) {
-            HeroState *hero = &g_hero_state;
+            Hero *hero = &g_hero;
 
-            if (hero->state == HERO_STATE_48) {
-                bubble->surface_z = hero->position[2] + 0.4f;
+            if (hero->state.current == HERO_STATE_48) {
+                bubble->surface_z = hero->motion.pos[2] + 0.4f;
             } else {
-                bubble->surface_z = hero->water_z;
+                bubble->surface_z = hero->water_surface_z;
             }
         } else {
             bubble->surface_z = surface_z;

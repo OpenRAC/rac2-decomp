@@ -28,7 +28,7 @@ typedef struct {
     u8 pad6[0x24F4 - 0x22C4];
     short b;
 } D00189E20_Overlay;
-extern D00189E20_Overlay g_hero_state;
+extern D00189E20_Overlay g_hero;
 extern void *D_L00_002A00A0[31];
 
 /* Dispatches on the argument through the level's table: the five listed cases write
@@ -50,8 +50,8 @@ void hero_start_timed_state_for_mode_pal(int mode)
         goto ret;
     }
 arm:
-    g_hero_state.b = 3;
-    g_hero_state.a = 0x3A;
+    g_hero.b = 3;
+    g_hero.a = 0x3A;
 ret:
     return;
 }

@@ -7,14 +7,16 @@
  * 127 is set before 0x70707F (alpha, set after the 0x48 store) and the loop has at most 46
  * insns: the particle template is passed through tmpl, a register argument, which drops the
  * argument copy gcse leaves for &particle.
- * Also needed: hero target/heading through one symbol (D_00189E20 + 0x80 and
- * ((Hero *)D_00189E20)->f[0x20]), qcopy() for the matrix row copy, the D_L02_00200080
+ * Also needed: hero target/heading through one symbol (g_hero.motion.pos and
+ * g_hero.motion.pos), qcopy() for the matrix row copy, the D_L02_00200080
  * palette struct (+0x5C), the tail = part + 0x20 local, separate loop counters,
  * func_L00_0042AB40 taking one argument, func_002A8C28 with its first float before the int,
  * int flags from func_002B1C20, and an explicit goal = state + 0x2C0 local.
  */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/flamethrower_robot.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 quad; float f[4]; } ActorVector;
@@ -22,8 +24,6 @@ typedef struct {
     u8 reserved_00[0x18]; u8 enabled; u8 count; u8 kind;
     u8 reserved_1b[0x65]; u8 payload[1];
 } SDataCallDispatchContext;
-typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; TI128 q[0x260]; } Hero;
-extern u8 g_hero_state[];
 typedef struct { u8 pad00[0x5C]; u8 *ids; } L02_Palette;
 extern L02_Palette g_chain_link_palette;
 extern void flamethrower_robot_update_common(u8 *);
@@ -77,7 +77,7 @@ void flamethrower_l02_robot_update(Moby *object)
     ActorVector far_point;
     ActorVector velocity;
     ActorVector particle;
-    u8 *state;
+    FlamethrowerRobotVars *state;
     float heading;
     float range;
     float angle;
@@ -87,13 +87,13 @@ void flamethrower_l02_robot_update(Moby *object)
     float dy;
     u8 *goal;
 
-    if (object->state == 1 || object == 0 || object->state == 0xFE || object->state == 0xFD)
+    if (object->state == 1 || object == 0 || object->state == MOBY_FREE || object->state == MOBY_DELETED)
         return;
     state = object->pvars;
     flamethrower_robot_update_common(object);
-    if (object->state == 1 || object->state == 0xFE || object->state == 0xFD)
+    if (object->state == 1 || object->state == MOBY_FREE || object->state == MOBY_DELETED)
         return;
-    if (*(s16 *)(state + 0x2E2) == 0 && object->behavior == 3) {
+    if ((s16)state->unk_2E2 == 0 && object->behavior == 3) {
         moby_set_state(object, 4, 2);
         if (math_random_int_below(2)) {
             if (object->next_seq != 2)
@@ -101,12 +101,12 @@ void flamethrower_l02_robot_update(Moby *object)
         } else if (object->next_seq != 3)
             anim_start_blended(object, 3, 0, 10);
     }
-    if (*(u8 **)(state + 0x2D4)) {
-        target.quad = *(TI128 *)(*(u8 **)(state + 0x2D4) + 0x10);
-        heading = fast_arc_tan(*(float *)(*(u8 **)(state + 0x2D4) + 0x10) - object->position[0], *(float *)(*(u8 **)(state + 0x2D4) + 0x14) - object->position[1]);
+    if (state->unk_2D4) {
+        target.quad = *(TI128 *)(((u8 *)state->unk_2D4) + 0x10);
+        heading = fast_arc_tan(*(float *)(((u8 *)state->unk_2D4) + 0x10) - object->position[0], *(float *)(((u8 *)state->unk_2D4) + 0x14) - object->position[1]);
     } else {
-        target.quad = *(TI128 *)(g_hero_state + 0x80);
-        heading = fast_arc_tan(((Hero *)g_hero_state)->f[0x20] - object->position[0], ((Hero *)g_hero_state)->f[0x21] - object->position[1]);
+        target.quad = *(TI128 *)&g_hero.motion;
+        heading = fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
     }
     range = vec_distance_xy(object->position, &target);
     switch (object->behavior) {
@@ -129,7 +129,7 @@ void flamethrower_l02_robot_update(Moby *object)
             }
             object->state_time = math_random_int_below(100);
         }
-        if (*(s16 *)(state + 0x2E2)) {
+        if (*(s16 *)((u8 *)state + 0x2E2)) {
             moby_set_state(object, 5, 3);
             if (math_random_int_below(2)) {
                 if (object->next_seq != 1) anim_start_blended(object, 1, 0, 10);
@@ -138,7 +138,7 @@ void flamethrower_l02_robot_update(Moby *object)
         angle = fast_arc_tan(target.f[0] - object->position[0], target.f[1] - object->position[1]);
         if (FastDiffRots(object->rot[2], angle) > 2.7925272f)
             flamethrower_robot_save_state_turn(object);
-        goal = state + 0x2C0;
+        goal = (u8 *)state + 0x2C0;
         if (!object->unk_BC && vec_distance_xy(object->position, goal) < 0.5f)
             object->unk_BC = 1;
         else
@@ -146,7 +146,7 @@ void flamethrower_l02_robot_update(Moby *object)
         break;
     }
     case 4: {
-        s32 flags = moby_dispatch_action_by_kind(object, (SDataCallDispatchContext *)(state + 0x50));
+        s32 flags = moby_dispatch_action_by_kind(object, (SDataCallDispatchContext *)&state->unk_50);
         if ((object->seq == 16 && math_random_int_below(30) == 0) || (flags & 1)) {
             moby_set_anim_type_three(object, 0, -1);
             flamethrower_robot_knock_out(object);
@@ -160,15 +160,15 @@ void flamethrower_l02_robot_update(Moby *object)
         if (flag_set_first_pending(object)) {
             object->unk_BC = 0;
             if (object->next_seq != 2) anim_start_blended(object, 2, 0, 0);
-            *(s32 *)(state + 0x13C) = -1;
+            state->unk_13C = -1;
         }
-        if (object->unk_BC == 0 && (s32)object->state_time > *(s16 *)(state + 0x2E8)) {
+        if (object->unk_BC == 0 && (s32)object->state_time > (s16)state->alert_delay) {
             if (object->next_seq != 10) anim_start_blended(object, 10, 0, 10);
             object->unk_BC = 1;
         } else if (object->unk_BC == 1) {
             if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent))) {
                 moby_set_state(object, 4, 2);
-                *(s32 *)(state + 0x13C) = cam_hook_return_minus_one(object->parent);
+                state->unk_13C = cam_hook_return_minus_one(object->parent);
             }
             moby_l01_turn_toward_target((char *)object, arena_get_camera_point(object->parent));
         }
@@ -181,7 +181,7 @@ void flamethrower_l02_robot_update(Moby *object)
         moby_step_at_own_position_factor(object, heading);
         /* Fall through: both states leave when the movement flag is set. */
     case 5:
-        if (object->anim_flags & 2)
+        if (object->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(object, 7, -1);
         break;
     case 7:
@@ -189,15 +189,15 @@ void flamethrower_l02_robot_update(Moby *object)
             moby_set_controller_speed_limits(object, 0.0044444446f, 0.13333334f, 0.0005817765f, 0.052359886f);
             if (object->next_seq != 10) anim_start_blended(object, 10, 0, 15);
         }
-        if (object->seq != 13 && vec_distance_xy(object->position, &((Hero *)g_hero_state)->q[8]) < 15.0f &&
-            FastDiffRots(object->rot[2], fast_arc_tan(((Hero *)g_hero_state)->f[0x20] - object->position[0], ((Hero *)g_hero_state)->f[0x21] - object->position[1])) < 1.5707965f) {
+        if (object->seq != 13 && vec_distance_xy(object->position, g_hero.motion.pos) < 15.0f &&
+            FastDiffRots(object->rot[2], fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1])) < 1.5707965f) {
             if (object->next_seq != 13) anim_start_blended(object, 13, 0, 10);
             moby_set_controller_speed_limits(object, 0.0011111111f, 0.033333335f, 0.0005817765f, 0.052359886f);
-        } else if (vec_distance_xy(object->position, &((Hero *)g_hero_state)->q[8]) > 2.8f) {
+        } else if (vec_distance_xy(object->position, g_hero.motion.pos) > 2.8f) {
             if (!robot_turn_toward_target(object))
-                moby_turn_toward_target_and_step((char *)object, target.f, *(float *)(state + 0x2D8));
+                moby_turn_toward_target_and_step((char *)object, target.f, state->unk_2D8);
         } else {
-            angle = fast_arc_tan(((Hero *)g_hero_state)->f[0x20] - object->position[0], ((Hero *)g_hero_state)->f[0x21] - object->position[1]);
+            angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
             moby_step_controller(object, object->position, angle);
         }
         angle = fast_arc_tan(target.f[0] - object->position[0], target.f[1] - object->position[1]);
@@ -237,9 +237,9 @@ void flamethrower_l02_robot_update(Moby *object)
                     third = math_random_signed_float_range(0.0f, 0.01f);
                     part_spawn_gravity_fade(&effect, &velocity, 9, 0x808080, 30, 127, 32, first, second, third, 0);
                     if (range < 3.0f) {
-                        coll_sweep_from_object(object, &effect, 0.3f, 0x4000001, (float)state[0x34], 1.0f, 0, 1, 0);
-                        coll_sweep_from_object(object, &near_point, 0.3f, 0x4000001, (float)state[0x34], 1.0f, 0, 1, 0);
-                        coll_sweep_from_object(object, &far_point, 0.3f, 0x4000001, (float)state[0x34], 1.0f, 0, 1, 0);
+                        coll_sweep_from_object(object, &effect, 0.3f, 0x4000001, (float)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
+                        coll_sweep_from_object(object, &near_point, 0.3f, 0x4000001, (float)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
+                        coll_sweep_from_object(object, &far_point, 0.3f, 0x4000001, (float)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
                     }
                 } while (--i >= 0);
                 particle.f[0] = 0.0f;

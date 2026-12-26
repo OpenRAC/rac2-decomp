@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/trooper.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } V4;
@@ -16,8 +17,8 @@ extern char *part_spawn_scaling(void *, void *, s32, s32, s32, s32, s32, s32);
 void trooper_draw_flame_sprays(Moby *moby)
 {
     V4 hand_a, hand_b, offset, temp;
-    char *vars = moby->pvars;
-    Moby *target = *(char **)(vars + 0x2F8);
+    TrooperVars *vars = moby->pvars;
+    Moby *target = vars->torso;
     s32 big_size, small_size, target_state;
 
     if (target != 0 && target->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO) {
@@ -27,9 +28,9 @@ void trooper_draw_flame_sprays(Moby *moby)
                 temp.q = 0;
                 temp.f[2] = -(math_random_float_range(target, 1.7f, 3.0f) * 0.016666668f);
                 offset.q = temp.q;
-                FastVecAdd(&offset, &offset, vars + 0x1A0);
-                moby_transform_joint_to_world(*(char **)(vars + 0x2F8), 5, &hand_a);
-                moby_transform_joint_to_world(*(char **)(vars + 0x2F8), 6, &hand_b);
+                FastVecAdd(&offset, &offset, vars->move.velocity);
+                moby_transform_joint_to_world(vars->torso, 5, &hand_a);
+                moby_transform_joint_to_world(vars->torso, 6, &hand_b);
                 if (g_frame_l09_counter[0] & 1) {
                     part_spawn_scaling(&hand_a, &offset, 0xCF0000FF, 0xCF, math_random_int_range(0x12, 0x16), 0x28, -10, 1);
                     part_spawn_scaling(&hand_b, &offset, 0xCF0000FF, 0xCF, math_random_int_range(0x12, 0x16), 0x28, -10, 1);

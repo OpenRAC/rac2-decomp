@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 /* Small-data unit of func_L00_003B0DA0. Its flags (config/cflags.txt) are its own:
    -frac2-hazard-labels keeps the k loop's guard label on the padding before the first
@@ -9,16 +10,6 @@
 extern unsigned char g_trail_slot_head __attribute__((sda));
 extern unsigned char g_trail_slot_tail __attribute__((sda));
 extern int g_frame_l00_counter MACRO_ADDR;
-/* The hero record: its position at 0x80, the pad buttons word at 0x1230 and the hero moby at 0x2290. */
-typedef struct {
-    char pad0[0x80];
-    float position[4];
-    char pad90[0x11A0];
-    int buttons;
-    char pad1234[0x105C];
-    char *moby;
-} HeroL00;
-extern HeroL00 g_hero_state;
 extern void node_free_slot(int);
 typedef struct { float xyz[3]; int used; int particle; u8 links[8]; } TrailNode;
 extern TrailNode g_effect_path_node_table[];
@@ -53,14 +44,14 @@ char *RecordHeroTrailNode(void *unused)
         previous[0] = last->xyz[0];
         previous[1] = last->xyz[1];
         previous[2] = last->xyz[2];
-        gap = fast_vec_dist(g_hero_state.position, previous);
+        gap = fast_vec_dist(g_hero.motion.pos, previous);
         if (gap < g_chain_min_gap) return 0;
     }
     node = &g_effect_path_node_table[g_trail_slot_head];
     node->used = g_frame_l00_counter;
-    node->xyz[0] = g_hero_state.position[0];
-    node->xyz[1] = g_hero_state.position[1];
-    node->xyz[2] = g_hero_state.position[2];
+    node->xyz[0] = g_hero.motion.pos[0];
+    node->xyz[1] = g_hero.motion.pos[1];
+    node->xyz[2] = g_hero.motion.pos[2];
     {
         int link_index;
         u8 *link = &node->links[7];

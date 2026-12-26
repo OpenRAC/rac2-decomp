@@ -5,10 +5,10 @@
  * incomplete sda arrays: absolute `lui; lw` macro loads, and the one load reorg puts in
  * a delay slot becomes the $gp form, as in retail. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
-extern unsigned char g_hero_state[];
 typedef struct { Vector sphere; int *path; int mode; int pad[2]; } RailEntry;
 extern RailEntry *g_rail_table[] __attribute__((sda));
 extern int g_rail_count[] __attribute__((sda));
@@ -29,7 +29,7 @@ int nearest_rail_point(Vector *source, void **pathOut, Vector *destination,
     int index, segment, clear;
     float offset, radius, height, distance, vertical;
     Vector *p = &origin;
-    unsigned char *hero;
+    Hero *hero;
     origin.q = source->q;
     for (index = 0; index < g_rail_count[0]; ++index) {
         if (excludePath && RAILS[index].path == excludePath) continue;
@@ -39,11 +39,11 @@ int nearest_rail_point(Vector *source, void **pathOut, Vector *destination,
         if (RAILS[index].sphere.f[3] < distance) continue;
         if (!find_nearest_path_point(RAILS[index].path, p, destination,
                               &segment, &offset, RAILS[index].mode, 12.0f, 10.0f, 0.0f)) continue;
-        hero = g_hero_state;
+        hero = &g_hero;
         radius = 0.9f;
         height = 1.5f;
-        if (*(unsigned int *)(hero + 0x229C) < 2) radius = 0.3f;
-        if (*(short *)(hero + 0x1F6)) { radius += 0.5f; height = 10.0f; }
+        if (*(unsigned int *)((char *)(u8 *)hero + 0x229C) < 2) radius = 0.3f;
+        if (hero->rail_catch_grace) { radius += 0.5f; height = 10.0f; }
         clear = 1;
         if (!ignoreObstruction) {
             qcopy(&upper, destination);

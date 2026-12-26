@@ -14,7 +14,7 @@ extern int g_pause_widget_icons_b[1] __attribute__((sda));
 extern int g_pause_widget_icons_c[1] __attribute__((sda));
 extern int g_pause_widget_icons_d[1] __attribute__((sda));
 extern int g_pause_widget_data[];
-extern unsigned char g_hero_state[];
+extern unsigned char g_hero[];
 extern int stub_empty_22(void), stub_empty_23(void), stub_empty_24(void), stub_empty_25(void), stub_empty_26(void), stub_empty_27(void), stub_empty_28(void), menu_always_return_true(void);
 extern void menu_set_field_448_pal(char *, int), menu_set_field_44c_pal(char *, int), menu_load_sprites_from_values(char *, int *), menu_set_table_slot_pal(char *, int, int), menu_set_icon_count_and_icons_pal(char *, int, int *);
 extern int UpdateMenuChoiceListWidgets_pal(char *, int);
@@ -78,7 +78,7 @@ void ConfigureMenuChoiceList_pal(void)
         menu_load_sprites_from_values((g_resident_data_base[0] + 0x39160), g_pause_sprite_values);
         { char *p = (g_resident_data_base[0] + 0x39160);
         *(int **)(p + 0x484) = g_pause_widget_data;
-        if (g_hero_state[0x22B4] == 1) {
+        if (g_hero[0x22B4] == 1) {
             menu_set_table_slot_pal(p, 0, 0);
             menu_set_table_slot_pal((g_resident_data_base[0] + 0x39160), 1, 0);
             menu_set_table_slot_pal((g_resident_data_base[0] + 0x39160), 2, 0);
@@ -98,7 +98,7 @@ void ConfigureMenuChoiceList_pal(void)
             menu_set_field_448_pal((g_resident_data_base[0] + 0x39160), 0);
             menu_set_table_slot_pal((g_resident_data_base[0] + 0x39160), 6, 0);
         }
-        if (g_hero_state[0x22B4] == 1) { char *p = (g_resident_data_base[0] + 0x39160); *(int *)(p + 0x4ac) = 3; }
+        if (g_hero[0x22B4] == 1) { char *p = (g_resident_data_base[0] + 0x39160); *(int *)(p + 0x4ac) = 3; }
         else { char *p = (g_resident_data_base[0] + 0x39160); *(int *)(p + 0x4ac) = 0; }
     }
     UpdateMenuChoiceListWidgets_pal((g_resident_data_base[0] + 0x39160), 0);

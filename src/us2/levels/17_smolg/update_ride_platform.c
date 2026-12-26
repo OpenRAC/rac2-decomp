@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int PlatformQuad __attribute__((mode(TI)));
 typedef union { PlatformQuad q; float f[4]; } PlatformVector;
 typedef struct { int paths[5]; } PlatformPathRow;
@@ -53,17 +54,6 @@ extern PlatformPath *g_path_l17_table[];
 extern int g_platform_l17_sound_flag __attribute__((sda));
 extern float g_platform_stop_angle_rate __attribute__((sda));
 extern float g_platform_turn_rate __attribute__((sda));
-typedef struct {
-    u8 pad0[0x212];
-    short mode212, mode214;
-    u8 pad216[0x33C - 0x216];
-    u8 *ground_object;
-    u8 pad340[0x34E - 0x340];
-    short mode34E;
-} PlatformHero;
-extern PlatformHero g_hero_state;
-extern float g_hero_position[];
-extern char *g_platform_actor_ref NOT_SDA;
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[], g_moby_group_flags[];
 typedef struct { u8 pad[0x464]; u8 collected[0]; } L17SaveState;
@@ -186,7 +176,7 @@ void UpdateRidePlatform_us2(u8 *object)
         math_approach_target_with_direction_mode(&moby->rotation, 0.0f, &data->yaw_speed,
                      g_platform_turn_rate * 4.848137450608192e-06f,
                      g_platform_turn_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
-        if (g_hero_state.ground_object == object && g_hero_state.mode34E == 0) {
+        if (g_hero.ground_moby == object && g_hero.air_frames == 0) {
             TryClaimNotice(10, 0x133F, 1);
             if (g_pad_held_flags & 0x10) {
                 data->progress = 0;
@@ -201,8 +191,8 @@ void UpdateRidePlatform_us2(u8 *object)
         break;
     case 5:
         if (platform_is_object_under_player(object)) {
-            g_hero_state.mode212 = 4;
-            g_hero_state.mode214 = 4;
+            g_hero.jump_lock_timer = 4;
+            g_hero.carried_timer = 4;
         }
         if (ride_platform_move_along_path(object, data->middle_paths[moby->choice], &data->sound))
             moby->state = 6;
@@ -217,10 +207,10 @@ void UpdateRidePlatform_us2(u8 *object)
                      g_platform_turn_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
         exit_row = (PlatformPathRow *)data->exit_paths;
         if (exit_row->paths[moby->choice] != -1 &&
-            fast_vec_dist(&moby->position, g_hero_position) > 15.0f) {
+            fast_vec_dist(&moby->position, (&g_hero.motion)) > 15.0f) {
             moby->state = 7;
             data->point = 1;
-        } else if (exit_row->paths[moby->choice] == -1 && g_platform_actor_ref != (char *)object)
+        } else if (exit_row->paths[moby->choice] == -1 && g_hero.ground_moby != (char *)object)
             moby->state = 1;
         goto updateSound;
     case 8:
@@ -230,7 +220,7 @@ void UpdateRidePlatform_us2(u8 *object)
         math_approach_target_with_direction_mode(&moby->rotation, 0.0f, &data->yaw_speed,
                      g_platform_turn_rate * 4.848137450608192e-06f,
                      g_platform_turn_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
-        if (g_hero_state.ground_object == object && g_hero_state.mode34E == 0) {
+        if (g_hero.ground_moby == object && g_hero.air_frames == 0) {
             TryClaimNotice(10, 0x133F, 1);
             if (g_pad_held_flags & 0x10) {
                 data->progress = 0;
@@ -248,8 +238,8 @@ updateSound:
         break;
     case 10:
         if (platform_is_object_under_player(object)) {
-            g_hero_state.mode212 = 4;
-            g_hero_state.mode214 = 4;
+            g_hero.jump_lock_timer = 4;
+            g_hero.carried_timer = 4;
         }
         if (platform_move_along_path_with_sound(object, data->middle_paths[moby->choice], &data->sound))
             moby->state = 6;

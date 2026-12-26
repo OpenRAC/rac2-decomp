@@ -1,35 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef struct {
     f32 x, y, z, w;
 } HeroVec4;
-typedef struct {
-    u8 pad0[0x80];
-    HeroVec4 position;    
-    u8 pad90[0xF0 - 0x90];
-    HeroVec4 velocity;         
-    u8 pad100[0x120 - 0x100];
-    HeroVec4 resolvedVelocity;        
-    u8 pad130[0x240 - 0x130];
-    HeroVec4 anchor;      
-    u8 pad250[0x264 - 0x250];
-    f32 reach;           
-    u8 pad268[0x287 - 0x268];
-    u8 easing;           
-    u8 pad288[0x2D0 - 0x288];
-    HeroVec4 goal;        
-    u8 pad2E0[0x318 - 0x2E0];
-    f32 goalZ;           
-    f32 groundDistance;            
-    u8 pad320[0x344 - 0x320];
-    f32 rate;            
-    u8 pad348[0x34E - 0x348];
-    s16 lock;            
-    u8 pad350[0x22C3 - 0x350];
-    u8 vectorMode;       
-} Hero5250;
-extern Hero5250 g_hero_state;
 extern float math_fabs(float);
 extern float cam_get_view_space_height(HeroVec4 *);
 extern float vec_distance_xy(HeroVec4 *, HeroVec4 *);
@@ -44,49 +19,49 @@ extern float math_spring_float_to_goal(float *, float, float *, float, float, fl
  * lock held or the goal passed, the easing rate at +0x344 is cleared. */
 void EaseHeroPositionToGoal_pal(void)
 {
-    Hero5250 *hero = &g_hero_state;
+    Hero *hero = &g_hero;
     float d;
 
-    if (g_hero_state.vectorMode != 0) {
-        if (g_hero_state.lock == 0 && g_hero_state.groundDistance < 0.0f) {
-            d = math_fabs(g_hero_state.groundDistance);
-            if (d < math_fabs(cam_get_view_space_height(&hero->velocity)) + 0.01f) {
-                if (g_hero_state.easing == 0
-                    || vec_distance_xy(&hero->anchor, &hero->position) > g_hero_state.reach * 0.5f) {
-                    qcopy(&hero->position, &hero->goal);
+    if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
+        if (g_hero.air_frames == 0 && g_hero.ground_distance < 0.0f) {
+            d = math_fabs(g_hero.ground_distance);
+            if (d < math_fabs(cam_get_view_space_height((HeroVec4 *)hero->motion.velocity)) + 0.01f) {
+                if (g_hero.wall_hit == 0
+                    || vec_distance_xy((HeroVec4 *)hero->wall_contact_point, (HeroVec4 *)hero->motion.pos) > g_hero.capsule_radius * 0.5f) {
+                    qcopy((HeroVec4 *)hero->motion.pos, (HeroVec4 *)hero->ground_point);
                     return;
                 }
-                vec_spring_to_target(&hero->position, &hero->goal, &hero->rate,
+                vec_spring_to_target((HeroVec4 *)hero->motion.pos, (HeroVec4 *)hero->ground_point, &hero->ground_spring_velocity,
                               0.072000004f, 0.3024f, 0.10000001f);
             } else {
-                vec_spring_to_target(&g_hero_state.position, &g_hero_state.goal, &g_hero_state.rate,
+                vec_spring_to_target((HeroVec4 *)g_hero.motion.pos, (HeroVec4 *)g_hero.ground_point, &g_hero.ground_spring_velocity,
                               0.072000004f, 0.3024f, 0.10000001f);
             }
         } else {
-            g_hero_state.rate = 0.0f;
+            g_hero.ground_spring_velocity = 0.0f;
         }
     } else {
-        if (g_hero_state.lock == 0 && g_hero_state.position.z < g_hero_state.goalZ) {
-            d = math_fabs(g_hero_state.position.z - g_hero_state.goalZ);
-            if (d < math_fabs(g_hero_state.velocity.z) + 0.01f) {
-                if (g_hero_state.easing == 0
-                    || vec_distance_xy(&hero->anchor, &hero->position) > g_hero_state.reach * 0.5f) {
-                    g_hero_state.position.z = g_hero_state.goalZ;
+        if (g_hero.air_frames == 0 && g_hero.motion.pos[2] < g_hero.ground_z) {
+            d = math_fabs(g_hero.motion.pos[2] - g_hero.ground_z);
+            if (d < math_fabs(g_hero.motion.velocity[2]) + 0.01f) {
+                if (g_hero.wall_hit == 0
+                    || vec_distance_xy((HeroVec4 *)hero->wall_contact_point, (HeroVec4 *)hero->motion.pos) > g_hero.capsule_radius * 0.5f) {
+                    g_hero.motion.pos[2] = g_hero.ground_z;
                     return;
                 }
-                math_spring_float_to_goal(&hero->position.z, g_hero_state.goalZ, &hero->rate,
+                math_spring_float_to_goal(&hero->motion.pos[2], g_hero.ground_z, &hero->ground_spring_velocity,
                               0.072000004f, 0.24480002f, 0.10000001f);
             } else {
-                if (g_hero_state.resolvedVelocity.z < 0.0f) {
-                    g_hero_state.position.z -= g_hero_state.resolvedVelocity.z;
-                    if (g_hero_state.goalZ < g_hero_state.position.z)
-                        g_hero_state.position.z = g_hero_state.goalZ;
+                if (g_hero.motion.resolved_velocity[2] < 0.0f) {
+                    g_hero.motion.pos[2] -= g_hero.motion.resolved_velocity[2];
+                    if (g_hero.ground_z < g_hero.motion.pos[2])
+                        g_hero.motion.pos[2] = g_hero.ground_z;
                 }
-                math_spring_float_to_goal(&g_hero_state.position.z, g_hero_state.goalZ, &g_hero_state.rate,
+                math_spring_float_to_goal(&g_hero.motion.pos[2], g_hero.ground_z, &g_hero.ground_spring_velocity,
                               0.072000004f, 0.24480002f, 0.10000001f);
             }
         } else {
-            g_hero_state.rate = 0.0f;
+            g_hero.ground_spring_velocity = 0.0f;
         }
     }
 }

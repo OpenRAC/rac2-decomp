@@ -67,7 +67,7 @@ typedef struct {
     u8 completions[4];          /* 0x66 */
 } SaveGame;
 
-/* The hero (D_00189E20), as far as the controller reads it. */
+/* The hero (g_hero), as far as the controller reads it. */
 typedef struct {
     u8 pad0000[0x2290];
     Moby *moby;                 /* 0x2290 */
@@ -76,7 +76,7 @@ typedef struct {
 extern MissionState g_mission_state;
 extern MissionSlot g_reward_slot_table[];
 extern SaveGame g_game_flag_table;
-extern Hero g_hero_state;
+extern Hero g_hero;
 extern Moby *g_moby_base_table;            /* the moby table */
 extern s32 g_mission_timer_a;
 extern s32 g_mission_timer_b;
@@ -206,8 +206,8 @@ void UpdateHrugisController(Moby *moby)
             g_no_first_completion_flag = 1;
         else
             g_no_first_completion_flag = 0;
-        if (g_hero_state.moby != 0)
-            g_hero_state.moby->flags |= 0x41;
+        if (g_hero.moby != 0)
+            g_hero.moby->flags |= 0x41;
         /* fall through */
     case 1: {
         /* One 1 for the stores and the test below: literal 1s compile differently. */

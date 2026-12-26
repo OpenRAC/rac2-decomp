@@ -1,23 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-typedef struct {
-    char p0[0x1B8];
-    s32 i1B8;
-    char p1BC[0x34E - 0x1BC];
-    s16 i34E;
-    char p350[0x49E - 0x350];
-    u8 i49E;
-    char p49F[0xC38 - 0x49F];
-    f32 fC38;
-    char pC3C[0x1310 - 0xC3C];
-    s32 i1310, i1314;
-    char p1318[0x1338 - 0x1318];
-    s32 i1338;
-    char p133C[0x2290 - 0x133C];
-    void *p2290;
-    s32 i2294;
-} G_4198;
+#include "structs/hero.h"
 typedef struct {
     s32 i0;
     char pad4[4];
@@ -45,7 +29,6 @@ typedef struct {
     char pad36[0x32];
     V_4198 *vars;
 } O_4198;
-extern G_4198 g_hero_state;
 extern s32 g_pad_pressed_flags;
 extern s32 stub_empty_29(s32), fast_dec_word_timer(void *);
 extern void DeleteMoby(void *), gfx_register_overlay_draw_callback(void *, void *);
@@ -58,28 +41,28 @@ void beam_effect_update_us2(void *object) {
     s32 flag = 0;
     s32 hero_move_state;
 
-    if ((&g_hero_state)->i1338 == 3 || stub_empty_29(3) == 8) {
+    if (g_hero.items[3].item_id == 3 || stub_empty_29(3) == 8) {
         if (moby->state == 1 || moby->state == 3) {
-            hero_move_state = (&g_hero_state)->i2294;
+            hero_move_state = g_hero.state.current;
             if ((u32)(hero_move_state - 0xB) < 4
-                || (hero_move_state == 0x1B && ((u8 *)(&g_hero_state)->p2290)[0x42] == ((u8 *)(&g_hero_state)->p2290)[0x43]
-                    && (&g_hero_state)->fC38 >= 6.0f && (&g_hero_state)->fC38 <= 16.0f)) {
-                if (!(&g_hero_state)->i49E) flag = 1;
+                || (hero_move_state == HERO_STATE_LEDGE_JUMP && ((u8 *)g_hero.moby)[0x42] == ((u8 *)g_hero.moby)[0x43]
+                    && g_hero.anim_frame >= 6.0f && g_hero.anim_frame <= 16.0f)) {
+                if (!g_hero.past_jump_apex) flag = 1;
             }
-            if ((&g_hero_state)->i2294 == 0x82 && (g_pad_pressed_flags & 0x40)) flag = 1;
-            if ((&g_hero_state)->i2294 == 0x10) {
-                if ((&g_hero_state)->i1B8 < 44) {
+            if (g_hero.state.current == HERO_STATE_LEVITATOR && (g_pad_pressed_flags & 0x40)) flag = 1;
+            if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP) {
+                if (g_hero.state_timer < 44) {
                     flag = 1;
                 }
             }
-            if ((&g_hero_state)->i2294 == 0x21) {
-                if ((&g_hero_state)->i1B8 < 15
-                    || (33 < (&g_hero_state)->i1B8 && (&g_hero_state)->i34E != 0)) {
+            if (g_hero.state.current == HERO_STATE_THRUSTER_SLAM) {
+                if (g_hero.state_timer < 15
+                    || (33 < g_hero.state_timer && g_hero.air_frames != 0)) {
                     flag = 1;
                 }
             }
-            if ((&g_hero_state)->i2294 == 8) flag = 1;
-            if ((&g_hero_state)->i2294 == 0x82) flag = 1;
+            if (g_hero.state.current == HERO_STATE_PACK_GLIDE) flag = 1;
+            if (g_hero.state.current == HERO_STATE_LEVITATOR) flag = 1;
         }
     }
     switch (moby->state) {
@@ -90,7 +73,7 @@ void beam_effect_update_us2(void *object) {
         moby->u34 |= 1;
         break;
     case 1:
-        if ((stub_empty_29(3) != 3 && stub_empty_29(3) != 8) || !g_hero_state.i1314) {
+        if ((stub_empty_29(3) != 3 && stub_empty_29(3) != 8) || !(s32)g_hero.items[3].moby2) {
             DeleteMoby(moby);
         } else if (flag != 0) {
             moby->state = 2;
@@ -110,7 +93,7 @@ void beam_effect_update_us2(void *object) {
         vars->f24 += vars->f34;
         vars->f28 += vars->f38;
         vars->f2C += vars->f3C;
-        vars->i8 = (&g_hero_state)->i1310;
+        vars->i8 = (s32)g_hero.items[3].moby;
         gfx_register_overlay_draw_callback(draw_joint_aligned_beam_effect, moby);
         if (fast_dec_word_timer(vars) != 0) {
             moby->state = 3;
@@ -122,7 +105,7 @@ void beam_effect_update_us2(void *object) {
         }
         break;
     case 3:
-        vars->i8 = (&g_hero_state)->i1310;
+        vars->i8 = (s32)g_hero.items[3].moby;
         gfx_register_overlay_draw_callback(draw_joint_aligned_beam_effect, moby);
         if (flag == 0) {
             moby->state = 4;
@@ -144,7 +127,7 @@ void beam_effect_update_us2(void *object) {
             vars->f24 -= vars->f34;
             vars->f28 -= vars->f38;
             vars->f2C -= vars->f3C;
-            vars->i8 = (&g_hero_state)->i1310;
+            vars->i8 = (s32)g_hero.items[3].moby;
             gfx_register_overlay_draw_callback(draw_joint_aligned_beam_effect, moby);
         }
         break;

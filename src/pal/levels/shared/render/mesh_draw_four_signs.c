@@ -6,6 +6,7 @@
  * func_L00_003C5310 (see tools/compiler/README.md).
  */
 #include "common.h"
+#include "structs/hero.h"
 typedef unsigned int MeshQuad __attribute__((mode(TI)));
 typedef union { MeshQuad q; float v[4]; } MeshVector;
 typedef struct { float x, y, z; } MeshPoint;
@@ -14,7 +15,7 @@ extern int g_mesh_effect_texture __attribute__((sda)), g_glint_effect_texture_a 
 extern u32 g_mesh_alpha_bits __attribute__((sda));
 extern int D_L00_001AF998_1[] __attribute__((sda)), D_L00_001AF9D0_1[] __attribute__((sda));
 extern signed char D_L00_001AF9E8_1[] __attribute__((sda));
-extern MeshVector g_camera_l00_position NOT_SDA, g_hero_state_block NOT_SDA;
+extern MeshVector g_camera_l00_position NOT_SDA;
 extern float g_effect_mesh_vertices_a[][3], g_effect_mesh_vertices_b[][3];
 extern float g_effect_mesh_uvs_a[][2], g_effect_mesh_uvs_b[][2];
 extern u32 g_effect_mesh_colors_a[], g_effect_mesh_colors_b[];
@@ -51,7 +52,7 @@ void mesh_draw_four_signs_pal(unsigned char *object, float opacity)
     font_queue_vu_state();
     FastVecSub(&transform[0],&g_camera_l00_position,origin);
     vec_scale_to_length(&transform[0],&transform[0],1.0f);
-    FastVecCross(&transform[1],&transform[0],&g_hero_state_block);
+    FastVecCross(&transform[1],&transform[0],((MeshVector *)g_hero.gravity_dir));
     vec_scale_to_length(&transform[1],&transform[1],-1.0f);
     FastVecCross(&transform[2],&transform[1],&transform[0]);
     qcopy(&transform[3], origin);

@@ -4,6 +4,13 @@
    (docs/build/compiler-notes.md) so its source cursor keeps retail's i*400 + (D - 16) grouping. */
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ElectricOrbUpdateTrailsVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ u32 unk_04;
+} ElectricOrbUpdateTrailsVars;
+
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 extern void FastVecScale(void *, const void *, float);
@@ -36,7 +43,7 @@ void electric_orb_update_trails_pal(Moby *object) {
     int i = 0;
     int *counts = g_orb_trail_counts;
     unsigned char *level = g_orb_trail_levels;
-    unsigned char *state = object->pvars;
+    ElectricOrbUpdateTrailsVars *state = object->pvars;
     unsigned char *particle;
     int j, last;
     float length, limit;
@@ -81,7 +88,7 @@ void electric_orb_update_trails_pal(Moby *object) {
             particle = part_spawn_bluish_fade(tip, 8, 0, 1);
             if (particle) {
                 float size = g_electric_trail_size * 210000.0f;
-                *(unsigned int *)(particle + 4) = g_electric_particle_color | *(unsigned int *)(state + 4);
+                *(unsigned int *)(particle + 4) = g_electric_particle_color | state->unk_04;
                 *(float *)(particle + 0xC) = size;
                 particle[2] = (*(unsigned char **)(level + 0xF8))[1];
             }
@@ -92,7 +99,7 @@ void electric_orb_update_trails_pal(Moby *object) {
             }
         }
         gfx_draw_ribbon_strip(points, 25, 14, 14, g_electric_ribbon_color_a, g_electric_ribbon_color_a & 0xFFFFFF,
-                          g_electric_ribbon_color_b | *(unsigned int *)(state + 4), g_electric_ribbon_color_b,
+                          g_electric_ribbon_color_b | state->unk_04, g_electric_ribbon_color_b,
                           0, counts[i] - 1, counts[i], 0.1f, 0.2f, g_electric_trail_param);
     }
 }

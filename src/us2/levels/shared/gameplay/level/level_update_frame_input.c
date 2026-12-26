@@ -2,6 +2,7 @@
  * after the first (func_US2_L00_0030AF78, func_US2_00299980), D_001A7424's mask 1 becoming 0x600, and
  * func_US2_L00_002D6C98 added to the three hero-state tests; three callees are v2.00's own. */
 #include "common.h"
+#include "structs/hero.h"
 
 /* -G8 unit with -frac2-gcse-unsplit-edges (config/cflags.txt): retail keeps one %hi of the hero
  * and one of the pad state in saved registers and forms each block's %lo base afresh; the pad's
@@ -9,24 +10,9 @@
  * both $gp-relative (in delay slots) and absolute are MACRO_ADDR. */
 
 typedef struct HeroObject { char pad00[0xAA]; short id; } HeroObject;
-typedef struct Hero {
-    char pad0000[0x123C];
-    unsigned char mode;          /* 0x123C */
-    char pad123D[0x1248 - 0x123D];
-    int submode;                 /* 0x1248 */
-    char pad124C[0x1830 - 0x124C];
-    HeroObject *object;          /* 0x1830 */
-    char pad1834[0x2294 - 0x1834];
-    int state;                   /* 0x2294 */
-    char pad2298[0x229C - 0x2298];
-    int f229C;                   /* 0x229C */
-    char pad22A0[0x22B4 - 0x22A0];
-    unsigned char f22B4;         /* 0x22B4 */
-} Hero;
 typedef struct PadState { char pad000[0x1A4]; unsigned int pressed; } PadState;
 typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
 
-extern Hero g_hero_state;
 extern PadState g_pad_state;
 
 extern int g_game_l00_mode MACRO_ADDR;
@@ -102,9 +88,9 @@ void level_update_game_frame_input_us2(void)
         return;
 
     special = 0;
-    blocked = g_hero_state.state != 0x31;
-    if (g_hero_state.object) {
-        int id = g_hero_state.object->id;
+    blocked = g_hero.state.current != HERO_STATE_RIDE;
+    if (g_hero.ship_moby) {
+        int id = (((HeroObject *)g_hero.ship_moby))->id;
         if (id == 0x905 || id == 0x85C || id == 0xEEF || id == 0x10EE)
             special = 1;
     }
@@ -116,12 +102,12 @@ void level_update_game_frame_input_us2(void)
     level_update_countdown_state_machine();
 
     if (PadPressedWithin(16, g_pad_press_window, 0) && g_pad_hold_frame_count >= 8) {
-        if (g_hero_state.state != 0x6F && !game_mode_is_98_to_100_us2() && g_hero_state.mode != 2
-            && g_hero_state.state != 0x31 && blocked && g_hero_state.state != 0x1C && !g_game_l00_mode
-            && g_hero_scalar_transition_value < 0.2f && g_hero_state.f22B4 < 2 && !g_input_block_flag && g_language_settings[3]) {
+        if (g_hero.state.current != HERO_STATE_STAND_STILL && !game_mode_is_98_to_100_us2() && g_hero.items[0].switch_lock != 2
+            && g_hero.state.current != HERO_STATE_RIDE && blocked && g_hero.state.current != HERO_STATE_VISIBOMB && !g_game_l00_mode
+            && g_hero_scalar_transition_value < 0.2f && g_hero.vehicle_mode < 2 && !g_input_block_flag && g_language_settings[3]) {
             hud_request_open();
             if (hud_is_open_done()) {
-                if (g_hero_state.f22B4 != 1)
+                if (g_hero.vehicle_mode != HERO_AS_CLANK)
                     hero_update_button_hold_timers();
                 if (!request_begin_slot(4, 1, 7, 0, 0))
                     return;
@@ -133,8 +119,8 @@ void level_update_game_frame_input_us2(void)
         if ((g_pad_state.pressed & 0x800) || g_pad_device_idle_flag) {
             if (g_pad_hold_frame_count < 8)
                 goto normal;
-            if (g_hero_state.state != 0x6F && !game_mode_is_98_to_100_us2()
-                && (g_hero_state.mode != 2 || g_hero_state.submode == 10)) {
+            if (g_hero.state.current != HERO_STATE_STAND_STILL && !game_mode_is_98_to_100_us2()
+                && (g_hero.items[0].switch_lock != 2 || g_hero.items[0].item_id == 10)) {
                 if (!blocked || g_game_l00_mode)
                     goto second;
                 if (!request_begin_slot(3, 1, 1, 0, 0)) {
@@ -147,15 +133,15 @@ void level_update_game_frame_input_us2(void)
     }
 second:
     if (g_pad_hold_frame_count >= 8 && (g_pad_state.pressed & 0x500)) {
-        if (g_hero_state.f229C != 22 && g_hero_state.state != 0x6F && !game_mode_is_98_to_100_us2()
-            && blocked && g_hero_state.state != 0x1C
+        if (g_hero.state.control_mode != 22 && g_hero.state.current != HERO_STATE_STAND_STILL && !game_mode_is_98_to_100_us2()
+            && blocked && g_hero.state.current != HERO_STATE_VISIBOMB
             && !g_game_l00_mode) {
             if (level_is_mode_in_set()) {
                 if (level_run_mode_update_zero())
                     goto normal;
             }
             if (g_hero_locked_flag && !g_hero_action_blocked_flag) {
-                if ((g_current_map_index == 26 || (g_hero_state.state != 0x5B && g_hero_state.state != 0x58))
+                if ((g_current_map_index == 26 || (g_hero.state.current != HERO_STATE_GIANT_CLANK_JUMP && g_hero.state.current != HERO_STATE_GIANT_CLANK_FALL))
                     && request_begin_slot(4, 1, 6, 0, 0)) {
                     if (g_progress_statistics[35].count < 0xFFFF)
                         g_progress_statistics[35].count++;
@@ -180,10 +166,10 @@ second:
         }
     }
 normal:
-    if (g_hero_state.state != 0x1C)
+    if (g_hero.state.current != HERO_STATE_VISIBOMB)
         hero_update_hit_streak_effect();
     if (g_pad_state.pressed & 0x200) {
-        if (g_hero_state.state != 0x1C && g_hero_state.state != 0x31) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.state.current != HERO_STATE_RIDE) {
             module_l00_call_handler_with_arg_4_us2(360);
             module_call_table_handler(180);
         }

@@ -1,6 +1,7 @@
 /* func_US2_00316C20, the USA v2.00 copy of func_00315E20: the same C, where rename func_0026F748 becomes func_US2_0026F750; rename func_0026F758 becomes func_0026F760. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 
@@ -29,7 +30,6 @@ typedef struct {
 typedef struct { char pad0[0x18]; char *target; } State;
 
 extern PoolEffect g_pool_effect_slots[3];
-extern char g_hero_state[];
 extern Statistics g_statistics_table[];
 extern char g_dynamo_joint_position[] __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
@@ -69,8 +69,8 @@ void dynamo_update_us2(Moby *moby)
     float pos[4];
     Launch launch;
     State *vars = moby->pvars;
-    char *state_ptr;
-    char *hero_ptr;
+    Hero *state_ptr;
+    Hero *hero_ptr;
     float dist;
     int i;
 
@@ -82,8 +82,8 @@ void dynamo_update_us2(Moby *moby)
     }
     moby_transform_joint_to_world(moby, 1, g_dynamo_joint_position);
     moby_transform_joint_to_world(moby, 0, g_emitter_origin);
-    hero_ptr = g_hero_state;
-    if (*(int *)(hero_ptr + 0x2294) == 1)
+    hero_ptr = &g_hero;
+    if (hero_ptr->state.current == HERO_STATE_LOOK)
         stub_empty_8(0x1D, 1);
     moby_transform_joint_to_world(moby, 0, aim);
 
@@ -92,8 +92,8 @@ void dynamo_update_us2(Moby *moby)
         moby->state = 1;
         vars->target = 0;
     case 1:
-        state_ptr = g_hero_state;
-        if (*(u8 *)(state_ptr + 0x22BC) != 0)
+        state_ptr = &g_hero;
+        if (state_ptr->item_use_locked != 0)
             break;
         vars->target = FindNearestEligibleTarget(moby);
         if (vars->target != 0) {
@@ -103,11 +103,11 @@ void dynamo_update_us2(Moby *moby)
                           -1, 4);
             FastVecSub(dir, vars->target + 0x10, aim);
         }
-        if (!(g_pad_held_flags & *(int *)(state_ptr + 0x1230)))
+        if (!(g_pad_held_flags & state_ptr->items[0].button_mask))
             break;
         if (vars->target == 0)
             break;
-        if (*(int *)(state_ptr + 0x340) != 0)
+        if (state_ptr->grounded_frames != 0)
             g_dynamo_launch_mode = 12;
         else
             g_dynamo_launch_mode = 4;
@@ -120,7 +120,7 @@ void dynamo_update_us2(Moby *moby)
 
         if (!fast_dec_word_timer(&g_dynamo_launch_mode))
             break;
-        hero = g_hero_state;
+        hero = &g_hero;
         *(int *)(hero + 0xC20) = 0;
         if (g_statistics_table[36].count < 0xFFFF)
             g_statistics_table[36].count++;
@@ -160,7 +160,7 @@ void dynamo_update_us2(Moby *moby)
 
         if (!fast_dec_word_timer(&g_dynamo_launch_mode))
             break;
-        hero = g_hero_state;
+        hero = &g_hero;
         *(float *)(hero + 0xC20) = 1.0f;
         g_dynamo_launch_mode = 7;
         moby->state = 4;

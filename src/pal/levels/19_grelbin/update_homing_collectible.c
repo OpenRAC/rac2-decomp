@@ -2,21 +2,13 @@
 /* func_PAL_L19_00428CC0, the PAL copy of func_L19_00423548: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L19_00423270 becomes func_PAL_L19_004289C0; rename func_002B0A18 becomes func_PAL_002B1588; wrap *(float *)(*(u8 **)(object + 0x24) + 0x24) (({e}) * 1.2. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern int g_current_map_index[] __attribute__((sda));
-extern char g_hero_position[];
 extern float g_warp_trigger_radius __attribute__((sda)), g_warp_trigger_speed_in __attribute__((sda));
 extern float g_warp_trigger_speed_out __attribute__((sda)), g_warp_trigger_blend_rate __attribute__((sda));
 extern float g_warp_trigger_height_range __attribute__((sda)), g_warp_trigger_reset_value __attribute__((sda));
 extern float g_warp_trigger_lift_rate __attribute__((sda));
-/* The hero: its state word and another mode word. */
-typedef struct {
-    char pad0[0x2294];
-    int state;
-    int pad2298;
-    int mode;
-} HeroModes;
-extern HeroModes g_hero_state;
 extern u8 g_moby_nibble_table[];
 /* Player stats: the pending bolt credit at +0x1C. */
 typedef struct { u8 pad0[0x1C]; int pending_bolts; } PlayerStats;
@@ -52,8 +44,8 @@ void UpdateHomingCollectible_pal(Moby *moby)
         if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 0);
         break;
     case 1:
-        if (vec_distance_xy(moby->position, g_hero_position) < g_warp_trigger_radius &&
-            math_fabs(moby->position[2] - *(float *)(g_hero_position + 8)) < g_warp_trigger_height_range) {
+        if (vec_distance_xy(moby->position, g_hero.motion.pos) < g_warp_trigger_radius &&
+            math_fabs(moby->position[2] - g_hero.motion.pos[2]) < g_warp_trigger_height_range) {
             *(float *)vars = g_warp_trigger_reset_value;
             if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 20);
             moby->anim_speed = *(float *)vars + *(float *)vars;
@@ -65,11 +57,11 @@ void UpdateHomingCollectible_pal(Moby *moby)
         if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 20);
         *(float *)vars += (1.0f - *(float *)vars) * g_warp_trigger_blend_rate;
         moby->anim_speed = *(float *)vars + *(float *)vars;
-        FastVecSub(direction, g_hero_position, moby->position);
+        FastVecSub(direction, g_hero.motion.pos, moby->position);
         direction[2] += 0.6f;
         distance = vec_length_xy(direction);
         threshold = 0.12f;
-        if (*(int *)(g_hero_position + 0x2214) != 0x31)
+        if (g_hero.state.current != HERO_STATE_RIDE)
             movement = g_warp_trigger_speed_in * (*(float *)vars * 0.020000001f);
         else {
             movement = g_warp_trigger_speed_out * (*(float *)vars * 0.020000001f);
@@ -78,11 +70,11 @@ void UpdateHomingCollectible_pal(Moby *moby)
         clamp_vector_length(direction, direction, movement);
         FastVecAdd(moby->position, moby->position, direction);
         if (moby->scale > 0.1f || distance < threshold || distance < movement)
-            moby->scale -= g_warp_trigger_lift_rate * ((*(float *)(moby->pclass + 0x24)) * 1.2f);
+            moby->scale -= g_warp_trigger_lift_rate * ((*(float *)(((u8 *)moby->pclass) + 0x24)) * 1.2f);
         if ((distance < movement &&
-             moby->scale < *(float *)(moby->pclass + 0x24) * 0.01f) ||
-            g_hero_state.mode == 0x14 || g_hero_state.mode == 0x19 ||
-            g_hero_state.state == 0x39 || g_hero_state.state == 0x6F) {
+             moby->scale < moby->pclass->scale * 0.01f) ||
+            g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
+            g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             if (*(u8 **)(vars + 4)) {
                 u8 *linked = *(u8 **)(vars + 4);
                 int uid = *(unsigned short *)(linked + 0xB2);

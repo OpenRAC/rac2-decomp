@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/leviathan.h"
 extern float math_random_float_range(float, float);
 extern void moby_transform_joint_point(void *, int, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -22,7 +23,7 @@ void leviathan_draw_charge_flash_pal(Moby *obj)
     float scaled[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float point[4] __attribute__((aligned(16)));
-    char *state = obj->pvars;
+    LeviathanVars *state = obj->pvars;
     float primary_radius, secondary_radius, phase;
     int particle_type;
 
@@ -31,14 +32,14 @@ void leviathan_draw_charge_flash_pal(Moby *obj)
     vec_scale_to_length(scaled, mat, 0.25f);
     FastVecAdd(pos, pos, scaled);
     pos[2] += 2.0f;
-    primary_radius = *(float *)(state + 0x228) * 2.0f;
+    primary_radius = state->primary_radius * 2.0f;
     phase = math_random_angle();
     gfx_draw_billboard_quad(pos, 0x31, 0x60804020, primary_radius, 1, 0.08f, phase);
-    secondary_radius = *(float *)(state + 0x228);
+    secondary_radius = state->primary_radius;
     secondary_radius *= 1.5f;
     gfx_draw_billboard_quad(pos, 0x31, 0x80808080, secondary_radius, 1, 0.08f, math_random_angle());
-    *(float *)(state + 0x228) += 0.03f;
-    if (*(float *)(state + 0x228) < 1.15f) {
+    state->primary_radius += 0.03f;
+    if (state->primary_radius < 1.15f) {
         float *particle_pos = point;
         float *particle_vel = vel;
         int i;

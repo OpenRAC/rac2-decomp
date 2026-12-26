@@ -2,23 +2,24 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/chainblade.h"
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void moby_set_state(char *, int, int);
 extern int math_random_int_below(int);
-extern int g_request_enabled_flag;
 extern int g_player_stats MACRO_ADDR;
 extern float math_random_float_range(float, float);
 
 /* Picks a random idle animation for the current phase, avoiding the one already playing, and records the state. */
 void chainblade_pick_idle_anim_pal(Moby *self, int previous) {
     int phase = self->behavior;
-    char *state = self->pvars;
+    ChainbladeVars *state = self->pvars;
     float elapsed;
     float fraction;
     float choice;
     if (phase == 1) {
-        fraction = ((float)*(short *)(state + 0x24) - *(float *)(state + 0x20)) / (float)*(short *)(state + 0x24);
-        elapsed = (float)((g_player_stats - g_request_enabled_flag) / g_player_stats);
+        fraction = ((float)state->unk_24 - state->unk_20) / (float)state->unk_24;
+        elapsed = (float)((g_player_stats - g_hero.health.hp) / g_player_stats);
         choice = elapsed - fraction + math_random_float_range(-0.2f, 0.2f);
         {
             if (previous != phase && (choice < 0.0f || previous == -1)) {
@@ -49,7 +50,7 @@ void chainblade_pick_idle_anim_pal(Moby *self, int previous) {
                 anim_start_blended_pal(self, 19, 0, 8);
         }
     }
-    *(short *)(state + 0x324) = self->state;
-    *(short *)(state + 0x326) = self->behavior;
+    state->unk_324 = self->state;
+    state->unk_326 = self->behavior;
     moby_set_state(self, 10, self->behavior);
 }

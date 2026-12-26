@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/hero.h"
 
-extern char g_hero_state_scene_view[];
 
 extern char g_scene_music_state[];
 
@@ -27,12 +27,12 @@ extern u8 g_data_bank_object[];
 /* Resets the scene state when a scene starts. */
 void scene_reset_state_on_start(void)
 {
-    char *game_data = g_hero_state_scene_view;
+    Hero *game_data = &g_hero;
     char *transition_data;
     unsigned short state_value;
 
-    if (*(int *)(game_data + 9420) <= 0) {
-        *(int *)(game_data + 9420) = 1;
+    if (game_data->health.hp <= 0) {
+        game_data->health.hp = 1;
     }
     func_002B72E8_1(0);
 

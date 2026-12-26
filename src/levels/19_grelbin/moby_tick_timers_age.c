@@ -2,6 +2,62 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct DrawGrelbinBeamEffectVars {
+    /* 0x00 */ u8 pad_00[0x228];
+    /* 0x228 */ f32 unk_228;
+    /* 0x22C */ u8 pad_22C[0x8];
+    /* 0x234 */ f32 unk_234;
+    /* 0x238 */ f32 unk_238;
+    /* 0x23C */ u8 pad_23C[0x84];
+    /* 0x2C0 */ f32 unk_2C0[4];
+    /* 0x2D0 */ u8 pad_2D0[0x10];
+    /* 0x2E0 */ f32 unk_2E0[4];
+} DrawGrelbinBeamEffectVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct UpdateGrelbinTriggeredShuttleVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ u8 pad_10[0xC];
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ f32 target_20[4];
+    /* 0x30 */ f32 target_30[4];
+    /* 0x40 */ s32 sound;
+} UpdateGrelbinTriggeredShuttleVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RotatedRigVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 moby_group;
+    /* 0x08 */ s32 shrub_group;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ u8 pad_28[0x52];
+    /* 0x7A */ u8 unk_7A;
+    /* 0x7B */ u8 pad_7B[0x2];
+    /* 0x7D */ u8 unk_7D;
+} RotatedRigVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SinkingPlatformVars {
+    /* 0x00 */ u8 pad_00[0x5C];
+    /* 0x5C */ s32 unk_5C;
+    /* 0x60 */ f32 unk_60[4];
+    /* 0x70 */ f32 unk_70;
+    /* 0x74 */ f32 unk_74;
+    /* 0x78 */ u8 pad_78[0x4];
+    /* 0x7C */ s32 unk_7C;
+    /* 0x80 */ s32 unk_80;
+} SinkingPlatformVars;
+
 /* func_L19_003E9400 is defined in L19_003E9400-controller.c. */
 
 /* func_L19_00411890 is defined in L19_00411890-g8.c. */
@@ -80,7 +136,7 @@ void DrawGrelbinBeamEffect(Moby *moby)
     int i, hit, texture, tag, mode;
     int joint_index = 0, sprite = 0x31, layer = 1, mask = 2, flags = 0;
     float inner, outer;
-    char *pvars = moby->pvars;
+    DrawGrelbinBeamEffectVars *pvars = moby->pvars;
 
     moby_transform_joint_point(moby, joint_index, matrix);
     qcopy(origin, matrix[3]);
@@ -92,19 +148,19 @@ void DrawGrelbinBeamEffect(Moby *moby)
 
     part_spawn_random_direction_effect(jitter, inner, outer);
     FastVecAdd(end, jitter, origin);
-    gfx_draw_billboard_quad(origin, sprite, 0x60804020, layer, *(float *)(pvars + 0x228) * 2, 0.08f, math_random_angle());
-    gfx_draw_billboard_quad(origin, sprite, 0x80808080, layer, *(float *)(pvars + 0x228) * 1.5f, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(origin, sprite, 0x60804020, layer, pvars->unk_228 * 2, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(origin, sprite, 0x80808080, layer, pvars->unk_228 * 1.5f, 0.08f, math_random_angle());
     part_spawn_random_direction_effect(jitter, inner, outer);
     FastVecAdd(end, jitter, origin);
-    gfx_draw_billboard_quad(end, sprite, 0x60804020, layer, *(float *)(pvars + 0x228) * 2, 0.08f, math_random_angle());
-    gfx_draw_billboard_quad(end, sprite, 0x80808080, layer, *(float *)(pvars + 0x228) * 1.5f, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(end, sprite, 0x60804020, layer, pvars->unk_228 * 2, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(end, sprite, 0x80808080, layer, pvars->unk_228 * 1.5f, 0.08f, math_random_angle());
     part_spawn_random_direction_effect(jitter, inner, outer);
     FastVecAdd(end, jitter, origin);
-    gfx_draw_billboard_quad(end, sprite, 0x60804020, layer, *(float *)(pvars + 0x228) * 2, 0.08f, math_random_angle());
-    gfx_draw_billboard_quad(end, sprite, 0x80808080, layer, *(float *)(pvars + 0x228) * 1.5f, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(end, sprite, 0x60804020, layer, pvars->unk_228 * 2, 0.08f, math_random_angle());
+    gfx_draw_billboard_quad(end, sprite, 0x80808080, layer, pvars->unk_228 * 1.5f, 0.08f, math_random_angle());
 
-    FastVecSub(ray, pvars + 0x2e0, origin);
-    vec_scale_to_length(ray, ray, *(float *)(pvars + 0x238) * 60);
+    FastVecSub(ray, pvars->unk_2E0, origin);
+    vec_scale_to_length(ray, ray, pvars->unk_238 * 60);
     FastVecAdd(ray, ray, origin);
     hit = CollLine(origin, ray, mask, moby, flags);
     if (hit) {
@@ -122,9 +178,9 @@ void DrawGrelbinBeamEffect(Moby *moby)
     vec_scale_to_length(jitter, jitter, 1);
     vec_scale_to_length(other, other, 1);
     FastVecCross(jitter, jitter, factor);
-    vec_scale_to_length(jitter, jitter, *(float *)(pvars + 0x234) * 2);
+    vec_scale_to_length(jitter, jitter, pvars->unk_234 * 2);
     FastVecCross(other, other, factor);
-    vec_scale_to_length(other, other, *(float *)(pvars + 0x234) * 2);
+    vec_scale_to_length(other, other, pvars->unk_234 * 2);
 
     texture = 14;
     quad.texture = GetEffectTextureDescriptor(texture);
@@ -149,11 +205,11 @@ void DrawGrelbinBeamEffect(Moby *moby)
     *(TI128 *)quad.p[3] = *(TI128 *)corner;
     draw_world_quad(&quad, tag, mode);
 
-    vec_scale_to_length(jitter, jitter, *(float *)(pvars + 0x234) * 1.5f);
-    vec_scale_to_length(other, other, *(float *)(pvars + 0x234) * 1.5f);
+    vec_scale_to_length(jitter, jitter, pvars->unk_234 * 1.5f);
+    vec_scale_to_length(other, other, pvars->unk_234 * 1.5f);
     quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = 0x80806060;
     draw_world_quad(&quad, tag, mode);
-    qcopy(pvars + 0x2c0, impact);
+    qcopy(pvars->unk_2C0, impact);
 }
 
 /* func_L19_0041B078 is defined in L19_0041B078-g8.c. */
@@ -217,40 +273,40 @@ extern int CollLine(void *, void *, int, void *, void *);
    its looping sound alive, and then cast a collision line along the axis at 0xE0. */
 void UpdateGrelbinTriggeredShuttle(Moby *moby)
 {
-    char *vars = moby->pvars;
+    UpdateGrelbinTriggeredShuttleVars *vars = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
     char query[0x30] __attribute__((aligned(16)));
     char *sound_slot;
 
     switch (moby->state) {
     case 0:
-        vec_scale_to_length(offset, moby->rot_rows, *(float *)(vars + 4));
-        FastVecAdd(vars + 0x30, offset, moby->position);
-        *(float *)(vars + 0x38) += *(float *)vars;
-        qcopy(vars + 0x20, moby->position);
-        *(int *)(vars + 0x40) = -1;
+        vec_scale_to_length(offset, moby->rot_rows, vars->unk_04);
+        FastVecAdd(vars->target_30, offset, moby->position);
+        vars->target_30[2] += *(float *)vars;
+        qcopy(vars->target_20, moby->position);
+        vars->sound = -1;
     case 1:
-        if ((moby->mission != 0xFF && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) ||
-            (*(int *)(vars + 0x1C) != -1 &&
-             *(u8 *)((char *)((*(int *)(vars + 0x1C) << 8) + (int)g_moby_l19_array[0]) + 0x20) != 0))
+        if ((moby->mission != MISSION_NONE && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) ||
+            (vars->unk_1C != -1 &&
+             *(u8 *)((char *)((vars->unk_1C << 8) + (int)g_moby_l19_array[0]) + 0x20) != 0))
             moby_set_state(moby, 2, -1);
         break;
     case 2:
-        vec_spring_to_target(moby->position, vars + 0x30, vars + 0x14, *(float *)(vars + 8) * 0.00027777778f,
-                      *(float *)(vars + 8) * 0.00027777778f, *(float *)(vars + 8) * 0.016666668f);
-        sound_slot = g_sound_state + *(int *)(vars + 0x40) * 0x70;
+        vec_spring_to_target(moby->position, vars->target_30, (char *)vars + 0x14, vars->unk_08 * 0.00027777778f,
+                      vars->unk_08 * 0.00027777778f, vars->unk_08 * 0.016666668f);
+        sound_slot = g_sound_state + vars->sound * 0x70;
         if (*(char **)(sound_slot + 0x88) != moby || !*(u8 *)(sound_slot + 0x74))
-            *(int *)(vars + 0x40) = PlayMobySound(0, 4, moby);
-        if (fast_vec_dist(moby->position, vars + 0x30) < *(float *)(vars + 8) * 0.016666668f)
+            vars->sound = PlayMobySound(0, 4, moby);
+        if (fast_vec_dist(moby->position, vars->target_30) < vars->unk_08 * 0.016666668f)
             moby_set_state(moby, 3, -1);
         break;
     case 3:
-        sound_slot = g_sound_state + *(int *)(vars + 0x40) * 0x70;
+        sound_slot = g_sound_state + vars->sound * 0x70;
         if (*(char **)(sound_slot + 0x88) != moby || !*(u8 *)(sound_slot + 0x74))
-            *(int *)(vars + 0x40) = PlayMobySound(0, 4, moby);
-        vec_spring_to_target(moby->position, vars + 0x20, vars + 0x14, *(float *)(vars + 8) * 0.00027777778f,
-                      *(float *)(vars + 8) * 0.00027777778f, *(float *)(vars + 8) * 0.016666668f);
-        if (fast_vec_dist(moby->position, vars + 0x20) < *(float *)(vars + 8) * 0.016666668f)
+            vars->sound = PlayMobySound(0, 4, moby);
+        vec_spring_to_target(moby->position, vars->target_20, (char *)vars + 0x14, vars->unk_08 * 0.00027777778f,
+                      vars->unk_08 * 0.00027777778f, vars->unk_08 * 0.016666668f);
+        if (fast_vec_dist(moby->position, vars->target_20) < vars->unk_08 * 0.016666668f)
             moby_set_state(moby, 2, -1);
         break;
     }
@@ -258,7 +314,7 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
         gfx_add_draw_callback_first(gfx_draw_beam_along_heading, moby);
         make_hit_descriptor(4.0f, query, moby, 1, g_particle_effect_template);
         *(u16 *)(query + 0x1A) = (u16)moby->oclass;
-        vec_scale_to_length(offset, moby->rot_rows[2], *(float *)(vars + 0xC));
+        vec_scale_to_length(offset, moby->rot_rows[2], vars->unk_0C);
         FastVecAdd(offset, moby->position, offset);
         CollLine(moby->position, offset, 0, moby, query);
     }
@@ -274,7 +330,7 @@ extern void multiply_matrix3x3(void *, void *, void *);
 /* Arms the rig object once its data arrives, then, when the level word matches the rig's tag, applies the stored rotations to the object and to every joint record. */
 void rotated_rig_update(Moby *moby)
 {
-    char *rig = moby->pvars;
+    RotatedRigVars *rig = moby->pvars;
     float turn[4] __attribute__((aligned(16)));
     char mat[0x30] __attribute__((aligned(16)));
     char *joint;
@@ -284,35 +340,35 @@ void rotated_rig_update(Moby *moby)
     case 0:
         if (*(long *)rig != -1) {
             { u8 a = 0xFF; moby->update_dist = a; }
-            BuildObjectAttachmentTransforms(moby, rig + 0x30, 0x32, *(s32 *)(rig + 4), *(s32 *)rig, *(s32 *)(rig + 8), 7, 0);
-            if (*(u8 *)(rig + 0x7A) == 0) {
+            BuildObjectAttachmentTransforms(moby, (char *)rig + 0x30, 0x32, rig->moby_group, *(s32 *)rig, rig->shrub_group, 7, 0);
+            if (rig->unk_7A == 0) {
                 DeleteMoby((u8 *)moby);
             } else {
-                *(u8 *)(rig + 0x7D) = 1;
-                moby->flags |= 0x104;
+                rig->unk_7D = 1;
+                moby->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
                 euler_rotation_basis(moby->rot_rows, moby->rot);
                 moby->state = 1;
             }
         }
         return;
     case 1:
-        if (g_mover_var_index[0] == *(s32 *)(rig + 0xC)) {
-            turn[0] = *(float *)(rig + 0x10) * 0.00029088825f;
-            turn[1] = *(float *)(rig + 0x14) * 0.00029088825f;
-            turn[2] = *(float *)(rig + 0x18) * 0.00029088825f;
+        if (g_mover_var_index[0] == rig->unk_0C) {
+            turn[0] = rig->unk_10 * 0.00029088825f;
+            turn[1] = rig->unk_14 * 0.00029088825f;
+            turn[2] = rig->unk_18 * 0.00029088825f;
             euler_rotation_basis(mat, turn);
             multiply_matrix3x3(moby->rot_rows, moby->rot_rows, mat);
-            joint = rig + 0x30;
+            joint = (char *)rig + 0x30;
             do {
-                turn[0] = *(float *)(rig + 0x1C) * 0.00029088825f;
-                turn[1] = *(float *)(rig + 0x20) * 0.00029088825f;
-                turn[2] = *(float *)(rig + 0x24) * 0.00029088825f;
+                turn[0] = rig->unk_1C * 0.00029088825f;
+                turn[1] = rig->unk_20 * 0.00029088825f;
+                turn[2] = rig->unk_24 * 0.00029088825f;
                 euler_rotation_basis(mat, turn);
                 multiply_matrix3x3(joint, joint, mat);
                 tag = *(u8 *)(joint + 0x4A);
                 joint += 0x50;
             } while (tag != 1);
-            moby_update_attached_transforms(moby, rig + 0x30);
+            moby_update_attached_transforms(moby, (char *)rig + 0x30);
         }
         break;
     }
@@ -484,7 +540,7 @@ void EmitGrelbinGlowSprites(Moby *moby)
             alpha = 255 - alpha;
         spriteAlpha = (u8)alpha;
         part_spawn_fading(point, color, spriteAlpha, g_group_release_fade_param_b[0], g_group_release_fade_param_a[0], 2, 0,
-                      (IntToFloat(i) + three) * (moby->scale / *(float *)(moby->pclass + 0x24)));
+                      (IntToFloat(i) + three) * (moby->scale / *(float *)(((u8 *)moby->pclass) + 0x24)));
         FastVecAdd(point, point, step);
     }
 }
@@ -504,7 +560,7 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 /* Moves the object down 6 units along a smooth curve once a linked object is done, and signals another object first. */
 void sinking_l19_platform_update(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    SinkingPlatformVars *vars = moby->pvars;
     float oldPos[4] __attribute__((aligned(16)));
     float oldRot[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
@@ -514,16 +570,16 @@ void sinking_l19_platform_update(Moby *moby)
     qcopy(oldRot, moby->rot);
     switch (moby->state) {
     case 0: {
-        u8 *other;
+        Moby *other;
         u16 id;
-        *(int *)(vars + 0x5C) |= 1;
-        *(float *)(vars + 0x74) = 0;
-        qcopy(vars + 0x60, moby->position);
-        if (*(int *)(vars + 0x7C) == -1) goto alreadyActive;
-        other = (u8 *)((*(int *)(vars + 0x7C) << 8) + (int)g_moby_l19_array[0]);
-        if (other[0x20] == 0xFE) goto alreadyActive;
-        if (other[0x20] == 0xFD) goto alreadyActive;
-        id = *(u16 *)(other + 0xB2);
+        vars->unk_5C |= 1;
+        vars->unk_74 = 0;
+        qcopy(vars->unk_60, moby->position);
+        if (vars->unk_7C == -1) goto alreadyActive;
+        other = (u8 *)((vars->unk_7C << 8) + (int)g_moby_l19_array[0]);
+        if (other->state == MOBY_FREE) goto alreadyActive;
+        if (other->state == MOBY_DELETED) goto alreadyActive;
+        id = (u16)other->uid;
         if (g_trigger_active_table.flags[(s16)id]) goto alreadyActive;
         bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);
         if (id & 1) {
@@ -531,7 +587,7 @@ void sinking_l19_platform_update(Moby *moby)
         } else if (bits & 7) goto alreadyActive;
         goto initialize;
     alreadyActive:
-        moby->flags |= 2;
+        moby->flags |= MOBY_NO_UPDATE;
         moby_set_state(moby, 4, -1);
         break;
     initialize:
@@ -541,10 +597,10 @@ void sinking_l19_platform_update(Moby *moby)
         break;
     }
     case 1: {
-        u8 *other;
+        Moby *other;
         u16 id;
-        other = (u8 *)((*(int *)(vars + 0x7C) << 8) + (int)g_moby_l19_array[0]);
-        id = *(u16 *)(other + 0xB2);
+        other = (u8 *)((vars->unk_7C << 8) + (int)g_moby_l19_array[0]);
+        id = (u16)other->uid;
         if (g_trigger_active_table.flags[(s16)id]) goto activate;
         bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);
         if (id & 1) {
@@ -552,31 +608,31 @@ void sinking_l19_platform_update(Moby *moby)
         } else if (bits & 7) goto activate;
         break;
     activate:
-        if (*(int *)(vars + 0x80) != -1)
-            ((u8 *)((*(int *)(vars + 0x80) << 8) + (int)g_moby_l19_array[0]))[0xBC] = 1;
+        if (vars->unk_80 != -1)
+            ((u8 *)((vars->unk_80 << 8) + (int)g_moby_l19_array[0]))[0xBC] = 1;
         moby_set_state(moby, 2, -1);
         break;
     }
     case 2:
-        if (fast_dec_word_timer(vars + 0x78)) moby_set_state(moby, 3, -1);
+        if (fast_dec_word_timer((u8 *)vars + 0x78)) moby_set_state(moby, 3, -1);
         break;
     case 3:
-        *(float *)(vars + 0x74) += 1.0f / *(float *)(vars + 0x70);
-        if (*(float *)(vars + 0x74) > 1.0f) *(float *)(vars + 0x74) = 1.0f;
-        ease = (FastCos(*(float *)(vars + 0x74) * 3.1415927f) + 1.0f) * 0.5f;
+        vars->unk_74 += 1.0f / vars->unk_70;
+        if (vars->unk_74 > 1.0f) vars->unk_74 = 1.0f;
+        ease = (FastCos(vars->unk_74 * 3.1415927f) + 1.0f) * 0.5f;
         qzero_nc(delta);
         delta[2] = -6.0f;
         FastVecScale(delta, delta, ease);
-        FastVecAdd(moby->position, vars + 0x60, delta);
-        if (*(float *)(vars + 0x74) >= 1.0f) moby_set_state(moby, 4, -1);
+        FastVecAdd(moby->position, vars->unk_60, delta);
+        if (vars->unk_74 >= 1.0f) moby_set_state(moby, 4, -1);
         break;
     case 4:
-        if (*(int *)(vars + 0x80) == -1 || ((u8 *)((*(int *)(vars + 0x80) << 8) + (int)g_moby_l19_array[0]))[0xBC] == 0)
-            moby->flags |= 2;
+        if (vars->unk_80 == -1 || ((u8 *)((vars->unk_80 << 8) + (int)g_moby_l19_array[0]))[0xBC] == 0)
+            moby->flags |= MOBY_NO_UPDATE;
         break;
     }
     if (moby->state < 4) {
         FastVecSub(delta, moby->position, oldPos);
-        mat_combine_and_store(vars + 0x20, delta, oldRot, moby->rot);
+        mat_combine_and_store((u8 *)vars + 0x20, delta, oldRot, moby->rot);
     }
 }

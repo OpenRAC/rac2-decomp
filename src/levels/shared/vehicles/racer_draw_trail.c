@@ -1,6 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct RacerDraw2Vars {
+    /* 0x00 */ u8 pad_00[0x32];
+    /* 0x32 */ s16 point_count;
+    /* 0x34 */ u8 pad_34[0x4];
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+} RacerDraw2Vars;
+
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vec73E8;
 typedef struct { Vec73E8 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } Packet73E8;
@@ -35,7 +44,7 @@ void racer_draw_trail(Moby *obj)
     Vec73E8 normal;
     Vec73E8 tangent;
     Vec73E8 d;
-    u8 *vars = obj->pvars;
+    RacerDraw2Vars *vars = obj->pvars;
     int point_count;
     int i;
     int j;
@@ -43,18 +52,18 @@ void racer_draw_trail(Moby *obj)
     float t;
     u32 line_color;
 
-    if (*(short *)(vars + 0x32) < 3)
+    if (vars->point_count < 3)
         return;
     set_identity_matrix(cam);
     head.quad = *(Quad *)g_default_quad;
-    point_count = *(short *)(vars + 0x32);
+    point_count = vars->point_count;
     if (point_count > 30)
         point_count = 30;
     pts[0].quad = *(Quad *)obj->position;
     off.quad = *(Quad *)vars;
     for (j = 1; j < point_count; j++) {
         (pts + j)->quad = pts[j - 1].quad;
-        off.f[2] += *(float *)(vars + 0x38);
+        off.f[2] += vars->unk_38;
         part_compute_ribbon_point_offset(&eye, &pts[j], &off);
     }
     for (i = 0; i < point_count - 1; i++) {
@@ -63,7 +72,7 @@ void racer_draw_trail(Moby *obj)
         t = IntToFloat(point_count - i) / IntToFloat(point_count);
         if (t > 1.0f)
             t = 1.0f;
-        t *= *(float *)(vars + 0x3C);
+        t *= vars->unk_3C;
         if (i == 0)
             t = 0.0f;
         FastVecSub(&d, &pts[i + 1], &pts[i]);

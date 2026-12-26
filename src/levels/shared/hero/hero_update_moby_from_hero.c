@@ -1,30 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_L00_002A9600 in its own unit for the grouped lq/sq profile. Its first two
    callees differ by level (ref_ names). */
 
 typedef int TI128 __attribute__((mode(TI)));
 
-typedef struct {
-    char pad000[0x80];
-    TI128 position;
-    TI128 unk90;
-    char padA0[0x150];
-    short unk1F0;
-    char pad1F2[0x5E];
-    float unk250;
-    float unk254;
-    char pad258[0xC];
-    float unk264;
-    char pad268[0x2028];
-    unsigned char *moby;
-    char pad2294[0x20];
-    unsigned char unk22B4;
-    unsigned char unk22B5;
-} HeroView;
 
-extern char g_hero_state[];
 extern void ref_L00_002A9600_00(void);
 extern void ref_L00_002A9600_01(void);
 extern void hero_set_objects_flag_bit(void);
@@ -41,25 +24,25 @@ void hero_update_moby_from_hero(void)
     float footHeight;
     unsigned char *mobyPtr;
 
-    if (((HeroView *)g_hero_state)->unk22B5 != 0)
+    if (g_hero.hide_hero != 0)
         ref_L00_002A9600_00();
     else
         ref_L00_002A9600_01();
-    if (((HeroView *)g_hero_state)->unk22B4 != 4)
+    if (g_hero.vehicle_mode != 4)
         hero_set_objects_flag_bit();
-    ((HeroView *)g_hero_state)->moby[0xA8] = 0xFF;
-    mobyPtr = ((HeroView *)g_hero_state)->moby;
-    *(TI128 *)(mobyPtr + 0x10) = ((HeroView *)g_hero_state)->position;
-    *(TI128 *)(mobyPtr + 0xF0) = ((HeroView *)g_hero_state)->unk90;
-    mem_copy_aligned(mobyPtr + 0xC0, g_hero_state, 0x30);
-    func_002A0F48(((HeroView *)g_hero_state)->moby);
-    if (((HeroView *)g_hero_state)->unk1F0 != 0 || *(int *)(((HeroView *)g_hero_state)->moby + 0x98) == 0)
+    g_hero.moby->hit_slot = 0xFF;
+    mobyPtr = g_hero.moby;
+    *(TI128 *)(mobyPtr + 0x10) = *(TI128 *)&g_hero.motion;
+    *(TI128 *)(mobyPtr + 0xF0) = *(TI128 *)g_hero.motion.rot;
+    mem_copy_aligned(mobyPtr + 0xC0, &g_hero, 0x30);
+    func_002A0F48(g_hero.moby);
+    if (g_hero.collision_off_frames != 0 || g_hero.moby->collision == 0)
         return;
-    *(TI128 *)footPos = ((HeroView *)g_hero_state)->position;
-    hero_apply_mode_transform_reversed(footPos, footPos, ((HeroView *)g_hero_state)->unk254);
-    vec_store_transformed_entry(((HeroView *)g_hero_state)->moby, 0, footPos, ((HeroView *)g_hero_state)->unk264, ((HeroView *)g_hero_state)->unk250 - ((HeroView *)g_hero_state)->unk254);
-    footHeight = ((HeroView *)g_hero_state)->unk264 + 0.05f;
-    *(TI128 *)footPos = ((HeroView *)g_hero_state)->position;
+    *(TI128 *)footPos = *(TI128 *)&g_hero.motion;
+    hero_apply_mode_transform_reversed(footPos, footPos, g_hero.capsule_bottom);
+    vec_store_transformed_entry(g_hero.moby, 0, footPos, g_hero.capsule_radius, g_hero.capsule_top - g_hero.capsule_bottom);
+    footHeight = g_hero.capsule_radius + 0.05f;
+    *(TI128 *)footPos = *(TI128 *)&g_hero.motion;
     hero_apply_mode_transform_reversed(footPos, footPos, footHeight);
-    vec_store_transformed_entry(((HeroView *)g_hero_state)->moby, 1, footPos, ((HeroView *)g_hero_state)->unk264, ((HeroView *)g_hero_state)->unk250 - footHeight);
+    vec_store_transformed_entry(g_hero.moby, 1, footPos, g_hero.capsule_radius, g_hero.capsule_top - footHeight);
 }

@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "names.h"
 /* func_002B4B70 returns -1 when D_0018C2EC is zero; otherwise 1 when the stack D_001B1D50 (depth
  * D_001AA100) is empty or D_001A8BB8 is not -2; otherwise it stores its two arguments in
@@ -19,7 +20,6 @@ extern int g_mode_stack_depth __attribute__((sda));
 extern int g_pending_mode_arg_a __attribute__((sda));
 extern int g_pending_mode_arg_b __attribute__((sda));
 extern int g_pending_mode_done_flag __attribute__((sda));
-extern int g_request_enabled_flag __attribute__((nosda));
 extern int g_requested_game_mode;
 extern int g_game_mode_stack[2];
 
@@ -35,7 +35,7 @@ int request_end_slot(int value, int index)
         status = 0;
     if (count == 0)
         status = 1;
-    if (g_request_enabled_flag == 0)
+    if (g_hero.health.hp == 0)
         status = -1;
     if (status == 0) {
         g_pending_mode_arg_a = value;

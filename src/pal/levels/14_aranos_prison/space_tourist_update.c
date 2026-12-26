@@ -60,6 +60,15 @@ end:
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosActorRestartVars {
+    /* 0x00 */ u8 pad_00[0x776];
+    /* 0x776 */ u16 unk_776;
+    /* 0x778 */ u16 unk_778;
+    /* 0x77A */ u16 unk_77A;
+} AranosActorRestartVars;
+
 extern char g_tether_l14_origin_vec[];
 extern char g_tether_l14_origin_vec[];
 extern void gfx_update_color_fade_pal(char *a0, void *a1);
@@ -70,21 +79,21 @@ extern void moby_update_ground_check(char *a0);
 /* Restarts the owner's animation: two timed fades, the counter, then the panic state. */
 void actor_restart_anim_pal(Moby *moby)
 {
-    char *vars;
+    AranosActorRestartVars *vars;
     float ease_limit;
     float ease_rate;
 
     vars = moby->pvars;
     ease_rate = 0.0432f;
     ease_limit = 0.43200004f;
-    gfx_update_color_fade_pal(moby, vars + 0x50);
-    moby_update_eased_node(moby, vars + 0x680, 1, ease_rate, ease_limit);
-    moby_update_eased_node(moby, vars + 0x600, 0, ease_rate, ease_limit);
+    gfx_update_color_fade_pal(moby, (char *)vars + 0x50);
+    moby_update_eased_node(moby, (char *)vars + 0x680, 1, ease_rate, ease_limit);
+    moby_update_eased_node(moby, (char *)vars + 0x600, 0, ease_rate, ease_limit);
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
-    *(unsigned short *)(vars + 0x776) = 0;
-    *(unsigned short *)(vars + 0x778) = 0;
-    *(unsigned short *)(vars + 0x77A) = 0;
+    vars->unk_776 = 0;
+    vars->unk_778 = 0;
+    vars->unk_77A = 0;
     if (moby->in_view != 0) {
         if (fast_vec_dist(moby->position, g_tether_l14_origin_vec) < 24.0f) {
             moby_update_ground_check(moby);

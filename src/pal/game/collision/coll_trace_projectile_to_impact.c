@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern int g_hero_current_state NOT_SDA;
+#include "structs/hero.h"
 extern int g_trace_current_game_mode[] __attribute__((sda));
 typedef struct { char pad[0x1C]; int count; float point[4]; char rest[0x20]; } CollisionE5;
 extern CollisionE5 g_trace_collision_hit;
@@ -32,7 +32,7 @@ int coll_trace_projectile_to_impact_pal(float *start, float *motion, float *dest
     int count;
     int result = 0;
     int slot, i, type;
-    if (g_hero_current_state == 111 || g_trace_current_game_mode[0]) return 0;
+    if (g_hero.state.current == HERO_STATE_STAND_STILL || g_trace_current_game_mode[0]) return 0;
     qcopy(effect.last, start);
     slot = part_alloc_effect_slot(&effect, 0, 1.0f, 1.0f, 1.0f);
     qcopy(previous, start);

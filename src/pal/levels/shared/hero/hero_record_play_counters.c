@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "names.h"
 /* func_PAL_L00_002B3000, the PAL copy of func_L00_002B30E8: the same C. */
 
@@ -13,35 +14,23 @@ extern int g_pad_pressed_flags[];
 
 extern void hero_clear_speeds(void);
 
-typedef unsigned char u8;
 
-typedef int s32;
 
-typedef float f32;
 
-extern u8 g_hero_state_byte_view[];
 
 #ifndef RAC2_T_V4_F6B9E759F
 #define RAC2_T_V4_F6B9E759F
-typedef struct {
-    f32 x, y, z, w;
-} V4;
 #endif
 
 #ifndef RAC2_T_M4_F6B9E759F
 #define RAC2_T_M4_F6B9E759F
 #endif
 
-extern V4 g_hero_position_vectors[];
 
 #ifndef RAC2_T_V4S_F31E44309
 #define RAC2_T_V4S_F31E44309
-typedef struct {
-    f32 x, y, z, w;
-} V4S;
 #endif
 
-extern V4S g_hero_state_vectors[];
 
 typedef struct {
     char pad0[6];
@@ -62,46 +51,9 @@ typedef struct {
     void (*update)(char *);
 } HeroItemMoby;
 
-/* One of the hero's item slots, 0x50 bytes each. */
-typedef struct {
-    HeroItemMoby *moby;     /* 0x00 */
-    HeroItemMoby *other;    /* 0x04 */
-    HeroItemMoby *extra;    /* 0x08 */
-    char pad0C[4];
-    int buttonMask;         /* 0x10 */
-    int respawnFrame;       /* 0x14 */
-    unsigned char ammoFlag; /* 0x18 */
-    char pad19[0x24 - 0x19];
-    int state;              /* 0x24 */
-    int id;                 /* 0x28 */
-    char pad2C[0x50 - 0x2C];
-} HeroItemSlot;
 
-typedef struct {
-    char pad0[0x1220];
-    HeroItemSlot slots[5];      /* 0x1220 */
-    char pad13B0[0x2290 - 0x13B0];
-    HeroItemMoby *heroMoby;     /* 0x2290 */
-    char pad2294[39];
-    unsigned char itemFlag;     /* 0x22BB */
-    char pad22BC[12];
-    int pendingItem;            /* 0x22C8 */
-    char pad22CC[24];
-    int selectedItem0;          /* 0x22E4 */
-    char pad22E8[8];
-    int selectedItem3;          /* 0x22F0 */
-    char pad22F4[520];
-    short packDisabled;         /* 0x24FC */
-} HeroItemsCreateState;
-extern HeroItemsCreateState D_00189E20_items;
 extern unsigned char g_item_slot_to_record[];
 extern int g_ring_animation_counter[] __attribute__((sda)), g_frame_l00_counter[] __attribute__((sda));
-typedef struct {
-    char pad0[0xA0];
-    short joint;
-    char padA2[14];
-} HeroItemEase;
-extern HeroItemEase g_hero_item_ease_table[];
 typedef struct {
     char pad0[0x14];
     int object;
@@ -115,42 +67,14 @@ extern HeroItemDefinition g_weapon_l00_table[];
 extern HeroItemMoby *CreateMoby(int);
 /* calls three measured no-argument functions in sequence */
 #define ITEM_DEF(id) (&D_L00_00262570[D_00139568[id]])
-#define HERO_ITEMS (&D_00189E20_items)
 
 /* Spawns the mobys for the hero's equipped item slots, releasing disabled slots. */
-#undef HERO_ITEMS
 #undef ITEM_DEF
 
 /* Nested 3x3 sweep over two rows-of-four arrays: sums the results of calling the same routine with the difference of each of the nine element pairs, returns the sum. */
 /* func_L00_002B0528 is in L00_002B0528-g8.c. */
 
-/* for one fixed 80-byte slot: stores a value, rewrites a state word, dispatches through a function pointer at entry+100 unless the entry is null or carries a 253/254 sentinel, then releases two stored entry pointers, skipping the second when the slot index is 3 */
-typedef struct {
-    u8 pad0[0x98];
-    f32 f98;
-    u8 pad1[0x1A0 - 0x9C];
-    f32 f1A0;
-    f32 f1A4;
-    f32 f1A8;
-    u8 pad2[0x1B0 - 0x1AC];
-    f32 f1B0;
-    f32 f1B4;
-    u8 pad3[0x1FC - 0x1B8];
-    short a;
-    u8 pad4[0xA70 - 0x1FE];
-    f32 fA70;
-    f32 fA74;
-    f32 fA78;
-    u8 pad4b[0x1FB0 - 0xA7C];
-    f32 f1FB0;
-    f32 f1FB4;
-    u8 pad5[0x22C3 - 0x1FB8];
-    u8 flag;
-    u8 pad6[0x24F4 - 0x22C4];
-    short b;
-} D00189E20_Overlay;
 
-extern D00189E20_Overlay g_hero_state;
 
 /* The level's own dispatch table: 31 absolute code addresses, five of them (the cases
  * 14, 26, 27, 43 and 44) pointing at the arm that writes the two shorts and the rest at
@@ -177,14 +101,6 @@ void UpdateHeroSlotCallbacks(void);
 /* dispatch on the second integer argument: each arm runs a pair of sub-calls passing the first argument twice, the second call also forwarding the float argument */
 /* func_L00_002B2CC8 is in L00_002B2CC8-interact.c. */
 
-typedef struct {
-    u8 pad0[0x2294];
-    int mode;
-    u8 pad2298[0x22C1 - 0x2298];
-    u8 visited;
-    u8 pad22C2[0x22C6 - 0x22C2];
-    u8 slot;
-} HeroSlotState;
 
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_play_counter_total[] __attribute__((sda));
@@ -207,23 +123,23 @@ void hero_record_play_counters_pal(void)
     g_map_play_counts[g_current_map_index[0]]++;
     g_play_counter_total[0]++;
     level_clear_entry_top_bits();
-    if (((HeroSlotState *)g_hero_state_byte_view)->slot != 0xFF) {
-        mode = ((HeroSlotState *)g_hero_state_byte_view)->mode;
-        if (mode == 0x74 || mode == 0x79)
+    if (g_hero.unk_22C6 != 0xFF) {
+        mode = g_hero.state.current;
+        if (mode == HERO_STATE_FATAL_FALL || mode == HERO_STATE_BURN_DEATH)
             threshold = 0x5dc;
         else
             threshold = 0x2ee;
         if (g_frame_l00_counter[0] >= threshold) {
             int level = g_current_map_index[0];
-            int slot = ((HeroSlotState *)g_hero_state_byte_view)->slot;
+            int slot = g_hero.unk_22C6;
             if ((g_moby_group_flags[level][slot] & 0x80) == 0)
                 g_play_counters[level][slot & 0xF]++;
         }
-        g_slot_play_counters[((HeroSlotState *)g_hero_state_byte_view)->slot & 0xF]++;
+        g_slot_play_counters[g_hero.unk_22C6 & 0xF]++;
     }
-    g_slot_play_counters[((HeroSlotState *)g_hero_state_byte_view)->slot]++;
+    g_slot_play_counters[g_hero.unk_22C6]++;
     FadeToBlack(0xd);
-    ((HeroSlotState *)g_hero_state_byte_view)->visited = 1;
+    g_hero.fall_fade_pending = 1;
 }
 
 /* tests the signed short identifier at offset 0xaa of a nonnull object against 71 */

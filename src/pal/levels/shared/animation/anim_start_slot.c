@@ -1,25 +1,40 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct AnimStartSlotVars {
+    /* 0x00 */ u8 pad_00[0x4E0];
+    /* 0x4E0 */ s32 unk_4E0;
+    /* 0x4E4 */ s32 unk_4E4;
+    /* 0x4E8 */ s32 slot;
+} AnimStartSlotVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AnimStartVars {
+    /* 0x00 */ u8 pad_00[0x4E0];
+    /* 0x4E0 */ s32 unk_4E0;
+    /* 0x4E4 */ s32 unk_4E4;
+    /* 0x4E8 */ s32 slot;
+} AnimStartVars;
 
 extern u8 g_music_stream_state[];
-extern u8 g_hero_state[];
 
 /* shared native body of family cbc1388ebe801e68 */
 /* Starts the animation in the given slot on an object, unless another one is already running, and sets its timer. (PAL: 50 Hz timings) */
 void anim_start_slot_pal(Moby *moby, int slot) {
     Moby *state = g_music_stream_state;
-    u8 *vars = moby->pvars;
+    AnimStartSlotVars *vars = moby->pvars;
     int bit;
     if ((int)state->pvars != 0) return;
     if ((int)state->pclass != -1) return;
-    if (slot == *(int *)(vars + 1256)) return;
+    if (slot == vars->slot) return;
     bit = 1 << slot;
-    { u8 *entry = vars + slot * 4; *(int *)&state->pclass = (*(int *)(entry + 1152) & 0x3fff) + 2000; }
+    { u8 *entry = (u8 *)vars + slot * 4; *(int *)&state->pclass = (*(int *)(entry + 1152) & 0x3fff) + 2000; }
     *(int *)&state->next = 0;
-    *(int *)(vars + 1256) = slot;
-    *(int *)(vars + 1252) = 1500;
-    *(int *)(vars + 1248) |= bit;
+    vars->slot = slot;
+    vars->unk_4E4 = 1500;
+    vars->unk_4E0 |= bit;
 }
 
 extern int math_random_int_below(int a0);
@@ -34,7 +49,7 @@ extern int math_random_int_below(int a0);
  * The mask lives in the controller at +0x4E0 of the object at +0x68.
  */
 void anim_start_free_slot_in_range_pal(Moby *moby, int first, int last) {
-    u8 *vars = moby->pvars;
+    AnimStartVars *vars = moby->pvars;
     int count;
     int offset;
     int i;
@@ -45,7 +60,7 @@ void anim_start_free_slot_in_range_pal(Moby *moby, int first, int last) {
     offset = math_random_int_below(count);
     for (i = 0; i < count; i++) {
         int slot = first + offset;
-        if (((*(int *)(vars + 0x4E0) >> slot) ^ 1) & 1) {
+        if (((vars->unk_4E0 >> slot) ^ 1) & 1) {
             anim_start_slot(moby, slot);
             return;
         }
@@ -53,11 +68,11 @@ void anim_start_free_slot_in_range_pal(Moby *moby, int first, int last) {
     }
     i = 0;
     if (count > 0) {
-        int mask = *(int *)(vars + 0x4E0);
+        int mask = vars->unk_4E0;
         for (; i < count; i++) {
             mask &= ~(1 << (first + i));
         }
-        *(int *)(vars + 0x4E0) = mask;
+        vars->unk_4E0 = mask;
     }
     anim_start_slot(moby, first + offset);
 }

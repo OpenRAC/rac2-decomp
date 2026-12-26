@@ -1,6 +1,16 @@
 /* func_PAL_L14_003E6618, the PAL copy of func_L14_003E22A8: the same C, where scale *(int *)(v + 0x78); scale *(int *)(v + 0x70). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct AranosMobyGetVars {
+    /* 0x00 */ u8 pad_00[0x70];
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ u8 pad_74[0x4];
+    /* 0x78 */ s32 unk_78;
+    /* 0x7C */ s32 unk_7C;
+} AranosMobyGetVars;
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -79,18 +89,6 @@ extern int g_group_link_limit __attribute__((sda));
 
 /* func_L14_003DDD38 is defined in L14_00304190-g8.c (it reaches D_L14_001B259C through $gp). */
 
-/* The object is placed in the world: the group's two matrices are copied and turned by the
-   angle, the object's own matrix is rebuilt from them, and the three floats it keeps are
-   cleared. The first call takes the object's own matrix as its second argument, but the
-   compiler overwrites it with the local buffer before the call, so the callee sees the
-   buffer (as retail does). */
-typedef struct {
-    char pad0000[0x80];
-    Vec position;               /* 0x80 */
-    char pad0090[0x22B4 - 0x90];
-    unsigned char mode;         /* 0x22B4 */
-} PrisonLiftHero;
-extern PrisonLiftHero g_hero_state;
 extern char g_sound_state[];
 extern int flag_set_first_pending(char *self);
 /* A lift that travels between its start height (0x68) and its target (0x64): state 0 sets it
@@ -138,14 +136,14 @@ extern int g_group_link_limit __attribute__((sda));
 
 /* Returns how far the energy field has faded in, from 0 (off) to 1 (on), by its state and timer. (PAL: 50 Hz timings) */
 float moby_get_state_progress_pal(Moby *moby) {
-    char *vars = moby->pvars;
+    AranosMobyGetVars *vars = moby->pvars;
     unsigned int state = moby->state;
 
     if (state == 4) {
-        return (float)*(int *)(vars + 0x7C) / (float)(((int)(*(int *)(vars + 0x78)) * 5 + 2) / 6);
+        return (float)vars->unk_7C / (float)(((int)(vars->unk_78) * 5 + 2) / 6);
     }
     if (state == 2) {
-        return 1.0f - (float)*(int *)(vars + 0x7C) / (float)(((int)(*(int *)(vars + 0x70)) * 5 + 2) / 6);
+        return 1.0f - (float)vars->unk_7C / (float)(((int)(vars->unk_70) * 5 + 2) / 6);
     }
     if (state == 1) {
         return 0.0f;

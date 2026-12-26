@@ -9,6 +9,7 @@
  * clear of the frame accumulator (docs/COMPILER-NOTES.md).
  * T1_COUNT (include/common.h) is the EE timer 1 count register, 0x10000800. */
 #include "common.h"
+#include "structs/hero.h"
 
 /* Partial views of the resident settings, weapon table and per-level statistics. */
 typedef struct {
@@ -47,13 +48,6 @@ extern int g_iop_block_table, g_current_weapon_channel;
 extern short g_current_texture_pack;
 extern unsigned int g_equipment_bits;
 extern unsigned char g_item_slot_to_record[];
-typedef struct {
-    unsigned char reserved0000[0x1248];
-    int weapon;
-    unsigned char reserved124c[0x22c1 - 0x124c];
-    unsigned char flush;
-} LevelLoopHero;
-extern LevelLoopHero g_hero_state;
 extern WeaponResource g_weapon_l00_table[];
 extern SoundSettings g_hero_moby_default;
 extern int g_arena_state_flag, g_current_map_index, g_menu_choice_table, g_current_item_slot;
@@ -158,7 +152,7 @@ void RunLevelLoop_pal(void)
         if (g_hero_moby_default.output != output) LoadDiscTableTexture_pal(output);
     }
     if (g_hero_moby_default.mode != (g_equipment_bits & 3)) load_disc_table_entry_for_draw_pal(g_equipment_bits & 3);
-    if (!g_weapon_l00_table[g_item_slot_to_record[g_hero_state.weapon]].active) moby_handle_request_slot_state(10);
+    if (!g_weapon_l00_table[g_item_slot_to_record[g_hero.items[0].item_id]].active) moby_handle_request_slot_state(10);
     LoadLevelArchiveResources_pal(1, 0);
     map_setup_screen_pal();
     InitializeHudSlotsAndBuffers();
@@ -310,7 +304,7 @@ void RunLevelLoop_pal(void)
         gfx_wait_for_dma_status_bits(1);
         elapsed = IntToFloat(T1_COUNT);
         g_effect_fade_value_a = elapsed * (g_is_pal_video ? 0.00008680556f : 0.00010416667f);
-        if (!g_hero_state.flush && !g_packet_buffer_reset_flag[0]) {
+        if (!g_hero.fall_fade_pending && !g_packet_buffer_reset_flag[0]) {
             if (!g_game_l00_mode[0]) {
                 ticks = T1_COUNT;
                 limit = g_is_pal_video ? 11520 : 9600;
@@ -378,7 +372,7 @@ void RunLevelLoop_pal(void)
             g_call_counter = 0;
         }
         ResetGsRegistersPr();
-        if (!g_game_l00_mode[0] && g_hero_state.flush) { flush = 1; extra = 1; }
+        if (!g_game_l00_mode[0] && g_hero.fall_fade_pending) { flush = 1; extra = 1; }
         if (flush) {
             gfx_reset_packet_buffer();
             snd_clear_flag_and_update();

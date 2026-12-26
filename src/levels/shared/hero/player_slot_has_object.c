@@ -1,5 +1,27 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/space_ship.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct Sway2Vars {
+    /* 0x00 */ u8 pad_00[0xB0];
+    /* 0xB0 */ f32 unk_B0;
+    /* 0xB4 */ u8 pad_B4[0x8];
+    /* 0xBC */ f32 amplitude;
+    /* 0xC0 */ f32 unk_C0;
+    /* 0xC4 */ f32 phase;
+} Sway2Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyToggleVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s16 unk_14;
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ u8 pad_18[0xB4];
+    /* 0xCC */ s32 unk_CC;
+} MobyToggleVars;
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -8,7 +30,6 @@ typedef int TI128 __attribute__((mode(TI)));
  * retail materialises the address in its own register first -- declaring the
  * symbol as an array and indexing it [0] restores the two-instruction form
  * (`lui $v1,%hi; lw $a1,%lo($v1)`). */
-extern u32 g_hero_moby[];
 
 extern int g_player_slot_flag_other __attribute__((sda));
 
@@ -18,25 +39,24 @@ extern float g_space_ship_threshold __attribute__((sda));
 
 extern float g_ship_align_turn_threshold __attribute__((sda));
 
-extern s16 g_platform_mode[];
 
 extern f32 math_fabs(f32 f);
 
 /* Says whether the given player has an object in its slot. */
 s32 player_slot_has_object(u32 owner) {
-    u32 hero_moby = g_hero_moby[0];
+    u32 hero_moby = (u32)g_hero.moby;
     int *slot_flag = (owner == hero_moby) ? &g_player_slot_flag_hero : &g_player_slot_flag_other;
     return *slot_flag != 0;
 }
 
 /* Says whether the ship is lined up well enough with its target to carry on. */
 s32 space_ship_is_aligned_with_target(Moby *moby) {
-    u8 *pvars = moby->pvars;
+    SpaceShipVars *pvars = moby->pvars;
     f32 angle_error;
-    if (*(f32 *)(pvars + 0x3DC) < g_space_ship_threshold) return 1;
-    angle_error = math_fabs(*(f32 *)(pvars + 0x414) - *(f32 *)(pvars + 0x410));
-    if (g_platform_mode[0] < 0xB) return 0;
-    if (*(f32 *)(pvars + 0x3E0) < g_space_ship_threshold) {
+    if (pvars->unk_3DC < g_space_ship_threshold) return 1;
+    angle_error = math_fabs(pvars->unk_414 - pvars->unk_410);
+    if (g_hero.air_frames < 0xB) return 0;
+    if (pvars->unk_3E0 < g_space_ship_threshold) {
         if (angle_error < g_ship_align_turn_threshold) return 1;
     }
     return 0;
@@ -68,7 +88,7 @@ extern int g_charged_shot_screen_effect;
 /* Removes the object held in a player's slot and cleans up what it was using. */
 void player_slot_clear_object(u32 owner)
 {
-    u32 hero_moby = g_hero_moby[0];
+    u32 hero_moby = (u32)g_hero.moby;
     int *slot;
     Moby *object;
 
@@ -164,34 +184,34 @@ extern float g_sway_amplitude_decay_rate __attribute__((sda));
  */
 /* Moves the object in a sway that gets smaller over time, and stops it when it reaches zero. */
 void sway_update_decaying(Moby *moby) {
-    u8 *pvars = moby->pvars;
+    Sway2Vars *pvars = moby->pvars;
     f32 offset[4];
     f32 wave, amplitude, offset_x, offset_y, decay_rate, phase;
 
-    if (*(f32 *)(pvars + 0xBC) == 0.0f) {
-        if (*(f32 *)(pvars + 0xC0) == 0.0f)
+    if (pvars->amplitude == 0.0f) {
+        if (pvars->unk_C0 == 0.0f)
             return;
         *(TI128 *)moby->rot_rows[2] = *(TI128 *)pvars;
-        *(f32 *)(pvars + 0xC0) = 0.0f;
+        pvars->unk_C0 = 0.0f;
         return;
     }
-    wave = FastSin(*(f32 *)(pvars + 0xC4));
-    amplitude = *(f32 *)(pvars + 0xBC);
-    offset_x = FastCos(*(f32 *)(pvars + 0xB0));
+    wave = FastSin(pvars->phase);
+    amplitude = pvars->amplitude;
+    offset_x = FastCos(pvars->unk_B0);
     amplitude = amplitude * wave;
     offset_x = offset_x * amplitude;
     offset[0] = offset_x;
-    offset_y = FastSin(*(f32 *)(pvars + 0xB0));
+    offset_y = FastSin(pvars->unk_B0);
     offset_y = offset_y * amplitude;
     offset[1] = offset_y;
     offset[2] = 0.0f;
     matrix_mul_vec3(offset, offset, moby->rot_rows);
     offset[3] = 0.0f;
     FastVecAdd(moby->rot_rows[2], offset, pvars);
-    phase = FastAddRotations(*(f32 *)(pvars + 0xC4), *(f32 *)(pvars + 0xC0));
+    phase = FastAddRotations(pvars->phase, pvars->unk_C0);
     decay_rate = g_sway_amplitude_decay_rate;
-    *(f32 *)(pvars + 0xC4) = phase;
-    ApproachValue((f32 *)(pvars + 0xBC), 0.0f, decay_rate * (1.0f / 60.0f));
+    pvars->phase = phase;
+    ApproachValue(&pvars->amplitude, 0.0f, decay_rate * (1.0f / 60.0f));
 }
 
 
@@ -236,7 +256,7 @@ extern u8 *g_toggle_link_table_a;
    bits (a list index below zero means no list). */
 /* Switches linked objects on when the player comes near and off again when the player moves away. */
 void moby_toggle_linked_by_distance(Moby *moby) {
-    u8 *pvars = moby->pvars;
+    MobyToggleVars *pvars = moby->pvars;
     f32 view_dir[4];
     f32 distance;
     f32 threshold;
@@ -246,19 +266,19 @@ void moby_toggle_linked_by_distance(Moby *moby) {
 
     gravity_get_up_direction(g_camera_l22_position, view_dir, 1);
     distance = FastVecDot(moby->rot_rows[2], view_dir);
-    blend = IntToFloat(*(s16 *)(pvars + 0x14)) * 0.071428575f;
+    blend = IntToFloat(pvars->unk_14) * 0.071428575f;
     if (g_hero_l22_mode_state == 4)
         threshold = math_lerp_float(g_linked_toggle_near_b, g_linked_toggle_far_b, blend);
     else
         threshold = math_lerp_float(g_linked_toggle_near_a, g_linked_toggle_far_a, blend);
-    if (*(int *)(pvars + 0xCC) != 0) {
+    if (pvars->unk_CC != 0) {
         if (threshold < distance)
-            *(int *)(pvars + 0xCC) = 0;
-        if (*(int *)(pvars + 0xCC) != 0)
+            pvars->unk_CC = 0;
+        if (pvars->unk_CC != 0)
             return;
-        if (*(int *)(pvars + 0x10) >= 0) {
-            for (id = g_linked_moby_lists_by_state[*(int *)(pvars + 0x10)];
-                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_state[*(int *)(pvars + 0x10)]);
+        if (pvars->unk_10 >= 0) {
+            for (id = g_linked_moby_lists_by_state[pvars->unk_10];
+                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_state[pvars->unk_10]);
                  id++) {
                 record = g_toggle_link_table_b + ((*id & 0x7FFF) << 5);
                 if (record == 0)
@@ -266,9 +286,9 @@ void moby_toggle_linked_by_distance(Moby *moby) {
                 record[0x1E] &= 0xFB;
             }
         }
-        if (*(s16 *)(pvars + 0x16) >= 0) {
-            for (id = g_linked_moby_lists_by_id[*(s16 *)(pvars + 0x16)];
-                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_id[*(s16 *)(pvars + 0x16)]);
+        if (pvars->unk_16 >= 0) {
+            for (id = g_linked_moby_lists_by_id[pvars->unk_16];
+                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_id[pvars->unk_16]);
                  id++) {
                 record = g_toggle_link_table_a + ((*id & 0x7FFF) << 5);
                 if (record == 0)
@@ -278,12 +298,12 @@ void moby_toggle_linked_by_distance(Moby *moby) {
         }
     } else {
         if (distance < threshold)
-            *(int *)(pvars + 0xCC) = 1;
-        if (*(int *)(pvars + 0xCC) == 0)
+            pvars->unk_CC = 1;
+        if (pvars->unk_CC == 0)
             return;
-        if (*(int *)(pvars + 0x10) >= 0) {
-            for (id = g_linked_moby_lists_by_state[*(int *)(pvars + 0x10)];
-                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_state[*(int *)(pvars + 0x10)]);
+        if (pvars->unk_10 >= 0) {
+            for (id = g_linked_moby_lists_by_state[pvars->unk_10];
+                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_state[pvars->unk_10]);
                  id++) {
                 record = g_toggle_link_table_b + ((*id & 0x7FFF) << 5);
                 if (record == 0)
@@ -291,9 +311,9 @@ void moby_toggle_linked_by_distance(Moby *moby) {
                 record[0x1E] |= 4;
             }
         }
-        if (*(s16 *)(pvars + 0x16) >= 0) {
-            for (id = g_linked_moby_lists_by_id[*(s16 *)(pvars + 0x16)];
-                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_id[*(s16 *)(pvars + 0x16)]);
+        if (pvars->unk_16 >= 0) {
+            for (id = g_linked_moby_lists_by_id[pvars->unk_16];
+                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_id[pvars->unk_16]);
                  id++) {
                 record = g_toggle_link_table_a + ((*id & 0x7FFF) << 5);
                 if (record == 0)

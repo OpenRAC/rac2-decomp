@@ -2,8 +2,19 @@
 #include "structs/moby.h"
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
+#include "pvars/museum.h"
+#include "pvars/museum_info.h"
 
-typedef struct { char pad[0x138]; float f138, f13C; } InputExtra;
+/* The private data of the object, as far as this file uses it. */
+typedef struct InsomniacProjectileStepVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} InsomniacProjectileStepVars;
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -15,7 +26,6 @@ extern void FastVecScale(void *, void *, float);
 extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 extern void part_spawn_random_bubble(void *);
-extern char *g_hero_moby NOT_SDA;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_thrown_l30_model_id __attribute__((sda));
 extern int g_ripple_pos_x __attribute__((sda)), g_ripple_pos_y __attribute__((sda));
@@ -48,7 +58,6 @@ extern void part_spawn_big_explosion(void *, void *, void *);
 extern void FastVecAdd(char *, char *, char *);
 
 
-extern char g_hero_position[];
 extern char g_museum_water_grids[];
 extern char g_museum_water_grid_points[];
 
@@ -59,7 +68,6 @@ extern void cam_reset_entry(int);
 extern char g_music_state[];
 extern char g_museum_entry_vec[];
 extern char g_museum_trigger_table[];
-extern char g_museum_trigger_flag[];
 extern char g_museum_exhibit_models[];
 extern int func_2FB3C8(int);
 extern void func_3132D8(void *, unsigned int, int, int, int, int, int, int, int, int);
@@ -76,17 +84,7 @@ typedef struct {
     float w;
 } Vec6;
 
-typedef struct {
-    unsigned char pad[0x1E0];
-    unsigned short mode;
-    unsigned char pad2[0x1FB0 - 0x1E2];
-    float f1FB0;
-    float f1FB4;
-    unsigned char pad3[0x22BC - 0x1FB8];
-    unsigned char flag;
-} HoverHeroStateView;
 
-extern HoverHeroStateView g_hero_state;
 
 typedef struct {
     unsigned char pad[0x124];
@@ -162,15 +160,15 @@ void museum_trigger_update(Moby *obj) {
         break;
     case 1:
         if (func_32C0D0(g_museum_trigger_table, *(int *)vars) != 0) {
-            *(unsigned char *)g_museum_trigger_flag = 1;
+            g_hero.item_use_locked = 1;
             func_320FD0(obj, 2, -1);
         }
         break;
     case 2:
         if (func_32C0D0(g_museum_trigger_table, *(int *)vars) != 0) {
-            *(unsigned char *)g_museum_trigger_flag = 1;
+            g_hero.item_use_locked = 1;
         } else {
-            *(unsigned char *)g_museum_trigger_flag = 0;
+            g_hero.item_use_locked = 0;
             func_320FD0(obj, 1, -1);
         }
         break;
@@ -183,16 +181,16 @@ void museum_trigger_update(Moby *obj) {
    accepts, stamping its index at +0x144 and the handle at +0x140; -1 when none is live. */
 /* Looks through the object's list of entries for the first one that is still active and remembers it. */
 int museum_find_active_exhibit_entry(Moby *obj) {
-    char *vars = obj->pvars;
+    MuseumVars *vars = obj->pvars;
     int i;
 
     for (i = 0; i < 27; i++) {
-        int handle = *(int *)(vars + i * 4);
+        int handle = *(int *)((char *)vars + i * 4);
 
-        if (handle != -1 && IsPointInCuboid(g_hero_position, handle) != 0) {
-            *(int *)(vars + 0x140) = *(int *)(vars + i * 4);
-            *(int *)(vars + 0x144) = i;
-            return *(int *)(vars + i * 4);
+        if (handle != -1 && IsPointInCuboid(&g_hero.motion, handle) != 0) {
+            vars->unk_140 = *(int *)((char *)vars + i * 4);
+            vars->unk_144 = i;
+            return *(int *)((char *)vars + i * 4);
         }
     }
     return -1;
@@ -200,30 +198,30 @@ int museum_find_active_exhibit_entry(Moby *obj) {
 
 /* Draws the currently picked entry on the screen with a fixed color. */
 void museum_draw_selected_exhibit_entry(Moby *obj) {
-    char *vars = obj->pvars;
+    MuseumVars *vars = obj->pvars;
     Vec6 buf;
     int model;
 
-    g_hero_state.mode = 5;
-    g_hero_state.flag = 1;
+    g_hero.move_lock_timer = 5;
+    g_hero.item_use_locked = 1;
     buf = *(Vec6 *)g_museum_entry_vec;
-    model = func_2FB3C8(*(int *)(g_museum_exhibit_models + *(int *)(vars + 0x144) * 4));
+    model = func_2FB3C8(*(int *)(g_museum_exhibit_models + vars->unk_144 * 4));
     func_3132D8(&buf, 0x80F0F0F0, model, 1, 0, -1, 0, 0, 0, 0);
 }
 
 
 /* Starts the countdown for the picked entry if nothing else is running; returns 1 if it did, 0 if not. */
 int museum_start_exhibit_entry_timer(Moby *obj) {
-    char *vars = obj->pvars;
+    MuseumVars *vars = obj->pvars;
     Moby *game_state = (char *)g_music_state;
     int idx;
 
     if ((int)game_state->pvars == 0 && (int)game_state->pclass == -1) {
         char *entry;
 
-        idx = *(int *)(vars + 0x144);
+        idx = vars->unk_144;
         if (idx != -1) {
-            entry = vars + idx * 4;
+            entry = (char *)vars + idx * 4;
             *(int *)&game_state->pclass = (*(int *)(entry + 0x70) & 0x3FFF) + 0xBB8;
             *(int *)&game_state->next = 0;
             return 1;
@@ -249,7 +247,8 @@ void projectile_step_thrown_sparks(Moby *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *ctx = obj->pvars, *position = obj->position;
+    InsomniacProjectileStepVars *ctx = obj->pvars;
+    char *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -259,14 +258,14 @@ void projectile_step_thrown_sparks(Moby *obj) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, ctx, position);
-    part_steer_effect_direction(*(int *)(ctx + 0x1C), ctx, 0);
+    part_steer_effect_direction(ctx->unk_1C, ctx, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(ctx, ctx);
     vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
     part_emit_sparkle(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(ctx + 0x18) < 0x122)
+    if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material =
@@ -279,14 +278,14 @@ void projectile_step_thrown_sparks(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(ctx + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_pos_x, g_ripple_pos_y, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
-            *(int *)(ctx + 0x14) = 1;
+            ctx->unk_14 = 1;
             vec_clear_128(ctx);
-            *(float *)(ctx + 8) = -0.025000002f;
+            ctx->unk_08 = -0.025000002f;
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_l30_result.point.f[2];
@@ -314,7 +313,7 @@ void projectile_step_thrown_sparks(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(ctx + 0x18) > 0x121)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer > 0x121)
                     goto finish;
                 reread = &g_collision_l30_result;
                 model = reread->hit;
@@ -335,13 +334,13 @@ void projectile_step_thrown_sparks(Moby *obj) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(ctx + 0x1C));
+        table_clear_entry_flag(ctx->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
@@ -361,7 +360,7 @@ void projectile_step_thrown(Moby *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = obj->pvars;
+    InsomniacProjectileStepVars *ctx = obj->pvars;
     char *position = obj->position;
     char *hit;
     Collision *collision;
@@ -377,7 +376,7 @@ void projectile_step_thrown(Moby *obj) {
     part_spawn_random_bubble(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(ctx + 0x18) < 0x122)
+    if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_item_l30_material_table)->material;
@@ -388,14 +387,14 @@ void projectile_step_thrown(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(ctx + 0x14))++;
+    (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_l30_result;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(ctx + 0x18) >= 0x122)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer >= 0x122)
                 goto finish;
             reread = &g_collision_l30_result;
             model = reread->hit;
@@ -420,14 +419,14 @@ void projectile_step_thrown(Moby *obj) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(ctx + 0x1C));
-        if (*(int *)(ctx + 0x14) < 20)
+        table_clear_entry_flag(ctx->unk_1C);
+        if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
@@ -439,8 +438,8 @@ finish:
 
 /* Reads the player's stick and button input into four numbers, keeping the stick values between -1 and 1. */
 void hover_read_inputs_basic(float *stick_x, float *stick_y, float *stick_z, float *button) {
-    *stick_x = -g_hero_state.f1FB0;
-    *stick_z = -g_hero_state.f1FB4;
+    *stick_x = -g_hero.stick_x;
+    *stick_z = -g_hero.stick_y;
     *stick_y = func_321018(g_pad_state.f128) - func_321018(g_pad_state.f124);
     *button = g_pad_state.f12C;
     if (*stick_x > 1.0f) {
@@ -461,7 +460,7 @@ void hover_read_inputs_basic(float *stick_x, float *stick_y, float *stick_z, flo
 
 /* Moves a museum info stand to its next state and plays the matching animation and sound. */
 void museum_info_stand_advance_state(Moby *obj) {
-    char *vars = obj->pvars;
+    MuseumInfoVars *vars = obj->pvars;
 
     if (obj->state == 1) {
         if (obj->next_seq != 1) {
@@ -473,8 +472,8 @@ void museum_info_stand_advance_state(Moby *obj) {
             anim_start_blended(obj, 2, 0, 5);
         }
         obj->state = 5;
-        if (*(int *)(vars + 0xC) != -1) {
-            cam_reset_entry(*(int *)(vars + 0xC));
+        if (vars->unk_0C != -1) {
+            cam_reset_entry(vars->unk_0C);
         }
     }
 }
@@ -500,8 +499,8 @@ extern int g_current_map_index MACRO_ADDR;
 void hover_read_inputs_full(float *stick_x, float *stick_y, float *stick_z, float *button_a, float *strafe, float *button_b) {
     int mode;
 
-    *stick_x = -g_hero_state.f1FB0;
-    *stick_z = -g_hero_state.f1FB4;
+    *stick_x = -g_hero.stick_x;
+    *stick_z = -g_hero.stick_y;
     *stick_y = func_321018(g_pad_state.f128) - func_321018(g_pad_state.f124);
     mode = g_current_map_index;
     if (mode == 8 || mode == 0x10 || mode == 0x15 || mode == 0x1E) {

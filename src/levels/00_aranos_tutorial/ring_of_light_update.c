@@ -1,5 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct RingOfVars {
+    /* 0x00 */ u8 pad_00[0x200];
+    /* 0x200 */ s32 unk_200;
+    /* 0x204 */ s32 unk_204;
+    /* 0x208 */ u8 pad_208[0x4];
+    /* 0x20C */ s32 cuboid_index_20C;
+    /* 0x210 */ f32 unk_210[4];
+    /* 0x220 */ s32 cuboid_index_220;
+    /* 0x224 */ s32 handle;
+} RingOfVars;
 
 /* -frac2-zero-ti-por: the clear of frame.offset stays por + sq at 0($sp).
  * -g: the nop pair before the div.s of the angle step.
@@ -11,9 +24,6 @@ typedef union {
     float f[4];
 } Vec;
 
-extern char g_hero_state[];
-#define D_00189EA0 (*(Vec *)(D_00189E20 + 0x80))
-#define D_0018C0B0 (*(char **)(D_00189E20 + 0x2290))
 
 typedef struct {
     unsigned char pad[4];
@@ -52,7 +62,7 @@ void ring_of_light_update(Moby *obj) {
     struct {
         Vec offset, direction, rotated, position;
     } frame;
-    char *ctx = obj->pvars;
+    RingOfVars *ctx = obj->pvars;
     char *p;
     int i, handle, sign;
     int particle_count;
@@ -62,9 +72,9 @@ void ring_of_light_update(Moby *obj) {
 
     if ((unsigned char)obj->state == 0) {
         obj->position[2] += 1.5f;
-        *(int *)(ctx + 0x200) = 0;
-        qcopy(ctx + 0x210, obj->position);
-        *(int *)(ctx + 0x204) = 0;
+        ctx->unk_200 = 0;
+        qcopy(ctx->unk_210, obj->position);
+        ctx->unk_204 = 0;
         frame.offset.q = 0;
         frame.offset.f[3] = 1.0f;
         frame.offset.f[2] = 3.0f;
@@ -87,7 +97,7 @@ void ring_of_light_update(Moby *obj) {
         } while (i >= 0);
         obj->state = 1;
     }
-    if ((unsigned char)obj->state == 1 && fast_dec_word_timer((int *)(ctx + 0x208))) {
+    if ((unsigned char)obj->state == 1 && fast_dec_word_timer((int *)((char *)ctx + 0x208))) {
         obj->state = 2;
     }
     if ((unsigned char)obj->state == 2) {
@@ -95,22 +105,22 @@ void ring_of_light_update(Moby *obj) {
         frame.offset.f[1] = FastSin(obj->rot[2]) * 0.083333336f;
         frame.offset.f[2] = 0.0f;
         FastVecAdd(obj->position, &frame.offset, obj->position);
-        if (++*(int *)(ctx + 0x204) > 0x207) {
-            *(int *)(ctx + 0x204) = 0;
-            qcopy(obj->position, ctx + 0x210);
+        if (++ctx->unk_204 > 0x207) {
+            ctx->unk_204 = 0;
+            qcopy(obj->position, ctx->unk_210);
         }
-        if (IsPointInCuboid(&g_hero_position, *(int *)(ctx + 0x220))) {
+        if (IsPointInCuboid(&(*(Vec *)&g_hero.motion), ctx->cuboid_index_220)) {
             gfx_add_draw_callback_first(gfx_draw_scrolling_rings, obj);
         }
     }
-    camera = (char *)&g_hero_position;
-    if (IsPointInCuboid(camera, *(int *)(ctx + 0x20C))) {
-        qcopy(&frame.offset, &g_hero_position);
+    camera = (char *)&(*(Vec *)&g_hero.motion);
+    if (IsPointInCuboid(camera, ctx->cuboid_index_20C)) {
+        qcopy(&frame.offset, &(*(Vec *)&g_hero.motion));
         frame.offset.f[2] += 0.75f;
         camera -= 0x80;
         if (coll_test_point(&frame.offset, 2, *(char **)(camera + 0x2290), 0.5f)) {
-            if (!snd_is_voice_playing_for_owner(g_hero_moby, *(int *)(ctx + 0x224))) {
-                *(int *)(ctx + 0x224) = snd_start_in_slot(0x18, 4, g_hero_moby);
+            if (!snd_is_voice_playing_for_owner(g_hero.moby, ctx->handle)) {
+                ctx->handle = snd_start_in_slot(0x18, 4, g_hero.moby);
             }
             qcopy(&frame.position, &g_hero_l00_position);
             particle_count = 0;
@@ -135,22 +145,22 @@ void ring_of_light_update(Moby *obj) {
             return;
         }
         /* Stop the sound if it is still the player's. Written out on each path: jump2 merges their tails. */
-        handle = *(int *)(ctx + 0x224);
+        handle = ctx->handle;
         if (handle != -1) {
             sound = &g_sound_state[handle];
             if (sound[1].object == *(char **)(camera + 0x2290) && sound[1].active) {
                 snd_stop_voice(handle);
             }
         }
-        *(int *)(ctx + 0x224) = -1;
+        ctx->handle = -1;
     } else {
-        handle = *(int *)(ctx + 0x224);
+        handle = ctx->handle;
         if (handle != -1) {
             sound = &g_sound_state[handle];
             if (sound[1].object == *(char **)(camera + 0x2210) && sound[1].active) {
                 snd_stop_voice(handle);
             }
         }
-        *(int *)(ctx + 0x224) = -1;
+        ctx->handle = -1;
     }
 }

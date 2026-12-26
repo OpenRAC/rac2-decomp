@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 
 typedef struct {
     u8 pad00[4];
@@ -73,7 +74,6 @@ extern float math_random_angle(void);
 extern Link *moby_get_private_value_0(void *);
 extern void mat_get_euler_angles(float *, float *);
 extern float fast_arc_tan(float, float);
-extern struct { char pad[0x80]; float x, y; } g_hero_state;
 extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
 extern void AddMobyToIndexList(void *, short *, short);
 
@@ -101,7 +101,7 @@ MobyView *dark_sheep_spawn_from_object(MobyView *self) {
             mat_get_euler_angles(mtx, m->rot);
         } else {
             vec_clear_128(m->rot);
-            m->rot[2] = fast_arc_tan(m->pos[0] - g_hero_state.x, m->pos[1] - g_hero_state.y);
+            m->rot[2] = fast_arc_tan(m->pos[0] - g_hero.motion.pos[0], m->pos[1] - g_hero.motion.pos[1]);
         }
         m->state = 1;
         vars->f56 = 0;

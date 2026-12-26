@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/backdrop.h"
 extern int g_backdrop_grid_enabled __attribute__((sda));
 extern char *g_moby_base __attribute__((sda));
 extern void DrawScrollingGridLayers(void *,int);
@@ -19,13 +20,13 @@ extern void hero_apply_damage(float);
    moby is then at or above height 565 or at or below 415, it also throws sparks just ahead of
    it, plays a sound and damages the hero by 40. */
 void backdrop_update_effects(Moby *moby) {
- char *pvars=moby->pvars;
+ BackdropVars *pvars=moby->pvars;
  char *tracked_moby,*forward,*position,*up;
  float start_point[4],end_point[4],spark_point[4];
  float far_distance;
  if(!g_backdrop_grid_enabled) return;
  DrawScrollingGridLayers(moby,0);
- if(!fast_dec_word_timer(pvars+0xC)) return;
+ if(!fast_dec_word_timer(&pvars->timer)) return;
  tracked_moby=g_moby_base+(*(int *)pvars<<8);
  forward=tracked_moby+0xC0;
  qcopy(start_point,forward);
@@ -40,7 +41,7 @@ void backdrop_update_effects(Moby *moby) {
  end_point[2]=400.0f;
  part_spawn_timed_effect_between_points(start_point,end_point);
  if(math_random_int_below(2)) part_spawn_timed_effect_between_points(start_point,end_point);
- *(int *)(pvars+0xC)=FloatToInt(math_random_float_range(90.0f,350.0f));
+ pvars->timer=FloatToInt(math_random_float_range(90.0f,350.0f));
  if(*(float *)(tracked_moby+0x18)>=565.0f) {
   qcopy(start_point,position); qcopy(end_point,start_point);
   start_point[2]=far_distance;

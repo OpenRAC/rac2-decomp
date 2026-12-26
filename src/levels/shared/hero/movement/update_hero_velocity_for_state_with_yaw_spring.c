@@ -1,6 +1,17 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BouncingProjectileVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} BouncingProjectileVars;
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -12,7 +23,6 @@ extern void gravity_get_up_direction(void *, void *, int);
 extern void part_spawn_random_bubble(void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 extern unsigned char g_item_slot_to_record[];
-extern char *g_hero_moby NOT_SDA;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
@@ -77,13 +87,6 @@ typedef struct PlayerDriveView {
     unsigned char pad22A0[0x22C3 - 0x22A0]; unsigned char axisMode;
     unsigned char pad22C4[0x24B8 - 0x22C4]; float animationSpeed;
 } PlayerDriveView;
-extern PlayerDriveView g_hero_state;
-/* Resident subview at the velocity vector; targetSpeed is 0xC4 bytes later. */
-typedef struct DriveVelocityView {
-    DriveVector velocity;
-    unsigned char pad10[0xC4 - 0x10]; float targetSpeed;
-} DriveVelocityView;
-extern DriveVelocityView g_drive_velocity_view;
 extern int g_hero_l07_lock_flag MACRO_ADDR;
 extern float g_hero_speed_scale MACRO_ADDR;
 /* The settings prefix ends at the observed direction vector. */
@@ -117,133 +120,133 @@ void UpdateHeroVelocityForStateWithYawSpring(void)
     union { DriveVector q; float f[4]; } local;
     float smoothed;
     float oldHeading;
-    int state = g_hero_state.state;
+    int state = g_hero.state.current;
 
     if (state == 10) {
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy(&g_hero_state.pendingResult, &g_hero_state.pending);
-        g_hero_state.targetSpeed = g_hero_state.planarDistance;
+        qcopy((DriveVector *)g_hero.motion.momentum, (DriveVector *)g_hero.move_impulse);
+        g_hero.ground_speed = g_hero.motion.flat_speed;
     } else if (state == 16) {
         float speed;
-        PlayerDriveView *hero = &g_hero_state;
-        if (g_hero_state.frame > 54) {
-            ApproachValue((float *)(&g_hero_state.recoveryRate), 0.0069444445f, 0.0019444445f);
+        Hero *hero = &g_hero;
+        if (g_hero.state_timer > 54) {
+            ApproachValue((float *)(&g_hero.jump_gravity), 0.0069444445f, 0.0019444445f);
         }
-        if (g_hero_state.frame <= 54) speed = g_hero_state.recoverySpeed;
+        if (g_hero.state_timer <= 54) speed = g_hero.long_jump_speed;
         else speed = 0.058333337f;
-        hero->speed = speed;
+        hero->target_speed = speed;
         hero_approach_speed(0.012222223f, 0.0125f);
-        cam_set_view_space_vector_length(&g_drive_velocity_view.velocity, &g_drive_velocity_view.velocity, 0.0f);
-        cam_offset_point_by_side_direction((DriveVector *)(&g_drive_velocity_view.velocity), (DriveVector *)(&g_drive_velocity_view.velocity), g_drive_velocity_view.targetSpeed);
+        cam_set_view_space_vector_length((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, 0.0f);
+        cam_offset_point_by_side_direction((DriveVector *)((DriveVector *)g_hero.motion.velocity), (DriveVector *)((DriveVector *)g_hero.motion.velocity), g_hero.ground_speed);
     } else if (state == 27) {
-        if (g_hero_state.frame > 40) {
+        if (g_hero.state_timer > 40) {
             hero_steer_heading(0, 0.04f, 0.2f, 0.250163913f);
             hero_approach_velocity(0.0055555557f);
         }
-        if (13.0f <= g_hero_state.plane && g_hero_state.plane <= 30.0f) {
-            if (27.0f < g_hero_state.plane)
-                ApproachValue((float *)(&g_hero_state.lateralSpeed), 0.0f, 0.0022222223f);
-            else ApproachValue((float *)(&g_hero_state.lateralSpeed), 0.033333335f, 0.0022222223f);
+        if (13.0f <= g_hero.anim_frame && g_hero.anim_frame <= 30.0f) {
+            if (27.0f < g_hero.anim_frame)
+                ApproachValue((float *)(&g_hero.ledge_jump_speed), 0.0f, 0.0022222223f);
+            else ApproachValue((float *)(&g_hero.ledge_jump_speed), 0.033333335f, 0.0022222223f);
         }
-        local.f[0] = g_hero_state.lateralSpeed;
+        local.f[0] = g_hero.ledge_jump_speed;
         local.f[1] = 0.0f;
-        local.f[2] = FastVecDot(&g_hero_state.velocity, &g_hero_state.basis);
-        matrix_mul_vec3(&g_hero_state.velocity, &local, &g_hero_state);
+        local.f[2] = FastVecDot((DriveVector *)g_hero.motion.velocity, &g_hero.rot_matrix[8]);
+        matrix_mul_vec3((DriveVector *)g_hero.motion.velocity, &local, ((PlayerDriveView *)&g_hero));
     } else if (state == 11) {
-        g_hero_state.heading = g_hero_state.targetHeading;
-        qcopy(&g_hero_state.direction, &g_hero_state.targetDirection);
+        g_hero.motion.move_yaw = g_hero.takeoff_yaw;
+        qcopy((DriveVector *)g_hero.motion.move_dir, (DriveVector *)g_hero.takeoff_forward);
         hero_steer_heading(0, 0.04f, 0.2f, 0.11635530f);
-        if (g_hero_state.transition != 3) g_hero_state.targetSpeed = g_hero_state.inputSpeed;
-        else g_hero_state.targetSpeed = 0.0f;
-        if (g_hero_state.useCurrentSpeed != 0) {
-            float rate = g_hero_state.animationSpeed * 0.083333336f;
+        if (g_hero.high_jump_dir != 3) g_hero.ground_speed = g_hero.air_target_speed;
+        else g_hero.ground_speed = 0.0f;
+        if (g_hero.high_jump_strafes != 0) {
+            float rate = g_hero.stick_magnitude * 0.083333336f;
             if (rate < 0.033333335f) rate = 0.033333335f;
-            ApproachValue((float *)(&g_hero_state.strafeSpeed), rate, 0.010277778f);
-            g_hero_state.targetSpeed = g_hero_state.planarDistance;
+            ApproachValue((float *)(&g_hero.high_jump_drift_speed), rate, 0.010277778f);
+            g_hero.ground_speed = g_hero.motion.flat_speed;
         } else {
-            if (g_hero_state.allowAction != 0 && g_hero_state.actionFrame <= 11)
-                ApproachValue((float *)(&g_hero_state.strafeSpeed), 0.0f, 0.0022222223f);
-            else ApproachValue((float *)(&g_hero_state.strafeSpeed), 0.07f, 0.0022222223f);
+            if (g_hero.past_jump_apex != 0 && g_hero.past_apex_frames <= 11)
+                ApproachValue((float *)(&g_hero.high_jump_drift_speed), 0.0f, 0.0022222223f);
+            else ApproachValue((float *)(&g_hero.high_jump_drift_speed), 0.07f, 0.0022222223f);
         }
-        if (g_hero_state.axisMode == 0) {
-            ((float *)&g_hero_state.velocity)[0] = FastCos(g_hero_state.inputHeading);
-            ((float *)&g_hero_state.velocity)[0] *= g_hero_state.strafeSpeed;
-            ((float *)&g_hero_state.velocity)[1] = FastSin(g_hero_state.inputHeading);
-            ((float *)&g_hero_state.velocity)[1] *= g_hero_state.strafeSpeed;
+        if (g_hero.gravity_mode == HERO_GRAVITY_WORLD_DOWN) {
+            ((float *)(DriveVector *)g_hero.motion.velocity)[0] = FastCos(g_hero.high_jump_drift_yaw);
+            ((float *)(DriveVector *)g_hero.motion.velocity)[0] *= g_hero.high_jump_drift_speed;
+            ((float *)(DriveVector *)g_hero.motion.velocity)[1] = FastSin(g_hero.high_jump_drift_yaw);
+            ((float *)(DriveVector *)g_hero.motion.velocity)[1] *= g_hero.high_jump_drift_speed;
         } else {
-            cam_set_view_space_vector_length(&local, &g_hero_state.localDirection, g_hero_state.strafeSpeed);
+            cam_set_view_space_vector_length(&local, (DriveVector *)g_hero.high_jump_dir_vec, g_hero.high_jump_drift_speed);
             cam_set_view_space_height(&local.q, &local.q, 0.0f);
-            cam_set_view_space_vector_length(&g_hero_state.velocity, &g_hero_state.velocity, 0.0f);
-            FastVecAdd(&g_hero_state.velocity, &g_hero_state.velocity, &local);
+            cam_set_view_space_vector_length((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, 0.0f);
+            FastVecAdd((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, &local);
         }
-        if (g_hero_state.axisMode == 0 && g_hero_state.useCurrentSpeed == 0) {
-            float angle = FastDiffRots(g_hero_state.targetHeading, g_hero_state.inputHeading);
+        if (g_hero.gravity_mode == HERO_GRAVITY_WORLD_DOWN && g_hero.high_jump_strafes == 0) {
+            float angle = FastDiffRots(g_hero.takeoff_yaw, g_hero.high_jump_drift_yaw);
             float cosine = FastSin(angle);
-            float amount = g_hero_state.inputSpeed * cosine;
-            float component = FastCos(g_hero_state.targetHeading);
-            ((float *)&g_hero_state.velocity)[0] += component * amount;
-            component = FastSin(g_hero_state.targetHeading);
-            ((float *)&g_hero_state.velocity)[1] += component * amount;
+            float amount = g_hero.air_target_speed * cosine;
+            float component = FastCos(g_hero.takeoff_yaw);
+            ((float *)(DriveVector *)g_hero.motion.velocity)[0] += component * amount;
+            component = FastSin(g_hero.takeoff_yaw);
+            ((float *)(DriveVector *)g_hero.motion.velocity)[1] += component * amount;
         }
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy(&g_hero_state.pendingResult, &g_hero_state.pending);
+        qcopy((DriveVector *)g_hero.motion.momentum, (DriveVector *)g_hero.move_impulse);
     } else if (state == 17) {
-        g_hero_state.heading = ((float *)&g_hero_state.jumpDirection)[3];
-        qcopy(&g_hero_state.direction, &g_hero_state.jumpDirection);
-        if (g_hero_state.frame > 9) hero_steer_heading(-1, 0.042f, 0.2f, 0.19780402f);
-        if (g_hero_state.frame > 8) {
-            if (g_hero_state.request == 0) {
-                ((float *)&g_hero_state.velocity)[0] = FastCos(g_hero_state.heading);
-                ((float *)&g_hero_state.velocity)[0] *= 0.08166667f;
-                ((float *)&g_hero_state.velocity)[1] = FastSin(g_hero_state.heading);
-                ((float *)&g_hero_state.velocity)[1] *= 0.08166667f;
+        g_hero.motion.move_yaw = ((float *)(DriveVector *)g_hero.wall_jump_plane)[3];
+        qcopy((DriveVector *)g_hero.motion.move_dir, (DriveVector *)g_hero.wall_jump_plane);
+        if (g_hero.state_timer > 9) hero_steer_heading(-1, 0.042f, 0.2f, 0.19780402f);
+        if (g_hero.state_timer > 8) {
+            if (g_hero.magnet_mode == 0) {
+                ((float *)(DriveVector *)g_hero.motion.velocity)[0] = FastCos(g_hero.motion.move_yaw);
+                ((float *)(DriveVector *)g_hero.motion.velocity)[0] *= 0.08166667f;
+                ((float *)(DriveVector *)g_hero.motion.velocity)[1] = FastSin(g_hero.motion.move_yaw);
+                ((float *)(DriveVector *)g_hero.motion.velocity)[1] *= 0.08166667f;
             } else {
-                cam_set_view_space_vector_length(&g_hero_state.velocity, &g_hero_state.velocity, 0.0f);
-                vec_scale_to_length(&local, &g_hero_state.direction, 0.08166667f);
-                FastVecAdd(&g_hero_state.velocity, &g_hero_state.velocity, &local);
+                cam_set_view_space_vector_length((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, 0.0f);
+                vec_scale_to_length(&local, (DriveVector *)g_hero.motion.move_dir, 0.08166667f);
+                FastVecAdd((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, &local);
             }
         }
-        g_hero_state.targetSpeed = g_hero_state.planarDistance;
+        g_hero.ground_speed = g_hero.motion.flat_speed;
     } else if (state == 129 && g_hero_l07_lock_flag == 0) {
-        hero_steer_heading(0, 0.04f, 0.2f, g_hero_state.acceleration);
-        g_hero_state.targetSpeed = 0.0f;
+        hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
+        g_hero.ground_speed = 0.0f;
     } else {
-        if (g_hero_state.state == 44) {
-            float angle = g_hero_state.rotation;
+        if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) {
+            float angle = g_hero.motion.rot[2];
             float delta;
-            g_hero_state.yawError = math_approach_with_velocity(&angle, &g_hero_state.yawRate, 0,
-                g_hero_state.heading, 0.017999999225139618f, 0.2f, 0.12217307090759277f);
-            delta = fast_subtract_rotations(angle, g_hero_state.rotation);
+            g_hero.motion.yaw_error = math_approach_with_velocity(&angle, &g_hero.motion.yaw_rate, 0,
+                g_hero.motion.move_yaw, 0.017999999225139618f, 0.2f, 0.12217307090759277f);
+            delta = fast_subtract_rotations(angle, g_hero.motion.rot[2]);
             hero_start_pose_offset(0.0f, 0.0f, delta);
         } else {
-            oldHeading = g_hero_state.heading;
-            qcopy(&local, &g_hero_state.direction);
-            if (g_hero_state.overrideDirection != 0) {
-                g_hero_state.heading = g_hero_l07_state_block.heading;
-                qcopy(&g_hero_state.direction, &g_hero_l07_state_block.direction);
+            oldHeading = g_hero.motion.move_yaw;
+            qcopy(&local, (DriveVector *)g_hero.motion.move_dir);
+            if (g_hero.locked_on != 0) {
+                g_hero.motion.move_yaw = g_hero_l07_state_block.heading;
+                qcopy((DriveVector *)g_hero.motion.move_dir, &g_hero_l07_state_block.direction);
             }
-            hero_steer_heading(0, 0.04f, 0.2f, g_hero_state.acceleration);
-            if (g_hero_state.overrideDirection != 0) {
-                g_hero_state.savedHeading = oldHeading;
-                qcopy(&g_hero_state.savedDirection, &local);
-                g_hero_state.heading = oldHeading;
-                qcopy(&g_hero_state.direction, &g_hero_state.savedDirection);
+            hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
+            if (g_hero.locked_on != 0) {
+                g_hero.lock_yaw = oldHeading;
+                qcopy((DriveVector *)g_hero.items[6].lock_dir, &local);
+                g_hero.motion.move_yaw = oldHeading;
+                qcopy((DriveVector *)g_hero.motion.move_dir, (DriveVector *)g_hero.items[6].lock_dir);
             }
         }
         hero_build_move_impulse(0.7f, 0.0f);
-        qcopy(&g_hero_state.pendingResult, &g_hero_state.pending);
+        qcopy((DriveVector *)g_hero.motion.momentum, (DriveVector *)g_hero.move_impulse);
         {
             float damping = 0.0055555557f;
-            if (g_hero_state.speed < g_hero_speed_scale * 0.00333333365f) {
-                if (g_hero_state.mode == 2) {
-                    float rate = g_hero_state.pendingDamping;
-                    smoothed = cam_get_view_space_vector_length((char *)&g_hero_state.velocity);
+            if (g_hero.target_speed < g_hero_speed_scale * 0.00333333365f) {
+                if (g_hero.state.control_mode == HERO_MODE_FALL) {
+                    float rate = g_hero.stickless_decel;
+                    smoothed = cam_get_view_space_vector_length((char *)(DriveVector *)g_hero.motion.velocity);
                     ApproachValue(&smoothed, 0.0f, rate);
-                    cam_set_view_space_vector_length(&g_hero_state.velocity, &g_hero_state.velocity, smoothed);
+                    cam_set_view_space_vector_length((DriveVector *)g_hero.motion.velocity, (DriveVector *)g_hero.motion.velocity, smoothed);
                     return;
                 }
-                if (g_hero_state.contact != 0) damping = 0.00305555575f;
-                else if (g_hero_state.special != 0) damping = 0.00055555557f;
+                if (g_hero.on_no_walk_moby != 0) damping = 0.00305555575f;
+                else if (g_hero.jump_blocked_ahead != 0) damping = 0.00055555557f;
                 else damping = 0.0022222223f;
             }
             hero_approach_velocity(damping);
@@ -285,7 +288,8 @@ void bouncing_l07_projectile_update(Moby *obj) {
         } packet;
         Vec position, spread;
     } frame;
-    char *ctx = obj->pvars, *position = obj->position;
+    BouncingProjectileVars *ctx = obj->pvars;
+    char *position = obj->position;
     int i, lifetime;
     float angle, speed;
 
@@ -295,14 +299,14 @@ void bouncing_l07_projectile_update(Moby *obj) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, ctx, position);
-    part_steer_effect_direction(*(int *)(ctx + 0x1C), ctx, 0);
+    part_steer_effect_direction(ctx->unk_1C, ctx, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(ctx, ctx);
     vec_add_object_direction_scaled(position, ctx, 0.0030555557f);
     part_emit_sparkle(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(ctx + 0x18) < 0x122)
+    if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material =
@@ -315,14 +319,14 @@ void bouncing_l07_projectile_update(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(ctx + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_ripple_object, g_ripple_param, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
-            *(int *)(ctx + 0x14) = 1;
+            ctx->unk_14 = 1;
             vec_clear_128(ctx);
-            *(float *)(ctx + 8) = -0.025000002f;
+            ctx->unk_08 = -0.025000002f;
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_result.point.f[2];
@@ -350,7 +354,7 @@ void bouncing_l07_projectile_update(Moby *obj) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(ctx + 0x18) > 0x121)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer > 0x121)
                     goto finish;
                 reread = &g_collision_result;
                 model = reread->hit;
@@ -371,13 +375,13 @@ void bouncing_l07_projectile_update(Moby *obj) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(ctx + 0x1C));
+        table_clear_entry_flag(ctx->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
@@ -397,7 +401,7 @@ void bouncing_projectile_update_counted(Moby *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = obj->pvars;
+    BouncingProjectileVars *ctx = obj->pvars;
     char *position = obj->position;
     char *hit;
     Collision *collision;
@@ -413,7 +417,7 @@ void bouncing_projectile_update_counted(Moby *obj) {
     part_spawn_random_bubble(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
-    if (*(int *)(ctx + 0x18) < 0x122)
+    if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_weapon_l00_table)->material;
@@ -424,14 +428,14 @@ void bouncing_projectile_update_counted(Moby *obj) {
     frame.packet.class_id = (u16)obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(ctx + 0x14))++;
+    (ctx->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         collision = &g_collision_result;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(ctx + 0x18) >= 0x122)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && ctx->timer >= 0x122)
                 goto finish;
             reread = &g_collision_result;
             model = reread->hit;
@@ -456,14 +460,14 @@ void bouncing_projectile_update_counted(Moby *obj) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(&ctx->timer)) {
         obj->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
 finish:
     if (obj->unk_BC) {
-        table_clear_entry_flag(*(int *)(ctx + 0x1C));
-        if (*(int *)(ctx + 0x14) < 20)
+        table_clear_entry_flag(ctx->unk_1C);
+        if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);

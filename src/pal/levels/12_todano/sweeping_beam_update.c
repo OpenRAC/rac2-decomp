@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef unsigned int u128 __attribute__((mode(TI), aligned(16)));
 typedef struct {
     float axis0[4], axis1[4], axis2[4], position[4];
@@ -19,7 +20,9 @@ typedef struct {
     int sound;
 } BeamState;
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
-extern u8 g_moby_nibble_table[], g_hero_position[], g_line_end_point[], g_sound_state[];
+extern u8 g_moby_nibble_table[];
+extern u8 g_line_end_point[];
+extern u8 g_sound_state[];
 extern BeamVolume *g_path_waypoint_table MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern u8 *g_tracked_object_ptr MACRO_ADDR;
@@ -27,7 +30,6 @@ extern u8 *g_second_tracked_object MACRO_ADDR;
 extern float g_sweeping_beam_offset[] MACRO_ADDR;
 extern float D_L12_001B1D00_gp[] SDATA(D_L12_001B1D00);
 extern float D_L12_001B1D10_gp[] SDATA(D_L12_001B1D10);
-extern u8 *g_hero_moby NOT_SDA;
 extern u8 g_sweeping_beam_draw_callback[];
 extern void helper_clear_states(u8 *), beam_restore_child_collision(u8 *), helper_push_objects(u8 *);
 extern void DeleteMoby(void *);
@@ -109,7 +111,7 @@ Destroy:
                 qcopy(obj->rot, g_path_waypoint_table[state->index].rotation);
                 euler_rotation_basis(obj->rot_rows, obj->rot);
                 obj->in_view = 0;
-                obj->flags |= 0x105;
+                obj->flags |= MOBY_HIDDEN | MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
                 *(u128 *)local = 0;
                 local[1] = -1.0f;
                 local[2] = -1.0f;
@@ -118,7 +120,7 @@ Destroy:
                 obj->position[2] += i * 3.0f;
                 func_002A0F48(obj);
                 {
-                    float radius = *(float *)(obj->pclass + 0x3C);
+                    float radius = *(float *)((u8 *)obj->pclass + 0x3C);
 
                     obj->bsphere[3] = radius + radius;
                 }
@@ -194,7 +196,7 @@ Destroy:
         }
     }
     {
-        u8 *query = g_hero_position;
+        u8 *query = &g_hero.motion;
         float height, probe_z;
         float *pos;
 
@@ -206,7 +208,7 @@ Destroy:
                 height = state->heights[1];
             else
                 height = state->heights[0];
-            FastVecSub(delta, g_hero_position, g_path_waypoint_table[state->index].position);
+            FastVecSub(delta, g_hero.motion.pos, g_path_waypoint_table[state->index].position);
             matrix_mul_vec3(delta, delta, inverse);
             if (delta[1] < height && delta[0] <= D_L12_001B1D10_gp[0]) {
                 beam_restore_child_collision(self);
@@ -222,7 +224,7 @@ Destroy:
                     g_sweeping_beam_offset[2] = -3.0f;
                 }
                 make_hit_descriptor(event, self, 0x10001, pos, 2.0f);
-                QueueMobyImpact(g_hero_moby, event);
+                QueueMobyImpact(g_hero.moby, event);
             } else if (delta[1] < height) {
                 beam_restore_child_collision(self);
             }
@@ -234,7 +236,7 @@ Destroy:
                 height = state->heights[1];
             else
                 height = state->heights[0];
-            FastVecSub(delta, g_hero_position + 0x60, g_path_waypoint_table[state->index].position);
+            FastVecSub(delta, ((char *)&g_hero + 0x80) + 0x60, g_path_waypoint_table[state->index].position);
             matrix_mul_vec3(delta, delta, inverse);
             if (delta[1] < height) {
                 beam_restore_child_collision(self);
@@ -250,7 +252,7 @@ Destroy:
                     g_sweeping_beam_offset[2] = -3.0f;
                 }
                 make_hit_descriptor(event, self, 0x10001, pos, 2.0f);
-                QueueMobyImpact(g_hero_moby, event);
+                QueueMobyImpact(g_hero.moby, event);
             }
         }
     }

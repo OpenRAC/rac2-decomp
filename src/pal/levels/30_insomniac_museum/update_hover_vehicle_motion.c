@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 extern int g_museum_dust_big_param_a __attribute__((sda));
 extern int g_museum_dust_param_a __attribute__((sda));
 extern int g_vehicle_jump_boost_window __attribute__((sda));
@@ -51,7 +52,6 @@ extern float g_vehicle_jump_boost __attribute__((sda));
 typedef struct { float x,y,z,w; } MoveVec __attribute__((aligned(16)));
 extern int g_current_map_index;
 extern unsigned int g_pad_pressed_flags NOT_SDA;
-extern void *g_hero_moby NOT_SDA;
 typedef struct {
     MoveVec velocity;
     char gap10[0x10];
@@ -217,7 +217,7 @@ void UpdateHoverVehicleMotion_pal(MoveObject *object,int input)
     FastVecSub(&frame.pos,&object->position,&frame.matrix[3]);
     if(coll_process_triangles(&frame.matrix[3],g_vehicle_ground_probe_radius) || coll_test_point(&frame.matrix[3],2,object,g_vehicle_ground_probe_radius)) {
         if(GetCollHitMaterial()==1 || GetCollHitMaterial()==11) object->state=5;
-        if(g_collision_l30_result.object!=g_hero_moby) {
+        if(g_collision_l30_result.object!=g_hero.moby) {
             g_collision_l30_result.normal.x-=frame.matrix[3].x; g_collision_l30_result.normal.y-=frame.matrix[3].y;
             g_collision_l30_result.normal.x*=motion->control; g_collision_l30_result.normal.y*=motion->control;
             g_collision_l30_result.normal.x+=frame.matrix[3].x; g_collision_l30_result.normal.y+=frame.matrix[3].y;

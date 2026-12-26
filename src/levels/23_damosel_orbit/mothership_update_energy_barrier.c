@@ -4,6 +4,8 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/mothership.h"
 typedef int Quad __attribute__((mode(TI)));
 extern int g_energy_barrier_timer MACRO_ADDR;
 extern float g_energy_barrier_level MACRO_ADDR;
@@ -48,13 +50,6 @@ extern float g_mothership_surface_radius;
 extern char *g_mothership_beam_end_handles[8][3];
 extern int g_mothership_beam_handles[8][3];
 extern Quad g_mothership_barrier_points[8][3];
-struct PlayerView {
-    unsigned char pad[0x80];
-    Quad position;
-    unsigned char gap[0x2200];
-    char *object;
-};
-extern struct PlayerView g_hero_state;
 extern int fast_dec_word_timer(int *);
 extern float math_fabs(float);
 extern int PlayMobySound(int, int, char *);
@@ -92,10 +87,10 @@ void mothership_update_energy_barrier(Moby *object) {
         float radius;
         int value;
     } hit;
-    char *state = object->pvars;
+    MothershipVars *state = object->pvars;
     float x, y, z, random;
     int i, j, contactIndex;
-    if (*(int *)(state + 0x5B0) == 0) {
+    if (state->unk_5B0 == 0) {
         g_energy_barrier_level = g_barrier_energy_reset;
         g_barrier_energy_delta = math_fabs(g_barrier_energy_delta);
         g_energy_barrier_timer = g_beam_frame_count;
@@ -117,22 +112,22 @@ void mothership_update_energy_barrier(Moby *object) {
     if (g_barrier_energy_max * 0.5f < g_energy_barrier_level) {
         char *joint;
         if (g_mothership_barrier_light != -1) gfx_free_point_light(g_mothership_barrier_light);
-        joint = state + 0x3E0;
+        joint = state->unk_3E0;
         x = math_random_float_range(0.0f, 0.5f) + 0.7f;
         y = math_random_float_range(0.0f, 0.5f) + 1.0f;
         z = math_random_float_range(0.0f, 0.55f) + 1.0f;
         g_mothership_barrier_light = part_l00_alloc_effect_slot_2(joint, 35.0f, 0.0f, x, y, z);
     }
-    *(int *)(state + 0x5B0) = 1;
+    state->unk_5B0 = 1;
     qcopy_nc(&g_energy_barrier_origin,object->position);
     mothership_project_point_onto_surface((char *)&g_energy_barrier_origin, g_barrier_surface_radius);
     qcopy_nc(&local.axes[0],object->rot_rows);
     qcopy_nc(&local.axes[1],object->rot_rows[1]);
     qcopy_nc(&local.axes[2],object->rot_rows[2]);
     random = math_random_float_range(0.98f, 1.02f);
-    *(float *)(state + 0x380) = FastAddRotations(*(float *)(state + 0x380), g_barrier_random_turn_degrees * random * 0.00029088825f);
+    state->unk_380 = FastAddRotations(state->unk_380, g_barrier_random_turn_degrees * random * 0.00029088825f);
     qzero_nc(&local.euler);
-    ((float *)&local.euler)[2] = *(float *)(state + 0x380);
+    ((float *)&local.euler)[2] = state->unk_380;
     euler_rotation_basis((char *)local.matrix, (char *)&local.euler);
     multiply_matrix3x3((char *)local.axes, (char *)local.axes, (char *)local.matrix);
     qcopy_nc(&local.scaled[0],&local.axes[0]);
@@ -176,18 +171,18 @@ void mothership_update_energy_barrier(Moby *object) {
         }
     }
     if (g_energy_barrier_level != g_barrier_energy_max) return;
-    if (fast_vec_dist((char *)&g_hero_state.position, (char *)&g_boss_target_pos_a) < g_boss_arena_radius) {
-        if ((*(float *)(state + 0x5C0) < g_barrier_timer_threshold) && !*(int *)(state + 0x5C4)) {
-            FastVecScale((char *)&local.blast, g_hero_state.object + 0xE0, 3.0f);
-            FastVecAdd((char *)&local.blast, (char *)&local.blast, (char *)&g_hero_state.position);
+    if (fast_vec_dist((char *)(Quad *)g_hero.motion.pos, (char *)&g_boss_target_pos_a) < g_boss_arena_radius) {
+        if ((state->unk_5C0 < g_barrier_timer_threshold) && !state->timer_5C4) {
+            FastVecScale((char *)&local.blast, g_hero.moby->rot_rows[2], 3.0f);
+            FastVecAdd((char *)&local.blast, (char *)&local.blast, (char *)(Quad *)g_hero.motion.pos);
             SpawnExplosion(&local.blast, 1, 35, 20, 20, 15, 25, 1, 2.5f, 20.0f, 0, 1, 0, 0);
             local.position = *(Quad *)object->position;
             cam_play_effect_on_target((unsigned char *)object, 3, (int)g_barrier_cam_effect_param, &local.position, 0, 1);
-            *(int *)(state + 0x5C4) = 25;
-            snd_play_from_class_bank(2, 0, g_hero_state.object, 0xF7F);
+            state->timer_5C4 = 25;
+            snd_play_from_class_bank(2, 0, g_hero.moby, 0xF7F);
         }
     }
-    if (*(int *)(state + 0x5C4)) fast_dec_word_timer((int *)(state+0x5C4));
+    if (state->timer_5C4) fast_dec_word_timer((int *)&state->timer_5C4);
     i = math_random_int_range(1, 4);
     if ((object->state_time & ((1U << i) - 1)) == 0) {
         hit.owner = object;

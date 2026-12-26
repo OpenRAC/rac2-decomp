@@ -3,6 +3,50 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SnivelakBossIntroVars {
+    /* 0x00 */ u8 pad_00[0x190];
+    /* 0x190 */ s32 unk_190;
+    /* 0x194 */ u8 pad_194[0x4];
+    /* 0x198 */ s32 unk_198;
+    /* 0x19C */ u8 pad_19C[0x8];
+    /* 0x1A4 */ s32 request_key;
+    /* 0x1A8 */ u8 pad_1A8[0x4];
+    /* 0x1AC */ s32 request;
+    /* 0x1B0 */ s32 unk_1B0;
+    /* 0x1B4 */ s32 unk_1B4;
+    /* 0x1B8 */ s32 slot;
+    /* 0x1BC */ s32 unk_1BC;
+    /* 0x1C0 */ u8 pad_1C0[0x190];
+    /* 0x350 */ s32 unk_350;
+    /* 0x354 */ s32 unk_354;
+} SnivelakBossIntroVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct CleanUpVars {
+    /* 0x00 */ u8 pad_00[0x188];
+    /* 0x188 */ s32 unk_188;
+    /* 0x18C */ s32 unk_18C;
+    /* 0x190 */ s32 unk_190;
+    /* 0x194 */ u8 pad_194[0xC];
+    /* 0x1A0 */ s32 request_key;
+    /* 0x1A4 */ u8 pad_1A4[0x4C];
+    /* 0x1F0 */ s32 unk_1F0;
+    /* 0x1F4 */ u8 pad_1F4[0x44];
+    /* 0x238 */ s32 unk_238;
+    /* 0x23C */ s32 unk_23C;
+} CleanUpVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SnivelakDebrisPieceVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x28];
+    /* 0x34 */ f32 unk_34;
+} SnivelakDebrisPieceVars;
+
 extern s32 func_313EA0(s32);
 extern u8 *g_beam_definition_table[] __attribute__((sda));
 extern u8 g_snivelak_boss_state;
@@ -33,24 +77,24 @@ extern s32 coll_test_point(void *, s32, void *, float);
 void RequestVoiceLine_pal(Moby *moby, s32 idx)
 {
     L16VoiceState *voice = &g_music_state;
-    u8 *state;
+    SnivelakBossIntroVars *state;
 
     state = moby->pvars;
     if (voice->active == 0) {
-        if (voice->key == -1 && idx != *(s32 *)(state + 0x354)) {
+        if (voice->key == -1 && idx != state->unk_354) {
             if (idx < 20) {
-                s32 entry = *(s32 *)(state + (idx << 2) + 0x280);
+                s32 entry = *(s32 *)((u8 *)state + (idx << 2) + 0x280);
                 voice->selection = 0;
                 voice->key = (entry & 0x3FFF) + 0x7D0;
             } else {
-                s32 entry = *(s32 *)(state + ((idx - 20) << 2) + 0x2D0);
+                s32 entry = *(s32 *)((u8 *)state + ((idx - 20) << 2) + 0x2D0);
                 voice->selection = 0;
                 voice->key = (entry & 0x3FFF) + 0x7D0;
             }
             STUB_printf(g_snivelak_anim_params);
-            *(u8 *)(state + idx + 0x310) = 1;
-            *(s32 *)(state + 0x350) = 0x2EE;
-            *(s32 *)(state + 0x354) = idx;
+            *(u8 *)((u8 *)state + idx + 0x310) = 1;
+            state->unk_350 = 0x2EE;
+            state->unk_354 = idx;
         }
     }
 }
@@ -64,7 +108,7 @@ extern void RequestVoiceLine_pal(Moby *, s32);
    is found, arms it, and clears the whole window when none is. */
 void snd_play_unplayed_voice_line_pal(Moby *moby, s32 start, s32 end)
 {
-    u8 *state;
+    SnivelakBossIntroVars *state;
     s32 count;
     s32 i;
     s32 index;
@@ -75,7 +119,7 @@ void snd_play_unplayed_voice_line_pal(Moby *moby, s32 start, s32 end)
     count = end - start + 1;
     index = math_random_int_below(count);
     for (i = 0; i < count; i++) {
-        u8 *played_flags = state + 0x310;
+        u8 *played_flags = (u8 *)state + 0x310;
 
         if (played_flags[start + index] == 0) {
             RequestVoiceLine_pal(moby, start + index);
@@ -84,7 +128,7 @@ void snd_play_unplayed_voice_line_pal(Moby *moby, s32 start, s32 end)
         index = (index + 1) % count;
     }
     for (i = 0; i < count; i++)
-        state[0x310 + start + i] = 0;
+        ((u8 *)state)[0x310 + start + i] = 0;
     RequestVoiceLine_pal(moby, start + index);
 }
 
@@ -103,31 +147,31 @@ extern void SetMobyAndGroupsEnabled(u8 *, s32);
    level's handles. */
 void snivelak_finish_boss_intro_state_pal(Moby *moby)
 {
-    u8 *state;
+    SnivelakBossIntroVars *state;
     s32 offset;
     u8 *beam_table;
 
     state = moby->pvars;
-    if (*(s32 *)(state + 0x1BC) != 0) {
-        s32 effect_id = *(s32 *)(state + 0x1B0);
-        s32 effect_arg = *(s32 *)(state + 0x1B4);
+    if (state->unk_1BC != 0) {
+        s32 effect_id = state->unk_1B0;
+        s32 effect_arg = state->unk_1B4;
 
-        *(s32 *)(state + 0x1BC) = 0;
+        state->unk_1BC = 0;
         part_start_record_effect_by_index_pal(effect_id, effect_arg);
-        offset = *(s32 *)(state + 0x1B8) << 7;
+        offset = state->slot << 7;
         beam_table = g_beam_definition_table[0];
         qcopy(moby->position, beam_table + 0x30 + offset);
         qcopy(moby->rot, beam_table + 0x70 + offset);
-        script_queue_keyed_request(*(s32 *)(state + 0x1A4), -1);
+        script_queue_keyed_request(state->request_key, -1);
     } else {
-        script_queue_keyed_request(*(s32 *)(state + 0x1A4), *(s32 *)(state + 0x1AC));
+        script_queue_keyed_request(state->request_key, state->request);
     }
     g_snivelak_boss_state = 1;
     snivelak_clean_up_arena_mobys(moby);
     SetMobyAndGroupsEnabled(moby, 1);
-    moby_set_flag_bit(g_moby_instance_table[0] + (*(s32 *)(state + 0x190) << 8), 1);
-    level_capture_checkpoint_state(g_beam_definition_table[0] + (*(s32 *)(state + 0x198) << 7) + 0x30,
-                  g_beam_definition_table[0] + (*(s32 *)(state + 0x198) << 7) + 0x70);
+    moby_set_flag_bit(g_moby_instance_table[0] + (state->unk_190 << 8), 1);
+    level_capture_checkpoint_state(g_beam_definition_table[0] + (state->unk_198 << 7) + 0x30,
+                  g_beam_definition_table[0] + (state->unk_198 << 7) + 0x70);
     snd_play_unplayed_voice_line_pal(moby, 0, 2);
     MemcardSave(0, -1);
     moby_set_state(moby, 2, 1);
@@ -137,24 +181,23 @@ void snivelak_finish_boss_intro_state_pal(Moby *moby)
 extern void DeleteMoby(void *);
 extern void moby_spin_group_entities(void *, float);
 extern void moby_mark_flag_and_append_to_list(s32);
-extern char g_hero_position[];
 
 /* Cleans up the boss and its parts when the fight ends, then frees the object. */
 void snivelak_clean_up_boss_and_free_pal(Moby *moby) {
-    char *state = moby->pvars;
+    CleanUpVars *state = moby->pvars;
 
     g_snivelak_boss_state = 2;
-    moby_spin_group_entities(g_moby_instance_table[0] + (*(s32 *)(state + 0x190) << 8), 0.0f);
-    part_start_record_effect_by_index_pal(*(s32 *)(state + 0x188), *(s32 *)(state + 0x18C));
-    level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
+    moby_spin_group_entities(g_moby_instance_table[0] + (state->unk_190 << 8), 0.0f);
+    part_start_record_effect_by_index_pal(state->unk_188, state->unk_18C);
+    level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
     moby_mark_flag_and_append_to_list(0x11);
-    if (*(s32 *)(state + 0x1F0) != 0)
-        DeleteMoby((void *)*(s32 *)(state + 0x1F0));
-    if (*(s32 *)(state + 0x238) != 0)
-        DeleteMoby((void *)*(s32 *)(state + 0x238));
-    if (*(s32 *)(state + 0x23C) != 0)
-        DeleteMoby((void *)*(s32 *)(state + 0x23C));
-    script_queue_keyed_request(*(s32 *)(state + 0x1A0), -1);
+    if (state->unk_1F0 != 0)
+        DeleteMoby((void *)state->unk_1F0);
+    if (state->unk_238 != 0)
+        DeleteMoby((void *)state->unk_238);
+    if (state->unk_23C != 0)
+        DeleteMoby((void *)state->unk_23C);
+    script_queue_keyed_request(state->request_key, -1);
     MemcardSave(0, -1);
     DeleteMoby(moby);
 }
@@ -186,7 +229,7 @@ void debris_l16_piece_update_pal(Moby *moby)
     float rotation[12];
     float toward[4];
     float velocity[4];
-    u8 *state;
+    SnivelakDebrisPieceVars *state;
     u8 *basis;
     u8 *angles;
     s32 hit;
@@ -201,14 +244,14 @@ void debris_l16_piece_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         FastVecAdd(moby->position, moby->position, state);
-        if (fast_dec_word_timer(state + 0x30) && !moby->in_view)
+        if (fast_dec_word_timer((u8 *)state + 0x30) && !moby->in_view)
             DeleteMoby(moby);
         break;
     case 2:
         FastVecAdd(moby->position, moby->position, state);
         basis = moby->rot_rows;
-        *(float *)(state + 8) -= *(float *)(state + 0x34);
-        quaternion_to_rotation_basis(state + 0x20, rotation);
+        state->unk_08 -= state->unk_34;
+        quaternion_to_rotation_basis((u8 *)state + 0x20, rotation);
         multiply_matrix3x3(basis, rotation, basis);
         hit = 0;
         if (moby_get_hit(moby, 0x10000, 0))

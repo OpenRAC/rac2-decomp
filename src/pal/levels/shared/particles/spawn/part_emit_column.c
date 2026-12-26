@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct PartEmitColumnVars {
+    /* 0x00 */ u8 pad_00[0xA0];
+    /* 0xA0 */ f32 height;
+} PartEmitColumnVars;
+
 /* func_PAL_L22_003F9B18, the PAL copy of func_L22_003F5688: the same C, where the kind and
  * duration take the 50 Hz scale, the constant 60 becomes 50, and the duration's bounds are
  * read as words 1 and 2 of D_L22_001B0A48, absolute, instead of through $gp.
@@ -39,8 +45,8 @@ extern void *part_spawn_trail(void *, float *, float *, int, int, int, int, int,
 void part_emit_column_pal(Moby *object, int full_density)
 {
     EmissionVector position, scratch, to;
-    u8 *state = object->pvars;
-    float height = *(float *)(state + 0xA0);
+    PartEmitColumnVars *state = object->pvars;
+    float height = state->height;
     float count = (height * 7.2900004386901855f) * D_L22_001B0A20_gp[0];
     float step;
     float zero;

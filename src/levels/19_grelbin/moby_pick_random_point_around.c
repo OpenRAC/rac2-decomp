@@ -9,7 +9,7 @@ extern float FastSin(float);
 /* Picks a random spot around the object. The farthest distance depends on the object's size. The result is written to the second argument. */
 void moby_pick_random_point_around(Moby *moby, float *out_pos)
 {
-    float distance = math_random_float_range(0.0f, (moby->scale / *(float *)(moby->pclass + 0x24)) * 6.0f);
+    float distance = math_random_float_range(0.0f, (moby->scale / *(float *)(((u8 *)moby->pclass) + 0x24)) * 6.0f);
     float angle = math_random_float_range(-3.14159274f, 3.14159274f);
 
     *(TI128 *)out_pos = *(TI128 *)moby->position;

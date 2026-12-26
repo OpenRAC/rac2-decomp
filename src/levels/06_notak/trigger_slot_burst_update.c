@@ -1,6 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct TriggerSlotVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 sound;
+} TriggerSlotVars;
+
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 quad; float f[4]; } TriggerVector;
 extern u8 g_sound_state[];
@@ -19,7 +27,7 @@ extern void DeleteMoby(void *);
 void trigger_slot_burst_update(Moby *object)
 {
     TriggerVector offset;
-    u8 *state = object->pvars;
+    TriggerSlotVars *state = object->pvars;
     u8 *record;
     s32 slot;
 
@@ -29,26 +37,26 @@ void trigger_slot_burst_update(Moby *object)
         break;
     case 1:
         {
-            u8 *active = g_sound_state + *(s32 *)(state + 0xC) * 0x70;
+            u8 *active = g_sound_state + state->sound * 0x70;
             if (*(u8 **)(active + 0x88) != object || !active[0x74])
-                *(s32 *)(state + 0xC) = PlayMobySound(1, 4, (char *)object);
+                state->sound = PlayMobySound(1, 4, (char *)object);
         }
-        object->rot[2] = FastAddRotations(object->rot[2], *(float *)(state + 4) * 0.00029088825f);
+        object->rot[2] = FastAddRotations(object->rot[2], state->unk_04 * 0.00029088825f);
         if (moby_get_hit(object, 0x4010000, 0) && *(s32 *)state == 0) {
             PlayMobySound(0, 0, (char *)object);
             moby_set_state(object, 2, -1);
-            slot = *(s32 *)(state + 0xC);
+            slot = state->sound;
             if (slot != -1) {
                 record = g_sound_state + slot * 0x70;
                 if (*(u8 **)(record + 0x88) == object && record[0x74])
                     snd_stop_voice(slot);
             }
-            *(s32 *)(state + 0xC) = -1;
+            state->sound = -1;
         }
-        object->hit_slot = 0xFF;
+        object->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        if (moby_count_group_not_in_state(*(s32 *)(state + 8), -1) == 1)
+        if (moby_count_group_not_in_state(state->unk_08, -1) == 1)
             part_spawn_scaled_bolts(object, 15, 0.0f);
         offset.quad = 0;
         offset.f[0] = -0.116666675f;

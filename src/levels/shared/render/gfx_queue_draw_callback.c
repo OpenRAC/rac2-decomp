@@ -1,6 +1,25 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ThrownProjectile2Vars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x8];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} ThrownProjectile2Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BouncingProjectile2Vars {
+    /* 0x00 */ u8 pad_00[0x14];
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 timer;
+    /* 0x1C */ s32 unk_1C;
+} BouncingProjectile2Vars;
 
 typedef u64 TI128 __attribute__((mode(TI)));
 
@@ -9,7 +28,6 @@ typedef union { Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
 typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 extern unsigned char g_item_slot_to_record[];
-extern u8 *g_hero_moby;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_thrown_l08_ignored_update_func __attribute__((sda));
 extern int g_thrown_l08_ripple_patches __attribute__((sda)), g_thrown_l08_ripple_patch_count __attribute__((sda));
@@ -68,7 +86,6 @@ typedef struct {
     float rot_y, rot_z;           /* 0xF4 */
 } MobyView;
 
-extern char g_hero_position[];
 extern float fast_vec_dist(void *, void *);
 extern void *SpawnJointFollowParticle(void *, float, int, int, int);
 extern void func_002A0F48(void *);
@@ -206,7 +223,7 @@ void moby_set_visibility_flags(void *moby_arg, s32 hide_mode, s32 active_mode, s
     }
     if (collision_mode != -1) {
         if (collision_mode != 0)
-            moby->collision = *(s32 *)((s32)moby->pclass + 0x10);
+            moby->collision = *(s32 *)((s32)((u8 *)moby->pclass) + 0x10);
         else
             moby->collision = 0;
     }
@@ -267,7 +284,7 @@ extern float FastAddRotations(float, float);
 extern char *moby_get_private_value_0(void *);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern void anim_start_blended(void *, int, int, int);
-struct LaunchState {
+typedef struct LaunchState {
     float direction[4];
     char gap10[8];
     float radius, height;
@@ -281,10 +298,10 @@ struct LaunchState {
     short delay;
     float heading;
     int age;
-};
+} LaunchState;
 
 /* Sets up a launched object: places it on a circle around its owner, starts its timer and plays the launch animation. */
-void moby_init_launched_object(Moby *moby, struct LaunchState *launch, int animation, int flags, int frames, float angle)
+void moby_init_launched_object(Moby *moby, LaunchState *launch, int animation, int flags, int frames, float angle)
 {
     int effect;
     int active;
@@ -366,7 +383,8 @@ void thrown_l08_projectile_update(Moby *moby) {
         } packet;
         Vec position, spread;
     } frame;
-    char *vars = moby->pvars, *position = moby->position;
+    ThrownProjectile2Vars *vars = moby->pvars;
+    char *position = moby->position;
     int sparks_left, lifetime;
     float angle, speed;
 
@@ -376,14 +394,14 @@ void thrown_l08_projectile_update(Moby *moby) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, vars, position);
-    part_steer_effect_direction(*(int *)(vars + 0x1C), vars, 0);
+    part_steer_effect_direction(vars->unk_1C, vars, 0);
     vec_transform_or_copy(position, position);
     shop_trigger_current_state_effect(vars, vars);
     vec_add_object_direction_scaled(position, vars, 0.0030555557f);
     ref_L08_0039DBE8_06(moby);
     frame.packet.moby = moby;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0x122)
+    if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material =
@@ -396,14 +414,14 @@ void thrown_l08_projectile_update(Moby *moby) {
     frame.packet.class_id = (u16)moby->oclass;
     frame.packet.active = 1;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
-        if (!GetCollHitMaterial() && *(float *)(vars + 8) < 0.0f) {
+        if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *effect;
             Vec *spread;
             RippleDisturb(g_thrown_l08_ripple_patches, g_thrown_l08_ripple_patch_count, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
-            *(int *)(vars + 0x14) = 1;
+            vars->unk_14 = 1;
             vec_clear_128(vars);
-            *(float *)(vars + 8) = -0.025000002f;
+            vars->unk_08 = -0.025000002f;
             frame.position.f[0] = moby->position[0];
             frame.position.f[1] = moby->position[1];
             frame.position.f[2] = g_thrown_l08_coll_result.point.f[2];
@@ -431,7 +449,7 @@ void thrown_l08_projectile_update(Moby *moby) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) > 0x121)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer > 0x121)
                     goto finish;
                 reread = &g_thrown_l08_coll_result;
                 model = reread->hit;
@@ -452,13 +470,13 @@ void thrown_l08_projectile_update(Moby *moby) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (moby->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
+        table_clear_entry_flag(vars->unk_1C);
         ref_L08_0039DBE8_05(moby, &frame.velocity, &frame.normal);
     }
 }
@@ -488,7 +506,7 @@ void bouncing_l08_projectile_update(Moby *moby) {
             int enabled;
         } packet;
     } frame;
-    char *vars = moby->pvars;
+    BouncingProjectile2Vars *vars = moby->pvars;
     char *position = moby->position;
     char *hit;
     Collision *collision;
@@ -504,7 +522,7 @@ void bouncing_l08_projectile_update(Moby *moby) {
     ref_L08_0039E000_03(moby);
     frame.packet.moby = moby;
     frame.packet.flags = 0x830000;
-    if (*(int *)(vars + 0x18) < 0x122)
+    if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_bouncing_l08_weapon_table)->material;
@@ -515,14 +533,14 @@ void bouncing_l08_projectile_update(Moby *moby) {
     frame.packet.class_id = (u16)moby->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
-    (*(int *)(vars + 0x14))++;
+    (vars->unk_14)++;
     if (CollLine(&frame.old, position, 0x10, moby, &frame.packet)) {
         collision = &g_bouncing_l08_coll_result;
         hit = collision->hit;
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero_moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && *(int *)(vars + 0x18) >= 0x122)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == MOBY_CLASS_BOMB_GLOVE) && vars->timer >= 0x122)
                 goto finish;
             reread = &g_bouncing_l08_coll_result;
             model = reread->hit;
@@ -547,14 +565,14 @@ void bouncing_l08_projectile_update(Moby *moby) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(vars + 0x18)) {
+    } else if (fast_dec_word_timer(&vars->timer)) {
         moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
 finish:
     if (moby->unk_BC) {
-        table_clear_entry_flag(*(int *)(vars + 0x1C));
-        if (*(int *)(vars + 0x14) < 20)
+        table_clear_entry_flag(vars->unk_1C);
+        if (vars->unk_14 < 20)
             ref_L08_0039E000_04(moby, &frame.velocity, &frame.normal);
         else
             ref_L08_0039E000_05(moby, &frame.velocity, &frame.normal);
@@ -595,7 +613,7 @@ MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifet
         pvars->f14 = 0;
         pvars->frames_left = lifetime;
         pvars->lifetime_frames = lifetime;
-        pvars->hero_distance = fast_vec_dist(moby->pos, g_hero_position);
+        pvars->hero_distance = fast_vec_dist(moby->pos, g_hero.motion.pos);
         pvars->was_approaching = 0;
         pvars->flyby_sound_played = 0;
         trail_lifetime = lifetime * 5 / 4;
@@ -632,7 +650,7 @@ void bolt_effect_update(Moby *moby) {
     struct { Vec old; CollisionInput collision; Vec velocity, random; } frame;
     CollisionInput *input;
     Bolt *state = moby->pvars;
-    float distance = fast_vec_dist(moby->position, g_hero_position);
+    float distance = fast_vec_dist(moby->position, g_hero.motion.pos);
     qcopy(&frame.old, moby->position);
     FastVecAdd(moby->position, moby->position, (char *)state);
     if (!state->flyby_sound_played && state->was_approaching && state->hero_distance < distance && distance < 3.0f) {
@@ -652,7 +670,7 @@ void bolt_effect_update(Moby *moby) {
         frame.collision.object = moby;
         frame.collision.active = 1;
         qcopy(&frame.collision.vector, state);
-        FastVecSub(&frame.collision.vector, moby->position, g_hero_position);
+        FastVecSub(&frame.collision.vector, moby->position, g_hero.motion.pos);
         vec_set_length_xy(&frame.collision.vector, &frame.collision.vector, 1.0f);
         input = &frame.collision;
         frame.collision.vector.f[2] = 1.0f;
@@ -730,7 +748,6 @@ void UpdateAttachedChildObjects(Moby *moby) {
 /* func_L08_003CD488 lives in the -g8 sibling file (it reads the level's scalars
    through $gp). */
 
-extern u8 *g_hero_moby;
 extern void func_002A0F48();
 
 /* func_L08_003CD600 and func_L08_003CD6C8 are matched in L08_003CD600-qcopy.c. */

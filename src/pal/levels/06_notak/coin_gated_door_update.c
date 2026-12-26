@@ -1,12 +1,12 @@
 /* func_PAL_L06_004347BC, the PAL copy of func_L06_00430318: the same C, with 50 Hz timers and PAL message ids. */
 #include "common.h"
+#include "structs/hero.h"
 #define I(p,o) (*(int *)((p)+(o)))
 #define H(p,o) (*(unsigned short *)((p)+(o)))
 #define B(p,o) (*(unsigned char *)((p)+(o)))
 #define F(p,o) (*(float *)((p)+(o)))
-extern char g_hero_target_point[], g_request_l06_queue[], g_str_coin_door_message[];
-typedef struct { char pad0[0x80]; float position[4]; char pad90[0x50]; float vector_e0[4]; } PlayerView;
-extern PlayerView g_hero_state;
+extern char g_request_l06_queue[];
+extern char g_str_coin_door_message[];
 extern unsigned char g_door_destroy_flag, g_challenge_mode_flag, g_unlocked_item_flags;
 extern unsigned char g_coin_door_flag NOT_SDA;
 extern int g_object_state_flags_c NOT_SDA, g_pad_held_flags NOT_SDA, g_coin_door_state;
@@ -45,7 +45,7 @@ void coin_gated_door_update_pal(char *obj)
         else func_35A550(obj,1,-1);
         break;
     case 1:
-        if(func_360F58(((char *)&g_hero_state.position),I(state,0x128))) {
+        if(func_360F58(((char *)&g_hero.motion),I(state,0x128))) {
             func_36F678(obj);
             func_3335E0(g_request_l06_queue,0x4a);
             func_333728(g_request_l06_queue);
@@ -145,17 +145,17 @@ void coin_gated_door_update_pal(char *obj)
     active=0;
     if(B(obj,0x43)==2) {
         active=1;
-        if(func_32D7C0(obj+0x10,((char *)&g_hero_state.position))<8.0f && func_32E6B8(F(obj,0xf8),func_32DC80(g_hero_state.vector_e0[0]-F(obj,0x10),g_hero_state.vector_e0[1]-F(obj,0x14)))<1.5707964897155762f) {
-            if(func_32D710(((char *)&g_hero_state.position)+0x90)>0.01f) I(state,0x114)=100;
+        if(func_32D7C0(obj+0x10,((char *)&g_hero.motion))<8.0f && func_32E6B8(F(obj,0xf8),func_32DC80(g_hero.motion.body_center[0]-F(obj,0x10),g_hero.motion.body_center[1]-F(obj,0x14)))<1.5707964897155762f) {
+            if(func_32D710(((char *)&g_hero.motion)+0x90)>0.01f) I(state,0x114)=100;
             else func_32D238(state+0x114);
-        } else if(I(state,0x114)) {I(state,0x114)=0;qcopy(state+0x100,g_hero_target_point);}
+        } else if(I(state,0x114)) {I(state,0x114)=0;qcopy(state+0x100,g_hero.motion.body_center);}
         if(func_32D238(state+0x118)) {
             I(state,0x118)=func_32E728((func_35A6B8(180,300)*5.0f+2.0f)*0.16666667f);
             angle=func_32E5D0(F(obj,0xf8),func_35A6B8(-90,90)*0.01745329424738884f);
             func_364090(state+0x100,6,angle,func_35A6B8(0,30)*0.01745329424738884f);
             func_32D5C8(state+0x100,state+0x100,obj+0x10);
         }
-        if(I(state,0x114)) {qcopy(target,g_hero_target_point);speed=0.04f;limit=0.3f;}
+        if(I(state,0x114)) {qcopy(target,g_hero.motion.body_center);speed=0.04f;limit=0.3f;}
         else qcopy(target,state+0x100);
     }
     if(active) {

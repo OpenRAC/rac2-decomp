@@ -24,7 +24,7 @@ void hit_spark_update(Moby *moby)
     char *spawned;
     switch (moby->state) {
     case 0:
-        moby->flags |= 0x1000;
+        moby->flags |= MOBY_IS_TARGET;
         moby_set_state(moby, 1, -1);
         break;
     case 1: {
@@ -36,7 +36,7 @@ void hit_spark_update(Moby *moby)
                 moby_set_state(moby, 3, -1);
             else moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     }
     case 2: {

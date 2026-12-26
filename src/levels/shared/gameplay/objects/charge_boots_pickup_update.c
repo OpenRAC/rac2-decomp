@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -22,7 +23,6 @@ extern int moby_handle_request_slot_state(int arg);
 
 extern void func_0029F338_4(char *arg);
 
-extern char g_charge_boots_hero_position[];
 
 extern unsigned char g_action_flag __attribute__((sda));
 
@@ -47,8 +47,8 @@ void charge_boots_pickup_update(Moby *arg)
         break;
     case 1:
         glow_ring_effect_update(arg);
-        if (func_00282E80_3(arg->position, g_charge_boots_hero_position) < 2.0f) {
-            if (func_00282C48_10(arg->position[2] - *(float *)(g_charge_boots_hero_position + 8)) < 2.0f) {
+        if (func_00282E80_3(arg->position, &g_hero.motion) < 2.0f) {
+            if (func_00282C48_10(arg->position[2] - g_hero.motion.pos[2]) < 2.0f) {
                 value_set_entry_by_index(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
@@ -251,7 +251,7 @@ void moby_init_first_frame(char *object)
     o->state = 1;
     q[6] = -1;
 
-    o->scale = *(float *)((int)o->pclass + 36) * 0.8f;
+    o->scale = *(float *)((int)((u8 *)o->pclass) + 36) * 0.8f;
 }
 
 

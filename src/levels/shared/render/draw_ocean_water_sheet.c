@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef struct { char pad[0x228]; float f228, f22C; } WaterFog;
-typedef struct { char pad0[0x348]; short f348; char pad34A[0x1F4A]; int currentState; } WaterHero;
 typedef struct { char pad[0x140]; float x, y, z; } WaterCamera;
 typedef struct {
     int color0, color1, color2, color3, color4;
@@ -13,7 +13,6 @@ typedef struct {
 } WaterState;
 
 extern WaterFog g_water_fog;
-extern WaterHero g_hero_state;
 extern WaterCamera g_camera_state;
 extern int g_hero_l06_override_flag MACRO_ADDR;
 extern int g_current_map_index __attribute__((sda));
@@ -57,7 +56,7 @@ void DrawOceanWaterSheet(Moby *owner)
     saved228 = g_water_fog.f228;
     state = owner->pvars;
     saved22C = g_water_fog.f22C;
-    if (g_hero_state.currentState != 28 && !g_hero_l06_override_flag) {
+    if (g_hero.state.current != HERO_STATE_VISIBOMB && !g_hero_l06_override_flag) {
         g_water_fog.f228 = 255.0f;
         g_water_fog.f22C = 249.9f;
     }
@@ -70,7 +69,7 @@ void DrawOceanWaterSheet(Moby *owner)
         VU1_addGSregister(0x47, 0x513F1);
     VU1_addGSregister(6, GetEffectTextureDescriptor(22));
     font_queue_vu_state();
-    if (g_current_map_index == 13 || (g_current_map_index == 16 && g_hero_state.f348 == 1)) {
+    if (g_current_map_index == 13 || (g_current_map_index == 16 && g_hero.magnet_mode == 1)) {
         qcopy(g_water_axes_matrix[1], g_water_basis_matrix[1]);
         g_water_axes_matrix[2][0] = 0;
         g_water_axes_matrix[2][1] = 0;
@@ -104,7 +103,7 @@ void DrawOceanWaterSheet(Moby *owner)
         vec_scale_to_length(axis_x, axis_x, 1);
         axis_y[2] = 0;
         vec_scale_to_length(axis_y, axis_y, 1);
-    } else if (g_hero_state.f348 == 1) {
+    } else if (g_hero.magnet_mode == 1) {
         axis_x[0] = 0;
         axis_x[1] = 1;
         axis_x[2] = 0;
@@ -173,7 +172,7 @@ void DrawOceanWaterSheet(Moby *owner)
     near_color = state->color3;
     far_color = state->color4;
     range = state->range;
-    if (g_hero_state.currentState == 28 || g_hero_l06_override_flag) {
+    if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero_l06_override_flag) {
         if (range > 32)
             range = 32;
     }

@@ -33,7 +33,7 @@ char *flock_create_member_pal(char *owner, TI128 *position, TI128 *motion, int k
         created->draw_dist = 0x40;
         created->in_view = 1;
         created->state = 0;
-        angle = *(float *)((int)created->pclass + 0x24) * 0.3f;
+        angle = *(float *)((int)((u8 *)created->pclass) + 0x24) * 0.3f;
         created->scale = angle;
         *(unsigned char *)(record + 0x1C) = slot_byte;
         *(unsigned char *)(record + 0x1A) = kind_byte;

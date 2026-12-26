@@ -1,12 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw17Vars {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ u8 pad_10[0x24];
+    /* 0x34 */ s32 unk_34;
+} GfxDraw17Vars;
+
 /* Draws the scrolling mesh grid as textured quads, fading each column by age.
  * Corresponds to RAC1 render_data_processor_linked_effect; the packet layout,
  * loop lifetimes and matrix copies follow the measured RAC2 body.
  */
-#define RI(p,o) (*(s32 *)((char *)(p)+(o)))
-#define RF(p,o) (*(float *)((char *)(p)+(o)))
 typedef int QuadWord __attribute__((mode(TI)));
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) RenderVec;
 typedef struct { RenderVec points[4]; u32 colors[4]; float uv[4][2]; u64 r70,texture,flags,blend; } RenderQuad;
@@ -43,9 +51,9 @@ void gfx_draw_ripple_grid(Moby *moby)
 {
     RenderQuad quad[2];
     RenderVec rotation[4];
-    char *vars = moby->pvars;
-    char *mesh = *(char **)(g_moby_l06_table + RI(vars,0xC)*256+0x68);
-    char *matrices = __builtin_alloca((u32)(RI(vars,4)<<9)>>3);
+    GfxDraw17Vars *vars = moby->pvars;
+    char *mesh = *(char **)(g_moby_l06_table + vars->unk_0C*256+0x68);
+    char *matrices = __builtin_alloca((u32)(vars->unk_04<<9)>>3);
     float fade;
     float distance;
     s32 copy,corner,i,j,k;
@@ -66,17 +74,17 @@ void gfx_draw_ripple_grid(Moby *moby)
     distance = fast_vec_dist(moby->position,g_hero_l06_position);
     if (distance>48.0f) fade=(80.0f-distance)*0.03125f;
     else fade=1.0f;
-    set_scale_matrix(rotation,RF(vars,0)*0.5f);
+    set_scale_matrix(rotation,vars->unk_00*0.5f);
     quad0_u=&quad[0].uv[0][0];
     quad1_u=&quad[1].uv[0][0];
     quad0_v=quad0_u+1;
     quad1_v=quad1_u+1;
-    for (matrix_index=0;matrix_index<RI(vars,4);matrix_index++) {
+    for (matrix_index=0;matrix_index<vars->unk_04;matrix_index++) {
         char *matrix=matrices+matrix_index*64;
         euler_to_matrix(matrix,moby->rot);
         multiply_matrix(matrix,matrix,rotation);
         *(QuadWord *)(matrix+0x30) = *(QuadWord *)moby->position;
-        RF(matrix,0x38)+=IntToFloat(matrix_index+1)*RF(vars,8);
+        *(float *)((u8 *)matrix + 0x38)+=IntToFloat(matrix_index+1)*vars->unk_08;
     }
     texture=GetEffectTextureDescriptor(14);
     blend=(u64)g_ripple_blend_a | ((u64)g_ripple_blend_b<<2);
@@ -106,19 +114,19 @@ void gfx_draw_ripple_grid(Moby *moby)
             if(scroll>1.0f) scroll-=1.0f;
             nextRow=j+1;
             for(corner=0;corner<4;corner++) {
-                float uv=g_ripple_uv_table[corner*2]+scroll+RF(mesh,0x12DE0);
+                float uv=g_ripple_uv_table[corner*2]+scroll+*(float *)((u8 *)mesh + 0x12DE0);
                 quad0_u[corner*2]=quad1_u[corner*2]=uv;
             }
-            for(copy=0;copy<RI(vars,4);copy=next_copy) {
+            for(copy=0;copy<vars->unk_04;copy=next_copy) {
                 s32 offset;
                 float progress;
                 float alpha;
                 s32 time;
-                order=(u8 *)vars+0x10;
+                order=(char *)vars+0x10;
                 groupAge=i*120;
                 ageBase=mesh+0x10000;
                 ages=ageBase+0x2C00;
-                time=RI(ages,order[copy]*4+groupAge);
+                time=*(s32 *)((u8 *)ages + (order[copy]*4+groupAge));
                 groupVertices=i*0x2580;
                 if(time>g_ripple_grid_fade_start) progress=IntToFloat(time-g_ripple_grid_fade_start)/IntToFloat(g_ripple_grid_duration-g_ripple_grid_fade_start);
                 else progress=1.0f-IntToFloat(time)/IntToFloat(g_ripple_grid_fade_start);
@@ -127,7 +135,7 @@ void gfx_draw_ripple_grid(Moby *moby)
                 opacity=FloatToInt(fade*fade*alpha);
                 color=(color&0xFFFFFF)+(opacity<<24);
                 if((u8)(s8)moby->state==2) {
-                    alpha=IntToFloat(opacity)*IntToFloat(RI(vars,0x34));
+                    alpha=IntToFloat(opacity)*IntToFloat(vars->unk_34);
                     color=(color&0xFFFFFF)+(FloatToInt(alpha/(g_ripple_fade_duration*60.0f))<<24);
                 }
                 k=0;

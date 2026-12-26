@@ -1,14 +1,13 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 #define U8(p, o) (*(unsigned char *)((p) + (o)))
 #define U16(p, o) (*(unsigned short *)((p) + (o)))
 #define S(p, o) (*(short *)((p) + (o)))
 #define I(p, o) (*(int *)((p) + (o)))
 #define F(p, o) (*(float *)((p) + (o)))
-extern char g_hero_state_block[], g_hero_position[];
-extern int g_hero_moby __attribute__((nosda));
 extern int g_frame_l02_counter;
 extern float g_chickenbot_wait_min __attribute__((sda));
 extern float D_L02_001B00F8_abs MACRO_ADDR;
@@ -140,7 +139,7 @@ void chickenbot_state_machine_update_us2(char *moby)
                 if (U8(moby, 0x60) & 2)
                     anim_start_blended(moby, 0, 0, 20);
             } else if (!S(vars, 0x312) &&
-                       (!S(vars, 0x338) || FastVecDot(vars + 0x300, g_hero_state_block) > 0.8f))
+                       (!S(vars, 0x338) || FastVecDot(vars + 0x300, g_hero.gravity_dir) > 0.8f))
                 moby_set_state(moby, 2, -1);
         }
         break;
@@ -166,7 +165,7 @@ void chickenbot_state_machine_update_us2(char *moby)
     case 3:
         if (flag_set_first_pending(moby) && U8(moby, 0x43) != math_random_int_below(2) + 4)
             anim_start_blended(moby, math_random_int_below(2) + 4, 0, 10);
-        if (fast_vec_dist(moby + 0x10, g_hero_position) < D_L02_001B00F8_abs)
+        if (fast_vec_dist(moby + 0x10, g_hero.motion.pos) < D_L02_001B00F8_abs)
             moby_set_state(moby, 4, -1);
         else if (U8(moby, 0x60) & 2) {
             switch (math_random_int_below(3)) {
@@ -206,7 +205,7 @@ void chickenbot_state_machine_update_us2(char *moby)
             }
         }
         if ((moby_run_entry_hook_by_mode(moby, vars + 0x2E0, 0) & 0x80) ||
-            vec_distance_xy(moby + 0x10, g_hero_position) > F(vars, 0x334)) {
+            vec_distance_xy(moby + 0x10, g_hero.motion.pos) > F(vars, 0x334)) {
             if (math_random_int_below(2))
                 moby_set_state(moby, 6, -1);
             else
@@ -242,7 +241,7 @@ void chickenbot_state_machine_update_us2(char *moby)
         if (flag_set_first_pending(moby) && U8(moby, 0x43) != 6)
             anim_start_blended(moby, 6, 0, 5);
         if (!(U16(moby, 0x96) & 3))
-            F(vars, 0x31C) = moby_count_group_side_from_object(moby, g_hero_moby, -1) * 0.087266475f;
+            F(vars, 0x31C) = moby_count_group_side_from_object(moby, (int)g_hero.moby, -1) * 0.087266475f;
         moby_run_entry_hook_by_mode(moby, vars + 0x1F0, 1);
         turret_clamp_aim_yaw_pitch(moby);
         if (F(vars, 0x1CC) <= 1.25f)

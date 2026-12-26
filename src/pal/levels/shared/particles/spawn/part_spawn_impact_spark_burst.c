@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -25,7 +26,6 @@ extern char *part_spawn_spinning_spark_pal(char *p, float fa, float fb, float fc
 extern void *part_spawn_cloud_pal(float *out, float *dir, int a, int b, unsigned int color, int id,
                            float fa, float fb, float fc, float fd, float fe);
 extern char g_camera_l00_position[];
-extern char g_hero_state_block[];
 
 /* Twenty times over: take the angle of the constant vector at D_L00_001B8DC0 and the point,
    scale the hero facing direction by a random small amount, spawn a particle at the point
@@ -52,7 +52,7 @@ void part_l00_spawn_impact_spark_burst_pal(float *origin)
 
     for (i = 19; i >= 0; i--) {
         f = math_random_float_range(0.2f, 3.0f);
-        FastVecScale((char *)dir, g_hero_state_block, -(f * 0.020000001f));
+        FastVecScale((char *)dir, g_hero.gravity_dir, -(f * 0.020000001f));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         f = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         out[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);

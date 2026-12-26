@@ -1,6 +1,8 @@
 #include "names.h"
 /* func_PAL_L00_002B0860, the PAL copy of func_L00_002B0968: the same C, where rename func_002A05A8 becomes func_PAL_002A0F68; rename func_L00_002B0528 becomes func_PAL_L00_002B0420. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L00_002B0860: places the hero's item mobys (seven slots, up to three attachments each) on their
  * joints and drives the glow effect of slot 3's second attachment. RAC1 counterpart: update_hero_item_mobys
@@ -17,15 +19,7 @@
  * - random_range is a function-wide constant (RAC1: scale_ticks(0x78)); reload rematerialises it into v1.
  */
 
-typedef struct {
-    u8 prefix[0x12E8];
-    int item2;
-    u8 rest[0x2290 - 0x12EC];
-    u8 *moby;
-} AttachmentRoot;
 
-extern AttachmentRoot g_hero_state NOT_SDA;
-extern int g_hero_moby NOT_SDA;
 extern int g_game_l00_mode[] __attribute__((sda));
 extern u8 g_item_slot_to_record[];
 extern u8 g_weapon_l00_table[];
@@ -49,7 +43,6 @@ extern void PackPose(void *, void *, int, int, int);
 extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern void FastVecAdd(void *, void *, void *), lerp_vector(void *, void *, void *, float);
 extern void mat_build_rotation_from_angles(void *, void *), quaternion_nlerp(void *, void *, void *, float), quaternion_to_rotation_basis(void *, void *);
-extern u8 *CreateMoby(int);
 extern void moby_transform_joint_point(void *, int, void *), hero_queue_glow_draw_routine(void);
 extern float IntToFloat(int), FastSin(float);
 extern int FloatToInt(float);
@@ -77,39 +70,39 @@ void update_hero_item_mobys_pal(int value)
     int random_range = 100;
 
     if (!value)
-        value = g_hero_moby;
+        value = (int)g_hero.moby;
     for (i = 0; i < 7; i++) {
         if (g_game_l00_mode[0] == 2 || g_game_l00_mode[0] == 6) {
-            if (!(i == 2 && g_hero_state.item2 == 47) && i != 1 && i != 4)
+            if (!(i == 2 && g_hero.items[2].item_id == 47) && i != 1 && i != 4)
                 continue;
         }
-        joint_mtx = (u8 *)&g_hero_state + 0xC50;
+        joint_mtx = (char *)&g_hero + 0xC50;
         for (j = 0; j < 3; j++) {
             u8 *slot_mobys;
             if (j > 0 && i != 1 && i != 3 && i != 4)
                 break;
-            slot_mobys = (u8 *)&g_hero_state + i * 80;
+            slot_mobys = (char *)&g_hero + i * 80;
             moby = *(u8 **)(slot_mobys + 0x1220);
             if (j == 1)
                 moby = *(u8 **)(slot_mobys + 0x1224);
             else if (j == 2)
                 moby = *(u8 **)(slot_mobys + 0x1228);
             if (moby) {
-                u8 *slot = (u8 *)&g_hero_state + i * 80;
-                *(u64 *)(moby + 0x38) = *(u64 *)(g_hero_state.moby + 0x38);
+                u8 *slot = (char *)&g_hero + i * 80;
+                *(u64 *)(moby + 0x38) = g_hero.moby->light;
                 {
                     u8 *def = g_weapon_l00_table + g_item_slot_to_record[*(int *)(slot + 0x1248)] * 224;
                     joint = *(int *)(def + 0x10);
                     if (i == 1 && j == 1)
                         joint = 3;
                     if (slot[0x123A]) {
-                        qcopy((u8 *)&g_hero_state + 0x1200 + i * 80, (u8 *)&g_hero_state + 0xC80 + joint * 64);
-                        mat_get_euler_angles((u8 *)(joint * 64 + (int)joint_mtx), (u8 *)&g_hero_state + 0x1210 + i * 80);
+                        qcopy((char *)&g_hero + 0x1200 + i * 80, (char *)&g_hero + 0xC80 + joint * 64);
+                        mat_get_euler_angles((u8 *)(joint * 64 + (int)joint_mtx), (char *)&g_hero + 0x1210 + i * 80);
                         func_PAL_002A0F68(moby);
                         func_002A0F48(moby);
                         *(u16 *)(moby + 0x34) &= 0xFFFB;
                     } else {
-                        qcopy(moby + 0x10, (u8 *)&g_hero_state + 0xC80 + joint * 64);
+                        qcopy(moby + 0x10, (char *)&g_hero + 0xC80 + joint * 64);
                         if (!g_hero_item_attach_enabled || !*(int *)(def + 0x1C)) {
                             if (i == 0)
                                 FilterTransformHistory_pal(moby, (u8 *)(joint * 64 + (int)joint_mtx), 0);
@@ -193,7 +186,7 @@ void update_hero_item_mobys_pal(int value)
                                 mat_get_euler_angles((u8 *)(joint * 64 + (int)joint_mtx), moby + 0xF0);
                             else
                                 FilterTransformHistory_pal(moby, (u8 *)(joint * 64 + (int)joint_mtx), 1);
-                            p = (u8 *)&g_hero_state;
+                            p = &g_hero;
                             if (*(float *)(p + 0x14F8) > 0 && !*(int *)(p + 0x1500)) {
                                 float step = g_hero_item_step_scale * 0.00040000002f;
                                 math_step_value_toward_target((float *)(p + 0x14F8), (float *)(p + 0x14FC), 0.0f, step, step,
@@ -214,7 +207,7 @@ void update_hero_item_mobys_pal(int value)
                 }
             }
             if (i == 3 && j == 1 && moby) {
-                u8 *p = (u8 *)&g_hero_state;
+                u8 *p = &g_hero;
                 u8 *effect;
                 u8 *created;
                 if (!*(u8 **)(p + 0x131C)) {

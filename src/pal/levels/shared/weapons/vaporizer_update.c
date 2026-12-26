@@ -2,34 +2,9 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef float UpdateVector[4] __attribute__((aligned(16)));
 typedef struct { char pad[0x54]; float rate; char rest[0x88]; } UpdateTuning;
-typedef struct {
-    char pad000[0x760];
-    float direction[4];
-    char pad770[0xBF8-0x770];
-    int saved;
-    char padBFC[0x1230-0xBFC];
-    int input;
-    char pad1234[0x1244-0x1234];
-    int state;
-    char pad1248[0x1450-0x1248];
-    int controller;
-    char pad1454[0x1500-0x1454];
-    int scope;
-    char pad1504[0x2290-0x1504];
-    void *camera;
-    int mode;
-    char pad2298[0x22B8-0x2298];
-    u8 active;
-    char pad22B9[3];
-    u8 blocked;
-    char pad22BD[0x24EC-0x22BD];
-    short alternate;
-    char pad24EE[0x2534-0x24EE];
-    int delay;
-} HeroUpdate;
-extern HeroUpdate g_hero_state;
 extern float g_vaporizer_horizontal_size __attribute__((sda));
 extern float g_vaporizer_vertical_size __attribute__((sda));
 extern float g_vaporizer_depth_size __attribute__((sda));
@@ -113,9 +88,9 @@ void vaporizer_update_pal(Moby *object)
     float angle, fraction, intensity;
     float horizontal, vertical, blend;
 
-    if ((u8)object->seq == (u8)object->next_seq && ((u8)object->anim_flags & 2))
+    if ((u8)object->seq == (u8)object->next_seq && ((u8)object->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(object, 1, 0, 2, 0);
-    if (g_hero_state.state == 3) {
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
         if ((u8)object->state == 0) return;
         g_zoom_fov_value_b = g_vaporizer_horizontal_size;
         g_zoom_fov_value_c = g_vaporizer_vertical_size;
@@ -128,7 +103,7 @@ void vaporizer_update_pal(Moby *object)
         gfx_update_frame_time_scales(1);
         return;
     }
-    if (g_hero_state.mode == 111) {
+    if (g_hero.state.current == HERO_STATE_STAND_STILL) {
         if ((u8)object->state == 4) return;
         object->state = 4;
         if (data->light >= 0) gfx_free_point_light(data->light);
@@ -143,25 +118,25 @@ void vaporizer_update_pal(Moby *object)
     }
     if ((u8)object->state == 4) object->state = 1;
     qcopy(position, object->position);
-    if (g_hero_state.scope) {
+    if (g_hero.item_mode) {
         if (g_frame_l00_counter & 4) {
             data->target = 0;
             data->targeting = 0;
             vec_scale_to_length(first, g_camera_l00_position.forward, 128.0f);
             FastVecAdd(first, first, g_camera_l00_position.position);
-            if (CollLine(g_camera_l00_position.position, first, 16, g_hero_state.camera, 0)) {
+            if (CollLine(g_camera_l00_position.position, first, 16, g_hero.moby, 0)) {
                 target = g_hit_l00_result;
                 if (target && (u8)target->in_view) {
                     health = moby_get_private_value_0(target);
                     if (moby_is_in_special_class_range(target) || (health && *health > 0.0f &&
-                        target->pclass && *(short *)(target->pclass + 0x46) == 5)) {
+                        target->pclass && target->pclass->type == 5)) {
                         data->target = target;
                         data->targeting = 1;
                     }
                 }
             }
         }
-        if (g_hero_state.delay == 0) {
+        if (g_hero.weapon_cooldown == 0) {
             if (data->targeting) {
                 if (++data->targetFrames > 17) data->targetFrames = 0;
                 if (data->cooldown <= 0.0f && get_ammo(-1) && data->targetFrames >= 9)
@@ -213,13 +188,13 @@ void vaporizer_update_pal(Moby *object)
         if (data->resource >= 0) ref_L00_003E3A18_00(data->resource);
         break;
     case 1:
-        if (g_hero_state.mode == 1) hero_l00_set_move_state_pal(29, 1);
-        if (g_hero_state.scope) {
+        if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
+        if (g_hero.item_mode) {
             if (data->scoped == 0) g_render_state_word = 0;
             data->scoped = 1;
         }
-        if (g_hero_state.controller) g_hero_state.saved = g_hero_state.controller;
-        if (g_hero_state.scope) {
+        if ((int)g_hero.lock_target) *(int *)&g_hero.unk_BF8 = (int)g_hero.lock_target;
+        if (g_hero.item_mode) {
             if (g_pad_pressed_flags & 8) data->zoomFov -= 0.01f;
             else if (g_pad_pressed_flags & 2) data->zoomFov += 0.01f;
             if (data->zoomFov > data->initialFov) data->zoomFov = data->initialFov;
@@ -241,10 +216,10 @@ void vaporizer_update_pal(Moby *object)
         g_zoom_fov_value_a = blend;
         g_zoom_fov_value_c = vertical;
         canFire = 1;
-        if (g_hero_state.scope) {
-            if (!fast_dec_word_timer(&g_hero_state.delay)) canFire = 0;
-        } else g_hero_state.delay = 33;
-        if (g_hero_state.blocked == 0 && (g_pad_state[0x1A4/4] & g_hero_state.input) && canFire) {
+        if (g_hero.item_mode) {
+            if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) canFire = 0;
+        } else g_hero.weapon_cooldown = 33;
+        if (g_hero.item_use_locked == 0 && (g_pad_state[0x1A4/4] & g_hero.items[0].button_mask) && canFire) {
             if (weapon_spend_ammo(-1, 1)) {
                 start_equipped_item_animation_pal();
                 data->sound = actuator_play_waves(g_vaporizer_rumble_waves);
@@ -252,7 +227,7 @@ void vaporizer_update_pal(Moby *object)
                 object->state = 2;
                 anim_start_blended_pal(object, 2, 0, 0);
             } else PlayMobySound(1, 0, object);
-            if ((g_pad_state[0x1A0/4] & g_hero_state.input) && get_ammo(-1) && g_hero_state.active) break;
+            if ((g_pad_state[0x1A0/4] & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) break;
             if (data->sound >= 0) {
                 actuator_end_looping_waves(data->sound);
                 data->sound = -1;
@@ -260,7 +235,7 @@ void vaporizer_update_pal(Moby *object)
         }
         break;
     case 2:
-        if (g_hero_state.controller) g_hero_state.saved = g_hero_state.controller;
+        if ((int)g_hero.lock_target) *(int *)&g_hero.unk_BF8 = (int)g_hero.lock_target;
         if (FastDecTimer(&data->firingDelay) || data->scoped) {
             PlayMobySound(0, 0, object);
             AimAndSpawnBeamWithMuzzleFlashes_pal(object);
@@ -281,12 +256,12 @@ void vaporizer_update_pal(Moby *object)
             if (data->light == -1)
                 data->light = gfx_add_point_light(10.0f, object->position, 0xFF0000FF, 0.0f);
             if (data->light >= 0) {
-                if (g_hero_state.alternate == 1) {
+                if (g_hero.item_near_wall == 1) {
                     moby_transform_joint_to_world(object, 0, first);
                     vec_scale_to_length(second, object->rot_rows[1], -1.5f);
                 } else {
                     moby_transform_joint_to_world(object, 0, first);
-                    vec_scale_to_length(second, g_hero_state.direction, 1.5f);
+                    vec_scale_to_length(second, (g_hero.facing), 1.5f);
                 }
                 FastVecAdd(g_light_table[data->light].position, first, second);
                 g_light_table[data->light].position[3] = 10.0f;

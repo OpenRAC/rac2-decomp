@@ -2,6 +2,7 @@
  * PAL names of the release's own callees. The peak-level store repeats the 50 Hz scale: the second
  * division is CSEd into the first and only its divide-by-zero trap stays. */
 #include "common.h"
+#include "structs/hero.h"
 
 #define FIELD(p, type, offset) (*(type *)((char *)(p) + (offset)))
 typedef unsigned int Quad __attribute__((mode(TI)));
@@ -19,17 +20,6 @@ typedef struct {
 typedef struct { unsigned short count, pad; unsigned int maximum, levels; } Statistics;
 typedef struct { char pad[0x10]; Vec position; } Light;
 typedef struct { char pad[0xE0]; } Weapon;
-typedef struct {
-    char pad000[0x730]; Vec matrix[3];
-    char pad760[0xAD0]; int input;
-    char pad1234[0x10]; int weapon;
-    char pad1248[0x1048]; char *object;
-    int state, field2298, mode;
-    char pad22A0[0x18]; unsigned char flag;
-    char pad22B9[0x233]; short aiming;
-    char pad24EE[0x46]; int timer;
-} Hero;
-extern Hero g_hero_state;
 extern Statistics g_statistics_table[];
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
@@ -104,7 +94,7 @@ void sheepinator_update_pal(char *owner)
     float rate, scale;
 
     special = 0;
-    if (g_hero_state.weapon == 3) special = 1;
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED) special = 1;
     if (!FIELD(owner, unsigned char, 0x20)) {
         FIELD(owner, unsigned char, 0x20) = 1;
         g_sheepinator_l00_light = -1;
@@ -113,15 +103,15 @@ void sheepinator_update_pal(char *owner)
     }
     FastDecTimer(&context->timer);
     allowed = 1;
-    if (g_hero_state.state == 29) {
-        if (!fast_dec_word_timer(&g_hero_state.timer)) allowed = 0;
-    } else g_hero_state.timer = 33;
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) allowed = 0;
+    } else g_hero.weapon_cooldown = 33;
 
-    if ((unsigned int)g_hero_state.mode < 2 &&
-        (g_pad_pressed_flags & g_hero_state.input) && allowed) {
+    if ((unsigned int)g_hero.state.control_mode < 2 &&
+        (g_pad_pressed_flags & g_hero.items[0].button_mask) && allowed) {
         if (FIELD(owner, unsigned char, 0x43) != 2)
             anim_start_blended_pal(owner, 2, 0, 0);
-        if (!g_hero_state.flag) start_equipped_item_animation_pal();
+        if (!g_hero.item_anim_active) start_equipped_item_animation_pal();
         if (!context->active) {
             context->active = 1;
             if (g_statistics_table[16].count < 65535) g_statistics_table[16].count++;
@@ -130,19 +120,19 @@ void sheepinator_update_pal(char *owner)
         }
         if (!context->timer) context->timer = 12;
         moby_transform_joint_to_world(owner, 0, context);
-        if (g_hero_state.state == 1) hero_l00_set_move_state_pal(29, 1);
+        if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
         direction.q = 0;
-        if (g_hero_state.state == 29 &&
-            (FIELD(g_hero_state.object, unsigned short, 0x34) & 1)) {
+        if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON &&
+            (FIELD((char *)g_hero.moby, unsigned short, 0x34) & 1)) {
             copy_matrix3x4(work.aim.matrix, g_camera_l00_state);
             matrix_from_basis_rows(work.aim.inverse, work.aim.matrix);
             direction.f[2] = 1.0f;
             transform_vector(&direction, &direction, work.aim.inverse);
-        } else if (g_hero_state.aiming == 1) {
+        } else if (g_hero.item_near_wall == 1) {
             FastVecScale(&direction, owner + 0xD0, -1.0f);
         } else {
             direction.f[0] = 1.0f;
-            matrix_mul_vec3(&direction, &direction, g_hero_state.matrix);
+            matrix_mul_vec3(&direction, &direction, ((Vec *)g_hero.basis));
         }
         context->yaw = fast_arc_tan(direction.f[0], direction.f[1]);
         context->pitch = fast_arc_tan(vec_length_xy(&direction), direction.f[2]);

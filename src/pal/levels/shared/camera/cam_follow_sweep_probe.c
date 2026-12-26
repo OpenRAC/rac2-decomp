@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_004295B8, the PAL copy of func_L00_004240D8: the same C, where wrap D_L00_001B14B4 (({e}) * 1.2f). */
 #include "common.h"
+#include "structs/hero.h"
 
 /* func_PAL_L00_004295B8: -G8 for the $gp constants, -g for the line label that pads the final
  * div.s, and -fstrict-aliasing: retail schedules the halfword store at state+0x34 after the
@@ -9,14 +10,6 @@
  * values (their loads move freely across the float stores); the increment is not. */
 
 extern char D_L00_001BF220_1[], g_camera_up_vector[];
-/* The resident block at D_00189E20: an owner object pointer at +0x2290, a mode byte at +0x22B4. */
-typedef struct {
-    char pad0[0x2290];
-    char *owner;
-    char pad2294[0x22B4 - 0x2294];
-    unsigned char mode;
-} Player;
-extern Player g_hero_state;
 extern const float g_cam_collision_base_radius __attribute__((sda));
 extern float g_cam_follow_distance_margin __attribute__((sda));
 extern const float g_cam_follow_min_distance __attribute__((sda));
@@ -55,13 +48,13 @@ int cam_follow_sweep_probe_pal(char *obj)
     vec_scale_to_length(direction,original,1.0f);
     for(i=0;i<FloatToInt(F(state,64)-1.0f);i++) {
         if(i>0 && !coll_is_point_in_grid(point) &&
-           coll_test_point(point,g_cam_collision_point_mask[0],g_hero_state.owner,step) &&
+           coll_test_point(point,g_cam_collision_point_mask[0],g_hero.moby,step) &&
            !cam_is_step_behind_plane(obj,i,point,step)) {
             qcopy(saved,D_L00_001BF220_1);
             qcopy(previous,point);
             if(cam_push_point_out_of_walls(obj,point,i,total,step)) {
                 result=1;
-                if (g_hero_state.mode!=2 && math_fabs(g_stick_axis_x)>0.05f) {
+                if (g_hero.vehicle_mode!=HERO_AS_GIANT_CLANK && math_fabs(g_stick_axis_x)>0.05f) {
                     FastVecSub(difference,saved,previous);
                     vec_scale_to_length(difference,difference,1.0f);
                     if(math_fabs(FastVecDot(g_camera_up_vector,difference))<0.75f) {

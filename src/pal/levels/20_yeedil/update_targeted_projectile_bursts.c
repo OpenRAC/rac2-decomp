@@ -5,7 +5,7 @@ extern int g_hero_vehicle_mode;
 extern struct {
     u8 reserved[0x2D8];
     float height;
-} D_00189E20;
+} g_hero;
 extern struct {
     u8 reserved[0x158];
     float yaw;
@@ -79,9 +79,9 @@ void UpdateTargetedProjectileBursts_pal(u8 *moby)
             *(float *)(state + 0x194) = FastSin(angle) * radius;
             *(float *)(state + 0x198) = 0.0f;
             FastVecAdd(state + 0x190, state + 0x190, aim);
-            if (g_hero_state.height != 0.0f) {
-                g_hero_state.height += math_random_float_range(1.5f, 2.5f);
-                *(float *)(state + 0x198) = g_hero_state.height;
+            if (g_hero.height != 0.0f) {
+                g_hero.height += math_random_float_range(1.5f, 2.5f);
+                *(float *)(state + 0x198) = g_hero.height;
             } else *(float *)(state + 0x198) = saved_height;
         }
         if (turret_move_toward_target_pal((char *)moby) < 0.1f) moby_set_state(moby, 5, -1);

@@ -24,6 +24,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/hero.h"
 
 /* The resident table already holds the retail label addresses. The unused
  * label list keeps each C branch available; it is not read by the program. */
@@ -36,7 +37,6 @@ extern s32 g_menu_action_target_3 __attribute__((sda));
 extern s32 g_menu_action_target_4 __attribute__((sda));
 extern s32 g_menu_action_target_5 __attribute__((sda));
 extern s32 g_menu_action_target_6 __attribute__((sda));
-extern s8 g_hero_state[];
 extern s32 menu_process_entry_request(void *, void *);
 
 /* Runs one of seven menu actions chosen by number. Each one passes a different settings block to a shared handler. */
@@ -44,7 +44,7 @@ s32 menu_run_action_by_index(u32 action) {
     void *target;
     void *result;
     s32 local = 0;
-    s8 *table;
+    Hero *table;
 
     result = 0;
     if (action < 7) {
@@ -56,8 +56,8 @@ goto *g_menu_action_jump_table[rc2_selector];
 
         rc2_case_0:
             result = &local;
-            table = g_hero_state;
-            (*(s32 *)((char *)(table) + (0x22C8))) = (*(s32 *)((char *)(table) + (0x1248)));
+            table = &g_hero;
+            (*(s32 *)((char *)table + (0x22C8))) = (*(s32 *)((char *)table + (0x1248)));
             target = &g_menu_action_target_0;
             goto rc2_switch_end;
         rc2_case_1:

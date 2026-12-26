@@ -104,7 +104,7 @@ void sweeper_bot_reset_delays_pal(Moby *moby) {
     StreamEntry *cursor;
     Moby *record;
 
-    if (moby->group == 0xFF) return;
+    if (moby->group == MOBY_NO_GROUP) return;
     entry = (StreamEntry *)g_entity_id_lists[moby->group];
     if (entry == 0) return;
     cursor = entry;

@@ -1,11 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
-extern char g_hero_state[];
-typedef union { u8 b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; Quad q[0x260]; } Hero;
-#define H ((Hero *)D_00189E20)
 extern int g_ground_check_inhibit __attribute__((sda)), g_hero_effect_inhibit;
 extern unsigned int g_pad_pressed_flags __attribute__((section(".data")));
 extern float g_camera_eye_state[];
@@ -46,20 +45,20 @@ void CalculateAimedLaunchVelocity_pal(Vector *output, Vector *origin, char *targ
         qcopy(sourceBasis+4,sourceObject+0xd0);
         qcopy(sourceBasis+8,sourceObject+0xe0);
     } else {
-        char *heroObject=H->ptr[0x2290/4];
+        char *heroObject=g_hero.moby;
         qcopy(&sourcePosition,heroObject+0x10);
-        qcopy(sourceBasis+0,&H->q[0x730/16]);
-        qcopy(sourceBasis+4,&H->q[0x740/16]);
-        qcopy(sourceBasis+8,&H->q[0x750/16]);
+        qcopy(sourceBasis+0,g_hero.basis);
+        qcopy(sourceBasis+4,g_hero.basis[1]);
+        qcopy(sourceBasis+8,g_hero.basis[2]);
     }
     output->f[0]=1.0f; output->f[1]=0.0f; output->f[2]=0.0f; output->f[3]=0.0f;
-    if(H->h[0x348/2]!=0 && g_hero_effect_inhibit==0)
-        FastVecScale(&normal,H->ptr[0x2290/4]+0xe0,-1.0f);
+    if(g_hero.magnet_mode!=0 && g_hero_effect_inhibit==0)
+        FastVecScale(&normal,g_hero.moby->rot_rows[2],-1.0f);
     else gravity_get_up_direction((char *)&sourcePosition,(char *)&normal,0);
     reach=maximum;
     if(!targetObject) {
-        if(H->i[0x2294/4]==1) stub_empty_8(29,1);
-        if((g_pad_pressed_flags&4)!=0 && H->b[0x22bc]==0) {
+        if(g_hero.state.current==HERO_STATE_LOOK) stub_empty_8(29,1);
+        if((g_pad_pressed_flags&4)!=0 && g_hero.item_use_locked==0) {
             vec_scale_to_length(&forward,CAMERA_BASIS,1.0f);
             projection=FastVecDot(&forward,&normal);
             FastVecScale(&temporary,&normal,projection);
@@ -95,7 +94,7 @@ void CalculateAimedLaunchVelocity_pal(Vector *output, Vector *origin, char *targ
     } else {
         if((unsigned)(*(unsigned short *)(targetObject+0xaa)-0xa8d)<=1 &&
             (targetData=(float *)moby_get_private_value_0((u8 *)targetObject))!=0 && targetData[0]>0.0f) {
-            if(g_ground_check_inhibit!=0 || H->h[0x348/2]!=0) {
+            if(g_ground_check_inhibit!=0 || g_hero.magnet_mode!=0) {
                 FastVecScale(&quaternion,targetObject+0xe0,targetData[4]);
                 FastVecAdd(&target,targetObject+0x10,&quaternion);
             } else {

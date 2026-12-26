@@ -498,7 +498,7 @@ typedef struct {
     short b;
 } HeroStateView;
 
-extern HeroStateView g_hero_state;
+extern HeroStateView g_hero;
 
 extern f32 ApproachValue(float *, float, float);
 
@@ -527,8 +527,8 @@ void hero_start_timed_state_for_mode(int mode)
         goto ret;
     }
 arm:
-    g_hero_state.b = 3;
-    g_hero_state.a = 0x46;
+    g_hero.b = 3;
+    g_hero.a = 0x46;
 ret:
     return;
 }
@@ -758,10 +758,10 @@ int hero_is_turned_past_angle(float minAngle) {
     float angle;
 
     if ((g_pad_pressed_flags[0] & 3) != 0) {
-        if (g_hero_state.flag != 0)
+        if (g_hero.flag != 0)
             angle = math_fabs(hero_get_direction_angle_delta(g_cam_follow_matrix, 0));
         else
-            angle = FastDiffRots(g_hero_state.f98, g_camera_target_rotation);
+            angle = FastDiffRots(g_hero.f98, g_camera_target_rotation);
         if (angle < minAngle)
             return 0;
         return 1;
@@ -781,15 +781,15 @@ extern float FastVecLength(char *);
 
 /* Works out how hard the player is pushing the stick, from 0 to 1. */
 float hero_get_stick_magnitude(void) {
-    float absX = math_fabs(g_hero_state.f1FB0);
-    float absY = math_fabs(g_hero_state.f1FB4);
+    float absX = math_fabs(g_hero.f1FB0);
+    float absY = math_fabs(g_hero.f1FB4);
     float largest;
     float magnitude;
 
     if (absY < absX)
-        largest = math_fabs(g_hero_state.f1FB0);
+        largest = math_fabs(g_hero.f1FB0);
     else
-        largest = math_fabs(g_hero_state.f1FB4);
+        largest = math_fabs(g_hero.f1FB4);
     magnitude = (largest + FastVecLength(g_player_state)) * 0.5f;
     if (1.0f < magnitude)
         magnitude = 1.0f;
@@ -813,8 +813,8 @@ int math_is_below_plane_within_depth(f32 value)
 /* Sets the hero target speed and current speed to zero. */
 void hero_clear_speeds(void)
 {
-    g_hero_state.target_speed = 0.0f;
-    g_hero_state.current_speed = 0.0f;
+    g_hero.target_speed = 0.0f;
+    g_hero.current_speed = 0.0f;
 }
 
 /* builds one 64-byte block from a 3-float vector of the incoming scalars and another from a static table record one element in, combines them, then scales the result again from that record */
@@ -850,10 +850,10 @@ void hero_steer_heading_special(int index, float first, float second, float thir
 
 /* Smoothly turns the hero toward the wanted direction, using the normal or the special method. */
 void hero_steer_heading(int index, float first, float second, float third) {
-    if (g_hero_state.flag != 0)
+    if (g_hero.flag != 0)
         hero_steer_heading_special(index, first, second, third);
     else
-        g_hero_state.f1A8 = math_approach_with_velocity(&g_hero_state.f98, g_hero_state.f1A0, (char *)&g_hero_state.f1A4, first, second, third, index);
+        g_hero.f1A8 = math_approach_with_velocity(&g_hero.f98, g_hero.f1A0, (char *)&g_hero.f1A4, first, second, third, index);
 }
 
 
@@ -861,10 +861,10 @@ void hero_steer_heading(int index, float first, float second, float third) {
 
 /* Moves the hero current speed toward the wanted speed, faster when speeding up than when slowing down. */
 void hero_approach_speed(float riseRate, float fallRate) {
-    if (g_hero_state.current_speed < g_hero_state.target_speed)
-        ApproachValue(&g_hero_state.current_speed, g_hero_state.target_speed, riseRate);
+    if (g_hero.current_speed < g_hero.target_speed)
+        ApproachValue(&g_hero.current_speed, g_hero.target_speed, riseRate);
     else
-        ApproachValue(&g_hero_state.current_speed, g_hero_state.target_speed, fallRate);
+        ApproachValue(&g_hero.current_speed, g_hero.target_speed, fallRate);
 }
 
 
@@ -893,10 +893,10 @@ extern void vec_clear_128(char *);
 
 /* Builds the hero movement push from the stick values and shrinks it, or clears it when it is very small. */
 void hero_build_move_impulse(float scale, float deadZone) {
-    char *impulse = (char *)&g_hero_state + 0xA60;
+    char *impulse = (char *)&g_hero + 0xA60;
     float length;
 
-    vec_build_spherical_offset(impulse, g_hero_state.fA70, g_hero_state.fA78, g_hero_state.fA74);
+    vec_build_spherical_offset(impulse, g_hero.fA70, g_hero.fA78, g_hero.fA74);
     FastVecScale(impulse, impulse, scale);
     length = FastVecLength(impulse);
     if (length <= deadZone)

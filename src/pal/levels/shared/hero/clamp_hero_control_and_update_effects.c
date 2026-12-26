@@ -21,7 +21,7 @@ typedef struct {
     unsigned char pad1184[0x2290 - 0x1184];
     unsigned char *moby;
 } Hero5518;
-extern Hero5518 g_hero_state;
+extern Hero5518 g_hero;
 typedef struct {
     unsigned char pad[0x274];
     float pitch;
@@ -53,7 +53,7 @@ void ClampHeroControlAndUpdateEffects_pal(void)
         g_hero_item_attach_records.out_pitch = 0.296706f;
     if (g_hero_item_attach_records.out_pitch < -0.17453295f)
         g_hero_item_attach_records.out_pitch = -0.17453295f;
-    if ((unsigned int)(*(unsigned char *)((char *)g_hero_state.moby + 0x43) - 1) < 2) {
+    if ((unsigned int)(*(unsigned char *)((char *)g_hero.moby + 0x43) - 1) < 2) {
         if (g_hero_item_attach_records.out_yaw > 0.03490659f)
             g_hero_item_attach_records.out_yaw = 0.03490659f;
         if (g_hero_item_attach_records.out_yaw < -0.03490659f)
@@ -64,35 +64,35 @@ void ClampHeroControlAndUpdateEffects_pal(void)
             g_hero_item_attach_records.out_pitch = -0.122173056f;
     }
     hero_update_effect_delay_timer_pal();
-    if (g_hero_state.counter == 0)
+    if (g_hero.counter == 0)
         return;
-    g_hero_state.counter += 1;
-    if (g_hero_state.counter >= 12)
-        g_hero_state.counter = 0;
-    if (g_hero_state.counter == 0) {
+    g_hero.counter += 1;
+    if (g_hero.counter >= 12)
+        g_hero.counter = 0;
+    if (g_hero.counter == 0) {
         int i;
         for (i = 0; i < 7; i++) {
-            if (g_hero_state.effects[i].active)
-                moby_detach_manipulator((char *)g_hero_state.moby, (char *)&g_hero_state.effects[i]);
+            if (g_hero.effects[i].active)
+                moby_detach_manipulator((char *)g_hero.moby, (char *)&g_hero.effects[i]);
         }
         return;
     }
     {
         int i;
         for (i = 0; i < 7; i++) {
-            if (!g_hero_state.effects[i].active) {
-                AttachManipulator(g_hero_state.moby, g_hero_manipulator_ids[i],
-                             (unsigned char *)&g_hero_state.effects[i]);
-                g_hero_state.effects[i].enabled = 1;
-                qcopy(&g_hero_state.effects[i].a, g_hero_effect_vectors_a + i);
-                qcopy(&g_hero_state.effects[i].b, g_hero_effect_vectors_b + i);
-                qcopy(&g_hero_state.effects[i].c, g_hero_effect_vectors_c + i);
+            if (!g_hero.effects[i].active) {
+                AttachManipulator(g_hero.moby, g_hero_manipulator_ids[i],
+                             (unsigned char *)&g_hero.effects[i]);
+                g_hero.effects[i].enabled = 1;
+                qcopy(&g_hero.effects[i].a, g_hero_effect_vectors_a + i);
+                qcopy(&g_hero.effects[i].b, g_hero_effect_vectors_b + i);
+                qcopy(&g_hero.effects[i].c, g_hero_effect_vectors_c + i);
             }
         }
     }
     {
         int i;
         for (i = 0; i < 7; i++)
-            g_hero_state.effects[i].fade = g_hero_effect_fade_table[g_hero_state.counter];
+            g_hero.effects[i].fade = g_hero_effect_fade_table[g_hero.counter];
     }
 }

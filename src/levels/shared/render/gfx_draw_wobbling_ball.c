@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw20Vars {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ f32 unk_24;
+} GfxDraw20Vars;
+
 /* Level counterpart of func_00327D50; the vector clear takes one register,
    as in the matched boot unit. */
 
@@ -46,7 +52,7 @@ void gfx_draw_wobbling_ball(Moby *object)
     RenderPacket packet;
     RenderVec matrix[4];
     RenderVector up;
-    char *vars;
+    GfxDraw20Vars *vars;
     int face, corner, index, vtx;
     long long flags;
     float *texU, *texV, *uvStart;
@@ -84,14 +90,14 @@ void gfx_draw_wobbling_ball(Moby *object)
         for (corner = 0; corner < 4; corner++) {
             vtx = g_wobbling_ball_face_indices[face][corner][0];
             index = g_wobbling_ball_face_indices[face][corner][1];
-            FastVecScale(&packet.vertex[corner], &g_wobbling_ball_vertices[vtx], *(float *)(vars + 0x24) * 2.0f);
+            FastVecScale(&packet.vertex[corner], &g_wobbling_ball_vertices[vtx], vars->unk_24 * 2.0f);
             transform_vector(&packet.vertex[corner], &packet.vertex[corner], matrix);
             gfx_world_to_screen_unit(&packet.vertex[corner], &packet.uv[corner][0], &packet.uv[corner][1]);
             cosValue = FastCos(g_wobbling_ball_angles[index][0]);
-            delta = cosValue * math_ease_out_quad((1.0f - *(float *)(vars + 0x24) / g_wobbling_ball_duration) * 0.0125f);
+            delta = cosValue * math_ease_out_quad((1.0f - vars->unk_24 / g_wobbling_ball_duration) * 0.0125f);
             *texU += delta;
             sinValue = FastSin(g_wobbling_ball_angles[index][0]);
-            scale = math_ease_out_quad((1.0f - *(float *)(vars + 0x24) / g_wobbling_ball_duration) * 0.0125f);
+            scale = math_ease_out_quad((1.0f - vars->unk_24 / g_wobbling_ball_duration) * 0.0125f);
             delta = -sinValue;
             delta *= scale;
             *texV += delta;

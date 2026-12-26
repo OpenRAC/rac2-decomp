@@ -70,7 +70,7 @@ int moby_fuse_linked_objects(Moby *moby, TI128 *position, TI128 *rotation, u8 **
     euler_rotation_basis(moby->rot_rows, (TI128 *)moby->rot);
     moby->collision = 0;
     moby->in_view = 0;
-    moby->flags |= 0x103;
+    moby->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_OWN_MATRIX;
     return 1;
     }
     return 0;

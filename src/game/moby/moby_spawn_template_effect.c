@@ -17,7 +17,7 @@ char *moby_spawn_template_effect(char *tmpl, void *pos, int value, void *origin)
 
     if (obj != 0) {
         obj->update_dist = 0xFF;
-        obj->flags = obj->flags | 1;
+        obj->flags = obj->flags | MOBY_HIDDEN;
         obj->in_view = 1;
         d = obj->pvars;
         obj->state = 0;

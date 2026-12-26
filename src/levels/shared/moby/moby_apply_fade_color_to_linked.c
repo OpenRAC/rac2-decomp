@@ -1,11 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 
-
-
-
-
-
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyApply2Vars {
+    /* 0x00 */ u8 pad_00[0x48];
+    /* 0x48 */ void *linked;
+    /* 0x4C */ u8 pad_4C[0x8];
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ f32 unk_58;
+} MobyApply2Vars;
 
 /* func_L04_00417308 is defined in L04_00417308-hud-g8.c. */
 
@@ -45,7 +48,7 @@ extern void func_002A10E8(void *a);
 /* Applies the fade size and colour of a linked object to the object it follows. */
 void moby_apply_fade_color_to_linked(Moby *moby)
 {
-    char *vars = moby->pvars;
+    MobyApply2Vars *vars = moby->pvars;
     char *linked;
     char *linked2;
     char *linked3;
@@ -53,20 +56,20 @@ void moby_apply_fade_color_to_linked(Moby *moby)
     float scale;
     s32 color;
 
-    linked = *(char **)(vars + 0x48);
+    linked = vars->linked;
     *(u16 *)(linked + 0x34) &= 0xFFFE;
-    *(u8 *)(*(char **)(vars + 0x48) + 0x31) = 1;
-    linked2 = *(char **)(vars + 0x48);
+    *(u8 *)(((char *)vars->linked) + 0x31) = 1;
+    linked2 = vars->linked;
     *(s32 *)(linked2 + 0x98) = *(s32 *)(*(s32 *)(linked2 + 0x24) + 0x10);
-    linked3 = *(char **)(vars + 0x48);
+    linked3 = vars->linked;
     euler_rotation_basis(linked3 + 0xC0, linked3 + 0xF0);
-    linked4 = *(char **)(vars + 0x48);
-    scale = *(float *)(vars + 0x58);
+    linked4 = vars->linked;
+    scale = vars->unk_58;
     FastVecScale(linked4 + 0xE0, linked4 + 0xE0, scale);
-    scale = *(float *)(vars + 0x58);
-    color = FastTweenColor(0x800000FF, *(s32 *)(vars + 0x54), scale);
-    set_moby_color(*(char **)(vars + 0x48), color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
-    func_002A10E8(*(char **)(vars + 0x48));
+    scale = vars->unk_58;
+    color = FastTweenColor(0x800000FF, vars->unk_54, scale);
+    set_moby_color(vars->linked, color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
+    func_002A10E8(vars->linked);
 }
 
 

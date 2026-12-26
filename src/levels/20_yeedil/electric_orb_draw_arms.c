@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/electric_orb.h"
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 extern void FastVecAdd(void *, const void *, const void *);
@@ -22,7 +23,7 @@ void electric_orb_draw_arms(Moby *object) {
     Vector offset;
     Vector origin;
     Vector differences[10];
-    unsigned char *state = object->pvars;
+    ElectricOrbVars *state = object->pvars;
     int i, j, k, alphaValue;
     Vector (*row)[10];
     Vector (*table)[10] = g_electric_orb_arm_points;
@@ -48,7 +49,7 @@ void electric_orb_draw_arms(Moby *object) {
             if (g_orb_arm_numerators[i] > 0) {
                 numerator = IntToFloat(g_orb_arm_numerators[i]);
                 denominator = IntToFloat(g_orb_arm_denominators[i]);
-                g_orb_arm_alphas[i] = FloatToInt(g_electric_arm_alpha * *(float *)(state + 0x14) * (numerator / denominator));
+                g_orb_arm_alphas[i] = FloatToInt(g_electric_arm_alpha * state->unk_14 * (numerator / denominator));
             } else g_orb_arm_alphas[i] = 0;
         }
     }

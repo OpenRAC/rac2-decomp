@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef unsigned int UpdateBits __attribute__((mode(TI)));
-#define D_00189EA0 (D_00189E20+0x80)
-#define D_00189EB0 (D_00189E20+0x90)
 extern unsigned char g_game_flag_table;
-extern char g_hero_state[];
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_game_l00_mode __attribute__((sda));
@@ -62,8 +60,8 @@ void triggered_turn_update(Moby *obj) {
         if(ctx[4]) {
             if(cam_is_trigger_ready(ctx[4])) {
                 char *bank=g_aranos_launch_poses+ctx[3]*128;
-                qcopy_nc(g_hero_position,bank+0x30);
-                qcopy_nc(g_hero_turn_rotation,bank+0x70);
+                qcopy_nc(g_hero.motion.pos,bank+0x30);
+                qcopy_nc(g_hero.motion.rot,bank+0x70);
                 obj->state=3;
                 moby_set_flag_bit(obj,1);
             }
@@ -80,12 +78,12 @@ void triggered_turn_update(Moby *obj) {
     if(g_game_l00_mode) return;
     if(flag_set_first_pending(obj)) {
         PlayMobySound(1,0,obj);
-        qcopy(&second,g_hero_position);
-        euler_to_matrix(g_hero_state,g_hero_turn_rotation);
-        vec_scale_to_length(&first,g_hero_state,-2.5f);
+        qcopy(&second,g_hero.motion.pos);
+        euler_to_matrix(&g_hero,g_hero.motion.rot);
+        vec_scale_to_length(&first,&g_hero,-2.5f);
         FastVecAdd(&first,&second,&first);
-        hero_reset_position_and_direction(&first,g_hero_turn_rotation,0,1);
-        hero_start_target_state(&second,1,*(float *)(g_hero_turn_rotation+8));
+        hero_reset_position_and_direction(&first,g_hero.motion.rot,0,1);
+        hero_start_target_state(&second,1,g_hero.motion.rot[2]);
     }
     StepAngleTowardTarget(&obj->rot[1],0,*(float *)(ctx+6),0.02617994323372841f);
     if(FastDiffRots(obj->rot[1],*(float *)(ctx+6))<0.001f) obj->state=2;

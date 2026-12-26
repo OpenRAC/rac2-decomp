@@ -5,9 +5,9 @@
    handles the hero hit loop and the sound slots. Needs -g and -ffast-math (min/max). */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 speed[0x980]; void *ptr[0x980]; s64 d[0x4C0]; TI128 q[0x260]; } Hero;
 
 /* the frame counter of the effect moby, a u16 at +0x96 */
 static inline u16 moby_timer(Moby *moby)
@@ -56,7 +56,6 @@ typedef struct {
     f32 mat[4][4];
 } ClassRec;
 
-extern char g_hero_state[];
 extern u8 g_sound_state[];
 extern int g_player_stats[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
@@ -196,7 +195,7 @@ void train_l18_update_pal(char *moby)
         if (flag_set_first_pending(moby) != 0) {
             *(u16 *)(moby + 0x34) |= 1;
         }
-        if (IsPointInCuboid(g_hero_state + 0x80, vars->iB4) != 0) {
+        if (IsPointInCuboid(&g_hero.motion, vars->iB4) != 0) {
             if (vars->iC8 == -1) {
                 *(u16 *)(moby + 0x34) |= 0x100;
                 vec_scale_to_length(moby + 0xC0, moby + 0xC0, 0.03234f);
@@ -257,15 +256,15 @@ void train_l18_update_pal(char *moby)
             if (hit_count != 0) {
                 for (j = 0; j < hit_count; j++) {
                     target = g_nearby_hit_targets[j];
-                    if (target == ((Hero *)g_hero_state)->ptr[0x2290 / 4]) {
+                    if (target == g_hero.moby) {
                         FastVecScale(vm[1], moby + 0xC0, -g_train_push_speed_back);
                         vm[1][2] = g_train_push_speed_back * 4.0f;
                         vm[1][3] = 5627.9248f;
-                        hero_l18_set_move_state(0, 1);
+                        hero_l18_set_move_state(HERO_STATE_IDLE, 1);
                         damage = (f32)g_player_stats[0] * 30.0f;
-                        moby_queue_hit(target, moby, 0x10001, g_hero_state + 0x80, vm[1], damage > 100.0f ? damage : 100.0f);
+                        moby_queue_hit(target, moby, 0x10001, &g_hero.motion, vm[1], damage > 100.0f ? damage : 100.0f);
                         vars->iE0 = (g_train_timer_start * 5 + 2) / 6;
-                        SpawnExplosion(g_hero_state + 0x80, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+                        SpawnExplosion(&g_hero.motion, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
                     } else {
                         FastVecScale(vm[1], moby + 0xC0, g_train_push_speed_forward);
                         vm[1][3] = 5627.9248f;

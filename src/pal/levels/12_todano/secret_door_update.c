@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern u8 *g_moby_list_start MACRO_ADDR;
 extern void moby_set_state(void *, int, int);
@@ -9,7 +10,6 @@ extern s32 PlayMobySound(s32, s32, s32);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern int IsPointInCuboid(void *, int);
-extern char g_hero_position[];
 extern char g_hero_prev_position[];
 extern float vec_distance_xy(void *, void *);
 extern int fast_dec_word_timer(void *);
@@ -33,7 +33,7 @@ void secret_door_update_pal(Moby *moby)
         if (vec_distance_xy(moby->position, g_moby_list_start + (vars[0] << 8) + 0x10) < 5.0f) {
             vars[0xB] = state;
             vars[8] = 0x32;
-        } else if ((IsPointInCuboid(g_hero_position, vars[1]) && vars[0xB] != 0) ||
+        } else if ((IsPointInCuboid(&g_hero.motion, vars[1]) && vars[0xB] != 0) ||
                    (IsPointInCuboid(g_hero_prev_position, vars[1]) && vars[0xB] != 0)) {
             vars[8] = 0x32;
         }

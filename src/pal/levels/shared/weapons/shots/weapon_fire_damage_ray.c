@@ -1,3 +1,4 @@
+#include "structs/hero.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -19,7 +20,6 @@ extern float fast_vec_dist(void *, void *);
 extern char *large_spark_trail_create_pal(char *, char *, char *, int);
 extern void QueueMobyImpact(int, void *);
 extern int StartAttachedEffect_pal(int, int, char *);
-extern int g_hero_moby;
 extern unsigned char g_ray_weapon_index;
 extern L00AimState g_collision_result;
 extern L00AimEntry g_weapon_l00_table[];
@@ -35,7 +35,7 @@ int weapon_fire_damage_ray_pal(char *source, char *origin, char *target, char *r
     FastVecSub(result, target, origin);
     vec_scale_to_length(result, result, 1.5f);
     *(float *)(result + 0xC) = 5627.9248046875f;
-    if (CollLine(origin, target, 0x10, g_hero_moby, 0) != 0) {
+    if (CollLine(origin, target, 0x10, (int)g_hero.moby, 0) != 0) {
         FastVecSub(direction, target, origin);
         vec_scale_to_length(direction, direction, 1.0f);
         FastVecSub(direction, (char *)g_collision_result.vector_20, origin);

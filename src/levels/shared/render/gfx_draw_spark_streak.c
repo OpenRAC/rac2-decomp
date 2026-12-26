@@ -2,6 +2,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw3Vars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ f32 unk_60;
+} GfxDraw3Vars;
+
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword bits; float f[4]; } Vector4;
 typedef struct {
@@ -33,7 +39,7 @@ void gfx_draw_spark_streak(Moby *object, Vector4 *start)
 {
     Beam first, second;
     Vector4 basis[4], end, nearSize, farSize;
-    char *work = object->pvars;
+    GfxDraw3Vars *work = object->pvars;
     float width;
     unsigned long test;
 
@@ -62,8 +68,8 @@ void gfx_draw_spark_streak(Moby *object, Vector4 *start)
     width = math_random_float_range(0.1f, 0.2f);
     nearSize.f[2] = width;
     farSize.f[2] = width + width;
-    nearSize.f[2] *= *(float *)(work + 0x60);
-    farSize.f[2] *= *(float *)(work + 0x60);
+    nearSize.f[2] *= work->unk_60;
+    farSize.f[2] *= work->unk_60;
     ref_L02_004230B0_00(&first);
     ref_L02_004230B0_00(&second);
     if (func_001163B0() & 1) {

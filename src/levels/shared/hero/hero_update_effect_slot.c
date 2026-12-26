@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 
-extern char g_hero_state[];
+extern char g_hero[];
 
 extern int g_current_map_index;
 
@@ -77,7 +77,7 @@ typedef struct {
 /* Every access names the resident block through a struct cast, so the address's
    %hi stays in one saved register and each stretch of the body re-materialises
    its own %lo base. */
-#define HERO ((Hero *)D_00189E20)
+#define HERO ((Hero *)g_hero)
 
 /* Per-frame update of the hero's effect slot (0x1870): spends the counted charges
    on the two level-specific actions, fades the effect out (releasing it at zero)
@@ -207,7 +207,7 @@ typedef float f32;
    live across the calls; the three table entries are the routines the tuning
    table points at, whose places differ from level to level. */
 void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
-    char *hero = g_hero_state;
+    char *hero = g_hero;
 
     cancel_hero_item_animation();
     hero[0x22B6] = 1;
@@ -221,7 +221,7 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
     hero_clear_tracked_slots();
     attachment_reset_all();
     {
-        char *heroAfter = g_hero_state;
+        char *heroAfter = g_hero;
 
         *(u8 *)(heroAfter + 0x22B4) = (u8)mode;
         *(int *)(heroAfter + 0xC14) = (int)mobyArg;
@@ -236,7 +236,7 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
     }
     hero_l22_update_speed_targets();
     {
-        char *heroInit = g_hero_state;
+        char *heroInit = g_hero;
 
         *(f32 *)(heroInit + 0x250) = *(f32 *)(heroInit + 0x258);
         *(f32 *)(heroInit + 0x254) = *(f32 *)(heroInit + 0x25C);
@@ -268,7 +268,7 @@ extern float math_spring_float_to_goal(float *, float *, float, float, float, fl
 
 /* Sets the hero's movement speed targets for the current mode and eases the current speeds toward them. */
 void hero_l22_update_speed_targets(void) {
-    char *g = g_hero_state;
+    char *g = g_hero;
     switch (*(u8 *)(g + 0x22B4)) {
     case 0:
         *(float *)(g + 0x258) = 0.8f;
@@ -287,7 +287,7 @@ void hero_l22_update_speed_targets(void) {
         break;
     }
     {
-        char *g = g_hero_state;
+        char *g = g_hero;
         if (*(int *)(g + 0x229C) == 4) {
             if (*(short *)(g + 0x4AC) < *(int *)(g + 0x1B8) && !*(u8 *)(g + 0x49E))
                 *(float *)(g + 0x25C) = *(float *)(g + 0x4B8);
@@ -302,13 +302,13 @@ void hero_l22_update_speed_targets(void) {
             *(float *)(g + 0x258) = 0.8f;
             *(float *)(g + 0x25C) = 0.9f;
         } else {
-            char *g = g_hero_state;
+            char *g = g_hero;
             if (*(int *)(g + 0x2294) == 0x7C)
                 *(float *)(g + 0x260) = 0.8f;
         }
     }
     {
-        char *g = g_hero_state;
+        char *g = g_hero;
         if (*(u8 *)(g + 0x287) && *(int *)(g + 0x22A4) != 18 && *(int *)(g + 0x22B0) != 18 &&
             (*(u8 *)(g + 0x22B4) != 0 || !(*(float *)(g + 0x254) < 0.53f)) &&
             *(int *)(g + 0x229C) != 17 && !*(u8 *)(g + 0x1494) &&
@@ -316,7 +316,7 @@ void hero_l22_update_speed_targets(void) {
             return;
     }
     {
-        float *speeds = (float *)(g_hero_state + 0x250);
+        float *speeds = (float *)(g_hero + 0x250);
         char *g = (char *)speeds - 0x250;
         ApproachValue(speeds, *(float *)(g + 0x258), 0.02f);
         ApproachValue(speeds + 1, *(float *)(g + 0x25C), 0.02f);

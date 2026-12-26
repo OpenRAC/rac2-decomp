@@ -6,11 +6,11 @@
  * case 2's div.s. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef int Quad __attribute__((mode(TI)));
 
-extern char g_hero_state[];
 typedef struct { char pad[0x74]; unsigned char active; char pad2[0x13]; char *owner; } SoundSlot;
 extern SoundSlot g_sound_state[];
 extern int g_pad_pressed_flags NOT_SDA;
@@ -278,13 +278,13 @@ void hoverbike_race_update_us2(Moby *moby)
                 }
             }
         }
-        d = fast_vec_dist(g_hero_state + 0x80, moby->position);
+        d = fast_vec_dist(g_hero.motion.pos, moby->position);
         if (g_race_voice_busy_flag == 0) {
             if (!flag || !(d < 5.5f) || g_game_tick_counter < 4) {
                 return;
             }
-            if (I(g_hero_state, 0x229C) == 0x1F || I(g_hero_state, 0x2294) == 0x1D
-                || I(g_hero_state, 0x2294) == 0x1C || I(g_hero_state, 0x2294) == 1
+            if (I((char *)&g_hero, 0x229C) == 0x1F || I((char *)&g_hero, 0x2294) == 0x1D
+                || I((char *)&g_hero, 0x2294) == 0x1C || I((char *)&g_hero, 0x2294) == 1
                 || g_game_l04_mode == 2 || g_game_mode_alt == 2) {
                 return;
             }
@@ -311,7 +311,7 @@ void hoverbike_race_update_us2(Moby *moby)
             I(vars, 0x330) = -1;
         }
         if (g_current_map_index == 0xCE) {
-            hero_l04_set_move_state_us2(0x86, 1);
+            hero_l04_set_move_state_us2(HERO_STATE_BIKE_RACE, 1);
         } else {
             if (I(vars, 0x198) != -1) {
                 if (I(vars, 0x19C) != -1) {
@@ -324,7 +324,7 @@ void hoverbike_race_update_us2(Moby *moby)
                 Q(moby, 0x10) = Q(NODE(I(vars, 0x198)), 0x30);
                 Q(moby, 0xF0) = Q(NODE(I(vars, 0x198)), 0x70);
             }
-            hero_l04_set_move_state_us2(0x31, 1);
+            hero_l04_set_move_state_us2(HERO_STATE_RIDE, 1);
             load_scene_chunk(1, I(vars, 0x488));
             I(vars, 0x58) |= 1;
             I(vars, 0x340) = 0;
@@ -369,13 +369,13 @@ void hoverbike_race_update_us2(Moby *moby)
         I(vars, 0x394) = 150;
         moby->update_dist = 0xFF;
         level_release_matching_resource(4);
-        g_hero_state[0x22B5] = 1;
-        I(P(g_hero_state, 0x2290), 0x98) = 0;
+        g_hero.hide_hero = 1;
+        I(P((char *)&g_hero, 0x2290), 0x98) = 0;
         script_queue_keyed_request(I(vars, 0x488), -1);
         return;
     case 2:
-        if (I(g_hero_state, 0x2294) == 0x86) {
-            u8 *bike = P(g_hero_state, 0x2290);
+        if (I((char *)&g_hero, 0x2294) == 0x86) {
+            u8 *bike = P((char *)&g_hero, 0x2290);
             float ratio = F(bike, 0x2C) / F(P(bike, 0x24), 0x24);
 
             F(moby, 0x2C) = F(P(moby, 0x24), 0x24) * ratio;
@@ -443,8 +443,8 @@ void hoverbike_race_update_us2(Moby *moby)
             trail_clear_by_owner(0);
             g_race_bike_mode = 0;
             hoverbike_init_race_course(moby);
-            g_hero_state[0x22B5] = 1;
-            I(P(g_hero_state, 0x2290), 0x98) = 0;
+            g_hero.hide_hero = 1;
+            I(P((char *)&g_hero, 0x2290), 0x98) = 0;
             if (g_race_voice_pending != 0) {
                 moby->unk_BC = 1;
                 H(moby, 0x96) = 120;
@@ -564,8 +564,8 @@ void hoverbike_race_update_us2(Moby *moby)
             racer_reset_state(moby, 1);
             trail_clear_by_owner(moby);
             hero_reset_position_and_direction(a, b, 0x31, 1);
-            g_hero_state[0x22B7] = 1;
-            g_hero_state[0x22B5] = 1;
+            g_hero.item_select_blocked = 1;
+            g_hero.hide_hero = 1;
             I(vars, 0x49C) = -1;
             I(vars, 0x4A0) = -1;
             F(vars, 0x4A4) = -1.0f;
@@ -670,12 +670,12 @@ void hoverbike_race_update_us2(Moby *moby)
                     DeleteMoby(g_race_bike_child_moby);
                     g_race_bike_child_moby = 0;
                 }
-                bike = P(g_hero_state, 0x2290);
-                g_hero_state[0x22B5] = 0;
+                bike = P((char *)&g_hero, 0x2290);
+                g_hero.hide_hero = 0;
                 I(bike, 0x98) = I(P(bike, 0x24), 0x10);
                 hero_reset_position_and_direction(NODE(I(vars, 0x19C)) + 0x30, a, 0, 1);
                 {
-                    u8 *ride = P(g_hero_state, 0x2290);
+                    u8 *ride = P((char *)&g_hero, 0x2290);
 
                     F(ride, 0x2C) = F(P(ride, 0x24), 0x24);
                 }

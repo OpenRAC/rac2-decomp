@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/banner.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -35,7 +36,7 @@ extern void math_update_wrapped_angle_offset(u8 *, f32 *, f32 *, f32, f32, f32);
    rise and the two path samples from it, and queues the three updaters; finally hands the
    state's two coordinates to the shared mover. */
 void banner_update(Moby *obj) {
-    u8 *state = obj->pvars;
+    BannerVars *state = obj->pvars;
     f32 phase;
     f32 rise;
     s32 a;
@@ -46,8 +47,8 @@ void banner_update(Moby *obj) {
     f32 buf[4];
 
     if (obj->state == 0) {
-        *(f32 *)(state + 0x150) = math_random_angle();
-        *(TI128 *)(state + 0x140) = *(TI128 *)obj->position;
+        state->phase = math_random_angle();
+        *(TI128 *)((u8 *)state + 0x140) = *(TI128 *)obj->position;
         ribbon_init_emitters(obj);
         moby_set_state(obj, 1, -1);
     }
@@ -61,19 +62,19 @@ void banner_update(Moby *obj) {
         rise = FastCos(phase);
         x = g_banner_x;
         y = g_banner_y;
-        *(f32 *)(state + 0x158) = rise * 0.5f + 0.5f;
+        state->unk_158 = rise * 0.5f + 0.5f;
         a = PulseColor(x, y, phase);
         b = PulseColor(g_banner_pulse_color_a, g_banner_pulse_color_b, phase);
         FastVecSub(buf, g_camera_l18_position, obj->position);
         vec_scale_to_length(buf, buf, 1.0f);
         rise = math_fabs(FastVecDot(buf, obj->rot_rows));
         rise = rise * rise;
-        *(f32 *)(state + 0x15C) = rise;
+        state->rise = rise;
         obj->glow_color = math_lerp_int_fraction(b, a, rise);
         banner_pick_table_vectors(obj);
         gfx_add_draw_callback_first(ribbon_draw_with_bursts, obj);
         gfx_add_draw_callback_first(probe_place_at_height, obj);
         gfx_add_draw_callback_first(part_emit_fade_burst, obj);
     }
-    math_update_wrapped_angle_offset(obj, (f32 *)(state + 0x150), (f32 *)(state + 0x154), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.00029088824f, *(f32 *)(state + 0x148));
+    math_update_wrapped_angle_offset(obj, &state->phase, (f32 *)((u8 *)state + 0x154), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.00029088824f, state->base_height);
 }

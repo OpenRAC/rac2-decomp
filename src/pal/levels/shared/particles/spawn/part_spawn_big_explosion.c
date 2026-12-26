@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_PAL_L00_00390F48, the PAL copy of func_L00_0038DE70: the same C, where rename func_00308600 becomes func_PAL_003098C8; expr 0.016666668f becomes 0.020000001f; expr 0.16666667f becomes 0.20000002f; rename func_002A7878_1 becomes func_002A7878. */
 
@@ -134,13 +135,7 @@ extern void *g_hit_l00_result;
 
 extern void *ref_L00_0038B848_00(void *arg);
 
-/* Measured partial layouts; the original types and game roles are unknown. */
-typedef struct {
-    unsigned char pad[0x2290];
-    int value;
-} D_00189E20_Struct;
 
-extern D_00189E20_Struct g_hero_state;
 
 /* Walk the level's node list from D_L00_001B1EA8: each node's own measure is
  * compared with the limit (2.7, or 10.0 when D_001A7B2A is set); a node of kind

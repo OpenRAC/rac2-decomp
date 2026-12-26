@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 typedef struct { int active; unsigned char kind; char pad05[0xDB]; } WeaponRecord;
 typedef struct { short count; short index[31]; } ProjectileList;
-extern char *g_hero_moby;
 extern unsigned char g_item_slot_to_record[];
 extern WeaponRecord g_weapon_l00_table[];
 extern ProjectileList g_decoy_moby_index_list MACRO_ADDR;
@@ -45,12 +45,12 @@ char *decoy_create_projectile(char *position, char *direction) {
     if (actor) {
         actor->update_dist = 0xFF;
         actor->draw_dist = 0x1FF;
-        actor->flags |= 0x100;
+        actor->flags |= MOBY_OWN_MATRIX;
         state = actor->pvars;
         qcopy(actor->position, position);
         qcopy(state + 0x10, direction);
         actor->state = 0;
-        hero = g_hero_moby;
+        hero = g_hero.moby;
         qcopy(actor->rot_rows, hero + 0xC0);
         qcopy(actor->rot_rows[1], hero + 0xD0);
         qcopy(actor->rot_rows[2], hero + 0xE0);

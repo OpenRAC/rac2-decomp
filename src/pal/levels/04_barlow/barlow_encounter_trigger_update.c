@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct BarlowItemPickupVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ s32 unk_04;
+} BarlowItemPickupVars;
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
@@ -76,11 +83,9 @@ extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_game_flag_table[];
 extern s32 g_game_tick_counter[] __attribute__((sda));
 extern u8 *g_linked_record_table[] __attribute__((sda));
-extern u8 g_hero_position[];
 extern void hero_reset_position_and_direction_pal(void *moby, void *link, s32 a2, s32 a3);
 extern s32 IsPointInCuboid(void *moby, void *link);
 extern u8 g_camera_l04_position[];
-extern u8 g_hero_position[];
 extern u8 g_str_linked_groups_debug_a[];
 extern u8 g_str_linked_groups_debug_b[];
 
@@ -88,14 +93,14 @@ extern u8 g_str_linked_groups_debug_b[];
    clear and the level counter D_L04_001B2008 below 5, passes the +0x30/+0x70 vectors
    of the level record the object names to func_PAL_L00_002B9CD8 (RAC1's Hero_ResetToPosition
    call shape); with the item owned and that byte set, hands the object to
-   func_0029F338. Later, once func_002ACBC8 accepts the hero position (D_00189EA0) for
+   func_0029F338. Later, once func_002ACBC8 accepts the hero position (g_hero.motion.pos) for
    the object's volume and the item is still owned, sets the byte and does the same. */
 void barlow_item_pickup_trigger_update_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    BarlowItemPickupVars *vars = moby->pvars;
     u8 *record;
     if (moby->state == 0) {
         if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] == 0 && g_game_tick_counter[0] < 5) {
-            record = g_linked_record_table[0] + (*(s32 *)(vars + 4) << 7);
+            record = g_linked_record_table[0] + (vars->unk_04 << 7);
             hero_reset_position_and_direction_pal(record + 0x30, record + 0x70, 0, 1);
         } else if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] != 0) {
             DeleteMoby(moby);
@@ -106,7 +111,7 @@ void barlow_item_pickup_trigger_update_pal(Moby *moby) {
         moby->update_dist = 0xFF;
     }
     if (moby->state == 1) {
-        if (IsPointInCuboid(g_hero_position, *(void **)vars) != 0) {
+        if (IsPointInCuboid(&g_hero.motion, *(void **)vars) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
                 g_game_flag_table[0x12] = 1;
                 DeleteMoby(moby);

@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct GfxDraw3Vars {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ f32 unk_24;
+} GfxDraw3Vars;
+
 /* func_00327D50 is a unit of its own: it reads small data (-G8), and retail
    reloads its 16-byte clear as one register (the compiler's default since
    ti_one_gpr.py). func_00327D08 in 00327038-g8.c calls it. */
@@ -54,7 +60,7 @@ void gfx_draw_distortion_ring(Moby *moby)
     RenderPacket packet;
     RenderVec matrix[4];
     RenderVector up;
-    char *pvars;
+    GfxDraw3Vars *pvars;
     int face, corner, angle_index, vertex_index;
     long long gs_flags;
     float *u_coord, *v_coord, *first_u;
@@ -92,14 +98,14 @@ void gfx_draw_distortion_ring(Moby *moby)
         for (corner = 0; corner < 4; corner++) {
             vertex_index = g_distortion_ring_faces[face][corner][0];
             angle_index = g_distortion_ring_faces[face][corner][1];
-            FastVecScale(&packet.vertex[corner], &g_distortion_ring_vertices[vertex_index], *(float *)(pvars + 0x24) * 2.0f);
+            FastVecScale(&packet.vertex[corner], &g_distortion_ring_vertices[vertex_index], pvars->unk_24 * 2.0f);
             transform_vector(&packet.vertex[corner], &packet.vertex[corner], matrix);
             gfx_world_to_screen_unit(&packet.vertex[corner], &packet.uv[corner][0], &packet.uv[corner][1]);
             wobble_cos = FastCos(g_random_angle_pairs[angle_index][0]);
-            uv_shift = wobble_cos * math_ease_out_quad((1.0f - *(float *)(pvars + 0x24) / g_distortion_ring_duration) * 0.0125f);
+            uv_shift = wobble_cos * math_ease_out_quad((1.0f - pvars->unk_24 / g_distortion_ring_duration) * 0.0125f);
             *u_coord += uv_shift;
             wobble_sin = FastSin(g_random_angle_pairs[angle_index][0]);
-            strength = math_ease_out_quad((1.0f - *(float *)(pvars + 0x24) / g_distortion_ring_duration) * 0.0125f);
+            strength = math_ease_out_quad((1.0f - pvars->unk_24 / g_distortion_ring_duration) * 0.0125f);
             uv_shift = -wobble_sin;
             uv_shift *= strength;
             *v_coord += uv_shift;

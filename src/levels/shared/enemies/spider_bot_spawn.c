@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
-extern char g_hero_state[] __attribute__((nosda));
 extern char *g_spider_bot_moby __attribute__((sda));
 extern int g_spider_bot_effect_slot;
 extern void euler_rotation_basis(void *out, void *vector);
@@ -14,7 +14,7 @@ char *spider_bot_spawn(Quad *position, Quad *velocity)
 {
     Moby *object = CreateMoby(MOBY_CLASS_SPIDER_BOT);
     char *state;
-    char *base;
+    Hero *base;
 
     if (object != 0) {
         state = object->pvars;
@@ -23,12 +23,12 @@ char *spider_bot_spawn(Quad *position, Quad *velocity)
         *(Quad *)object->position = *position;
         *(Quad *)state = *velocity;
         object->state = 0;
-        object->flags |= 0x100;
+        object->flags |= MOBY_OWN_MATRIX;
         object->scale *= 0.25f;
-        base = g_hero_state;
-        object->rot[0] = *(float *)(base + 0x90);
-        object->rot[1] = *(float *)(base + 0x94);
-        object->rot[2] = *(float *)(base + 0x98);
+        base = &g_hero;
+        object->rot[0] = base->motion.rot[0];
+        object->rot[1] = base->motion.rot[1];
+        object->rot[2] = base->motion.rot[2];
         euler_rotation_basis(object->rot_rows, object->rot);
         *(int *)(state + 0x1c) = 0x7f000000;
         g_spider_bot_moby = object;

@@ -2,6 +2,7 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "structs/particle.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 
@@ -31,7 +32,6 @@ typedef struct {
 #define ALPHA_LIGHT 64
 #define ALPHA_DARK 32
 
-extern char g_hero_state_block[]; /* a vector that points up (assumed) */
 extern EffectDefinitions g_part_tex_l00_by_type;
 extern Particle *part_spawn_cloud(void *position, void *velocity, int life, int alpha, int rgb, int spin_speed,
                                   float size, float size_step, float velocity_scale, float up_speed, float carry);
@@ -60,7 +60,7 @@ void part_emit_shot_trail(Moby *moby, void *previous_position)
     if (clouds_left > 0) {
         do {
             spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
-            FastVecScale(-(math_random_float_range(0.2f, 1.0f) * (1.0f / 60.0f)), velocity, g_hero_state_block);
+            FastVecScale(-(math_random_float_range(0.2f, 1.0f) * (1.0f / 60.0f)), velocity, g_hero.gravity_dir);
             life = math_random_int_range(30, 45);
             size_step = math_random_float_range(200.0f, 1000.0f);
             if (func_1163B0() & 2) {

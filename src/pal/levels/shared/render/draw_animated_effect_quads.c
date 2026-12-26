@@ -1,6 +1,7 @@
 /* func_PAL_L02_00415BD0, the PAL copy of func_L02_00410F68: the same C, where 0.016666668f becomes
    0.020000001f. */
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
@@ -20,7 +21,6 @@ extern unsigned int g_teleporter_effect_strip_colors[2] __attribute__((sda));
 extern float g_teleporter_effect_uv_u[][2] SDATA(ref_L02_00410F68_7);
 extern float g_teleporter_effect_z_offset __attribute__((sda));
 extern float g_teleporter_effect_strip_half_width __attribute__((sda));
-extern u8 g_hero_state[];
 extern float g_teleporter_effect_uv_v[][2] MACRO_ADDR;
 extern void copy_matrix_rotation(void *,void *);
 extern u64 GetEffectTextureDescriptor(int);
@@ -79,7 +79,7 @@ void DrawAnimatedEffectQuads_pal(u8 *object)
     Vector rotation[3];
     Vector angle;
     u8 *effect=GetPointer(object,0x68);
-    u8 *resident;
+    Hero *resident;
     float alpha,spread,shrink,time;
     int k;
     copy_matrix_rotation(frame,object+0xC0);
@@ -95,10 +95,10 @@ void DrawAnimatedEffectQuads_pal(u8 *object)
     if(alpha>1.0f) alpha=1.0f;
     else if(alpha<0.0f) alpha=0.0f;
     if(EffectTime(effect)<1.15f) {
-        FastVecSub(g_hero_state+0x100,object+0x10,g_hero_state+0x80);
-        resident=g_hero_state;
-        *(float *)(resident+0x108)=0;
-        vec_clamp_length(g_hero_state+0x100,0.020000001f);
+        FastVecSub(g_hero.motion.platform_delta,object+0x10,g_hero.motion.pos);
+        resident=&g_hero;
+        resident->motion.platform_delta[2]=0;
+        vec_clamp_length(g_hero.motion.platform_delta,0.020000001f);
         time=EffectTime(effect);
         shrink=1.15f-time;
         if(shrink<0) shrink=0;
@@ -110,11 +110,11 @@ void DrawAnimatedEffectQuads_pal(u8 *object)
         spread=shrink+0.1f;
         if(time<0.65f) {
             float scale=time*1.538461566f;
-            *(short *)(resident+0x2500)=1;
-            *(float *)(resident+0x2024)=scale;
-            *(float *)(resident+0x2020)=scale;
-            *(float *)(resident+0x2028)=2.0f-scale;
-        } else *(short *)(resident+0x2500)=0;
+            resident->scale_sequence_step=1;
+            *(float *)((char *)(u8 *)resident + 0x2024)=scale;
+            *(float *)((char *)(u8 *)resident + 0x2020)=scale;
+            *(float *)((char *)(u8 *)resident + 0x2028)=2.0f-scale;
+        } else resident->scale_sequence_step=0;
     }
     {
     unsigned int color;

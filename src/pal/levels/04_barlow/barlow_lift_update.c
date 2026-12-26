@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 
 extern u8 g_barlow_trigger_started;
@@ -8,7 +9,6 @@ extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_game_flag_table[];
 extern s32 g_game_tick_counter[] __attribute__((sda));
 extern u8 *g_linked_record_table[] __attribute__((sda));
-extern u8 g_hero_position[];
 extern s32 func_342228(void *moby, void *a1);
 extern s32 req_push_queue(u8 *moby, s32 a1);
 extern s32 req_launch_queued(void *moby);
@@ -20,7 +20,6 @@ extern u8 g_camera_l04_position[];
 extern f32 fast_vec_dist(void *, void *);
 extern f32 IntToFloat(int);
 extern f32 math_fabs(f32);
-extern u8 g_hero_position[];
 extern u8 g_str_linked_groups_debug_a[];
 extern u8 g_str_linked_groups_debug_b[];
 extern u8 g_barlow_l04_path_points_a[] __attribute__((sda));

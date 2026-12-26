@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; struct { f32 x, y, z, w; } f; } V;
@@ -36,14 +37,12 @@ typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
 extern Transform *g_path_waypoint_table[] __attribute__((sda));
 extern Transform *D_L12_001B2F8C_gp SDATA(D_L12_001B2F8C) __attribute__((sda));
 extern u8 *g_tracked_object_ptr[] __attribute__((sda));
-extern V g_hero_position NOT_SDA;
 extern LevelSaveState g_object_flags;
 extern Collision g_collision_l12_result;
 extern u8 g_moby_nibble_table[];
 extern s32 g_current_map_index[] __attribute__((sda));
 extern s32 D_001A79F0_gp SDATA(D_001A79F0) __attribute__((sda));
 extern s32 g_player_stats[] __attribute__((sda));
-extern void *g_hero_moby NOT_SDA;
 extern f32 g_barrier_depth_margin_back __attribute__((sda));
 extern f32 g_barrier_depth_margin_front __attribute__((sda));
 extern f32 g_barrier_point_z_offset __attribute__((sda));
@@ -152,10 +151,10 @@ active:
                 FastVecScale(&push_dir, &push_dir, g_barrier_push_strength);
             }
         }
-        qcopy(&point, &g_hero_position);
+        qcopy(&point, ((V *)&g_hero.motion));
         point.f.z += g_barrier_point_z_offset;
         if (IsPointInCuboid(&point, vars->transform)) {
-            FastVecSub(&offset, &g_hero_position, &g_path_waypoint_table[0][vars->transform].rows[3]);
+            FastVecSub(&offset, ((V *)&g_hero.motion), &g_path_waypoint_table[0][vars->transform].rows[3]);
             transform_vector(&offset, &offset, matrix);
             offset.f.z = -offset.f.z / -length;
             if (offset.f.z < vars->depth - (g_barrier_depth_margin_back / length) * 1.5f ||
@@ -165,7 +164,7 @@ active:
                 normal.f.z = -3;
                 FastVecSub(&normal, &normal, &push_dir);
                 make_hit_descriptor(&impulse, self, 0x10001, &normal, (f32)(g_player_stats[0] / 2));
-                QueueMobyImpact(g_hero_moby, &impulse);
+                QueueMobyImpact(g_hero.moby, &impulse);
             }
         }
         point.f.z = g_path_waypoint_table[0][vars->transform].rows[3].f.z;

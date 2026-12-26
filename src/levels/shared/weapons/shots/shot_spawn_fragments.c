@@ -1,5 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct ShotSpawnVars {
+    /* 0x00 */ u8 pad_00[0x2C];
+    /* 0x2C */ s32 mode;
+    /* 0x30 */ s32 unk_30;
+} ShotSpawnVars;
+
 extern int PlayMobySound(int, int, char *);
 /* Observed eight GPR arguments, two FP arguments and four stack words. */
 extern void *SpawnExplosion(float, float, void *, int, int, int, int, int, int, int, int, int, int, void *);
@@ -21,7 +29,7 @@ void shot_spawn_fragments(Moby *object) {
     float basis[3][4];
     float perpendicular[4];
     float direction[4];
-    char *state = object->pvars;
+    ShotSpawnVars *state = object->pvars;
     char *position = object->position;
     char *fragment;
     float explosion_size = 0.7f;
@@ -48,7 +56,7 @@ void shot_spawn_fragments(Moby *object) {
         heading = math_random_angle();
         /* pvars +0x2C picks a faster, steeper launch range; it is also passed on to each
            fragment. */
-        if (*(int *)(state + 0x2C) != 0) {
+        if (state->mode != 0) {
             elevation = math_random_float_range(0.698131799697876f, 1.3089970350265503f);
             speed = math_random_float_range(4.0f, 12.0f) * 0.016666668f;
         } else {
@@ -58,8 +66,8 @@ void shot_spawn_fragments(Moby *object) {
         vec_build_spherical_offset(direction, speed, heading, elevation);
         direction[3] = 0.0f;
         matrix_mul_vec3(direction, direction, basis);
-        fragment = tumbling_debris_create(position, direction, i, *(int *)(state + 0x2C));
+        fragment = tumbling_debris_create(position, direction, i, state->mode);
         if (fragment != 0) *(int *)(fragment + 0xB8) = (int)object->parent;
     }
-    table_clear_entry_flag(*(int *)(state + 0x30));
+    table_clear_entry_flag(state->unk_30);
 }

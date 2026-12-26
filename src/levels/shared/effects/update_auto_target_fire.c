@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 /* func_L00_003EB8E8 has a unit of its own for -g (the nop pair before div.s, config/cflags.txt)
  * and its small-data tuning values (-G8). */
@@ -13,7 +14,6 @@ extern float g_homing_target_height_offset __attribute__((sda));
 /* The unsized macro-address view keeps the absolute load tied to its address register. */
 extern int g_game_l00_mode[] MACRO_ADDR;
 extern char g_cam_follow_matrix[];
-extern char g_hero_position[];
 extern char g_weapon_l00_table[][224];
 typedef struct { char pad[0x1F]; unsigned char selected; } Selection;
 extern Selection g_item_slot_to_record;
@@ -77,7 +77,7 @@ void UpdateAutoTargetFire(Moby *moby, State *state)
         state->target = found;
         if (moby->next_seq != 2)
             anim_start_blended(moby, 2, 0, 5);
-        FastVecSub(to_player, moby->position, g_hero_position);
+        FastVecSub(to_player, moby->position, g_hero.motion.pos);
         dot = FastVecDot(to_player, moby->rot_rows[2]);
         if (g_game_l00_mode[0] != 2 && moby->seq == moby->next_seq &&
             moby->seq == 2 && dot > 1.1f) {

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 #define RAC2_T_V4_F36D8A248
 #define RAC2_T_M4_F36D8A248
@@ -135,7 +136,6 @@ extern void gfx_project_world_point_to_screen(void *, void *);
 
 extern int FloatToInt(f32);
 
-extern u8 g_hero_state[];
 
 extern void matrix_mul_vec3(char *, char *, char *);
 
@@ -456,15 +456,15 @@ void coll_world_pos_to_grid_cell(void *worldPos, int *outX, int *outY) {
    nonmatching/levels/func_L00_00324120.c */
 /* Tells if the given id is the current selected one in the player state. */
 s32 hero_is_current_selected_id(s32 id) {
-    u8 *state = g_hero_state;
-    if (*(s32 *)(state + 0x229C) == 3 || *(s32 *)(state + 0x2294) == 0x1B) {
-        if (*(s32 *)(state + 0x588) != id)
+    Hero *state = &g_hero;
+    if (state->state.control_mode == HERO_MODE_LEDGE || state->state.current == HERO_STATE_LEDGE_JUMP) {
+        if ((s32)state->ledge_moby != id)
             goto Lzero;
         return 1;
     }
-    if (*(short *)(state + 0x34E) != 0)
+    if (state->air_frames != 0)
         goto Lzero;
-    if (*(s32 *)(state + 0x33C) == id) {
+    if ((s32)state->ground_moby == id) {
         return 1;
     }
 Lzero:
@@ -478,10 +478,10 @@ extern u8 *moby_get_or_find_target(void *, void *, f32, f32, f32, f32, f32, int)
    from the hero's position raised 0.75 units along the third axis of the hero's moby (probably
    up). */
 u8 *part_start_effect_in_front_of_hero(void *direction, int allow_special, f32 cone_angle, f32 vertical_angle, f32 range, f32 vertical_min, f32 angle_min) {
-    u8 *hero = g_hero_state;
+    Hero *hero = &g_hero;
     float origin[4];
-    FastVecScale(origin, *(u8 **)(hero + 0x2290) + 0xE0, 0.75f);
-    FastVecAdd(origin, hero + 0x80, origin);
+    FastVecScale(origin, hero->moby->rot_rows[2], 0.75f);
+    FastVecAdd(origin, hero->motion.pos, origin);
     return moby_get_or_find_target(origin, direction, cone_angle, vertical_angle, range, vertical_min, angle_min, allow_special);
 }
 

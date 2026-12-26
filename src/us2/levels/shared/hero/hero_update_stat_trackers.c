@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
 extern int g_player_bolts[] __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern int g_collection_progress_flag MACRO_ADDR;
@@ -35,31 +37,6 @@ typedef struct {
 } State_stats;
 extern State_stats g_progress_statistics;
 extern unsigned short g_tutorial_stat_flag[];
-typedef struct {
- char pad0[0xfc]; unsigned short ffc; char padfe[0xbe];
- int f1bc;
- char pad1c0[0x3e];
- short f1fe;
- char pad200[0x20];
- short f220;
- char pad222[0x55e];
- int f780;
- int f784;
- int f788;
- int f78c;
- char pad790[0xab8];
- int f1248;
- char pad124c[0x208];
- short f1454;
- char pad1456[0xe3a];
- char * f2290;
- int f2294;
- char pad2298[0x4];
- int f229c;
- char pad22a0[0x25c];
- short f24fc;
-} State_b;
-extern State_b g_hero_state;
 
 extern unsigned char g_movie_seen_flags[] __attribute__((sda));
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
@@ -83,56 +60,56 @@ void hero_update_stat_trackers_us2(void)
 {
     float v[4], mag;
     int sign,i,count;
-    State_b *state;
+    Hero *state;
     if((g_equipment_bits&0xbb50)==0xbb50 && !g_hero_event_flags[0xD]) {
         g_hero_event_flags[0xD]=1;
         (void)snd_play_from_global_bank(1,0,0);
         value_set_entry_by_index(0x1233,-1);
         g_collection_progress_flag=1;
     }
-    if(!g_subtitle_history.f18c && g_current_map_index<5 && !g_progress_statistics.f1d4 && g_hero_state.f2294!=1 && g_hero_state.f2294!=29) {
+    if(!g_subtitle_history.f18c && g_current_map_index<5 && !g_progress_statistics.f1d4 && g_hero.state.current!=HERO_STATE_LOOK && g_hero.state.current!=HERO_STATE_LOOK_WITH_WEAPON) {
         qzero_nc(v);
         v[0]=g_pad_state.x;
         v[1]=g_pad_state.y;
         mag=math_fabs(v[0]);
         sign=v[0]<0.0f;
-        state=&g_hero_state;
-        switch(state->f780) {
+        state=&g_hero;
+        switch(state->unk_780) {
         case 0:
             if(mag>0.8f) {
-                state->f784=sign;
-                state->f780=1;
-                state->f788=0;
-                state->f78c=0;
+                state->unk_784=sign;
+                state->unk_780=1;
+                *(int *)((char *)(u8 *)state + 0x788)=0;
+                state->unk_78C=0;
             }
             break;
         case 1:
-            ++state->f788;
+            ++*(int *)((char *)(u8 *)state + 0x788);
             if(mag<0.2f) {
-                if(state->f788>=11) { state->f78c=0; state->f780=2; } else
-                state->f780=0;
-            } else if(state->f784!=sign) {
-                if(state->f788>=11) { state->f78c=0; state->f780=3; } else
-                state->f780=0;
+                if(*(int *)((char *)(u8 *)state + 0x788)>=11) { state->unk_78C=0; state->unk_780=2; } else
+                state->unk_780=0;
+            } else if(state->unk_784!=sign) {
+                if(*(int *)((char *)(u8 *)state + 0x788)>=11) { state->unk_78C=0; state->unk_780=3; } else
+                state->unk_780=0;
             }
             break;
         case 2:
-            ++state->f78c;
-            if(mag>0.8f && sign!=state->f784) {
-                state->f78c=0; state->f780=3;
+            ++state->unk_78C;
+            if(mag>0.8f && sign!=state->unk_784) {
+                state->unk_78C=0; state->unk_780=3;
                 break;
             }
-            if(g_hero_state.f78c>120) g_hero_state.f780=0;
+            if(g_hero.unk_78C>120) g_hero.unk_780=0;
             break;
         case 3:
-            ++state->f78c;
-            if(state->f78c>40 && state->f78c>state->f788+20) {
+            ++state->unk_78C;
+            if(state->unk_78C>40 && state->unk_78C>*(int *)((char *)(u8 *)state + 0x788)+20) {
                 if(g_progress_statistics.f1e0<65535) ++g_progress_statistics.f1e0;
                 if(g_frame_counter>g_progress_statistics.f1e4) g_progress_statistics.f1e4=g_frame_counter;
                 { unsigned int bit = 1u << g_current_map_index; g_progress_statistics.f1e8=(g_progress_statistics.f1e8|bit)|0x80000000u; }
                 if(g_progress_statistics.f1e0>=2) subtitle_request_voice_line(0x9ca,0x21);
-                state->f780=0;
-            } else if(mag<0.2f || sign==g_hero_state.f784) g_hero_state.f780=0;
+                state->unk_780=0;
+            } else if(mag<0.2f || sign==g_hero.unk_784) g_hero.unk_780=0;
             break;
         }
     }
@@ -146,7 +123,7 @@ void hero_update_stat_trackers_us2(void)
             }
             if(count>=9) subtitle_request_voice_line(0x9e6,0x3d);
         }
-        if(g_hero_state.f229c==17 && g_hero_state.f1bc>300 && !g_hero_state.f24fc && !g_subtitle_history.f5b8 && !g_hero_state.f1fe && *(int *)(*(char **)(g_hero_state.f2290+0x24)+0x134)) subtitle_request_voice_line(0xa23,0x7a);
+        if(g_hero.state.control_mode==HERO_MODE_SWIM && g_hero.control_mode_timer>300 && !g_hero.pack_disabled && !g_subtitle_history.f5b8 && !g_hero.dive_lockout && *(int *)(((char *)g_hero.moby->pclass)+0x134)) subtitle_request_voice_line(0xa23,0x7a);
         if(g_player_bolts[2]==80 && !g_subtitle_history.f66c) {
             if(!g_hero_event_flags[7]) {
                 g_hero_event_flags[7]=1;
@@ -157,15 +134,15 @@ void hero_update_stat_trackers_us2(void)
             subtitle_request_voice_line(0xa32,0x89);
         }
         if(!g_subtitle_history.f420) {
-            State_b *hero=&g_hero_state;
+            Hero *hero = &g_hero;
             unsigned char *items=g_movie_seen_flags;
-            if(items[hero->f1248]&32) subtitle_request_voice_line(0xa01,0x58);
+            if(items[hero->items[0].item_id]&32) subtitle_request_voice_line(0xa01,0x58);
         }
         if(g_current_map_index==5) g_subtitle_history.f444=65535;
     }
-    if(!g_hero_state.f1454) g_hero_state.f220=0;
-    else if(g_hero_state.f2294) ++g_hero_state.f220;
-    if(g_hero_state.f220>90) {
+    if(!g_hero.locked_on) g_hero.unk_220=0;
+    else if(g_hero.state.current) ++g_hero.unk_220;
+    if(g_hero.unk_220>90) {
         if(g_progress_statistics.f1bc<65535) ++g_progress_statistics.f1bc;
         if(g_frame_counter>g_progress_statistics.f1c0) g_progress_statistics.f1c0=g_frame_counter;
         { unsigned int bit = 1u << g_current_map_index; g_progress_statistics.f1c4=(g_progress_statistics.f1c4|bit)|0x80000000u; }

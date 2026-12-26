@@ -5,6 +5,7 @@
    duplicating the exit test, and -frac2-keep-block-order keeps the rotated test after the body. */
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/yeedil_boss.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 quad; float component[4]; } Vector431E0;
@@ -19,14 +20,14 @@ extern char *glow_effect_create(char *, char *, int, int);
 
 /* Takes the first usable object of the enemy group, moves it to the given place and starts it with a small effect. Returns that object. */
 char *yeedil_boss_place_group_member(Moby *moby, TI128 *position) {
-    char *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
     u16 *rec;
     char *found = 0;
     Vector431E0 buf;
 
-    for (rec = g_group_l20_id_lists[*(int *)(state + 0x218)];
-         (*(int *)(state + 0x218) & 0xFF) != 0xFF && *(int *)(state + 0x218) <= g_group_count && rec != 0 &&
-         ((rec != 0 && (s16)rec[-1] >= 0) || rec == g_group_l20_id_lists[*(int *)(state + 0x218)]);
+    for (rec = g_group_l20_id_lists[state->unk_218];
+         (state->unk_218 & 0xFF) != 0xFF && state->unk_218 <= g_group_count && rec != 0 &&
+         ((rec != 0 && (s16)rec[-1] >= 0) || rec == g_group_l20_id_lists[state->unk_218]);
          rec++) {
         char *e = g_group_l20_member_table + ((*rec & 0x7FFF) << 8);
 

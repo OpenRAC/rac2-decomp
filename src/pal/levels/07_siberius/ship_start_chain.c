@@ -2,6 +2,7 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/siberius_ship.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern f32 fast_vec_dist(void *a, void *b);
 extern void ship_build_joint_pointers(u8 *a);
@@ -26,7 +27,7 @@ typedef struct {
    accumulated from D_L07_001B1770, stored as member i and set up. */
 void ship_start_chain_pal(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    SiberiusShipVars *vars = moby->pvars;
     u8 *path;
     f32 inv_length, slow, fast;
     f32 scale;
@@ -35,36 +36,36 @@ void ship_start_chain_pal(Moby *moby)
     Moby *member;
     u8 *member_vars;
 
-    path = g_path_l07_table[*(s32 *)(vars + 0x90)];
+    path = g_path_l07_table[vars->unk_90];
     inv_length = 1.0f / fast_vec_dist(path + 0x10, path + 0x20);
     fast = inv_length * 0.020000001f * g_ship_chain_fast_scale;
     slow = inv_length * 0.00040000002f * g_ship_chain_slow_scale;
-    *(s32 *)(vars + 0x11C) = 0;
-    *(u8 **)(vars + 0xF4) = moby;
-    *(s32 *)(vars + 0x5C) |= 2;
-    *(s32 *)(vars + 0xE0) = 0;
-    *(f32 *)(vars + 0x1A4) = slow;
-    *(f32 *)(vars + 0x1A0) = fast;
-    *(TI128 *)(vars + 0x40) = *(TI128 *)moby->rot;
+    vars->unk_11C = 0;
+    vars->unk_F4 = moby;
+    vars->unk_5C |= 2;
+    vars->unk_E0 = 0;
+    vars->unk_1A4 = slow;
+    vars->unk_1A0 = fast;
+    *(TI128 *)((u8 *)vars + 0x40) = *(TI128 *)moby->rot;
     ship_build_joint_pointers(moby);
-    moby->flags |= 1;
+    moby->flags |= MOBY_HIDDEN;
     moby->in_view = 0;
-    scale = moby->scale / *(f32 *)(moby->pclass + 0x24);
-    if (moby->group != 0xFF) {
+    scale = moby->scale / moby->pclass->scale;
+    if (moby->group != MOBY_NO_GROUP) {
         for (i = 1; i < 5; i++) {
             for (group_ptr = g_moby_l07_group_lists[moby->group];
-                 moby->group != 0xFF && moby->group <= g_entity_group_count && group_ptr != 0 &&
+                 moby->group != MOBY_NO_GROUP && moby->group <= g_entity_group_count && group_ptr != 0 &&
                  ((group_ptr != 0 && (s16)group_ptr[-1] >= 0) || group_ptr == g_moby_l07_group_lists[moby->group]);
                  group_ptr++) {
                 member = g_moby_l07_array[0] + ((*group_ptr & 0x7FFF) << 8);
                 if (member == 0)
                     break;
                 if (member->oclass == i + 0x11D9) {
-                    member->flags |= 1;
+                    member->flags |= MOBY_HIDDEN;
                     member->in_view = 0;
-                    member->scale = *(f32 *)(member->pclass + 0x24) * scale;
+                    member->scale = member->pclass->scale * scale;
                     member_vars = member->pvars;
-                    member->flags |= 0x22;
+                    member->flags |= MOBY_NO_UPDATE | MOBY_HAS_BLOCKS;
                     *(u8 **)(member_vars + 8) = member_vars + 0x20;
                     *(s32 *)(member_vars + 0x5C) = 2;
                     *(TI128 *)(member_vars + 0x40) = *(TI128 *)member->rot;

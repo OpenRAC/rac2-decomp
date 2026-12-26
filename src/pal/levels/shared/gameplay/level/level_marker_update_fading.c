@@ -1,6 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct LevelMarkerVars {
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ s16 unk_08;
+    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ u8 pad_10[0x4];
+    /* 0x14 */ s32 sound;
+} LevelMarkerVars;
+
 #define MACRO_ADDR __attribute__((section(".sdata")))
 extern u8 g_sound_state[];
 extern u8 g_moby_group_flags[];
@@ -25,7 +36,7 @@ extern void offset_moby_class_point_pairs(unsigned char *, int, int);
 /* Shows a glowing level marker that fades out when its linked object is activated, then removes itself (PAL). */
 void level_marker_update_fading_pal(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    LevelMarkerVars *vars = moby->pvars;
     float scale = 9.77f;
     int flags;
     int step;
@@ -33,24 +44,24 @@ void level_marker_update_fading_pal(Moby *moby)
         scale = 6.2f;
     switch (moby->state) {
     case 0:
-        *(int *)(vars + 0x14) = -1;
+        vars->sound = -1;
         moby->alpha = 0x50;
         moby->state = 1;
         moby->flags |= 0xb0c;
-        vec_scale_to_length(moby->rot_rows, moby->rot_rows, *(float *)(vars + 0xc) / scale);
+        vec_scale_to_length(moby->rot_rows, moby->rot_rows, vars->unk_0C / scale);
         vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 0.8f);
-        moby->bsphere[3] *= *(float *)(vars + 0xc) / scale;
-        *(short *)(vars + 0xa) = -1;
-        *(float *)(vars + 4) = 1.0f;
+        moby->bsphere[3] *= vars->unk_0C / scale;
+        vars->unk_0A = -1;
+        vars->unk_04 = 1.0f;
         set_moby_color(moby, 0x80, 0x80, 0x80);
-        if (moby->mission != 0xff && (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80))
+        if (moby->mission != MISSION_NONE && (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80))
             moby_set_state(moby, 3, -1);
         break;
     case 1: {
-        u8 *link = g_sound_state + *(int *)(vars + 0x14) * 0x70;
+        u8 *link = g_sound_state + vars->sound * 0x70;
         int index;
         if (*(u8 **)(link + 0x88) != moby || link[0x74] == 0)
-            *(int *)(vars + 0x14) = PlayMobySound(0, 4, (char *)moby);
+            vars->sound = PlayMobySound(0, 4, (char *)moby);
         index = *(int *)vars;
         if (index != -1) {
             u8 *entry = g_moby_l19_array + index * 0x100;
@@ -72,42 +83,42 @@ void level_marker_update_fading_pal(Moby *moby)
                 break;
         }
     active:
-        *(float *)(vars + 4) = 1.0f;
+        vars->unk_04 = 1.0f;
         moby->state = 2;
         break; }
     case 2: {
-        int index = *(int *)(vars + 0x14);
+        int index = vars->sound;
         if (index != -1) {
             u8 *entry = g_sound_state + index * 0x70;
             if (*(u8 **)(entry + 0x88) == moby && entry[0x74])
                 snd_stop_voice(index);
         }
-        *(float *)(vars + 4) -= 0.060000002f;
-        *(int *)(vars + 0x14) = -1;
-        if (*(float *)(vars + 4) < 0.0f)
+        vars->unk_04 -= 0.060000002f;
+        vars->sound = -1;
+        if (vars->unk_04 < 0.0f)
             moby->state = 3;
         else
-            moby->alpha = FloatToInt(*(float *)(vars + 4) * 80.0f);
+            moby->alpha = FloatToInt(vars->unk_04 * 80.0f);
         break; }
     case 3:
-        if (*(short *)(vars + 0xa) != -1) {
-            gfx_free_point_light(*(short *)(vars + 0xa));
-            *(short *)(vars + 0xa) = -1;
+        if (vars->unk_0A != -1) {
+            gfx_free_point_light(vars->unk_0A);
+            vars->unk_0A = -1;
         }
         g_marker_slot_table.slot[moby->uid] = moby->mission + 2;
-        if (moby->mission == 0xff || (!(*(g_level_marker_flags + moby->mission) & 0x80) &&
+        if (moby->mission == MISSION_NONE || (!(*(g_level_marker_flags + moby->mission) & 0x80) &&
                 (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)))
             g_trigger_active_table.slot[moby->uid] = moby->mission + 2;
         DeleteMoby(moby);
         return;
     }
     step = 0x10;
-    *(short *)(vars + 8) += 0x10;
-    if (*(short *)(vars + 8) > 0x1000) {
-        *(short *)(vars + 8) -= 0x1000;
+    vars->unk_08 += 0x10;
+    if (vars->unk_08 > 0x1000) {
+        vars->unk_08 -= 0x1000;
         step = -0xff0;
-    } else if (*(short *)(vars + 8) < 0) {
-        *(short *)(vars + 8) += 0x1000;
+    } else if (vars->unk_08 < 0) {
+        vars->unk_08 += 0x1000;
         step = 0x1010;
     }
     offset_moby_class_point_pairs(moby->pclass, step, 0);

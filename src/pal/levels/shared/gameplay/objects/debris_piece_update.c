@@ -4,6 +4,20 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct DebrisPiece2Vars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x4];
+    /* 0x10 */ f32 angles[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ s16 timer;
+    /* 0x32 */ u16 unk_32;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ f32 unk_38;
+} DebrisPiece2Vars;
+
 extern void FastVecSub(void *, void *, void *);
 extern int FloatToInt(float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
@@ -43,45 +57,45 @@ void debris_l04_piece_update_pal(Moby *moby)
     float matrix[13];
     float bounce[4];
     float axis[4];
-    unsigned char *vars = moby->pvars;
+    DebrisPiece2Vars *vars = moby->pvars;
     float speed, dot;
     float radius;
-    *(unsigned short *)(vars + 0x32) += 1;
+    vars->unk_32 += 1;
     switch (moby->state) {
     case 1:
-        if (FastDecTimer(vars + 0x30)) {
-            moby->state = (*(int *)(vars + 0x34) & 1) ? 3 : 2;
-            *(short *)(vars + 0x30) = FloatToInt(8.666667f);
+        if (FastDecTimer(&vars->timer)) {
+            moby->state = (vars->unk_34 & 1) ? 3 : 2;
+            vars->timer = FloatToInt(8.666667f);
             return;
         }
-        if (*(int *)(vars + 0x34) & 4) gfx_add_draw_callback_third(racer_draw_trail_pal, moby);
+        if (vars->unk_34 & 4) gfx_add_draw_callback_third(racer_draw_trail_pal, moby);
         break;
     case 2:
-        matrix_mul_vec3(old_point, vars + 0x20, moby->rot_rows);
+        matrix_mul_vec3(old_point, vars->unk_20, moby->rot_rows);
         FastVecAdd(old_point, old_point, moby->position);
-        if (*(int *)(vars + 0x34) & 2) part_l00_spawn_explosion_burst_pal(moby, old_point, 0.3f, 10.0f, -1);
+        if (vars->unk_34 & 2) part_l00_spawn_explosion_burst_pal(moby, old_point, 0.3f, 10.0f, -1);
         else SpawnExplosion_pal(moby->position, 0.5f, 0.0f, 0, 25, 20, 20, 20, 45, 0, 0, 0, 0, 0);
         goto destroy;
     case 3:
-        if (FastDecTimer(vars + 0x30)) {
+        if (FastDecTimer(&vars->timer)) {
         case 0:
         destroy:
             DeleteMoby(moby);
             return;
         }
-        moby->alpha = FloatToInt((float)*(short *)(vars + 0x30) * 14.76923f);
+        moby->alpha = FloatToInt((float)vars->timer * 14.76923f);
         break;
     }
-    euler_rotation_basis(rot, vars + 0x10);
-    matrix_mul_vec3(old_point, vars + 0x20, moby->rot_rows);
+    euler_rotation_basis(rot, vars->angles);
+    matrix_mul_vec3(old_point, vars->unk_20, moby->rot_rows);
     multiply_matrix3x3(moby->rot_rows, rot, moby->rot_rows);
-    matrix_mul_vec3(point, vars + 0x20, moby->rot_rows);
+    matrix_mul_vec3(point, vars->unk_20, moby->rot_rows);
     FastVecSub(delta, point, old_point);
     FastVecSub(moby->position, moby->position, delta);
     FastVecAdd(moby->position, moby->position, vars);
-    *(float *)(vars + 8) -= *(float *)(vars + 0x38);
-    radius = *(float *)(vars + 0x2c);
-    matrix_mul_vec3(probe, vars + 0x20, moby->rot_rows);
+    vars->unk_08 -= vars->unk_38;
+    radius = vars->unk_20[3];
+    matrix_mul_vec3(probe, vars->unk_20, moby->rot_rows);
     FastVecAdd(probe, probe, moby->position);
     if (coll_test_point(probe, 0, radius, moby)) {
         vec_scale_to_length(g_scratch_direction_quad, g_scratch_direction_quad, 1.0f);
@@ -94,10 +108,10 @@ void debris_l04_piece_update_pal(Moby *moby)
             vec_scale_to_length(vars, vars, speed);
             FastVecCross(axis, g_scratch_direction_quad, vars);
             vec_scale_to_length(axis, axis, 1.0f);
-            math_build_axis_angle_quat(axis, axis, FastVecLength(vars + 0x10));
+            math_build_axis_angle_quat(axis, axis, FastVecLength(vars->angles));
             quaternion_to_matrix(axis, matrix);
-            mat_get_euler_angles(matrix, vars + 0x10);
-            if (*(short *)(vars + 0x32) >= 13) *(short *)(vars + 0x30) = 0;
+            mat_get_euler_angles(matrix, vars->angles);
+            if ((short)vars->unk_32 >= 13) vars->timer = 0;
         }
     }
 }

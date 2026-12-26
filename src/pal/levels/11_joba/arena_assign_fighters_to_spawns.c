@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct JobaArenaAssignVars {
+    /* 0x00 */ u8 pad_00[0x1F0];
+    /* 0x1F0 */ s16 unk_1F0;
+    /* 0x1F2 */ s16 unk_1F2;
+} JobaArenaAssignVars;
+
 /* func_PAL_L11_00448690, the PAL copy of func_L11_00442E38: the same C. */
 
 
@@ -36,7 +43,7 @@ extern u32 g_arena_challenge_table __attribute__((sda));
    class may still be used. */
 /* The group count and the entity table's base, as the walks below reach them: the count through
    $gp, the base as a bare symbol (a three-word `sda` array keeps the `lui`/`lw` pair). */
-#define GROUP(off) (*(s32 *)(state + (off)))
+#define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 
 /* Claims the slot at the state's count (+0x18C) in its 0x120 table: an empty slot is taken as it
    is, a filled one only when func_L02_003D77B8 refuses its entity and the count is still below
@@ -122,10 +129,10 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
    group), hands the gathered entities, last first, to func_L02_00416720 together with entities
    of the group at state word 0x17C. */
 void arena_assign_fighters_to_spawns_pal(Moby *object) {
-    u8 *state = object->pvars;
+    JobaArenaAssignVars *state = object->pvars;
     JobaClassTableView *entry =
-        ((JobaClassTableView **)&g_arena_challenge_table)[*(s16 *)(state + 0x1F0)];
-    u8 *rec = (u8 *)&entry->records[*(s16 *)(state + 0x1F2)];
+        ((JobaClassTableView **)&g_arena_challenge_table)[state->unk_1F0];
+    u8 *rec = (u8 *)&entry->records[state->unk_1F2];
     u8 *buf[16];
     u16 *p;
     u8 *e;

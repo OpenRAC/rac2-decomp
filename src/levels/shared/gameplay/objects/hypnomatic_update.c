@@ -1,5 +1,39 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkMoveVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ u8 pad_30[0x1C];
+    /* 0x4C */ f32 unk_4C;
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ u8 pad_54[0x4];
+    /* 0x58 */ s32 unk_58;
+    /* 0x5C */ s32 light_index;
+} SparkMoveVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkDrawVars {
+    /* 0x00 */ u8 pad_00[0x4C];
+    /* 0x4C */ f32 unk_4C;
+} SparkDrawVars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SparkSpawn2Vars {
+    /* 0x00 */ u8 pad_00[0x54];
+    /* 0x54 */ s32 unk_54;
+} SparkSpawn2Vars;
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct MobyInit2Vars {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ u8 pad_04[0x4];
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u8 pad_0C[0x2];
+    /* 0x0E */ s16 unk_0E;
+} MobyInit2Vars;
 
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
@@ -12,7 +46,6 @@ extern float FastVecLength(void *);
 extern void mat_build_rotation_toward_vector(void *, void *, void *, int, float);
 extern int coll_test_point(void *, int, void *, float);
 extern char *g_hit_l00_result;
-extern char *g_hero_moby;
 extern char g_collision_position[];
 typedef struct { float x, y, z; int unused; float position[4]; } EffectLightRecord;
 extern EffectLightRecord g_light_table[];
@@ -113,7 +146,6 @@ extern void vec_random_direction(char *p, float a, float b);
 extern char *SpawnSpinningSparkParticle(float fa, float fb, float fc, float fd, char *p, int z,
                      char *local, unsigned int v, int one);
 
-extern char g_hero_state_shot_view[];
 
 /* Pass the owner and its pointer at offset 0x68 to the explicitly bound helper; original game role is unknown. */
 /* Updates the Hypnomatic moby by passing it and its private data to a helper. */
@@ -135,34 +167,34 @@ void heavy_lancer_update(char *moby)
 /* Implemented in L00_003B9CB8-state-g8.c. */
 
 /* Integrates motion, reflects a collision, updates the light and emits trail slots. */
-char *spark_move_projectile(char *moby)
+char *spark_move_projectile(Moby *moby)
 {
     float saved[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
     float projection[4] __attribute__((aligned(16)));
     float remainder[4] __attribute__((aligned(16)));
-    char *ctx = *(char **)(moby + 0x68);
+    SparkMoveVars *ctx = moby->pvars;
     char *hit = 0;
     Moby *hit_object;
     EffectLightRecord *light;
     int light_index;
     float dot;
-    *(float *)(moby + 0xF0) = FastAddRotations(*(float *)(moby + 0xF0), 0.0523598865f);
-    *(float *)(moby + 0xF4) = fast_subtract_rotations(*(float *)(moby + 0xF4), 0.0130899716f);
-    *(int *)(moby + 0xFC) = 0;
-    euler_rotation_basis(moby + 0xC0, moby + 0xF0);
-    qcopy(saved, moby + 0x10);
-    FastVecAdd(moby + 0x10, ctx, moby + 0x10);
-    part_steer_effect_direction(*(int *)(ctx + 0x50), ctx, 0);
-    vec_transform_or_copy(moby + 0x10, moby + 0x10);
+    moby->rot[0] = FastAddRotations(moby->rot[0], 0.0523598865f);
+    moby->rot[1] = fast_subtract_rotations(moby->rot[1], 0.0130899716f);
+    moby->rot[3] = 0;
+    euler_rotation_basis(moby->rot_rows, moby->rot);
+    qcopy(saved, moby->position);
+    FastVecAdd(moby->position, ctx, moby->position);
+    part_steer_effect_direction(ctx->unk_50, ctx, 0);
+    vec_transform_or_copy(moby->position, moby->position);
     shop_trigger_current_state_effect(ctx, ctx);
-    if (FastVecLength(ctx) != 0.0f && FastVecLength(ctx + 0x20) != 0.0f)
-        mat_build_rotation_toward_vector(ctx, ctx, ctx + 0x20, 0, 0.075f);
-    if (coll_test_point(moby + 0x10, 0, moby, *(float *)(ctx + 0x4C))) {
+    if (FastVecLength(ctx) != 0.0f && FastVecLength((char *)ctx + 0x20) != 0.0f)
+        mat_build_rotation_toward_vector(ctx, ctx, ctx->unk_20, 0, 0.075f);
+    if (coll_test_point(moby->position, 0, moby, ctx->unk_4C)) {
         hit_object = g_hit_l00_result;
-        if (hit_object && hit_object != g_hero_moby && hit_object->oclass != MOBY_CLASS_PLASMA_STORM)
-            hit = (hit_object->flags & 0x1000) ? hit_object : 0;
-        qcopy(moby + 0x10, g_collision_position);
+        if (hit_object && hit_object != g_hero.moby && hit_object->oclass != MOBY_CLASS_PLASMA_STORM)
+            hit = (hit_object->flags & MOBY_IS_TARGET) ? hit_object : 0;
+        qcopy(moby->position, g_collision_position);
         func_002EE178_1((char *)normal, g_collision_position + 0x10, 0.0009765625f);
         func_802EE3D0_1(normal, normal, 1.0f);
         reflect_vector(ctx, ctx, normal);
@@ -171,15 +203,15 @@ char *spark_move_projectile(char *moby)
         func_802EE138_1(remainder, (float *)ctx, (char *)projection);
         func_002EE178_1(ctx, (char *)projection, 0.85f);
         FastVecAdd(ctx, remainder, ctx);
-        func_002EE178_1(ctx + 0x20, ctx + 0x20, 0.95f);
+        func_002EE178_1(ctx->unk_20, ctx->unk_20, 0.95f);
         part_l00_spawn_spark_burst_2(g_collision_position - 0x10, normal, 6, 0x72FF);
         part_l00_spawn_spark_burst_2(g_collision_position - 0x10, normal, 6, 0xFF0000);
         PlayMobySound(1, 0, moby);
     }
-    light_index = *(int *)(ctx + 0x5C);
+    light_index = ctx->light_index;
     if (light_index != -1) {
         light = g_light_table + light_index;
-        qcopy(light->position, moby + 0x10);
+        qcopy(light->position, moby->position);
         light->position[3] = 4.0f;
         light->x = 0.25f;
         light->y = 0.14f;
@@ -190,13 +222,13 @@ char *spark_move_projectile(char *moby)
         light->y += dot;
         light->z += dot;
     }
-    if (*(float *)(moby + 0x10) < 2.0f || *(float *)(moby + 0x10) > 1021.0f ||
-        *(float *)(moby + 0x14) < 2.0f || *(float *)(moby + 0x14) > 1021.0f ||
-        *(float *)(moby + 0x18) < 2.0f || *(float *)(moby + 0x18) > 1021.0f) {
-        qcopy(moby + 0x10, saved);
-        moby[0x20] = 3;
+    if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
+        moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
+        moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
+        qcopy(moby->position, saved);
+        moby->state = 3;
     }
-    if (*(int *)(ctx + 0x58) < 8)
+    if (ctx->unk_58 < 8)
         spark_spawn_orbit(moby, (char *)func_002A7820_1(8, 20));
     return hit;
 }
@@ -217,28 +249,28 @@ extern void spark_process_owned_records(char *a0);
    colour word, then runs the two slot-table passes and closes the block. */
 void spark_draw_projectile(Moby *moby)
 {
-    char *ctx;
+    SparkDrawVars *ctx;
 
     ctx = moby->pvars;
     VU1_addGSregister(0x47, 0x00053001);
 
     gfx_draw_billboard_quad(moby->position, 0x2C,
                   (func_002A7820_1(0x80, 0xC8) << 24) | 0x72FF, 1,
-                  func_002A7878_2(0.38500002f, 0.415f) * *(float *)(ctx + 0x4C),
+                  func_002A7878_2(0.38500002f, 0.415f) * ctx->unk_4C,
                   -0.01f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x2D,
                   (func_002A7820_1(4, 0x28) << 24) | 0x00DDB973, 1,
-                  *(float *)(ctx + 0x4C) * 1.225f, 0.0f, math_random_angle());
+                  ctx->unk_4C * 1.225f, 0.0f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x29,
                   (func_002A7820_1(4, 0x28) << 24) | 0x00DDB973, 1,
-                  *(float *)(ctx + 0x4C) * 0.6f, 0.0f, math_random_angle());
+                  ctx->unk_4C * 0.6f, 0.0f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x2A,
                   (func_002A7820_1(4, 0x2D) << 24) | 0x00DDB973, 1,
-                  func_002A7878_2(0.975f, 1.025f) * *(float *)(ctx + 0x4C),
+                  func_002A7878_2(0.975f, 1.025f) * ctx->unk_4C,
                   0.0f, math_random_angle());
     gfx_draw_billboard_quad(moby->position, 0x2A,
                   (func_002A7820_1(4, 0x2D) << 24) | 0x00DDB973, 1,
-                  func_002A7878_2(0.975f, 1.025f) * *(float *)(ctx + 0x4C),
+                  func_002A7878_2(0.975f, 1.025f) * ctx->unk_4C,
                   0.0f, math_random_angle());
     effect_draw_slot_sprites(moby);
     spark_process_owned_records(moby);
@@ -262,7 +294,7 @@ void spark_spawn_orbiting_record(Moby *self, char *target, int count)
     char *pool = (char *)g_spark_slot_records;
     char *position = self->position;
     char *target_position = target + 0x10;
-    char *data = self->pvars;
+    SparkSpawn2Vars *data = self->pvars;
     char *p;
     char *info;
     float v[4];
@@ -274,7 +306,7 @@ void spark_spawn_orbiting_record(Moby *self, char *target, int count)
             float max_scale, min_scale;
             float max_dist, min_dist;
             *(char **)(p + 0x8C) = self;
-            (*(int *)(data + 0x54))++;
+            (data->unk_54)++;
             qcopy(p + 0x20, position);
             min_angle = -3.14159274101257324219f;
             max_angle = 3.14159274101257324219f;
@@ -408,7 +440,7 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
     Slot *base = g_orbit_spark_records;
     Slot *slot;
     float *out;
-    char *ctx;
+    SparkMoveVars *ctx;
     int i;
     float r1;
     float r2;
@@ -420,7 +452,7 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
             continue;
         slot->owner_A0 = moby;
         out = (float *)((char *)slot + 0x40);
-        (*(int *)(ctx + 0x58))++;
+        (ctx->unk_58)++;
         slot->f_50 = func_002A7878_2(-3.14159274f, 3.14159274f);
         slot->f_54 = func_002A7878_2(-3.14159274f, 3.14159274f);
         slot->f_58 = func_002A7878_2(-3.14159274f, 3.14159274f);
@@ -445,7 +477,7 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
         slot->w_98 = linked_value;
         r1 = math_random_angle();
         r2 = math_random_angle();
-        func_002AF000_1(out, *(float *)(ctx + 0x4C), r1, r2);
+        func_002AF000_1(out, ctx->unk_4C, r1, r2);
         break;
     }
 }
@@ -757,12 +789,12 @@ void moby_apply_active_effect(ActiveEffectOwner *owner)
 /* On the first frame, clears the moby private data and moves it to state 1. */
 void moby_init_vars_once(Moby *moby)
 {
-    char *vars = moby->pvars;
+    MobyInit2Vars *vars = moby->pvars;
 
     if (moby->state == 0) {
-        *(int *)(vars + 0x8) = 0;
-        *(short *)(vars + 0xE) = 0;
-        *(int *)(vars + 0x0) = 0;
+        vars->unk_08 = 0;
+        vars->unk_0E = 0;
+        vars->unk_00 = 0;
         moby->state = 1;
     }
 }
@@ -816,20 +848,20 @@ void part_l00_spawn_spark_shower(char *unused, char *position)
 /* Returns 1 if the player can still use the weapon right now, otherwise 0. */
 int weapon_can_use_held(float value)
 {
-    char *hero;
+    Hero *hero;
 
     if (value <= 0.0f)
         goto fail;
-    hero = g_hero_state_shot_view;
-    if (*(short *)(*(int *)(hero + 8848) + 170) != 0)
+    hero = &g_hero;
+    if (*(short *)((int)hero->moby + 170) != 0)
         goto fail;
-    if (*(unsigned char *)(hero + 8884) != 0)
+    if (hero->vehicle_mode != HERO_AS_RATCHET)
         goto fail;
-    if (*(int *)(hero + 8852) == 49)
+    if (hero->state.current == HERO_STATE_RIDE)
         goto fail;
-    if (*(int *)(hero + 8860) == 20)
+    if (hero->state.control_mode == HERO_MODE_DYING)
         goto fail;
-    if (*(int *)(hero + 9420) > 0)
+    if (hero->health.hp > 0)
         goto ok;
 fail:
     return 0;

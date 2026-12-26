@@ -2,6 +2,18 @@
 
 #include "common.h"
 #include "structs/moby.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct LaunchedProjectileVars {
+    /* 0x00 */ u8 pad_00[0x60];
+    /* 0x60 */ f32 unk_60[4];
+    /* 0x70 */ void *unk_70;
+    /* 0x74 */ s32 unk_74;
+    /* 0x78 */ s32 segment;
+    /* 0x7C */ u16 unk_7C;
+    /* 0x7E */ s16 sound;
+} LaunchedProjectileVars;
+
 extern u8 g_sound_state[];
 extern u8 *g_moby_l01_table MACRO_ADDR;
 extern u8 *g_path_l01_table[];
@@ -15,34 +27,34 @@ extern void mat_combine_and_store(void *a0, void *a1, void *a2, void *a3);
 /* Moves a launched projectile along its path, plays its sounds and removes it at the end of the path (PAL: 50 Hz speed). */
 void launched_projectile_update_pal(Moby *moby)
 {
-    u8 *vars = moby->pvars;
-    u8 *owner_vars = *(u8 **)(*(u8 **)(vars + 0x70) + 0x68);
+    LaunchedProjectileVars *vars = moby->pvars;
+    u8 *owner_vars = *(u8 **)(((u8 *)vars->unk_70) + 0x68);
     u8 *path;
     u8 *sound_slot;
     f32 delta[4];
 
-    moby->scale = *(f32 *)(moby->pclass + 0x24) * g_l01_moby_scale_factor;
-    qcopy(vars + 0x60, moby->position);
-    path = g_path_l01_table[*(s32 *)(vars + 0x74)];
-    *(s32 *)(vars + 0x78) =
-        AdvancePointAlongPolyline(moby, path, moby->position, *(s32 *)(vars + 0x78), 1,
+    moby->scale = moby->pclass->scale * g_l01_moby_scale_factor;
+    qcopy(vars->unk_60, moby->position);
+    path = g_path_l01_table[vars->unk_74];
+    vars->segment =
+        AdvancePointAlongPolyline(moby, path, moby->position, vars->segment, 1,
                           *(f32 *)(owner_vars + 0x20) * 0.020000001f);
-    if (moby->position[2] < *(f32 *)(vars + 0x68)) {
-        if (!(*(u16 *)(vars + 0x7C) & 0x80)) {
+    if (moby->position[2] < vars->unk_60[2]) {
+        if (!(vars->unk_7C & 0x80)) {
             PlayMobySound(1, 0, moby);
-            *(u16 *)(vars + 0x7C) = *(u16 *)(vars + 0x7C) | 0x80;
+            vars->unk_7C = vars->unk_7C | 0x80;
         }
-        g_moby_l01_table[(*(s32 *)(*(u8 **)(*(u8 **)(vars + 0x70) + 0x68) + 0xC) << 8) + 0xBC] = 1;
+        g_moby_l01_table[(*(s32 *)(*(u8 **)(((u8 *)vars->unk_70) + 0x68) + 0xC) << 8) + 0xBC] = 1;
     }
-    sound_slot = g_sound_state + *(s16 *)(vars + 0x7E) * 0x70;
+    sound_slot = g_sound_state + vars->sound * 0x70;
     if (*(u8 **)(sound_slot + 0x88) != moby || sound_slot[0x74] == 0)
-        *(s16 *)(vars + 0x7E) = PlayMobySound(0, 4, moby);
-    if (*(s32 *)(vars + 0x78) == *(s32 *)path - 1) {
-        g_moby_l01_table[(*(s32 *)(*(u8 **)(*(u8 **)(vars + 0x70) + 0x68) + 0xC) << 8) + 0xBC] = 0;
+        vars->sound = PlayMobySound(0, 4, moby);
+    if (vars->segment == *(s32 *)path - 1) {
+        g_moby_l01_table[(*(s32 *)(*(u8 **)(((u8 *)vars->unk_70) + 0x68) + 0xC) << 8) + 0xBC] = 0;
         DeleteMoby(moby);
     } else {
-        FastVecSub(delta, moby->position, vars + 0x60);
-        mat_combine_and_store(vars + 0x20, delta, moby->rot, moby->rot);
-        qcopy(vars + 0x60, moby->position);
+        FastVecSub(delta, moby->position, vars->unk_60);
+        mat_combine_and_store((u8 *)vars + 0x20, delta, moby->rot, moby->rot);
+        qcopy(vars->unk_60, moby->position);
     }
 }

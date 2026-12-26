@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 
 /* func_PAL_L00_0042E68C, the PAL copy of func_L00_004291A0: the same C, with the duration scaled
  * for 50 Hz at both uses and object + 0x30 named early, so it takes its stack slot ahead of gcse's
@@ -123,6 +124,6 @@ void cam_path_motion_init_pal(u8 *object)
     qcopy(object + 0x10, transform + 1);
     qcopy(object + 0x20, transform + 2);
     if (data->eventGate == 0)
-        hero_l00_set_move_state(0x6f, 1);
+        hero_l00_set_move_state(HERO_STATE_STAND_STILL, 1);
     data->initialized = 1;
 }

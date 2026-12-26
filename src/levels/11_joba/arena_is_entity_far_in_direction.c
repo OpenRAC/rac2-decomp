@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/hero.h"
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } Vector;
 
 extern TI128 g_arena_reference_dir;
 
-extern f32 g_hero_position[];
 
 extern void FastVecSub(void *out, const void *in, const void *matrix);
 
@@ -27,14 +27,14 @@ s32 arena_is_entity_far_in_direction(u8 *moby) {
     reference_dir.f[2] = 0;
     vec_scale_to_length(&reference_dir, &reference_dir, 1.0f);
     result = 0;
-    FastVecSub(&unused_dir, moby + 0x10, g_hero_position);
+    FastVecSub(&unused_dir, moby + 0x10, (&g_hero.motion));
     unused_dir.f[2] = 0;
     vec_scale_to_length(&unused_dir, &unused_dir, 1.0f);
-    FastVecSub(&hero_dir, moby + 0x10, g_hero_position);
+    FastVecSub(&hero_dir, moby + 0x10, (&g_hero.motion));
     hero_dir.f[2] = 0;
     vec_scale_to_length(&hero_dir, &hero_dir, 1.0f);
     if (FastVecDot(&reference_dir,&hero_dir) > 0.81915f) {
-        if (vec_distance_xy(moby + 0x10, g_hero_position) > 30.0f) {
+        if (vec_distance_xy(moby + 0x10, (&g_hero.motion)) > 30.0f) {
             result = 1;
         }
     }

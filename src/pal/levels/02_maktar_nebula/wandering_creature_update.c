@@ -78,7 +78,7 @@ void wandering_l02_creature_update_pal(Moby *moby) {
         if (FastDiffRots(heading, orbit_angle) < g_wandering_creature_wave_angle_window ||
             FastDiffRots(heading, FastAddRotations(orbit_angle, 3.1415927f)) < g_wandering_creature_wave_angle_window) {
             if (moby->next_seq != 4) anim_start_blended_pal(moby, 4, 0, 8);
-        } else if ((moby->anim_flags & 2) && moby->next_seq != math_random_int_below(2)) {
+        } else if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != math_random_int_below(2)) {
             anim = math_random_int_below(2);
             anim_start_blended_pal(moby, anim, 0, 8);
         }

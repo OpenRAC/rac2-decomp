@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 
+/* The private data of the object, as far as this file uses it. */
+typedef struct TaboraPartSpawnVars {
+    /* 0x00 */ u8 pad_00[0x434];
+    /* 0x434 */ f32 unk_434;
+} TaboraPartSpawnVars;
+
 typedef unsigned int ti_word __attribute__((mode(TI)));
 
 
@@ -183,7 +189,7 @@ void part_spawn_sparks_around(Moby *object) {
     f32 point[4];
     f32 yOffset;
     f32 angle, radius, speedMax, speedMin;
-    void *state;
+    TaboraPartSpawnVars *state;
     int lifetime;
     int i;
 
@@ -201,7 +207,7 @@ void part_spawn_sparks_around(Moby *object) {
         point[2] = 0.0f;
         point[1] = yOffset;
         func_2F9DF0(point, point, object->position);
-        point[2] = *(f32 *)((char *)state + 0x434) + 0.025f;
+        point[2] = state->unk_434 + 0.025f;
         func_347A38(point, 0x38002028, 0x2020, speedMin, speedMax, lifetime);
     } while (i >= 0);
 }

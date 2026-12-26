@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } RopeVector;
@@ -30,7 +31,6 @@ typedef struct {
 
 extern float (*g_path_l03_entry_table[])[4];
 extern RopeVector g_random_vector_table[];
-extern float g_hero_position[];
 extern float FastAddRotations(float, float);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
@@ -64,7 +64,7 @@ void rope_update_strand_points(Moby *object)
                 qcopy_nc(&g_rope_strand_points[state->pool + row][column], &source[column + 1]);
             if (state->flags & 8) {
                 float distance, strength;
-                FastVecSub(&toward, g_hero_position, state->center);
+                FastVecSub(&toward, (&g_hero.motion), state->center);
                 distance = FastVecLength(&toward);
                 vec_scale_to_length(&toward, &toward, 1.1f);
                 if (!(distance > state->radius + 1.1f)) {

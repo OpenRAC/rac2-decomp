@@ -2,6 +2,16 @@
 
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SiberiusBeamVars {
+    /* 0x00 */ u8 pad_00[0x24];
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ f32 distance;
+} SiberiusBeamVars;
+
 extern void FastVecSub(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void moby_init_child_from_parent(void *, void *);
@@ -111,7 +121,6 @@ extern f32 g_aim_yaw_max_turn_speed __attribute__((sda));
 extern u8 *g_world_info __attribute__((nosda));
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
 extern u8 g_aim_yaw_init_flag;
-extern u8 g_hero_state[];
 extern u32 g_frame_l07_counter MACRO_ADDR;
 extern f32 fast_vec_dist(u8 *a, u8 *b);
 extern f32 g_bomb_scale __attribute__((sda));
@@ -122,7 +131,7 @@ extern u8 *g_hit_object_list[];
 void beam_update_pal(Moby *moby)
 {
     Moby *beam = moby;
-    u8 *vars = moby->pvars;
+    SiberiusBeamVars *vars = moby->pvars;
     u8 state = moby->state;
     f32 start[4];
     f32 end[4];
@@ -136,24 +145,24 @@ void beam_update_pal(Moby *moby)
             if ((u16)n == 1) {
                 break;
             }
-            ApproachValue((f32 *)(vars + 0x24), 1.0f, g_beam_fade_in_rate * (0.020000001f));
-            if (1.0f <= *(f32 *)(vars + 0x24)) {
+            ApproachValue(&vars->unk_24, 1.0f, g_beam_fade_in_rate * (0.020000001f));
+            if (1.0f <= vars->unk_24) {
                 moby_set_state(beam, 1, -1);
             }
         }
         break;
     case 1:
-        ApproachValue((f32 *)(vars + 0x24), 0.0f, g_beam_fade_out_rate * (0.020000001f));
-        if (*(f32 *)(vars + 0x24) <= 0.0f) {
+        ApproachValue(&vars->unk_24, 0.0f, g_beam_fade_out_rate * (0.020000001f));
+        if (vars->unk_24 <= 0.0f) {
             DeleteMoby(beam);
             return;
         }
         break;
     }
-    *(f32 *)(vars + 0x28) = FastAddRotations(*(f32 *)(vars + 0x28), g_beam_spin_rate * 0.0003490659f);
+    vars->unk_28 = FastAddRotations(vars->unk_28, g_beam_spin_rate * 0.0003490659f);
     gfx_add_draw_callback_first(DrawSegmentedBeam, beam);
-    if (0.333f < *(f32 *)(vars + 0x24)) {
+    if (0.333f < vars->unk_24) {
         beam_get_end_points(beam, start, end);
-        coll_cast_object_line((u32)beam->parent, start, end, 1, *(f32 *)(vars + 0x2C), 1.0f, 0, 1, 0);
+        coll_cast_object_line((u32)beam->parent, start, end, 1, vars->distance, 1.0f, 0, 1, 0);
     }
 }

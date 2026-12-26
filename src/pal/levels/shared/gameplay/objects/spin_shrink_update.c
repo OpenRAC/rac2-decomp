@@ -4,7 +4,18 @@
    ref_L22_003FC870_01 by 1.2. */
 #include "common.h"
 #include "structs/moby.h"
-extern u8 g_hero_state[];
+#include "structs/hero.h"
+
+/* The private data of the object, as far as this file uses it. */
+typedef struct SpinShrinkUpdateVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ u8 pad_20[0xA];
+    /* 0x2A */ s16 unk_2A;
+    /* 0x2C */ u8 pad_2C[0x18];
+    /* 0x44 */ f32 dist;
+} SpinShrinkUpdateVars;
+
 extern f32 fast_vec_dist(void *, void *);
 extern void gravity_get_up_direction(void *, void *, int);
 extern int flag_set_first_pending(void *);
@@ -35,7 +46,7 @@ extern void part_emit_spray_burst_pal(void *, void *, int, int);
 
 /* Updates a spinning-and-shrinking effect moby: spins and scales its matrix, sprays sparks, follows the hero or its target, and occasionally nudges itself out of walls (PAL: 50 Hz timings). */
 void spin_shrink_update_pal(Moby *obj) {
-    u8 *ctl = obj->pvars;
+    SpinShrinkUpdateVars *ctl = obj->pvars;
     f32 dist;
     int i;
     u8 *basis;
@@ -57,17 +68,17 @@ void spin_shrink_update_pal(Moby *obj) {
     } scratch __attribute__((aligned(16)));
     if (flag_set_first_pending(obj) && obj->state == 0x10) snd_start_in_slot(0x12, 0, 0);
     if (obj->in_view) {
-        dist = fast_vec_dist(g_hero_state + 0x80, obj->position);
-        *(f32 *)(ctl + 0x44) = dist;
+        dist = fast_vec_dist(g_hero.motion.pos, obj->position);
+        ctl->dist = dist;
     if (g_spin_shrink_far_distance <= dist) obj->alpha = 127;
-    } else *(f32 *)(ctl + 0x44) = 2000.0f;
+    } else ctl->dist = 2000.0f;
     if (obj->state == 0) {
         qzero_nc(rot);
         rot[2] = 0.022689285f;
         euler_rotation_basis(scratch.transform.mat, rot);
         multiply_matrix3x3(obj->rot_rows, obj->rot_rows, scratch.transform.mat);
-        gravity_get_up_direction(obj->position, ctl + 0x10, 0);
-        vec_negate_and_forward(obj->rot_rows, ctl + 0x10, 0);
+        gravity_get_up_direction(obj->position, ctl->unk_10, 0);
+        vec_negate_and_forward(obj->rot_rows, ctl->unk_10, 0);
     } else {
         qzero_nc(rot);
         rot[2] = ((37.0f - (f32)obj->state_time) * 22.0f + 155.0f) * 0.0003490659f;
@@ -109,24 +120,24 @@ void spin_shrink_update_pal(Moby *obj) {
             return;
         }
         if (obj->state == 0x10) {
-            qcopy(obj->position, g_hero_state + 0x80);
-            gravity_get_up_direction(obj->position, ctl + 0x10, 0);
-            vec_negate_and_forward(obj->rot_rows, ctl + 0x10, 0);
-            vec_scale_to_length(scratch.transform.start, ctl + 0x10, -((f32)obj->state_time * 0.027027028f) * 7.5f);
+            qcopy(obj->position, g_hero.motion.pos);
+            gravity_get_up_direction(obj->position, ctl->unk_10, 0);
+            vec_negate_and_forward(obj->rot_rows, ctl->unk_10, 0);
+            vec_scale_to_length(scratch.transform.start, ctl->unk_10, -((f32)obj->state_time * 0.027027028f) * 7.5f);
             FastVecAdd(obj->position, obj->position, scratch.transform.start);
         } else {
             qcopy(obj->position, g_spin_shrink_target_moby + 0x10);
-            gravity_get_up_direction(obj->position, ctl + 0x10, 0);
-            vec_negate_and_forward(obj->rot_rows, ctl + 0x10, 0);
-            vec_scale_to_length(scratch.transform.start, ctl + 0x10, -((f32)obj->state_time * 0.027027028f) * 7.5f);
+            gravity_get_up_direction(obj->position, ctl->unk_10, 0);
+            vec_negate_and_forward(obj->rot_rows, ctl->unk_10, 0);
+            vec_scale_to_length(scratch.transform.start, ctl->unk_10, -((f32)obj->state_time * 0.027027028f) * 7.5f);
             FastVecAdd(obj->position, obj->position, scratch.transform.start);
         }
     }
     if (obj->state_time < 65535) (obj->state_time)++;
     else obj->state_time = 0;
-    if (*(s16 *)(ctl + 0x2A) != 0 && (obj->state_time & 31) == 0) {
-        FastVecScale(rot, ctl + 0x10, 6.0f);
-        FastVecScale(scratch.collision.mat, ctl + 0x10, -3.0f);
+    if (ctl->unk_2A != 0 && (obj->state_time & 31) == 0) {
+        FastVecScale(rot, ctl->unk_10, 6.0f);
+        FastVecScale(scratch.collision.mat, ctl->unk_10, -3.0f);
         FastVecAdd(rot, rot, obj->position);
         FastVecAdd(scratch.collision.mat, scratch.collision.mat, obj->position);
         if (CollLine(scratch.collision.mat, rot, 0x12, 0, 0) == 0) {
@@ -136,12 +147,12 @@ void spin_shrink_update_pal(Moby *obj) {
                 math_random_int_below(2) ? g_spin_shrink_side_offset_positive : -g_spin_shrink_side_offset_negative);
             FastVecAdd(obj->position, obj->position, scratch.collision.move);
             arena_push_point_out(obj->position, 0.0f);
-            FastVecScale(scratch.collision.start, ctl + 0x10, 3.0f);
-            FastVecScale(scratch.collision.end, ctl + 0x10, -3.0f);
+            FastVecScale(scratch.collision.start, ctl->unk_10, 3.0f);
+            FastVecScale(scratch.collision.end, ctl->unk_10, -3.0f);
             FastVecAdd(scratch.collision.start, scratch.collision.start, obj->position);
             FastVecAdd(scratch.collision.end, scratch.collision.end, obj->position);
             if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj->position, ref_L22_003FC870_08);
-            *(s16 *)(ctl + 0x2A) = 0;
+            ctl->unk_2A = 0;
         }
     }
 }

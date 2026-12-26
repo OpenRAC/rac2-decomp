@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/chainblade_flight.h"
 
 extern float vec_distance_xy(char *, void *);
 
@@ -54,27 +55,27 @@ void chainblade_reset_trail(void) {
 
 /* Decides if the boss should land: only near the arena centre, after a long enough wait, with rising odds. */
 int chainblade_should_land(Moby *self) {
-    char *state = self->pvars;
+    ChainbladeFlightVars *state = self->pvars;
     short timer;
     int delta;
 
     if (vec_distance_xy(self->position, &g_chainblade_landing_point) > 18.0f) {
         return 0;
     }
-    timer = *(short *)(state + 0x32E);
+    timer = state->timer;
     if (timer < 0x1F4) {
         return 0;
     }
     if (timer < 0x385) {
-        delta = 0x384 - *(short *)(state + 0x32A);
+        delta = 0x384 - state->unk_32A;
         if (delta > 0) {
             if (math_random_int_below(delta) != 0) {
                 return 0;
             }
         }
     }
-    *(short *)(state + 0x32A) = 0;
-    *(short *)(state + 0x32E) = 0;
+    state->unk_32A = 0;
+    state->timer = 0;
     return 1;
 }
 

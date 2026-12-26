@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -19,15 +20,14 @@ extern int CollLine(void *, void *, int, void *, int);
 extern int game_is_id_in_list(int);
 extern void gravity_get_up_direction(void *, void *, int);
 
-struct SelectionState {
+typedef struct SelectionState {
     char pad[0x18];
     char *target;
-};
+} SelectionState;
 
 extern int g_ground_check_inhibit __attribute__((sda));
-extern short g_hero_busy_flag;
 extern int g_current_map_index __attribute__((sda));
-extern struct SelectionState g_collision_hit;
+extern SelectionState g_collision_hit;
 extern char *g_target_moby_list[];
 
 /* Walks the object list, rejects entries by type, range and the two angle limits around
@@ -66,7 +66,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
             goto next;
         if (*info <= 0.0f && !special)
             goto next;
-        if (!(node && node->pclass && *(short *)(node->pclass + 0x46) == 5) && !special)
+        if (!(node && node->pclass && node->pclass->type == MOBY_TYPE_CREATURE) && !special)
             goto next;
         if (exclude) {
             for (k = 0; exclude[k] && node != exclude[k]; k++)
@@ -81,7 +81,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 goto next;
         }
         *(TI128 *)pos = *(TI128 *)node->position;
-        if (g_ground_check_inhibit || g_hero_busy_flag) {
+        if (g_ground_check_inhibit || g_hero.magnet_mode) {
             FastVecScale(offset, node->rot_rows[2], info[4]);
             FastVecAdd(pos, pos, offset);
         } else {
@@ -154,17 +154,17 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
             if (!CollLine(origin, pos, 18, node, 0))
                 goto found;
             if (g_current_map_index == 11) {
-                char *target = g_collision_hit.target;
+                Moby *target = g_collision_hit.target;
                 if (!target)
                     goto next;
-                if (*(short *)(target + 0xAA) == MOBY_CLASS_TURRET)
+                if (target->oclass == MOBY_CLASS_TURRET)
                     goto found;
             }
             {
-                char *target = g_collision_hit.target;
+                Moby *target = g_collision_hit.target;
                 if (!target)
                     goto next;
-                if (!game_is_id_in_list(*(short *)(target + 0xAA)))
+                if (!game_is_id_in_list(target->oclass))
                     goto next;
             }
         found:

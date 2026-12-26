@@ -4,6 +4,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -32,7 +33,6 @@ typedef struct {
     ArcVector unknown30;
     ArcVector normal;
 } ArcCollision;
-extern ArcHero g_hero_state;
 extern int g_game_l00_mode MACRO_ADDR;
 extern ArcCollision g_collision_result;
 extern float g_camera_l00_position[];
@@ -57,24 +57,24 @@ int PredictMineImpact_pal(char *motion, char *object, int mode)
     ArcVector previous;
     ArcVector probe;
     int timer;
-    ArcHero *hero = &g_hero_state;
+    Hero *hero = &g_hero;
     int i;
     char *vars;
 
-    if (hero->state == 0x6F)
+    if (((ArcHero *)hero)->state == 0x6F)
         return 0;
     if (g_game_l00_mode != 0)
         return 0;
     qcopy(previous, object + 0x10);
     if (*(unsigned char *)(object + 0x20) == 1) {
-        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(hero->facingX, hero->facingY))) * 0.859039f;
-        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(hero->facingX, hero->facingY))) * 0.859039f;
+        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(((ArcHero *)hero)->facingX, ((ArcHero *)hero)->facingY))) * 0.859039f;
+        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(((ArcHero *)hero)->facingX, ((ArcHero *)hero)->facingY))) * 0.859039f;
         *(int *)&position[2] = 0;
-        FastVecAdd(position, position, hero->pos);
+        FastVecAdd(position, position, ((ArcHero *)hero)->pos);
         position[2] = position[2] + 0.49082f;
         qcopy(velocity, motion);
-        if (hero->ground != 0 && moby_get_private_value_2(hero->ground) != 0 && mode != 0) {
-            FastVecAdd(velocity, velocity, hero->displacement);
+        if (((ArcHero *)hero)->ground != 0 && moby_get_private_value_2(((ArcHero *)hero)->ground) != 0 && mode != 0) {
+            FastVecAdd(velocity, velocity, ((ArcHero *)hero)->displacement);
         }
         timer = 100;
     } else {
@@ -91,8 +91,8 @@ int PredictMineImpact_pal(char *motion, char *object, int mode)
         }
     }
     {
-        ArcHero *player = &g_hero_state;
-        Moby *moby = player->moby;
+        Hero *player = &g_hero;
+        Moby *moby = ((ArcHero *)player)->moby;
 
         *(ArcQuad *)probe = *(ArcQuad *)moby->position;
         probe[2] = position[2];

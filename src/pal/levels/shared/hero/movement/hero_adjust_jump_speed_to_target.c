@@ -60,7 +60,7 @@ int hero_adjust_jump_speed_to_target_pal(Moby *object, float lower, float target
     } else {
         object->anim_speed = 1.0f;
     }
-    if (object->anim_flags & 2) {
+    if (object->anim_flags & MOBY_ANIM_ENDED) {
         Quad *motion = (Quad *)(control + 0xa0);
         object->position[2] = *(float *)(control + 0x90);
         qzero(motion);

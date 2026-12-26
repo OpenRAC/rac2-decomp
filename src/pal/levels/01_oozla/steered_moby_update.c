@@ -9,8 +9,19 @@
 #include "common.h"
 #include "structs/moby.h"
 
-#define F(p,o) (*(float *)((u8 *)(p)+(o)))
-#define I(p,o) (*(int *)((u8 *)(p)+(o)))
+/* The private data of the object, as far as this file uses it. */
+typedef struct SteeredMobyUpdateVars {
+    /* 0x00 */ u8 pad_00[0x18];
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x24];
+    /* 0x40 */ s32 timer;
+    /* 0x44 */ f32 unk_44;
+    /* 0x48 */ u8 pad_48[0x4];
+    /* 0x4C */ f32 speed;
+    /* 0x50 */ u8 pad_50[0x4];
+    /* 0x54 */ f32 unk_54;
+} SteeredMobyUpdateVars;
+
 typedef int OozlaQuad __attribute__((mode(TI)));
 extern float g_hover_turn_rate_scale __attribute__((sda));
 extern float g_hover_collision_radius __attribute__((sda));
@@ -76,7 +87,7 @@ void steered_moby_update_pal(Moby *moby)
     float previous[4], velocity[4], position[4];
     float horizontal, vertical;
     float maximum, speed, progress, sign, angle, half;
-    u8 *state = moby->pvars;
+    SteeredMobyUpdateVars *state = moby->pvars;
     int collision, count;
     /* Arguments named for the callees' parameters. They are set before the switch and read
        in its cases, so gcse folds them; they bring the RTL count to the 536 insns (269 hash
@@ -93,7 +104,7 @@ void steered_moby_update_pal(Moby *moby)
     qcopy(previous, moby->position);
     switch (moby->state) {
     case 0:
-        F(state,0x44) = F(state,0x18);
+        state->unk_44 = state->unk_18;
         moby->state = 1;
         if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,10);
         break;
@@ -107,19 +118,19 @@ void steered_moby_update_pal(Moby *moby)
                 float start[4], angles[4], finish[4], shift[4], offset[4], hit[4], normal[4], force[4], adjustment[4], edge[4];
 
                 hero_get_clamped_stick_tilt(&horizontal,&vertical);
-                F(state,0x18) = F(state,0x44) = FastAddRotations(F(state,0x44),g_hover_turn_rate_scale*(horizontal*0.0003490659f));
+                state->unk_18 = state->unk_44 = FastAddRotations(state->unk_44,g_hover_turn_rate_scale*(horizontal*0.0003490659f));
                 maximum = ((OozlaMaterial *)((u32)g_action_table + g_item_slot_to_record[0x20]*sizeof(OozlaMaterial)))->speed*0.020000001f;
-                F(state,0x4C) += (((vertical*maximum-F(state,0x4C))) * 1.2f)*g_hover_vertical_smoothing;
-                speed = F(state,0x4C)/maximum;
-                F(moby,0x48) = speed+speed+horizontal;
-                vec_scale_to_length(velocity,g_debris_velocity_vector,F(state,0x4C));
+                state->speed += (((vertical*maximum-state->speed)) * 1.2f)*g_hover_vertical_smoothing;
+                speed = state->speed/maximum;
+                moby->anim_speed = speed+speed+horizontal;
+                vec_scale_to_length(velocity,g_debris_velocity_vector,state->speed);
                 matrix_mul_vec3(velocity,velocity,moby->rot_rows);
-                velocity[2] += F(state,0x54);
+                velocity[2] += state->unk_54;
                 FastVecAdd(position,moby->position,velocity);
                 qcopy(moby->position, position);
                 moby_move_with_collision(moby);
-                if (F(state,0x4C) < 0.0f) F(state,0x4C) = -FastVecLength(velocity);
-                else F(state,0x4C) = FastVecLength(velocity);
+                if (state->speed < 0.0f) state->speed = -FastVecLength(velocity);
+                else state->speed = FastVecLength(velocity);
                 gfx_draw_vehicle_beam(moby,state);
                 *(OozlaQuad *)angles = 0;
                 angles[2] = g_hover_turn_rate_scale*(horizontal*0.0003490659f);
@@ -174,7 +185,7 @@ void steered_moby_update_pal(Moby *moby)
                             g_hover_max_step_speed*0.020000001f < FastVecLength(edge)
                             ? g_hover_max_step_speed*0.020000001f : FastVecLength(edge));
                         FastVecAdd(moby->position,moby->position,edge);
-                        F(state,0x54) = 0.0f;
+                        state->unk_54 = 0.0f;
                     }
                 } else {
                     qcopy(moby->position, previous);
@@ -192,7 +203,7 @@ void steered_moby_update_pal(Moby *moby)
             matrix_from_basis_rows(inverse,moby->rot_rows);
             FastVecSub(displacement,moby->position,previous);
             transform_vector(displacement,displacement,inverse);
-            func_L00_002EE4D8(displacement,displacement,math_fabs(F(state,0x4C)));
+            func_L00_002EE4D8(displacement,displacement,math_fabs(state->speed));
             matrix_mul_vec3(displacement,displacement,moby->rot_rows);
             FastVecAdd(moby->position,previous,displacement);
             if (((OozlaInput *)g_pad_state)->flags & detonate) {
@@ -200,20 +211,20 @@ void steered_moby_update_pal(Moby *moby)
                 count = coll_process_hit(moby->position,sphere_flags,moby,sphere_hit,g_hover_collision_radius);
                 *(OozlaQuad *)center = *(OozlaQuad *)moby->position;
                 moby_queue_knockback_for_nodes(moby,center,g_contact_moby_list,count,spared,0x830000,3,2,((OozlaMaterial *)((u32)g_action_table + g_item_slot_to_record[0x20]*sizeof(OozlaMaterial)))->material,1.0f,1.0f);
-                I(state,0x40) = (((int)(g_hover_state_flags) * 5 + 2) / 6);
-                I(moby,0x98) = 0;
-                moby->flags = (moby->flags | 0x41)&0xEFFF;
+                state->timer = (((int)(g_hover_state_flags) * 5 + 2) / 6);
+                moby->collision = 0;
+                moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
                 g_hero_misc_flag = 0;
                 moby->state = 2;
             }
         }
-        if (F(moby,0x10)<2.0f || F(moby,0x10)>1021.0f || F(moby,0x14)<2.0f || F(moby,0x14)>1021.0f || F(moby,0x18)<2.0f || F(moby,0x18)>1021.0f) {
+        if (moby->position[0]<2.0f || moby->position[0]>1021.0f || moby->position[1]<2.0f || moby->position[1]>1021.0f || moby->position[2]<2.0f || moby->position[2]>1021.0f) {
             DeleteMoby(moby);
             return;
         }
         break;
     case 2:
-        if (fast_dec_word_timer(state+0x40)) {
+        if (fast_dec_word_timer(&state->timer)) {
             cam_set_mode_state(0);
             SetHeroMoveState_pal(0,1);
             DeleteMoby(moby);

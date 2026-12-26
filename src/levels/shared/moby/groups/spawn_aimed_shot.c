@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
 
 typedef int Quad128 __attribute__((mode(TI)));
 
@@ -46,8 +47,6 @@ typedef struct {
 
 extern ShotKind g_weapon_l00_table[];
 extern char g_projectile_weapon_info[];
-extern Quad128 g_hero_position __attribute__((nosda));
-extern char g_hero_state[];
 extern float g_shot_l00_speed_scale __attribute__((sda));
 extern float g_shot_trail_scroll_offset __attribute__((sda));
 extern unsigned int g_shot_trail_slot_index __attribute__((sda));
@@ -57,7 +56,8 @@ char *SpawnAimedShot(Quad128 *origin, Moby *owner, char *target)
 {
     Quad128 normal, position;
     Moby *object;
-    char *collision, *hero;
+    char *collision;
+    Hero *hero;
     ShotState *state;
     float speed;
     int count, ownerIndex, ownerKind;
@@ -65,15 +65,15 @@ char *SpawnAimedShot(Quad128 *origin, Moby *owner, char *target)
     object = CreateMoby(0xC89 /* moby class 3209 */);
     if (object) {
         ((unsigned char *)object)[0x30] = 255;
-        object->flags = 0x100;
+        object->flags = MOBY_OWN_MATRIX;
         object->draw_dist = 255;
         object->in_view = 1;
         object->parent = owner;
         object->state = 0;
         state = object->pvars;
         speed = (g_weapon_l00_table + ((unsigned char *)g_projectile_weapon_info)[0x16])->speed * 0.016666668f;
-        hero = g_hero_state;
-        if (*(short *)(hero + 0x24EC) == 1) {
+        hero = &g_hero;
+        if (hero->item_near_wall == 1) {
             vec_scale_to_length(state->velocity, owner->rot_rows[1], -speed);
             *(Quad128 *)object->position = *origin;
         } else {
@@ -89,10 +89,10 @@ char *SpawnAimedShot(Quad128 *origin, Moby *owner, char *target)
                 }
                 FastVecSub(state->velocity, &position, origin);
                 vec_scale_to_length(state->velocity, state->velocity, speed);
-            } else if (*(int *)(hero + 0x1500)) {
+            } else if (hero->item_mode) {
                 math_compute_aim_direction(state->velocity, origin, speed, 30.0f, 0.3490658998f);
             } else {
-                vec_scale_to_length(state->velocity, hero + 0x760, speed);
+                vec_scale_to_length(state->velocity, hero->facing, speed);
             }
             *(Quad128 *)object->position = *origin;
         }
@@ -100,7 +100,7 @@ char *SpawnAimedShot(Quad128 *origin, Moby *owner, char *target)
         count = FloatToInt(30.0f / speed) + 1;
         state->count = count;
         state->step = 1.0f / IntToFloat(count);
-        object->scale = *(float *)(object->pclass + 0x24) * g_shot_l00_speed_scale;
+        object->scale = object->pclass->scale * g_shot_l00_speed_scale;
         object->state = 0;
         state->target = target;
         if (target) {
@@ -126,7 +126,7 @@ char *SpawnAimedShot(Quad128 *origin, Moby *owner, char *target)
         if ((int)g_shot_trail_slot_index > 15)
             g_shot_trail_slot_index = 0;
         position = *(Quad128 *)object->position;
-        *(Quad128 *)object->position = g_hero_position;
+        *(Quad128 *)object->position = *(Quad128 *)&g_hero.motion;
         state->handle = part_alloc_effect_slot(object, 1.0f, 1.0f, 1.0f, 0);
         *(Quad128 *)object->position = position;
         ref_L00_0041EB38_00(shot_update_and_draw_trail, object);

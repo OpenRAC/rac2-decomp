@@ -25,7 +25,7 @@ void triggered_flash_update_pal(Moby *moby) {
             ref_L01_00412E00_00 = g_oozla_intro_timer - 1;
             moby_set_state(moby, 2, -1);
         }
-        moby->hit_slot = 0xFF;
+        moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
         part_explode_object_into_pieces_pal(moby, &g_fade_in_param_a, &g_fade_in_param_b, &g_fade_in_param_c, 0xFFFF, 0, -1, 0,

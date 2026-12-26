@@ -3,6 +3,8 @@
  * the resident blocks are qcopy(); the block at 0x1BAF80 is read through one local base,
  * as retail holds it in $a3. */
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/moby_blocks.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vec4Q;
@@ -14,7 +16,7 @@ extern char g_collision_hit[];
 extern char g_coll_hit_point[];
 
 /* Pushes the object out of a wall or floor it has moved into and returns 1 if it had to move it. */
-int coll_resolve_wall_floor(char *moby, char *controller)
+int coll_resolve_wall_floor(char *moby, MoveController *controller)
 {
     Vec4Q center;
     Vec4Q center_offset;
@@ -25,16 +27,16 @@ int coll_resolve_wall_floor(char *moby, char *controller)
     char *dst;
 
     offset.q = zero;
-    offset.f[2] = *(float *)(controller + 4) + *(float *)controller;
+    offset.f[2] = controller->clearance + *(float *)controller;
     center_offset.q = offset.q;
     FastVecAdd(&center, moby + 0x10, &center_offset);
-    coll_flags = (*(unsigned int *)(controller + 0x38) & 2) ? 6 : 4;
+    coll_flags = (controller->flags & 2) ? 6 : 4;
     hit = coll_test_point(&center, coll_flags, moby, *(float *)controller);
     if (hit != 0) {
         char *result = g_collision_hit;
 
-        dst = controller + 0x60;
-        *(int *)(controller + 0x84) = *(int *)(result + 0x18);
+        dst = controller->wall_point;
+        *(int *)&controller->wall_moby = *(int *)(result + 0x18);
         qcopy(dst, result + 0x20);
         if (*(int *)(result + 0x18) != 0 && *(int *)(result + 0x1C) < 0) {
             if (*(float *)(result + 0x38) > center.f[2])

@@ -1,21 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/hero.h"
 #define FIELD(p, type, offset) (*(type *)((char *)(p) + (offset)))
-typedef struct {
-    char pad0000[0x1230];
-    int input;
-    char pad1234[0x1060];
-    int state;
-    char pad2298[0x24];
-    unsigned char flag;
-    char pad22BD[0x277];
-    int timer;
-} HeroInputState;
 typedef struct {
     float v[4];
 } InputVector __attribute__((aligned(16)));
-extern HeroInputState g_hero_state;
 extern int g_pad_held_flags;
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
@@ -40,17 +30,17 @@ void megaturret_glove_update_pal(char *owner)
 
     moby_transform_joint_to_world(owner, 0, &origin);
     targetVector = &target;
-    radius = g_hero_state.state == 29 ? 11.0f : 4.5f;
+    radius = g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
     CalculateAimedLaunchVelocity(targetVector, &origin, 0, 0, 1.5f, radius, 0.3f, 0.0044f);
     allowed = 1;
     FIELD(context, int, 0x24) = coll_trace_projectile_to_impact_pal(&origin, targetVector, context,
         context + 0x10, owner, 0, 0, 0.0044f);
 
-    if (g_hero_state.state == 29) {
-        if (!fast_dec_word_timer(&g_hero_state.timer))
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown))
             allowed = 0;
     } else {
-        g_hero_state.timer = 33;
+        g_hero.weapon_cooldown = 33;
     }
 
     switch (FIELD(owner, unsigned char, 0x20)) {
@@ -59,7 +49,7 @@ void megaturret_glove_update_pal(char *owner)
         FIELD(context, int, 0x24) = 0;
         /* Fall through. */
     case 1:
-        if ((g_pad_held_flags & g_hero_state.input) && !g_hero_state.flag && allowed) {
+        if ((g_pad_held_flags & g_hero.items[0].button_mask) && !g_hero.item_use_locked && allowed) {
             if (weapon_spend_ammo(-1, 1)) {
                 start_equipped_item_animation_pal();
                 FIELD(owner, unsigned char, 0x20) = 2;

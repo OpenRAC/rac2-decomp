@@ -95,7 +95,7 @@ void three_part_turret_update_parts(Moby *moby)
         }
         vars->voice = -1;
     }
-    gfx_update_color_fade(moby, vars->color_fade);
+    gfx_update_color_fade(moby, &vars->color_fade);
     FastDecTimer(&vars->timer);
     FastDecTimer(&vars->timer_2);
     /* 0x96: how long it has been in its state; it stops at the largest value. */

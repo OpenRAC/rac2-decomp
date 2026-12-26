@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/chainblade.h"
 
 extern int g_chainblade_story_active __attribute__((sda));
 extern int g_boss_damage_totals[];
@@ -17,34 +18,34 @@ extern int weapon_select_aim_target(char *, int, int, int, float, float);
 
 /* Sets up the Chainblade's starting values on its first frame, then handles the hits it takes and the hurt animations. */
 void chainblade_handle_hits(Moby *self) {
-    char *state = self->pvars;
+    ChainbladeVars *state = self->pvars;
     char *damage;
 
     if (self->state == 0) {
         g_chainblade_story_active = 1;
-        *(unsigned char *)(state + 0x48) = FloatToInt(15.0f);
-        *(unsigned char *)(state + 0x4A) = FloatToInt(24.0f);
-        *(unsigned char *)(state + 0xD7) = 1;
-        *(unsigned char *)(state + 0x29) = 1;
-        *(unsigned char *)(state + 0x1F9) = 1;
-        *(short *)(state + 0x32E) = 0;
-        *(int *)(state + 0x310) = 0;
-        *(short *)(state + 0x318) = 0;
-        *(short *)(state + 0x31A) = 0;
-        *(int *)(state + 0x300) = 0;
-        *(float *)(state + 0x8C) = 0.004166667f;
-        *(float *)(state + 0x94) = 5.0f;
-        *(float *)(state + 0x9C) = 0.15f;
-        *(float *)(state + 0xBC) = 0.25f;
-        *(float *)(state + 0xB8) = 0.1f;
-        *(unsigned char *)(state + 0x28) = 3;
-        *(float *)(state + 0x110) = *(float *)(state + 0x90) = 3.0f;
-        *(float *)(state + 0x114) = 2.0f;
-        *(float *)(state + 0x11C) = *(float *)(state + 0x118) = *(float *)(state + 0x1E4) = 0.5f;
-        *(float *)(state + 0x120) = 1.1344641f;
-        *(float *)(state + 0x140) = 0.52359885f;
-        *(float *)(state + 0x144) = 0.01f;
-        *(float *)(state + 0x13C) = 0.0055555557f;
+        state->unk_48 = FloatToInt(15.0f);
+        state->unk_4A = FloatToInt(24.0f);
+        state->unk_D7 = 1;
+        state->unk_29 = 1;
+        state->unk_1F9 = 1;
+        state->unk_32E = 0;
+        *(int *)&state->boss = 0;
+        state->unk_318 = 0;
+        state->unk_31A = 0;
+        *(int *)&state->child = 0;
+        state->unk_8C = 0.004166667f;
+        state->unk_94 = 5.0f;
+        state->unk_9C = 0.15f;
+        state->unk_BC = 0.25f;
+        state->unk_B8 = 0.1f;
+        state->unk_28 = 3;
+        state->unk_110 = state->unk_90 = 3.0f;
+        state->unk_114 = 2.0f;
+        state->unk_11C = state->unk_118 = state->unk_1E4 = 0.5f;
+        state->unk_120 = 1.1344641f;
+        state->unk_140 = 0.52359885f;
+        state->unk_144 = 0.01f;
+        state->unk_13C = 0.0055555557f;
         chainblade_reset_to_idle(self);
     }
     if (self->in_view) {
@@ -53,48 +54,48 @@ void chainblade_handle_hits(Moby *self) {
             self->shadow_range = 0x38;
         }
     }
-    if (*(short *)(state + 0x330) == 0) {
+    if (state->hit_cooldown == 0) {
         damage = moby_get_hit(self, 0x10000, 0);
         if (damage) {
             if (self->state < 5 ||
-                (self->state == 10 && *(short *)(state + 0x324) < 5))
+                (self->state == 10 && state->unk_324 < 5))
                 *(int *)(damage + 0x2C) = 0;
             {
-                char *source = *(char **)(damage + 0x20);
+                Moby *source = *(char **)(damage + 0x20);
                 if (source) {
-                    if (*(short *)(source + 0xAA) == 0xC89 /* moby class 3209 */ || *(short *)(source + 0xAA) == 0xBFE /* moby class 3070 */)
+                    if (source->oclass == 0xC89 /* moby class 3209 */ || source->oclass == 0xBFE /* moby class 3070 */)
                         *(float *)(damage + 0x2C) *= 0.3f;
                 }
             }
-            g_boss_damage_totals[*(unsigned char *)(state + 0x37)] += (int)(*(float *)(damage + 0x2C) * 32.0f);
+            g_boss_damage_totals[state->unk_37] += (int)(*(float *)(damage + 0x2C) * 32.0f);
         }
-        if (moby_apply_damage_to_object(self, state + 0x60, 0)) {
+        if (moby_apply_damage_to_object(self, &state->unk_60, 0)) {
             if (self->collision == 0)
-                self->collision = *(int *)(self->pclass + 0x10);
+                self->collision = self->pclass->collision;
             {
-                char *source = *(char **)(state + 0x38);
-                if (source && *(short *)(source + 0xAA) != 0x47 /* moby class 71 */ && *(short *)(source + 0xAA) != 0)
+                Moby *source = state->unk_38;
+                if (source && source->oclass != 0x47 /* moby class 71 */ && source->oclass != 0)
                     g_chainblade_story_active = 0;
             }
             if (self->behavior == 4) {
                 if (self->next_seq != 16)
                     anim_start_blended(self, 16, 0, 3);
             }
-            if (self->behavior == 3 && *(float *)(state + 0x20) <= 0.0f) {
+            if (self->behavior == 3 && state->unk_20 <= 0.0f) {
                 if (self->next_seq != 4)
                     anim_start_blended(self, 4, 0, 3);
             }
         }
-        if (self->state != 0 && *(unsigned char *)(state + 0x2E) == 2) {
-            char *source = *(char **)(state + 0x310);
-            if (source && *(unsigned char *)(source + 0x20) != 0xFE &&
-                *(unsigned char *)(source + 0x20) != 0xFD && *(unsigned char *)(source + 0x20) >= 3) {
+        if (self->state != 0 && state->unk_2E == 2) {
+            Moby *source = state->boss;
+            if (source && source->state != MOBY_FREE &&
+                source->state != MOBY_DELETED && source->state >= 3) {
                 brawler_advance_damage_stage(source);
-                arena_set_current_boss(self->parent, *(void **)(state + 0x310));
+                arena_set_current_boss(self->parent, state->boss);
             }
             chainblade_reset_to_idle(self);
         }
     }
-    *(short *)(state + 0x322) = weapon_select_aim_target(self, *(int *)(state + 0x314), 0, 0, 100.0f, 100.0f);
-    *(int *)(state + 0x30C) = *(int *)(state + 0x210);
+    state->unk_322 = weapon_select_aim_target(self, state->unk_314, 0, 0, 100.0f, 100.0f);
+    *(int *)&state->unk_30C = state->unk_210;
 }

@@ -120,8 +120,8 @@ void moby_explode_and_hurt_nearby_pal(char *object)
         k = count;
         do {
             Moby *moby = *list;
-            if (*(short *)(moby->pclass + 0x46) == 5
-                || (moby->flags & 0x4000)) {
+            if (moby->pclass->type == MOBY_TYPE_CREATURE
+                || (moby->flags & MOBY_TAKES_HITS)) {
                 float radius;
                 FastVecSub(direction, moby->position, object + 0x10);
                 vec_scale_to_length(direction, direction, 1.0f);

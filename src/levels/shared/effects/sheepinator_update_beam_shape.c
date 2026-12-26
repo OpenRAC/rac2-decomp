@@ -5,6 +5,8 @@
  * the call that follows reads the copied vector itself. */
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/sheepinator.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float dot[4]; } Vec;
@@ -12,13 +14,10 @@ typedef struct {
     unsigned char b0, b1, b2, b3;
 } Particle;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; Vec normal; char rest[0x30]; } Collision;
-typedef struct { unsigned char pad[0x2290]; char *object; } PlayerView;
 typedef struct { int c[5]; } Colors;
 
 extern Colors g_sheepinator_beam_colors NOT_SDA;
 
-extern PlayerView g_hero_state;
-extern char g_hero_state_block[];
 extern Collision g_collision_result;
 extern float g_default_vector;
 extern unsigned char *g_lightning_particle_bytes[];
@@ -96,7 +95,7 @@ void sheepinator_update_beam_shape(Moby *object)
     float sag[4], segment[4], ring_offset[4], beam_end[4], temp[4];
     char *disabled[128];
     float edge[4], side[4];
-    char *obj;
+    SheepinatorVars *obj;
     char *target_info = 0;
     float beam_length, progress = 0.0f, pull, radius, angle, dot, len = 0.0f, scale;
     int disabled_count, tries, j = 0, k = 0, kk = 0, disabled_index = 0, sign = 0, seg = 0;
@@ -108,20 +107,20 @@ void sheepinator_update_beam_shape(Moby *object)
     sheepinator_reset_beam(object);
     g_sheepinator_spin_angle = math_wrap_angle_to_pi(g_sheepinator_spin_angle + g_sheepinator_beam_twist_rate);
     FastVecScale(sag, object->rot_rows[1], -g_sheepinator_segment_length);
-    if (*(char **)(obj + 0x10) != 0 && (target_info = moby_get_private_value_0(*(char **)(obj + 0x10))) != 0) {
-        FastVecScale(temp, *(char **)(obj + 0x10) + 0xE0, *(float *)(target_info + 0x10));
-        FastVecAdd(beam_end, *(char **)(obj + 0x10) + 0x10, temp);
+    if (obj->owner != 0 && (target_info = moby_get_private_value_0(obj->owner)) != 0) {
+        FastVecScale(temp, ((char *)obj->owner) + 0xE0, *(float *)(target_info + 0x10));
+        FastVecAdd(beam_end, ((char *)obj->owner) + 0x10, temp);
     } else {
-        float x = *(float *)(obj + 0x48), y = *(float *)(obj + 0x4C);
+        float x = obj->unk_48, y = obj->unk_4C;
         vec_build_spherical_offset(beam_end, g_sheepinator_beam_range, x, y);
         FastVecAdd(beam_end, beam_end, obj);
     }
     disabled_count = 0;
     beam_length = g_sheepinator_beam_range;
     tries = 0;
-    if (*(char **)(obj + 0x10) == 0) {
+    if (obj->owner == 0) {
         qcopy(temp, obj);
-        while (CollLine(temp, beam_end, 0x14, g_hero_state.object, 0)) {
+        while (CollLine(temp, beam_end, 0x14, g_hero.moby, 0)) {
             Collision *col;
             char *hit;
             if (++tries >= 7) break;
@@ -137,8 +136,8 @@ void sheepinator_update_beam_shape(Moby *object)
             {
                 float sample[4];
                 FastVecSub(edge, obj, &g_collision_result.point);
-                dot = FastVecDot(g_hero_state.object + 0xE0, edge);
-                FastVecScale(side, g_hero_state.object + 0xE0, dot);
+                dot = FastVecDot(g_hero.moby->rot_rows[2], edge);
+                FastVecScale(side, g_hero.moby->rot_rows[2], dot);
                 FastVecSub(sample, edge, side);
                 beam_length = FastVecLength(sample);
             }
@@ -148,9 +147,9 @@ void sheepinator_update_beam_shape(Moby *object)
             *(int *)(disabled[disabled_index] + 0x98) = *(int *)(*(char **)(disabled[disabled_index] + 0x24) + 0x10);
         }
     } else {
-        FastVecSub(temp, obj, *(char **)(obj + 0x10) + 0x10);
-        dot = FastVecDot(g_hero_state.object + 0xE0, temp);
-        FastVecScale(edge, g_hero_state.object + 0xE0, dot);
+        FastVecSub(temp, obj, ((char *)obj->owner) + 0x10);
+        dot = FastVecDot(g_hero.moby->rot_rows[2], temp);
+        FastVecScale(edge, g_hero.moby->rot_rows[2], dot);
         FastVecSub(side, temp, edge);
         beam_length = FastVecLength(side);
     }
@@ -165,8 +164,8 @@ void sheepinator_update_beam_shape(Moby *object)
         FastVecSub(segment, &g_sheepinator_beam_points[i], &g_sheepinator_beam_points[i - 1]);
         progress = IntToFloat(i) * g_sheepinator_beam_step_scale;
         pull = progress * -0.49999997f + 0.9f;
-        if (g_sheepinator_beam_min_segments < i && *(char **)(obj + 0x10) != 0) {
-            FastVecSub(temp, *(char **)(obj + 0x10) + 0x10, &g_sheepinator_beam_points[i]);
+        if (g_sheepinator_beam_min_segments < i && obj->owner != 0) {
+            FastVecSub(temp, ((char *)obj->owner) + 0x10, &g_sheepinator_beam_points[i]);
             vec_scale_to_length(temp, temp, g_sheepinator_segment_length);
             lerp_vector(sag, sag, temp, 0.2f);
         }
@@ -179,7 +178,7 @@ void sheepinator_update_beam_shape(Moby *object)
             FastVecAdd(&g_sheepinator_beam_points[i], &g_sheepinator_beam_points[i - 1], temp);
         }
         FastVecSub(edge, &g_sheepinator_beam_points[i], &g_sheepinator_beam_points[i - 1]);
-        FastVecCross(side, edge, g_hero_state_block);
+        FastVecCross(side, edge, g_hero.gravity_dir);
         vec_scale_to_length(side, side, g_sheepinator_beam_side_start + (g_sheepinator_beam_side_end - g_sheepinator_beam_side_start) * progress);
         {
         float sample[4];
@@ -235,14 +234,14 @@ void sheepinator_update_beam_shape(Moby *object)
         color = colors.c[math_random_int_below(5)];
         side_jitter = math_random_signed_float_range(0.0f, g_sheepinator_beam_jitter);
         up_jitter = math_random_signed_float_range(0.0f, g_sheepinator_beam_jitter);
-        math_apply_axis_rotation_to_quat(up, edge, g_hero_state_block, up_jitter);
-        FastVecCross(side, edge, g_hero_state_block);
+        math_apply_axis_rotation_to_quat(up, edge, g_hero.gravity_dir, up_jitter);
+        FastVecCross(side, edge, g_hero.gravity_dir);
         math_apply_axis_rotation_to_quat(up, up, side, side_jitter);
         count = FloatToInt(beam_length * 1.2f / g_sheepinator_beam_segment_length);
-        if (*(char **)(obj + 0x10) != 0) count *= 3;
-        particle = part_spawn_owned_particle(scale * 0.1f, scale, temp, count, color, 0, sign, up, *(int *)(obj + 0x10));
+        if (obj->owner != 0) count *= 3;
+        particle = part_spawn_owned_particle(scale * 0.1f, scale, temp, count, color, 0, sign, up, (int)obj->owner);
         if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
-        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, temp, count, 0x7F7F7F7F, 1, -sign, up, *(int *)(obj + 0x10));
+        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, temp, count, 0x7F7F7F7F, 1, -sign, up, (int)obj->owner);
         if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
         }
     }

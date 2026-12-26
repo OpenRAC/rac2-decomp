@@ -1,8 +1,7 @@
 #include "common.h"
+#include "structs/hero.h"
 
 typedef int Quad __attribute__((mode(TI)));
-typedef struct { char pad00[0xb0]; float origin[4]; char padc0[0x21d0]; int mask; } CollisionState;
-extern CollisionState g_hero_state;
 extern Quad g_collision_position[2];
 extern int g_hero_locked_flag[] __attribute__((sda));
 extern int coll_test_point(void *,int,float,void *);
@@ -22,13 +21,13 @@ void coll_object_with_walls(CollisionObject *object)
     char *data=object->data;
     void *position=&object->position;
     int collided;
-    collided = coll_test_point(position,0,0.25f,(void *)g_hero_state.mask);
+    collided = coll_test_point(position,0,0.25f,(void *)(int)g_hero.moby);
     if (collided) {
         qcopy(position,g_collision_position);
         if(g_hero_locked_flag[0]) {
             float dot;
             char *vector=data+0x30;
-            FastVecSub(normal,g_hero_state.origin,position);
+            FastVecSub(normal,g_hero.motion.gravity_point,position);
             vec_scale_to_length(normal,normal,1.0f);
             dot=FastVecDot(normal,(float *)vector);
             FastVecScale(projection,normal,dot);

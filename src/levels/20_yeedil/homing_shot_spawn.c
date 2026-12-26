@@ -36,7 +36,7 @@ char *homing_l20_shot_spawn(char *template, char *position, char *direction, cha
         pos = shot->position;
         qcopy(pos, position);
         shot->scale =
-            *(float *)((u32)shot->pclass + 0x24) * g_homing_shot_speed_scale;
+            *(float *)((u32)((u8 *)shot->pclass) + 0x24) * g_homing_shot_speed_scale;
         state = shot->pvars;
         qcopy(state, direction);
         *(float *)(state + 0x20) = power;

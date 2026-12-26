@@ -99,7 +99,7 @@ void spark_trail_shot_update(Moby *object)
         if (flag_set_first_pending(object)) {
             snd_play_from_class_bank(4, 0, object, 0xE5F);
             object->collision = 0;
-            object->flags = (object->flags | 0x41) & 0xEFFF;
+            object->flags = (object->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             object->position[2] += 0.333f;
             trail->growth = 0.1f;
             trail->strength = 1.0f;

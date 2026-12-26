@@ -24,9 +24,9 @@ void rotor_update_pal(char *object)
 
     switch (moby->state) {
     case 0:
-        moby->scale = *(f32 *)((s32)moby->pclass + 0x24) * vars->scale;
+        moby->scale = *(f32 *)((s32)((u8 *)moby->pclass) + 0x24) * vars->scale;
         moby_set_state(moby, 1, -1);
-        moby->flags |= 1;
+        moby->flags |= MOBY_HIDDEN;
         moby->in_view = 0;
         vars->fade = 1.0f;
         break;
