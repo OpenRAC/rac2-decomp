@@ -29,7 +29,7 @@ extern void part_submit_group_trail_effects(u8 *a0);
 void trail_advance_samples(Moby *moby) {
     OrbitingMobyVars *trail = moby->pvars;
     u16 *member_id;
-    u8 *member;
+    Moby *member;
     float phase;
 
     if (trail->last_frame != g_frame_l26_counter) {
@@ -40,7 +40,7 @@ void trail_advance_samples(Moby *moby) {
             member = D_L26_001B1C1C_1[0] + ((*member_id & 0x7FFF) << 8);
             if (member == 0)
                 break;
-            *(int *)(*(u8 **)(member + 0x68) + 0x19C) = g_frame_l26_counter;
+            *(int *)(member->pvars + 0x19C) = g_frame_l26_counter;
         }
         gfx_add_draw_callback_first((void *)part_submit_group_trail_effects, moby);
     }

@@ -20,10 +20,6 @@ extern s32 g_dobbo_glow_colors[2];
 typedef struct {
     s32 a, b;
 } ColorPair;
-typedef struct {
-    u8 pad[0x78];
-    s32 colour;
-} TintedObject;
 extern ColorPair g_dobbo_tint_colors[2];
 extern s32 g_frame_l09_counter;
 void dobbo_draw_pulsing_glows(u8 *moby);
@@ -51,7 +47,7 @@ void dobbo_update_pulsing_tint_pal(Moby *moby) {
     state->angle = angle;
     wave = FastSin(angle) * 0.5f + 0.5f;
     state->wave = wave;
-    ((TintedObject *)moby)->colour = FastTweenColor(color.a, color.b, wave);
+    ((Moby *)moby)->glow_color = FastTweenColor(color.a, color.b, wave);
     if (state->last_frame != g_frame_l09_counter) {
         for (track_ids = g_track_entry_table[moby->group];
              moby->group != 0xFF && moby->group <= g_max_l09_group_id && track_ids != 0 &&

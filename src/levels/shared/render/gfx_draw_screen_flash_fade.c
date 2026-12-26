@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -17,7 +18,7 @@ void gfx_draw_screen_flash_fade(Moby *arg)
     rgba |= gray << 16;
     rgba |= gray << 8;
     rgba |= gray;
-    VU1_addGSregister(66, 72);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
     display = g_screen_adjust_offsets;
     gfx_draw_colored_rectangle(0, display[0xA9], 0, display[0xA8], rgba);
     gfx_draw_colored_rectangle(0, display[0xA9], 0, display[0xA8], rgba);

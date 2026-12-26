@@ -9,7 +9,7 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-#include "globals/platform_projection_entry.h"
+#include "structs/cuboid.h"
 
 extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders(char *);
@@ -17,8 +17,8 @@ extern int group_is_linked_to_owner(char *), group_is_misaligned(char *);
 extern unsigned int g_pad_held_flags NOT_SDA;
 /* Retail reads the same projection-table pointer absolutely in state 1 and
  * through $gp in state 2. Both declarations bind the same storage. */
-extern PlatformProjectionEntry *g_platform_projection_table __attribute__((sda));
-extern PlatformProjectionEntry *g_platform_projection_table_gp SDATA(D_L14_001B268C);
+extern Cuboid *g_platform_projection_table __attribute__((sda));
+extern Cuboid *g_platform_projection_table_gp SDATA(D_L14_001B268C);
 extern char g_identity_l14_matrix[] __attribute__((sda));
 
 /* Move between the initial height and the projection-table height, updating
@@ -65,7 +65,7 @@ void elevator_platform_update(Moby *self) {
                 }
             } else {
                 Hero *player = &g_hero;
-                if (math_fabs(player->motion.pos[2] - g_platform_projection_table[vars->cuboid_index].height) < 1.0f) {
+                if (math_fabs(player->motion.pos[2] - g_platform_projection_table[vars->cuboid_index].position[2]) < 1.0f) {
                     if (vec_distance_xy((&player->motion), self->position) < 24.0f)
                         active = 1;
                 }
@@ -79,7 +79,7 @@ void elevator_platform_update(Moby *self) {
         break;
     case 2:
         if (vars->goes_up)
-            target = g_platform_projection_table_gp[vars->cuboid_index].height;
+            target = g_platform_projection_table_gp[vars->cuboid_index].position[2];
         else
             target = vars->original_height;
         speed = 0.00111111114f;

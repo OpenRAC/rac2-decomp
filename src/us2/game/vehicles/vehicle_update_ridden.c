@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/move_query.h"
 #include "game/particles.h"
 #include "game/math.h"
@@ -117,7 +118,7 @@ void vehicle_update_ridden_us2(Moby *moby)
     case 1:
         hero = &g_hero;
         action = hero->state.current;
-        if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == 2 || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
+        if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             cam_clear_moby_in_view();
             (moby->state) = 7;
@@ -151,7 +152,7 @@ void vehicle_update_ridden_us2(Moby *moby)
     case 2:
         (moby->state) = 3;
         PlayMobySound(2, 0, moby);
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
             cam_clear_moby_in_view();
             (moby->state) = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
@@ -171,7 +172,7 @@ void vehicle_update_ridden_us2(Moby *moby)
             (moby->state) = 9;
             *(int *)((u8 *)vars + 0x60) = 10;
         }
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
             cam_clear_moby_in_view();
             (moby->state) = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
@@ -223,7 +224,7 @@ void vehicle_update_ridden_us2(Moby *moby)
             part_spawn_blast_effect_moby(moby, ((Moby *)moby)->position, &scratch.rotation, moby->position[2]);
             (moby->state) = 6;
             moby->flags |= 0x41;
-            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
                 cam_clear_moby_in_view();
                 *(int *)((u8 *)vars + 0x60) = 0;
             } else

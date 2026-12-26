@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -8,6 +9,8 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/camera.h"
+
+extern CheckpointState g_level_l17_checkpoint;
 /* switch_l17_update_pal, the PAL copy of switch_l17_update: the same C. */
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,14 +18,11 @@
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
-
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 
 extern f32 g_effect_spawner_seconds __attribute__((sda));
 
-
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
-
 
 extern s32 g_hit_burst_piece_param __attribute__((sda));
 
@@ -42,7 +42,6 @@ void hit_l17_burst_update(s32 a0);
 
 extern char *g_moby_l17_pool __attribute__((sda));
 
-
 /* The 0x30-byte record MoveCtl_Init fills with its defaults. */
 
 /* The object's state record, as far as grulch_init_state_check_hits uses it. Its stores are struct
@@ -61,10 +60,6 @@ extern void STUB_printf(void *, ...);
    handles damage and keeps a target, falling back to *(u8 * *)g_hero.moby when the record has none. */
 void grulch_init_state_check_hits(u8 *obj);
 
-
-/* The level's save record: one collected flag per object id from 0x464. */
-typedef struct { u8 pad[0x464]; u8 collected[0]; } L17SaveState;
-extern L17SaveState g_level_l17_save_state;
 
 /* The current level, read with the lw macro: absolute in ordinary flow, $gp in a
    delay slot. */

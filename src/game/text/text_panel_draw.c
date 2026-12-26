@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/render.h"
@@ -7,19 +8,18 @@
 
 /* Bordered text panel: background box, six border pieces, then the text lines.
    The border offsets are per-program records (ref_ names); 0x1D0 is a float field. */
-typedef struct { float x, y; } BorderOffset;
-typedef struct { int x, y; } TextOffset;
-typedef struct { TextOffset a, b, c; } TextOffsets;
-extern BorderOffset g_text_panel_corner_offset;
-extern BorderOffset g_text_panel_edge_offset;
+
+typedef struct { Vec2i a, b, c; } TextOffsets;
+extern Vec2f g_text_panel_corner_offset;
+extern Vec2f g_text_panel_edge_offset;
 extern TextOffsets g_text_panel_text_offsets;
 
 /* Draws a text panel with a coloured background, border pieces on each side and its lines of text. */
 void text_panel_draw(UiTextBox *panel)
 {
     unsigned int colors[4];
-    BorderOffset corner;
-    BorderOffset edge;
+    Vec2f corner;
+    Vec2f edge;
     TextOffsets text;
     float centerX, centerY;
     int i = 0, textX, textY;

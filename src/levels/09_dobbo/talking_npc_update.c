@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/save.h"
@@ -98,7 +99,7 @@ void talking_npc_update(Moby *obj) {
         break;
     case 2:
         g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode == 2) {
+        if (g_game_l09_mode == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= MOBY_HIDDEN;
         }
@@ -135,7 +136,7 @@ void talking_npc_update(Moby *obj) {
         break;
     case 4:
         g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode == 2) {
+        if (g_game_l09_mode == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= MOBY_HIDDEN;
         }
@@ -150,7 +151,7 @@ void talking_npc_update(Moby *obj) {
         break;
     case 5:
         g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode == 2) {
+        if (g_game_l09_mode == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= MOBY_HIDDEN;
         }
@@ -182,7 +183,7 @@ void talking_npc_update(Moby *obj) {
         break;
     case 7:
         g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode == 2) {
+        if (g_game_l09_mode == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= MOBY_HIDDEN;
         }

@@ -1,11 +1,14 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "structs/camera.h"
-#include "globals/moby_spawn_state_flags_b.h"
+
+extern CheckpointState g_level_l08_state;
+extern CheckpointState g_level_l08_checkpoint;
 
 /* dune_monster_update_pal, the PAL copy of dune_monster_update: the same C at 50 Hz. Both math_random_int_range
  * results are scaled by ((s32)(x) * 5 + 2) / 6, with their arguments unchanged; 240 becomes 200,
@@ -18,8 +21,6 @@ extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_nibble_table[];
 extern char g_hero_position_vec[];
 extern CameraSystem g_camera_l08_state;
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a;
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
 extern void hover_init_defaults_pal(char *);
 extern void creature_update_hit_reaction_pal(char *);
 extern int SelectNearestListedMoby(char *, char *, float, float, int, int, int, int);
@@ -407,8 +408,8 @@ patrol_heading:
                 8.0f, 4.0f, 9.0f, 2.0f, -1, 30.0f, 1, 2, -1, 0, 0x810001);
         group_remove_member(moby);
         SetDeathBits(moby, 0, 3);
-        g_moby_spawn_state_flags_a.flags[(moby->uid)] = 0;
-        g_moby_spawn_state_flags_b.flags[(moby->uid)] = 0;
+        g_level_l08_state.mobys.gone[(moby->uid)] = 0;
+        g_level_l08_checkpoint.mobys.gone[(moby->uid)] = 0;
         id = ((u16)moby->uid);
         bits = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
         {

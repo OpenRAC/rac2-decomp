@@ -1,13 +1,15 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
+
+extern CheckpointState g_level_l12_checkpoint;
 /* three_child_break_controller_update_pal, the PAL copy of three_child_break_controller_update: the same C, where rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; rename SpawnExplosion becomes SpawnExplosion_pal; scale g_break_controller_duration / 2; wrap g_break_controller_duration (((int)({e}) * 5 + 2) / 6). */
 #include "structs/moby.h"
 
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 *g_moby_list_start MACRO_ADDR;
 extern u8 *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
 extern int g_break_controller_duration __attribute__((sda));
@@ -33,7 +35,7 @@ void three_child_break_controller_update_pal(Moby *self)
         self->state = 1;
         *(float *)(state + 0x10) = self->position[2];
         object_id = (u16)self->uid;
-        if (g_object_flags.flags[(s16)object_id])
+        if (g_level_l12_checkpoint.mobys.gone[(s16)object_id])
             goto Destroy0;
         {
             int packed = g_moby_nibble_table[((s16)object_id >> 1) + (g_current_map_index << 10)];

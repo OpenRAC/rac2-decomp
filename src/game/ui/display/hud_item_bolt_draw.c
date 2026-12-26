@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/ui.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -117,7 +118,7 @@ void mpeg_build_frame_packet(void *packet, int textureAddress, int height, int w
     u64 c00, c10, c18, c28, c38, c40;
     u32 off, addr;
 
-    *(u64 *)(cursor + 0x00) = 0x10000003;
+    *(u64 *)(cursor + 0x00) = DMA_CNT(3);
     *(u64 *)(cursor + 0x08) = 0;
     *(u64 *)(cursor + 0x10) = 0x1000000000000002ULL;
     *(u64 *)(cursor + 0x18) = 0xE;
@@ -129,7 +130,7 @@ void mpeg_build_frame_packet(void *packet, int textureAddress, int height, int w
     cursor += 0x40;
     for (i = 0; i < rows; i++) {
         for (j = 0; j < cols; j++) {
-            c00 = 0x10000004;
+            c00 = DMA_CNT(4);
             c10 = 0x1000000000000002ULL;
             c18 = 0xE;
             c28 = 0x51;
@@ -145,7 +146,7 @@ void mpeg_build_frame_packet(void *packet, int textureAddress, int height, int w
             *(u64 *)(cursor + 0x38) = c38;
             *(u64 *)(cursor + 0x40) = c40;
             *(u64 *)(cursor + 0x48) = 0;
-            *(u32 *)(cursor + 0x50) = 0x30000040;
+            *(u32 *)(cursor + 0x50) = DMA_REF(64);
             *(u32 *)(cursor + 0x54) = textureAddress & 0x0FFFFFFF;
             *(u64 *)(cursor + 0x58) = 0;
             textureAddress += 0x400;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -222,6 +223,6 @@ int race_draw_results_panel(void)
             sprintf(buffer,fmt,str,reward,GetLocalizedString(0x2f5e)); }
             { int row_ = label_y((void *)center, (float)(shift+210), g_race_hud_layout_scale, 0.5f, 1); int len_ = strlen(buffer); text_draw_centered_small(center,row_,0x80f0f0f0UL,buffer,len_); }
     }
-    VU1_addGSregister(71,0x5360b);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     return 1;
 }

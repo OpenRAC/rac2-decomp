@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/ship_item.h"
 #include "game/gameplay.h"
 #include "game/text.h"
@@ -97,7 +98,7 @@ s32 DrawGornStageHud(void) {
     u32 health_bar_colors[2], ammo_bar_colors[2];
     Block icon_frame0_colors, icon_frame1_colors, weapon_icon_colors;
     s32 hours, minutes, seconds, weapon_index, new_weapon_index, color, textX;
-    HudBlinkVars *data = *(HudBlinkVars **)(g_gorn_hud_moby + 0x68);
+    HudBlinkVars *data = ((Moby *)g_gorn_hud_moby)->pvars;
     f32 x, y, ratio, tmp, base, end, fill, tweenColor;
     void *sprite0, *sprite2;
 

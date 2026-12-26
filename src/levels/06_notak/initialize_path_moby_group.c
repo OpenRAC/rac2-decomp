@@ -81,7 +81,7 @@ void InitializePathMobyGroup(int group)
 void UpdatePathMobySpacing(Moby *moby)
 {
     GroupSwitchVars *state = moby->pvars;
-    char *next;
+    Moby *next;
     float phase, pathPosition;
     int length;
     path_sample_position(state->path, state->loop,
@@ -100,7 +100,7 @@ void UpdatePathMobySpacing(Moby *moby)
         state->speed += state->deceleration;
     next = state->neighbour;
     if (next && next != moby) {
-        char *other = *(char **)(next + 0x68);
+        char *other = next->pvars;
         float nextSpeed;
         float gap = *(float *)(other + 0x10) - state->path_position;
         float ownSpeed;

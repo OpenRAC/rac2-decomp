@@ -4,13 +4,7 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/hero.h"
-/* scene_trigger_update_us2, the USA v2.00 copy of scene_trigger_update: the same C, where the
- * first-time setup also releases the two path markers still held from an earlier state. */
-
-typedef struct {
-    u8 pad00[0xAA];
-    s16 uid;
-} MobyView;
+#include "structs/moby.h"
 
 extern s32 g_cutscene_l15_started_flag __attribute__((sda));
 extern s32 g_gorn_challenge_vars[];
@@ -33,7 +27,7 @@ extern Marker *g_gorn_path_next_node __attribute__((sda));
 /* Gorn challenge stage 2 setup and check (USA v2.00): on the first pass starts the scene and
    releases the path markers, then finishes the stage once the ships are gone and the count is 6. */
 void scene_trigger_update_us2(void *moby) {
-    MobyView **objects;
+    Moby **objects;
     void *ship;
     s32 count;
     s32 i;
@@ -47,7 +41,7 @@ void scene_trigger_update_us2(void *moby) {
         objects = level_get_object_list();
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
-            if (objects[i]->uid == 0x957) {
+            if (objects[i]->oclass == 0x957) {
                 entry_spawn_list_objects_with_flag(objects[i], 1);
                 moby_scatter_group_on_radius(objects[i], g_scene_object_base[0] + g_gorn_challenge_vars[0] * 128 + 0x30, 64.0f);
                 moby_set_group_random_push(objects[i], g_scene_object_base[0] + g_gorn_challenge_vars[0] * 128 + 0x30, 64.0f);

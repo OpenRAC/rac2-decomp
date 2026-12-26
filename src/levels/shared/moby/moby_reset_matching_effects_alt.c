@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -49,7 +50,7 @@ void moby_reset_matching_effects_alt(Moby *moby) {
     u32 *elem;
     s32 i;
 
-    if (g_game_l04_mode == 2) {
+    if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
         if (g_cheats != 0) {
             for (i = 0; i < g_conversation_entry_list.count; i++) {
                 elem = g_conversation_entry_list.entries[i];

@@ -32,14 +32,14 @@ void part_draw_glow_sprite_flares(void *center, u32 color, float size, int alpha
     u32 packed_color;
     ref_L11_004507B0_00(&quad);
     quad.tex0 = GetEffectTextureDescriptor(texture);
-    quad.tex1 = TEX1_SMOOTH;
-    quad.alpha = ((u64)flags << 2) | 0x8000000040ULL; /* 1: ALPHA_BLENDS, 2: ALPHA_ADDS */
+    quad.tex1 = GS_TEX1_SMOOTH;
+    quad.alpha = ((u64)flags << 2) | 0x8000000040ULL; /* 1: GS_BLEND_MIX | GS_BLEND_FIXED(128), 2: GS_BLEND_ADD | GS_BLEND_FIXED(128) */
     packed_color = color + (alpha << 24);
     quad.colors[3] = packed_color;
     quad.colors[2] = packed_color;
     quad.colors[1] = packed_color;
     quad.colors[0] = packed_color;
-    quad.clamp = 0;
+    quad.clamp = GS_CLAMP_REPEAT;
 
     rotation[3] = 0.0f;
     rotation[2] = fast_arc_tan(g_camera_l11_state->pos[0] - position[0],

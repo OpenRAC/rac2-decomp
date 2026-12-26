@@ -7,7 +7,6 @@
 #include "game/math.h"
 #include "game/particles.h"
 
-
 /* glow_l04_ring_init_pal, the PAL copy of glow_l04_ring_init: the same C, where the alpha steps take PAL's 50 Hz scale. */
 void glow_l04_ring_init_pal(Moby *moby) {
     RotatingEffectVars *vars = moby->pvars;
@@ -35,12 +34,11 @@ void glow_l04_ring_init_pal(Moby *moby) {
 }
 
 extern unsigned char g_glow_ring_pulse_away_point[];
-typedef struct { char pad[0x14]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Draws the glow ring: moves four pulsing sprites around the ring, fading their colour, and spawns one particle for each. */
 void glow_ring_update_pal(Moby *moby)
 {
-    GlowState *glow = moby->pvars;
+    RotatingEffectVars *glow = moby->pvars;
     float point[4];
     float step[4];
     float src[4];
@@ -54,18 +52,18 @@ void glow_ring_update_pal(Moby *moby)
     FastVecAdd(point, point, src);
 
     for (i = 0; i < 4; i++) {
-        float value = glow->phase[i] + glow->rate[i];
+        float value = glow->phase_14[i] + glow->rate[i];
         void *color;
-        glow->phase[i] = value;
+        glow->phase_14[i] = value;
         if (value >= 255.0f)
-            glow->phase[i] = value - 255.0f;
+            glow->phase_14[i] = value - 255.0f;
         else if (value <= 0.0f)
-            glow->phase[i] = value + 255.0f;
+            glow->phase_14[i] = value + 255.0f;
         if (fast_dec_word_timer(&glow->alpha[i]))
             glow->alpha[i] = 0xD4;
         value = math_fabs(0.5f - IntToFloat(0xD4 - glow->alpha[i]) * 0.004716981f);
         color = FastTweenColor(0x4040FFFF, 0x1040FFFF, value);
-        part_spawn_fading(point, color, FloatToInt(glow->phase[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
+        part_spawn_fading(point, color, FloatToInt(glow->phase_14[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
         FastVecAdd(point, point, step);
     }
 }

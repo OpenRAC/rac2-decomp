@@ -46,7 +46,7 @@ void seq_update_disc_player_pal(void)
             g_disc_player_seq_state.row = 1;
             g_level_sequence_state = 1;
         }
-        request_end_slot(0, 0);
+        game_mode_end(0, 0);
     }
     switch (g_disc_player_seq_state.state) {
     case 0:
@@ -180,7 +180,7 @@ void seq_update_disc_player_pal(void)
         break;
     }
     case 5:
-        request_end_slot(0, 0);
+        game_mode_end(0, 0);
         break;
     }
     UpdateSoundVoices_pal();

@@ -8,7 +8,6 @@
 
 /* Update two linked parts from a valid torso and propagate object state and color. */
 
-
 typedef struct {
     u8 field00[0x1f0];
     f32 field1F0[4];
@@ -17,14 +16,6 @@ typedef struct {
     u8 field2E4[4];
     f32 field2E8;
 } NativeAngleState __attribute__((aligned(16)));
-
-typedef struct {
-    u8 field00[0x10];
-    f32 field10[4];
-    u8 field20[0x48];
-    NativeAngleState *field68;
-} NativeAngleOwner __attribute__((aligned(16)));
-
 
 /* validate varstorso classD0E/status then attach two optionalparts, propagate flag/disabled state and original packed-color helper */
 /* Attaches the two arm parts to the torso and copies the on or off state to them. */
@@ -50,7 +41,6 @@ void trooper_attach_arm_parts(Moby *object)
     }
 }
 
-
 /* Refreshes the cached 16-bit handle of the state's 0x2DC entry. */
 /* Toggles the enemy's cached path handle between empty and the current path. */
 s32 path_toggle_handle_cache(Moby *moby)
@@ -66,14 +56,13 @@ s32 path_toggle_handle_cache(Moby *moby)
     return 1;
 }
 
-
 /* computes a local target direction and stores bounded horizontal and vertical angles through the original math helpers */
 /* Turns the object to face its target, with limits on how far it can turn left, right, up and down. */
-void moby_turn_toward_target_limited(NativeAngleOwner *owner) {
+void moby_turn_toward_target_limited(Moby *owner) {
     f32 direction[4] __attribute__((aligned(16)));
-    NativeAngleState *state = owner->field68;
+    NativeAngleState *state = owner->pvars;
     f32 angle, xy_length;
-    FastVecSub(direction, state->field1F0, owner->field10);
+    FastVecSub(direction, state->field1F0, owner->position);
     vec_transform_by_object_or_given(owner, direction, direction, 0);
     angle = fast_arc_tan(direction[0], direction[1]);
     state->field2E0 = angle;

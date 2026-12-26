@@ -2,7 +2,7 @@
 #define GLOBALS_PART_TEX_BY_TYPE_H
 #include "common.h"
 
-/* The record of g_part_tex_l00_by_type: the pictures of each PARTICLE_* type (was g_effect_definitions). */
+/* The record of g_part_tex_l00_by_type: the pictures of each PARTICLE_* type. */
 typedef struct PartTexByType {
     /* 0x000 */ u8 unk_000[92];
     /* 0x05C */ u8 *texture;

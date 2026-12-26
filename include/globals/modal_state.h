@@ -2,7 +2,7 @@
 #define GLOBALS_MODAL_STATE_H
 #include "common.h"
 
-/* The record of g_modal_state: modal dialog state blob (was gModalState). */
+/* The record of g_modal_state: modal dialog state blob. */
 typedef struct ModalState {
     /* 0x000 */ f32 camera_position[4];
     /* 0x010 */ f32 camera_angles[4];

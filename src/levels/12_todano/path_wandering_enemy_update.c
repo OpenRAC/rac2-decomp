@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/timed_child_effects.h"
 #include "pvars/todano_path_wandering.h"
 #include "structs/moby.h"
@@ -10,9 +11,11 @@
 #include "game/hero.h"
 #include "game/math.h"
 
+extern CheckpointState g_level_l12_checkpoint;
+extern CheckpointState g_level_l12_state;
+
 extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
 
-extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags, g_wanderer_flag_table;
 extern u8 g_moby_nibble_table[], g_moby_group_flags[], g_hero_prev_position[], g_wanderer_ground_hit[];
 extern u8 g_collected_item_flags[] __attribute__((sda));
 extern s32 g_current_map_index MACRO_ADDR;
@@ -39,7 +42,7 @@ void path_wandering_enemy_update(Moby *self)
     s32 *path;
     s32 was0=0, was1=0;
     u16 id=self->uid;
-    if (g_object_flags.flags[(s16)id]) { DeleteMoby(self); return; }
+    if (g_level_l12_checkpoint.mobys.gone[(s16)id]) { DeleteMoby(self); return; }
     { s32 flags=g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
     flags = ((id & 1) ? flags >> 4 : flags) & 7;
     if(flags) { DeleteMoby(self); return; } }
@@ -156,10 +159,10 @@ void path_wandering_enemy_update(Moby *self)
         }
         self->collision=0; self->flags=(self->flags|0x41)&0xefff;
         if(self->state_time>60) {
-            g_wanderer_flag_table.flags[self->uid]=self->mission+2;
+            g_level_l12_state.mobys.gone[self->uid]=self->mission+2;
             { s32 saveid=self->mission;
             if(saveid==255 || (!(g_collected_item_flags[(u8)saveid]&128) && (g_moby_group_flags[(u8)saveid+(g_current_map_index_gp<<4)]&128)))
-                g_object_flags.flags[self->uid]=saveid+2; }
+                g_level_l12_checkpoint.mobys.gone[self->uid]=saveid+2; }
             DeleteMoby(self); return;
         }
         break;

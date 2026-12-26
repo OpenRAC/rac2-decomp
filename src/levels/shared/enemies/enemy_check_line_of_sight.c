@@ -36,7 +36,7 @@ s32 enemy_check_line_of_sight(Moby *moby, s32 checkSolid, s32 fromPathPoint, s32
         probe[0] = *(VecQuad *)(g_collision_hit_object + 8);
         if (coll_test_point(probe, 1, moby, 0.5f) != 0) {
             Moby *hit = *(Moby **)g_collision_hit_object;
-            if (hit == 0 || hit->pclass == 0 || *(s16 *)((char *)hit->pclass + 0x46) != 5)
+            if (hit == 0 || hit->pclass == 0 || hit->pclass->type != 5)
                 blocked = 1;
         }
     }

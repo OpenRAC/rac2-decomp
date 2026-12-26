@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 
@@ -30,7 +31,7 @@ unsigned int menu_get_second_value(void)
 /* Ends the menu: undoes the pause sounds when needed and clears the saved menu state. */
 void menu_end(void)
 {
-    if (request_is_current_slot(3) == 0) {
+    if (game_mode_is_requested(GAME_MODE_MENU) == 0) {
         snd_ContinueAllSoundsInGroup(0x5D);
         music_Unpause();
         snd_Pump();

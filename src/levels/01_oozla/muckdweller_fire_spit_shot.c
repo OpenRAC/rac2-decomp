@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/collectible_marker.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -13,8 +14,10 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "globals/swamp_patrol_positions.h"
-#include "globals/level_save_state_backup.h"
 #include "globals/moby_entry.h"
+#include "structs/camera.h"
+
+extern CheckpointState g_level_l01_checkpoint;
 
 extern MobyEntry *g_moby_l01_table __attribute__((sda));
 extern u8 *g_path_l01_table[] NOT_SDA;
@@ -164,10 +167,10 @@ void muckdweller_mark_nearby_objects(Moby *obj, void *records_out, void *count_o
     for (i = 0; i < found_count; i++) {
         if (g_contact_moby_list[i] == 0)
             continue;
-        if (*(s16 *)(g_contact_moby_list[i] + 0xAA) != 0xA26)
+        if (((Moby *)g_contact_moby_list[i])->oclass != 0xA26)
             continue;
-        *(s32 *)(g_contact_moby_list[i] + 0x9C) = 1;
-        *(u8 *)(g_contact_moby_list[i] + 0xBC) = 1;
+        ((Moby *)g_contact_moby_list[i])->ray_collision = 1;
+        ((Moby *)g_contact_moby_list[i])->command = 1;
         out[*count] = g_contact_moby_list[i];
         *count = *count + 1;
         if (*count >= 16)
@@ -335,7 +338,6 @@ void pose_ease_update(Moby *m)
 /* collectible_marker_update */
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern LevelSaveStateBackup g_level_save_state_backup;
 
 /* Pulses the object's grey colour until the player touches it (save nibble counter at
    g_moby_nibble_table) or its id is already collected; then marks it and its linked record active
@@ -367,7 +369,7 @@ void collectible_marker_update(Moby *obj) {
         if (obj->mission != 255) {
             s32 nibble;
             id = (u16)obj->uid;
-            if (g_level_save_state_backup.locked[(s16)id] != 0) goto activate;
+            if (g_level_l01_checkpoint.mobys.gone[(s16)id] != 0) goto activate;
             nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index[0] << 10)];
             if ((id & 1) ? ((nibble >> 4) & 7) : (nibble & 7)) {
 activate:
@@ -410,19 +412,14 @@ typedef struct Entry {
     u8 f39;
 } Entry;
 
-typedef struct ObjectView {
-    char pad0[0x84];
-    s16 f84;
-} ObjectView;
-
 extern u8 *g_camera_path_configs __attribute__((sda));
 
 extern s32 cam_is_hero_in_trigger(void *);
 
 /* Tells whether the camera path is done (-1), blocked (1) or still free (0). */
-s32 cam_get_path_status(ObjectView *camera, u8 *other)
+s32 cam_get_path_status(Camera *camera, u8 *other)
 {
-    Entry *entry = *(Entry **)(g_camera_path_configs + camera->f84 * 0x20 + 0x1C);
+    Entry *entry = *(Entry **)(g_camera_path_configs + camera->def_index * 0x20 + 0x1C);
     s32 result;
 
     if (entry->f39 != 0) {

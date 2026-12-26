@@ -1,10 +1,13 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
+
+extern CheckpointState g_level_l03_checkpoint;
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,11 +19,6 @@ typedef struct CollisionTriggeredSpawnerUpdateVars {
     /* 0x84 */ s32 dialogue;
 } CollisionTriggeredSpawnerUpdateVars;
 
-typedef struct {
-    u8 header[0x464];
-    u8 entries[0];
-} TriggerTable;
-extern TriggerTable g_trigger_l03_flags;
 extern u8 g_moby_nibble_table[];
 extern char g_effect_descriptor_default[] __attribute__((sda));
 extern float g_target_approach_speed __attribute__((sda));
@@ -60,7 +58,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
         dialogue = vars->dialogue;
         if (dialogue >= 0) {
             u16 id = (u16)obj->uid;
-            if (!g_trigger_l03_flags.entries[(s16)id]) {
+            if (!g_level_l03_checkpoint.mobys.gone[(s16)id]) {
                 int count = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
                 if (!((id & 1) ? ((count >> 4) & 7) : (count & 7)))
                     value_set_entry_by_index_pal(dialogue + 0xE77, 0x96);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -40,7 +41,7 @@ void interact_prompt_update(Moby *moby)
         if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero.state.current == HERO_STATE_RIDE) permitted = 0;
         if (permitted) selected = TryClaimNotice(1, 0x2799, 1) != 0;
         if ((g_pad_held_flags & 0x10) && selected) {
-            request_begin_slot(5, 1, (int)moby, 0, 0);
+            game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK, (int)moby, 0, 0);
             moby->state = 2;
         }
         break;

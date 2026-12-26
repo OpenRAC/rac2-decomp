@@ -166,9 +166,9 @@ s32 moby_count_of_class(s32 classId) {
     s32 count = 0;
 
     for (; moby < g_moby_array_end; moby += 0x100) {
-        if (moby != 0 && *(s16 *)(moby + 0xAA) == classId) {
-            if (*(u8 *)(moby + 0x20) != 0xFE) {
-                if (*(u8 *)(moby + 0x20) != 0xFD)
+        if (moby != 0 && ((Moby *)moby)->oclass == classId) {
+            if (((Moby *)moby)->state != 0xFE) {
+                if (((Moby *)moby)->state != 0xFD)
                     count++;
             }
         }

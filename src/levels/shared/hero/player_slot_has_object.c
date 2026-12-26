@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/gs_packet.h"
+#include "enums/game_mode.h"
 #include "pvars/barrier_pieces.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -191,7 +193,7 @@ void sway_update_decaying(Moby *moby) {
    register). */
 extern u8 g_camera_l22_position[];
 
-extern int g_hero_l22_mode_state;
+extern int g_game_l22_mode;
 
 extern f32 g_linked_toggle_near_b __attribute__((sda));
 
@@ -212,7 +214,7 @@ extern u8 *g_toggle_link_table_a;
 /* Switches the object on (+0xCC set) when its position (+0xE0) comes within a threshold of the
    point gravity_get_up_direction derives from g_camera_l22_position (FastVecDot measures it), and off when it
    moves beyond it; the threshold is interpolated between two words by the index at +0x14
-   (divided by 14), the pair of words depending on g_hero_l22_mode_state == 4. Only a change does
+   (divided by 14), the pair of words depending on g_game_l22_mode == 4. Only a change does
    anything more: switching off clears bit 2 of byte +0x1E of every record of the id list at
    +0x10 and bit 0 of byte +0x16 of every record of the list at +0x16; switching on sets those
    bits (a list index below zero means no list). */
@@ -229,7 +231,7 @@ void moby_toggle_linked_by_distance(Moby *moby) {
     gravity_get_up_direction(g_camera_l22_position, view_dir, 1);
     distance = FastVecDot(moby->rot_rows[2], view_dir);
     blend = IntToFloat(pvars->piece_count) * 0.071428575f;
-    if (g_hero_l22_mode_state == 4)
+    if (g_game_l22_mode == GAME_MODE_MESSAGE)
         threshold = math_lerp_float(g_linked_toggle_near_b, g_linked_toggle_far_b, blend);
     else
         threshold = math_lerp_float(g_linked_toggle_near_a, g_linked_toggle_far_a, blend);
@@ -342,7 +344,7 @@ void gfx_draw_pulsing_ring(Moby *moby) {
     gs_bits |= (unsigned long)g_ring_gs_bits_e << 32;
     packet.state[3] = gs_bits;
     packet.state[0] = 0;
-    VU1_addGSregister(0x47, 0x53001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 
     matrix[3][0] = moby->position[0];
     matrix[3][1] = moby->position[1];
@@ -358,11 +360,11 @@ void gfx_draw_pulsing_ring(Moby *moby) {
     FastVecCross(matrix[2], matrix[1], matrix[0]);
 
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = g_ring_l22_vertex_color;
-    VU1_addGSregister(6, GetEffectTextureDescriptor(g_ring_l22_texture_id));
-    VU1_addGSregister(0x42, 0x8000000044UL);
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x14, 0xFF9000000260UL);
-    VU1_addGSregister(0x4A, 0);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(g_ring_l22_texture_id));
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_FBA, 0);
     font_queue_vu_state();
 
     for (i = 0; i < 290; i++) {
@@ -410,5 +412,5 @@ void gfx_draw_pulsing_ring(Moby *moby) {
             draw_world_quad(packet.verts, matrix[0], 0);
         }
     }
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

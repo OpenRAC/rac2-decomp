@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -6,11 +7,9 @@
 #include "structs/moby_blocks.h"
 #include "globals/player_stats.h"
 
-/* SetDeathBits_us2, the USA v2.00 copy of SetDeathBits: the same C, where flag 0x1000 skips the extra-bolts draw. */
-typedef struct {
-    unsigned char pad00[0x46];
-    short kind;
-} RewardClass;
+extern CheckpointState g_level_checkpoint;
+extern CheckpointState g_level_state;
+
 extern int g_reward_slot_index __attribute__((sda));
 extern int g_current_map_index;
 extern short g_default_base_reward __attribute__((sda));
@@ -23,8 +22,7 @@ extern char g_str_reward_debug_format[];
 extern char g_reward_scale_table_b[] MACRO_ADDR, g_reward_scale_table_a[] MACRO_ADDR, g_bolt_scale_table_b[] MACRO_ADDR, g_bolt_scale_table_a[] MACRO_ADDR;
 extern int g_reward_weight_table[][56], g_help_entry_state[];
 extern short g_map_two_base_reward;
-typedef struct { u8 prefix[0x464]; u8 collected[0]; } BoltCollectionTable;
-extern BoltCollectionTable g_bolt_collection_table, g_bolt_collection_checkpoint;
+
 extern unsigned char g_render_command_flags[] MACRO_ADDR, g_moby_group_flags[] MACRO_ADDR;
 extern int g_hero_health_percent;
 extern void moby_count_kill_or_event(Moby *, int);
@@ -45,7 +43,7 @@ void SetDeathBits_us2(Moby *moby, int flags, int spawn_arg)
     if (moby->uid < 0 || (moby->bolt_source & 0x80)) return;
     moby->unk_7F++;
     multiplier = 1;
-    if (moby->pclass && ((RewardClass *)moby->pclass)->kind == 5) {
+    if (moby->pclass && ((MobyClass *)moby->pclass)->type == 5) {
         if (g_player_stats.multiplier) multiplier = g_player_stats.multiplier;
         moby_count_kill_or_event(moby, 0);
     }
@@ -107,11 +105,11 @@ void SetDeathBits_us2(Moby *moby, int flags, int spawn_arg)
             unsigned char *bits = g_moby_nibble_table + (((short)id >> 1) + (g_current_map_index << 10));
             if ((*bits & 7) != 7) *bits += 1;
         }
-        g_bolt_collection_table.collected[moby->uid] = moby->mission + 2;
+        g_level_state.mobys.gone[moby->uid] = moby->mission + 2;
         {
             int k = moby->mission;
             if (k == 255 || (!(g_render_command_flags[k & 0xFF] & 0x80) && (g_moby_group_flags[(k & 0xFF) + (g_current_map_index << 4)] & 0x80)))
-                g_bolt_collection_checkpoint.collected[moby->uid] = k + 2;
+                g_level_checkpoint.mobys.gone[moby->uid] = k + 2;
         }
     }
     if (g_reward_slot_index == -1) bolts *= multiplier;

@@ -1,6 +1,7 @@
 /* View-state layout and reconstruction adapted from OpenRAC/rac1-decomp
  * src/game/draw.c, UpdateViewContext (GPL-3.0); RC2-specific conditions retained. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -73,7 +74,7 @@ void UpdateViewContext(void) {
     vertical_clip_scale /= view->fov.f[3];
     horizontal_clip_scale += vertical_clip_scale;
     horizontal_clip_scale *= 0.5f;
-    if (g_current_game_mode == 2 && view->fov.f[0] < 0.62f)
+    if (g_current_game_mode == GAME_MODE_CUTSCENE && view->fov.f[0] < 0.62f)
         horizontal_clip_scale *= 1.15f;
     clip_view = &g_view_params;
     clip_view->aspect_scale.f[2] = 1.0f / clip_view->aspect_x;

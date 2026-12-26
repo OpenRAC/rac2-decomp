@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
@@ -64,21 +65,21 @@ extern char g_view_params[];
 
 /* Appends two DMA packets to the draw list, the second being the drawing environment registers,
    then sets the GS fog color from the view parameters. */
-void gfx_write_clear_color_packets(void)
+void ResetGsRegisters(void)
 {
     unsigned long fog_color;
-    *(int *)(g_clear_color_packet_cursor + 0) = 0x30000013;
+    *(int *)(g_clear_color_packet_cursor + 0) = DMA_REF(19);
     *(char **)(g_clear_color_packet_cursor + 4) = g_gfx_clear_color_packet;
     *(int *)(g_clear_color_packet_cursor + 8) = 0;
-    *(int *)(g_clear_color_packet_cursor + 0xC) = 0x50000013;
+    *(int *)(g_clear_color_packet_cursor + 0xC) = VIF_DIRECT(19);
     {
         char *cursor = g_clear_color_packet_cursor;
         g_clear_color_packet_cursor = cursor + 16;
-        *(int *)(cursor + 0x10) = 0x3000000B;
+        *(int *)(cursor + 0x10) = DMA_REF(11);
     }
     *(char **)(g_clear_color_packet_cursor + 4) = g_gs_draw_env_regs;
     *(int *)(g_clear_color_packet_cursor + 8) = 0;
-    *(int *)(g_clear_color_packet_cursor + 0xC) = 0x5000000B;
+    *(int *)(g_clear_color_packet_cursor + 0xC) = VIF_DIRECT(11);
     {
         char *view = g_view_params;
         int red = *(int *)(view + 0x230);
@@ -87,5 +88,5 @@ void gfx_write_clear_color_packets(void)
         fog_color = (unsigned long)red | ((unsigned long)green << 8) | ((unsigned long)blue << 16);
     }
     g_dma_packet_cursor = g_clear_color_packet_cursor + 16;
-    VU1_addGSregister(0x3D, fog_color);
+    VU1_addGSregister(GS_REG_FOGCOL, fog_color);
 }

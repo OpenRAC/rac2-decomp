@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -8,12 +9,7 @@
 
 #include "structs/hero.h"
 extern u8 g_hero_position_vec[];
-typedef struct {
-    f32 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-} Quad;
+
 typedef struct {
     u8  pad00[0x24];
     f32 unk_24;

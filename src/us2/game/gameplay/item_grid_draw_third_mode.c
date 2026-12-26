@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/ui_us2.h"
 #include "game/render.h"
 #include "game/ui.h"
@@ -95,10 +96,6 @@ extern float g_info_panel_counter_y0;
 extern float g_info_panel_counter_y1;
 extern float g_info_panel_counter_y2;
 extern float g_info_panel_counter_offset_y;
-typedef struct pos {
-    float x;
-    float y;
-} pos;
 
 extern float g_object_offset_x_a_2 __attribute__((sda));
 extern float g_object_offset_y_a_2;
@@ -113,16 +110,15 @@ void item_screen_place_widgets_us2(UiItemScreen *self)
 {
     float zero = 0.0f;
 
-    widget_set_position(self->counters, g_object_offset_x_a_2 + ((pos *)self->position)->x,
-            g_object_offset_y_a_2 + ((pos *)self->position)->y, zero, zero);
-    widget_set_position(&self->counters[1], g_object_offset_x_b_2 + ((pos *)self->position)->x,
-            g_object_offset_y_b_2 + ((pos *)self->position)->y, zero, zero);
-    widget_set_position(&self->counters[2], g_object_offset_x_c_2 + ((pos *)self->position)->x,
-            g_object_offset_y_c_2 + ((pos *)self->position)->y, zero, zero);
-    widget_set_position(&self->status, g_object_offset_x_d_2 + ((pos *)self->position)->x,
-            g_object_offset_y_d_2 + ((pos *)self->position)->y, zero, zero);
+    widget_set_position(self->counters, g_object_offset_x_a_2 + ((Vec2f *)self->position)->x,
+            g_object_offset_y_a_2 + ((Vec2f *)self->position)->y, zero, zero);
+    widget_set_position(&self->counters[1], g_object_offset_x_b_2 + ((Vec2f *)self->position)->x,
+            g_object_offset_y_b_2 + ((Vec2f *)self->position)->y, zero, zero);
+    widget_set_position(&self->counters[2], g_object_offset_x_c_2 + ((Vec2f *)self->position)->x,
+            g_object_offset_y_c_2 + ((Vec2f *)self->position)->y, zero, zero);
+    widget_set_position(&self->status, g_object_offset_x_d_2 + ((Vec2f *)self->position)->x,
+            g_object_offset_y_d_2 + ((Vec2f *)self->position)->y, zero, zero);
 }
-
 
 extern char g_str_object_label_a[];
 extern int g_object_desc_a_nine __attribute__((sda));
@@ -165,7 +161,6 @@ void item_grid_draw_second_mode_us2(UiItemScreen *menu)
     desc[22] = 1;
     DrawItemGrid(desc);
 }
-
 
 extern char g_str_object_label_b[];
 extern int g_object_desc_b_nine __attribute__((sda));

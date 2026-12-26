@@ -1,11 +1,10 @@
 #include "common.h"
-#include "globals/menu_source_entry.h"
-#include "globals/menu_entry_entry.h"
+#include "structs/menu_item.h"
 
 extern int g_menu_entry_ids[];
-extern MenuSourceEntry g_menu_l00_source_entries[];
+extern LevelMenuText g_menu_l00_source_entries[];
 extern char g_menu_l00_entry_callback[];
-extern MenuEntryEntry g_menu_l00_entry_table[];
+extern MenuPageItem g_menu_l00_entry_table[];
 extern int * volatile g_menu_l00_item_list __attribute__((sda));
 extern struct { char pad[0x230]; int selected; } g_format_root;
 
@@ -14,13 +13,13 @@ int menu_l00_init_entry_table_pal(char *obj) {
     int i, entry;
     int *list;
     for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {
-        g_menu_l00_entry_table[i].kind = 3;
-        g_menu_l00_entry_table[i].callback = g_menu_l00_entry_callback;
-        g_menu_l00_entry_table[i].unk_000 = g_menu_l00_source_entries[g_menu_entry_ids[i]].unk_000;
-        g_menu_l00_entry_table[i].unk_008 = g_menu_l00_source_entries[g_menu_entry_ids[i]].unk_004;
+        g_menu_l00_entry_table[i].action = 3;
+        g_menu_l00_entry_table[i].page = g_menu_l00_entry_callback;
+        g_menu_l00_entry_table[i].text = g_menu_l00_source_entries[g_menu_entry_ids[i]].name;
+        g_menu_l00_entry_table[i].subtext = g_menu_l00_source_entries[g_menu_entry_ids[i]].subtext;
     }
     list = g_menu_l00_item_list;
-    g_menu_l00_entry_table[i].unk_000 = 0;
+    g_menu_l00_entry_table[i].text = 0;
     *(int *)(obj + 0x40) = 0;
     *(unsigned int *)(obj + 0x30) |= 0x8000;
     for (i = 0, entry = list[0]; entry; entry = g_menu_l00_item_list[++i]) {

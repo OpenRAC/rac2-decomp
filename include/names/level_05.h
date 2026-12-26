@@ -7,8 +7,8 @@
 #define g_feltzin_save_counts                D_L05_001395B8
 #define g_level_data_block                   D_L05_001495B8
 #define g_color_mask_table                   D_L05_001A8D00
-#define g_game_mode_a                        D_L05_001A8F00
-#define g_game_mode_b                        D_L05_001A8F08
+#define g_game_l05_mode                      D_L05_001A8F00
+#define g_requested_l05_game_mode            D_L05_001A8F08
 #define g_effect_direction_vec               D_L05_001A8F20
 #define g_equipment_part_class_a             D_L05_001A8F70
 #define g_equipment_part_class_b             D_L05_001A8F78

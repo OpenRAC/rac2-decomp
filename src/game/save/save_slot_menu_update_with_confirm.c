@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/memcard.h"
@@ -79,13 +80,13 @@ int save_slot_menu_update_with_confirm(SaveMenu *menu)
         if (save->error != 0 || save->card[0].result != 0 || g_map_state_flag != 0) {
             if (g_menu_panel_flag != 0) {
                 g_save_menu_flags |= 0x80;
-                request_begin_slot(4, 1, 5, (int)(s32)g_menu_system.current, 0);
+                game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 5, (int)(s32)g_menu_system.current, 0);
                 g_memcard_state.save_requests = 0;
                 return 0;
             }
             g_memcard_state.save_requests = 0;
             g_save_menu_flags |= 0x80;
-            request_begin_slot(4, 1, 1, (int)(s32)g_menu_system.current, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)(s32)g_menu_system.current, 0);
             return 0;
         }
         save->save_requests = 1;
@@ -120,7 +121,7 @@ int save_slot_menu_update_with_confirm(SaveMenu *menu)
     }
     else if (g_save_menu_screen != 16 && g_save_menu_screen != 1) {
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
-            request_begin_slot(4, 1, 1, (int)(s32)g_menu_system.current, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)(s32)g_menu_system.current, 0);
         else if (g_menu_panel_flag == 0) {
             int parentScreen = ((int)g_menu_system.current->back);
             int result;

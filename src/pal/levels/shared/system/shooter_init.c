@@ -1,15 +1,17 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "globals/shooter_motion_defaults.h"
+
+extern CheckpointState g_level_l18_checkpoint;
 /* shooter_init_pal, the PAL copy of shooter_init: the same C, where rename moby_apply_pending_speed_limits becomes moby_apply_pending_speed_limits_pal; rename moby_start_or_forward_anim becomes moby_start_or_forward_anim_pal. */
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 extern ShooterMotionDefaults g_shooter_motion_defaults __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
-extern unsigned char g_trigger_l18_flags[][0x464];
 extern float path_get_entry_length(int);
 extern void moby_apply_pending_speed_limits_pal(unsigned char *);
 extern void moby_release_shared_resource(unsigned char *);
@@ -22,7 +24,7 @@ int shooter_init_pal(Moby *moby)
     unsigned int owner_class;
     if(moby->mission!=0xff) {
         if((g_moby_group_flags[moby->mission+g_current_map_index*16]&0x80)!=0) {
-            if(g_trigger_l18_flags[1][moby->uid]!=0) return 1;
+            if(g_level_l18_checkpoint.mobys.gone[moby->uid]!=0) return 1;
         }
     }
     vars=moby->pvars;

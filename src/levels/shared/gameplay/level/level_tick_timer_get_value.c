@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -43,27 +44,27 @@ extern int g_hero_l01_control_mode_gp __asm__("D_L01_001A8F40") __attribute__((s
    the helper whether the doubled radius fits, and finally whether the stored count
    covers the caller's index. */
 int hero_is_reachable_for_count(u8 *target, int minCount, f32 radius) {
-    u8 *hero = g_hero_l01_state_block;
+    Hero *hero = g_hero_l01_state_block;
     int limit = minCount;
     f32 radiusCopy = radius;
-    int heroState = *(int *)(hero + 0x2294);
+    int heroState = hero->state.current;
     f32 distance;
 
     if (heroState == 0x1C)
         return 0;
     if (heroState == 0x31)
         return 0;
-    if (*(int *)(hero + 0x24CC) == 0)
+    if (hero->health.hp == 0)
         return 0;
-    if (*(int *)(hero + 0x340) == 0)
+    if (hero->grounded_frames == 0)
         return 0;
-    if (*(s16 *)(hero + 0x34E) != 0)
+    if (hero->air_frames != 0)
         return 0;
-    if (*(int *)(hero + 0x229C) == 3)
+    if (hero->state.control_mode == 3)
         return 0;
     if (g_hero_l01_control_mode_gp != 0)
         return 0;
-    distance = fast_vec_dist(target + 0x10, hero + 0x80);
+    distance = fast_vec_dist(target + 0x10, (char *)hero + 0x80);
     if (radiusCopy + radiusCopy < distance)
         return 0;
     return g_frame_counter_4 >= limit;

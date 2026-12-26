@@ -13,12 +13,11 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "globals/gravity_bomb_aim_config.h"
-#include "globals/gravity_bomb_rumble_waves.h"
+#include "structs/rumble.h"
 
-typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; unsigned char *ptr[0x980]; } HeroView;
-#define PAD ((HeroView *)g_pad_state)
+#define PAD ((PadState *)g_pad_state)
 extern GravityBombAimConfig g_gravity_bomb_aim_config;
-extern GravityBombRumbleWaves g_gravity_bomb_rumble_waves[];
+extern RumbleWave g_gravity_bomb_rumble_waves[];
 extern unsigned char g_gravity_bomb_weapon_index[];
 extern float g_gravity_bomb_aim_param_a __attribute__((sda));
 extern float g_gravity_bomb_aim_param_b __attribute__((sda));

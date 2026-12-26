@@ -271,8 +271,8 @@ void wrench_update(Moby *moby)
             if (coll_sweep_segment_for_hit(g_hero.wrench_handle, g_hero.wrench_tip, g_hero.last_wrench_handle, g_hero.last_wrench_tip,
                                   g_hero.moby, (HitInfo *)vectors[0], 5) != 0
                 && (char *)g_collision_result.moby != 0 && record_is_current_flag_set() == 0 && g_hero.wrench_hit_latch == 0
-                && ((char *)g_collision_result.moby == 0 || *(char **)((char *)g_collision_result.moby + 0x24) == 0
-                    || *(s16 *)(*(char **)((char *)g_collision_result.moby + 0x24) + 0x46) != 0x14)) {
+                && ((char *)g_collision_result.moby == 0 || ((Moby *)g_collision_result.moby)->pclass == 0
+                    || ((Moby *)g_collision_result.moby)->pclass->type != 0x14)) {
                 g_hero.wrench_hit_latch = 1;
                 PlayMobySound(record_is_current_byte_one(), 0, moby);
                 part_spawn_weapon_impact_sparks(moby);
@@ -291,7 +291,7 @@ void wrench_update(Moby *moby)
                 return;
             }
             if (g_area_hit_targets != 0 && *(char **)(g_area_hit_targets + 0x24) != 0
-                && *(s16 *)(*(char **)(g_area_hit_targets + 0x24) + 0x46) == 0x12) {
+                && ((Moby *)g_area_hit_targets)->pclass->type == 0x12) {
                 return;
             }
             if (record_is_current_flag_set() != 0) {
@@ -432,11 +432,11 @@ void wrench_update(Moby *moby)
         if ((coll_process_hit(vectors[5], 0.4f, 0, g_hero.moby, (HitInfo *)vectors[1]) != 0
              || (moby_transform_joint_to_world(moby, 0, vectors[5]), coll_process_hit(vectors[5], 0.4f, 0, g_hero.moby, (HitInfo *)vectors[1]) != 0))
             && g_hero.wrench_hit_latch == 0 && (char *)g_collision_result.moby != 0) {
-            hit_class = *(char **)((char *)g_collision_result.moby + 0x24);
+            hit_class = ((Moby *)g_collision_result.moby)->pclass;
             if (hit_class == 0 || *(s16 *)(hit_class + 0x46) != 0x14) {
                 link = moby_get_target_info((char *)g_collision_result.moby);
                 if (link == 0 || link->attack_time == 0 || *(char **)(&link->attacker) != moby) {
-                    *(VecQuad *)vectors[7] = *(VecQuad *)((char *)g_collision_result.moby + 0x10);
+                    *(VecQuad *)vectors[7] = *(VecQuad *)((Moby *)g_collision_result.moby)->position;
                     LerpVector4(vectors[6], vectors[5], vectors[7], 0.5f);
                     part_l00_spawn_spark_pairs(vectors[6], 5);
                     vars->timer = 0x1E;

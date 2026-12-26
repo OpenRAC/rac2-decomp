@@ -13,12 +13,6 @@ typedef struct {
     f32 f68;
 } State;
 
-typedef struct {
-    u8 pad0[0x24];
-    f32 f24;
-} Class;
-
-
 extern float g_bobbing_scale_factor __attribute__((sda));
 extern float g_bobbing_base_offset __attribute__((sda));
 extern float g_bobbing_amplitude __attribute__((sda));
@@ -32,7 +26,7 @@ void bobbing_l01_moby_update_2(Moby *moby)
     GoldBolt4688Vars *vars = moby->pvars;
     float bob_sine;
 
-    moby->scale = ((Class *)moby->pclass)->f24 * g_bobbing_scale_factor;
+    moby->scale = ((MobyClass *)moby->pclass)->scale * g_bobbing_scale_factor;
 
     if (moby->state == 1) {
         bob_sine = FastSin(moby->rot[3]);

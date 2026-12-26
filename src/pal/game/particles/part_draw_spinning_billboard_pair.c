@@ -73,7 +73,7 @@ void part_draw_spinning_billboard_pair_pal(float *origin, float *direction, floa
         packet.tex0 = GetEffectTextureDescriptor(odd ? 18 : 17);
         packet.tex1 = 0xFF9000000260ULL;
         packet.alpha = 0x8000000044ULL;
-        packet.clamp = 0;
+        packet.clamp = GS_CLAMP_REPEAT;
         packet.corners[0][0] = -1.0f; packet.corners[0][1] = 0; packet.corners[0][2] = 1.0f; packet.corners[0][3] = 1.0f;
         packet.corners[1][0] = 1.0f; packet.corners[1][1] = 0; packet.corners[1][2] = 1.0f; packet.corners[1][3] = 1.0f;
         packet.corners[2][0] = -1.0f; packet.corners[2][1] = 0; packet.corners[2][2] = -1.0f; packet.corners[2][3] = 1.0f;

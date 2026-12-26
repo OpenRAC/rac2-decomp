@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/text.h"
 #include "game/render.h"
@@ -76,7 +77,7 @@ void menu_draw_challenge(Moby *moby) {
     y = menu_coord(g_hud_label_scale, base_y, rounding, active_mode);
     icon_y = one;
     gfx_draw_scaled_object_two_axes(icon, 0x55F0C070, 258.0f, (float)y, icon_y, icon_y, zero);
-    VU1_addGSregister(0x47, 0x5360BUL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     state = moby->state;
     if (state == 7) {
         text = GetLocalizedString(0x2F5C);

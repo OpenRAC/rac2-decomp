@@ -103,7 +103,7 @@ void gorn_cutscene_update(Moby *moby)
         if (CollLine(target_pos, ahead, 0, target_moby, 0) != 0) {
             CollisionHit *hit = &g_hit_l15_result;
 
-            if ((u8 *)hit->moby != 0 && *(short *)((u8 *)hit->moby + 0xAA) == 0x1211 /* moby class 4625 */)
+            if ((u8 *)hit->moby != 0 && ((Moby *)hit->moby)->oclass == 0x1211 /* moby class 4625 */)
                 distance = fast_vec_dist(hit->point.f, target_pos);
         }
         if (distance < 16.0f)

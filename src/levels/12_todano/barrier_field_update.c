@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
@@ -7,6 +9,8 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "game/collision.h"
+
+extern CheckpointState g_level_l12_checkpoint;
 
 typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
 typedef struct { V rows[8]; } Transform;
@@ -37,12 +41,9 @@ typedef struct {
     V rotation;             /* 0xF0 */
 } Moby7CA8;
 
-typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
-
 extern Transform *g_path_waypoint_table[] __attribute__((sda));
 extern Transform *g_path_waypoint_table_gp SDATA(D_L12_001B2F8C) __attribute__((sda));
 extern u8 *g_tracked_object_ptr[] __attribute__((sda));
-extern LevelSaveState g_object_flags;
 extern CollisionHit g_collision_l12_result;
 extern u8 g_moby_nibble_table[];
 extern s32 g_current_map_index[] __attribute__((sda));
@@ -71,7 +72,7 @@ void barrier_field_update(Moby7CA8 *self)
     case 0:
         rawIndex = self->uid;
         index = (s16)rawIndex;
-        if (g_object_flags.collected[index])
+        if (g_level_l12_checkpoint.mobys.gone[index])
             goto active;
         {
             /* One 3-bit count per nibble; the low bit of the id picks the nibble. */
@@ -128,7 +129,7 @@ active:
                 f32 denominator = -length;
                 vars->depth = numerator / denominator;
             }
-            if (*(s16 *)((u8 *)g_collision_l12_result.moby + 0xAA) == 0xFC4 /* moby class 4036 */) {
+            if (((Moby *)g_collision_l12_result.moby)->oclass == 0xFC4 /* moby class 4036 */) {
                 moby_transform_point_and_rotation_by_parent(self, (u8 *)g_collision_l12_result.moby, &self->position, &self->rotation, &point, &normal);
                 point.f.z = 0;
                 FastVecSub(&tmp, &point, &self->position);

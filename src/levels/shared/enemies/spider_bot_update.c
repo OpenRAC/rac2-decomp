@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -105,7 +106,7 @@ void spider_bot_update(Moby *object)
         /* fall through */
     case 1: {
         player = &g_hero;
-        if (player->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == 2 || player->state.current == HERO_STATE_STAND_STILL || player->state.current == HERO_STATE_AT_TARGET_POSE || player->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
+        if (player->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == GAME_MODE_CUTSCENE || player->state.current == HERO_STATE_STAND_STILL || player->state.current == HERO_STATE_AT_TARGET_POSE || player->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
             player->state.current == HERO_STATE_LEDGE_HANG_ENTRY || player->state.current == HERO_STATE_LEDGE_HANG || player->state.current == HERO_STATE_BOUNCE_JUMP || player->state.current == HERO_STATE_GRIND) {
             ref_L00_003DD6A8_11();
             object->state = 7;
@@ -141,7 +142,7 @@ void spider_bot_update(Moby *object)
     case 2: {
         object->state = 3;
         ref_L00_003DD6A8_21(2, 0, object);
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
             ref_L00_003DD6A8_11();
             object->state = 9;
             data->spider_bot_state = 0;
@@ -162,7 +163,7 @@ void spider_bot_update(Moby *object)
             object->state = 9;
             data->spider_bot_state = 10;
         }
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
             ref_L00_003DD6A8_11();
             object->state = 9;
             data->spider_bot_state = 0;
@@ -225,7 +226,7 @@ void spider_bot_update(Moby *object)
             ref_L00_003DD6A8_21(1, 0, object);
             object->state = 6;
             object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
+            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
                 ref_L00_003DD6A8_11();
                 data->spider_bot_state = 0;
             } else data->spider_bot_state = g_spider_bot_state_value;

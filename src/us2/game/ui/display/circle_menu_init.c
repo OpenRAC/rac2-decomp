@@ -1,0 +1,52 @@
+#include "common.h"
+#include "structs/vector.h"
+#include "structs/ui_us2.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/text.h"
+
+/* circle_menu_init_pal, the PAL copy of circle_menu_init: the same C, where the
+ * fields at 0x1F8-0x204 move to 0x208-0x214 and label_init becomes
+ * label_init_pal. */
+
+extern void label_init_us2(void *, void *, void *);
+extern char g_circle_menu_icon_data[];
+extern float g_hud_scale __attribute__((sda));
+/* Sets up the title screen's icon sprite and its label text, placing the icon at a screen position scaled by the HUD scale. */
+void circle_menu_init_us2(UiCircleMenu *screen, UiPool *owner)
+{
+    float value;
+    Vec4f *anchor;
+    char *icon_data;
+
+    screen->count = 0;
+    screen->pool = owner;
+    if (owner != 0) {
+        int *alloc = ui_use_cell(16, pool_alloc_cell(owner));
+        screen->position = alloc;
+        alloc[1] = 0;
+        alloc[2] = 0;
+        alloc[3] = 0;
+        alloc[0] = 0;
+    }
+    do {
+        float position;
+        int y;
+        anchor = (Vec4f *)screen->position;
+        anchor->x = 70.0f;
+        position = 300.0f;
+        y = (int)(g_hud_scale * position + 0.5f);
+        value = y;
+    } while (0);
+    icon_data = g_circle_menu_icon_data;
+    anchor = (Vec4f *)screen->position;
+    anchor->y = value;
+    icon_init(&screen->icon, icon_data, screen->pool);
+    widget_set_scale(&screen->icon, 24.0f, 24.0f, 0.0f, 0.0f);
+    *(int *)widget_get_colors(&screen->icon) = 0x60F0F0B0;
+    value = 65.0f;
+    screen->radius = value;
+    label_init_us2(&screen->label, icon_data, screen->pool);
+    *(int *)widget_get_colors(&screen->label) = 0x80F0F0F0;
+    widget_set_scale(&screen->label, 0.7f, 0.7f, 0.0f, 0.0f);
+}

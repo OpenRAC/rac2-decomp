@@ -15,8 +15,7 @@
 #include "structs/vector.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
-typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; VecQuad q[0x260]; } HeroView;
-#define PAD ((HeroView *)g_pad_state)
+#define PAD ((PadState *)g_pad_state)
 extern float g_hk22_speed_scale __attribute__((sda));
 extern float g_weapon_effect_scale[];
 extern s32 hero_l00_set_move_state_pal(int, int);

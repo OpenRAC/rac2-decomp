@@ -147,7 +147,7 @@ its predecessor after the early jump passes; GCC 2.95 has no such pass. A switch
 default is its last case keeps its `b default` and the default body last with it. Both are
 inferred from retail's code, so both are off by default and enabled per file in
 `config/cflags.txt`: the gcse switch for `src/levels/02_maktar_nebula/widget_submit_effects.c`
-and `src/game/ui/menus/menu_draw_page_style_a.c`, the block-order switch for `src/levels/shared/enemies/receiver_bot_start_sequence.c`,
+and `src/game/ui/menus/gadgets_page_draw.c`, the block-order switch for `src/levels/shared/enemies/receiver_bot_start_sequence.c`,
 and both for `src/levels/02_maktar_nebula/actor_advance_cycle_timer.c`. `build.sh` runs
 `tests/test_gcse_unsplit_edges.py` and `tests/test_keep_block_order.py` against the newly
 built tools: each transformer's insertion points, the case each switch changes, controls

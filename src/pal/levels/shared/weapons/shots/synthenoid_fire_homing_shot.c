@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -69,7 +70,7 @@ void synthenoid_fire_homing_shot_pal(Moby *self, State *state)
             anim_start_blended_pal(self, 2, 0, 4);
         FastVecSub(v, self->position, g_hero.motion.pos);
         dot = FastVecDot(v, self->rot_rows[2]);
-        if (g_game_l00_mode[0] != 2 && self->seq == self->next_seq &&
+        if (g_game_l00_mode[0] != GAME_MODE_CUTSCENE && self->seq == self->next_seq &&
             self->seq == 2 && dot > 1.1f) {
             qcopy_nc(target, obj->position);
             bone = moby_get_target_info(obj);

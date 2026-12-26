@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 /* tex_get_effect_descriptor_us2, the USA v2.00 copy of GetEffectTextureDescriptor: the same C, where the entry has u8 width and
  * height at 0xC/0xD and an s16 format at 0xE, and the allocator stops past 0x3FF000. Measured notes:
  * - base is reused as the second upload pointer. That makes it global, so local-alloc serves height_bits
@@ -62,10 +63,10 @@ TextureBits tex_get_effect_descriptor_us2(int id)
             g_vram_cursor = base + 0x20000;
             frame = (base >> 13) | 0x02040000;
             result = (base >> 8) | 0x20210000UL | (0xC000UL << 19);
-            *(int *)(g_dma_tag_write_cursor + 0) = 0x10000003;
+            *(int *)(g_dma_tag_write_cursor + 0) = DMA_CNT(3);
             *(int *)(g_dma_tag_write_cursor + 4) = 0;
             *(int *)(g_dma_tag_write_cursor + 8) = 0;
-            *(int *)(g_dma_tag_write_cursor + 0xC) = 0x50000003;
+            *(int *)(g_dma_tag_write_cursor + 0xC) = VIF_DIRECT(3);
             *(int *)(g_dma_tag_write_cursor + 0x10) = 0x8001;
             *(int *)(g_dma_tag_write_cursor + 0x14) = 0x20000000;
             *(int *)(g_dma_tag_write_cursor + 0x18) = 0xEE;
@@ -77,10 +78,10 @@ TextureBits tex_get_effect_descriptor_us2(int id)
                 (g_vram_display_address >> 8) | 0x24020000UL | (0xC800UL << 19);
             *(int *)(g_dma_tag_write_cursor + 0x38) = 7;
             *(int *)(g_dma_tag_write_cursor + 0x3C) = 0;
-            *(int *)(g_dma_tag_write_cursor + 0x40) = 0x3000002F;
+            *(int *)(g_dma_tag_write_cursor + 0x40) = DMA_REF(47);
             *(char **)(g_dma_tag_write_cursor + 0x44) = g_gfx_clear_packet_c;
             *(int *)(g_dma_tag_write_cursor + 0x48) = 0;
-            *(int *)(g_dma_tag_write_cursor + 0x4C) = 0x5000002F;
+            *(int *)(g_dma_tag_write_cursor + 0x4C) = VIF_DIRECT(47);
             g_screen_copy_256_tex0 = result;
             g_dma_tag_write_cursor += 80;
             return result;
@@ -95,12 +96,12 @@ TextureBits tex_get_effect_descriptor_us2(int id)
             g_vram_cursor = base + 0x2000;
             frame = (base >> 13) | 0x02010000;
             result = (base >> 8) | 0x18204000UL | (0xB000UL << 19);
-            *(int *)(g_dma_tag_write_cursor + 0) = 0x10000003;
+            *(int *)(g_dma_tag_write_cursor + 0) = DMA_CNT(3);
             *(int *)(g_dma_tag_write_cursor + 4) = 0;
             *(int *)(g_dma_tag_write_cursor + 8) = 0;
-            *(int *)(g_dma_tag_write_cursor + 0xC) = 0x50000003;
+            *(int *)(g_dma_tag_write_cursor + 0xC) = VIF_DIRECT(3);
             *(int *)(g_dma_tag_write_cursor + 0x10) = 0x8002;
-            *(int *)(g_dma_tag_write_cursor + 0x14) = 0x10000000;
+            *(int *)(g_dma_tag_write_cursor + 0x14) = DMA_CNT(0);
             *(int *)(g_dma_tag_write_cursor + 0x18) = 0xEE;
             *(int *)(g_dma_tag_write_cursor + 0x1C) = 0;
             *(TextureBits *)(g_dma_tag_write_cursor + 0x20) = frame;
@@ -110,10 +111,10 @@ TextureBits tex_get_effect_descriptor_us2(int id)
                 (g_vram_display_address >> 8) | 0x24020000UL | (0xC800UL << 19);
             *(int *)(g_dma_tag_write_cursor + 0x38) = 7;
             *(int *)(g_dma_tag_write_cursor + 0x3C) = 0;
-            *(int *)(g_dma_tag_write_cursor + 0x40) = 0x3000002F;
+            *(int *)(g_dma_tag_write_cursor + 0x40) = DMA_REF(47);
             *(char **)(g_dma_tag_write_cursor + 0x44) = g_gfx_clear_packet_d;
             *(int *)(g_dma_tag_write_cursor + 0x48) = 0;
-            *(int *)(g_dma_tag_write_cursor + 0x4C) = 0x5000002F;
+            *(int *)(g_dma_tag_write_cursor + 0x4C) = VIF_DIRECT(47);
             g_screen_copy_64_tex0 = result;
             g_dma_tag_write_cursor += 80;
             return result;

@@ -9,6 +9,7 @@
  */
 
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/font_window.h"
 #include "structs/hero.h"
 #include "game/render.h"
@@ -20,7 +21,6 @@
 #include "globals/screen_width.h"
 
 /* Adapted from Lombyte's project (GPL-3.0): src/assembly/textbin/ui/map/draw_map_overlay.c. */
-typedef struct DmaTag { u32 tag, addr, vif0, vif1; } DmaTag;
 typedef struct TagPtr { DmaTag *p; } TagPtr;
 typedef struct { s32 flags; u8 pad4[12]; } MapIdFlags;
 
@@ -214,13 +214,13 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
     bg_u = ((left_tile_count + right_tile_count) << 9) + 0x2000;
     bg_v = ((top_tile_count + bottom_tile_count) << 9) + 0x2000;
 
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x47, 0);
-    if (set_clip) gfx_set_scissor_clamped(g_map_scissor_a, g_map_scissor_c, g_map_scissor_b, g_map_scissor_d);
-    g_dma_packet_cursor.p->tag = 0x10000005;
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEST, 0);
+    if (set_clip) VU1_setScissor(g_map_scissor_a, g_map_scissor_c, g_map_scissor_b, g_map_scissor_d);
+    g_dma_packet_cursor.p->tag = DMA_CNT(5);
     g_dma_packet_cursor.p->addr = 0;
     g_dma_packet_cursor.p->vif0 = 0;
-    g_dma_packet_cursor.p->vif1 = 0x50000005;
+    g_dma_packet_cursor.p->vif1 = VIF_DIRECT(5);
     g_dma_packet_cursor.p++;
     background_tex0 =
         GetFrameTexture(GetIconFrame(0xE999, g_map_overlay_state.selected_map));
@@ -238,14 +238,14 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
                       ((u64)g_map_overlay_state.z << 32);
     packet_words[9] = 0;
     g_dma_packet_cursor.p = (DmaTag *)((u8 *)g_dma_packet_cursor.p + 0x50);
-    VU1_addGSregister(8, 5);
-    VU1_addGSregister(0x47, 0x60B);
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_EDGE);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96));
 
     palette_block = (background_tex0 >> 37) & 0x3FFF;
-    g_dma_packet_cursor.p->tag = 0x10000005;
+    g_dma_packet_cursor.p->tag = DMA_CNT(5);
     g_dma_packet_cursor.p->addr = 0;
     g_dma_packet_cursor.p->vif0 = 0;
-    g_dma_packet_cursor.p->vif1 = 0x50000005;
+    g_dma_packet_cursor.p->vif1 = VIF_DIRECT(5);
     map_tex0 = (u64)((g_map_overlay_state.texture_address >> 8) | (8 << 14) | (0x13 << 20) | (9 << 26)) |
                ((u64)9 << 30) | ((u64)1 << 34) | ((u64)palette_block << 37) |
                ((long)0x8000000000000000ULL);
@@ -265,7 +265,7 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
                       ((u64)g_map_overlay_state.z << 32);
     packet_words[9] = 0;
     g_dma_packet_cursor.p = (DmaTag *)((u8 *)g_dma_packet_cursor.p + 0x50);
-    VU1_addGSregister(0x47, 0x360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR);
 
     if (g_map_overlay_state.show_markers != 0 && g_map_overlay_state.marks_enabled != 0) {
         dx = map_x1 - map_x0;
@@ -573,6 +573,6 @@ void DrawMapOverlay(s32 paging, s32 set_clip) {
             }
         }
     }
-    gfx_set_scissor_clamped(0, g_screen_width.width - 1, 0, g_screen_width.height - 1);
+    VU1_setScissor(0, g_screen_width.width - 1, 0, g_screen_width.height - 1);
     if (paging) DoGifPaging();
 }

@@ -4,23 +4,18 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "structs/world_quad.h"
 
 /* Draws two jittered, camera-facing glow quads and their larger outer layers.
  * The four-vector corner table is a measured 64-byte GP-relative object. */
 
-typedef struct {
-    Vec4 vertex[4];
-    unsigned color[4];
-    float uv[4][2];
-    unsigned long long flags, texture, mode, blend;
-} GlowPacket;
 extern Vec4 g_sound_slot_origins[][4], g_sound_slot_target_positions[], g_glow_corner_table[4] __attribute__((sda));
 extern Vec4 g_camera_l09_position[];
 
 /* Draws the flickering glow at both ends of a beam, each with a bright core and a larger soft halo. */
 void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
 {
-    GlowPacket packet;
+    WorldQuad packet;
     Vec4 basis[3], position, jitter;
     unsigned color = ((alpha * 255 / 100) << 24) | 0xFFFFFF;
     float scale;
@@ -33,11 +28,11 @@ void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
     FastVecCross(&basis[1], basis, ((Vec4 *)g_hero.gravity_dir));
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);
     FastVecCross(&basis[2], &basis[1], basis);
-    packet.texture = GetEffectTextureDescriptor(11);
-    packet.blend = 0xFF00000044ULL;
-    packet.mode = 0xFF9000000260ULL;
-    packet.flags = 5;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
+    packet.tex0 = GetEffectTextureDescriptor(11);
+    packet.alpha = 0xFF00000044ULL;
+    packet.tex1 = 0xFF9000000260ULL;
+    packet.clamp = GS_CLAMP_EDGE;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
     packet.uv[2][0] = 1; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 1;
     scale = math_random_float_range(0.3f, 0.325f);
@@ -52,17 +47,17 @@ void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
         jitter.f[2] = 0.025f;
     }
     for (i = 0; i < 4; i++) {
-        FastVecScale(&packet.vertex[i], &g_glow_corner_table[i], scale);
-        transform_vector(&packet.vertex[i], &packet.vertex[i], basis);
-        FastVecAdd(&packet.vertex[i], &packet.vertex[i], &jitter);
+        FastVecScale(packet.corners[i], &g_glow_corner_table[i], scale);
+        transform_vector(packet.corners[i], packet.corners[i], basis);
+        FastVecAdd(packet.corners[i], packet.corners[i], &jitter);
     }
     draw_world_quad(&packet, 0, 0);
     alpha = (alpha * 96 / 100) << 24;
-    packet.blend = 0xFF00000048ULL;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = alpha | 0xFFAF10;
+    packet.alpha = 0xFF00000048ULL;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = alpha | 0xFFAF10;
     {
         int j;
-        vertex = packet.vertex;
+        vertex = packet.corners;
         for (corner = g_glow_corner_table, j = 3; j >= 0; j--) {
             FastVecScale(vertex, corner, scale * 3.0f);
             corner++;
@@ -80,12 +75,12 @@ void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
     scale = math_random_float_range(0.3f, 0.325f);
     if (!level_is_resident_flag_clear())
         scale = 0.3125f;
-    packet.blend = 0xFF00000044ULL;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
+    packet.alpha = 0xFF00000044ULL;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     {
         int j;
         corner = g_glow_corner_table;
-        vertex = packet.vertex;
+        vertex = packet.corners;
         for (j = 3; j >= 0; j--) {
             FastVecScale(vertex, corner, scale);
             corner++;
@@ -95,11 +90,11 @@ void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
         }
     }
     draw_world_quad(&packet, 0, 0);
-    packet.blend = 0xFF00000048ULL;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = alpha | 0xFFAF10;
+    packet.alpha = 0xFF00000048ULL;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = alpha | 0xFFAF10;
     {
         int j;
-        vertex = packet.vertex;
+        vertex = packet.corners;
         for (corner = g_glow_corner_table, j = 3; j >= 0; j--) {
             FastVecScale(vertex, corner, scale * 3.0f);
             corner++;

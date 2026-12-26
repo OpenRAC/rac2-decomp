@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw9Vars {
@@ -18,12 +20,6 @@ typedef struct GfxDraw9Vars {
     /* 0x48 */ s32 font_id;
 } GfxDraw9Vars;
 
-typedef struct {
-    Vec4 vertex[4];
-    unsigned int color[4];
-    float uv[4][2];
-    long f70, f78, f80, flags;
-} RenderPacket;
 extern char g_default_vector[] MACRO_ADDR;
 extern char g_scratch_vec_pair[];
 
@@ -31,16 +27,16 @@ extern char g_scratch_vec_pair[];
 /* Draws a stretched square many times along a line, with each copy fainter than the one before. */
 void gfx_draw_fading_stretched_quads(Moby *moby)
 {
-    RenderPacket packet;
+    WorldQuad packet;
     Vec4 travel_step, corner_step0, corner_step1, corner_step2, corner_step3, center, scaled;
     GfxDraw9Vars *vars = moby->pvars;
     int count = vars->unk_20;
     int i = 0;
     float scale_step, divisor;
-    packet.color[3] = 0x08404040;
-    packet.color[2] = 0x08404040;
-    packet.color[1] = 0x08404040;
-    packet.color[0] = 0x08404040;
+    packet.colors[3] = 0x08404040;
+    packet.colors[2] = 0x08404040;
+    packet.colors[1] = 0x08404040;
+    packet.colors[0] = 0x08404040;
     *(int *)packet.uv[0] = 0;
     *(int *)&packet.uv[0][1] = 0;
     *(int *)packet.uv[1] = 0;
@@ -50,11 +46,11 @@ void gfx_draw_fading_stretched_quads(Moby *moby)
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     gfx_init_quad_packet_state(&packet, vars->font_id, 1, 0x80);
-    packet.f70 = 0;
-    VU1_addGSregister(0x42, 0x8000000048ULL);
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x14, 0xFF9000000260ULL);
-    VU1_addGSregister(0x47, 0x513F1);
+    packet.clamp = GS_CLAMP_REPEAT;
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(63) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     FastVecSub(&corner_step0, g_default_vector, g_scratch_vec_pair);
     FastVecSub(&corner_step0, &corner_step0, g_scratch_vec_pair + 0x10);
     FastVecSub(&corner_step1, g_scratch_vec_pair + 0x10, g_scratch_vec_pair);
@@ -64,13 +60,13 @@ void gfx_draw_fading_stretched_quads(Moby *moby)
     vec_scale_to_length(&center, &center, 0.75f);
     FastVecAdd(&center, vars, &center);
     FastVecScale(&scaled, &corner_step0, vars->unk_0C);
-    FastVecAdd(packet.vertex, &scaled, &center);
+    FastVecAdd(packet.corners, &scaled, &center);
     FastVecScale(&scaled, &corner_step1, vars->unk_0C);
-    FastVecAdd(&packet.vertex[1], &scaled, &center);
+    FastVecAdd(packet.corners[1], &scaled, &center);
     FastVecScale(&scaled, &corner_step2, vars->unk_0C);
-    FastVecAdd(&packet.vertex[2], &scaled, &center);
+    FastVecAdd(packet.corners[2], &scaled, &center);
     FastVecScale(&scaled, &corner_step3, vars->unk_0C);
-    FastVecAdd(&packet.vertex[3], &scaled, &center);
+    FastVecAdd(packet.corners[3], &scaled, &center);
     divisor = count - 1;
     scale_step = (vars->unk_10[3] - vars->unk_0C) / divisor;
     FastVecSub(&travel_step, vars->unk_10, vars);
@@ -86,18 +82,18 @@ void gfx_draw_fading_stretched_quads(Moby *moby)
     for (; i < count; i++) {
         int alpha;
         unsigned int color;
-        FastVecAdd(packet.vertex, packet.vertex, &corner_step0);
-        FastVecAdd(&packet.vertex[1], &packet.vertex[1], &corner_step1);
-        FastVecAdd(&packet.vertex[2], &packet.vertex[2], &corner_step2);
-        FastVecAdd(&packet.vertex[3], &packet.vertex[3], &corner_step3);
+        FastVecAdd(packet.corners, packet.corners, &corner_step0);
+        FastVecAdd(packet.corners[1], packet.corners[1], &corner_step1);
+        FastVecAdd(packet.corners[2], packet.corners[2], &corner_step2);
+        FastVecAdd(packet.corners[3], packet.corners[3], &corner_step3);
         alpha = FloatToInt((float)vars->unk_2C * (float)(count - i) / (float)count);
         if (alpha > 255) alpha = 255;
         else if (alpha < 0) alpha = 0;
         color = vars->color + (alpha << 24);
-        packet.color[3] = color;
-        packet.color[2] = color;
-        packet.color[1] = color;
-        packet.color[0] = color;
+        packet.colors[3] = color;
+        packet.colors[2] = color;
+        packet.colors[1] = color;
+        packet.colors[0] = color;
         if (alpha > 0) draw_world_quad((char *)&packet, 0, 0);
     }
 }

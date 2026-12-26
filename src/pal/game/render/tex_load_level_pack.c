@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 
@@ -47,7 +48,7 @@ void LoadDiscTableTexture_pal(int index)
 
     state = &g_hero_moby_default;
     state->index = index;
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     base = (char *)g_packet_buffer_table[1 - g_packet_buffer_index[0]];
     snd_pump_music_and_disc_read_pal(1);
     clut = base + 0x20;

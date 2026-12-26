@@ -69,7 +69,7 @@ void dune_monster_sweep_attack(Moby *actor) {
         else
             end[2] = start[2] = coll_probe_ground_height_below(g_hero.ship_moby->position, 0, 0.5f) + g_ground_probe_height_offset[0];
         if (g_hero.ship_moby && g_hero_moby_target == g_hero.ship_moby)
-            end[2] = start[2] = *(float *)(g_hero_moby_target + 0x18) + g_ground_probe_height_offset[0];
+            end[2] = start[2] = ((Moby *)g_hero_moby_target)->position[2] + g_ground_probe_height_offset[0];
         if (!CollLine(start, end, 0, actor, hit)) {
             start[2] -= 0.5f;
             end[2] -= 0.5f;

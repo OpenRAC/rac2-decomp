@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -84,17 +85,17 @@ void gfx_draw_energy_blast(Moby *object)
         }
         return;
     }
-    VU1_addGSregister(6,GetEffectTextureDescriptor(g_energy_blast_texture_id));
-    VU1_addGSregister(0x42,0x8000000048LL);
-    VU1_addGSregister(8,0);
-    VU1_addGSregister(0x14,0xFF9000000260LL);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(g_energy_blast_texture_id));
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
     font_queue_vu_state();
     copy_matrix_rotation(basis[0],object->rot_rows);
     FastVecScale(&point,basis[0],-g_energy_blast_basis_scale);
     FastVecAdd(basis[3],object->position,&point);
     width=g_energy_blast_width;
     height=g_energy_blast_height;
-    if (*(short *)(effect->owner+0xAA)==0x97C /* moby class 2428 */) width=height=0.2f;
+    if (((Moby *)effect->owner)->oclass==0x97C /* moby class 2428 */) width=height=0.2f;
     {
         int i;
         for(i=0;i<34;i++) {
@@ -108,8 +109,8 @@ void gfx_draw_energy_blast(Moby *object)
     FastVecSub(view,g_camera_l05_position,basis[3]);
     FastVecCross(basis[1],basis[0],view);vec_scale_to_length(basis[1],basis[1],1.0f);
     FastVecCross(basis[2],basis[1],basis[0]);
-    VU1_addGSregister(6,GetEffectTextureDescriptor(11));
-    VU1_addGSregister(0x42,0x7F00000044LL);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(11));
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(127));
     {
         int i;
         for(i=0;i<8;i++) {
@@ -120,7 +121,7 @@ void gfx_draw_energy_blast(Moby *object)
         }
     }
     part_draw_glint_effect(8,vertices,colors,g_energy_blast_glint_indices_a,1);
-    VU1_addGSregister(0x42,0x7F00000048LL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(127));
     {
         int i;
         float scale_x=1.1f;
@@ -133,7 +134,7 @@ void gfx_draw_energy_blast(Moby *object)
         }
     }
     part_draw_glint_effect(8,vertices,colors,g_energy_blast_glint_indices_a,1);
-    VU1_addGSregister(0x42,0x7F00000044LL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(127));
     FastVecScale(&point,basis[0],height);FastVecAdd(basis[3],basis[3],&point);
     {
         int i;
@@ -145,7 +146,7 @@ void gfx_draw_energy_blast(Moby *object)
         }
     }
     part_draw_glint_effect(4,vertices,colors,g_energy_blast_glint_indices_c,1);
-    VU1_addGSregister(0x42,0x7F00000048LL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(127));
     {
         int i;
         for(i=0;i<4;i++) {
@@ -157,7 +158,7 @@ void gfx_draw_energy_blast(Moby *object)
     }
     part_draw_glint_effect(4,vertices,colors,g_energy_blast_glint_indices_c,1);
     uv.q=0;uv.f[2]=1.0f;uv.f[3]=1.0f;
-    VU1_addGSregister(6,GetEffectTextureDescriptor(0x40));
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(0x40));
     FastVecSub(basis[0],g_camera_l05_position,basis[3]);vec_scale_to_length(basis[0],basis[0],1.0f);
     FastVecCross(basis[1],basis[0],uv.f);vec_scale_to_length(basis[1],basis[1],1.0f);FastVecCross(basis[2],basis[1],basis[0]);
     radius=effect->radius;

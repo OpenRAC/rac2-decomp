@@ -7,45 +7,25 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/throw_target.h"
 
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
 extern void DeleteMoby(void *object);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct ThiefWeaponVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-} ThiefWeaponVars;
-
-
-/* Measured partial layouts; original type and game roles are unknown. */
-typedef struct AnalysisOwner {
-    unsigned char prefix_00[0x68];
-    void *context_68;
-} AnalysisOwner;
-
-typedef struct AnalysisConditionalContext {
-    unsigned char prefix_00[0x10];
-    float vector_10[4];
-    unsigned int field_20;
-    unsigned int active_24;
-} AnalysisConditionalContext;
-
-extern void part_draw_spinning_billboard_pair(float scale, AnalysisConditionalContext *context,
+extern void part_draw_spinning_billboard_pair(float scale, ThrowTarget *target,
                                     float *vector, int mode);
-
 
 extern void part_emit_colored_burst(void);
 
 /* Update step for an effect object: it keeps ticking a timer, registers its draw routine, and finishes the object when the timer runs out. */
 void thief_weapon_update(Moby *self)
 {
-    ThiefWeaponVars *vars = self->pvars;
+    ChargeBootsPickupVars *vars = self->pvars;
 
     if (self->state == 1) {
-        ApproachValue(vars, 1.0f, vars->unk_04);
+        ApproachValue(vars, 1.0f, vars->phase[1]);
         gfx_add_draw_callback_first((void *)part_emit_colored_burst, self);
         if (fast_dec_word_timer((char *)vars + 8) != 0) {
             moby_set_state(self, 0, -1);
@@ -53,15 +33,12 @@ void thief_weapon_update(Moby *self)
     }
 }
 
-
 /* Does nothing (an empty handler). */
 void moby_l00_update_empty_4(void)
 {
 }
 
-
 extern char g_camera_l00_position[];
-
 
 /* Fifteen times over: take the angle of the constant vector at g_camera_l00_position and the point,
    build a direction from a random step and a random magnitude, jitter the point by a random
@@ -100,7 +77,6 @@ void part_l00_spawn_spark_spray_2(float *pos)
     }
 }
 
-
 extern void func_2E6EF8(void *, void *);
 extern void spark_trail_draw_ribbon_wide(void);
 
@@ -113,7 +89,6 @@ void timed_draw_object_update(Moby *self)
         func_2E6EF8((void *)spark_trail_draw_ribbon_wide, self);
     }
 }
-
 
 /* The table of id lists (halfwords whose low 15 bits index the 32-byte records at the second
    pointer, the last one with its sign bit set) and the base of those records; both are read
@@ -186,7 +161,6 @@ void trigger_linked_records_update(Moby *self)
     self->state_time += 1;
 }
 
-
 extern void *bouncer_spawn_debris_object(int, int, int);
 
 /* Spawns a piece of debris and remembers which object launched it. */
@@ -244,16 +218,14 @@ void part_spawn_muzzle_spark_burst(void *shooter, void *position, void *directio
     moby_spawn_template_effect(g_muzzle_spark_burst_template, position, 0, 0);
 }
 
-/* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
 /* Draws the object's attached effect when its flag is set. */
-void moby_draw_attached_effect(AnalysisOwner *owner)
+void moby_draw_attached_effect(Moby *owner)
 {
-    AnalysisConditionalContext *context = owner->context_68;
-    if (context->active_24 != 0) {
-        part_draw_spinning_billboard_pair(1.0f, context, context->vector_10, 0);
+    ThrowTarget *target = owner->pvars;
+    if (target->will_hit) {
+        part_draw_spinning_billboard_pair(1.0f, target, target->normal, 0);
     }
 }
-
 
 /* takes the float array at +104 and writes four values returned by a call with argument 255, then four float constants (-1.0, -2.25, 1.25, 2.5) at +16..+28, a descending count 255/191/127/63 into the ints at +44..+32 and 2.5/3.0 pairs at +48..+60 */
 /* Sets the starting values of a glowing effect: four random phases, fixed sizes and fading brightness steps. */

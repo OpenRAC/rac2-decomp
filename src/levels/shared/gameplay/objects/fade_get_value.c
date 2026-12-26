@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/save.h"
 
 extern float g_fade_level_sda;
@@ -44,5 +45,5 @@ void gfx_set_screen_pair_run_effect(int x, int y)
 {
     g_screen_pair_x = x;
     g_screen_pair_y = y;
-    request_begin_slot(8, 2, 0, 0, 0);
+    game_mode_begin(GAME_MODE_WEAPON_UPGRADE, GAME_MODE_STAYS, 0, 0, 0);
 }

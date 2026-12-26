@@ -26,16 +26,6 @@ typedef struct {
 } Tab698;
 
 typedef struct {
-    char pad0[0x20];
-    u8 f20;               /* 0x20 */
-    char pad21[0x0f];
-    u8 f30;               /* 0x30 */
-    u16 f32;              /* 0x32 */
-    char pad34[0xc4];
-    f32 fF8;              /* 0xF8 */
-} Obj390;
-
-typedef struct {
     char pad00[0x20];
     u8 f20;                 /* 0x20 */
     char pad21[0x31 - 0x21];
@@ -52,15 +42,11 @@ typedef struct {
     Sub114B *f2F8;          /* 0x2F8 */
 } Moby49B8;
 
-
 extern s32 *g_path_zone_table[];
-
 
 extern void helper_push_objects(Moby *);
 
-
 /* A pointer table of level-12 data, reached absolutely (out of the $gp window). */
-
 
 /* Returns 1 as soon as one of the two bound sub-objects carries a live state word. */
 s32 helper_has_live_object(u8 *moby)
@@ -99,14 +85,14 @@ s32 path_is_at_last_point(Moby *self)
 /* --- slow_spinning_update (88 B) ------------------------------------------------------ */
 
 /* Turns the object a little more each frame so it spins slowly. */
-f32 slow_spinning_update(Obj390 *self)
+f32 slow_spinning_update(Moby *self)
 {
-    if (self->f20 == 0) {
-        self->f20 = 1;
-        self->f30 = 0x20;
-        self->f32 = 0x20;
+    if (self->state == 0) {
+        self->state = 1;
+        self->update_dist = 0x20;
+        self->draw_dist = 0x20;
     }
-    return self->fF8 = FastAddRotations(self->fF8, 0.017453294f);
+    return self->rot[2] = FastAddRotations(self->rot[2], 0.017453294f);
 }
 
 /* --- helper_clear_states (68 B) ------------------------------------------------------ */
@@ -166,7 +152,6 @@ void guard_reattach_helpers(Moby *guard)
         }
     }
 }
-
 
 /* Puts the object back at its saved spot, switches it to state 2 and starts animation 8. */
 void moby_reset_to_saved_position(Moby *self)

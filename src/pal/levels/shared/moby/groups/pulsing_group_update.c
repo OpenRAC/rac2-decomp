@@ -21,16 +21,6 @@ typedef struct L12Kind348 {
     float f34C;
     int f350;
 } L12Kind348;
-typedef struct L12Kind348Entity {
-    char pad0[0x20];
-    u8 state;
-    char pad1[0x10];
-    u8 f31;
-    char pad2[0x36];
-    L12Kind348 *obj;
-    char pad3[0x3E];
-    short type;
-} L12Kind348Entity;
 extern L12PairWord g_pulsing_group_tween_colors;
 
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
@@ -41,7 +31,7 @@ void pulsing_group_update_pal(Moby *group) {
     L12PairWord colors = g_pulsing_group_color_pair;
     float phase;
     unsigned short *list;
-    L12Kind348Entity *entity;
+    Moby *entity;
     L12Kind348 *entity_vars;
 
     phase = FastAddRotations(vars->f348, 0.25132746f);
@@ -54,11 +44,11 @@ void pulsing_group_update_pal(Moby *group) {
              group->group != 0xFF && group->group <= g_moby_l12_group_count && list != 0 &&
              ((list != 0 && (short)list[-1] >= 0) || list == g_moby_l12_group_lists[group->group]);
              list++) {
-            entity = (L12Kind348Entity *)(g_moby_list_start[0] + ((*list & 0x7FFF) << 8));
+            entity = (Moby *)(g_moby_list_start[0] + ((*list & 0x7FFF) << 8));
             if (entity == 0)
                 break;
-            if (entity->f31 != 0 && entity->type == 0x11EB && entity->state != 0xFE && entity->state != 0xFD) {
-                entity_vars = entity->obj;
+            if (entity->in_view != 0 && entity->oclass == 0x11EB && entity->state != 0xFE && entity->state != 0xFD) {
+                entity_vars = entity->pvars;
                 moby_transform_joint_point((char *)entity, 0, (char *)entity_vars + 0x240);
                 entity_vars->f350 = g_frame_l12_counter[0];
             }

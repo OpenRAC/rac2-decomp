@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -6,6 +7,7 @@
 #include "game/text.h"
 #include "game/particles.h"
 #include "structs/orbit_spark.h"
+#include "structs/world_quad.h"
 
 /* gfx_draw_glow_sphere needs -fno-sched-interblock (config/cflags.txt): retail's inner-loop
    arms keep the index load common to both and the increments at the join. The basis pointer
@@ -26,13 +28,6 @@ extern short g_glow_sphere_quad_indices[][4];
 
 /* The quad draw_world_quad draws: four corners, their colours and texture coordinates, then the
    four GS register values it is drawn with. */
-typedef struct {
-    float corners[4][4];
-    unsigned int colors[4];
-    float uvs[4][2];
-    unsigned long regs[4];
-} Quad4B98;
-
 /* The record the owner points to at 0x68. */
 typedef struct {
     char pad_00[8];
@@ -49,7 +44,7 @@ typedef struct {
 void gfx_draw_glow_sphere(Moby *owner)
 {
     struct {
-        Quad4B98 quad;
+        WorldQuad quad;
         float basis[3][4];
         float position[4], delta[4], up[4], point[4];
         unsigned int colors[290];
@@ -61,11 +56,11 @@ void gfx_draw_glow_sphere(Moby *owner)
     short *indices;
     float scale, scale2;
 
-    frame.quad.regs[1] = GetEffectTextureDescriptor(g_glow_sphere_texture);
-    frame.quad.regs[2] = 0xFF9000000260UL;
-    frame.quad.regs[3] = 0x8000000044UL;
-    frame.quad.regs[0] = 0;
-    VU1_addGSregister(0x47, 0x53001);
+    frame.quad.tex0 = GetEffectTextureDescriptor(g_glow_sphere_texture);
+    frame.quad.tex1 = 0xFF9000000260UL;
+    frame.quad.alpha = 0x8000000044UL;
+    frame.quad.clamp = GS_CLAMP_REPEAT;
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     qcopy(frame.position, ctx->position);
     frame.position[3] = 1.0f;
     basis = frame.basis;
@@ -83,11 +78,11 @@ void gfx_draw_glow_sphere(Moby *owner)
     frame.quad.colors[2] = rgba;
     frame.quad.colors[1] = rgba;
     frame.quad.colors[0] = rgba;
-    VU1_addGSregister(6, GetEffectTextureDescriptor(g_glow_sphere_texture));
-    VU1_addGSregister(0x42, 0x8000000044UL);
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x14, 0xFF9000000260UL);
-    VU1_addGSregister(0x4A, 0);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(g_glow_sphere_texture));
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_FBA, 0);
     font_queue_vu_state();
     for (j = 0; j < 290; j++) {
         transform_vector(frame.point, g_glow_sphere_unit_points[j], frame.basis);
@@ -100,8 +95,8 @@ void gfx_draw_glow_sphere(Moby *owner)
     part_draw_glint_effect(109, g_glow_sphere_points[146], &frame.colors[146], g_glow_sphere_glint_uvs[146], 1);
     part_draw_glint_effect(36, g_glow_sphere_points[254], &frame.colors[254], g_glow_sphere_glint_uvs[254], 1);
 
-    frame.quad.regs[1] = GetEffectTextureDescriptor(11);
-    frame.quad.regs[3] = 0x8000000048UL;
+    frame.quad.tex0 = GetEffectTextureDescriptor(11);
+    frame.quad.alpha = 0x8000000048UL;
     scale = g_glow_sphere_inner_scale;
     rim = ctx->color | 0x40000000;
     scale2 = scale * g_glow_sphere_outer_ratio;
@@ -118,14 +113,14 @@ void gfx_draw_glow_sphere(Moby *owner)
             else
                 FastVecScale(frame.quad.corners[j], g_glow_sphere_quad_points[k], scale);
         }
-        frame.quad.uvs[0][0] = 0.5f;
-        frame.quad.uvs[0][1] = 0.5f;
-        frame.quad.uvs[1][0] = 0.5f;
-        frame.quad.uvs[1][1] = 0.5f;
-        frame.quad.uvs[2][0] = 0.5f;
-        frame.quad.uvs[2][1] = 1.0f;
-        frame.quad.uvs[3][0] = 0.5f;
-        frame.quad.uvs[3][1] = 1.0f;
+        frame.quad.uv[0][0] = 0.5f;
+        frame.quad.uv[0][1] = 0.5f;
+        frame.quad.uv[1][0] = 0.5f;
+        frame.quad.uv[1][1] = 0.5f;
+        frame.quad.uv[2][0] = 0.5f;
+        frame.quad.uv[2][1] = 1.0f;
+        frame.quad.uv[3][0] = 0.5f;
+        frame.quad.uv[3][1] = 1.0f;
         draw_world_quad(&frame.quad, frame.basis, 0);
     }
 }
@@ -133,7 +128,6 @@ void gfx_draw_glow_sphere(Moby *owner)
 extern char g_spark_slot_records[] __attribute__((nosda));
 
 extern void lightning_draw_curve(char *a0, char *a1);
-
 
 /* Walks the level's table of records and draws the two sprites of the record the owner
    holds, when that record is still free. The record's own field is the owner, the one

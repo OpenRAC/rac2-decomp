@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 
 typedef struct { unsigned int tag, addr, vif0, vif1; } QuadDmaTag;
 union QuadCursor { QuadDmaTag *tag; int *words; unsigned char *bytes; int addr; };
@@ -25,10 +26,10 @@ void DrawTexturedQuad(int x, int y, int width, int height, int u, int v, int u_w
     long *regs;
     int *packet;
 
-    g_dma_packet_cursor.words[0] = 0x10000007;
+    g_dma_packet_cursor.words[0] = DMA_CNT(7);
     g_dma_packet_cursor.words[1] = 0;
     g_dma_packet_cursor.words[2] = 0;
-    g_dma_packet_cursor.words[3] = 0x50000007;
+    g_dma_packet_cursor.words[3] = VIF_DIRECT(7);
     packet = g_dma_packet_cursor.words;
     g_dma_packet_cursor.words = packet + 4;
     qcopy(packet + 4, g_dma_packet_template_a);

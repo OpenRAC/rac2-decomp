@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/draw.h"
+#include "enums/game_mode.h"
 #include "structs/music.h"
 #include "structs/memcard.h"
 #include "game/render.h"
@@ -47,13 +49,13 @@ void mpeg_play_movie_pal(void)
     if (g_movie_play_size == 0) {
         resident_msg_box_init_short((int)g_str_no_movie_message,-1);
         req_flush_queue(g_movie_request_queue);
-        request_end_slot(0,0);
+        game_mode_end(0,0);
         return;
     }
     first = g_movie_work_buffers[3];
     second = g_movie_work_buffers[5];
     destination = (char *)(second + 0xE0000);
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     textureIndex = 2;
     displays = g_movie_display_slots;
     display = &displays[textureIndex];
@@ -125,7 +127,7 @@ void mpeg_play_movie_pal(void)
     gfx_wait_paths_idle(0,0);
     gfx_reset_record_list();
     slot->packet = 0;
-    gfx_reset_packet_buffer();
-    if (result == 0 && status == 1) request_begin_slot(2,2,frame,0,0);
-    else request_end_slot(0,0);
+    VU1_initChain();
+    if (result == 0 && status == 1) game_mode_begin(GAME_MODE_CUTSCENE, GAME_MODE_STAYS,frame,0,0);
+    else game_mode_end(0,0);
 }

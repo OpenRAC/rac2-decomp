@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/dobbo_path_enemy.h"
 #include "pvars/dobbo_switch_controller.h"
 #include "pvars/patrol_drone.h"
@@ -11,7 +12,8 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "game/math.h"
-#include "globals/dobbo_flags.h"
+
+extern CheckpointState g_level_l09_checkpoint;
 
 extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
@@ -202,13 +204,6 @@ typedef struct {
     s32 a, b;
 } ColorPair;
 
-/* The object's blended colour word: a member store, which the scheduler knows cannot alias the
-   scalar global g_frame_l09_counter (a plain cast store it must keep in front of that load). */
-typedef struct {
-    u8 pad[0x78];
-    s32 colour;
-} TintedObject;
-
 extern ColorPair g_dobbo_tint_colors[2];
 
 extern s32 g_frame_l09_counter;
@@ -234,7 +229,7 @@ void dobbo_update_pulsing_tint(Moby *moby) {
     state->angle = angle;
     wave = FastSin(angle) * 0.5f + 0.5f;
     state->wave = wave;
-    ((TintedObject *)moby)->colour = FastTweenColor(color.a, color.b, wave);
+    ((Moby *)moby)->glow_color = FastTweenColor(color.a, color.b, wave);
     if (state->last_frame != g_frame_l09_counter) {
         for (id_ptr = g_track_entry_table[moby->group];
              moby->group != 0xFF && moby->group <= g_max_l09_group_id && id_ptr != 0 &&
@@ -333,7 +328,6 @@ void dobbo_update_spin_direction(Moby *moby) {
     ((void (*)(float f12, void *a0, void *a1))vec_scale_to_length)(vars->unk_04, moby->rot_rows[1], moby->rot_rows[1]);
 }
 
-extern DobboFlags g_dobbo_flags;
 extern u8 g_moby_nibble_table[];
 extern char *g_dobbo_point_table[] __attribute__((sda));
 extern void moby_set_flags_by_index(int a0, int a1, int a2, int a3);
@@ -359,7 +353,7 @@ void dobbo_update_item_indicator(Moby *moby) {
         return;
     if (vars->linked_index_50 != -1
         && (item_id = *(u16 *)((vars->linked_index_50 << 8) + (int)g_moby_record_table + 0xB2),
-            g_dobbo_flags.spent[(s16)item_id] != 0
+            g_level_l09_checkpoint.mobys.gone[(s16)item_id] != 0
             || (flags = g_moby_nibble_table[((s16)item_id >> 1) + (g_current_map_index << 10)],
                 (item_id & 1) ? (flags >> 4) & 7 : flags & 7) != 0)) {
         *(float *)((*(s32 *)(linked_vars + 0x70) << 7) + (int)g_dobbo_point_table[0] + 0x38) = 325.25f;
@@ -404,7 +398,7 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
     linked_index = vars->linked_index_50;
     if (linked_index != -1) {
         item_id = *(u16 *)((linked_index << 8) + (s32)g_moby_record_table + 0xB2);
-        if (g_dobbo_flags.spent[(s16)item_id] == 0) {
+        if (g_level_l09_checkpoint.mobys.gone[(s16)item_id] == 0) {
             s32 flags = g_moby_nibble_table[((s16)item_id >> 1) + (g_current_map_index << 10)];
             if (item_id & 1)
                 flags = (flags >> 4) & 7;

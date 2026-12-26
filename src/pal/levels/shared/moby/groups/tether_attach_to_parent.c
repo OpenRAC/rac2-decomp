@@ -36,7 +36,7 @@ void tether_attach_to_parent_pal(char *parent, char *context)
 
 extern TetherImpactPaletteA g_tether_impact_palette_a, g_tether_impact_palette_b;
 extern char g_camera_l00_position[];
-extern float g_effect_fade_value_a MACRO_ADDR;
+extern float g_frame_time_used MACRO_ADDR;
 extern void *part_spawn_flash_pal(void *, int, int, float, float, float, float, float);
 extern void *part_spawn_firework_spark(void *, void *, int, int, int, int, int, int, float, float);
 extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, int, int, int, int, int, float);
@@ -74,7 +74,7 @@ void tether_spawn_impact_effects_pal(char *actor, int fragments) {
         part_spawn_firework_spark(actor + 0x10, velocity, *firstColor, *lastColor, startLife, endLife, 0, 0,
                       400000.0f, speed);
     }
-    if (g_effect_fade_value_a < 0.95f) {
+    if (g_frame_time_used < 0.95f) {
         part_spawn_shockwave_ring_pal(actor, actor + 0x10, velocity, 12, 0x7F, 0x7F, 0x7F, 0x20, 3.0f);
         part_spawn_shockwave_ring_pal(actor, actor + 0x10, velocity, 20, 0x7F, 0x20, 0, 0x20, 2.0f);
     }

@@ -1,4 +1,4 @@
-/* from src/game/ui/menus/menu_resident_panels.c: 52-byte near miss; 26 bytes differ at the boot placement */
+/* from src/game/ui/menus/menu_clear_level_choice.c: 52-byte near miss; 26 bytes differ at the boot placement */
 int func_0029DC58(void) {
     int result;
     if (*(unsigned char *)0x001A7A0A != 0)

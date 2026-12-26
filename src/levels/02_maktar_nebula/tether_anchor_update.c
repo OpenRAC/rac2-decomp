@@ -13,7 +13,6 @@ extern float g_tether_anchor_max_position __attribute__((sda));
 extern float g_tether_anchor_force __attribute__((sda));
 extern float g_tether_anchor_spring __attribute__((sda));
 extern float g_tether_anchor_damping __attribute__((sda));
-typedef struct { char pad[0x78]; int color; } ActorA180;
 typedef struct { float origin[4]; float position, velocity, angle; } StateA180;
 /* Pulses the part's color, then springs it in and out along its axis until it
    settles. */
@@ -41,7 +40,7 @@ void tether_anchor_update(Moby *actor) {
             part_spawn_object_following_effect(&offset, actor, 0x20000012, 315000.0f, -1, 0, 0.0f, 15, 0, -1);
             part_spawn_object_following_effect(&offset, actor, 0x20000012, 315000.0f, -1, 1, 0.0f, 15, 0, -1);
         }
-        ((ActorA180 *)actor)->color = brightness | 0x800C0C00;
+        ((Moby *)actor)->glow_color = brightness | 0x800C0C00;
         if (flag_is_third_pending_set(actor)) {
             PlayMobySound(0, 0, actor);
             moby_set_state(actor, 2, -1);
@@ -49,7 +48,7 @@ void tether_anchor_update(Moby *actor) {
         break;
     case 2: {
         float force, spring;
-        ((ActorA180 *)actor)->color = 0xFF0CFF0C;
+        ((Moby *)actor)->glow_color = 0xFF0CFF0C;
         force = g_tether_anchor_force * 0.00027777778450399637f;
         spring = vars->position * 0.00027777778450399637f * g_tether_anchor_spring;
         force += spring;

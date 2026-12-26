@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "structs/disc_table.h"
@@ -29,7 +30,7 @@ void LoadPackSingleTexture_pal(int index)
     int width, log;
     char *clut;
 
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     base = g_load_base_pointer;
     snd_pump_music_and_disc_read_pal(1);
     hdr = base + 0x10;

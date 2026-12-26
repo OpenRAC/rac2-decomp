@@ -153,9 +153,9 @@ void racer_update_trails(void)
             point[3] = trail->ages[0] * widthStep + 0.01f + *age * widthStep;
         }
         if (count < 8 &&
-            ((*(short *)(trail->owner + 0xaa) == 0xbbc /* moby class 3004 */ && g_race_bike_mode) ||
-             (*(short *)(trail->owner + 0xaa) == MOBY_CLASS_ENEMY_HOVERBIKE &&
-              *(int *)(*(char **)(trail->owner + 0x68) + 0x244)))) {
+            ((((Moby *)trail->owner)->oclass == 0xbbc /* moby class 3004 */ && g_race_bike_mode) ||
+             (((Moby *)trail->owner)->oclass == MOBY_CLASS_ENEMY_HOVERBIKE &&
+              *(int *)(((Moby *)trail->owner)->pvars + 0x244)))) {
             if (trail->ages[count - 1] < 3)
                 continue;
             point = trail->points[count];

@@ -34,7 +34,6 @@ typedef struct {
 } YeedilStatePrefix;
 extern YeedilStatePrefix g_yeedil_state_prefix;
 extern u32 g_current_map_index;
-typedef struct { u8 before_owner[0x5C0]; int owner; } YeedilHeroPrefix;
 extern u8 g_hero_matrix[];
 typedef struct {
     Vec4 origin, point;
@@ -86,11 +85,11 @@ void level_script_update_us2(void *incoming)
     {
         if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
             {
-                YeedilHeroPrefix *hero = ((YeedilHeroPrefix *)&g_hero);
+                Hero *hero = ((Hero *)&g_hero);
                 int owner = g_yeedil_state_prefix.refs.named.owner;
-                hero->owner = owner;
+                hero->lock_moby = owner;
                 if (g_yeedil_state_prefix.mode == 4) {
-                    hero->owner = g_yeedil_state_prefix.refs.named.secondary_owner;
+                    hero->lock_moby = g_yeedil_state_prefix.refs.named.secondary_owner;
                     target = g_yeedil_state_prefix.refs.named.secondary_target;
                     lower = g_level_script_lower_a;
                     upper = g_level_script_upper_a;
@@ -98,7 +97,7 @@ void level_script_update_us2(void *incoming)
                     lower = g_level_script_lower_b;
                     /* Same value as the store above. It leaves no instruction of its
                      * own, but it keeps owner live into this arm. */
-                    hero->owner = owner;
+                    hero->lock_moby = owner;
                     target = g_yeedil_state_prefix.refs.named.alternate;
                     upper = g_level_script_upper_b;
                 }

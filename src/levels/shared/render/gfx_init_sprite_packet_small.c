@@ -98,7 +98,7 @@ typedef struct {
 /* Fills a sprite packet with default corner positions, colors and draw settings. */
 void gfx_init_sprite_packet_small(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->corners[0][2] = -1.0f;
     packet->corners[1][2] = 1.0f;
     packet->corners[2][2] = -1.0f;
@@ -113,7 +113,7 @@ void gfx_init_sprite_packet_small(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -1.0f;
     packet->corners[3][3] = 1.0f;
 }
@@ -122,7 +122,7 @@ void gfx_init_sprite_packet_small(WorldQuad *packet)
 /* Fills a sprite packet like the one before, but with a wider (double size) shape. */
 void gfx_init_sprite_packet_large(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->corners[0][2] = 0.0f;
     packet->corners[1][2] = 2.0f;
     packet->corners[2][2] = 0.0f;
@@ -136,7 +136,7 @@ void gfx_init_sprite_packet_large(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[3][2] = 2.0f;
     packet->corners[1][1] = -1.0f;
     packet->corners[3][3] = 1.0f;

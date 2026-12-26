@@ -1,13 +1,15 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/collision.h"
 #include "game/moby.h"
+
+extern CheckpointState g_level_l08_checkpoint;
 /* raritanium_pickup_update_pal, the PAL copy of raritanium_pickup_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename SpawnParticlesAndDrawGlowRings becomes spawn_particles_and_draw_glow_rings_pal; scale g_raritanium_pickup_timer; wrap *(float *)(*(u8 **)(object + 0x24) + 0x24) (({e}) * 1.2. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern u8 g_moby_spawn_state_flags_b[];
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
 typedef struct { int duration; int timer; float progress; } PickupState;
@@ -21,7 +23,6 @@ extern int g_raritanium_pickup_timer __attribute__((sda));
 extern void anim_start_blended_pal(u8 *object, int bank, int anim, int frames);
 extern void spawn_particles_and_draw_glow_rings_pal(u8 *object);
 
-typedef struct { u8 p[0x464]; u8 x[1]; } Hist;
 typedef struct { u8 p[0x8e]; short lock; } VData;
 typedef struct { u8 p[0x31]; u8 held; u8 p2[2]; u16 flags; u8 p3[0x12]; float scale; } OView;
 /* Updates a pickup (moby class 2458, Raritanium): it waits to be grabbed, is pulled towards the mining vehicle, then follows the hero while its amount drains, and disappears when used up (PAL: 50 Hz timings). */
@@ -37,7 +38,7 @@ void raritanium_pickup_update_pal(Moby *object)
         id = (u16)object->uid;
         {
         int n;
-        if (((Hist *)g_moby_spawn_state_flags_b)->x[(short)id])
+        if (g_level_l08_checkpoint.mobys.gone[(short)id])
             goto kill;
         n = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index[0] << 10)];
         if (id & 1) { if ((n >> 4) & 7) goto kill; }

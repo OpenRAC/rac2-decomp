@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
 #include "structs/memcard.h"
@@ -52,7 +53,7 @@ int load_slot_menu_update_us2(SaveMenu *menu)
         if (g_memcard_state.error != 0 || g_memcard_state.card[0].result != 0 || pending_request_get_us2() != 0) {
             g_memcard_state.save_requests = 0;
             g_save_menu_flags |= 0x100;
-            if (request_begin_slot(4, 1, 1, (int)(s32)g_menu_system.current, 0) == 0)
+            if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)(s32)g_menu_system.current, 0) == 0)
                 return 0;
         } else {
             g_memcard_state.save_requests = 1;
@@ -62,7 +63,7 @@ int load_slot_menu_update_us2(SaveMenu *menu)
             if (g_current_map_index <= 0 && g_map_unlocked_flags == 0)
                 load_data_and_setup_callback();
             else
-                request_begin_slot(6, 2, 5, g_current_map_index, 0);
+                game_mode_begin(GAME_MODE_SPACE, GAME_MODE_STAYS, 5, g_current_map_index, 0);
             g_load_slot_flags[0] = 0;
             return 0;
         }
@@ -76,7 +77,7 @@ int load_slot_menu_update_us2(SaveMenu *menu)
         menu_send_request(5, g_menu_panel_active ? g_page_title_load : g_page_load);
     else if (g_save_menu_screen != 16 && g_save_menu_screen != 1) {
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
-            request_begin_slot(4, 1, 1, (int)(s32)g_menu_system.current, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)(s32)g_menu_system.current, 0);
         else {
             int value = ((int)g_menu_system.current->back);
             int status;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/gameplay.h"
 
 /* Family 435a49e62f53b8db - 368 bytes, 2 members.
@@ -74,10 +75,10 @@ void gfx_upload_image_to_vram(int source, int vramBase, int format, int widthLog
         bufferWidth = 1;
 
     if (immediate == 0) {
-        *(int *)g_gif_dma_packet_ptr = 0x10000006;
+        *(int *)g_gif_dma_packet_ptr = DMA_CNT(6);
         *(int *)((char *)g_gif_dma_packet_ptr + 4) = 0;
         *(int *)((char *)g_gif_dma_packet_ptr + 8) = 0;
-        *(int *)((char *)g_gif_dma_packet_ptr + 0xC) = 0x50000006;
+        *(int *)((char *)g_gif_dma_packet_ptr + 0xC) = VIF_DIRECT(6);
         work = (char *)g_gif_dma_packet_ptr + 0x10;
         g_gif_dma_packet_ptr = (int *)((char *)g_gif_dma_packet_ptr + 0x70);
     } else {
@@ -105,10 +106,10 @@ void gfx_draw_screen_line(int x0, int y0, int x1, int y1, int color, int is_subp
 {
     long long *packet;
 
-    *(int *)((char *)D_L05_001B2C88_5 + 0) = 0x10000003;
+    *(int *)((char *)D_L05_001B2C88_5 + 0) = DMA_CNT(3);
     *(int *)((char *)D_L05_001B2C88_5 + 4) = 0;
     *(int *)((char *)D_L05_001B2C88_5 + 8) = 0;
-    *(int *)((char *)D_L05_001B2C88_5 + 0xC) = 0x50000003;
+    *(int *)((char *)D_L05_001B2C88_5 + 0xC) = VIF_DIRECT(3);
     packet = (long long *)D_L05_001B2C88_5;
     D_L05_001B2C88_5 = (int *)((char *)packet + 0x10);
     packet[2] = 0x4400000000008001LL;
@@ -142,10 +143,10 @@ void AppendScreenRectPacket(int x0, int y0, int x1, int y1, unsigned long color,
 {
     long long *packet;
 
-    *(int *)((char *)D_L03_001B3188_1 + 0) = 0x10000003;
+    *(int *)((char *)D_L03_001B3188_1 + 0) = DMA_CNT(3);
     *(int *)((char *)D_L03_001B3188_1 + 4) = 0;
     *(int *)((char *)D_L03_001B3188_1 + 8) = 0;
-    *(int *)((char *)D_L03_001B3188_1 + 0xC) = 0x50000003;
+    *(int *)((char *)D_L03_001B3188_1 + 0xC) = VIF_DIRECT(3);
     packet = (long long *)D_L03_001B3188_1;
     D_L03_001B3188_1 = (int *)((char *)packet + 0x10);
     packet[2] = 0x4400000000008001LL;
@@ -179,10 +180,10 @@ void gfx_draw_screen_rect_with_depth(int x0, int y0, int x1, int y1, long long c
 {
     int *packet;
 
-    *(int *)g_gfx_l02_packet_cursor = 0x10000003;
+    *(int *)g_gfx_l02_packet_cursor = DMA_CNT(3);
     *(int *)((char *)g_gfx_l02_packet_cursor + 4) = 0;
     *(int *)((char *)g_gfx_l02_packet_cursor + 8) = 0;
-    *(int *)((char *)g_gfx_l02_packet_cursor + 0xC) = 0x50000003;
+    *(int *)((char *)g_gfx_l02_packet_cursor + 0xC) = VIF_DIRECT(3);
     packet = g_gfx_l02_packet_cursor;
     g_gfx_l02_packet_cursor = packet + 4;
     *(long long *)(packet + 4) = 0x4400000000008001LL;

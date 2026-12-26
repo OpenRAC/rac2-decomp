@@ -1,15 +1,15 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
 #include "game/math.h"
 
+extern CheckpointState g_level_l03_checkpoint;
+extern CheckpointState g_level_l03_state;
+
 extern char *g_moby_record_base[] __attribute__((sda));
-typedef struct {
-    u8 header[0x464];
-    u8 entries[0];
-} TriggerTable;
-extern TriggerTable g_trigger_l03_flags, g_trigger_table_state;
+
 extern u8 g_trigger_phase_flags[] __attribute__((sda));
 extern u8 g_moby_nibble_table[], g_moby_group_flags[];
 extern int g_current_map_index[] __attribute__((sda));
@@ -31,7 +31,7 @@ void trigger_phase_update(Moby *obj)
     case 0: {
         u16 id = (u16)obj->uid;
         int bits;
-        if (g_trigger_l03_flags.entries[(s16)id] != 0) goto enabled;
+        if (g_level_l03_checkpoint.mobys.gone[(s16)id] != 0) goto enabled;
         bits = g_moby_nibble_table[((s16)id>>1)+(g_current_map_index[0]<<10)];
         if ((id&1) ? ((bits>>4)&7) : (bits&7)) {
         enabled:
@@ -69,10 +69,10 @@ void trigger_phase_update(Moby *obj)
                     i--;
                     handle_ptr++;
                 } while (i >= 0);
-                g_trigger_table_state.entries[obj->uid] = obj->mission + 2;
+                g_level_l03_state.mobys.gone[obj->uid] = obj->mission + 2;
                 { u32 idx = obj->mission;
                 if (idx == 255 || (!(g_trigger_phase_flags[(u8)idx]&0x80) && (g_moby_group_flags[(u8)idx+(g_current_map_index[0]<<4)]&0x80)))
-                    g_trigger_l03_flags.entries[obj->uid] = idx + 2; }
+                    g_level_l03_checkpoint.mobys.gone[obj->uid] = idx + 2; }
                 moby_set_state(obj, 5, -1);
             } else {
                 int *handles = state->handles;

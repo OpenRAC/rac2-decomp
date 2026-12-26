@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -8,22 +9,21 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/particles.h"
-typedef struct { float pos[4][4]; unsigned int col[4]; float uv[4][2]; unsigned long tag[4]; } Quad;
+#include "structs/world_quad.h"
 typedef struct { int a, b; } Ids;
-typedef struct { float u, v; } UV;
-typedef struct Child { char pad0[0xAA]; short cls; } Child;
-typedef struct Data { int f0; int f4; Child *child; char padC[0x14]; float f20; char pad24[8]; float f2C; } Data;
 
-extern Child *g_beam_child NOT_SDA;
+typedef struct Data { int f0; int f4; Moby *child; char padC[0x14]; float f20; char pad24[8]; float f2C; } Data;
+
+extern Moby *g_beam_child NOT_SDA;
 extern Ids g_beam_ids_a NOT_SDA;
 extern Ids g_beam_ids_b NOT_SDA;
 extern float g_beam_quad_offsets_a[][4] SDATA(D_001AECF0);
-extern UV g_beam_quad_uvs[] SDATA(D_001AED70);
+extern TexCoord g_beam_quad_uvs[] SDATA(D_001AED70);
 /* Retail constructs the V-component address absolutely, the U base through GP. */
-extern UV beam_uv_absolute[] __asm__("D_001AED70") MACRO_ADDR;
+extern TexCoord beam_uv_absolute[] __asm__("D_001AED70") MACRO_ADDR;
 extern float g_beam_quad_offsets_b[][4] SDATA(D_001AED30);
 extern float g_camera_eye_state[];
-extern UV g_beam_uvs[];
+extern TexCoord g_beam_uvs[];
 extern float g_beam_vectors[][4];
 extern Vec3f g_beam_glint_points[];
 extern int g_beam_colors[];
@@ -33,7 +33,7 @@ extern void moby_transform_point_list(void *, int, void *, void *);
    layers of glow quads, a camera-facing glow near its end and a ribbon of 196 points whose
    texture scrolls each frame. */
 void draw_joint_aligned_beam_effect(Moby *moby) {
-    Quad quad;
+    WorldQuad quad;
     Vec4A basis[4];
     Vec4A joint_points[2];
     Ids ids;
@@ -45,17 +45,17 @@ void draw_joint_aligned_beam_effect(Moby *moby) {
     Vec4A glow_up;
     Vec4A glow_position;
     Vec4A point;
-    Child *source = g_beam_child;
+    Moby *source = g_beam_child;
     Data *vars = (Data *)moby->pvars;
     int i;
     int j;
 
-    if (source == 0 || (source->cls != 0x260 /* moby class 608 */ && source->cls != 0x96C /* moby class 2412 */)) {
+    if (source == 0 || (source->oclass != 0x260 /* moby class 608 */ && source->oclass != 0x96C /* moby class 2412 */)) {
         return;
     }
-    quad.tag[2] = 0xFF9000000260;
-    quad.tag[3] = 0x8000000048;
-    quad.tag[0] = 0;
+    quad.tex1 = 0xFF9000000260;
+    quad.alpha = 0x8000000048;
+    quad.clamp = GS_CLAMP_REPEAT;
     if (vars->f4 != 0) {
         ids = g_beam_ids_a;
         moby_transform_point_list(source, 2, &ids, joint_points);
@@ -85,13 +85,13 @@ void draw_joint_aligned_beam_effect(Moby *moby) {
     offset_matrix[3].x = 0.0f;
     offset_matrix[3].y = 0.0f;
     multiply_matrix(world_matrix, basis, offset_matrix);
-    quad.tag[1] = GetEffectTextureDescriptor(0xC);
+    quad.tex0 = GetEffectTextureDescriptor(0xC);
     for (i = 0; i < 4; i++) {
-        quad.col[i] = 0x80808080;
+        quad.colors[i] = 0x80808080;
         if (i == 0 || i == 2) {
-            FastVecScale(quad.pos[i], g_beam_quad_offsets_a[i], vars->f2C);
+            FastVecScale(quad.corners[i], g_beam_quad_offsets_a[i], vars->f2C);
         } else {
-            float *corner = quad.pos[i];
+            float *corner = quad.corners[i];
             FastVecScale(corner, g_beam_quad_offsets_a[i], vars->f2C);
             corner[2] -= math_random_float_range(0.0f, 0.1f);
         }
@@ -101,15 +101,15 @@ void draw_joint_aligned_beam_effect(Moby *moby) {
     draw_world_quad(&quad, world_matrix, 0);
     for (i = 0; i < 4; i++) {
         if (i == 0 || i == 2) {
-            FastVecScale(quad.pos[i], g_beam_quad_offsets_b[i], vars->f2C);
+            FastVecScale(quad.corners[i], g_beam_quad_offsets_b[i], vars->f2C);
         } else {
-            float *corner = quad.pos[i];
+            float *corner = quad.corners[i];
             FastVecScale(corner, g_beam_quad_offsets_b[i], vars->f2C);
             corner[2] -= math_random_float_range(0.0f, 0.1f);
         }
     }
     draw_world_quad(&quad, world_matrix, 0);
-    quad.tag[1] = GetEffectTextureDescriptor(0xB);
+    quad.tex0 = GetEffectTextureDescriptor(0xB);
     /* The next four vectors are consecutive and serve as one transform matrix for the glow. */
     FastVecScale(&glow_position, &basis[2], -0.13f);
     FastVecAdd(&glow_position, &glow_position, &basis[3]);
@@ -118,17 +118,17 @@ void draw_joint_aligned_beam_effect(Moby *moby) {
     FastVecCross(&glow_side, &glow_forward, g_hero.gravity_dir);
     vec_scale_to_length(&glow_side, &glow_side, -1.0f);
     FastVecCross(&glow_up, &glow_side, &glow_forward);
-    quad.col[0] = quad.col[1] = quad.col[2] = quad.col[3] = 0x7F2020FF;
+    quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = 0x7F2020FF;
     for (j = 0; j < 4; j++) {
-        FastVecScale(quad.pos[j], g_beam_quad_offsets_a[j], 0.1f);
-        transform_vector(quad.pos[j], quad.pos[j], &glow_forward);
+        FastVecScale(quad.corners[j], g_beam_quad_offsets_a[j], 0.1f);
+        transform_vector(quad.corners[j], quad.corners[j], &glow_forward);
     }
     draw_world_quad(&quad, 0, 0);
-    VU1_addGSregister(6, GetEffectTextureDescriptor(0xA));
-    VU1_addGSregister(0x42, quad.tag[3]);
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x14, 0xFF9000000260);
-    VU1_addGSregister(0x4A, 0);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(0xA));
+    VU1_addGSregister(GS_REG_ALPHA, quad.alpha);
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_FBA, 0);
     font_queue_vu_state();
     for (i = 0; i < 0xC4; i++) {
         FastVecScale(&point, g_beam_vectors[i], vars->f20);

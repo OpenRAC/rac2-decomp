@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/text.h"
@@ -81,7 +82,7 @@ void hud_draw_race_banner(Moby *controller)
         for(j=0;j<5;j++) {
             gfx_draw_scaled_object_two_axes(image_table_find((char *)g_popup_resource_table+0x8710,61),inner_x,colors[j],(float)(g_is_pal_video?y.unk_000[j]:x.unk_000[j]),0.8f,0.8f,0.0f);
         }
-        VU1_addGSregister(71,0x5360b);
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     }
     if(controller->state!=3) {
         float turn, ratio;

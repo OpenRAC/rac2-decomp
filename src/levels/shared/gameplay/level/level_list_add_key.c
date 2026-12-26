@@ -18,10 +18,6 @@
 
 #ifndef RAC2_T_OBJ_389848
 #define RAC2_T_OBJ_389848
-typedef struct {
-    char pad[0xAA];
-    short key;          /* +0xAA */
-} ObjectView;
 #endif
 
 extern RecordedMobyClasses g_recorded_moby_classes;
@@ -30,19 +26,19 @@ extern RecordedMobyClasses g_recorded_moby_classes;
  * bounds a linear search over the words at +0, and an absent key is appended at the count
  * before the count is bumped. */
 /* Remembers this object in the level list so it is only added once. */
-void level_list_add_key(ObjectView *object)
+void level_list_add_key(Moby *object)
 {
     int found = 0;
     int i;
 
     for (i = 0; i < g_recorded_moby_classes.count; i++) {
-        if (g_recorded_moby_classes.entries[i] == object->key) {
+        if (g_recorded_moby_classes.entries[i] == object->oclass) {
             found = 1;
             break;
         }
     }
     if (found == 0) {
-        g_recorded_moby_classes.entries[g_recorded_moby_classes.count] = object->key;
+        g_recorded_moby_classes.entries[g_recorded_moby_classes.count] = object->oclass;
         ++g_recorded_moby_classes.count;
     }
 }
@@ -192,7 +188,7 @@ void enemy_update_explode(Moby *moby)
     float offset_axis_d0[4] __attribute__((aligned(16)));
 
     if (moby->state == 0) {
-        level_list_add_key((ObjectView *)moby);
+        level_list_add_key((Moby *)moby);
         moby->state = 1;
     }
     pvars->b6A = 2;

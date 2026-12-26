@@ -1,3 +1,4 @@
+#include "structs/gs_packet.h"
 #include "include_asm.h"
 #include "names.h"
 typedef unsigned long long u64;
@@ -19,7 +20,7 @@ void mpeg_build_frame_packet_us2(void *packet, int data_addr, int height, int wi
     u64 c00, c10, c18, c28, c38, c40;
     u32 off, addr;
 
-    *(u64 *)(p + 0x00) = 0x10000003;
+    *(u64 *)(p + 0x00) = DMA_CNT(3);
     *(u64 *)(p + 0x08) = 0;
     *(u64 *)(p + 0x10) = 0x1000000000000002ULL;
     *(u64 *)(p + 0x18) = 0xE;
@@ -31,7 +32,7 @@ void mpeg_build_frame_packet_us2(void *packet, int data_addr, int height, int wi
     p += 0x40;
     for (i = 0; i < rows; i++) {
         for (j = 0; j < cols; j++) {
-            c00 = 0x10000004;
+            c00 = DMA_CNT(4);
             c10 = 0x1000000000000002ULL;
             c18 = 0xE;
             c28 = 0x51;
@@ -47,7 +48,7 @@ void mpeg_build_frame_packet_us2(void *packet, int data_addr, int height, int wi
             *(u64 *)(p + 0x38) = c38;
             *(u64 *)(p + 0x40) = c40;
             *(u64 *)(p + 0x48) = 0;
-            *(u32 *)(p + 0x50) = 0x30000040;
+            *(u32 *)(p + 0x50) = DMA_REF(64);
             *(u32 *)(p + 0x54) = data_addr & 0x0FFFFFFF;
             *(u64 *)(p + 0x58) = 0;
             data_addr += 0x400;

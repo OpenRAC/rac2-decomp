@@ -399,7 +399,7 @@ state10:
                 qcopy_nc(*children + 0xe0, *links + 0xe0);
                 qcopy_nc(*children + 0x10, *links + 0x10);
                 (*(unsigned short *)((*children) + 0x34)) &= 0xbff9;
-                *(int *)(*children + 0x98) = *(int *)(*(char **)(*children + 0x24) + 0x10);
+                *(int *)(*children + 0x98) = ((Moby *)*children)->pclass->collision;
                 if (enable)
                     (*(unsigned short *)((*children) + 0x34)) &= 0xffbe;
             }
@@ -544,9 +544,9 @@ state_default:
     {
         int i;
         for (i = 0; i < 5; ++i) {
-            char *child = (((StatePointer *)((char *)state + (0x36c + i * 4)))->value);
-            if (child && !*(unsigned short *)(child + 0x7c))
-                *(unsigned short *)(child + 0x7c) = 0x3ff;
+            Moby *child = (((StatePointer *)((char *)state + (0x36c + i * 4)))->value);
+            if (child && !child->parts_left)
+                child->parts_left = 0x3ff;
         }
     }
     boss_update_effect_pools((char *)object);

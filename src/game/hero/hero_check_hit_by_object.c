@@ -172,7 +172,7 @@ void part_update_orbiting_sparks(Moby *owner)
 /* Resets a drawing packet to a flat white square with default settings. */
 void gfx_reset_draw_packet(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -195,7 +195,7 @@ void gfx_reset_draw_packet(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -1.0f;
     packet->corners[3][3] = 1.0f;
 }
@@ -213,23 +213,23 @@ void gfx_scale_draw_packet_corners(char *packet, float scale)
 void gfx_draw_facing_sprite(char *pos, int color, int alpha, char *texture_id, int blend_mode,
                                         char *direction, float size, float roll)
 {
-    char packet[144];
+    WorldQuad packet;
     float matrix[16];
     float rotation[4];
     float offset[4];
     long long texture_reg;
 
-    F8411efa9_FUN_00328CA8(packet);
+    F8411efa9_FUN_00328CA8(&packet);
     texture_reg = F8411efa9_FUN_0027C878(texture_id);
 
-    *(int *)(packet + 0x4C) = color + (alpha << 24);
-    *(int *)(packet + 0x48) = color + (alpha << 24);
-    *(int *)(packet + 0x44) = color + (alpha << 24);
-    *(int *)(packet + 0x40) = color + (alpha << 24);
-    *(long long *)(packet + 112) = 0LL;
-    *(long long *)(packet + 120) = texture_reg;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(long long *)(packet + 136) = ((long long)blend_mode << 2) | 0x8000000040LL;
+    packet.colors[3] = color + (alpha << 24);
+    packet.colors[2] = color + (alpha << 24);
+    packet.colors[1] = color + (alpha << 24);
+    packet.colors[0] = color + (alpha << 24);
+    packet.clamp = 0LL;
+    packet.tex0 = texture_reg;
+    packet.tex1 = 280993940374112LL;
+    packet.alpha = ((long long)blend_mode << 2) | 0x8000000040LL;
 
     rotation[3] = 0.0f;
     rotation[2] = F8411efa9_FUN_00283248(*(float *)(direction + 0), *(float *)(direction + 4));
@@ -244,8 +244,8 @@ void gfx_draw_facing_sprite(char *pos, int color, int alpha, char *texture_id, i
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;
 
-    F8411efa9_FUN_00328D30(packet, size);
-    F8411efa9_FUN_00280B90(packet, matrix, 0);
+    F8411efa9_FUN_00328D30(&packet, size);
+    F8411efa9_FUN_00280B90(&packet, matrix, 0);
 }
 
 /* gfx_draw_facing_sprite_near_cam follows gfx_draw_facing_sprite_copy below, after the helpers it declares. */
@@ -265,11 +265,6 @@ typedef struct {
     void *owner;
     int pad3C;
 } F328Tail;
-
-typedef struct {
-    char pad[0x4C];
-    int count;
-} F328Owner;
 
 extern EffectRecord g_object_particles[300];
 extern float IntToFloat(int);
@@ -308,29 +303,29 @@ void part_update_object_particles(Moby *owner) {
     }
 }
 
-/* Builds a 144-byte packet, aims a quaternion at the shared 0x001B5200 vector from the
+/* Builds a 144-byte &packet, aims a quaternion at the shared 0x001B5200 vector from the
  * object's own position through three float helpers, writes the last matrix row from that
  * position, then dispatches the packet. */
 void part_draw_object_particle(char *self)
 {
-    char packet[144];
+    WorldQuad packet;
     float matrix[16];
     float rotation[4];
     long long texture_reg;
     int color;
 
-    F8411efa9_FUN_00328CA8(packet);
+    F8411efa9_FUN_00328CA8(&packet);
     texture_reg = GetEffectTextureDescriptor((char *)0x2E);
 
-    *(long long *)(packet + 0x78) = texture_reg;
-    *(long long *)(packet + 0x80) = 280993940374112LL;
-    *(long long *)(packet + 0x88) = ((long long)*(int *)(self + 0x3C) << 2) | 0x8000000040LL;
+    packet.tex0 = texture_reg;
+    packet.tex1 = 280993940374112LL;
+    packet.alpha = ((long long)*(int *)(self + 0x3C) << 2) | 0x8000000040LL;
     color = *(int *)(self + 0x30) + (*(unsigned char *)(self + 0x38) << 24);
-    *(long long *)(packet + 0x70) = 0LL;
-    *(int *)(packet + 0x4C) = color;
-    *(int *)(packet + 0x48) = color;
-    *(int *)(packet + 0x44) = color;
-    *(int *)(packet + 0x40) = color;
+    packet.clamp = 0LL;
+    packet.colors[3] = color;
+    packet.colors[2] = color;
+    packet.colors[1] = color;
+    packet.colors[0] = color;
 
     rotation[3] = 0.0f;
     rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)(self + 0),
@@ -346,8 +341,8 @@ void part_draw_object_particle(char *self)
     matrix[14] = *(float *)(self + 8);
     matrix[15] = 1.0f;
 
-    F8411efa9_FUN_00328D30(packet, *(float *)(self + 0x28));
-    draw_world_quad(packet, matrix, 0);
+    F8411efa9_FUN_00328D30(&packet, *(float *)(self + 0x28));
+    draw_world_quad(&packet, matrix, 0);
 }
 
 /* Per frame: scales the value one helper returns by the factor another helper returns, stores both scaled samples and a third sample into a three-float record, and hands the record to a setter with two selector results. */
@@ -470,7 +465,7 @@ void math_init_random_direction_table(void)
 /* Resets a drawing packet to a flat white square with default settings. */
 void gfx_reset_draw_packet_copy(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -493,7 +488,7 @@ void gfx_reset_draw_packet_copy(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -1.0f;
     packet->corners[3][3] = 1.0f;
 }
@@ -553,23 +548,23 @@ void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_
 void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *texture_id, int blend_mode,
                    float size, float roll, float camera_shift)
 {
-    char packet[144];
+    WorldQuad packet;
     float matrix[16];
     float rotation[4];
     float offset[4];
     long long texture_reg;
 
-    gfx_reset_draw_packet(packet);
+    gfx_reset_draw_packet(&packet);
     texture_reg = GetEffectTextureDescriptor(texture_id);
 
-    *(long long *)(packet + 136) = ((long long)blend_mode << 2) | 0x8000000040LL;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(int *)(packet + 0x4C) = color + (alpha << 24);
-    *(int *)(packet + 0x48) = color + (alpha << 24);
-    *(int *)(packet + 0x44) = color + (alpha << 24);
-    *(int *)(packet + 0x40) = color + (alpha << 24);
-    *(long long *)(packet + 112) = 0LL;
-    *(long long *)(packet + 120) = texture_reg;
+    packet.alpha = ((long long)blend_mode << 2) | 0x8000000040LL;
+    packet.tex1 = 280993940374112LL;
+    packet.colors[3] = color + (alpha << 24);
+    packet.colors[2] = color + (alpha << 24);
+    packet.colors[1] = color + (alpha << 24);
+    packet.colors[0] = color + (alpha << 24);
+    packet.clamp = 0LL;
+    packet.tex0 = texture_reg;
 
     rotation[3] = 0.0f;
     rotation[2] = fast_arc_tan(g_active_camera.pos[0] - *(float *)(pos + 0),
@@ -587,8 +582,8 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;
 
-    gfx_scale_draw_packet_corners(packet, size);
-    draw_world_quad(packet, matrix, 0);
+    gfx_scale_draw_packet_corners(&packet, size);
+    draw_world_quad(&packet, matrix, 0);
 }
 
 /* Adds one more point to a line by continuing it from the previous two points. */

@@ -6,17 +6,13 @@
 #include "game/math.h"
 #include "game/hero.h"
 
-typedef struct AnalysisOwner {
-    unsigned char prefix_00[0x68];
-    void *context_68;
-} AnalysisOwner;
 extern unsigned int g_pad_pressed_flags;
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, void *);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
 extern void cancel_hero_item_animation_pal(void), start_equipped_item_animation_pal(void);
 extern char *decoy_create_projectile(char *, char *);
 extern void ref_L00_0039D110_00(void *, void *);
-extern void decoy_glove_draw_projectile_pal(AnalysisOwner *);
+extern void decoy_glove_draw_projectile_pal(Moby *);
 
 /* Aims and launches the actor's projectile in response to the shared input gate. */
 void UpdateProjectileLauncher_pal(Moby *actor)

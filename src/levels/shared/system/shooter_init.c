@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/vector.h"
@@ -7,10 +8,11 @@
 #include "game/math.h"
 #include "globals/shooter_motion_defaults.h"
 
+extern CheckpointState g_level_l18_checkpoint;
+
 extern ShooterMotionDefaults g_shooter_motion_defaults __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
-extern unsigned char g_trigger_l18_flags[][0x464];
 extern float path_get_entry_length(int);
 extern void moby_release_shared_resource(unsigned char *);
 /* Sets up a new shooter enemy: speeds, turn rates, sight angles and starting state (idle, hidden or active). */
@@ -21,7 +23,7 @@ int shooter_init(Moby *object)
     unsigned int ownerClass;
     if(object->mission!=0xff) {
         if((g_moby_group_flags[object->mission+g_current_map_index*16]&0x80)!=0) {
-            if(g_trigger_l18_flags[1][object->uid]!=0) return 1;
+            if(g_level_l18_checkpoint.mobys.gone[object->uid]!=0) return 1;
         }
     }
     state=object->pvars;

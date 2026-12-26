@@ -181,7 +181,7 @@ The big enemy of the arena. It moves in a circle around the middle of the arena,
 | 3612 | [`cam_mode_noop_c`](../../../src/levels/shared/camera/cam_follow_run_frame.c) | Camera hook that does nothing. | 1 |
 | 3808 | [`UpdateRibbonTrailPoints`](../../../src/levels/shared/effects/update_ribbon_trail_points.c) | This is the per-frame update of moby class 3808. | 3 |
 | 4548 | [`nanotech_upgrade_update`](../../../src/levels/shared/gameplay/objects/nanotech_upgrade_update.c) | **Nanotech Upgrade** \*. Updates the Nanotech Upgrade pickup (moby class 4548). | 2 |
-| 4666 | [`hero_check_state_repeat_helper`](../../../src/levels/shared/moby/moby_call_helper_with_blocks.c) | Checks that the hero is in state 0x82 on this object, then repeats one hero helper call nine times. | 1 |
+| 4666 | [`hero_check_state_repeat_helper`](../../../src/levels/shared/moby/moby_update_collision_controller.c) | Checks that the hero is in state 0x82 on this object, then repeats one hero helper call nine times. | 1 |
 | 4853 | [`moby_update_via_shared_handler`](../../../src/levels/shared/gameplay/objects/stub_nop_3.c) | Update handler that just calls the shared update. | 1 |
 
 ## Other files

@@ -24,6 +24,46 @@ The code is in [`src/levels/04_barlow/`](../../../src/levels/04_barlow) (43 file
 | Barlowian Saur-Beast | 2234 | 19 |
 | Gadgetron Hound of Cuddly Death | 4022 | 118 |
 
+## Barlowian Saur-Beast (2234)
+
+`barlow_creature_update`. It is the older brother of the [Jobian Saur-Beast](joba.md#jobian-saur-beast-3335) and works the same way.
+
+| Behaviour | What it wants |
+|---|---|
+| 0 | is calm |
+| 1 | looks for the hero |
+| 2 | attacks |
+| 3 | was hit |
+
+| State | What it does |
+|---|---|
+| 1, 8 | walks around its home, or stands and looks around |
+| 2, 3 | follows its path to the end, then 4 |
+| 5, 6, 7 | waits at home, goes to the next point, goes back after a hit |
+| 10 | decides what to do about its target |
+| 11 | goes after the target: from less than 20 metres it can jump (14), from less than 2.7 metres it bites (17) |
+| 15, 16 | goes to a place and guards it |
+| 23 | waits for 2 seconds, then goes on with the attack |
+
+## Gadgetron Hound of Cuddly Death (4022)
+
+`gadgetron_hound_update`. One that is more than 10 metres above the hero is removed, and so is one that fell too deep.
+
+| Behaviour | What it wants |
+|---|---|
+| 0 | is calm, or waits inside the object that holds it |
+| 1 | was hit and looks for the hero until `bark_delay` is over |
+| 2 | attacks; when the hero is gone it goes back to 1 after a random time |
+| 3 | was hit |
+
+| State | What it does | Goes on when |
+|---|---|---|
+| 1, 2 | walks around its home and stops for an idle animation, 2 is the alert one | |
+| 3 | sees the hero and barks | the animation is over: 4 |
+| 4 | runs at its target | it is close: 5 |
+| 5 | jumps and bites | the animation is over: 4 |
+| 7 | leaves the object that held it | the hero is more than 6 metres away: 4 |
+
 ## Objects of this level
 
 | Class | Update | What it is | Placed |

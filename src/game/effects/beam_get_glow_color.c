@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -15,7 +16,7 @@ extern int g_current_map_index;
 
 /* Picks the beam's glow colour. Level 20 in mode 2 has its own colour, every other case uses the normal one. */
 int beam_get_glow_color(void) {
-    return g_current_map_index == 20 && g_beam_glow_game_mode == 2
+    return g_current_map_index == 20 && g_beam_glow_game_mode == GAME_MODE_CUTSCENE
         ? g_beam_glow_color_yeedil : g_beam_glow_color_default;
 }
 

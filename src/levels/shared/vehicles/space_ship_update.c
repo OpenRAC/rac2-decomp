@@ -6,6 +6,7 @@
  * keeps the addiu of sp+32 ahead of the reload, as retail's delay slot has it.
  */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -84,7 +85,7 @@ extern void part_spawn_scatter(s32, s32, s32, f32);
 extern s32 g_pad_held_flags __attribute__((nosda));
 extern s8 g_space_ship_flag __attribute__((nosda));
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
-extern s32 g_hero_l22_mode_state MACRO_ADDR;
+extern s32 g_game_l22_mode MACRO_ADDR;
 extern s32 g_trigger_event_flag MACRO_ADDR;
 extern void * g_space_ship_target_moby __attribute__((sda));
 extern s32 g_space_ship_init_flag __attribute__((sda));
@@ -281,7 +282,7 @@ void space_ship_update(Moby *moby) {
     /* Before the fight starts: wait for, or set off, the intro using the moby of class 3950. */
     if (g_space_ship_init_flag == 0) {
         g_pad_held_flags = 0;
-        if ((g_space_ship_target_moby == NULL) && (g_hero_l22_mode_state != 2) && ((moby->state) == 0)) {
+        if ((g_space_ship_target_moby == NULL) && (g_game_l22_mode != GAME_MODE_CUTSCENE) && ((moby->state) == 0)) {
             for (listed_moby = g_trigger_event_list_head; listed_moby != NULL; listed_moby = (*(void **)((s8 *)(listed_moby) + 0x28))) {
                 if ((*(s16 *)((s8 *)(listed_moby) + 0xAA)) == 0xF6E /* moby class 3950 */) {
                     g_space_ship_target_moby = listed_moby;

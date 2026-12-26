@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/weapon_row.h"
 #include "structs/world_quad.h"
 #include "game/render.h"
@@ -19,16 +20,10 @@ extern int g_beam_packet_color_idle __attribute__((sda)), g_beam_packet_color_ac
 extern char g_sheepinator_ribbon_inner_points[], g_sheepinator_ribbon_outer_points[];
 extern float g_sheepinator_ribbon_surface_a[][20][4], g_sheepinator_ribbon_surface_b[][20][4];
 
-
 extern char g_weapon_active_index[], g_camera_l00_position[];
 
 extern void DrawScrollingRibbonWithHalo(void *, int, int, int, float, float, float, int);
 extern void DrawLightningArcSparks(void *), DrawTwoPassCameraQuad(void *);
-
-typedef struct {
-    float x, y, z, w;
-} BeamVertex __attribute__((aligned(16)));
-
 
 /* Scrolls the textures, draws the two halo ribbons and two child effects, then draws rows
  * 2 to 11 of a 20-column ring mesh, culling faces turned from the camera; each face is drawn
@@ -50,7 +45,7 @@ void scrolling_ring_mesh_draw_pal(char *moby)
     packet.tex0 = GetEffectTextureDescriptor(g_beam_packet_texture_id);
     packet.tex1 = 0xff9000000260ULL;
     packet.alpha = 0x8000000048ULL;
-    packet.clamp = 0;
+    packet.clamp = GS_CLAMP_REPEAT;
     x = g_sheepinator_beam_scroll_x;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     g_sheepinator_beam_scroll_x -= g_sheepinator_beam_scroll_x_rate * 1.2f;
@@ -63,14 +58,14 @@ void scrolling_ring_mesh_draw_pal(char *moby)
         y = g_sheepinator_beam_scroll_y;
         z = g_sheepinator_beam_scroll_z;
         for (j = 0; j < 20; j++) {
-            qcopy((BeamVertex *)packet.corners[0], g_sheepinator_ribbon_surface_a[i][j]);
-            qcopy((BeamVertex *)packet.corners[1], g_sheepinator_ribbon_surface_a[i][(j + 1) % 20]);
-            qcopy((BeamVertex *)packet.corners[2], g_sheepinator_ribbon_surface_b[i][j]);
-            qcopy((BeamVertex *)packet.corners[3], g_sheepinator_ribbon_surface_b[i][(j + 1) % 20]);
-            FastVecSub(edge_a, (BeamVertex *)packet.corners[0], (BeamVertex *)packet.corners[1]);
-            FastVecSub(edge_b, (BeamVertex *)packet.corners[2], (BeamVertex *)packet.corners[1]);
+            qcopy((Vec4A *)packet.corners[0], g_sheepinator_ribbon_surface_a[i][j]);
+            qcopy((Vec4A *)packet.corners[1], g_sheepinator_ribbon_surface_a[i][(j + 1) % 20]);
+            qcopy((Vec4A *)packet.corners[2], g_sheepinator_ribbon_surface_b[i][j]);
+            qcopy((Vec4A *)packet.corners[3], g_sheepinator_ribbon_surface_b[i][(j + 1) % 20]);
+            FastVecSub(edge_a, (Vec4A *)packet.corners[0], (Vec4A *)packet.corners[1]);
+            FastVecSub(edge_b, (Vec4A *)packet.corners[2], (Vec4A *)packet.corners[1]);
             FastVecCross(face_normal, edge_b, edge_a);
-            FastVecSub(to_camera, (BeamVertex *)packet.corners[1], g_camera_l00_position);
+            FastVecSub(to_camera, (Vec4A *)packet.corners[1], g_camera_l00_position);
             if (FastVecDot(face_normal, to_camera) >= 0.0f) {
                 y += g_sheepinator_beam_uv_y_step;
                 z += g_sheepinator_beam_uv_y_step;
@@ -86,7 +81,7 @@ void scrolling_ring_mesh_draw_pal(char *moby)
             packet.uv[3][0] = x - g_sheepinator_beam_uv_x_step;
             packet.uv[3][1] = y + g_sheepinator_beam_uv_y_step;
             y += g_sheepinator_beam_uv_y_step;
-            draw_world_quad((BeamVertex *)packet.corners[0], 0, 0);
+            draw_world_quad((Vec4A *)packet.corners[0], 0, 0);
             packet.uv[1][0] = packet.uv[0][0] = x;
             packet.uv[0][1] = packet.uv[2][1] = z;
             packet.uv[1][1] = z + g_sheepinator_beam_uv_y_step;
@@ -94,7 +89,7 @@ void scrolling_ring_mesh_draw_pal(char *moby)
             packet.uv[3][0] = x - g_sheepinator_beam_uv_x_step;
             packet.uv[3][1] = z + g_sheepinator_beam_uv_y_step;
             z += g_sheepinator_beam_uv_y_step;
-            draw_world_quad((BeamVertex *)packet.corners[0], 0, 0);
+            draw_world_quad((Vec4A *)packet.corners[0], 0, 0);
         }
         x += g_sheepinator_beam_uv_x_step;
     }

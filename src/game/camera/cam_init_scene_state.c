@@ -19,7 +19,7 @@ void cam_init_scene_state(void)
 {
     DiscPlayerSeqState *state;
     int x, y, z;
-    gfx_wait_for_dma_status_bits(1UL);
+    VU1_syncChain(1UL);
     sceGsSyncV(0);
     g_frame_counter_3++;
     y = g_loader_memory[4];
@@ -32,7 +32,7 @@ void cam_init_scene_state(void)
     state->buffers[1] = y + 0x60000;
     state->buffers[2] = state->buffers[0] + 0xD0800;
     g_packet_buffer_offset = 0x2000;
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     snd_clear_all_voices();
     state->buffers[6] = g_vram_frame_base;
     state->state = 0;

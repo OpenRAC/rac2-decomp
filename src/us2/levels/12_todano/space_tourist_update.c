@@ -4,7 +4,7 @@
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/particles.h"
-#include "globals/path_waypoint_entry.h"
+#include "structs/cuboid.h"
 
 #include "structs/moby.h"
 #include "pvars/space_tourist.h"
@@ -22,7 +22,7 @@ extern void value_set_entry_by_index_us2(s32,s32);
 extern int gate_compute_sight_points(void *,void *,void *);
 extern s32 g_tourist_hit_count __attribute__((sda));
 extern s32 g_tourist_wait_counter __attribute__((sda));
-extern PathWaypointEntry *g_path_waypoint_table MACRO_ADDR;
+extern Cuboid *g_path_waypoint_table MACRO_ADDR;
 extern s32 g_moby_list_start MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern s32 g_tourist_active_flag;

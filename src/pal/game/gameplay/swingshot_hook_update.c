@@ -98,7 +98,7 @@ finish:
 }
 
 extern char *g_turret_target_moby __attribute__((sda));
-extern float g_tick_time_scale[] __attribute__((sda));
+extern float g_draw_frame_time_ratio[] __attribute__((sda));
 extern void moby_carry_with_surface(char *, char *);
 
 /* Waits to be hit or set off at random, then fades out and removes itself (PAL build). */
@@ -109,7 +109,7 @@ void moby_fade_out_update_pal(Moby *self)
     switch (self->state) {
     case 0:
         if (cam_moby_update(self) != 0 ||
-            (g_tick_time_scale[0] > 0.949999988079071044921875f && math_random_int_below(10) == 0)) {
+            (g_draw_frame_time_ratio[0] > 0.949999988079071044921875f && math_random_int_below(10) == 0)) {
             moby_set_state(self, 1, -1);
             self->flags |= 0x2800;
         }

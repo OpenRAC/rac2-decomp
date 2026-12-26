@@ -14,12 +14,6 @@ extern float g_quad_offset_length __attribute__((sda));
 extern int g_quad_l00_color __attribute__((sda));
 extern char g_lightning_beam_points[];
 extern char g_camera_l00_position[];
-typedef struct {
-    Vec4 points[4];
-    unsigned int colours[4];
-    float params[8];
-    u64 regs[4];
-} DrawPacket83E0;
 extern unsigned int g_lightning_spark_color __attribute__((sda));
 extern int g_lightning_spark_active[] __attribute__((sda));
 extern float g_lightning_spark_alphas[] __attribute__((sda));
@@ -38,7 +32,7 @@ void DrawBeamOriginCameraFacingQuads(char *object)
     packet.tex0 = GetEffectTextureDescriptor(11);
     packet.alpha = 0x8000000048ULL;
     packet.tex1 = 0xFF9000000260ULL;
-    packet.clamp = 0;
+    packet.clamp = GS_CLAMP_REPEAT;
     packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
     packet.uv[2][0] = 1; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 1;
     packet.colors[0] = packet.colors[1] =
@@ -70,23 +64,23 @@ void DrawBeamOriginCameraFacingQuads(char *object)
    are incomplete sda arrays, which gives retail's unsplit lui/addiu addresses. */
 void DrawLightningArcSparks2(void)
 {
-    DrawPacket83E0 packet;
+    WorldQuad packet;
     Vec4 basis[4], vertex;
     Vec4 *corner;
     unsigned int color, c;
     int i, j;
 
-    packet.regs[1] = GetEffectTextureDescriptor(8);
-    packet.regs[3] = 0x8000000048ULL;
-    packet.regs[2] = 0xFF9000000260ULL;
+    packet.tex0 = GetEffectTextureDescriptor(8);
+    packet.alpha = 0x8000000048ULL;
+    packet.tex1 = 0xFF9000000260ULL;
     color = g_lightning_spark_color & 0xFFFFFF;
-    packet.regs[0] = 0;
-    packet.params[0] = 0; packet.params[1] = 0; packet.params[2] = 0; packet.params[3] = 1;
-    packet.params[4] = 1; packet.params[5] = 0; packet.params[6] = 1; packet.params[7] = 1;
+    packet.clamp = GS_CLAMP_REPEAT;
+    packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
+    packet.uv[2][0] = 1; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 1;
     for (i = 0; i < 3; i++) {
         if (g_lightning_spark_active[i]) {
             c = color | (FloatToInt(g_lightning_spark_alphas[i]) << 24);
-            packet.colours[0] = packet.colours[1] = packet.colours[2] = packet.colours[3] = c;
+            packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = c;
             qcopy(&basis[3], &g_lightning_spark_positions[i]);
             qcopy(basis, &g_lightning_spark_directions[i]);
             FastVecScale(&basis[2], g_hero.gravity_dir, -1.0f);
@@ -96,7 +90,7 @@ void DrawLightningArcSparks2(void)
             corner = (Vec4 *)g_quad_l00_corner_table;
             for (j = 3; j >= 0; corner++, j--) {
                 FastVecScale(&vertex, corner, g_lightning_spark_sizes[i]);
-                transform_vector(&packet.points[3 - j], &vertex, basis);
+                transform_vector(packet.corners[3 - j], &vertex, basis);
             }
             draw_world_quad(&packet, 0, 0);
         }

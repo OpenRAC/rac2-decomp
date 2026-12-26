@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -81,8 +82,8 @@ int RenderLocalizedUiEntryList(MenuDescriptor *menu) {
         font_texture_index = 2;
         glyphs = g_font_glyphs_medium;
     }
-    VU1_addGSregister(0x42, 0x44);
-    VU1_addGSregister(0x47, 0x2004B);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_OFF);
     SetupGifPaging(0);
     entry_count = 0;
     entry = menu->items;

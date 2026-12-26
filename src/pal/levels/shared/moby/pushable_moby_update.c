@@ -4,6 +4,7 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
+#include "structs/hero.h"
 /* pushable_moby_update_pal, the PAL copy of pushable_moby_update: the same C, where 0.5333333611f
    becomes 0.64000005f; 0.01388888899f becomes 0.020000001f; 0.2666666806f becomes 0.32000002f;
    0.06666667014f becomes 0.080000006f; 0.00555555569f becomes 0.008f; 0.1333333403f becomes
@@ -12,15 +13,6 @@
 #include "structs/voice.h"
 #include "structs/vector.h"
 
-typedef struct {
-    Vec4 motion;
-    char pad10[0x70];
-    Vec4 position;
-    char pad90[0x50];
-    Vec4 probeEnd;
-    char padF0[0x4D0];
-    char *held;
-} MotionHero;
 typedef struct {
     Vec4 velocity;
     char pad10[0x10];
@@ -34,7 +26,7 @@ typedef struct {
 } MotionState;
 typedef struct { Vec4 forward[4]; Vec4 inverse[4]; } MotionPath;
 
-extern MotionHero motionHero __asm__("D_00189E20");
+extern Hero motionHero __asm__("D_00189E20");
 typedef struct {
     char pad00[0x30];
     float hitX;
@@ -48,7 +40,6 @@ extern float g_ground_l01_height;
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern int coll_capsule(void *, float, float, int, void *);
 extern int moby_push_out_of_wall(void *, void *, void *, void *);
-
 
 static inline void MotionLandingSpeed(float *speed, float rising, float falling)
 {
@@ -68,7 +59,7 @@ void pushable_moby_update_pal(Moby *moby, MotionState *state, int path, float he
     int phase = g_oozla_intro_stage[0];
 
     if ((phase & 15) == (((int)moby >> 8) & 15)) {
-        float dist = fast_vec_dist(&motionHero.position, moby->position);
+        float dist = fast_vec_dist(motionHero.motion.pos, moby->position);
 
         if (moby->flags & 0x1000) {
             if (state->distance < dist) {
@@ -79,13 +70,13 @@ void pushable_moby_update_pal(Moby *moby, MotionState *state, int path, float he
         }
     }
     qcopy(&old, moby->position);
-    if (motionHero.held == moby) {
+    if (motionHero.lock_moby == moby) {
         qcopy(&start, moby->position);
         start.f[2] += 0.5f;
-        if (CollLine(&start, &motionHero.probeEnd, 2, moby, 0)) {
-            motionHero.held = 0;
+        if (CollLine(&start, motionHero.motion.body_center, 2, moby, 0)) {
+            motionHero.lock_moby = 0;
         }
-        FastVecSub(&delta, moby->position, &motionHero.position);
+        FastVecSub(&delta, moby->position, motionHero.motion.pos);
         if (state->frame != -1 && IsPointInCuboid(moby->position, state->frame)) {
             matrix_mul_vec3(&delta, &delta, g_swamp_patrol_positions[0][state->frame].inverse);
             delta.f[1] = 0;
@@ -96,14 +87,14 @@ void pushable_moby_update_pal(Moby *moby, MotionState *state, int path, float he
             gain = state->gain;
         }
         vec_set_length_xy(&delta, &delta, gain);
-        FastVecAdd(&delta, &delta, &motionHero.position);
-        vec_scale_to_length(&turn, &motionHero.motion, gain);
-        FastVecAdd(&turn, &turn, &motionHero.position);
+        FastVecAdd(&delta, &delta, motionHero.motion.pos);
+        vec_scale_to_length(&turn, motionHero.rot_matrix, gain);
+        FastVecAdd(&turn, &turn, motionHero.motion.pos);
         turn.f[2] = delta.f[2];
         lerp_vector(&delta, &delta, &turn, 0.5f);
-        FastVecSub(&delta, &delta, &motionHero.position);
+        FastVecSub(&delta, &delta, motionHero.motion.pos);
         vec_scale_to_length(&delta, &delta, gain);
-        FastVecAdd(&delta, &delta, &motionHero.position);
+        FastVecAdd(&delta, &delta, motionHero.motion.pos);
         if (state->flags & 4) {
             gain = vec_distance_xy(moby->position, &delta) * 0.64000005f;
             accel = 0.020000001f;
@@ -145,10 +136,10 @@ void pushable_moby_update_pal(Moby *moby, MotionState *state, int path, float he
                 state->velocity.f[2] -= 0.008f;
             }
         }
-        if (!(state->flags & 4) && vec_distance_xy(moby->position, &motionHero.position) < radius + 2.5f) {
+        if (!(state->flags & 4) && vec_distance_xy(moby->position, motionHero.motion.pos) < radius + 2.5f) {
             float toward;
 
-            FastVecSub(&start, &motionHero.position, moby->position);
+            FastVecSub(&start, motionHero.motion.pos, moby->position);
             start.f[2] = 0;
             vec_scale_to_length(&start, &start, 1);
             toward = FastVecDot(&start, state);

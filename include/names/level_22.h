@@ -23,7 +23,7 @@
 #define g_charged_shot_screen_effect                 D_L22_001A8AC0
 #define g_keyed_object_color_default                 D_L22_001A8AC4
 #define g_keyed_object_command_default               D_L22_001A8AC8
-#define g_hero_l22_mode_state                        D_L22_001A8F00
+#define g_game_l22_mode                              D_L22_001A8F00
 #define g_effect_position_params                     D_L22_001A8F20
 #define g_hero_l22_input_block_flag                  D_L22_001A8FB4
 #define g_hero_flag_a                                D_L22_001A8FF0
@@ -304,7 +304,7 @@
 #define g_spawn_point                                D_L22_001C00E0
 #define g_trace_axis                                 D_L22_001C0100
 #define g_hit_l22_moby_list                          D_L22_001C4140
-#define g_hazard_l22_contact_table                   D_L22_001C4340
+#define g_impact_l22_queue                           D_L22_001C4340
 #define g_effect_l22_light_table                     D_L22_001C7E00
 #define g_menu_l22_state                             D_L22_001CA260
 #define g_nearby_l22_moby_list                       D_L22_001FBBA0

@@ -93,7 +93,7 @@ The code is in [`src/levels/06_notak/`](../../../src/levels/06_notak) (50 files)
 | 3253 | [`flashing_ring_update`](../../../src/levels/shared/gameplay/objects/megacorp_vendor_logo_update.c) | Updates a ring moby: it lifts out of the ground, flashes between two colors while active, then resets. | 2 |
 | 3305 | [`color_l00_fade_update`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Fades a group of lights or objects between two colors over time, and passes the new color to every object in the group. | 3 |
 | 3325 | [`pulsing_glow_update`](../../../src/levels/shared/effects/light/pulsing_glow_update.c) | Pulsing glow marker: spins a phase stored in its record, derives a pulsing alpha from it and, while the distance test passes, spawns a 0xC0-tick light effect with that colour. | 32 |
-| 3372, 4747 | [`lamp_controller_update`](../../../src/levels/shared/math/vec_subtract_vec4.c) | State machine of the controller object that owns a group id list. | 27 |
+| 3372, 4747 | [`lamp_controller_update`](../../../src/levels/shared/math/math_random_curved_scale.c) | State machine of the controller object that owns a group id list. | 27 |
 | 3546 | [`switch_l06_update`](../../../src/levels/shared/gameplay/objects/switch_update.c) | Updates a switch moby (class 3546): works out if it is on, and when that changes it tells the linked objects. | 16 |
 | 4000 | [`tv_l01_screens_update`](../../../src/levels/shared/moby/moby_increment_saved_switch_counter.c) | **TV Screens** \*. Updates a TV Screens moby: starts it, then keeps its screen effect running. | 2 |
 | 4407 | [`light_controller_update`](../../../src/levels/shared/effects/light/light_controller_update.c) | A light controller. | 1 |

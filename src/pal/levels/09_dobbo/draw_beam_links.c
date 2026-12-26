@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -23,10 +24,6 @@ extern void DrawBeamLinkStrip_pal(int, int, void *, int, int, int, int, int);
 extern void DrawBeamLinks(char *);
 extern VecQuad g_sound_slot_matrices[][4];
 extern VecQuad g_sound_slot_positions[];
-typedef struct {
-    int x;
-    int y;
-} DobboLinkScreen;
 
 /* Draws every active beam link whose bounding sphere is visible: a large and a small textured
    quad per link, with a per-link scroll offset that advances while level_is_resident_flag_clear() is true. */
@@ -35,9 +32,9 @@ void DrawBeamLinks_pal(Moby *moby)
     Vec4 sphere, midpoint;
     int i, fade, x, y, big, small;
     char *small_tex;
-    DobboLinkScreen *screen = moby->pvars;
+    Vec2i *screen = moby->pvars;
 
-    VU1_addGSregister(0x47, 0x51001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     for (i = 0; i < 16; i++) {
         if (!g_sound_slot_ptrs[i][0] || !g_sound_slot_ptrs[i][1] || g_beam_slot_state_2[i] < 2)
             continue;

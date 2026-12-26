@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
@@ -28,7 +29,7 @@ typedef struct L19Thing {
     s16 kind;
 } L19Thing;
 
-extern s32 g_hero_l19_mode[] __attribute__((sda));
+extern s32 g_game_l19_mode[] __attribute__((sda));
 extern u8 g_cheats[] MACRO_ADDR;
 
 extern int text_sum_subtitle_lengths(void);
@@ -117,11 +118,11 @@ void two_item_trader_npc_update_us2(Moby *moby)
         break;
     case 3:
         g_glow_state_flags[1] = 1;
-        if (g_hero_l19_mode[0] == 2) {
+        if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }
-        if (vars->unk_80 != -1 && g_hero_l19_mode[0] == 2) {
+        if (vars->unk_80 != -1 && g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
             companion = g_moby_l19_array;
             *(u16 *)((u8 *)(companion + vars->unk_80 * 0x100) + 0x34) |= 1;
             (companion + vars->unk_80 * 0x100)[0x31] = 0;
@@ -167,7 +168,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
         break;
     case 6:
         g_glow_state_flags[1] = 1;
-        if (g_hero_l19_mode[0] == 2) {
+        if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }

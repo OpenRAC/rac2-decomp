@@ -22,9 +22,9 @@ void part_l00_draw_camera_facing_flash_2(void *unused, f32 *position)
 
     gfx_l00_init_default_block_2(&quad);
     quad.tex0 = GetEffectTextureDescriptor(FLASH_TEXTURE);
-    quad.tex1 = TEX1_SMOOTH;
-    quad.alpha = ALPHA_ADDS;
-    quad.clamp = 0;
+    quad.tex1 = GS_TEX1_SMOOTH;
+    quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    quad.clamp = GS_CLAMP_REPEAT;
     color = ((u32)math_random_int_range(48, 64) << 24) + 0x08183F;
     quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = color;
     angles[3] = 0;

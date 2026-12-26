@@ -86,9 +86,9 @@ void InitOnce_pal(void)
     gfx_select_packet_buffer_setup();
     InitMemSlots();
     gfx_select_packet_buffer_setup();
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     gfx_install_dma_handlers();
-    gfx_write_clear_color_packets();
+    ResetGsRegisters();
     sceCdInit(0);
     sce_cd_disk_ready(0);
     while (!sceSifRebootIop(g_str_iop_reboot_image)) {
@@ -109,7 +109,7 @@ void InitOnce_pal(void)
     FlushCache(0);
     g_is_pal_video = 1;
     save_build_file_names(buffer);
-    gfx_start_dma_channel0_and_wait(g_iop_send_dma_block);
+    VU0_loadMicroProgram(g_iop_send_dma_block);
     load_disc_table(g_ram_end - 0xFE8C);
     image = (char *)((((unsigned int)g_free_memory_start + 0x3FFF) & ~0x3FFF) + 0x2C0000);
     scratch = g_ram_end - 0x8000 - (g_disc_table.iop_modules.size << 11);
@@ -150,7 +150,7 @@ void InitOnce_pal(void)
     mc_show_message_on_problem();
     gfx_init_view_context();
     UpdateViewContext();
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     sce_cd_disk_ready(0);
     ResetSoundState();
     InitFileLoadSystem();
@@ -200,14 +200,14 @@ void InitOnce_pal(void)
 void gfx_call_sync_helper(void);
 
 /* Calls cam_init_scene_state, which fills the lighting data block. */
-void gfx_lighting_init_wrapper_pal(void)
+void credits_begin_pal(void)
 {
   cam_init_scene_state();
   return;
 }
 
 /* Calls gfx_restore_draw_position. */
-void gfx_lighting_wrapper_pal(void)
+void credits_end_pal(void)
 {
   gfx_restore_draw_position();
   return;

@@ -13,8 +13,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
-typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; char *ptr[0x980]; } HeroView;
-#define PAD ((HeroView *)g_pad_state)
+#define PAD ((PadState *)g_pad_state)
 extern float g_seeker_gun_speed_scale __attribute__((sda));
 extern float g_weapon_effect_scale NOT_SDA;
 extern int g_seeker_gun_fire_held;

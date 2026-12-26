@@ -26,7 +26,7 @@ void path_follow_pop_on_touch(Moby *moby) {
         if ((g_frame_l20_counter & 7) == (((int)moby >> 8) & 7)) {
             count = coll_process_hit(moby->position, 1.5f, 0, moby, 0);
             for (i = 0; i < count; i++) {
-                if (*(short *)(g_special_moby_table[i] + 0xAA) == 0x11E0 /* moby class 4576 */) {
+                if (((Moby *)g_special_moby_table[i])->oclass == 0x11E0 /* moby class 4576 */) {
                     moby_vanish_with_effect(moby);
                     return;
                 }

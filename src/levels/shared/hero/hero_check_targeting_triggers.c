@@ -58,10 +58,6 @@ extern void *g_hit_l00_result;
 
 #ifndef RAC2_T_HEROBLOCK_2AB1D8
 #define RAC2_T_HEROBLOCK_2AB1D8
-typedef struct {
-    u8 pad000[0x1e4];
-    float f1E4;
-} HeroBlock;
 #endif
 
 extern short D_L00_001BF220_2[];
@@ -379,7 +375,7 @@ void cam_update_blend_angles(void)
     D_L00_0025BE10_1.f6_d4 = 0.05f;
     D_L00_0025BE10_1.f6_d8 = 0.3f;
 
-    surface_distance = fast_vec_dist(((HeroBlock *)g_hero.motion.pos), D_L00_001BF220_2);
+    surface_distance = fast_vec_dist(((Hero *)g_hero.motion.pos), D_L00_001BF220_2);
     closeness = 1.3f - (surface_distance - g_hero.capsule_radius);
     strength = closeness * 0.9615385f;
     pitch_angle = strength * (-70.0f * 0.017453294f);

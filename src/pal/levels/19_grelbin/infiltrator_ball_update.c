@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -13,7 +14,7 @@
 #include "structs/moby.h"
 
 /* Incomplete SDA arrays preserve the measured absolute accesses in this G8 unit. */
-extern int g_hero_l19_mode[] __attribute__((sda));
+extern int g_game_l19_mode[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern UsageStat g_subtitle_history[];
@@ -54,7 +55,7 @@ void infiltrator_ball_update_pal(Moby *moby)
     int i, sound, kind;
 
     puzzle = moby->pvars;
-    if (g_hero_l19_mode[0] != 7) {
+    if (g_game_l19_mode[0] != GAME_MODE_PUZZLE) {
         if (moby->state)
             moby_set_state(moby, 0, -1);
         return;
@@ -154,7 +155,7 @@ void infiltrator_ball_update_pal(Moby *moby)
         if (moby->state == 5)
             moby_set_flag_on(g_infiltrator_ball_mobys[0]);
     destroy:
-        request_end_slot(0, 0);
+        game_mode_end(0, 0);
         DeleteMoby(moby);
         return;
     }

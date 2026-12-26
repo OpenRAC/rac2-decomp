@@ -43,8 +43,8 @@ u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
         }
         child[0x20] = 0;
         child[0xbc] = 0;
-        *(unsigned short *)(child + 0x34) = *(unsigned short *)(*(u8 **)(child + 0x24) + 0x44);
-        *(float *)(child + 0x2c) = *(float *)(*(u8 **)(child + 0x24) + 0x24);
+        *(unsigned short *)(child + 0x34) = ((Moby *)child)->pclass->flags;
+        *(float *)(child + 0x2c) = ((Moby *)child)->pclass->scale;
         child[0x30] = 255;
         *(unsigned short *)(child + 0x32) = 255;
         child[0x31] = 1;
@@ -74,7 +74,7 @@ u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
         else
             STUB_printf(g_str_pool_alloc_child_debug, *(short *)(child + 0xaa), *(short *)(child + 0xb2), g_frame_l08_counter);
         if (vars->smallScale)
-            *(float *)(child + 0x2c) = *(float *)(*(u8 **)(child + 0x24) + 0x24) * 0.1f;
+            *(float *)(child + 0x2c) = ((Moby *)child)->pclass->scale * 0.1f;
         if (owner->bolts < *(short *)(child + 0xb4))
             *(short *)(child + 0xb4) = owner->bolts;
         owner->bolts -= *(short *)(child + 0xb4);
@@ -85,7 +85,7 @@ u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
         child[0x6c] = 255;
         child[0x6d] = 255;
         update_moby_animation_state(child);
-        *(int *)(child + 0x98) = *(int *)(*(u8 **)(child + 0x24) + 0x10);
+        *(int *)(child + 0x98) = ((Moby *)child)->pclass->collision;
         moby_copy_hero_light(child);
         refresh_moby_spatial_bounds(child);
         result = child;

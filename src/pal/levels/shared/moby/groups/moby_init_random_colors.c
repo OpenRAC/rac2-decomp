@@ -41,12 +41,11 @@ void moby_init_random_colors_pal(Moby *moby)
 
 extern unsigned char ref_L03_00425108_00[];
 typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
-typedef struct { char pad[0x10]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Spawns four fading glow sprites in a row next to the object, their brightness pulsing (PAL: 50 Hz timings). */
 void gfx_draw_glow_ring_sprites_pal(Moby *moby)
 {
-    GlowState *glow = moby->pvars;
+    NanotechUpgradeVars *glow = moby->pvars;
     float point[4];
     float randoms[4];
     float src[4];

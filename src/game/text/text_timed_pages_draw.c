@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/text.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -20,8 +21,8 @@ int text_timed_pages_draw(char *menu_text_box)
     int scroll_offset;
     int i;
 
-    VU1_addGSregister(0x47, 0x30000);
-    VU1_addGSregister(0x42, 0x8000000044LL);
+    VU1_addGSregister(GS_REG_TEST, GS_DEPTH_ALWAYS);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     SetupGifPaging(0);
     pack_image_descriptor(window, menu_text_box);
     window[9] = 9;

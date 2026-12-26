@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -23,7 +24,7 @@ void sweeping_scale_update_pal(Moby *moby)
     }
     if (moby->state != 1)
         return;
-    if (g_game_l00_mode == 2)
+    if (g_game_l00_mode == GAME_MODE_CUTSCENE)
         return;
 
     pos = moby->position[1];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -100,7 +101,7 @@ s32 UpdateSoundVoices(void) {
     }
     g_sound_state.reverb_commands = 0;
 
-    if ((g_current_game_mode == 0 || g_current_game_mode == 2) && g_menu_panel_active == 0) {
+    if ((g_current_game_mode == GAME_MODE_PLAY || g_current_game_mode == GAME_MODE_CUTSCENE) && g_menu_panel_active == 0) {
         snd_probe_listener_occlusion_point(&listener_occlusion_position);
     }
 
@@ -167,7 +168,7 @@ s32 UpdateSoundVoices(void) {
             snd_SetMasterVolume(0, faded_volume);
             snd_SetMasterVolume(3, faded_volume);
         }
-    } else if (g_current_game_mode == 2 || (g_current_game_mode == 6 && (g_transition_mode == 3 || g_transition_mode == 0))) {
+    } else if (g_current_game_mode == GAME_MODE_CUTSCENE || (g_current_game_mode == GAME_MODE_SPACE && (g_transition_mode == 3 || g_transition_mode == 0))) {
         snd_SetMasterVolume(1, 0);
         snd_SetMasterVolume(0, g_sound_state.group_volume[0] / 2);
         snd_SetMasterVolume(3, g_sound_state.group_volume[3] / 2);
@@ -226,7 +227,7 @@ s32 UpdateSoundVoices(void) {
                 continue;
             }
         }
-        if (g_current_game_mode != 0 && g_current_game_mode != 2 && g_current_game_mode != 6) {
+        if (g_current_game_mode != GAME_MODE_PLAY && g_current_game_mode != GAME_MODE_CUTSCENE && g_current_game_mode != GAME_MODE_SPACE) {
             s32 state = g_sound_state.voices[slot_index].state;
             if (state != 7) {
                 voice_flags[slot_index] = 0x10;
@@ -308,7 +309,7 @@ s32 UpdateSoundVoices(void) {
         }
         {
             if (g_sound_state.voices[slot_index].state == VOICE_NEW) {
-                if ((g_current_game_mode != 0 && g_current_game_mode != 2) || g_menu_panel_active != 0) {
+                if ((g_current_game_mode != GAME_MODE_PLAY && g_current_game_mode != GAME_MODE_CUTSCENE) || g_menu_panel_active != 0) {
                     continue;
                 }
                 occluded_samples = 0;
@@ -346,7 +347,7 @@ s32 UpdateSoundVoices(void) {
                     voice_volumes[slot_index] = (36 - occluded_samples) * voice_volumes[slot_index] / divisor;
                 }
             } else {
-                if ((g_current_game_mode == 0 || g_current_game_mode == 2) && g_menu_panel_active == 0) {
+                if ((g_current_game_mode == GAME_MODE_PLAY || g_current_game_mode == GAME_MODE_CUTSCENE) && g_menu_panel_active == 0) {
                     g_sound_state.voices[slot_index].occlusion_history_position =
                         (g_sound_state.voices[slot_index].occlusion_history_position + 1) % 36;
                     /* Active sources test every other frame; other voices every fourth. */

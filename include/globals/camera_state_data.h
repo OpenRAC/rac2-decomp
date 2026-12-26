@@ -2,7 +2,7 @@
 #define GLOBALS_CAMERA_STATE_DATA_H
 #include "common.h"
 
-/* The record of g_camera_l04_state: the camera of this level: 0x140 before its position (was g_hero_l04_state). */
+/* The record of g_camera_l04_state: the camera of this level: 0x140 before its position. */
 typedef struct CameraStateData {
     /* 0x000 */ u8 pad_000[0x148];
     /* 0x148 */ f32 unk_148;

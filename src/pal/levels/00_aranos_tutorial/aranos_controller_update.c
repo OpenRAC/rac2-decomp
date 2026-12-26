@@ -1,14 +1,15 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "globals/tutorial_probe_context.h"
-#include "globals/controller_level_state.h"
+#include "structs/checkpoint.h"
 
 #include "pvars/aranos.h"
 #include "structs/moby.h"
-extern ControllerLevelState g_controller_level_state;
+extern CheckpointState g_level_l00_checkpoint;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_game_l00_mode __attribute__((sda));
@@ -33,7 +34,7 @@ void aranos_controller_update_pal(Moby *object)
         state->second_part_2 = 0;
         object->update_dist = 255;
         object->state = 1;
-        if (!g_controller_level_state.by_uid[(short)(u16)object->uid]) {
+        if (!g_level_l00_checkpoint.mobys.gone[(short)(u16)object->uid]) {
             int n = g_moby_nibble_table[((short)(u16)object->uid >> 1) + (g_current_map_index << 10)];
             /* One 3-bit count per nibble; the low bit of the number picks the nibble. */
             if (!(((u16)object->uid & 1) ? (n >> 4) & 7 : n & 7)) {
@@ -48,12 +49,12 @@ void aranos_controller_update_pal(Moby *object)
         }
         break;
     case 1:
-        if (g_game_l00_mode != 2 && state->second_moby != -1) {
+        if (g_game_l00_mode != GAME_MODE_CUTSCENE && state->second_moby != -1) {
             Moby *other = (Moby *)(g_moby_array_base + (state->second_moby << 8));
             other->flags = (other->flags & 0xffbe) | 0x1000;
             other->collision = other->pclass->collision;
         }
-        if (g_tutorial_probe_context.state == 1 && g_game_l00_mode == 2) {
+        if (g_tutorial_probe_context.state == 1 && g_game_l00_mode == GAME_MODE_CUTSCENE) {
             if (g_tutorial_probe_context.timer == 0) {
                 Moby *other = (Moby *)(g_moby_array_base + (state->second_moby << 8));
                 other->collision = 0;
@@ -99,7 +100,7 @@ void aranos_controller_update_pal(Moby *object)
                 STUB_printf(g_str_aranos_debug_message);
             }
         }
-        if (g_game_l00_mode != 2) {
+        if (g_game_l00_mode != GAME_MODE_CUTSCENE) {
             if (state->first_part) {
                 DeleteMoby((void *)state->first_part);
                 DeleteMoby((void *)state->first_part_2);
@@ -113,7 +114,7 @@ void aranos_controller_update_pal(Moby *object)
                 state->second_part_2 = 0;
             }
         }
-        if (g_tutorial_probe_context.state == 2 && g_game_l00_mode == 2) {
+        if (g_tutorial_probe_context.state == 2 && g_game_l00_mode == GAME_MODE_CUTSCENE) {
             if (g_tutorial_probe_context.timer == 0) {
                 Moby *other = (Moby *)(g_moby_array_base + (state->first_moby << 8));
                 other->collision = 0;

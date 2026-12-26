@@ -1,12 +1,14 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/hero.h"
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/math.h"
-#include "globals/init_context.h"
-#include "globals/moby_spawn_state_flags_b.h"
+#include "structs/level_floors.h"
+
+extern CheckpointState g_level_l08_checkpoint;
 /* herd_animal_init_pal, the PAL copy of herd_animal_init: the same C, where unk_6C 0.25f becomes 0.3f,
    unk_70 0.116667f becomes 0.14000001f (x6/5), unk_78 0.00833333f becomes 0.012f (x36/25) and unk_74/unk_7C 0.00416667f
    becomes 0.006f (x36/25). */
@@ -17,8 +19,7 @@ extern void moby_store_ground_height(void *);
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 
-extern InitContext g_init_context;
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
+extern LevelFloors g_level_l08_floors;
 typedef struct {
     u8 pad0[0xB0];
     u8 unk_B0;
@@ -118,15 +119,15 @@ void herd_animal_init_pal(Moby *object)
     state->unk_48 = FloatToInt(15.0f);
     state->unk_4A = FloatToInt(9.6f);
     state->unk_29 = 1;
-    if (g_init_context.mode) {
-        if (object->position[2] < g_init_context.height && g_init_context.state == 1)
+    if (g_level_l08_floors.cuts) {
+        if (object->position[2] < g_level_l08_floors.height && g_level_l08_floors.floor == 1)
             return;
-        if (object->position[2] > g_init_context.height && g_init_context.state == 0)
+        if (object->position[2] > g_level_l08_floors.height && g_level_l08_floors.floor == 0)
             return;
-        if (g_init_context.mode == 2) {
-            if (object->position[2] > g_init_context.second_height && g_init_context.state == 1)
+        if (g_level_l08_floors.cuts == 2) {
+            if (object->position[2] > g_level_l08_floors.second_height && g_level_l08_floors.floor == 1)
                 return;
-            if (object->position[2] < g_init_context.second_height && g_init_context.state == 2)
+            if (object->position[2] < g_level_l08_floors.second_height && g_level_l08_floors.floor == 2)
                 return;
         }
     }
@@ -136,7 +137,7 @@ void herd_animal_init_pal(Moby *object)
         handle = g_moby_array + (handle << 8);
         if (((InitEntry *)handle)->unk_B0 != 255) {
             flag = ((InitEntry *)handle)->unk_B2;
-            if (g_moby_spawn_state_flags_b.flags[(short)flag] ||
+            if (g_level_l08_checkpoint.mobys.gone[(short)flag] ||
                 ((bits = (u8)g_moby_nibble_table[((short)flag >> 1) + (g_current_map_index << 10)]),
                  (flag & 1) ? (bits >> 4) & 7 : bits & 7)) {
                 unsigned short object_flag = (u16)object->uid;

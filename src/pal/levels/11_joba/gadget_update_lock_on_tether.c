@@ -11,8 +11,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
-#include "globals/tether_rope_points.h"
-#include "globals/tether_rope_nodes_data.h"
+#include "structs/tether.h"
 
 /* The lock-on tether: a chain of twenty points that hangs from the player's hand to up to two
    locked targets, its glow spots and sparks. Only the fields this function touches are named. */
@@ -35,8 +34,8 @@ extern VecQuad g_tether_l11_anchor_vec;
 extern float g_tether_height_history[];
 extern Vec4 g_tether_l11_spark_offsets[];
 extern float g_tether_l11_height_offsets[];
-extern TetherRopePoints g_tether_l11_rope_points[];
-extern TetherRopeNodesData g_tether_l11_rope_nodes[];
+extern TetherBoltBefore g_tether_l11_rope_points[];
+extern TetherBolt g_tether_l11_rope_nodes[];
 
 extern float g_tether_l11_reach __attribute__((sda));
 extern float g_tether_l11_side_limit __attribute__((sda));
@@ -481,27 +480,27 @@ void gadget_l11_update_lock_on_tether_pal(Moby *self)
             FastVecScale(scratch_vec, chain_dir, ksize);
             math_apply_axis_rotation_to_quat(scratch_vec, scratch_vec, g_hero.basis[1], angle1);
             math_apply_axis_rotation_to_quat(scratch_vec, scratch_vec, g_hero.basis[2], angle0);
-            qcopy(g_tether_l11_rope_nodes[k].unk_000, hb.q);
+            qcopy(g_tether_l11_rope_nodes[k].points, hb.q);
             kink_sign = 1.0f;
-            FastVecAdd(&g_tether_l11_rope_nodes[k].unk_000[1], hb.q, scratch_vec);
+            FastVecAdd(&g_tether_l11_rope_nodes[k].points[1], hb.q, scratch_vec);
             for (j1 = 2; j1 < 5; j1++) {
-                FastVecSub(hb.q + 4, &g_tether_l11_rope_points[k].unk_010[j1 - 1], g_camera_l11_position);
+                FastVecSub(hb.q + 4, &g_tether_l11_rope_points[k].points[j1 - 1], g_camera_l11_position);
                 kink = math_random_float_range(0.17453295f, 0.9599312f) * kink_sign;
                 kink_sign = -kink_sign;
                 math_apply_axis_rotation_to_quat(scratch_vec, scratch_vec, hb.q + 4, kink);
-                FastVecAdd(g_tether_l11_rope_nodes[k].unk_000 + j1, &g_tether_l11_rope_points[k].unk_010[j1 - 1], scratch_vec);
+                FastVecAdd(g_tether_l11_rope_nodes[k].points + j1, &g_tether_l11_rope_points[k].points[j1 - 1], scratch_vec);
             }
         } else {
             for (j2 = 1; j2 < 5; j2++) {
                 q = tmp[j2];
-                FastVecSub(q, g_tether_l11_rope_nodes[k].unk_000 + j2, &g_tether_l11_rope_points[k].unk_010[j2 - 1]);
+                FastVecSub(q, g_tether_l11_rope_nodes[k].points + j2, &g_tether_l11_rope_points[k].points[j2 - 1]);
                 q[0] = q[0] + math_random_signed_float_range(0.0f, 0.1f);
                 q[1] = q[1] + math_random_signed_float_range(0.0f, 0.1f);
                 q[2] = q[2] + math_random_signed_float_range(0.0f, 0.1f);
             }
-            qcopy(g_tether_l11_rope_nodes[k].unk_000, hb.q);
+            qcopy(g_tether_l11_rope_nodes[k].points, hb.q);
             for (j2 = 1; j2 < 5; j2++)
-                FastVecAdd(g_tether_l11_rope_nodes[k].unk_000 + j2, &g_tether_l11_rope_points[k].unk_010[j2 - 1], tmp[j2]);
+                FastVecAdd(g_tether_l11_rope_nodes[k].points + j2, &g_tether_l11_rope_points[k].points[j2 - 1], tmp[j2]);
             {
                 int x = g_tether_label_x[k];
                 int y = g_tether_label_y[k];

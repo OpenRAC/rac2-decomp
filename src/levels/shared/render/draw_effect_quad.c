@@ -80,7 +80,7 @@ void DrawEffectQuad(Moby *moby)
     }
     packet.tex0 = GetEffectTextureDescriptor(g_effect_l02_texture_id);
     packet.tex1 = 0xFF9000000260ULL;
-    packet.clamp = 5;
+    packet.clamp = GS_CLAMP_EDGE;
     packet.alpha = ((U64)g_effect_state_a << 2) | ((U64)g_effect_state_b << 6) | 0x8000000000ULL;
     draw_world_quad(&packet, matrix, 1);
     draw_world_quad(&packet, matrix, 1);

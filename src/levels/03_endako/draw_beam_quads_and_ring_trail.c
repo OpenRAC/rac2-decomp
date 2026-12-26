@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/impact.h"
 #include "pvars/exploding_barrier.h"
 #include "structs/moby.h"
@@ -11,6 +12,8 @@
 #include "game/collision.h"
 #include "structs/vector.h"
 #include "structs/usage_stat.h"
+
+extern CheckpointState g_level_l03_checkpoint;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawBeamQuadsAndRingTrailVars {
@@ -134,8 +137,7 @@ extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, in
 extern void fading_effect_update(void);
 typedef struct { u8 pad[0x120]; int entries[10]; int count; int active; } EntryGroup;
 extern u8 g_barrel_entry_groups[];
-typedef struct { u8 header[0x464]; u8 entries[0]; } TriggerTable;
-extern TriggerTable g_trigger_l03_flags;
+
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 extern UsageStat g_subtitle_history[];
@@ -176,7 +178,7 @@ void endako_exploding_barrier_update(Moby *obj)
             ((EntryGroup *)(g_barrel_entry_groups + group * 0x150))->active = 0;
         }
         index = obj->uid;
-        if (g_trigger_l03_flags.entries[index]) {
+        if (g_level_l03_checkpoint.mobys.gone[index]) {
             DeleteMoby(obj);
         } else {
             bits = g_moby_nibble_table[(index >> 1) + (g_current_map_index << 10)];

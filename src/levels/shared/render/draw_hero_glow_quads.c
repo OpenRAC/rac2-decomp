@@ -2,6 +2,8 @@
  * src/overlays/shared/hero_idle_and_animation.c. */
 /* Draws the hero glow and the queued effects for the current mode. */
 #include "common.h"
+#include "structs/gs_packet.h"
+#include "enums/game_mode.h"
 #include "enums/cheat.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -10,34 +12,6 @@
 #include "game/hero.h"
 #include "game/math.h"
 
-typedef struct {
-    unsigned char pad0[0x21C];
-    short f21C;                       /* 0x21C */
-    unsigned char pad21E[0x186C - 0x21E];
-    float f186C;                      /* 0x186C */
-    unsigned char pad1870[0x1FE0 - 0x1870];
-    float glow[3][4];                 /* 0x1FE0 */
-    float v2010[4];                   /* 0x2010 */
-    float v2020[4];                   /* 0x2020 */
-    unsigned char pad2030[0x2080 - 0x2030];
-    float queue[8][4];                /* 0x2080 */
-    unsigned int queueColor[8];       /* 0x2100 */
-    float queueSize[8];               /* 0x2120 */
-    float queueFade[8];               /* 0x2140 */
-    short queueCount;                 /* 0x2160 */
-    unsigned char pad2162[0x22B4 - 0x2162];
-    unsigned char mode;               /* 0x22B4 */
-    unsigned char pad22B5[0x24FC - 0x22B5];
-    short f24FC;                      /* 0x24FC */
-    short pad24FE;
-    short f2500;                      /* 0x2500 */
-    unsigned char pad2502[0x2508 - 0x2502];
-    unsigned int f2508;               /* 0x2508 */
-    unsigned char pad250C[0x2520 - 0x250C];
-    short f2520;                      /* 0x2520 */
-    short pad2522;
-    unsigned int f2524;               /* 0x2524 */
-} HeroView;
 extern int g_game_l00_mode MACRO_ADDR;
 extern unsigned char g_cheats[] __attribute__((sda));
 
@@ -47,9 +21,9 @@ void DrawHeroGlowQuads(void)
     float value, divisor, size, step, peak;
     unsigned int color;
 
-    if (g_game_l00_mode == 2 || g_game_l00_mode == 6) {
+    if (g_game_l00_mode == GAME_MODE_CUTSCENE || g_game_l00_mode == GAME_MODE_SPACE) {
         for (index = 0; index < g_hero.draw_queue_count; index++)
-            gfx_l00_draw_billboard_quad(((HeroView *)&g_hero)->queue[index], ((unsigned int *)g_hero.draw_queue_color)[index],
+            gfx_l00_draw_billboard_quad(((Hero *)&g_hero)->draw_queue_vec[index], ((unsigned int *)g_hero.draw_queue_color)[index],
                               (g_hero.draw_queue_size)[index], (g_hero.draw_queue_fade)[index]);
         return;
     }
@@ -60,7 +34,7 @@ void DrawHeroGlowQuads(void)
         value = FastSin(value / divisor);
         alpha = FloatToInt((value * 0.5f + 0.5f) * 80.0f);
         gfx_set_clear_color_packet(0xAA, 0, 0, alpha);
-        VU1_addGSregister(0x47, 0x5360B);
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     }
     if (g_hero.vehicle_mode == 3) {
         unsigned int tint = g_hero.glow_color;
@@ -83,7 +57,7 @@ void DrawHeroGlowQuads(void)
             gfx_l00_draw_billboard_quad((g_hero.glow_pos[3]), 0xC0000028U, 0.05700000002980232f, 0.08f);
         }
         for (index = 0; index < g_hero.draw_queue_count; index++)
-            gfx_l00_draw_billboard_quad(((HeroView *)&g_hero)->queue[index], ((unsigned int *)g_hero.draw_queue_color)[index],
+            gfx_l00_draw_billboard_quad(((Hero *)&g_hero)->draw_queue_vec[index], ((unsigned int *)g_hero.draw_queue_color)[index],
                               (g_hero.draw_queue_size)[index], (g_hero.draw_queue_fade)[index]);
     } else if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
         gfx_l00_draw_billboard_quad((g_hero.glow_pos[3]), 0x300000C0U, 0.25f, 0.08f);

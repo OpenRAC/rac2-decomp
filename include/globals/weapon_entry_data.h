@@ -2,7 +2,7 @@
 #define GLOBALS_WEAPON_ENTRY_DATA_H
 #include "common.h"
 
-/* One entry of g_weapon_table: per item record table (was gWeaponTable_00239BA0). */
+/* One entry of g_weapon_table: per item record table. */
 typedef struct WeaponEntryData {
     /* 0x000 */ s32 exists;
     /* 0x004 */ s32 unk_004;

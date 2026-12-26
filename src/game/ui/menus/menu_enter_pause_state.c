@@ -1,3 +1,4 @@
+#include "names.h"
 /* menu_enter_pause_state (1,372 bytes): the pause and cinema state machine. Prototype symbols (pause.cpp,
  * loaders.cpp) identify g_menu_system as the pause state and g_pause_cinema_controller as the cinema controller.
  * Own unit: -O2 -G16 -Wa,-G16 -ffunction-sections -frac2-la-funcref-weight (config/cflags.txt).
@@ -15,6 +16,7 @@
  *   Allowed by owner ruling, 12 November 2026.
  */
 #include "common.h"
+#include "structs/draw.h"
 #include "structs/menu.h"
 #include "game/gameplay.h"
 #include "game/render.h"
@@ -181,8 +183,8 @@ void menu_enter_pause_state(void)
     }
     UpdateViewContext();
     cam_reset_active_position();
-    gfx_build_view_matrices();
-    gfx_wait_for_dma_status_bits(1);
+    update_camera_view_matrices();
+    VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
     D_001B1598_sda = g_frame_counter_3[0] + 1;
 
@@ -220,7 +222,7 @@ void menu_enter_pause_state(void)
         menu_stream_chunk_table_init(1);
     }
     g_packet_buffer_offset = 0x2000;
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     if (queued) {
         map_reset_cache_and_reload();
     }

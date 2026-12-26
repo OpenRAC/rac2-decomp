@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/moby.h"
 #include "game/math.h"
 /* Picks the aim target: the indexed one, or the nearest candidate of four kinds (player,
@@ -45,7 +46,7 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
     aim->kind = 0;
     aim->found = 0;
     if (force == 0) {
-        if (g_current_game_mode != 0)
+        if (g_current_game_mode != GAME_MODE_PLAY)
             return 0;
         if (g_hero.state.current == HERO_STATE_STAND_STILL)
             return 0;

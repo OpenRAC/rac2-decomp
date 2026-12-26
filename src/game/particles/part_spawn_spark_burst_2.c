@@ -222,7 +222,6 @@ s32 moby_find_entry_index_by_id(s32 id)
 
 /* ---- Camera ---- */
 
-
 typedef struct {
     u8 unk_00[0x20];
     /* 0x20 */ f32 unk_20[4];
@@ -301,15 +300,9 @@ void cam_compute_offset(void *out, int uses_aimed_point, float scale)
 
 extern void *g_cam_offset_mode_targets[7];
 
-/* The parts of a camera and of what it follows that cam_add_offset_by_mode reads. */
-typedef struct {
-    u8 unk_00[0x60];
-    /* 0x60 */ f32 offset[4];
-} CameraTarget;
-
 typedef struct {
     u8 unk_00[0x70];
-    /* 0x70 */ CameraTarget *target;
+    /* 0x70 */ Moby *target;
 } CameraWithTarget;
 
 /* Adds an offset to a point: in mode 1 the one that hero_copy_vector_to_out gives, else that of the camera's target.
@@ -321,7 +314,7 @@ int cam_add_offset_by_mode(CameraWithTarget *self, void *point, void *out, int m
     static void *arms[7] = {&&transformed, &&direct, &&zero, &&zero, &&zero, &&zero, &&zero};
     VecQuad local;
     int result = 1;
-    f32 *offset = self->target->offset;
+    f32 *offset = &self->target->anim_flags;
 
     if ((unsigned int)(mode - 1) >= 7) {
         goto direct;
@@ -416,7 +409,6 @@ void cam_clear_moby_in_view(void) {
 }
 
 /* ---- Widgets ---- */
-
 
 #define DESTROY_FREES 1 /* a flag of the destroy functions: free the memory too, as a C++ compiler passes it */
 

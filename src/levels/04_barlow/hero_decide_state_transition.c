@@ -211,7 +211,7 @@ void hero_l04_decide_state_transition(void) {
     {
         s32 not_sliding;
         s32 anim;
-        u8 *obj;
+        Moby *obj;
         if ((g_pad_state.held & PAD_L1) && (g_hero.item_mode == 0) && (level_get_saved_value() == 0)) {
             hero_l04_set_move_state(HERO_STATE_LOOK, 1);
             break;
@@ -227,22 +227,22 @@ void hero_l04_decide_state_transition(void) {
         g_hero.lock_no_strafe = 0;
         if (g_hero.items[3].state == HERO_ITEM_READY) {
             obj = g_hero.items[3].moby;
-            if ((obj != NULL) && (((Moby *)obj)->anim_flags & 2) && (((Moby *)obj)->next_seq != one)) {
+            if ((obj != NULL) && (obj->anim_flags & 2) && (obj->next_seq != one)) {
                 anim_start_blended(obj, one, 0, 7);
             }
             obj = g_hero.items[3].moby2;
-            if ((obj != NULL) && (((Moby *)obj)->anim_flags & 2) && (((Moby *)obj)->next_seq != 1)) {
+            if ((obj != NULL) && (obj->anim_flags & 2) && (obj->next_seq != 1)) {
                 anim_start_blended(obj, 1, 0, 7);
             }
         }
         }
         if ((FLD(g_hero_joint_eases_l04, f32, 0x258) > 0.6108653f) || (FLD(g_hero_joint_eases_l04, f32, 0x254) > 0.43633235f)) {
             obj = g_hero.items[3].moby;
-            if ((obj != NULL) && (((Moby *)obj)->next_seq != 1)) {
+            if ((obj != NULL) && (obj->next_seq != 1)) {
                 anim_start_blended(obj, 1, 0, 0xC);
             }
             obj = g_hero.items[3].moby2;
-            if ((obj != NULL) && (((Moby *)obj)->next_seq != 1)) {
+            if ((obj != NULL) && (obj->next_seq != 1)) {
                 anim_start_blended(obj, 1, 0, 0xC);
             }
         }

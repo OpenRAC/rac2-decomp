@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/draw.h"
+#include "enums/game_mode.h"
 #include "structs/voice.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -50,11 +52,11 @@ int mpeg_play_movie_by_id(unsigned int id) {
     g_scene_playback_state.buffer = 0;
     g_scene_playback_state.frame = 0;
     snd_set_reverb_ex(2, 0, 0, 0, 0);
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
     g_frame_counter_3 = 1+g_frame_counter_3;
-    SubmitBufferedDmaChain();
-    gfx_swap_packet_buffer();
+    VU1_sendChain();
+    VU1_swapChain();
     FlushCache(0);
     snd_clear_all_voices();
     snd_wait_for_music_idle();
@@ -94,9 +96,9 @@ int mpeg_play_movie_by_id(unsigned int id) {
     sceGsExecLoadImage(&image, g_texture_data_base+(graphics->desc.palette<<4));
     gfx_wait_paths_idle(0, 0);
     graphics->desc.texture = 0;
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     FadeToBlack(4);
-    g_current_game_mode = 6;
+    g_current_game_mode = GAME_MODE_SPACE;
     g_sound_state.reverb_commands|=REVERB_ON;
     return result;
 }

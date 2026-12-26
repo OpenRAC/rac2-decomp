@@ -1,5 +1,6 @@
 /* particle_l04_emitter_draw_pal, the PAL copy of DrawEmitterParticles: the same C, where wrap g_particle_life_rates[i] (({e}) * 8.0f); lit 8.0f becomes 9.6f. */
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -34,7 +35,7 @@ typedef struct ParticleL04EmitterDrawVars {
  * g_particle_quad_indices box for particles flagged in g_particle_sprite_flags, a fading sprite
  * otherwise. Last it draws the emitter's own six-face box. Its $gp tables need -G8,
  * so it has a unit of its own instead of its place in hero_start_turn_sway_anim.c. */
-typedef struct { float x,y,z,w; } RPoint __attribute__((aligned(16)));
+
 extern char *g_linked_record_table;
 extern char g_camera_l04_position[];
 extern Vec4 g_particle_positions[];
@@ -51,13 +52,13 @@ extern u8 g_particle_color_weights[] SDATA(D_L04_001AF380);
 extern float g_particle_l04_uv_u_table[] SDATA(D_L04_001AF388);
 extern float g_particle_l04_uv_v_table[] MACRO_ADDR;
 extern u8 g_particle_color_mask_table[] SDATA(D_L04_001AF3A8);
-extern RPoint g_particle_vertex_offsets_a[],g_particle_vertex_offsets_b[];
+extern Vec4A g_particle_vertex_offsets_a[],g_particle_vertex_offsets_b[];
 extern int g_particle_quad_indices[][4];
 extern float g_particle_l04_uv_v_table_2[],g_particle_l04_uv_u_table_2[],g_particle_uv_scroll_table[];
 extern float ref_L04_003C4050_00;
 extern void part_init_from_ranges(void *,int);
 
-static inline void TransformVertex(RPoint *v, Vec4 *m)
+static inline void TransformVertex(Vec4A *v, Vec4 *m)
 {
     transform_vector(v, v, m);
 }
@@ -65,7 +66,7 @@ static inline void TransformVertex(RPoint *v, Vec4 *m)
 void particle_l04_emitter_draw_pal(Moby *moby) {
     Vec4 position,up,basis[4],other[4];
     struct {
-        RPoint vertices[4];
+        Vec4A vertices[4];
         u32 colors[4]; struct { float u,v; } uv[4]; u64 giftag[4];
     } packet;
     ParticleL04EmitterDrawVars *vars=moby->pvars;
@@ -74,7 +75,7 @@ void particle_l04_emitter_draw_pal(Moby *moby) {
     u32 rgb=(vars->rgb<<16)|(vars->unk_5E<<8)|vars->unk_5D;
     int end=vars->unk_00+vars->unk_02+vars->unk_40;
     int i,j,k,index,opacity;
-    RPoint *vertex;
+    Vec4A *vertex;
     float speed,size,age;
     qcopy(&position,moby->position);
     up.q=0;
@@ -96,7 +97,7 @@ void particle_l04_emitter_draw_pal(Moby *moby) {
     packet.giftag[1]=GetEffectTextureDescriptor(vars->unk_54+0x3F);
     packet.giftag[2]=0xFF9000000260ULL; packet.giftag[3]=0x8000000048ULL;
     packet.giftag[0]=0;
-    VU1_addGSregister(0x4A,0); VU1_addGSregister(0x47,0x51001);
+    VU1_addGSregister(GS_REG_FBA, 0); VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     for(i=vars->unk_00;i<end;i++) {
         Vec4 *transform,*chosen;
         age=g_particle_uv_offsets[i]-((g_particle_life_rates[i]) * 1.2f);

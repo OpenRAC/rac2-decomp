@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/math.h"
 /* SPDX-License-Identifier: MIT
@@ -48,7 +49,7 @@ s32 hero_check_distance_zones(Moby *object, s32 *out_hero, s32 near_index, s32 f
     }
     hero = g_hero_moby.w0;
     *out_hero = hero;
-    if (g_current_game_mode != 0) {
+    if (g_current_game_mode != GAME_MODE_PLAY) {
         return 0;
     }
     distance = vec_distance_xy(&position, hero + 0x10);

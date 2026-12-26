@@ -7,32 +7,11 @@
 #include "game/collision.h"
 #include "game/math.h"
 
-
-/* A crate's instance data. */
-typedef struct {
-    char pad00[0x50];
-    char f50[0x40];             /* 0x50: updated by moby_ride_from_poses from the movement */
-    float velocity[4];          /* 0x90: w is the speed of the lift towards its target */
-    Moby *above;                /* 0xA0: the crate stacked on this one */
-    Moby *below;                /* 0xA4: the crate this one stands on */
-    char padA8[4];
-    int flags;                  /* 0xAC: 2 stops the update, 4 set while falling */
-    float height;               /* 0xB0 */
-    int frame;                  /* 0xB4: g_game_time when last updated */
-    char padB8[0xD0 - 0xB8];
-    float attachOffset[4];      /* 0xD0 */
-    float attachRotation[4];    /* 0xE0 */
-    void *attachment;           /* 0xF0: what the crate rides on, 0 for none */
-    float lift;                 /* 0xF4: height above the attachment point */
-} CrateVars;
-
-
 /* The record moby_get_ride returns for an attachment. */
 typedef struct {
     char pad00[0x3C];
     int flags;                  /* 0x3C */
 } AttachmentInfo;
-
 
 extern int g_game_time __attribute__((sda));     /* the frame counter */
 extern CollisionHit g_collision_hit;
@@ -72,7 +51,7 @@ void UpdateCrateStackMotion(Moby *moby)
     next = moby;
     do {
         bottom = next;
-        next = ((CrateVars *)bottom->pvars)->below;
+        next = ((CrateDropLootVars *)bottom->pvars)->below;
     } while (next != 0);
 
     next = bottom;
@@ -115,7 +94,7 @@ void UpdateCrateStackMotion(Moby *moby)
                     float target;
 
                     vars->velocity[3] -= 0.0027777778f;
-                    target = ((CrateVars *)vars->below->pvars)->lift + 1.0f;
+                    target = ((CrateDropLootVars *)vars->below->pvars)->lift + 1.0f;
                     if (ApproachValue(&vars->lift, target,
                                       math_fabs(vars->velocity[3])) == 0.0f)
                         vars->velocity[3] = 0.0f;

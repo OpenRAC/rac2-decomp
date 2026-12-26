@@ -8,12 +8,7 @@
    moby_apply_damage_to_object_pal and SpawnExplosion_pal. */
 
 #ifndef RAC2_T_OBJ_389848
-typedef struct {
-    char pad[0xAA];
-    short key;          /* +0xAA */
-} ObjectView;
 #endif
-
 
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
@@ -31,7 +26,7 @@ typedef struct {
     float fA8;
 } L13_CD48Vars;
 
-extern void level_list_add_key(ObjectView *object);
+extern void level_list_add_key(Moby *object);
 /* Updates an enemy that explodes as soon as its health has run out (PAL). */
 void enemy_update_explode_pal(Moby *moby)
 {
@@ -41,7 +36,7 @@ void enemy_update_explode_pal(Moby *moby)
     float back[4] __attribute__((aligned(16)));
 
     if (moby->state == 0) {
-        level_list_add_key((ObjectView *)moby);
+        level_list_add_key((Moby *)moby);
         moby->state = 1;
     }
     vars->b6A = 2;

@@ -1,6 +1,7 @@
 /* tetrabomb_l02_gun_update_pal, the PAL copy of tetrabomb_gun_update: the same C, with the
  * timers scaled to 50 Hz. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,7 +13,6 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/audio.h"
-typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; VecQuad q[0x260]; } HeroView;
 
 extern u8 g_hoverbomb_weapon_index[];
 extern int g_game_l00_mode;
@@ -73,7 +73,7 @@ void tetrabomb_l02_gun_update_pal(Moby *object) {
     } else g_hero.weapon_cooldown = 33;
     phase = (u8)object->state;
     if (phase == 1) {
-        if (g_game_l00_mode != 0 || !allowed || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
+        if (g_game_l00_mode != GAME_MODE_PLAY || !allowed || state->timer != 0.0f || g_hero.item_use_locked != 0 ||
             (u8)object->seq > 1 || !(g_pad_state.held & g_hero.items[0].button_mask) || g_hero.items[0].ready_frames < 19) return;
         if (get_ammo(-1)) {
             weapon_spend_ammo(-1, 1);

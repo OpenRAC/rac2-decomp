@@ -210,7 +210,7 @@
 #define g_path_l17_table                    D_L17_001FE880
 #define g_particle_color_table              D_L17_001FF890
 #define g_level_l17_menu_rows               D_L17_0021DCF0
-#define g_level_l17_save_state              D_L17_0021EBB0
+#define g_level_l17_checkpoint              D_L17_0021EBB0
 #define g_tether_line_start_points          D_L17_0023A730
 #define g_tether_segment_vecs               D_L17_0023A740
 #define g_tether_l17_rope_points            D_L17_0023A750

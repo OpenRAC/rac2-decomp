@@ -16,17 +16,17 @@ extern void gorn_part_spawn_spark_burst(void *,int,int);
    it, plays a sound and damages the hero by 40. */
 void backdrop_update_effects(Moby *moby) {
  BackdropVars *pvars=moby->pvars;
- char *tracked_moby,*forward,*position,*up;
+ Moby *tracked_moby,*forward,*position,*up;
  float start_point[4],end_point[4],spark_point[4];
  float far_distance;
  if(!g_backdrop_grid_enabled) return;
  DrawScrollingGridLayers(moby,0);
  if(!fast_dec_word_timer(&pvars->timer)) return;
  tracked_moby=g_moby_base+(*(int *)pvars<<8);
- forward=tracked_moby+0xC0;
+ forward=tracked_moby->rot_rows[0];
  qcopy(start_point,forward);
- up=tracked_moby+0xE0;
- position=tracked_moby+0x10;
+ up=tracked_moby->rot_rows[2];
+ position=tracked_moby->position;
  far_distance=800.0f;
  math_apply_axis_rotation_to_quat(start_point,start_point,up,math_random_float_range(-20.0f,20.0f)*0.01745329424738884f);
  vec_scale_to_length(start_point,start_point,far_distance);
@@ -37,10 +37,10 @@ void backdrop_update_effects(Moby *moby) {
  part_spawn_timed_effect_between_points(start_point,end_point);
  if(math_random_int_below(2)) part_spawn_timed_effect_between_points(start_point,end_point);
  pvars->timer=FloatToInt(math_random_float_range(90.0f,350.0f));
- if(*(float *)(tracked_moby+0x18)>=565.0f) {
+ if(tracked_moby->position[2]>=565.0f) {
   qcopy(start_point,position); qcopy(end_point,start_point);
   start_point[2]=far_distance;
-  end_point[2]=*(float *)(tracked_moby+0x18)-100.0f;
+  end_point[2]=tracked_moby->position[2]-100.0f;
   part_spawn_timed_effect_between_points(start_point,end_point);
   qcopy(spark_point,forward);
   vec_scale_to_length(spark_point,spark_point,10.0f);
@@ -50,7 +50,7 @@ void backdrop_update_effects(Moby *moby) {
   snd_play_from_class_bank(16,0,moby,0xFBF);
   hero_apply_damage(40.0f);
  }
- if(*(float *)(tracked_moby+0x18)<=415.0f) {
+ if(tracked_moby->position[2]<=415.0f) {
   qcopy(spark_point,forward);
   vec_scale_to_length(spark_point,spark_point,10.0f);
   FastVecAdd(spark_point,position,spark_point);

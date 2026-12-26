@@ -36,7 +36,7 @@ void orbiting_shard_update(unsigned char *moby)
 {
     Vec old, delta, target;
     float speed;
-    ShardState *shard = *(ShardState **)(moby + 0x68);
+    ShardState *shard = ((Moby *)moby)->pvars;
 
     if (g_hero_vehicle_mode == 2) {
         DeleteMoby(moby);
@@ -115,11 +115,11 @@ void orbiting_shard_update(unsigned char *moby)
             qcopy(shard->trail[i], shard->trail[i - 1]);
         qcopy(shard->trail[0], moby + 0x10);
     }
-    if (CollLine(old, moby + 0x10, 0, *(void **)(moby + 0xB8), 0)) {
+    if (CollLine(old, moby + 0x10, 0, ((Moby *)moby)->parent, 0)) {
         if (g_hit_l20_result[0]) {
             FastVecSub(target, g_camera_l20_position, moby + 0x10);
             vec_scale_to_length(target, target, 1.0f);
-            coll_sweep_from_object(*(void **)(moby + 0xB8), moby + 0x10, 2.0f, 0x10001, shard->scale, 1.0f, 0, 1, 0);
+            coll_sweep_from_object(((Moby *)moby)->parent, moby + 0x10, 2.0f, 0x10001, shard->scale, 1.0f, 0, 1, 0);
             part_spawn_blast_effect_moby(moby, moby + 0x10, target, 0.0f);
         } else {
             SpawnExplosion(moby + 0x10, 0.75f, 0, 10, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/audio.h"
@@ -56,7 +57,7 @@ void robot_update(Moby *self)
     if (self->state != ROBOT_CHASES && self->behavior != ROBOT_WAITS_TO_DROP)
         moby_step_at_own_position_factor(self, self->rot[2]);
 
-    if (g_current_game_mode == 2) {
+    if (g_current_game_mode == GAME_MODE_CUTSCENE) {
         self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         self->flags &= ~MOBY_IS_TARGET;
         self->collision = 0;
@@ -87,7 +88,7 @@ void robot_update(Moby *self)
     case ROBOT_IS_CALM:
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
-        if (vars->target_near == 1 && vars->may_fight != 0 && g_current_game_mode != 2) {
+        if (vars->target_near == 1 && vars->may_fight != 0 && g_current_game_mode != GAME_MODE_CUTSCENE) {
             if (fast_dec_word_timer(&vars->start_delay) != 0) {
                 moby_set_state(self, ROBOT_NOTICES, ROBOT_FIGHTS);
                 if (self->seq == 0) {

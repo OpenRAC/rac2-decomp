@@ -5,17 +5,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* The part of the hero's state that starts at his position. */
-typedef struct {
-    u8 unk_00[0x80];
-    f32 position[4];
-    u8 unk_90[0xE0];
-    f32 speed; /* 0x170 (assumed) */
-} HeroMotionView;
-
 extern int g_game_time __attribute__((sda));
 extern char g_active_camera[];
-
 
 /* Updates a floating speck of dust: it slows down, sinks and sways, a hero who moves close by pushes it away, and it
    fades out at the end of its life. */
@@ -24,7 +15,7 @@ void part_update_floating_dust(Particle *particle)
     FloatingDust *dust;
     float *position = particle->position;
     char *hero_position;
-    HeroMotionView *hero;
+    Hero *hero;
     float push[4];
     float push_origin[4];
     float amount;
@@ -38,13 +29,13 @@ void part_update_floating_dust(Particle *particle)
 
     hero_position = &g_hero.motion;
     if (fast_vec_dist(position, hero_position) < 1.05f) {
-        hero = (HeroMotionView *)(hero_position - 0x80);
-        if (hero->speed != 0) {
+        hero = (Hero *)(hero_position - 0x80);
+        if (hero->motion.full_speed != 0) {
             qcopy(push_origin, hero_position);
             FastVecSub(push, position, push_origin);
             amount = math_random_float_range(0.1f, 2.0f);
-            vec_scale_to_length(push, push, hero->speed * 0.2f + amount * 0.016666667f * 0.15f);
-            particle->spin += (int)(dust->spin_speed * hero->speed * 0.5f);
+            vec_scale_to_length(push, push, hero->motion.full_speed * 0.2f + amount * 0.016666667f * 0.15f);
+            particle->spin += (int)(dust->spin_speed * hero->motion.full_speed * 0.5f);
             FastVecAdd(position, position, push);
         }
     }

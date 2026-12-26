@@ -6,12 +6,12 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
-#include "globals/cell_flags.h"
+#include "structs/checkpoint.h"
 
 #include "structs/music.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
-extern CellFlags g_cell_flags;
+extern CheckpointState g_level_l02_checkpoint;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int currentLevel_gp SDATA(D_001A79F0);
@@ -57,7 +57,7 @@ void progress_pickup_update_us2(Moby *moby)
     case 0:
         vars->f38=0; vars->f3c=0; vars->count=0;
         index=(unsigned short)moby->uid;
-        if(g_cell_flags.spent[(short)index] ||
+        if(g_level_l02_checkpoint.mobys.gone[(short)index] ||
            ((packed_state=g_moby_nibble_table[((short)index>>1)+(g_current_map_index[0]<<10)]),
             (index&1) ? ((packed_state>>4)&7) : (packed_state&7))) {
             moby_set_flag_bit((g_moby_l02_pool[0]+vars->first),1);

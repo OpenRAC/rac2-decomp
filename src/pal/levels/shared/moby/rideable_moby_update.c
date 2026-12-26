@@ -37,11 +37,10 @@ extern void moby_wobble(struct Moby *moby_words, void *tilt_phase, struct Moby *
 #include "structs/vector.h"
 #include "structs/pad.h"
 
-typedef union { VecQuad q; f32 f[4]; } RideVector __attribute__((aligned(16)));
 /* The initializer writes through +0x20; consumers also transport +0x24.
  * Its unknown final word remains opaque, with no invented initialization. */
 typedef struct {
-    RideVector direction;
+    Vec4 direction;
     s32 owner, flags;
     u8 first, second;
     u16 object_id;
@@ -51,7 +50,6 @@ typedef struct {
 } RideQuery;
 typedef struct { u8 b[0x400]; } Block400;
 typedef struct { u8 pad[0xA]; u16 index; u8 tail[4]; } Row16;
-typedef union { u8 b[0x400]; u32 w[0x100]; } Pad;
 
 typedef struct {
     f32 x0;
@@ -95,7 +93,7 @@ typedef struct {
 } RideVars;
 typedef struct {
     u8 pad0[0x10];
-    RideVector pos;
+    Vec4 pos;
     u8 x20;
     u8 pad21[0x3];
     u8 *x24;
@@ -114,7 +112,7 @@ typedef struct {
     u8 pad9C[0xC];
     u8 xA8;
     u8 padA9[0x47];
-    RideVector rot;
+    Vec4 rot;
 } RideMoby;
 
 extern void gfx_start_color_fade_pal(void *, void *);
@@ -226,7 +224,7 @@ void rideable_moby_update_pal(RideMoby *moby)
     f32 probe_pos[4] __attribute__((aligned(16)));
     union {
         f32 basis[4][4];
-        struct { RideQuery request; RideVector position; } query;
+        struct { RideQuery request; Vec4 position; } query;
     } work;
     f32 scratch_vec[4] __attribute__((aligned(16)));
     f32 turn;

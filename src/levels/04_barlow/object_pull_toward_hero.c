@@ -24,8 +24,8 @@ int object_pull_toward_hero(Moby *object) {
     if (object->next_seq != g_pull_anim_index)
         anim_start_blended(object, g_pull_anim_index, 0, 10);
     if (g_hero_l04_moby) {
-        heading = fast_arc_tan(object->position[0] - *(float *)(g_hero_l04_moby + 0x10),
-                               object->position[1] - *(float *)(g_hero_l04_moby + 0x14));
+        heading = fast_arc_tan(object->position[0] - ((Moby *)g_hero_l04_moby)->position[0],
+                               object->position[1] - ((Moby *)g_hero_l04_moby)->position[1]);
         angle = FastAddRotations(object->rot[2],
             fast_subtract_rotations(heading, object->rot[2]) * 0.1f);
         target = g_hero_l04_moby + 0x10;

@@ -1,6 +1,6 @@
 """The opt-in switches for func_002D3FA0: transformer drift and EE output controls.
 
-The positive control is a matched unit the switch is known to change (src/game/ui/menus/options_menu_draw.c); it is
+The positive control is a matched unit the switch is known to change (src/game/ui/menus/ship_page_draw.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-la-fp-const-first']
-UNIT = ROOT / "src/game/ui/menus/options_menu_draw.c"
+UNIT = ROOT / "src/game/ui/menus/ship_page_draw.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections -fno-gcse -frac2-frame-pointer-liveness")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

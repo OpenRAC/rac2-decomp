@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "pvars/orb.h"
 #include "structs/hero.h"
@@ -8,10 +9,12 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/animation.h"
+
+extern CheckpointState g_level_l08_state;
+extern CheckpointState g_level_l08_checkpoint;
 extern char g_moby_group_flags[];
 extern char g_moby_nibble_table[];
 extern u8 g_moby_state_flags[] MACRO_ADDR;
-extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
 extern int g_current_map_index;
 extern u16 g_orb_counter;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
@@ -68,11 +71,11 @@ void orb_update(Moby *moby) {
             snd_play_from_class_bank(3,0,moby,0x96A);
             g_orb_counter++;
             if ((*(char * *)((char *)(((char *)vars))+4))) {
-                g_moby_spawn_state_flags_a.flags[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
+                g_level_l08_state.mobys.gone[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
                 if ((*(u8 *)((char *)((vars->flag_owner))+0xB0)) == 0xFF ||
                     (!(g_moby_state_flags[(*(u8 *)((char *)((vars->flag_owner))+0xB0))] & 0x80) &&
                      ((*(u8 *)((char *)(g_moby_group_flags)+((*(u8 *)((char *)((vars->flag_owner))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
-                    g_moby_spawn_state_flags_b.flags[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
+                    g_level_l08_checkpoint.mobys.gone[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
                 {
                     u16 flag_index = (*(u16 *)((char *)((vars->flag_owner))+0xB2));
                     if (flag_index & 1) {

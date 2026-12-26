@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "globals/object_preview_state.h"
@@ -10,7 +11,7 @@ extern short g_screen_adjust_offsets[];
 void shop_draw_preview_fade_overlay(void)
 {
     int v;
-    VU1_addGSregister(0x42, 0x44);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX);
     v = FloatToInt((1.0f - IntToFloat(g_object_preview_state.frames) * g_object_preview_state.rate) * 255.0f);
     gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (u64)(v << 24));
 }

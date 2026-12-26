@@ -30,16 +30,16 @@ void switch_child_activator_update(Moby *actor) {
             state->cooldown = g_switch_activator_cooldown;
             if (--state->remaining <= 0) { DeleteMoby(actor); return; }
         }
-        if (*(unsigned char *)(state->child[0] + 0x20) == 0x50 ||
-            *(unsigned char *)(state->child[1] + 0x20) == 0x50 ||
-            *(unsigned char *)(state->child[2] + 0x20) == 0x50 ||
-            *(unsigned char *)(state->child[3] + 0x20) == 0x50) {
+        if (((Moby *)state->child[0])->state == 0x50 ||
+            ((Moby *)state->child[1])->state == 0x50 ||
+            ((Moby *)state->child[2])->state == 0x50 ||
+            ((Moby *)state->child[3])->state == 0x50) {
             if (fast_dec_word_timer(&state->timer)) {
                 state->timer = g_switch_activator_timer;
                 slot = state->child;
                 for (i = 0; i < 4; i++, slot++) {
-                    if (*(unsigned char *)(state->child[i] + 0x20) == 0x50) {
-                        *(unsigned char *)(state->child[i] + 0x20) = 0x51;
+                    if (((Moby *)state->child[i])->state == 0x50) {
+                        ((Moby *)state->child[i])->state = 0x51;
                         child = *slot;
                         *(VecQuad *)child->position = *(VecQuad *)actor->position;
                         child->hit_slot = MOBY_NO_HIT;

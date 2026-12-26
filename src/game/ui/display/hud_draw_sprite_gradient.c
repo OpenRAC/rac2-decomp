@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 extern short *g_hud_texture_pair_table;
 extern u32 *g_hud_group_entries_a;
 extern char *g_dma_packet_cursor;
@@ -15,10 +16,10 @@ void hud_draw_sprite_gradient(int texture, int x, int y, int width, int height, 
     int tex_height = 1 << entry[7];
     char *old_cursor, *packet;
     u64 texture_word;
-    *(int *)g_dma_packet_cursor = 0x10000008;
+    *(int *)g_dma_packet_cursor = DMA_CNT(8);
     *(int *)(g_dma_packet_cursor + 4) = 0;
     *(int *)(g_dma_packet_cursor + 8) = 0;
-    *(int *)(g_dma_packet_cursor + 0xC) = 0x50000008;
+    *(int *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(8);
     old_cursor = g_dma_packet_cursor;
     g_dma_packet_cursor = old_cursor + 16;
     qcopy(g_dma_packet_cursor, g_hud_gradient_packet);

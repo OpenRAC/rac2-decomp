@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/rotating_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,13 +9,14 @@
 #include "game/moby.h"
 #include "game/hero.h"
 
+extern CheckpointState g_level_l18_checkpoint;
+
 typedef struct { float v[4]; } TriggerPoint __attribute__((aligned(16)));
 typedef u8 TriggerActor[0x100];
 extern TriggerActor *g_moby_l18_table __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
-typedef struct { u8 p[0x464]; u8 x[1]; } Hist;
-extern u8 g_trigger_l18_flags[];
+
 extern int g_current_map_index;
 
 /* Activate the tagged linkage when the hero touches this rotating trigger. */
@@ -52,7 +54,7 @@ void rotating_trigger_update(Moby *object)
         }
         if (object->mission != MISSION_NONE && !state->ignores_mission) {
             id = (u16)object->uid;
-            if (((Hist *)g_trigger_l18_flags)->x[(short)id]) goto activate;
+            if (g_level_l18_checkpoint.mobys.gone[(short)id]) goto activate;
             { int n = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
             if (id & 1) { if ((n >> 4) & 7) goto activate; }
             else if (n & 7) goto activate; }

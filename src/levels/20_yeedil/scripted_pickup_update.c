@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -8,6 +9,8 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "pvars/scripted_pickup.h"
+
+extern CheckpointState g_level_l20_checkpoint;
 
 /* scripted_pickup_update: a scripted moby's three states. Its unit is -G8, so the global
    loads are single macro instructions (absolute for g_group_l20_member_table, $gp for the
@@ -19,7 +22,6 @@ extern void group_lower_save_heights(void *);
 
 extern char *g_group_l20_member_table;
 extern u8 g_moby_nibble_table[] NOT_SDA;
-extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags_2;
 extern s32 g_current_map_index[] __attribute__((sda));
 
 typedef struct {
@@ -43,7 +45,7 @@ void scripted_pickup_update(Moby *self) {
             break;
         }
         uid = (u16)self->uid;
-        if (g_collected_l20_flags_2.collected[(s16)uid]) {
+        if (g_level_l20_checkpoint.mobys.gone[(s16)uid]) {
             self->state = 3;
             break;
         }

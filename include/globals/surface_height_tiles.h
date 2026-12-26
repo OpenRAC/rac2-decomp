@@ -2,7 +2,7 @@
 #define GLOBALS_SURFACE_HEIGHT_TILES_H
 #include "common.h"
 
-/* One entry of g_surface_height_tiles: tile array of heights (was gSurfaceHeightTiles). */
+/* One entry of g_surface_height_tiles: tile array of heights. */
 typedef struct SurfaceHeightTiles {
     /* 0x000 */ f32 unk_000;
     /* 0x004 */ f32 unk_004;

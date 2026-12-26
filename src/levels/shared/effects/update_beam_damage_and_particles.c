@@ -10,6 +10,7 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "structs/moby.h"
 
 typedef union { unsigned char b[0x400]; short h[0x200]; int i[0x100]; float f[0x100]; char *p[0x100]; VecQuad q[0x40]; } Blk;
 extern Blk g_collision_result;
@@ -43,7 +44,7 @@ typedef struct {
 
 typedef struct BeamVars {
     char pad00[0xC];
-    struct BeamMoby *target;
+    Moby *target;
     int timer;
     int pad14;
     int effect;
@@ -56,20 +57,8 @@ typedef struct BeamVars {
     float right[4];
 } BeamVars;
 
-typedef struct BeamMoby {
-    char pad00[0x10];
-    float pos[4];
-    unsigned char state;
-    char pad21[0x13];
-    unsigned short flags;
-    char pad36[0x32];
-    BeamVars *vars;
-    char pad6c[0x3E];
-    unsigned short oClass;
-} BeamMoby;
-
 /* Per-frame update for the Clank Zapper beam (moby class 3800, Clank Zapper). It fires the beam from the hero, hurts what it hits, shows sparks and a light, then removes itself when the timer ends. */
-void UpdateBeamDamageAndParticles(BeamMoby *self)
+void UpdateBeamDamageAndParticles(Moby *self)
 {
     float old_pos[4];
     float up_vec[4];
@@ -78,24 +67,24 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
     float point_a[4];
     float point_b[4];
     Hit hit;
-    BeamVars *vars = self->vars;
+    BeamVars *vars = self->pvars;
     float angle;
     float tilt;
     int i;
     int j;
     int m;
-    BeamMoby *locked_target;
+    Moby *locked_target;
     float left_frac1, right_frac1, size, left_frac2, right_frac2, spark_size, left_frac3, right_frac3, hand_size;
     int spin;
     int heroNode;
     WeaponRow *weapon_table;
 
-    qcopy(old_pos, self->pos);
-    gravity_get_up_direction(self->pos, up_vec, 1);
+    qcopy(old_pos, self->position);
+    gravity_get_up_direction(self->position, up_vec, 1);
     heroNode = (int)g_hero.items[3].moby2;
     moby_transform_joint_to_world(heroNode, 6, vars->left);
     moby_transform_joint_to_world(heroNode, 7, vars->right);
-    qcopy(start_pos, self->pos);
+    qcopy(start_pos, self->position);
     FastVecSub(beam_dir, vars->end, g_hero.glow_pos[3]);
     vec_scale_to_length(beam_dir, beam_dir, 1.0f);
     angle = fast_arc_tan(*(float *)(((char *)g_hero.beam_target) + 0x10) - g_hero.motion.pos[0],
@@ -116,7 +105,7 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
         } else if (locked_target->state == 0xFD) {
             vars->target = 0;
         } else {
-            FastVecSub(point_a, locked_target->pos, self->pos);
+            FastVecSub(point_a, locked_target->position, self->position);
             if (FastVecLength(point_a) != 0.0f) {
                 char *target = moby_get_target_info(vars->target);
                 if (target != 0) {
@@ -146,7 +135,7 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
             hit.b18 = 1;
             hit.b19 = 1;
             hit.v[3] = 5627.9248046875f;
-            hit.h1A = self->oClass;
+            hit.h1A = self->oclass;
         } else {
             hit.flags = 0x10000;
             hit.owner = (char *)self;
@@ -157,7 +146,7 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
             hit.b18 = 1;
             hit.b19 = 1;
             hit.v[3] = 5627.9248046875f;
-            hit.h1A = self->oClass;
+            hit.h1A = self->oclass;
         }
         if (g_clank_zapper_cone_angle * 0.01745329424738884f < angle) {
             if (vars->enabled == 0)
@@ -305,8 +294,8 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
         ref_L00_0040BA30_00(DrawBeamSegmentsOrRibbons, self);
         break;
     }
-    if (self->pos[0] < 2.0f || self->pos[0] > 1021.0f ||
-        self->pos[1] < 2.0f || self->pos[1] > 1021.0f ||
-        self->pos[2] < 2.0f || self->pos[2] > 1021.0f)
+    if (self->position[0] < 2.0f || self->position[0] > 1021.0f ||
+        self->position[1] < 2.0f || self->position[1] > 1021.0f ||
+        self->position[2] < 2.0f || self->position[2] > 1021.0f)
         DeleteMoby(self);
 }

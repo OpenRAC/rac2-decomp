@@ -81,8 +81,8 @@ void hero_update_part_objects(void) {
             ((Moby *)object)->flags |= 0x800;
         }
         if (((Moby *)object)->oclass == 0xD54 /* moby class 3412 */) UpdateEquipmentPieces(object);
-        if (object && *(short *)(object + 0xAA) == MOBY_CLASS_TV_SCREENS && *(char **)(object + 0x68))
-            math_store_angle_update_result(object, (float *)(*(char **)(object + 0x68) + 0xC),
+        if (object && ((Moby *)object)->oclass == MOBY_CLASS_TV_SCREENS && ((Moby *)object)->pvars)
+            math_store_angle_update_result(object, (float *)(((Moby *)object)->pvars + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, 0.061086535f);
     }
     if (g_current_map_index[0] == 26 && g_hero_part_state.mode == 0 && g_hero_part_state.timer < 260) {

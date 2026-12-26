@@ -233,7 +233,7 @@ extern HudCounters g_hud_counters;
 /* collects the timing entries that apply and returns one of them at random (-1 when none does) */
 /* Picks a random attack that is ready to be used. Returns -1 when none is ready. */
 s32 boss_pick_random_ready_attack(void) {
-    u8 *obj = *(u8 **)(g_mothership_boss_moby + 0x68);
+    u8 *obj = ((Moby *)g_mothership_boss_moby)->pvars;
     L23Table3 table = g_boss_attack_table;
     s32 count = 0;
 
@@ -280,7 +280,7 @@ extern s16 gfx_add_point_light(VecQuad *, float, float, s32);
 /* allocates the object, records it in the word chosen by the key and fills its fields and the level block */
 /* Creates a charged shot object for the hero or the enemy and sets it up. Does nothing if
    that side already has one. */
-u8 *charged_shot_create(u8 *owner, VecQuad *position) {
+u8 *charged_shot_create(Moby *owner, VecQuad *position) {
     Moby *obj;
     ChargedProjectileEffectsVars *payload;
     s32 *word;
@@ -310,9 +310,9 @@ u8 *charged_shot_create(u8 *owner, VecQuad *position) {
     }
     if (g_hero_special_mode != 0) {
         obj->flags = obj->flags | 0x100;
-        *(VecQuad *)obj->rot_rows = *(VecQuad *)(owner + 0xC0);
-        *(VecQuad *)obj->rot_rows[1] = *(VecQuad *)(owner + 0xD0);
-        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)(owner + 0xE0);
+        *(VecQuad *)obj->rot_rows = *(VecQuad *)owner->rot_rows[0];
+        *(VecQuad *)obj->rot_rows[1] = *(VecQuad *)owner->rot_rows[1];
+        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)owner->rot_rows[2];
     }
     return obj;
 }

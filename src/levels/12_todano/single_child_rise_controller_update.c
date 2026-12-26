@@ -1,8 +1,11 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
+
+extern CheckpointState g_level_l12_checkpoint;
 
 extern s32 linked_moby_is_finished(u8 *);
 extern void linked_moby_trigger_burst(u8 *);
@@ -16,9 +19,7 @@ extern u8 *g_moby_list_start;
 extern int g_rise_controller_duration __attribute__((sda));
 
 /* level 12 data reached absolutely: out of the $gp window */
-extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 g_moby_nibble_table[];
-
 
 typedef struct Node {
     s32 f0;               /* 0x00 */
@@ -40,7 +41,7 @@ void single_child_rise_controller_update(Moby *self)
         self->state = 1;
         vars->f8 = self->position[2];
         raw_id = (u16)self->uid;
-        if (g_object_flags.flags[(s16)raw_id] != 0)
+        if (g_level_l12_checkpoint.mobys.gone[(s16)raw_id] != 0)
             goto Destroy;
         {
             s32 saved_bits = g_moby_nibble_table[((s16)raw_id >> 1) + (g_current_map_index << 10)];

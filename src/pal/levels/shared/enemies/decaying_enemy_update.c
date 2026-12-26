@@ -7,11 +7,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-typedef struct {
-    char pad[0xAA];
-    short key;
-} ObjectView;
-extern void level_list_add_key(ObjectView *);
+extern void level_list_add_key(Moby *);
 extern void gfx_update_color_fade_pal(char *, char *);
 extern f32 moby_update_aim_target_strength_pal(char *, char *);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
@@ -36,7 +32,7 @@ void decaying_enemy_update_pal(char *moby_arg)
     state = moby->state;
     switch (state) {
     case 0:
-        level_list_add_key((ObjectView *)moby);
+        level_list_add_key((Moby *)moby);
         moby->state = 1;
     case 1:
         gfx_update_color_fade_pal(moby, &vars->reaction.fade.timer);

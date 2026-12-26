@@ -232,8 +232,8 @@
 #define g_particle_l06_byte_ptr                D_L06_001FF41C
 #define g_particle_record_byte_ptr             D_L06_001FF50C
 #define g_menu_l06_row_table                   D_L06_0021D970
-#define g_record_label                         D_L06_0021DC20
-#define g_level_collected_flags                D_L06_0021E830
+#define g_level_l06_state_mobys                D_L06_0021DC20
+#define g_level_l06_checkpoint                 D_L06_0021E830
 #define g_tether_l06_segment_starts            D_L06_0023A3B0
 #define g_tether_segment_prev                  D_L06_0023A3C0
 #define g_tether_l06_points                    D_L06_0023A3D0
@@ -273,7 +273,7 @@
 #define DrawPath                               func_L06_00382608
 #define vec_find_point_nearest_wanted_distance func_L06_00382850
 #define menu_l06_build_level_rows              func_L06_00396268
-#define record_add_or_update_entry             func_L06_0039A2F0
+#define save_moby_bytes                        func_L06_0039A2F0
 #define particle_burst_update                  func_L06_003C5ED8
 #define thrown_l06_object_update               func_L06_003D0AC8
 #define falling_l06_object_update              func_L06_003D0EE0

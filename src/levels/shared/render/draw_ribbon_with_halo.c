@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
-typedef struct { Vec4 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } RibbonPacket;
+#include "structs/world_quad.h"
 extern char g_camera_l00_position[];
 /* Draws the ribbon (texture 14) and its camera-facing halo (texture 16) along
  * the point chain. Each colour carries its own alpha and fades to the bare
@@ -10,35 +11,35 @@ extern char g_camera_l00_position[];
  * arguments: count is a3, innerColor t0, outerColor t1, coreWidth f12,
  * width f13 and extend f14. */
 void DrawRibbonWithHalo(Vec4 *points, u32 alpha, u32 outerAlpha, float coreWidth, float width, float extend, int count, u32 innerColor, u32 outerColor) {
-    RibbonPacket core, halo;
+    WorldQuad core, halo;
     Vec4 normal, widthVector, eye, tangent, first, last, firstRay, lastRay, toEye, extension;
     float length, initialLength, haloLength, firstLength, lastLength;
     int i;
     u32 coreColor, haloColor;
-    core.texture = GetEffectTextureDescriptor(14);
+    core.tex0 = GetEffectTextureDescriptor(14);
     coreColor = innerColor | (alpha << 24);
-    core.flags = 0x8000000048ULL;
-    core.mode = 0xFF9000000260ULL;
-    core.primitive = 0;
-    core.color[3] = coreColor; core.color[2] = coreColor;
-    core.color[1] = coreColor; core.color[0] = coreColor;
-    halo.texture = GetEffectTextureDescriptor(16);
+    core.alpha = 0x8000000048ULL;
+    core.tex1 = 0xFF9000000260ULL;
+    core.clamp = GS_CLAMP_REPEAT;
+    core.colors[3] = coreColor; core.colors[2] = coreColor;
+    core.colors[1] = coreColor; core.colors[0] = coreColor;
+    halo.tex0 = GetEffectTextureDescriptor(16);
     haloColor = outerColor | (outerAlpha << 24);
-    halo.flags = core.flags; halo.mode = core.mode; halo.primitive = core.primitive;
-    halo.color[3] = haloColor; halo.color[2] = haloColor;
-    halo.color[1] = haloColor; halo.color[0] = haloColor;
-    halo.uv[0] = 0; halo.uv[1] = 0; halo.uv[2] = 0; halo.uv[3] = 1;
-    halo.uv[4] = 1; halo.uv[5] = 0; halo.uv[6] = 1; halo.uv[7] = 1;
-    core.uv[0] = 0; core.uv[1] = 0; core.uv[2] = 0; core.uv[3] = 1;
-    core.uv[4] = 1; core.uv[5] = 0; core.uv[6] = 1; core.uv[7] = 1;
+    halo.alpha = core.alpha; halo.tex1 = core.tex1; halo.clamp = core.clamp;
+    halo.colors[3] = haloColor; halo.colors[2] = haloColor;
+    halo.colors[1] = haloColor; halo.colors[0] = haloColor;
+    halo.uv[0][0] = 0; halo.uv[0][1] = 0; halo.uv[1][0] = 0; halo.uv[1][1] = 1;
+    halo.uv[2][0] = 1; halo.uv[2][1] = 0; halo.uv[3][0] = 1; halo.uv[3][1] = 1;
+    core.uv[0][0] = 0; core.uv[0][1] = 0; core.uv[1][0] = 0; core.uv[1][1] = 1;
+    core.uv[2][0] = 1; core.uv[2][1] = 0; core.uv[3][0] = 1; core.uv[3][1] = 1;
     FastVecSub(&eye, points, g_camera_l00_position);
     FastVecSub(&tangent, points + 1, points);
     FastVecCross(&normal, &tangent, &eye);
     initialLength = FastVecLength(&normal);
     if (initialLength != 0) initialLength = 1.0f / initialLength;
     FastVecScale(&normal, &normal, coreWidth * initialLength);
-    FastVecAdd(core.vertex, points, &normal);
-    FastVecSub(&core.vertex[1], points, &normal);
+    FastVecAdd(core.corners, points, &normal);
+    FastVecSub(core.corners[1], points, &normal);
     for (i = 1; i < count - 1; i++) {
         FastVecSub(&eye, points + i, g_camera_l00_position);
         FastVecSub(&tangent, points + i + 1, points + i);
@@ -46,13 +47,13 @@ void DrawRibbonWithHalo(Vec4 *points, u32 alpha, u32 outerAlpha, float coreWidth
         length = FastVecLength(&normal);
         if (length != 0) length = 1.0f / length;
         FastVecScale(&normal, &normal, coreWidth * length);
-        FastVecAdd(&core.vertex[2], points + i, &normal);
-        FastVecSub(&core.vertex[3], points + i, &normal);
-        if (i == 1) { core.color[1] = innerColor; core.color[0] = innerColor; }
-        else if (i == count - 2) { core.color[3] = innerColor; core.color[2] = innerColor; }
-        else if (i == 2) { core.color[1] = coreColor; core.color[0] = coreColor; }
+        FastVecAdd(core.corners[2], points + i, &normal);
+        FastVecSub(core.corners[3], points + i, &normal);
+        if (i == 1) { core.colors[1] = innerColor; core.colors[0] = innerColor; }
+        else if (i == count - 2) { core.colors[3] = innerColor; core.colors[2] = innerColor; }
+        else if (i == 2) { core.colors[1] = coreColor; core.colors[0] = coreColor; }
         draw_world_quad(&core, 0, 0);
-        qcopy(core.vertex, &core.vertex[2]); qcopy(&core.vertex[1], &core.vertex[3]);
+        qcopy(core.corners, core.corners[2]); qcopy(core.corners[1], core.corners[3]);
     }
     for (i = 0; i < count - 1; i++) {
         FastVecSub(&firstRay, points + i, g_camera_l00_position);
@@ -75,14 +76,14 @@ void DrawRibbonWithHalo(Vec4 *points, u32 alpha, u32 outerAlpha, float coreWidth
         haloLength = FastVecLength(&normal);
         if (haloLength != 0) haloLength = 1.0f / haloLength;
         FastVecScale(&widthVector, &normal, width * haloLength);
-        FastVecAdd(halo.vertex, &first, &widthVector);
-        FastVecSub(&halo.vertex[1], &first, &widthVector);
-        FastVecAdd(&halo.vertex[2], &last, &widthVector);
-        FastVecSub(&halo.vertex[3], &last, &widthVector);
-        if (i == 0) { halo.color[1] = outerColor; halo.color[0] = outerColor; }
-        else if (i == count - 2) { halo.color[3] = outerColor; halo.color[2] = outerColor; }
-        else if (i == 1) { halo.color[1] = haloColor; halo.color[0] = haloColor; }
+        FastVecAdd(halo.corners, &first, &widthVector);
+        FastVecSub(halo.corners[1], &first, &widthVector);
+        FastVecAdd(halo.corners[2], &last, &widthVector);
+        FastVecSub(halo.corners[3], &last, &widthVector);
+        if (i == 0) { halo.colors[1] = outerColor; halo.colors[0] = outerColor; }
+        else if (i == count - 2) { halo.colors[3] = outerColor; halo.colors[2] = outerColor; }
+        else if (i == 1) { halo.colors[1] = haloColor; halo.colors[0] = haloColor; }
         draw_world_quad(&halo, 0, 0);
     }
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

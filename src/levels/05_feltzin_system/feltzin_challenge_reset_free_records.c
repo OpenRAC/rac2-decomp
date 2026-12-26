@@ -98,7 +98,7 @@ void feltzin_challenge_reset_free_records(void)
     hero_set_state_value_b(0);
     if (cam_is_mode_active() != 0) {
         *(int *)(p + 0x2C) = 0;
-        *(unsigned char *)(g_feltzin_controller_moby + 0x20) = one;
+        ((Moby *)g_feltzin_controller_moby)->state = one;
     }
     table_reset_working_values();
     level_clear_object_records();

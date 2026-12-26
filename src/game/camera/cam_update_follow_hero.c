@@ -10,7 +10,6 @@ typedef struct {
     float distance, side_distance, up_distance, yaw[5];
 } Follow;
 extern Follow g_camera_follow_state;
-typedef struct {char prefix[0x80]; Vec4 pos, rot; char padA0[0x21f4]; int state; char pad2298[0x208]; int mode;} HeroView;
 /* Tracks the hero position and up direction smoothly so the camera can follow. */
 void cam_update_follow_hero(void)
 {
@@ -42,15 +41,15 @@ void cam_update_follow_hero(void)
     d = 1.0f / follow->side_distance;
     FastVecScale(&follow->side, &follow->side, d);
     follow->prev_pos.q = *(VecQuad *)(hero - 0x240);
-    { HeroView *heroState = (HeroView *)(hero - 0x2c0);
-    if (heroState->mode != 0x50 || heroState->state == 0x11) {
-        follow->pos.f[0] = heroState->pos.f[0];
-        follow->pos.f[1] = heroState->pos.f[1];
-        follow->pos.f[2] = math_step_spring_damper_clamped(&follow->z_vel, follow->pos.f[2], heroState->pos.f[2], 0.0075f, 0.175f, 0.0f);
-        follow->pos.f[3] = heroState->pos.f[2];
+    { Hero *heroState = (Hero *)(hero - 0x2c0);
+    if (heroState->camera_id != 0x50 || heroState->state.current == 0x11) {
+        follow->pos.f[0] = heroState->motion.pos[0];
+        follow->pos.f[1] = heroState->motion.pos[1];
+        follow->pos.f[2] = math_step_spring_damper_clamped(&follow->z_vel, follow->pos.f[2], heroState->motion.pos[2], 0.0075f, 0.175f, 0.0f);
+        follow->pos.f[3] = heroState->motion.pos[2];
     } else {
-        follow->pos.f[0] = heroState->pos.f[0];
-        follow->pos.f[1] = heroState->pos.f[1];
+        follow->pos.f[0] = heroState->motion.pos[0];
+        follow->pos.f[1] = heroState->motion.pos[1];
     }
     }
     for (i = 0; i < 4; i++) follow->yaw[i] = follow->yaw[i + 1];

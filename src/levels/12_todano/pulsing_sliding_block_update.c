@@ -13,7 +13,6 @@ extern float g_block_max_position __attribute__((sda));
 extern float g_block_pull_strength __attribute__((sda));
 extern float g_block_spring_strength __attribute__((sda));
 extern float g_block_damping __attribute__((sda));
-typedef struct { char pad[0x78]; int color; } Actor;
 typedef struct { float origin[4]; float position, velocity, angle; } State;
 
 /* Todano's copy of tether_anchor_update: the same pulsing actor and spring-driven slide. */
@@ -43,7 +42,7 @@ void pulsing_sliding_block_update(Moby *actor) {
             part_spawn_object_following_effect(&offset_vec, actor, 0x20000012, 315000.0f, -1, 0, 0.0f, 15, 0, -1);
             part_spawn_object_following_effect(&offset_vec, actor, 0x20000012, 315000.0f, -1, 1, 0.0f, 15, 0, -1);
         }
-        ((Actor *)actor)->color = brightness | 0x800C0C00;
+        ((Moby *)actor)->glow_color = brightness | 0x800C0C00;
         if (flag_is_third_pending_set(actor)) {
             PlayMobySound(0, 0, actor);
             moby_set_state(actor, 2, -1);
@@ -51,7 +50,7 @@ void pulsing_sliding_block_update(Moby *actor) {
         break;
     case 2: {
         float pull, spring_pull;
-        ((Actor *)actor)->color = 0xFF0CFF0C;
+        ((Moby *)actor)->glow_color = 0xFF0CFF0C;
         pull = g_block_pull_strength * 0.00027777778450399637f;
         spring_pull = vars->position * 0.00027777778450399637f * g_block_spring_strength;
         pull += spring_pull;

@@ -652,12 +652,12 @@ void hero_start_move_state_walk_or_run(unsigned long alternate) {
 
 /* Sets the first flag bit on the hero's moby. */
 void hero_set_moby_flag(void) {
-    *(unsigned short *)((char *)g_hero_moby + 0x34) |= 1;
+    ((Moby *)g_hero_moby)->state |= 1;
 }
 
 /* Clears the first flag bit on the hero's moby. */
 void hero_clear_moby_flag(void) {
-    *(unsigned short *)((char *)g_hero_moby + 0x34) &= 0xFFFE;
+    ((Moby *)g_hero_moby)->state &= 0xFFFE;
 }
 
 /* Puts the hero into one of two move states depending on a speed value. */
@@ -1588,7 +1588,7 @@ done:
 void moby_copy_owner_visibility(char *moby)
 {
     char *vars = *(char **)(moby + 0x68);
-    char *owner;
+    Moby *owner;
     unsigned char owner_state;
 
     if (vars == 0)
@@ -1596,12 +1596,12 @@ void moby_copy_owner_visibility(char *moby)
     owner = *(char **)vars;
     if (owner == 0)
         return;
-    owner_state = *(unsigned char *)(owner + 0x20);
+    owner_state = (unsigned char)owner->pad0C[20];
     if (owner_state == 0xFE)
         return;
     if (owner_state == 0xFD)
         return;
-    if (*(unsigned short *)(owner + 0x34) & 1)
+    if (owner->state & 1)
         *(unsigned short *)(moby + 0x34) |= 0x41;
     else
         *(unsigned short *)(moby + 0x34) &= 0xFFBE;

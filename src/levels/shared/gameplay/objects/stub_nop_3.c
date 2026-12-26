@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/world_quad.h"
 #include "pvars/aranos_projectile_falling.h"
 #include "pvars/miniturret.h"
@@ -54,10 +55,6 @@ typedef struct {
 
 #ifndef RAC2_T_OWNER_F9E2CD219
 #define RAC2_T_OWNER_F9E2CD219
-typedef struct {
-    unsigned char pad00[104];
-    Worker *child;
-} Owner;
 #endif
 
 extern void moby_l00_place_part_from_direction(void *owner, void *out);
@@ -118,15 +115,15 @@ extern u8 g_level_update_enable_flags[] __attribute__((sda));
 /* Runs one frame of the level's update: walks the moby list, updates class 0xDC1 and a few
    gadget-related classes itself, then updates the hero, camera, preview, particles and idle
    counters. Returns early if a flagged save request cannot start yet. */
-void moby_update_level_objects(void)
+void update_weapon_upgrade_frame(void)
 {
     u8 *head;
     Moby *object;
     short class_id;
 
     SetBackgroundColor(0, 0, 0);
-    if (g_level_game_mode == 0 && (g_save_menu_flags & 1)) {
-        if (request_begin_slot(4, 1, 1, 0, 0) == 0)
+    if (g_level_game_mode == GAME_MODE_PLAY && (g_save_menu_flags & 1)) {
+        if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0) == 0)
             return;
     }
     if (ref_L00_0036F480_00() != 0)
@@ -280,9 +277,9 @@ void moby_l00_follow_source_position(void *object)
 
 /* Shared native body; original game role is unknown. */
 /* Moves a child object forward along its blend and marks it done when it reaches the end. */
-void moby_l00_advance_child_blend(Owner *self)
+void moby_l00_advance_child_blend(Moby *self)
 {
-    Worker *child = self->child;
+    Worker *child = self->pvars;
 
     mat_build_rotation_toward_vector((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
             math_ease_out_quad(child->field54));
@@ -330,7 +327,7 @@ void state_l00_apply_shared_reset_words(void)
 /* Fills a block with its starting values: unit scales, corner offsets of plus and minus 2, and a fixed flag value. */
 void gfx_l00_init_default_block(WorldQuad *block)
 {
-    block->clamp = 0LL;
+    block->clamp = GS_CLAMP_REPEAT;
     *(int *)((char *)block + 0x50) = 0;
     *(int *)((char *)block + 0x54) = 0;
     block->uv[1][0] = 1.0f;
@@ -409,9 +406,9 @@ void moby_l00_follow_source_position_2(void *object)
 
 /* Shared native body; original game role is unknown. */
 /* Moves a child object forward along its blend and marks it done when it reaches the end. */
-void moby_l00_advance_child_blend_2(Owner *self)
+void moby_l00_advance_child_blend_2(Moby *self)
 {
-    Worker *child = self->child;
+    Worker *child = self->pvars;
 
     mat_build_rotation_toward_vector((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
             math_ease_out_quad(child->field54));
@@ -457,7 +454,7 @@ void state_l00_apply_shared_reset_words_2(void)
 /* Fills a block with its starting values: unit scales, corner offsets of plus and minus 2, and a fixed flag value. */
 void gfx_l00_init_default_block_2(WorldQuad *block)
 {
-    block->clamp = 0LL;
+    block->clamp = GS_CLAMP_REPEAT;
     *(int *)((char *)block + 0x50) = 0;
     *(int *)((char *)block + 0x54) = 0;
     block->uv[1][0] = 1.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
 #include "game/audio.h"
@@ -56,7 +57,7 @@ int menu_toggle_list_update(MenuOptionList *list)
 
         if (list->list[list->selection].flags & 1) {
             if (D_001B1F10_sda) {
-                request_begin_slot(4, 1, 3, (int)g_menu_system.current, 0);
+                game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 3, (int)g_menu_system.current, 0);
             } else {
                 FadeToBlack(4);
                 list->fade_timer = 0x10;

@@ -70,7 +70,7 @@ void guard_l13_update(Moby *moby)
                 if (pvars->on_vehicle != 0) {
                     u8 *other_moby = g_object_table_base + (pvars->vehicle_moby << 8);
                     other_moby[0x20] = 3;
-                    *(u8 **)(*(u8 **)(other_moby + 0x68) + 0xC) = moby;
+                    *(u8 **)(((Moby *)other_moby)->pvars + 0xC) = moby;
                 }
                 if (pvars->follows_shield != 0) {
                     moby_set_state(moby, GUARD_FOLLOWS_SHIELD, GUARD_BEHIND_SHIELD);
@@ -116,7 +116,7 @@ void guard_l13_update(Moby *moby)
                 if (pvars->on_vehicle != 0) {
                     u8 *other_moby = g_object_table_base + (pvars->vehicle_moby << 8);
                     other_moby[0x20] = 3;
-                    *(u8 **)(*(u8 **)(other_moby + 0x68) + 0xC) = moby;
+                    *(u8 **)(((Moby *)other_moby)->pvars + 0xC) = moby;
                 }
                 if (pvars->follows_shield != 0) {
                     moby_set_state(moby, GUARD_FOLLOWS_SHIELD, GUARD_BEHIND_SHIELD);
@@ -229,7 +229,7 @@ void guard_l13_update(Moby *moby)
             if (pvars->on_vehicle != 0) {
                 u8 *other_moby = g_object_table_base + (pvars->vehicle_moby << 8);
                 other_moby[0x20] = 3;
-                *(u8 **)(*(u8 **)(other_moby + 0x68) + 0xC) = moby;
+                *(u8 **)(((Moby *)other_moby)->pvars + 0xC) = moby;
             }
         }
         break;
@@ -670,7 +670,7 @@ void guard_l13_update(Moby *moby)
                 }
             } else {
                 hit_moby = *(u8 **)(g_collision_l13_result + 0x18);
-                if (hit_moby != 0 && (hit_moby == g_hero.moby || *(s16 *)(hit_moby + 0xAA) == 0xC87
+                if (hit_moby != 0 && (hit_moby == g_hero.moby || ((Moby *)hit_moby)->oclass == 0xC87
                                  || hit_moby == pvars->aim.moby)) {
                     if (moby->next_seq != 5) {
                         anim_start_blended(moby, 5, 0, 0xA);
@@ -738,9 +738,9 @@ void guard_l13_update(Moby *moby)
         } else {
             hit_moby = *(u8 **)(g_collision_l13_result + 0x18);
             if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == pvars->aim.moby
-                             || *(s16 *)(hit_moby + 0xAA) == 0xC87 || *(s16 *)(hit_moby + 0xAA) == 0xC86
-                             || *(s16 *)(hit_moby + 0xAA) == MOBY_CLASS_CRATE || *(s16 *)(hit_moby + 0xAA) == 0x10CE
-                             || *(s16 *)(hit_moby + 0xAA) == 0x200 || *(s16 *)(hit_moby + 0xAA) == 0x1FF)) {
+                             || ((Moby *)hit_moby)->oclass == 0xC87 || ((Moby *)hit_moby)->oclass == 0xC86
+                             || ((Moby *)hit_moby)->oclass == MOBY_CLASS_CRATE || ((Moby *)hit_moby)->oclass == 0x10CE
+                             || ((Moby *)hit_moby)->oclass == 0x200 || ((Moby *)hit_moby)->oclass == 0x1FF)) {
                 if (moby->next_seq != 5) {
                     anim_start_blended(moby, 5, 0, math_random_int_below(0xF));
                 }
@@ -828,9 +828,9 @@ void guard_l13_update(Moby *moby)
             } else {
                 hit_moby = *(u8 **)(g_collision_l13_result + 0x18);
                 if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == pvars->aim.moby
-                                 || *(s16 *)(hit_moby + 0xAA) == 0xC87 || *(s16 *)(hit_moby + 0xAA) == 0xC86
-                                 || *(s16 *)(hit_moby + 0xAA) == MOBY_CLASS_CRATE || *(s16 *)(hit_moby + 0xAA) == 0x10CE
-                                 || *(s16 *)(hit_moby + 0xAA) == 0x200 || *(s16 *)(hit_moby + 0xAA) == 0x1FF)) {
+                                 || ((Moby *)hit_moby)->oclass == 0xC87 || ((Moby *)hit_moby)->oclass == 0xC86
+                                 || ((Moby *)hit_moby)->oclass == MOBY_CLASS_CRATE || ((Moby *)hit_moby)->oclass == 0x10CE
+                                 || ((Moby *)hit_moby)->oclass == 0x200 || ((Moby *)hit_moby)->oclass == 0x1FF)) {
                     if (moby->next_seq != 5) {
                         anim_start_blended(moby, 5, 0, math_random_int_below(0xF));
                     }

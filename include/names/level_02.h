@@ -705,8 +705,8 @@
 #define g_enemy_spawn_id_ptr                    D_L02_002001D8
 #define g_challenge_pad_flags                   D_L02_002004A4
 #define g_level_l02_menu_rows                   D_L02_0021E630
-#define g_level_active_flags                    D_L02_0021E880
-#define g_cell_flags                            D_L02_0021F4F0
+#define g_level_l02_state                       D_L02_0021E880
+#define g_level_l02_checkpoint                  D_L02_0021F4F0
 #define g_actor_match_key                       D_L02_00220730
 #define g_tether_l02_line_starts                D_L02_0023B070
 #define g_tether_line_offsets                   D_L02_0023B080

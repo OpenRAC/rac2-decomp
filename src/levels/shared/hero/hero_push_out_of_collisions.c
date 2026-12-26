@@ -5,9 +5,6 @@
 #include "game/hero.h"
 #include "game/camera.h"
 
-
-typedef struct { float x, y, z, w; } Vec __attribute__((aligned(16)));
-
 /* Collision query output; the push-out loop reads position, normal and point. */
 typedef struct {
     unsigned char pad_0[0x8];
@@ -24,7 +21,7 @@ extern unsigned char g_collision_view[];
 /* Field names follow RAC1's hero collision step (hero_collision.c). */
 typedef struct {
     unsigned char pad_0[0x20];
-    Vec basis;
+    Vec4A basis;
     unsigned char pad_30[0x50];
     VecQuad position;
     unsigned char pad_90[0x156];
@@ -45,7 +42,7 @@ typedef struct {
     unsigned char pad_270[0x17];
     unsigned char wall_hit;
     unsigned char pad_288[0x38];
-    Vec up;
+    Vec4A up;
     unsigned char pad_2d0[0x1fc0];
     char *moby;
     unsigned char pad_2294[0x8];
@@ -65,7 +62,6 @@ extern int coll_test_point(float, void *, int, void *);
 extern int coll_capsule(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
 
-
 extern int g_current_map_index __attribute__((sda));
 extern int g_arena_l11_active_flag __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
@@ -75,8 +71,8 @@ extern u8 g_hero_input_enabled __attribute__((sda));
 /* Moves the hero out of any walls or objects it overlaps, trying up to eight times. Returns -1 if the hero had to move too far. */
 int hero_push_out_of_collisions(int mode)
 {
-    Vec previous;
-    Vec offset, displacement;
+    Vec4A previous;
+    Vec4A offset, displacement;
     float extent;
     int facingUp, iteration, hit;
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
@@ -211,7 +212,7 @@ void megarocket_cannon_update(Moby *moby)
         vars->unknown20 = 0;
     }
 
-    if (g_game_l00_mode == 0 && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 && ready && released &&
+    if (g_game_l00_mode == GAME_MODE_PLAY && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 && ready && released &&
         g_hero.items[0].ready_frames >= 23) {
         if (get_ammo(-1)) {
             if (candidate == 0) {

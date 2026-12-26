@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/draw.h"
+#include "structs/gs_packet.h"
 #include "structs/hero.h"
 #include "game/render.h"
 #include "game/audio.h"
@@ -115,17 +117,17 @@ void hud_draw_planet_name(int alpha)
     unsigned long long packet;
     char *dst;
 
-    VU1_addGSregister(0x47, 0x31801ULL);
-    VU1_addGSregister(0x42, 0x8000000044ULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(128) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_ALWAYS);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     color = (alpha << 24) | 0x00808080;
     packet = g_fade_strip_packet;
     dst = g_screen_height;
     DrawTexturedQuad(0x20, dst - 0x58, 0x100, 0x20, 0, 0, 0x100, 0x20, color, packet);
-    VU1_addGSregister(0x47, 0x5360BULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }
 
 extern short g_transition_mode;
-extern int g_render_layer_flags __attribute__((sda));
+extern int g_draw_enable_mask __attribute__((sda));
 extern void gfx_render_frame_all_layers(void);
 extern void transition_render_scene(void);
 
@@ -138,7 +140,7 @@ void transition_draw_background(void)
         gfx_render_frame_all_layers();
         break;
     case 1:
-        g_render_layer_flags = 127;
+        g_draw_enable_mask = DRAW_GAME_SCENE;
         RenderFrame();
         break;
     case 2:

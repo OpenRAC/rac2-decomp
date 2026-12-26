@@ -25,7 +25,7 @@ s32 space_tourist_launch(s32 id, void *pos, void *target)
             u8 *state = object->pvars;
             result = 1;
             object->flags = (object->flags & 0xFFBE) | 0x1000;
-            object->collision = *(s32 *)(*(u8 **)((char *)object + 0x24) + 0x10);
+            object->collision = ((Moby *)object)->pclass->collision;
             qcopy(object->position, pp);
             qcopy(state + 0x740, tp);
             object->rot[2] = fast_arc_tan(tp[0] - object->position[0], tp[1] - object->position[1]);

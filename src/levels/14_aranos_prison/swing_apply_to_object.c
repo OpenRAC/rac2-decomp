@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pvars/aranos_prison_swing.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -12,10 +13,10 @@ extern float g_swing_offset __attribute__((sda));
 void swing_apply_to_object(char *object) {
     Vec4 rotation, delta, world, initial;
     char *matrix;
-    AranosPrisonSwingVars *vars = *(char **)(object + 0x68);
+    AranosPrisonSwingVars *vars = ((Moby *)object)->pvars;
     char *angles = object + 0xF0;
     qcopy(&rotation, angles);
-    *(float *)(object + 0xF4) = vars->angle;
+    ((Moby *)object)->rot[1] = vars->angle;
     matrix = object + 0xC0;
     euler_rotation_basis(matrix, angles);
     object += 0x10;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "enums/cheat.h"
 #include "pvars/grelbin_character_look_at.h"
 #include "structs/moby.h"
@@ -15,7 +16,7 @@
 
 extern int g_frame_l19_counter[] __attribute__((sda));
 extern int g_glow_state_flags[4] __attribute__((sda));
-extern int g_hero_l19_mode __attribute__((sda));
+extern int g_game_l19_mode __attribute__((sda));
 extern u8 *g_moby_l19_array __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
 extern u32 g_glow_class_flags;
@@ -61,7 +62,7 @@ void UpdateGrelbinCharacterLookAt(Moby *moby)
         break;
     case 2:
         g_glow_state_flags[1] = 1;
-        if (g_hero_l19_mode == 2) {
+        if (g_game_l19_mode == GAME_MODE_CUTSCENE) {
             moby->in_view=0;
             moby->flags |= MOBY_HIDDEN;
         }

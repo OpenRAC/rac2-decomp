@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/collision.h"
@@ -78,7 +79,7 @@ void part_update_owner_following_spark_pal(char *self)
     p->vx = v[0];
     p->vy = v[1];
     p->vz = v[2];
-    if (g_current_game_mode == 0) {
+    if (g_current_game_mode == GAME_MODE_PLAY) {
         owner = p->owner;
         if (owner != 0 && owner->state != 0xFE && owner->state != 0xFD) {
             w[0] = p->ox;

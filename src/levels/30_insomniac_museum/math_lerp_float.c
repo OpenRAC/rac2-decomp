@@ -41,7 +41,6 @@ extern int g_ripple_pos_x __attribute__((sda)), g_ripple_pos_y __attribute__((sd
 extern CollisionHit g_collision_l30_result;
 extern WeaponRow g_weapon_l30_table[];
 
-
 extern char g_museum_water_grids[];
 extern char g_museum_water_grid_points[];
 
@@ -58,16 +57,10 @@ typedef struct {
     float w;
 } Vec6;
 
-
 /* Blends smoothly between two numbers; the third number says how far along to go, from 0 to 1. */
 float math_l30_lerp_float(float from, float to, float blend) {
     return from * (1.0f - blend) + to * blend;
 }
-
-typedef struct {
-    float x;
-    float y;
-} L30Pair2f;
 
 /* Clears the 0x1B00-byte block and lays a 24-by-24 grid of two-float cells over the table at
    0x235560: every cell's first float comes from its row index and its second from its column,
@@ -79,7 +72,7 @@ void museum_water_init_grid(void) {
 
     memset(g_museum_water_grids, 0, 0x1B00);
     for (i = 0; i < 24; i++) {
-        L30Pair2f *row = (L30Pair2f *)(g_museum_water_grid_points + i * 0xC0);
+        Vec2f *row = (Vec2f *)(g_museum_water_grid_points + i * 0xC0);
 
         for (j = 0; j < 24; j++) {
             row[j].x = i * (1.0f / 6.0f) + -2.0f;
@@ -90,7 +83,6 @@ void museum_water_init_grid(void) {
 
 /* museum_water_step_shape needs the -g8 sibling: it reaches its globals through $gp.
    Its C is in nonmatching/levels/ for now. */
-
 
 /* Updates a museum trigger object (moby class 4839). It starts up, then watches a value and switches between its two waiting states as the value turns on and off. */
 void museum_trigger_update(Moby *obj) {
@@ -152,7 +144,6 @@ void museum_draw_selected_exhibit_entry(Moby *obj) {
     model = GetLocalizedString(*(int *)(g_museum_exhibit_models + vars->slot * 4));
     level_forward_draw_args(&buf, 0x80F0F0F0, model, 1, 0, -1, 0, 0, 0, 0);
 }
-
 
 /* Starts the countdown for the picked entry if nothing else is running; returns 1 if it did, 0 if not. */
 int museum_start_exhibit_entry_timer(Moby *obj) {
@@ -279,7 +270,6 @@ void projectile_step_thrown_sparks(Moby *obj) {
     }
 }
 
-
 /* Moves a thrown object for one frame and bounces it off whatever it hits; after many bounces it ends in a different way. */
 void projectile_step_thrown(Moby *obj) {
     struct {
@@ -358,7 +348,6 @@ void projectile_step_thrown(Moby *obj) {
     }
 }
 
-
 /* Reads the player's stick and button input into four numbers, keeping the stick values between -1 and 1. */
 void hover_read_inputs_basic(float *stick_x, float *stick_y, float *stick_z, float *button) {
     *stick_x = -g_hero.stick_x;
@@ -397,9 +386,7 @@ void museum_info_stand_advance_state(Moby *obj) {
     }
 }
 
-
 /* part_spawn_dust_puff_pair needs the -g8 sibling too; its C is in nonmatching/levels/. */
-
 
 extern int g_current_map_index MACRO_ADDR;
 

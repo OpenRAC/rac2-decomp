@@ -63,8 +63,8 @@ void projectile_bounce_count_update(Moby *object)
     ++state->unk_14;
     if (CollLine(previous, position, 0x10, object, collision)) {
         if ((char *)g_hit_l15_result.moby) {
-            if (((char *)g_hit_l15_result.moby != g_hero.moby && *(short *)((char *)g_hit_l15_result.moby + 0xaa) != MOBY_CLASS_BOMB_GLOVE) || state->timer < 0x122) {
-                if (*(void **)((char *)g_hit_l15_result.moby + 0x64) != g_bounce_model_ptr || *(short *)((char *)g_hit_l15_result.moby + 0xaa) == 0x336) {
+            if (((char *)g_hit_l15_result.moby != g_hero.moby && ((Moby *)g_hit_l15_result.moby)->oclass != MOBY_CLASS_BOMB_GLOVE) || state->timer < 0x122) {
+                if (((Moby *)g_hit_l15_result.moby)->update != g_bounce_model_ptr || ((Moby *)g_hit_l15_result.moby)->oclass == 0x336) {
                     object->command = 1;
                     qcopy(object->position, &g_hit_l15_result.point.q);
                     reflect_vector(delta, state, ((char *)g_hit_l15_result.normal.i));

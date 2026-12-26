@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 #include "globals/screen_adjust_offsets.h"
 
@@ -22,7 +23,7 @@ void gfx_shadow_buffer_init_strips_draw(void)
     screen_height = g_screen_adjust_offsets.height;
     strip_count = screen_width / 32;
 
-    VU1_addGSregister(0x42, 0x64);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX_FIXED);
 
     /* The packet cursor is reloaded between these header writes in retail. */
     *(int *)g_dma_packet_cursor = (strip_count + 5) | 0x10000000;

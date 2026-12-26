@@ -86,7 +86,7 @@ extern CameraSystem g_camera_l00_state;
 /* Sets up a large square sprite packet with default corners, colors and texture coordinates. */
 void gfx_init_large_sprite_packet(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -108,7 +108,7 @@ void gfx_init_large_sprite_packet(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -2.0f;
     packet->corners[3][1] = 2.0f;
     packet->corners[3][3] = 1.0f;
@@ -176,7 +176,7 @@ void gfx_draw_two_layer_glow_sprite(int unused, char *pos, int color, int first,
 /* Sets up a large square sprite packet with default corners, colors and texture coordinates. */
 void gfx_init_large_sprite_packet_b(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -198,7 +198,7 @@ void gfx_init_large_sprite_packet_b(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -2.0f;
     packet->corners[3][1] = 2.0f;
     packet->corners[3][3] = 1.0f;
@@ -283,7 +283,7 @@ void part_l00_update_burst_effect(Moby *obj)
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void gfx_init_small_sprite_packet(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -306,7 +306,7 @@ void gfx_init_small_sprite_packet(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -1.0f;
     packet->corners[3][3] = 1.0f;
 }
@@ -320,26 +320,26 @@ void gfx_scale_sprite_packet_corners(char *packet, float scale)
     FastVecScale(packet + 48, packet + 48, scale);
 }
 
-/* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
+/* Builds a 144-byte &packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
 void gfx_draw_camera_facing_sprite(char *pos, int color_rgb, float scale, int alpha, float roll, char *texture_id, int blend_flags, float offset_scale)
 {
-    char packet[144];
+    WorldQuad packet;
     float m[16];
     float quat[4];
     float off[4];
     long long texture;
 
-    func_L00_003DC820_1(packet);
+    func_L00_003DC820_1(&packet);
     texture = GetEffectTextureDescriptor(texture_id);
 
-    *(long long *)(packet + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(int *)(packet + 0x4C) = color_rgb + (alpha << 24);
-    *(int *)(packet + 0x48) = color_rgb + (alpha << 24);
-    *(int *)(packet + 0x44) = color_rgb + (alpha << 24);
-    *(int *)(packet + 0x40) = color_rgb + (alpha << 24);
-    *(long long *)(packet + 112) = 0LL;
-    *(long long *)(packet + 120) = texture;
+    packet.alpha = ((long long)blend_flags << 2) | 0x8000000040LL;
+    packet.tex1 = 280993940374112LL;
+    packet.colors[3] = color_rgb + (alpha << 24);
+    packet.colors[2] = color_rgb + (alpha << 24);
+    packet.colors[1] = color_rgb + (alpha << 24);
+    packet.colors[0] = color_rgb + (alpha << 24);
+    packet.clamp = 0LL;
+    packet.tex0 = texture;
 
     quat[3] = 0.0f;
     quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(pos + 0),
@@ -357,31 +357,31 @@ void gfx_draw_camera_facing_sprite(char *pos, int color_rgb, float scale, int al
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;
 
-    func_L00_003DC8A8_1(packet, scale);
-    draw_world_quad(packet, m, 0);
+    func_L00_003DC8A8_1(&packet, scale);
+    draw_world_quad(&packet, m, 0);
 }
 
-/* Builds a 144-byte packet, derives a quaternion from source floats through four float helpers, writes the last matrix row from a source point plus a computed offset, then dispatches the packet. */
+/* Builds a 144-byte &packet, derives a quaternion from source floats through four float helpers, writes the last matrix row from a source point plus a computed offset, then dispatches the packet. */
 void gfx_draw_directional_sprite(char *pos, int color_rgb, int alpha, float scale, float roll, char *texture_id, int blend_flags,
                        char *direction)
 {
-    char packet[144];
+    WorldQuad packet;
     float m[16];
     float quat[4];
     float off[4];
     long long texture;
 
-    func_L00_003DC820_1(packet);
+    func_L00_003DC820_1(&packet);
     texture = GetEffectTextureDescriptor(texture_id);
 
-    *(int *)(packet + 0x4C) = color_rgb + (alpha << 24);
-    *(int *)(packet + 0x48) = color_rgb + (alpha << 24);
-    *(int *)(packet + 0x44) = color_rgb + (alpha << 24);
-    *(int *)(packet + 0x40) = color_rgb + (alpha << 24);
-    *(long long *)(packet + 112) = 0LL;
-    *(long long *)(packet + 120) = texture;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(long long *)(packet + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
+    packet.colors[3] = color_rgb + (alpha << 24);
+    packet.colors[2] = color_rgb + (alpha << 24);
+    packet.colors[1] = color_rgb + (alpha << 24);
+    packet.colors[0] = color_rgb + (alpha << 24);
+    packet.clamp = 0LL;
+    packet.tex0 = texture;
+    packet.tex1 = 280993940374112LL;
+    packet.alpha = ((long long)blend_flags << 2) | 0x8000000040LL;
 
     quat[3] = 0.0f;
     quat[2] = fast_arc_tan(*(float *)(direction + 0), *(float *)(direction + 4));
@@ -396,8 +396,8 @@ void gfx_draw_directional_sprite(char *pos, int color_rgb, int alpha, float scal
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;
 
-    func_L00_003DC8A8_1(packet, scale);
-    draw_world_quad(packet, m, 0);
+    func_L00_003DC8A8_1(&packet, scale);
+    draw_world_quad(&packet, m, 0);
 }
 
 /* The moving part of a bouncing object: phase, flags and a pointer to its motion state. */
@@ -494,7 +494,7 @@ void moby_activate_once(Moby *moby)
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void gfx_init_small_sprite_packet_b(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -517,7 +517,7 @@ void gfx_init_small_sprite_packet_b(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -1.0f;
     packet->corners[3][3] = 1.0f;
 }
@@ -576,7 +576,7 @@ void gfx_draw_camera_facing_sprite_b(char *pos, int color_rgb, int alpha, char *
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void gfx_init_small_sprite_packet_c(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -599,7 +599,7 @@ void gfx_init_small_sprite_packet_c(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -1.0f;
     packet->corners[3][3] = 1.0f;
 }

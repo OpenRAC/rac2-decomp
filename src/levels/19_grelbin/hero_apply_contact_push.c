@@ -1,5 +1,6 @@
 /* Contact response (the level-19 copy of hero_handle_contact_hit's routine): pushes the hero along the contact direction. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,35 +12,16 @@
 #include "game/moby.h"
 #include "game/camera.h"
 
-
-typedef struct {
-    u8 pad0[0x10];
-    float push_x;
-    float f14;
-    float f18;
-    float push_w;
-    u8 *source;
-    s32 f24;
-    u8 f28;
-    u8 pad29[3];
-    float f2C;
-    s32 f30;
-    u8 pad34[4];
-    u8 *owner;
-    u8 pad3C[4];
-} Entry;
-
-extern Entry g_contact_l19_push_table[];
-extern s32 g_hero_l19_mode __attribute__((sda));
+extern Impact g_impact_l19_queue[];
+extern s32 g_game_l19_mode __attribute__((sda));
 extern s32 g_hero_l19_busy_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
-
 /* Checks whether the hero touches a hit object and, if asked, shoves the hero away and changes the hero state. */
 s32 hero_l19_apply_contact_push(s32 apply_push) {
     VecQuad push;
-    Entry *contact;
+    Impact *contact;
     Moby *hero_moby;
     Moby *source_moby;
     s32 strong_push;
@@ -54,7 +36,7 @@ s32 hero_l19_apply_contact_push(s32 apply_push) {
     if (g_hero.invulnerable_frames != 0) {
         return 0;
     }
-    if (g_hero_l19_mode != 0) {
+    if (g_game_l19_mode != GAME_MODE_PLAY) {
         return 0;
     }
     g_hero.damage_source_moby = 0;
@@ -62,24 +44,24 @@ s32 hero_l19_apply_contact_push(s32 apply_push) {
     if (hero_moby->hit_slot == 0xFF) {
         return 0;
     }
-    contact = &g_contact_l19_push_table[hero_moby->hit_slot];
-    if (contact->owner != hero_moby) {
+    contact = &g_impact_l19_queue[hero_moby->hit_slot];
+    if (contact->target != hero_moby) {
         return 0;
     }
     if (g_hero.vehicle_mode == 4) {
         if (g_hero_l19_busy_flag != 0 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             return 0;
         }
-    } else if ((contact->f24 & 9) == 0) {
+    } else if ((contact->flags & 9) == 0) {
         return 0;
     }
-    if (contact->f2C != 0.0f) {
+    if (contact->damage != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && g_hero.vehicle_mode == HERO_AS_RATCHET) {
-        contact->f2C = fade_reduce_value(contact->f2C);
-        if (contact->f2C == 0.0f) {
+        contact->damage = fade_reduce_value(contact->damage);
+        if (contact->damage == 0.0f) {
             return 0;
         }
     }
@@ -96,13 +78,13 @@ s32 hero_l19_apply_contact_push(s32 apply_push) {
     }
     strong_push = 0;
     hero_clear_tracked_slots();
-    if (contact->f30 & 1) {
-        qcopy(&push, &contact->push_x);
-        if (contact->push_w == HIT_PUSH_MARK) {
+    if (contact->has_push & 1) {
+        qcopy(&push, contact->push);
+        if (contact->push[3] == HIT_PUSH_MARK) {
             strong_push = 1;
         }
     } else if (contact->source != 0) {
-        FastVecSub(&push, g_hero.motion.pos, contact->source + 0x10);
+        FastVecSub(&push, g_hero.motion.pos, contact->source->position);
     } else {
         hero_build_relative_point(&push, 0, -1.0f, 0.0f, 0.0f);
     }
@@ -114,7 +96,7 @@ s32 hero_l19_apply_contact_push(s32 apply_push) {
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
-            && !(contact->f24 & 8)) {
+            && !(contact->flags & 8)) {
             Impact *hit_record = moby_get_hit(g_hero.moby, 1, 0);
 
             if (hit_record != 0) {
@@ -134,7 +116,7 @@ s32 hero_l19_apply_contact_push(s32 apply_push) {
             hero_l19_set_move_state(HERO_STATE_WATER_SURFACE_HURT, 1);
         } else if (g_hero.state.control_mode == HERO_MODE_SWIM) {
             hero_l19_set_move_state(HERO_STATE_SWIM_HURT, 1);
-        } else if (contact->f24 & 8) {
+        } else if (contact->flags & 8) {
             hero_l19_set_move_state(HERO_STATE_SURFACE_HURT, 1);
         } else {
             hero_l19_set_move_state(HERO_STATE_HURT, 1);
@@ -143,7 +125,7 @@ s32 hero_l19_apply_contact_push(s32 apply_push) {
             qzero(&push);
         } else {
             hero_flatten_push_vector(&push, strong_push, g_hero.on_magnet_ground ? 0.0f : 0.055000003f, 0.028333336f);
-            if (strong_push != 0 && contact->f28 == 4) {
+            if (strong_push != 0 && contact->kind == 4) {
                 cam_scale_view_space_height(&push, &push, 2.0f);
             }
         }

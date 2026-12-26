@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -17,16 +18,16 @@ void ShowSplashImage(int arg)
     fast_decompress(arg, g_loader_memory.unk_014);
     FlushCache(0);
     for (count = 0x80; count >= 0; count -= 2) {
-        gfx_reset_packet_buffer();
+        VU1_initChain();
         data = g_loader_memory.unk_014;
         tex_upload_blocks_return_setup(data + 4, g_vram_display_address[0], data[0], data[1]);
-        gfx_write_clear_color_packets();
+        ResetGsRegisters();
         gfx_set_clear_color_packet(0, 0, 0, count);
         PutDrawBufferSmall();
         gfx_queue_second_strip_packet();
         FlushCache(0);
-        SubmitBufferedDmaChain();
-        gfx_wait_for_dma_status_bits(1);
+        VU1_sendChain();
+        VU1_syncChain(CHAIN_END);
         gfx_wait_paths_idle(0, 0);
         sceGsSyncV(0);
     }

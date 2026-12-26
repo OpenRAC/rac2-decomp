@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pvars/yeti.h"
 #include "structs/hero.h"
 #include "game/moby.h"
@@ -43,7 +44,7 @@ void yeti_update(char *obj)
     float distance, angle;
     int ai_mode, path_result;
     if (!moby_is_in_selected_zone(obj+0x10) || g_hero.state.current==HERO_STATE_STAND_STILL) return;
-    data=*(char **)(obj+0x68);
+    data=((Moby *)obj)->pvars;
     if (yeti_init_stats(obj)) { DeleteMoby(obj); return; }
     if(B(obj,0x20)==1) H(obj)&=0xEFFF;
     ai_mode=B(obj,0x95);
@@ -120,7 +121,7 @@ void yeti_update(char *obj)
         break;
     case 10:
         entity=(char *)((YetiVars *)data)->aim.moby;
-        moby_start_effect_from_entry(obj,fast_arc_tan((*(float *)(entity+0x10))-(*(float *)(obj+0x10)),(*(float *)(entity+0x14))-(*(float *)(obj+0x14))));
+        moby_start_effect_from_entry(obj,fast_arc_tan((*(float *)(entity+0x10))-(((Moby *)obj)->position[0]),(*(float *)(entity+0x14))-(((Moby *)obj)->position[1])));
         if(math_is_value_within_step(obj,23.0f)) {
             if(B(obj,0x43)!=7) anim_start_blended(obj,7,1,2);
             if(math_random_int_below(2)) {if(B(obj,0x43)!=6) anim_start_blended(obj,6,0,2);}
@@ -130,7 +131,7 @@ void yeti_update(char *obj)
         break;
     case 11:
         entity=(char *)((YetiVars *)data)->aim.moby;
-        moby_start_effect_from_entry(obj,fast_arc_tan((*(float *)(entity+0x10))-(*(float *)(obj+0x10)),(*(float *)(entity+0x14))-(*(float *)(obj+0x14))));
+        moby_start_effect_from_entry(obj,fast_arc_tan((*(float *)(entity+0x10))-(((Moby *)obj)->position[0]),(*(float *)(entity+0x14))-(((Moby *)obj)->position[1])));
         if(B(obj,0x60)&2) { if(B(obj,0x43)!=3) anim_start_blended(obj,3,0,10);moby_set_state(obj,14,-1); }
         break;
     case 14:
@@ -138,10 +139,10 @@ void yeti_update(char *obj)
             moby_set_controller_speed_limits(obj,0.0033333334f,0.10000001f,0.0069813179f,0.8377582f); SOLID();
         }
         if(vec_distance_xy(obj+0x10,(((YetiVars *)data)->aim.moby)->position)<7.0f && vec_distance_xy(obj+0x10,(((YetiVars *)data)->aim.moby)->position)>4.0f &&
-            FastDiffRots((*(float *)(obj+0xF8)),fast_arc_tan((((YetiVars *)data)->aim.position[0])-(*(float *)(obj+0x10)),(((YetiVars *)data)->aim.position[1])-(*(float *)(obj+0x14))))<0.52359885f) {
+            FastDiffRots((((Moby *)obj)->rot[2]),fast_arc_tan((((YetiVars *)data)->aim.position[0])-(((Moby *)obj)->position[0]),(((YetiVars *)data)->aim.position[1])-(((Moby *)obj)->position[1])))<0.52359885f) {
             moby_set_controller_speed_limits(obj,0.02f,0.6f,0.0069813179f,0.8377582f);if(B(obj,0x43)!=4) anim_start_blended(obj,4,0,10);moby_set_state(obj,15,-1);
         } else if(vec_distance_xy(obj+0x10,(((YetiVars *)data)->aim.moby)->position)<=3.0f &&
-            FastDiffRots((*(float *)(obj+0xF8)),fast_arc_tan((((YetiVars *)data)->aim.position[0])-(*(float *)(obj+0x10)),(((YetiVars *)data)->aim.position[1])-(*(float *)(obj+0x14))))<0.52359885f) {
+            FastDiffRots((((Moby *)obj)->rot[2]),fast_arc_tan((((YetiVars *)data)->aim.position[0])-(((Moby *)obj)->position[0]),(((YetiVars *)data)->aim.position[1])-(((Moby *)obj)->position[1])))<0.52359885f) {
             if(B(obj,0x43)!=10) anim_start_blended(obj,10,0,10);moby_set_state(obj,16,-1);
         } else moby_turn_toward_target_and_step(obj,((YetiVars *)data)->aim.position,(((YetiVars *)data)->turn_speed));
         break;
@@ -174,8 +175,8 @@ void yeti_update(char *obj)
     case 17: {
         char *target;
         if(flag_set_first_pending(obj)) {
-            vec[0]=FastCos(FastAddRotations((*(float *)(obj+0xF8)),3.141593f))*18.0f;
-            vec[1]=FastSin(FastAddRotations((*(float *)(obj+0xF8)),3.141593f))*18.0f;
+            vec[0]=FastCos(FastAddRotations((((Moby *)obj)->rot[2]),3.141593f))*18.0f;
+            vec[1]=FastSin(FastAddRotations((((Moby *)obj)->rot[2]),3.141593f))*18.0f;
             vec[2]=0.0f;
             FastVecAdd(((YetiVars *)data)->look_goal,vec,obj+0x10);
             moby_set_controller_speed_limits(obj,0.023333333f,0.8000001f,0.0069813179f,0.8377582f);
@@ -183,7 +184,7 @@ void yeti_update(char *obj)
         { float range=moby_get_anim_value(obj);
         if(range>4.0f && range<14.0f) {
             target=((char *)((YetiVars *)data)->look_goal);
-            { float dx=(((YetiVars *)data)->look_goal[0])-(*(float *)(obj+0x10)); float dy=(((YetiVars *)data)->look_goal[1])-(*(float *)(obj+0x14));
+            { float dx=(((YetiVars *)data)->look_goal[0])-(((Moby *)obj)->position[0]); float dy=(((YetiVars *)data)->look_goal[1])-(((Moby *)obj)->position[1]);
             angle=fast_arc_tan(dx,dy); }
             moby_move_to_target_temp_limits(obj,target,16,angle,-1.0f,-1.0f);
         }}

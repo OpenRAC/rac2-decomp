@@ -911,7 +911,7 @@ void module_l00_call_handler_3(void)
 
 /* The wrappers below dispatch to a handler the object table names: the object's base word lives
  * in a shared global, the handler for it at a fixed byte offset from that base. Same family as
- * the one in src/game/ui/menus/menu_resident_panels.c, which reads g_ui instead. */
+ * the one in src/game/ui/menus/menu_clear_level_choice.c, which reads g_ui instead. */
 
 /* The value-returning half of the same family: the handler is called with the object base,
  * the fixed byte offset added and the caller's argument, and its result is returned. */

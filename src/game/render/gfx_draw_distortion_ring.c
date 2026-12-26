@@ -56,7 +56,7 @@ void gfx_draw_distortion_ring(Moby *moby)
     gs_flags |= (long long)g_distortion_ring_bits_mid_c << 6;
     gs_flags |= (long long)g_distortion_ring_bits_high << 32;
     packet.alpha = gs_flags;
-    packet.clamp = 0;
+    packet.clamp = GS_CLAMP_REPEAT;
     FastVecSub(matrix, &g_camera_eye_state, moby->position);
     vec_scale_to_length(matrix, matrix, 1.0f);
     FastVecCross(&matrix[1], matrix, &up);

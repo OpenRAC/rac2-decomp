@@ -4,6 +4,7 @@
 #include "structs/pad.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "structs/moby.h"
 extern int g_vehicle_steering_flag __attribute__((sda)),g_vehicle_active_flag __attribute__((sda));
 extern float g_vehicle_bank_limit_a __attribute__((sda));
 extern float g_vehicle_bank_limit_b __attribute__((sda));
@@ -32,14 +33,12 @@ extern float g_vehicle_turn_step_scale __attribute__((sda));
 extern float g_vehicle_tick_turn_scale __attribute__((sda));
 extern float g_vehicle_bank_approach_rate __attribute__((sda));
 
-typedef struct { unsigned char pad[0x20]; unsigned char mode; } SteeringObject;
-
 /* Turns the stick input into smooth steering, pitch and banking values for the ridden vehicle,
    limited by its mode and by whether the boost button is held. */
 /* Smooth the steering and orientation targets from the combined controls.
  * mode is 64-bit: its (zero_extend:DI (mem:QI)) differs from the (zero_extend:SI) of the first
  * test, so gcse keeps the second read of the field that retail has. */
-void vehicle_update_steering(SteeringObject *vehicle,VehicleHandleVars *steer,float inputScale)
+void vehicle_update_steering(Moby *vehicle,VehicleHandleVars *steer,float inputScale)
 {
     u64 mode;
 
@@ -49,7 +48,7 @@ void vehicle_update_steering(SteeringObject *vehicle,VehicleHandleVars *steer,fl
     float bank_limit,turn_rate,turn_step;
     float magnitude;
     Hero *hero;
-    if (vehicle->mode==8) {
+    if (vehicle->state==8) {
         limit=g_vehicle_steer_limit_c;
         if (steer->boost_frames==0) pitch_bias=-2.0f;
     }
@@ -67,7 +66,7 @@ void vehicle_update_steering(SteeringObject *vehicle,VehicleHandleVars *steer,fl
         gain=g_vehicle_steer_gain_b;
         limit=g_vehicle_steer_limit_b;
     }
-    mode=vehicle->mode;
+    mode=vehicle->state;
     if (mode != 7 && mode >= 6) {
         if (g_vehicle_steering_flag) {
             if (mode!=8) {

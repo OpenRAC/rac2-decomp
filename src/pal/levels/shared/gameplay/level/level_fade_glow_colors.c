@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "structs/hero.h"
@@ -33,7 +34,7 @@ void level_fade_glow_colors_pal(void)
     }
     node = (Node *)g_hero.items[4].moby2;
     if (node != 0) {
-        if (g_game_l00_mode != 2) {
+        if (g_game_l00_mode != GAME_MODE_CUTSCENE) {
             float limit;
             int which;
             limit = FastAddRotations(*(float *)((char *)&g_hero + 0x2510), 0.059341207f);
@@ -50,7 +51,7 @@ void level_fade_glow_colors_pal(void)
         }
     }
     if (g_hero.items[4].moby3 != 0) {
-        if (g_game_l00_mode == 2)
+        if (g_game_l00_mode == GAME_MODE_CUTSCENE)
             math_store_angle_update_result((int)g_hero.items[4].moby3, (float *)((char *)&g_hero + 0x2514), 0xdcdcdc, 0x323232,
                     0.031415932f);
         else

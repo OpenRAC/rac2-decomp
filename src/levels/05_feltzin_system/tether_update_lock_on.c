@@ -11,8 +11,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
-#include "globals/tether_bolt_headers.h"
-#include "globals/tether_bolt_nodes.h"
+#include "structs/tether.h"
 
 /* The lock-on tether: a chain of twenty points that hangs from the player's hand to up to two
    locked targets, its glow spots and sparks. Only the fields this function touches are named. */
@@ -35,8 +34,8 @@ extern VecQuad g_tether_l05_end_point;
 extern float g_tether_l05_heights[];
 extern Vec4 g_tether_l05_side_shifts[];
 extern float g_tether_l05_height_offsets[];
-extern TetherBoltHeaders g_tether_bolt_headers[];
-extern TetherBoltNodes g_tether_bolt_nodes[];
+extern TetherBoltBefore g_tether_bolt_headers[];
+extern TetherBolt g_tether_bolt_nodes[];
 
 extern float g_tether_reach_scale __attribute__((sda));
 extern float g_tether_min_angle_cos __attribute__((sda));
@@ -484,27 +483,27 @@ void tether_l05_update_lock_on(Moby *self)
             FastVecScale(scratch, direction, bolt_length);
             math_apply_axis_rotation_to_quat(scratch, scratch, g_hero.basis[1], angle1);
             math_apply_axis_rotation_to_quat(scratch, scratch, g_hero.basis[2], angle0);
-            qcopy(g_tether_bolt_nodes[k].unk_000, hit_buf.q);
+            qcopy(g_tether_bolt_nodes[k].points, hit_buf.q);
             bend_sign = 1.0f;
-            FastVecAdd(&g_tether_bolt_nodes[k].unk_000[1], hit_buf.q, scratch);
+            FastVecAdd(&g_tether_bolt_nodes[k].points[1], hit_buf.q, scratch);
             for (j1 = 2; j1 < 5; j1++) {
-                FastVecSub(hit_buf.q + 4, &g_tether_bolt_headers[k].unk_010[j1 - 1], g_camera_l05_position);
+                FastVecSub(hit_buf.q + 4, &g_tether_bolt_headers[k].points[j1 - 1], g_camera_l05_position);
                 kf = math_random_float_range(0.17453295f, 0.9599312f) * bend_sign;
                 bend_sign = -bend_sign;
                 math_apply_axis_rotation_to_quat(scratch, scratch, hit_buf.q + 4, kf);
-                FastVecAdd(g_tether_bolt_nodes[k].unk_000 + j1, &g_tether_bolt_headers[k].unk_010[j1 - 1], scratch);
+                FastVecAdd(g_tether_bolt_nodes[k].points + j1, &g_tether_bolt_headers[k].points[j1 - 1], scratch);
             }
         } else {
             for (j2 = 1; j2 < 5; j2++) {
                 jitter_point = jitter[j2];
-                FastVecSub(jitter_point, g_tether_bolt_nodes[k].unk_000 + j2, &g_tether_bolt_headers[k].unk_010[j2 - 1]);
+                FastVecSub(jitter_point, g_tether_bolt_nodes[k].points + j2, &g_tether_bolt_headers[k].points[j2 - 1]);
                 jitter_point[0] = jitter_point[0] + math_random_signed_float_range(0.0f, 0.1f);
                 jitter_point[1] = jitter_point[1] + math_random_signed_float_range(0.0f, 0.1f);
                 jitter_point[2] = jitter_point[2] + math_random_signed_float_range(0.0f, 0.1f);
             }
-            qcopy(g_tether_bolt_nodes[k].unk_000, hit_buf.q);
+            qcopy(g_tether_bolt_nodes[k].points, hit_buf.q);
             for (j2 = 1; j2 < 5; j2++)
-                FastVecAdd(g_tether_bolt_nodes[k].unk_000 + j2, &g_tether_bolt_headers[k].unk_010[j2 - 1], jitter[j2]);
+                FastVecAdd(g_tether_bolt_nodes[k].points + j2, &g_tether_bolt_headers[k].points[j2 - 1], jitter[j2]);
             {
                 int x = g_lock_on_reticle_x[k];
                 int y = g_lock_on_reticle_timers[k];

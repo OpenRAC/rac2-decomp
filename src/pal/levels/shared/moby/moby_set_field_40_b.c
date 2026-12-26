@@ -5,21 +5,9 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 
-
-/* Measured partial layouts; original type and game roles are unknown. */
-typedef struct SmallConditional52Owner {
-    unsigned char unknown_00[0x7d];
-    unsigned char value_7d;
-    short value_7e;
-    unsigned char unknown_80[6];
-    short identity_86;
-} SmallConditional52Owner;
-
-
 #define SDA_OBJ __attribute__((section(".sdata")))
 
 extern char *g_camera_def_table SDA_OBJ;
-
 
 /* runs a fixed sequence of seven callees on one object handle, passing the address of two stack floats to the third callee and then their values to the fourth */
 /* selects one of three scale factors from a flag byte in a fixed global table, builds two 16-byte stack values through two callees, then applies two transforms rooted at object+48 against two fixed global tables */
@@ -27,7 +15,6 @@ extern char *g_camera_def_table SDA_OBJ;
    clears the flag word and the identity word-16 of the table entry and the owner's +0x7E. */
 /* when the mode halfword at +0x86 is 4 or 0x51, raises the flag halfword of the table entry
    selected by the owner's index halfword at +0x84. */
-
 
 /* When the sub-object at +0x70 gains its flag word at +0x40, clears the byte at +0x89 and
    fades the block at +0x30 to a half-turn target. */
@@ -52,7 +39,6 @@ extern char *r1_D_L10_0015F050 MACRO_ADDR;
 
 /* rac1-decomp src/overlays/shared/rocket_and_path_camera.c: func_L00_004290C0 */
 /* Adapted from Lombyte's project (GPL-3.0) for PAL by OpenRAC's tools/port.py: src/overlays/shared/gameplay_vendor_002e3de8.c, FUN_L10_002f5a78. */
-
 
 /* Looks the owner's table entry up (index half-word at +0x84, 0x20 bytes per entry, the
    entry's own pointer at +0x1C) and clears its flag half-word at +0x26 and its word at

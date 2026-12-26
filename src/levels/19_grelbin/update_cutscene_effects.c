@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/collision.h"
 #include "pvars/linked_object_watcher.h"
 #include "structs/weapon_row.h"
@@ -57,7 +58,7 @@ extern void part_spawn_big_explosion(void *, void *, void *);
 
 extern void FastVecAdd(char *, char *, char *);
 
-extern int g_hero_l19_mode __attribute__((sda));
+extern int g_game_l19_mode __attribute__((sda));
 
 extern CutsceneState g_cutscene_l19_state;
 extern CameraSystem g_camera_l19_state;
@@ -267,7 +268,7 @@ void linked_object_watcher_update(Moby *moby)
 /* Turns the object off while the level mode is 2 and turns it back on otherwise. */
 void moby_toggle_active_by_level_mode(Moby *moby)
 {
-    if (g_hero_l19_mode == 2) {
+    if (g_game_l19_mode == GAME_MODE_CUTSCENE) {
         moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
     } else {

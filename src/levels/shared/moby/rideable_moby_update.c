@@ -36,11 +36,10 @@ extern void moby_update_ground_check(struct Moby *moby);
 extern void moby_wobble(struct Moby *moby_words, void *tilt_phase, struct Moby *turn_phase, float amplitude,
     float tilt_step, float turn_step);
 
-typedef union { VecQuad q; f32 f[4]; } RideVector __attribute__((aligned(16)));
 /* The initializer writes through +0x20; consumers also transport +0x24.
  * Its unknown final word remains opaque, with no invented initialization. */
 typedef struct {
-    RideVector direction;
+    Vec4 direction;
     s32 owner, flags;
     u8 first, second;
     u16 objectId;
@@ -50,7 +49,6 @@ typedef struct {
 } RideQuery;
 typedef struct { u8 b[0x400]; } Block400;
 typedef struct { u8 pad[0xA]; u16 index; u8 tail[4]; } Row16;
-typedef union { u8 b[0x400]; u32 w[0x100]; } Pad;
 
 typedef struct {
     f32 vel_x;
@@ -94,7 +92,7 @@ typedef struct {
 } RideVars;
 typedef struct {
     u8 pad0[0x10];
-    RideVector pos;
+    Vec4 pos;
     u8 state;
     u8 pad21[0x3];
     u8 *class_data;
@@ -113,7 +111,7 @@ typedef struct {
     u8 pad9C[0xC];
     u8 xA8;
     u8 padA9[0x47];
-    RideVector rot;
+    Vec4 rot;
 } RideMoby;
 
 extern f32 moby_bounds_distance(void *, void *);
@@ -220,7 +218,7 @@ void RideableMobyUpdate(RideMoby *moby)
     f32 next_position[4] __attribute__((aligned(16)));
     union {
         f32 basis[4][4];
-        struct { RideQuery request; RideVector position; } query;
+        struct { RideQuery request; Vec4 position; } query;
     } work;
     f32 v90[4] __attribute__((aligned(16)));
     f32 turn;
@@ -679,7 +677,7 @@ void RideableMobyUpdate(RideMoby *moby)
                 break;
             }
             if (vars->indicator_state != 0 && vars->target != 0) {
-                u8 *anim = *(u8 **)(vars->target + 0x68);
+                u8 *anim = ((Moby *)vars->target)->pvars;
                 vars->indicator_offset = FloatToInt(IntToFloat((g_hover_step_count - 1) << 5)
                     * IntToFloat(*(s32 *)(anim + 0x4)) / (IntToFloat(*(s32 *)(anim + 0x0)) * 60.0f));
             } else {

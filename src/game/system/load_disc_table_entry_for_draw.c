@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "structs/disc_table.h"
 /* Carried from rac3-decomp (src/boot_elf/text/398A48.c, func_00398F98): the same
    instructions with rac2's offsets. Selects entry N of the table in g_disc_table: records N
-   at +0x18 of g_hero_moby_default, calls gfx_wait_for_dma_status_bits(1), hands the entry's offset (plus the base
+   at +0x18 of g_hero_moby_default, calls VU1_syncChain(1), hands the entry's offset (plus the base
    at +0x3E24) and size to load_read_disc_with_pause for the handle in g_disc_table_handles, writes the three
    64-bit words of g_tex_draw_packets (the GS values at +0x38 of g_hero_moby_default, then two constants)
    and passes them on with tex_relocate_block. */
@@ -28,7 +29,7 @@ void load_disc_table_entry_for_draw(s32 n) {
     DiscTable *table;
     s32 handle;
     g_hero_moby_default.f18 = n;
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     table = &g_disc_table;
     handle = g_disc_table_handles[0];
     load_read_disc_with_pause(handle, table->hud_looks[n].sector + table->scene_base, table->hud_looks[n].size);

@@ -74,7 +74,7 @@ void UpdatePurchaseMenuAndPreview(void)
             hero_l00_update_frame_2();
             part_update_all();
         }
-        request_end_slot(0, 0);
+        game_mode_end(0, 0);
         hud_update_record_timers(1);
         if (!g_level_vendor_state[0].is_portable) {
             object_copy_vector_to_selected(g_level_vendor_state[0].camera_pos);

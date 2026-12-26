@@ -1,5 +1,6 @@
 /* draw_moby_glow_sprites_pal, the PAL copy of draw_moby_glow_sprites: the same C, where the pvar 0x40 limit is scaled to 50 Hz. */
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -7,18 +8,9 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "structs/world_quad.h"
 
 typedef float V4[4] __attribute__((aligned(16)));
-
-typedef struct {
-    VecQuad corner[4];
-    s32 rgba[4];
-    float uv[4][2];
-    s64 d70;
-    s64 d78;
-    s64 d80;
-    s64 d88;
-} Quad;
 
 typedef struct {
     f32 ang[6];
@@ -64,7 +56,6 @@ extern f32 g_glow_edge_value_c __attribute__((sda));
 extern VecQuad g_billboard_corner_table[];
 extern char g_camera_l00_position[];
 
-
 /* result, packed, x and y start at zero: flow deletes those stores, but gcse counts them. They take the unit to 1450
  * RTL insns and 725 hash buckets, the first size at which sp+0x54 takes a lower PRE register than sp+0x1B0 and the
  * spill slots from 0x1C0 on keep their order. The first of the two then gets $s4, as in retail. */
@@ -101,7 +92,7 @@ static __inline__ void set_edge(f32 *v, s32 i, f32 t, f32 half)
  * takes the last spill slot. It has to stay the first assignment in the function, or cprop folds it back. */
 void draw_moby_glow_sprites_pal(u8 *self)
 {
-    Quad q;
+    WorldQuad q;
     V4 m[4];
     V4 dir;
     V4 rot;
@@ -192,7 +183,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
     m[3][3] = 1.0f;
     gfx_init_quad_packet_state(&q, 0x38, 1, 0x80);
     c = alpha | g_glow_color_bits;
-    q.rgba[0] = q.rgba[1] = q.rgba[2] = q.rgba[3] = c;
+    q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = c;
     q.uv[0][0] = 0.0f;
     q.uv[0][1] = 0.0f;
     q.uv[1][0] = 0.0f;
@@ -202,7 +193,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
     q.uv[3][0] = 1.0f;
     q.uv[3][1] = 1.0f;
     for (i1 = 0; i1 < 4; i1++) {
-        transform_vector(&q.corner[i1], &g_billboard_corner_table[i1], m);
+        transform_vector(q.corners[i1], &g_billboard_corner_table[i1], m);
     }
     draw_world_quad(&q, 0, 0);
 
@@ -221,7 +212,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
     m[3][3] = 1.0f;
     for (i2 = 0; i2 < 4; i2++) {
-        transform_vector(&q.corner[i2], &g_billboard_corner_table[i2], m);
+        transform_vector(q.corners[i2], &g_billboard_corner_table[i2], m);
     }
     draw_world_quad(&q, 0, 0);
 
@@ -237,7 +228,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
     a = IntToFloat(alpha) * 0.2f;
     alpha = pack_alpha(alpha);
     b = pack_alpha(to_int(a));
-    q.rgba[0] = q.rgba[1] = q.rgba[2] = q.rgba[3] = b | 0xFFFFFF;
+    q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = b | 0xFFFFFF;
     if (math_fabs(pv->ang[1]) > 0.00001f) {
         math_build_axis_angle_quat(rot, moby->rot_rows, pv->ang[1]);
         vec_rotate_by_quaternion(m[1], moby->rot_rows[1], rot);
@@ -253,7 +244,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
     m[3][3] = 1.0f;
     for (i3 = 0; i3 < 4; i3++) {
-        transform_vector(&q.corner[i3], &g_billboard_corner_table[i3], m);
+        transform_vector(q.corners[i3], &g_billboard_corner_table[i3], m);
     }
     draw_world_quad(&q, 0, 0);
 
@@ -263,7 +254,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
             b = 0xFF;
         }
         gfx_init_quad_packet_state(&q, 0x39, 1, 0x80);
-        q.rgba[0] = q.rgba[1] = q.rgba[2] = q.rgba[3] = pack_alpha(b) | 0xFFFFFF;
+        q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = pack_alpha(b) | 0xFFFFFF;
     }
     q.uv[0][0] = 0.0f;
     q.uv[0][1] = 0.0f;
@@ -289,7 +280,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
     m[3][3] = 1.0f;
     for (i4 = 0; i4 < 4; i4++) {
-        transform_vector(&q.corner[i4], &g_billboard_corner_table[i4], m);
+        transform_vector(q.corners[i4], &g_billboard_corner_table[i4], m);
     }
     draw_world_quad(&q, 0, 0);
 
@@ -308,12 +299,12 @@ void draw_moby_glow_sprites_pal(u8 *self)
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
     m[3][3] = 1.0f;
     for (i5 = 0; i5 < 4; i5++) {
-        transform_vector(&q.corner[i5], &g_billboard_corner_table[i5], m);
+        transform_vector(q.corners[i5], &g_billboard_corner_table[i5], m);
     }
     draw_world_quad(&q, 0, 0);
 
     c = alpha | 0xFFFFFF;
-    q.rgba[0] = q.rgba[1] = q.rgba[2] = q.rgba[3] = c;
+    q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = c;
     FastVecSub(rot, g_camera_l00_position, moby->position);
     vec_scale_to_length(rot, rot, 0.25f);
     FastVecAdd(m[3], moby->position, rot);
@@ -338,7 +329,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
     m[3][3] = 1.0f;
     for (i6 = 0; i6 < 4; i6++) {
-        transform_vector(&q.corner[i6], &g_billboard_corner_table[i6], m);
+        transform_vector(q.corners[i6], &g_billboard_corner_table[i6], m);
     }
     draw_world_quad(&q, 0, 0);
 
@@ -357,14 +348,14 @@ void draw_moby_glow_sprites_pal(u8 *self)
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
     m[3][3] = 1.0f;
     for (i7 = 0; i7 < 4; i7++) {
-        transform_vector(&q.corner[i7], &g_billboard_corner_table[i7], m);
+        transform_vector(q.corners[i7], &g_billboard_corner_table[i7], m);
     }
     draw_world_quad(&q, 0, 0);
 
     t2 = pack_alpha(to_int(IntToFloat((u8)(alpha >> 24)) * 0.2f));
     gfx_init_quad_packet_state(&q, 0x38, 1, 0x80);
     c = t2 | 0xFFFFFF;
-    q.rgba[0] = q.rgba[1] = q.rgba[2] = q.rgba[3] = c;
+    q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = c;
     if (math_fabs(pv->ang[1]) > 0.00001f) {
         math_build_axis_angle_quat(v140, basis[0], pv->ang[1]);
         vec_rotate_by_quaternion(m[1], basis[1], v140);
@@ -380,7 +371,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
     m[0][3] = m[1][3] = m[2][3] = 0.0f;
     m[3][3] = 1.0f;
     for (i8 = 0; i8 < 4; i8++) {
-        transform_vector(&q.corner[i8], &g_billboard_corner_table[i8], m);
+        transform_vector(q.corners[i8], &g_billboard_corner_table[i8], m);
     }
     draw_world_quad(&q, 0, 0);
 
@@ -400,7 +391,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
             least = v140[1] <= v140[0] ? v140[1] : v140[0];
             t = least * inv;
             c = alpha | g_glow_color_rgb;
-            q.d70 = 5;
+            q.clamp = GS_CLAMP_EDGE;
             k = g_glow_range_ref / g_glow_range_max;
             q.uv[0][0] = 0.0f;
             q.uv[0][1] = one;
@@ -410,8 +401,8 @@ void draw_moby_glow_sprites_pal(u8 *self)
             q.uv[2][1] = 0.0f;
             q.uv[3][0] = one;
             q.uv[3][1] = 0.0f;
-            q.rgba[0] = q.rgba[1] = g_glow_quad_color;
-            q.rgba[2] = q.rgba[3] = c;
+            q.colors[0] = q.colors[1] = g_glow_quad_color;
+            q.colors[2] = q.colors[3] = c;
             h = 0.5f;
             set_edge(v160, 3, t, h);
             ny = span - v140[1];
@@ -434,13 +425,13 @@ void draw_moby_glow_sprites_pal(u8 *self)
                 vec_scale_to_length(v180, v180, g_glow_range_max);
                 FastVecAdd(v190, g_camera_l00_position, v170);
                 FastVecSub(v1A0, v190, moby->position);
-                FastVecAdd(q.corner, v190, v180);
-                FastVecSub(&q.corner[1], v190, v180);
+                FastVecAdd(q.corners, v190, v180);
+                FastVecSub(q.corners[1], v190, v180);
                 FastVecAdd(v190, moby->position, v150);
                 FastVecAdd(v190, v1A0, v190);
                 FastVecScale(v180, v180, k);
-                FastVecAdd(&q.corner[2], v190, v180);
-                FastVecSub(&q.corner[3], v190, v180);
+                FastVecAdd(q.corners[2], v190, v180);
+                FastVecSub(q.corners[3], v190, v180);
                 draw_world_quad(&q, 0, 0);
                 if (i9 < 3) {
                     math_apply_axis_rotation_to_quat(v150, v150, dir, 1.5707965f);
@@ -454,7 +445,7 @@ void draw_moby_glow_sprites_pal(u8 *self)
         k = IntToFloat(pv->t34) * pv->k3C;
         gfx_init_quad_packet_state(&q, 0xB, 4, 0x80);
         c = pack_alpha(to_int(k * 255.0f)) | 0x808080;
-        q.rgba[0] = q.rgba[1] = q.rgba[2] = q.rgba[3] = c;
+        q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = c;
         q.uv[0][0] = 0.0f;
         q.uv[0][1] = 0.0f;
         q.uv[1][0] = 0.0f;
@@ -471,11 +462,11 @@ void draw_moby_glow_sprites_pal(u8 *self)
         FastVecCross(v180, v170, v140);
         vec_scale_to_length(v180, v180, g_glow_flare_length);
         FastVecAdd(v190, v160, v180);
-        FastVecAdd(q.corner, v190, v170);
-        FastVecSub(&q.corner[1], v190, v170);
+        FastVecAdd(q.corners, v190, v170);
+        FastVecSub(q.corners[1], v190, v170);
         FastVecSub(v190, v160, v180);
-        FastVecAdd(&q.corner[2], v190, v170);
-        FastVecSub(&q.corner[3], v190, v170);
+        FastVecAdd(q.corners[2], v190, v170);
+        FastVecSub(q.corners[3], v190, v170);
         draw_world_quad(&q, 0, 0);
     }
 
@@ -487,9 +478,9 @@ void draw_moby_glow_sprites_pal(u8 *self)
         vec_scale_to_length(v140, v140, 0.3f);
         FastVecAdd(v150, g_camera_l00_position, v140);
         gfx_init_quad_packet_state(&q, g_glow_texture_front, 1, 0x80);
-        q.d88 = (0x8000LL << 24) | 0x4A;
+        q.alpha = (0x8000LL << 24) | 0x4A;
         c = pack_alpha(to_int(k * 255.0f)) | 0x808080;
-        q.rgba[0] = q.rgba[1] = q.rgba[2] = q.rgba[3] = c;
+        q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = c;
         q.uv[0][0] = 0.0f;
         q.uv[0][1] = 0.0f;
         q.uv[1][0] = 0.0f;
@@ -504,24 +495,24 @@ void draw_moby_glow_sprites_pal(u8 *self)
         FastVecCross(v180, v170, v140);
         vec_scale_to_length(v180, v180, sz);
         FastVecAdd(v190, v150, v180);
-        FastVecAdd(q.corner, v190, v170);
-        FastVecSub(&q.corner[1], v190, v170);
+        FastVecAdd(q.corners, v190, v170);
+        FastVecSub(q.corners[1], v190, v170);
         FastVecSub(v190, v150, v180);
-        FastVecAdd(&q.corner[2], v190, v170);
-        FastVecSub(&q.corner[3], v190, v170);
-        VU1_addGSregister(0x47, 0x31001);
+        FastVecAdd(q.corners[2], v190, v170);
+        FastVecSub(q.corners[3], v190, v170);
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_ALWAYS);
         draw_world_quad(&q, 0, 0);
-        VU1_addGSregister(0x47, 0x33001);
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_ALWAYS);
         qzero_nc(v1A0);
         for (i10 = 0; i10 < 4; i10++) {
-            FastVecAdd(v1A0, v1A0, &q.corner[i10]);
+            FastVecAdd(v1A0, v1A0, q.corners[i10]);
         }
         FastVecScale(v1A0, v1A0, 0.25f);
         for (i11 = 0; i11 < 4; i11++) {
-            FastVecSub(v1B0, &q.corner[i11], v1A0);
+            FastVecSub(v1B0, q.corners[i11], v1A0);
             FastVecScale(v1B0, v1B0, 0.8f);
             FastVecAdd(v1B0, v1A0, v1B0);
-            gfx_world_to_screen_unit(&q.corner[i11], q.uv[i11], &q.uv[i11][1]);
+            gfx_world_to_screen_unit(q.corners[i11], q.uv[i11], &q.uv[i11][1]);
             if (q.uv[i11][0] > 0.9f) {
                 q.uv[i11][0] = 0.9f;
             } else if (q.uv[i11][0] < 0.0f) {
@@ -533,10 +524,10 @@ void draw_moby_glow_sprites_pal(u8 *self)
                 q.uv[i11][1] = 0.0f;
             }
         }
-        q.d78 = GetEffectTextureDescriptor(-7);
-        q.d80 = (0xFF90LL << 32) | 0x260;
-        q.d88 = (0x8000LL << 24) | 0x54;
-        q.d70 = 0;
+        q.tex0 = GetEffectTextureDescriptor(-7);
+        q.tex1 = (0xFF90LL << 32) | 0x260;
+        q.alpha = (0x8000LL << 24) | 0x54;
+        q.clamp = GS_CLAMP_REPEAT;
         draw_world_quad(&q, 0, 0);
     }
 }

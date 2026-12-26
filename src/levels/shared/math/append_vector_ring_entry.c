@@ -4,7 +4,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/render.h"
-
+#include "structs/moby.h"
 
 extern char *g_lava_gun_ring_entries __attribute__((sda));
 
@@ -30,15 +30,10 @@ typedef struct {
     int last;                     /* 0x48 */
 } RingState;
 
-typedef struct {
-    char pad0[0x68];
-    RingState *state;             /* 0x68 */
-} RingOwner;
-
 /* Append two vectors to the 35-entry ring and replace the entry's effect handle. */
-void AppendVectorRingEntry(RingOwner *self, VecQuad *first, VecQuad *second, int value)
+void AppendVectorRingEntry(Moby *self, VecQuad *first, VecQuad *second, int value)
 {
-    RingState *state = self->state;
+    RingState *state = self->pvars;
     RingEntry *slot = (RingEntry *)(state->head * 0x40 + g_lava_gun_ring_entries);
 
     qcopy(&slot->first, first);
@@ -57,7 +52,6 @@ void AppendVectorRingEntry(RingOwner *self, VecQuad *first, VecQuad *second, int
         state->count += 1;
     }
 }
-
 
 /* The slot seen from the start of part PART's 0x90-byte stride: its matrix sits at +0x60. */
 typedef struct {

@@ -10,7 +10,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
-typedef union { u8 b[0x200]; u32 u[0x80]; } Pad;
 typedef struct {
     Vec4 start, end;
     void *target;

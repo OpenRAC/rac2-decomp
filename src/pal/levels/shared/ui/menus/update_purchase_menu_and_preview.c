@@ -79,7 +79,7 @@ void update_purchase_menu_and_preview_pal(void)
             hero_l00_update_frame_2_pal();
             part_update_all();
         }
-        request_end_slot(0, 0);
+        game_mode_end(0, 0);
         hud_update_record_timers_pal(1);
         if (!g_level_vendor_state[0].is_portable) {
             object_copy_vector_to_selected(g_level_vendor_state[0].camera_pos);

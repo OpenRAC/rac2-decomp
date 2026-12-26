@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/particle.h"
 #include "pvars/glider.h"
 #include "pvars/thrown_object.h"
@@ -14,9 +15,10 @@
 #include "game/render.h"
 #include "game/save.h"
 #include "game/ui.h"
-#include "globals/init_context.h"
+#include "structs/level_floors.h"
 #include "globals/screen_width.h"
 #include "structs/collision.h"
+#include "structs/moby.h"
 
 extern struct Particle *part_l01_spawn_glow(void *position, int start_color, int end_color, float start_size,
     float end_size, int life);
@@ -25,9 +27,8 @@ extern struct Particle *part_spawn_trail(void *position, void *start_velocity, v
 
 extern CollisionHit g_collision_l08_result;
 
-typedef struct { u8 pad_0[0x20]; u8 flags; } FlareMoby;
 typedef struct {
-    FlareMoby *moby; s32 state; f32 intensity; s32 pad_c;
+    Moby *moby; s32 state; f32 intensity; s32 pad_c;
     s16 alpha[16]; s16 tex[16]; s32 color[16]; f32 dist[16]; f32 scale[16];
 } LensFlare;
 extern LensFlare g_lens_flare_2;
@@ -37,25 +38,6 @@ extern ScreenWidth g_screen_width __attribute__((sda));
 
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern int coll_cast_object_line(void *, void *, void *, int, float, float, int, int, int);
-
-/* the level's object-handle table entry: 0x100 bytes, indexed by the handle */
-typedef struct {
-    u8 pad00[0x20];
-    u8 f20;
-    u8 f21;
-    u8 pad22[0x24 - 0x22];
-    void *f24;
-    u8 pad28[0x2C - 0x28];
-    f32 f2C;
-    u8 pad30[0x68 - 0x30];
-    void *f68;
-    u8 pad6C[0x95 - 0x6C];
-    u8 f95;
-    u16 f96;
-    u8 pad98[0xBC - 0x98];
-    u8 fBC;
-    u8 padBD[0x100 - 0xBD];
-} Ent;
 
 /* what an entry points at; only the queue flag and its sound handle are named here */
 typedef struct {
@@ -107,12 +89,6 @@ typedef struct {
 } CrawlerData;
 
 /* the 16-byte block at Ent+0x10 the driver works on */
-typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-} Quad;
 
 /* a sub-object hung off Ent::f24 */
 typedef struct {
@@ -120,20 +96,20 @@ typedef struct {
     f32 f24;
 } Sub24;
 
-extern void sandfly_pick_flight_target(Ent *);
+extern void sandfly_pick_flight_target(Moby *);
 extern f32 g_ground_height_result;
 
-extern void vehicle_compute_height_limits(Ent *);
-extern void sandfly_release_sounds(Ent *);
+extern void vehicle_compute_height_limits(Moby *);
+extern void sandfly_release_sounds(Moby *);
 
 /* the entry's sound handle and both of the moby's own handles are released */
 /* Stops the sounds this creature is playing and marks it as finished. */
-void crawler_release_sounds(Ent *moby)
+void crawler_release_sounds(Moby *moby)
 {
-    CrawlerData *vars = moby->f68;
+    CrawlerData *vars = moby->pvars;
     s32 done, second_handle;
 
-    if (moby->f21 != 0xFF) moby_set_byte_on_group(moby->f21, 1);
+    if (moby->group != 0xFF) moby_set_byte_on_group(moby->group, 1);
     if (vars->f484 != -1) moby_set_byte_on_group(vars->f484, 1);
     second_handle = vars->f488;
     done = 1;
@@ -143,13 +119,13 @@ void crawler_release_sounds(Ent *moby)
         moby_set_byte_on_group(vars->f484, 1);
         done = 1;
     }
-    moby->fBC = done;
+    moby->command = done;
 }
 
 /* Walks the Spitting Dune Crawler toward its goal at the given speed and turn rate, switches its wobble now and then, and sets its animation speed from how fast it moves. */
-int crawler_move_toward_goal(u8 *object, float accel, float unused1, float damping,
+int crawler_move_toward_goal(Moby *object, float accel, float unused1, float damping,
                      float speed, float unused4, float turn, float friction) {
-    u8 *state = *(u8 **)(object + 0x68);
+    u8 *state = object->pvars;
     int result;
     float amount;
 
@@ -164,8 +140,8 @@ int crawler_move_toward_goal(u8 *object, float accel, float unused1, float dampi
         *(int *)(state + 0x474) = math_random_float_range(30.0f, 90.0f);
     }
     if (*(int *)(state + 0x48C) != 0 ||
-        (object[0x20] == 8 && object[0x95] != 0) ||
-        vec_distance_xy(object + 0x10, state + 0x3F0) < 5.0f)
+        (object->state == 8 && object->behavior != 0) ||
+        vec_distance_xy(object->position, state + 0x3F0) < 5.0f)
         *(float *)(state + 0x470) = 0;
     result = moby_turn_toward_target_and_step(object, state + 0x3F0, *(float *)(state + 0x470));
     amount = FastVecLength(state + 0x1C0);
@@ -174,95 +150,95 @@ int crawler_move_toward_goal(u8 *object, float accel, float unused1, float dampi
         fast_dec_word_timer(state + 0x448);
         amount = math_fabs(*(float *)(state + 0x1D4)) + 0.010000000707805157f;
     }
-    *(float *)(object + 0x48) = amount * 29.999998092651367f;
-    if (*(float *)(object + 0x48) > 1.5f)
-        *(float *)(object + 0x48) = 1.5f;
-    else if (*(float *)(object + 0x48) < 0.0f)
-        *(float *)(object + 0x48) = 0;
+    object->anim_speed = amount * 29.999998092651367f;
+    if (object->anim_speed > 1.5f)
+        object->anim_speed = 1.5f;
+    else if (object->anim_speed < 0.0f)
+        object->anim_speed = 0;
     return result;
 }
 
 /* the countdown runs while the entry is flagged, then the timer field saturates */
 /* Counts down the crawler's timers and ages it by one frame. */
-void crawler_tick_timers(Ent *moby)
+void crawler_tick_timers(Moby *moby)
 {
-    CrawlerData *vars = moby->f68;
+    CrawlerData *vars = moby->pvars;
     u16 age;
 
-    if (moby->fBC != 0) {
-        moby->fBC = 0;
+    if (moby->command != 0) {
+        moby->command = 0;
         if (vars->f448 < 200) {
             vars->f448 = math_random_int_range(300, 360);
             vars->f40E = 12;
         }
     }
-    age = moby->f96;
+    age = moby->state_time;
     if (vars->f254 == 2) {
         if (fast_dec_word_timer(&vars->f448)) vars->f40E = 3;
     }
-    age = moby->f96;
-    if (age <= 0xFFFDu) moby->f96 = age + 1;
-    if (moby->f20 == 8) {
-        if (moby->f95 == 0) fast_dec_word_timer(&vars->f48C);
+    age = moby->state_time;
+    if (age <= 0xFFFDu) moby->state_time = age + 1;
+    if (moby->state == 8) {
+        if (moby->behavior == 0) fast_dec_word_timer(&vars->f48C);
     }
     fast_dec_word_timer(&vars->f440);
     fast_dec_word_timer(&vars->f44C);
 }
 
-extern InitContext g_init_context;
+extern LevelFloors g_level_l08_floors;
 extern char g_collision_aim_vector[];
 extern void moby_store_ground_height(void *);
 /* EE ABI interleaving of (f32 *, f32 *, s32, f32, f32, f32, f32): each bank keeps its order. */
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 
 /* Handles hits on the Spitting Dune Crawler and turns its body and three joints to face the hero. */
-void crawler_update_hits_aim(u8 *object)
+void crawler_update_hits_aim(Moby *object)
 {
     float point[4], angles[4], matrix[16], inverse[16], other[16];
-    char *state = *(char **)(object + 0x68);
+    char *state = object->pvars;
     float yaw, pitch, target;
     float pointX, pointY;
     float *pitchAngle, *rollAngle;
     int hit;
 
-    if (g_init_context.mode) {
-        if (*(float *)(object + 0x18) < g_init_context.height && g_init_context.state == 1) return;
-        if (g_init_context.height < *(float *)(object + 0x18) && g_init_context.state == 0) return;
-        if (g_init_context.mode == 2) {
-            if (g_init_context.second_height < *(float *)(object + 0x18) && g_init_context.state == 1) return;
-            if (*(float *)(object + 0x18) < g_init_context.second_height && g_init_context.state == 2) return;
+    if (g_level_l08_floors.cuts) {
+        if (object->position[2] < g_level_l08_floors.height && g_level_l08_floors.floor == 1) return;
+        if (g_level_l08_floors.height < object->position[2] && g_level_l08_floors.floor == 0) return;
+        if (g_level_l08_floors.cuts == 2) {
+            if (g_level_l08_floors.second_height < object->position[2] && g_level_l08_floors.floor == 1) return;
+            if (object->position[2] < g_level_l08_floors.second_height && g_level_l08_floors.floor == 2) return;
         }
     }
-    if (object[0x31] && fast_vec_dist(object + 0x10, g_hero_position_vec) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_hero_position_vec) < 24.0f) {
         moby_update_ground_check(object);
-        object[0x6F] = 22;
+        object->shadow_range = 22;
     }
     moby_store_ground_height(object);
-    if (*(float *)(object + 0x18) < *(float *)(state + 0x434) + 0.12f) {
+    if (object->position[2] < *(float *)(state + 0x434) + 0.12f) {
         if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 11) {
             *(int *)(state + 0x20) = 0;
-            object[0x20] = 11;
+            object->state = 11;
             return;
         }
     }
-    *(float *)(object + 0x2C) +=
-        (*(float *)(*(char **)(object + 0x24) + 0x24) * 1.7f - *(float *)(object + 0x2C)) * 0.05f;
-    hit = moby_apply_damage_to_object((Ent *)object, state + 0x50, 0);
+    object->scale +=
+        (object->pclass->scale * 1.7f - object->scale) * 0.05f;
+    hit = moby_apply_damage_to_object((Moby *)object, state + 0x50, 0);
     if (hit) {
         if (hit == 5) *(int *)(state + 0xE0) = 0;
         *(int *)(state + 0x48C) = 240;
-        crawler_release_sounds((Ent *)object);
+        crawler_release_sounds((Moby *)object);
     }
-    if (object[0x20] < 9 && object[0x20] != 4) {
-        pitchAngle = (float *)(object + 0xF4);
-        rollAngle = (float *)(object + 0xF0);
+    if (object->state < 9 && object->state != 4) {
+        pitchAngle = (float *)((char *)object + 0xF4);
+        rollAngle = (float *)(object->rot);
         *(VecQuad *)angles = 0;
-        angles[2] = *(float *)(object + 0xF8);
+        angles[2] = object->rot[2];
         *(VecQuad *)point = *(VecQuad *)angles;
         euler_to_matrix(matrix, point);
         matrix_from_basis_rows(inverse, matrix);
-        matrix_from_basis_rows(other, object + 0xC0);
-        coll_probe_ground_height_below(object + 0x10, 0, 0.5f);
+        matrix_from_basis_rows(other, object->rot_rows[0]);
+        coll_probe_ground_height_below(object->position, 0, 0.5f);
         vec_scale_to_length(angles, g_collision_aim_vector, 1.0f);
         matrix_mul_vec3(angles, angles, inverse);
         target = fast_arc_tan(angles[2], angles[0]);
@@ -270,7 +246,7 @@ void crawler_update_hits_aim(u8 *object)
         target = -fast_arc_tan(angles[2], angles[1]);
         math_approach_target_with_direction_mode(rollAngle, target, state + 0x464, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491364f, 0);
     }
-    if (object[0x20] == 8 && !object[0x95]) {
+    if (object->state == 8 && !object->behavior) {
         moby_transform_joint_to_world(object, 1, point);
         if (*(int *)(state + 0x250) == (int)g_hero.moby) {
             qcopy(state + 0x210, g_hero.motion.pos);
@@ -280,8 +256,8 @@ void crawler_update_hits_aim(u8 *object)
         pointX = point[0];
         yaw = fast_arc_tan(*(float *)(state + 0x230) - pointX, *(float *)(state + 0x234) - pointY);
         pitch = fast_arc_tan(vec_distance_xy(point, state + 0x230), *(float *)(state + 0x238) - point[2]);
-        yaw = fast_subtract_rotations(yaw, *(float *)(object + 0xF8)) * 0.5f;
-        pitch = fast_subtract_rotations(-pitch, *(float *)(object + 0xF4)) * 0.3333333432674408f;
+        yaw = fast_subtract_rotations(yaw, object->rot[2]) * 0.5f;
+        pitch = fast_subtract_rotations(-pitch, object->rot[1]) * 0.3333333432674408f;
         {
             int i;
             for (i = 0; i < 3; i++) {
@@ -305,15 +281,15 @@ void crawler_update_hits_aim(u8 *object)
 }
 
 /* Makes the Spitting Dune Crawler's spit attack: a flash in front of it and two sprays of particles. */
-void crawler_spawn_spit_effect(char *object)
+void crawler_spawn_spit_effect(Moby *object)
 {
     float origin[4], end[4], start[4], step[4], matrix[12], point[4];
     float velocity[4], accel[4], position[4];
-    char *state = *(char **)(object + 0x68), *particle;
+    char *state = object->pvars, *particle;
     float heading, angle;
     int fade_in, hold, fade_out;
     coll_test_hit_at_bone(object, 1, 0.5f, (float)*(u8 *)(state+0x34), 1, 1.0f, 0, 1, 0);
-    copy_matrix_rotation(matrix,object+0xC0);
+    copy_matrix_rotation(matrix,object->rot_rows[0]);
     moby_transform_joint_to_world(object,1,point);
     qcopy_nc(origin,point);
     matrix[2]=0;
@@ -338,7 +314,7 @@ void crawler_spawn_spit_effect(char *object)
     FastVecAdd(end,end,step);
     end[2]+=math_random_float_range(-0.2f,0.2f);
     coll_cast_object_line(object, start, end, 1, (float)*(u8 *)(state+0x34), 1.0f, 0, 1, 0);
-    heading=*(float *)(object+0xF8);
+    heading=object->rot[2];
     velocity[3]=0.6f; accel[3]=1.5f;
     { int i; for(i=1;i>=0;i--) {
         qcopy_nc(position,origin);
@@ -394,15 +370,15 @@ extern u32 g_far_target_flag;
    through the screen centre, faded by distance and by how far off-centre it is
    (RAC1 draw_lens_flare). The base size is read through a pointer: retail
    rematerializes its address inside the loop. */
-void gfx_l08_draw_lens_flare(u8 *object) {
-    u8 *vars = *(u8 **)(object + 0x68);
+void gfx_l08_draw_lens_flare(Moby *object) {
+    u8 *vars = object->pvars;
     f32 screen_position[4], screen_center[4], to_center[4], off[4], at[4];
     f32 dist, fade, fx, fy, half;
     int i, size, rgba, x, y;
     long long tex;
     int *base_size;
 
-    if (g_lens_flare_2.state != 1 || (g_lens_flare_2.moby->flags & 0x80)) {
+    if (g_lens_flare_2.state != 1 || (g_lens_flare_2.moby->state & 0x80)) {
         g_lens_flare_2.state = 0;
         return;
     }
@@ -441,7 +417,7 @@ void gfx_l08_draw_lens_flare(u8 *object) {
         fade *= fx * fy * g_lens_flare_2.intensity;
         rgba = (FloatToInt(fade * g_lens_flare_2.alpha[i]) << 24) | (g_lens_flare_2.color[i] & 0xFFFFFF);
         size = FloatToInt(*base_size * g_lens_flare_2.scale[i]);
-        VU1_addGSregister(0x42, 0x8000000048LL);
+        VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
         half = size >> 1;
         x = FloatToInt(at[0] - half);
         y = FloatToInt(at[1] - half);
@@ -458,43 +434,43 @@ extern u8 *g_collision_box_table[] __attribute__((sda));
 extern void part_spawn_sparkles_and_glow_rings(u8 *);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself. */
-void glider_update(u8 *self) {
-    GliderVars *vars = *(u8 **)(self + 0x68);
+void glider_update(Moby *self) {
+    GliderVars *vars = self->pvars;
     u8 *entry;
 
-    switch (self[0x20]) {
+    switch (self->state) {
     case 0:
         if (g_inventory_have_flags[13] != 0) {
             DeleteMoby(self);
             break;
         }
-        *(float *)(self + 0x18) = *(float *)(self + 0x18) + 0.75f;
-        *(float *)(self + 0x2C) = *(float *)(*(u8 **)(self + 0x24) + 0x24) * 1.5f;
+        self->position[2] = self->position[2] + 0.75f;
+        self->scale = self->pclass->scale * 1.5f;
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        *(float *)(self + 0xF8) = FastAddRotations(*(float *)(self + 0xF8), 0.07853982597589493f);
+        self->rot[2] = FastAddRotations(self->rot[2], 0.07853982597589493f);
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
             if (req_push_queue(g_request_l08_queue, 0x5B) != 0) {
                 req_launch_queued(g_request_l08_queue);
-                self[0x20] = 2;
+                self->state = 2;
             }
         }
-        if (self[0x31] != 0)
+        if (self->in_view != 0)
             part_spawn_sparkles_and_glow_rings(self);
         break;
     case 2:
         g_glider_flag_table[10] = 1;
         if (g_cutscene_l08_active_flag[0] == 2) {
-            self[0x31] = 0;
-            *(u16 *)(self + 0x34) |= 1;
+            self->in_view = 0;
+            self->flags |= 1;
         }
         if (game_is_either_mode_two() != 0)
             break;
         g_glider_flag_table[10] = 0;
-        self[0x31] = 1;
+        self->in_view = 1;
         entry = g_collision_box_table[0];
-        *(u16 *)(self + 0x34) &= 0xFFFE;
+        self->flags &= 0xFFFE;
         entry += vars->cuboid * 0x80;
         hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
         help_unlock_entry(0x15);
@@ -506,15 +482,15 @@ void glider_update(u8 *self) {
 }
 
 /* Moves a thrown object by its speed, bounces it off walls, carries its mount along, and removes it when it stops or leaves the level. */
-void thrown_l08_object_update(char *object)
+void thrown_l08_object_update(Moby *object)
 {
     float position[4];
-    ThrownObjectVars *state = *(char **)(object + 0x68);
+    ThrownObjectVars *state = object->pvars;
     char *mount;
     int hit;
 
-    FastVecAdd(position, object + 0x10, state);
-    hit = CollLine(object + 0x10, position, 0, (void *)state->owner, 0);
+    FastVecAdd(position, object->position, state);
+    hit = CollLine(object->position, position, 0, (void *)state->owner, 0);
     if (!hit) {
         position[2] += 0.3f;
         hit = coll_test_point(position, 0, (void *)state->owner, 0.3f);
@@ -524,8 +500,8 @@ void thrown_l08_object_update(char *object)
         g_collision_l08_result.pushed.f[2] += 0.3f;
     }
     if (hit) {
-        qcopy(object + 0x10, g_collision_l08_result.pushed.f);
-        *(float *)(object + 0x18) -= 0.3f;
+        qcopy(object->position, g_collision_l08_result.pushed.f);
+        object->position[2] -= 0.3f;
         reflect_vector(state, state, g_collision_l08_result.normal.f);
         FastVecScale(state, state, 0.75f);
         if (FastVecLength(state) < 0.01f) {
@@ -533,21 +509,21 @@ void thrown_l08_object_update(char *object)
             return;
         }
     } else {
-        qcopy_nc(object + 0x10, position);
+        qcopy_nc(object->position, position);
     }
     state->velocity[2] -= state->gravity;
-    *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4), state->spin);
+    object->rot[1] = FastAddRotations(object->rot[1], state->spin);
     mount = state->mount;
     if (!mount || *(short *)(mount + 0xAA) != 0x326 /* moby class 806 */ ||
         (unsigned char)mount[0x20] == 0xFE || (unsigned char)mount[0x20] == 0xFD ||
-        *(float *)(object + 0x10) < 2 || *(float *)(object + 0x10) > 1021 ||
-        *(float *)(object + 0x14) < 2 || *(float *)(object + 0x14) > 1021 ||
-        *(float *)(object + 0x18) < 2 || *(float *)(object + 0x18) > 1021) {
+        object->position[0] < 2 || object->position[0] > 1021 ||
+        object->position[1] < 2 || object->position[1] > 1021 ||
+        object->position[2] < 2 || object->position[2] > 1021) {
         DeleteMoby(object);
         return;
     }
-    qcopy_nc(mount + 0x10, object + 0x10);
-    qcopy_nc(mount + 0xF0, object + 0xF0);
+    qcopy_nc(mount + 0x10, object->position);
+    qcopy_nc(mount + 0xF0, object->rot);
 }
 
 /* Sprays a ring of dust puffs around a point, flying outward and upward. */
@@ -591,9 +567,9 @@ void part_spawn_dust_burst(char *moby, void *position, int count,
 
 /* five rounds: each picks a direction, two spreads and a life time */
 /* Drops five small sparkles around the creature that float up from the ground. */
-void part_spawn_ground_sparkles(Ent *moby)
+void part_spawn_ground_sparkles(Moby *moby)
 {
-    CrawlerData *vars = moby->f68;
+    CrawlerData *vars = moby->pvars;
     f32 position[4];
     f32 angle, radius, first, second;
     int life, i;
@@ -615,12 +591,12 @@ void part_spawn_ground_sparkles(Ent *moby)
 
 /* the entry's own two handles and its sound handle are released */
 /* Stops the sounds this creature is playing and marks it as finished. */
-void sandfly_release_sounds(Ent *moby)
+void sandfly_release_sounds(Moby *moby)
 {
-    CrawlerData *vars = moby->f68;
+    CrawlerData *vars = moby->pvars;
     s32 done, second_handle;
 
-    if (moby->f21 != 0xFF) moby_set_byte_on_group(moby->f21, 1);
+    if (moby->group != 0xFF) moby_set_byte_on_group(moby->group, 1);
     if (vars->f1D8 != -1) moby_set_byte_on_group(vars->f1D8, 1);
     second_handle = vars->f1DC;
     done = 1;
@@ -630,14 +606,14 @@ void sandfly_release_sounds(Ent *moby)
         moby_set_byte_on_group(vars->f1D8, 1);
         done = 1;
     }
-    moby->fBC = done;
+    moby->command = done;
 }
 
 /* the queued sound of the entry is released and the flag cleared */
 /* Stops the creature's queued sound and clears its flag. */
-void snd_stop_queued(Ent *moby)
+void snd_stop_queued(Moby *moby)
 {
-    CrawlerData *vars = moby->f68;
+    CrawlerData *vars = moby->pvars;
 
     if (vars->f18C != 0) {
         fast_dec_word_timer(vars->f1CC);
@@ -650,8 +626,8 @@ extern char *g_path_segment_list;
 extern char *g_moby_array[] __attribute__((sda));
 
 /* Picks the next point the sandfly flies to: near a friend or the hero, or at random, pushed away from walls. */
-void sandfly_pick_flight_target(Ent *object) {
-    char *state = object->f68;
+void sandfly_pick_flight_target(Moby *object) {
+    char *state = object->pvars;
 
     if (!coll_test_point_against_shapes(state + 0x160, *(int *)(state + 0x1A8), -1, -1, -1)) {
         if ((rand() & 1) || *(int *)(state + 0x144) == 2 || *(short *)(state + 0x1BC)) {
@@ -700,10 +676,10 @@ void sandfly_pick_flight_target(Ent *object) {
 
 /* the swing angle is folded into the moby's frame and the subobject is ticked */
 /* Picks a random spot around the sandfly (kept away from the hero), then picks its final flight point. */
-void sandfly_pick_random_target(Ent *moby)
+void sandfly_pick_random_target(Moby *moby)
 {
-    CrawlerData *vars = moby->f68;
-    Quad local;
+    CrawlerData *vars = moby->pvars;
+    Vec4f local;
     f32 min_angle = -3.1415927f;
     f32 max_angle = 3.1415927f;
     f32 angle;
@@ -726,18 +702,18 @@ void sandfly_pick_random_target(Ent *moby)
 
 /* the driver is primed, the entry follows its mount and then its own update runs */
 /* Checks the sandfly for hits: when it is hurt a timer starts or it begins to die, and its sounds are stopped. */
-void sandfly_check_hit(Ent *moby)
+void sandfly_check_hit(Moby *moby)
 {
-    CrawlerData *vars = moby->f68;
+    CrawlerData *vars = moby->pvars;
     Sub24 *sub;
     f32 half_size;
     s32 hit_result;
 
     joint_turn_set_cheat_scale(moby, vars->f1E0, 2, 1, 2.5f);
     vehicle_compute_height_limits(moby);
-    sub = moby->f24;
+    sub = moby->pclass;
     half_size = sub->f24 * 0.5f;
-    moby->f2C = half_size;
+    moby->scale = half_size;
     hit_result = moby_apply_damage_to_object(moby, vars->f50, 0);
     if (hit_result != 0) {
         if (vars->f20 <= 0.0f) {

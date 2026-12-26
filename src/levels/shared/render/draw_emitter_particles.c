@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -33,7 +34,7 @@ typedef struct DrawEmitterParticlesVars {
  * g_particle_quad_indices box for particles flagged in g_particle_sprite_flags, a fading sprite
  * otherwise. Last it draws the emitter's own six-face box. Its $gp tables need -G8,
  * so it has a unit of its own instead of its place in hero_start_turn_sway_anim.c. */
-typedef struct { float x,y,z,w; } RPoint __attribute__((aligned(16)));
+
 extern char *g_linked_record_table;
 extern char g_camera_l04_position[];
 extern Vec4 g_particle_positions[];
@@ -50,14 +51,14 @@ extern u8 g_particle_color_weights[] SDATA(D_L04_001AF380);
 extern float g_particle_l04_uv_u_table[] SDATA(D_L04_001AF388);
 extern float g_particle_l04_uv_v_table[] MACRO_ADDR;
 extern u8 g_particle_color_mask_table[] SDATA(D_L04_001AF3A8);
-extern RPoint g_particle_vertex_offsets_a[],g_particle_vertex_offsets_b[];
+extern Vec4A g_particle_vertex_offsets_a[],g_particle_vertex_offsets_b[];
 extern int g_particle_quad_indices[][4];
 extern float g_particle_l04_uv_v_table_2[],g_particle_l04_uv_u_table_2[],g_particle_uv_scroll_table[];
 extern float ref_L04_003C4050_00;
 extern void part_init_from_ranges(void *,int);
 
 /* Transforms a vertex in place by the given matrix. */
-static inline void TransformVertex(RPoint *vertex, Vec4 *matrix)
+static inline void TransformVertex(Vec4A *vertex, Vec4 *matrix)
 {
     transform_vector(vertex, vertex, matrix);
 }
@@ -66,7 +67,7 @@ static inline void TransformVertex(RPoint *vertex, Vec4 *matrix)
 void DrawEmitterParticles(Moby *moby) {
     Vec4 position,up,basis[4],mirrored_basis[4];
     struct {
-        RPoint vertices[4];
+        Vec4A vertices[4];
         u32 colors[4]; struct { float u,v; } uv[4]; u64 giftag[4];
     } packet;
     DrawEmitterParticlesVars *pvars=moby->pvars;
@@ -75,7 +76,7 @@ void DrawEmitterParticles(Moby *moby) {
     u32 rgb=(pvars->rgb<<16)|(pvars->unk_5E<<8)|pvars->unk_5D;
     int end=pvars->unk_00+pvars->unk_02+pvars->unk_40;
     int i,j,k,corner,opacity;
-    RPoint *vertex;
+    Vec4A *vertex;
     float scale_y,scale_z,uv_scroll;
     qcopy(&position,moby->position);
     up.q=0;
@@ -97,7 +98,7 @@ void DrawEmitterParticles(Moby *moby) {
     packet.giftag[1]=GetEffectTextureDescriptor(pvars->unk_54+0x3F);
     packet.giftag[2]=0xFF9000000260ULL; packet.giftag[3]=0x8000000048ULL;
     packet.giftag[0]=0;
-    VU1_addGSregister(0x4A,0); VU1_addGSregister(0x47,0x51001);
+    VU1_addGSregister(GS_REG_FBA, 0); VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     for(i=pvars->unk_00;i<end;i++) {
         Vec4 *transform,*chosen;
         uv_scroll=g_particle_uv_offsets[i]-g_particle_life_rates[i];

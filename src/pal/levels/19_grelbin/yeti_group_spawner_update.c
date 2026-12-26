@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
-#include "globals/trigger_active_table.h"
+
+extern CheckpointState g_level_l19_checkpoint;
 
 #include "pvars/yeti_group_spawner.h"
 #include "structs/moby.h"
@@ -13,7 +15,6 @@ extern u8 *g_moby_l19_array[] __attribute__((sda));
 extern s32 g_max_l19_group_index[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
-extern TriggerActiveTable g_trigger_active_table;
 extern s32 g_active_yeti_count __attribute__((sda));
 extern s32 g_max_active_yetis __attribute__((sda));
 extern s32 weapon_select_aim_target(u8 *, s32, f32, f32, s32, s32);
@@ -36,7 +37,7 @@ void yeti_group_spawner_update_pal(Moby *moby)
     state = moby->pvars;
     if (GROUP(0x120) == -1 ||
         (moby->mission != 0xFF &&
-         (g_trigger_active_table.entries[(s16)(u16)moby->uid] != 0 ||
+         (g_level_l19_checkpoint.mobys.gone[(s16)(u16)moby->uid] != 0 ||
           ((nibble = *(u8 *)(g_moby_nibble_table + (((s16) (u16)moby->uid >> 1) + (g_current_map_index << 10)))),
            ((u16)moby->uid & 1) ? ((nibble >> 4) & 7) != 0 : (nibble & 7) != 0)))) {
         DeleteMoby(moby);

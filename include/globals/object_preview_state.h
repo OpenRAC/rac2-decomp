@@ -2,7 +2,7 @@
 #define GLOBALS_OBJECT_PREVIEW_STATE_H
 #include "common.h"
 
-/* The record of g_object_preview_state: preview state struct (was gObjectPreviewState). */
+/* The record of g_object_preview_state: preview state struct. */
 typedef struct ObjectPreviewState {
     /* 0x000 */ s16 state;
     /* 0x002 */ s16 frames;

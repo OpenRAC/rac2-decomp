@@ -2,7 +2,7 @@
 #define GLOBALS_SCREEN_WIDTH_H
 #include "common.h"
 
-/* The record of g_screen_width: clamp bound x (was gScreenWidth). */
+/* The record of g_screen_width: clamp bound x. */
 typedef struct ScreenWidth {
     /* 0x000 */ s32 width;
     /* 0x004 */ s32 height;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/damosel_lava_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -34,7 +35,7 @@ extern u8 *g_lava_gun_entries __attribute__((sda));
 extern u8 *g_lava_gun_slot_body __attribute__((sda));
 extern u8 *g_lava_gun_buffer_b __attribute__((sda));
 extern u8 *g_nearby_hit_targets[];
-extern int g_hero_l18_busy_flag, g_game_l18_mode_state;
+extern int g_hero_l18_busy_flag, g_game_l18_mode;
 extern int coll_process_hit(void *, float, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void lava_gun_draw_shot(char *);
@@ -169,5 +170,5 @@ void lava_l18_gun_update(Moby *obj)
         state->ring_head = 0; state->ring_frames = 0;
     }
     part_l00_update_effect_slots_2(obj);
-    if (g_game_l18_mode_state != 2 && obj->in_view) gfx_add_draw_callback_third(lava_gun_draw_shot, obj);
+    if (g_game_l18_mode != GAME_MODE_CUTSCENE && obj->in_view) gfx_add_draw_callback_third(lava_gun_draw_shot, obj);
 }

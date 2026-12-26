@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/tutorial_prompt_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -48,7 +49,7 @@ void tutorial_prompt_trigger_update_us2(Moby *object) {
                 int first,second;
                 g_subtitle_history[0x5a0/2]=1;
                 first=GetLocalizedString(0x31B7);second=GetLocalizedString(0xa21);
-                settings_store_four(first,0,second,1);menu_set_size_limits(0x40,0);request_begin_slot(4,1,10,0,0);
+                settings_store_four(first,0,second,1);menu_set_size_limits(0x40,0);game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK,10,0,0);
             } else if(!flag_is_byte_set() && !g_subtitle_history[0x3c/2] && !g_tutorial_flag_first[0]) subtitle_request_voice_line(0x9ae,5);
         }
         if(IsPointInCuboid(g_hero.motion.pos,state->cuboid_index_10) && !g_tutorial_flag_second[0] && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.unk_024==-1 && !g_subtitle_history[0x78/2]) subtitle_request_voice_line(0x9b3,10);

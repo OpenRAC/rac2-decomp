@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/render.h"
 
 /* A -G8 unit (the profile from the file's name): a plain extern of at most eight bytes is then
@@ -12,7 +13,7 @@ extern void gfx_update_display_mode_from_screen_type(void);
 /* Calls one callee with 1 and a second with no argument, then tests an absolute global word: when it is set it calls a callee with (512, 416, 640, 448, 0, 0), otherwise (512, 416, 512, 448, 0, 0). */
 void gfx_apply_screen_aspect_mode(void)
 {
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     gfx_update_display_mode_from_screen_type();
     if (g_widescreen_flag != 0)
         SetupFS_AA_buffer(512, 416, 640, 448, 0, 0);

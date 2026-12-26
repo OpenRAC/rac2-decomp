@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/audio.h"
@@ -28,7 +29,7 @@ void LoadPackSingleTexture(int index)
     int width, log;
     char *clut;
 
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     base = g_load_base_pointer;
     snd_pump_music_and_disc_read(1);
     hdr = base + 0x10;

@@ -231,14 +231,6 @@ void tether_release(Moby *moby_arg, Tether *tether_arg)
     g_hero_ledge_move_flag = 0;
 }
 
-/* The own data of a fin piece. */
-typedef struct {
-    s32 unk_00;
-    /* 0x04 */ s32 phase; /* 0 to FIN_PHASE_ONE */
-    /* 0x08 */ Moby *owner;
-    /* 0x0C */ f32 size; /* it also sets how fast the piece turns */
-} FinVars;
-
 #define FIN_PHASE_ONE 0x1000
 #define FIN_PHASE_STEP 0xC0
 
@@ -295,7 +287,7 @@ Moby *tether_create_fin_piece(Moby *owner_arg)
     Moby *moby = CreateMoby(0xB3 /* moby class 179 */);
 
     if (moby != 0) {
-        FinVars *vars = moby->pvars;
+        TetherFinPieceVars *vars = moby->pvars;
 
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;

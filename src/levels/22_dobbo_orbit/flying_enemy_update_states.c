@@ -59,7 +59,7 @@ void flying_enemy_update_states(Moby *obj) {
             } else ctx->mode=state;
         }
     } else if (g_space_ship_mode==2) {
-        if ((*(unsigned short *)((u8 *)g_space_ship_owner_moby + 0x34)^1)&1) {
+        if ((((Moby *)g_space_ship_owner_moby)->flags^1)&1) {
             float distance;
             if (state == 6) goto respawn;
             {

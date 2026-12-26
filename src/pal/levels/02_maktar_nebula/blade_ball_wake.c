@@ -10,55 +10,31 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct BladeBallPalVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x8];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 pad_2F[0x9];
-    /* 0x38 */ u32 unk_38;
-    /* 0x3C */ u16 unk_3C;
-    /* 0x3E */ u8 pad_3E[0x12];
-    /* 0x50 */ s16 unk_50;
-    /* 0x52 */ u16 unk_52;
-    /* 0x54 */ u8 pad_54[0x138];
-    /* 0x18C */ f32 unk_18C;
-    /* 0x190 */ u8 pad_190[0x10];
-    /* 0x1A0 */ u32 unk_1A0;
-    /* 0x1A4 */ u32 unk_1A4;
-    /* 0x1A8 */ u32 unk_1A8;
-    /* 0x1AC */ u8 pad_1AC[0xC];
-    /* 0x1B8 */ u16 unk_1B8;
-    /* 0x1BA */ u16 wait_threshold;
-} BladeBallPalVars;
-
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
 
 /* resets the actor's aim: three records and the two shared limits */
 void blade_ball_wake_pal(Moby *moby, int wait_threshold) {
-    BladeBallPalVars *vars = moby->pvars;
+    BladeBallVars *vars = moby->pvars;
 
-    vars->unk_1B8 = 0;
-    vars->unk_20 = (float)vars->unk_24;
+    vars->was_hit = 0;
+    vars->info.health = (float)vars->info.max_health;
     moby_set_state(moby, 3, 1);
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 8);
     moby->collision = moby->pclass->collision;
-    vars->unk_2E = 1;
+    vars->info.morph = 1;
     moby->unk_7F = 0;
     moby->in_view = 1;
     moby->flags = (moby->flags | MOBY_IS_TARGET) & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
-    vars->unk_18C = math_random_float_range(0.0f, 90.0f) * 0.01745329424738884f;
-    vars->wait_threshold = wait_threshold;
-    vars->unk_3C = 0;
-    vars->unk_38 = 0;
-    if (vars->unk_50 != 0) {
-        vars->unk_50 = 0;
-        set_moby_color(moby, vars->unk_1A0, vars->unk_1A4,
+    vars->phase = math_random_float_range(0.0f, 90.0f) * 0.01745329424738884f;
+    vars->alert_delay = wait_threshold;
+    vars->info.attack_time = 0;
+    vars->info.attacker = 0;
+    if (vars->flash != 0) {
+        vars->flash = 0;
+        set_moby_color(moby, vars->color, vars->color_2,
                       vars->unk_1A8);
         vars->unk_52 = 1;
     }
@@ -100,7 +76,6 @@ void blade_ball_explode_pal(Moby *moby) {
     moby->collision = 0;
     moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
 }
-
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 hands it to DeleteMoby when it holds no
    record at +0x68 and calls moby_set_state with 1 otherwise. Kind 1 waits for g_unlock_flag_c and the

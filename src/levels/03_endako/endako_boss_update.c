@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/audio.h"
@@ -28,7 +29,7 @@ extern HeroStateBlockData g_hero_l03;
 extern u8 g_endako_boss_flags[2] NOT_SDA;
 extern u8 *g_path_l03_entry_table[], *g_moby_record_base;
 extern u8 g_sound_l03_slot_table[];
-extern int g_endako_boss_zone_check_enabled __attribute__((sda)), g_endako_boss_launch_queued __attribute__((sda)), g_hero_l03_mode __attribute__((sda));
+extern int g_endako_boss_zone_check_enabled __attribute__((sda)), g_endako_boss_launch_queued __attribute__((sda)), g_game_l03_mode __attribute__((sda));
 extern float g_endako_boss_blend_rate __attribute__((sda)), g_endako_boss_move_speed_a __attribute__((sda)), g_endako_boss_move_speed_b __attribute__((sda));
 extern int g_endako_boss_attack_interval __attribute__((sda)), g_endako_boss_turn_count __attribute__((sda));
 extern float g_endako_boss_lateral_offsets[3] SDATA(D_L03_001B1030);
@@ -106,7 +107,7 @@ void endako_boss_update(Moby *moby) {
         }
         break;
     case 5:
-        if(moby->state_time>=21 && g_hero_l03_mode!=2) {
+        if(moby->state_time>=21 && g_game_l03_mode!=GAME_MODE_CUTSCENE) {
             u8 *path;
             moby_set_state(moby,6,2);
             moby->flags=(moby->flags&0xFFBE)|0x1000;

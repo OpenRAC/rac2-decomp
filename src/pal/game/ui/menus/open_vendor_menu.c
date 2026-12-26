@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -164,7 +165,7 @@ void OpenVendorMenu_pal(Moby *moby)
     g_vendor_menu_state.ship_look = g_equipment_bits;
     g_vendor_menu_state.old_held_item = *(short *)g_load_entry_index;
     subtitle_clear_state();
-    g_current_game_mode = 5;
+    g_current_game_mode = GAME_MODE_VENDOR;
     g_screen_fade = 0.0f;
     g_screen_flash_alpha = 0;
     stub_empty_8(97, 1);

@@ -108,6 +108,6 @@ char *hero_l20_find_aim_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch) 
             if(visible) { *pitch=-elevation; best=distance; if(delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==vars->unk_10) return selected; }
         }
     }
-    for(i=0;i<disabled_count;++i) { char *disabled_moby=frame.disabled[i]; *(int *)(disabled_moby+0x98)=*(int *)(*(char **)(disabled_moby+0x24)+0x10); }
+    for(i=0;i<disabled_count;++i) { Moby *disabled_moby=frame.disabled[i]; disabled_moby->collision=disabled_moby->pclass->collision; }
     return selected;
 }

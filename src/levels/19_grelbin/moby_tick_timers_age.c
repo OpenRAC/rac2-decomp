@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -12,7 +13,9 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/render.h"
-#include "globals/trigger_active_table.h"
+#include "structs/world_quad.h"
+
+extern CheckpointState g_level_l19_checkpoint;
 
 extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, int, int);
 extern void DeleteMoby(void *object);
@@ -48,24 +51,15 @@ void moby_tick_timers_age(Moby *moby)
 }
 
 typedef float V[4] __attribute__((aligned(16)));
-typedef struct {
-    float u, v;
-} UV;
-typedef struct {
-    V p[4];
-    int color[4];
-    UV uv[4];
-    long zero, texture, state, flags;
-} Quad;
 
 extern char g_hit_position_vec[], g_hero_origin_vec[];
-extern UV g_beam_l19_quad_uvs[] MACRO_ADDR;
+extern TexCoord g_beam_l19_quad_uvs[] MACRO_ADDR;
 
 /* Draws the glowing beam: glow sprites at the start, a line check to find where it ends, and two bright strips from the start to the end point. */
 void DrawGrelbinBeamEffect(Moby *moby)
 {
     V matrix[4], origin, tmp, jitter, end;
-    Quad quad;
+    WorldQuad quad;
     V other, factor, impact, ray, corner;
     /* The named constants below are real arguments (each is what retail passes), but they also steer:
      * declared before d, they bring d to a later pseudo, so the gcse bucket of d + 0x2c0 follows &origin's
@@ -121,31 +115,31 @@ void DrawGrelbinBeamEffect(Moby *moby)
     vec_scale_to_length(other, other, pvars->unk_234 * 2);
 
     texture = 14;
-    quad.texture = GetEffectTextureDescriptor(texture);
-    quad.state = 0xff9000000260L;
-    quad.flags = 0x8000000048L;
-    quad.zero = 0;
-    quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = 0x80804020;
+    quad.tex0 = GetEffectTextureDescriptor(texture);
+    quad.tex1 = 0xff9000000260L;
+    quad.alpha = 0x8000000048L;
+    quad.clamp = GS_CLAMP_REPEAT;
+    quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = 0x80804020;
     for (i = 0; i < 4; i++) {
-        quad.uv[i].u = g_beam_l19_quad_uvs[i].u;
-        quad.uv[i].v = g_beam_l19_quad_uvs[i].v;
+        quad.uv[i][0] = g_beam_l19_quad_uvs[i].u;
+        quad.uv[i][1] = g_beam_l19_quad_uvs[i].v;
     }
 
     FastVecSub(corner, origin, jitter);
-    *(VecQuad *)quad.p[0] = *(VecQuad *)corner;
+    *(VecQuad *)quad.corners[0] = *(VecQuad *)corner;
     FastVecAdd(corner, origin, jitter);
-    *(VecQuad *)quad.p[1] = *(VecQuad *)corner;
+    *(VecQuad *)quad.corners[1] = *(VecQuad *)corner;
     FastVecSub(corner, impact, other);
-    *(VecQuad *)quad.p[2] = *(VecQuad *)corner;
+    *(VecQuad *)quad.corners[2] = *(VecQuad *)corner;
     tag = 0;
     mode = 0;
     FastVecAdd(corner, impact, other);
-    *(VecQuad *)quad.p[3] = *(VecQuad *)corner;
+    *(VecQuad *)quad.corners[3] = *(VecQuad *)corner;
     draw_world_quad(&quad, tag, mode);
 
     vec_scale_to_length(jitter, jitter, pvars->unk_234 * 1.5f);
     vec_scale_to_length(other, other, pvars->unk_234 * 1.5f);
-    quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = 0x80806060;
+    quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = 0x80806060;
     draw_world_quad(&quad, tag, mode);
     qcopy(pvars->unk_2C0, impact);
 }
@@ -439,8 +433,6 @@ void EmitGrelbinGlowSprites(Moby *moby)
     }
 }
 
-extern TriggerActiveTable g_trigger_active_table;
-
 /* Moves the object down 6 units along a smooth curve once a linked object is done, and signals another object first. */
 void sinking_l19_platform_update(Moby *moby)
 {
@@ -464,7 +456,7 @@ void sinking_l19_platform_update(Moby *moby)
         if (other->state == MOBY_FREE) goto alreadyActive;
         if (other->state == MOBY_DELETED) goto alreadyActive;
         id = (u16)other->uid;
-        if (g_trigger_active_table.entries[(s16)id]) goto alreadyActive;
+        if (g_level_l19_checkpoint.mobys.gone[(s16)id]) goto alreadyActive;
         bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);
         if (id & 1) {
             if ((bits >> 4) & 7) goto alreadyActive;
@@ -485,7 +477,7 @@ void sinking_l19_platform_update(Moby *moby)
         u16 id;
         other = (u8 *)((vars->unk_7C << 8) + (int)g_moby_l19_array[0]);
         id = (u16)other->uid;
-        if (g_trigger_active_table.entries[(s16)id]) goto activate;
+        if (g_level_l19_checkpoint.mobys.gone[(s16)id]) goto activate;
         bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);
         if (id & 1) {
             if ((bits >> 4) & 7) goto activate;

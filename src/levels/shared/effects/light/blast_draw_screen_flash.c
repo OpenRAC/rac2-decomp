@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -43,9 +44,9 @@ void blast_draw_screen_flash(Moby *object)
 
     s1 = object->pvars;
     if (s1->unk_24 != 0) {
-        VU1_addGSregister(0x4E, (((long long)(g_vram_zbuffer_address >> 13) | 0x1000000) | (1LL << 32)));
+        VU1_addGSregister(GS_REG_ZBUF, (((long long)(g_vram_zbuffer_address >> 13) | 0x1000000) | (1LL << 32)));
         gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (s1->unk_24 << 24) | 0xFFFFFF);
-        VU1_addGSregister(0x4E, (g_vram_zbuffer_restore_address >> 13) | 0x1000000);
+        VU1_addGSregister(GS_REG_ZBUF, GS_ZBUF_24(g_vram_zbuffer_restore_address));
     }
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -55,13 +56,6 @@ typedef struct {
 
 #ifndef RAC2_T_OBJ_F4778F810
 #define RAC2_T_OBJ_F4778F810
-typedef struct {
-    u8 pad000[0x10];
-    u8 at010[0x58];
-    char *p068;
-    u8 pad06C[0xC0 - 0x6C];
-    u8 at0C0[0x10];
-} ObjectView;
 #endif
 
 /* Append an observed point index and update the original geometric descriptor. */
@@ -177,7 +171,7 @@ extern CameraSystem g_active_camera;
 extern char g_visibility_work_bitmap[128];
 extern float *g_vis_cell_cursor __attribute__((sda));
 extern float *g_vis_directional_data __attribute__((sda));
-extern int g_vis_fallback_mode __attribute__((sda));
+extern int g_occl_fallback_mode __attribute__((sda));
 extern int g_vis_cell_found_flag __attribute__((sda));
 extern unsigned char *g_vis_previous_bitmap __attribute__((sda));
 extern void fast_mem_or16(void *, const void *, const void *, int);
@@ -186,35 +180,35 @@ extern ScreenWidth g_screen_width __attribute__((sda));
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
 
 /* Moves a game object toward its target using the saved path data, then turns it to match. */
-void path_apply_move_step(ObjectView *obj)
+void path_apply_move_step(Moby *obj)
 {
     Vec4f tmp[6];
-    Sub *vars = (Sub *)obj->p068;
+    Sub *vars = (Sub *)obj->pvars;
 
-    F4778f810_FUN_002B00D8(obj->at010, (char *)vars, (char *)vars, vars->f048);
-    F4778f810_FUN_00282CC0(obj->at010, obj->at010, (char *)vars);
-    F4778f810_FUN_00283098((char *)tmp, vars->at020, obj->at0C0);
+    F4778f810_FUN_002B00D8(obj->position, (char *)vars, (char *)vars, vars->f048);
+    F4778f810_FUN_00282CC0(obj->position, obj->position, (char *)vars);
+    F4778f810_FUN_00283098((char *)tmp, vars->at020, obj->rot_rows);
     F4778f810_FUN_00283958(vars->at010, (char *)&tmp[3]);
-    F4778f810_FUN_00283738(obj->at0C0, (char *)&tmp[3], obj->at0C0);
-    F4778f810_FUN_00283098((char *)&tmp[1], vars->at020, obj->at0C0);
+    F4778f810_FUN_00283738(obj->rot_rows, (char *)&tmp[3], obj->rot_rows);
+    F4778f810_FUN_00283098((char *)&tmp[1], vars->at020, obj->rot_rows);
     F4778f810_FUN_00282CF0((char *)&tmp[2], (char *)&tmp[1], (char *)tmp);
-    F4778f810_FUN_00282CF0(obj->at010, obj->at010, (char *)&tmp[2]);
+    F4778f810_FUN_00282CF0(obj->position, obj->position, (char *)&tmp[2]);
 }
 
 /* Same movement step as the one before it, kept as a separate copy for another group of objects. */
-void path_apply_move_step_copy(ObjectView *obj)
+void path_apply_move_step_copy(Moby *obj)
 {
     Vec4f tmp[6];
-    Sub *vars = (Sub *)obj->p068;
+    Sub *vars = (Sub *)obj->pvars;
 
-    F4778f810_FUN_002B00D8(obj->at010, (char *)vars, (char *)vars, vars->f048);
-    F4778f810_FUN_00282CC0(obj->at010, obj->at010, (char *)vars);
-    F4778f810_FUN_00283098((char *)tmp, vars->at020, obj->at0C0);
+    F4778f810_FUN_002B00D8(obj->position, (char *)vars, (char *)vars, vars->f048);
+    F4778f810_FUN_00282CC0(obj->position, obj->position, (char *)vars);
+    F4778f810_FUN_00283098((char *)tmp, vars->at020, obj->rot_rows);
     F4778f810_FUN_00283958(vars->at010, (char *)&tmp[3]);
-    F4778f810_FUN_00283738(obj->at0C0, (char *)&tmp[3], obj->at0C0);
-    F4778f810_FUN_00283098((char *)&tmp[1], vars->at020, obj->at0C0);
+    F4778f810_FUN_00283738(obj->rot_rows, (char *)&tmp[3], obj->rot_rows);
+    F4778f810_FUN_00283098((char *)&tmp[1], vars->at020, obj->rot_rows);
     F4778f810_FUN_00282CF0((char *)&tmp[2], (char *)&tmp[1], (char *)tmp);
-    F4778f810_FUN_00282CF0(obj->at010, obj->at010, (char *)&tmp[2]);
+    F4778f810_FUN_00282CF0(obj->position, obj->position, (char *)&tmp[2]);
 }
 
 /* Tips the moby over its held touch point, or over the edge between two of them: adds a torque,
@@ -264,22 +258,22 @@ void moby_slide_along_hit_points(Moby *moby)
    to each touch point not already held; for the first that hits, moves the moby back out along
    the surface normal and returns the point number. Returns -1 otherwise, and forgets the held
    points when the sphere is clear. */
-int moby_push_out_of_hit_point(ObjectView *obj)
+int moby_push_out_of_hit_point(Moby *obj)
 {
     float center[4];
     float point[4];
     float depth_vector[4];
     float push[4];
     float *hit_data;
-    HitIndex *pvars = (HitIndex *)obj->p068;
+    HitIndex *pvars = (HitIndex *)obj->pvars;
     int i;
     int j;
     int held;
     int sphere_hit;
     float depth;
 
-    matrix_mul_vec3(center, pvars->center_radius, (float *)(obj->at0C0));
-    F4778f810_FUN_00282CC0((char *)center, (char *)center, obj->at010);
+    matrix_mul_vec3(center, pvars->center_radius, (float *)(obj->rot_rows));
+    F4778f810_FUN_00282CC0((char *)center, (char *)center, obj->position);
     sphere_hit = coll_test_point(center, 0x62, pvars->center_radius[3], pvars->p054);
     if (sphere_hit != 0) {
         for (i = 0; i < pvars->point_count; i++) {
@@ -292,15 +286,15 @@ int moby_push_out_of_hit_point(ObjectView *obj)
             }
             if (held)
                 continue;
-            matrix_mul_vec3(point, pvars->points[i], (float *)(obj->at0C0));
-            F4778f810_FUN_00282CC0((char *)point, (char *)point, obj->at010);
+            matrix_mul_vec3(point, pvars->points[i], (float *)(obj->rot_rows));
+            F4778f810_FUN_00282CC0((char *)point, (char *)point, obj->position);
             if (coll_test_segment_hit(center, point, sphere_hit, 0) != 0) {
                 hit_data = g_coll_hit_position;
                 F4778f810_FUN_00282CF0((char *)depth_vector, (char *)point, (char *)hit_data);
                 vec_scale_to_length(hit_data + 8, hit_data + 8, 1.0f);
                 depth = FastVecDot(depth_vector, hit_data + 8);
                 vec_scale_to_length(push, hit_data + 8, -depth);
-                F4778f810_FUN_00282CC0(obj->at010, obj->at010, (char *)push);
+                F4778f810_FUN_00282CC0(obj->position, obj->position, (char *)push);
                 return i;
             }
         }
@@ -311,16 +305,16 @@ int moby_push_out_of_hit_point(ObjectView *obj)
 }
 
 /* Tests one touch point of the object and pushes the object away from the hit surface. Returns 1 if there was a hit. */
-int moby_push_away_from_hit(ObjectView *obj)
+int moby_push_away_from_hit(Moby *obj)
 {
     Vec4f vectors[2];
-    HitNudge *pvars = (HitNudge *)obj->p068;
+    HitNudge *pvars = (HitNudge *)obj->pvars;
 
-    matrix_mul_vec3((char *)vectors, pvars->at020, obj->at0C0);
-    FastVecAdd((char *)vectors, (char *)vectors, obj->at010);
+    matrix_mul_vec3((char *)vectors, pvars->at020, obj->rot_rows);
+    FastVecAdd((char *)vectors, (char *)vectors, obj->position);
     if (coll_test_point((float *)vectors, 2, pvars->f02C, pvars->p054) != 0) {
         FastVecSub((char *)&vectors[1], (char *)g_coll_hit_point, (char *)vectors);
-        FastVecAdd(obj->at010, obj->at010, (char *)&vectors[1]);
+        FastVecAdd(obj->position, obj->position, (char *)&vectors[1]);
         return 1;
     }
     return 0;
@@ -429,9 +423,9 @@ ASM_FUNC("asm/game", GetCollHitMaterial);
 
 /* Resets the graphics state and restores the saved drawing position. */
 void gfx_restore_draw_position(void) {
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     gfx_select_packet_buffer_setup();
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     g_vram_frame_base = g_saved_draw_position;
     FadeToBlack(30);
 }
@@ -568,7 +562,7 @@ int vis_find_nearer_cell(float fraction, int low_x, int low_y, int low_z, int hi
 
 /* Fills the visibility bitmap g_visibility_bitmap for the camera's grid cell (position / 4).
    Without an entry for the cell, mode 0 merges the nearer neighbor along each axis;
-   otherwise the mode in g_vis_fallback_mode picks a fallback: the previous bitmap, all visible,
+   otherwise the mode in g_occl_fallback_mode picks a fallback: the previous bitmap, all visible,
    an octant table around an origin, or a directional table indexed by azimuth and
    elevation. The last bit is always set. */
 void UpdateVisibilityBitmap(void)
@@ -591,7 +585,7 @@ void UpdateVisibilityBitmap(void)
         g_vis_previous_bitmap = vis;
     } else {
         g_vis_cell_found_flag = 1;
-        if (g_vis_fallback_mode == 0) {
+        if (g_occl_fallback_mode == 0) {
             xm = x - 1;
             xp = x + 1;
             fraction = IntToFloat(x);
@@ -615,7 +609,7 @@ void UpdateVisibilityBitmap(void)
             }
         }
         if (!vis) {
-            switch (g_vis_fallback_mode) {
+            switch (g_occl_fallback_mode) {
             case 0:
                 previous = g_vis_previous_bitmap;
                 if (previous) FastMemCopy(g_visibility_bitmap, previous, 128);
@@ -703,7 +697,7 @@ void UpdateVisibilityBitmap(void)
 }
 
 /* Updates the visibility data depending on the visibility mode setting. */
-void vis_update_by_mode(void)
+void UpdateOcclusion(void)
 {
     if (g_vis_update_mode == 0)
         FastMemSet(g_visibility_bitmap, -1, 0x80);
@@ -899,7 +893,7 @@ void SetPalMode(int clear) {
         gfx_wait_paths_idle(0, 0);
         FlushCache(0);
         gfx_append_draw_list_header();
-        gfx_append_draw_list_buffer_tag(0);
+        clear_large_picture(0);
         FlushCache(0);
         gfx_wait_paths_idle(0, 0);
         gfx_query_display_buffer();

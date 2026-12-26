@@ -3,9 +3,9 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
-typedef struct { VecQuad vertices[4]; unsigned int colors[4]; float uv[4][2]; unsigned long long header[4]; } BeamPacket;
-typedef struct { BeamPacket packet; VecQuad firstSide,secondSide,direction,end,scratch; } BeamWorkspace;
+typedef struct { WorldQuad packet; VecQuad firstSide,secondSide,direction,end,scratch; } BeamWorkspace;
 extern char g_hero_origin_vec[];
 extern float g_beam_l19_uv_u_table[] __attribute__((sda));
 extern float g_beam_l19_uv_v_table[] __attribute__((sda));
@@ -23,23 +23,23 @@ void gfx_draw_beam_along_heading(Moby *moby)
     vec_scale_to_length(&beam.firstSide,&beam.firstSide,0.15f);
     FastVecCross(&beam.secondSide,&beam.secondSide,&beam.direction);
     vec_scale_to_length(&beam.secondSide,&beam.secondSide,0.15f);
-    beam.packet.header[1]=GetEffectTextureDescriptor(14);
-    beam.packet.header[2]=0xff9000000260ULL;
-    beam.packet.header[3]=0x8000000048ULL;
-    beam.packet.header[0]=0;
+    beam.packet.tex0=GetEffectTextureDescriptor(14);
+    beam.packet.tex1=0xff9000000260ULL;
+    beam.packet.alpha=0x8000000048ULL;
+    beam.packet.clamp=0;
     beam.packet.colors[0] = beam.packet.colors[1] = beam.packet.colors[2] = beam.packet.colors[3] = 0x80243278u;
     for (i = 0; i < 4; i++) {
         beam.packet.uv[i][0] = g_beam_l19_uv_u_table[i * 2];
         beam.packet.uv[i][1] = g_beam_l19_uv_v_table[i * 2];
     }
     FastVecSub(&beam.scratch,moby->position,&beam.firstSide);
-    beam.packet.vertices[0]=beam.scratch;
+    *(VecQuad *)beam.packet.corners[0]=beam.scratch;
     FastVecAdd(&beam.scratch,moby->position,&beam.firstSide);
-    beam.packet.vertices[1]=beam.scratch;
+    *(VecQuad *)beam.packet.corners[1]=beam.scratch;
     FastVecSub(&beam.scratch,&beam.end,&beam.secondSide);
-    beam.packet.vertices[2]=beam.scratch;
+    *(VecQuad *)beam.packet.corners[2]=beam.scratch;
     FastVecAdd(&beam.scratch,&beam.end,&beam.secondSide);
-    beam.packet.vertices[3]=beam.scratch;
+    *(VecQuad *)beam.packet.corners[3]=beam.scratch;
     draw_world_quad(&beam.packet,0,0);
     FastVecSub(&beam.firstSide,moby->position,g_hero_origin_vec);
     FastVecSub(&beam.secondSide,&beam.end,g_hero_origin_vec);
@@ -47,22 +47,22 @@ void gfx_draw_beam_along_heading(Moby *moby)
     vec_scale_to_length(&beam.firstSide,&beam.firstSide,0.05f);
     FastVecCross(&beam.secondSide,&beam.secondSide,&beam.direction);
     vec_scale_to_length(&beam.secondSide,&beam.secondSide,0.05f);
-    beam.packet.header[1]=GetEffectTextureDescriptor(14);
-    beam.packet.header[2]=0xff9000000260ULL;
-    beam.packet.header[3]=0x8000000048ULL;
-    beam.packet.header[0]=0;
+    beam.packet.tex0=GetEffectTextureDescriptor(14);
+    beam.packet.tex1=0xff9000000260ULL;
+    beam.packet.alpha=0x8000000048ULL;
+    beam.packet.clamp=0;
     beam.packet.colors[0] = beam.packet.colors[1] = beam.packet.colors[2] = beam.packet.colors[3] = 0x80808080u;
     for (j = 0; j < 4; j++) {
         beam.packet.uv[j][0] = g_beam_l19_uv_u_table[j * 2];
         beam.packet.uv[j][1] = g_beam_l19_uv_v_table[j * 2];
     }
     FastVecSub(&beam.scratch,moby->position,&beam.firstSide);
-    beam.packet.vertices[0]=beam.scratch;
+    *(VecQuad *)beam.packet.corners[0]=beam.scratch;
     FastVecAdd(&beam.scratch,moby->position,&beam.firstSide);
-    beam.packet.vertices[1]=beam.scratch;
+    *(VecQuad *)beam.packet.corners[1]=beam.scratch;
     FastVecSub(&beam.scratch,&beam.end,&beam.secondSide);
-    beam.packet.vertices[2]=beam.scratch;
+    *(VecQuad *)beam.packet.corners[2]=beam.scratch;
     FastVecAdd(&beam.scratch,&beam.end,&beam.secondSide);
-    beam.packet.vertices[3]=beam.scratch;
+    *(VecQuad *)beam.packet.corners[3]=beam.scratch;
     draw_world_quad(&beam.packet,0,0);
 }

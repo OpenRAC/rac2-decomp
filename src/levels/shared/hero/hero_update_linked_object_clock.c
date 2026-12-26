@@ -8,21 +8,14 @@
 #include "game/math.h"
 #include "game/hero.h"
 
-
 /* Frozen Batch A A14-struct-2field-20; acknowledged claim 3e0e0bb01b3da304ddd50c7212de48bebcbf96d3b2d117369779044d96f69b21. */
 typedef unsigned int BatchA_A14_u32;
 
 typedef struct { unsigned char pad[0x2494]; BatchA_A14_u32 a; BatchA_A14_u32 b; } BatchA_A14_S;
 
-
 typedef struct { short key; short val; } Entry;
 
-
 /* Measured partial layouts; original type and game roles are unknown. */
-
-
-typedef struct { u8 prefix[0x34]; unsigned short flags; } FlagPairObjectView;
-
 
 /* Guards three fields of a level state block, calls one helper with two stack outputs, then copies a shared float into offset 72 of two optional objects. */
 void hero_update_linked_object_clock(void)
@@ -79,7 +72,6 @@ int hero_lookup_anim_by_key(int key, int *out)
 
 /* The resident block this reads its state from. */
 
-
 /* Routes the object the state word names to the mode the helper reports: the helper's value
    and the caller's index are handed over with the caller's float as an int, otherwise the
    object's own flag picks the fixed mode 7. Same two gates as its sibling below. */
@@ -117,7 +109,6 @@ void hero_sync_linked_object_clock(void)
     linkedObj->anim_speed = base->anim_speed;
 }
 
-
 /* updates the resident selection and index after validating the selected table entry */
 void hero_select_anim_frame(s32 selected, s32 index) {
     if (selected >= 0) {
@@ -148,7 +139,6 @@ void hero_set_anim_mode(int value)
         value = 5;
     g_hero.queued_frame_request = value;
 }
-
 
 /* shared native body of family ea34650e369e */
 /* Clears the flag bit on the hero and its attached objects, and sets other bits on them in some special cases. */
@@ -223,8 +213,8 @@ void hero_clear_objects_flag_bit(void)
 /* Set bit0 of the primary object's halfword flags and of the optional secondary object's flags */
 void hero_set_pair_flag_bit(void) {
     Hero *root = &g_hero;
-    FlagPairObjectView *primary = root->moby;
-    FlagPairObjectView *secondary;
+    Moby *primary = root->moby;
+    Moby *secondary;
     primary->flags |= 1;
     secondary = root->clank_pack_moby;
     if (secondary) secondary->flags |= 1;
@@ -233,16 +223,14 @@ void hero_set_pair_flag_bit(void) {
 /* Clear bit0 of the primary object's halfword flags and of the optional secondary object's flags */
 void hero_clear_pair_flag_bit(void) {
     Hero *root = &g_hero;
-    FlagPairObjectView *primary = root->moby;
-    FlagPairObjectView *secondary;
+    Moby *primary = root->moby;
+    Moby *secondary;
     primary->flags &= ~1;
     secondary = root->clank_pack_moby;
     if (secondary) secondary->flags &= ~1;
 }
 
-
 /* The matrix the level state keeps 0x90 bytes in; the state itself is 0x90 below it. */
-
 
 /* Rotates the level state's aim vector: the two angles of the state's yaw and pitch
    drive two matrix builds, and the state's own vector is transformed between them. */

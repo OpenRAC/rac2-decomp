@@ -1,12 +1,15 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-#include "globals/init_context.h"
-#include "globals/moby_spawn_state_flags_b.h"
+#include "structs/level_floors.h"
+
+extern CheckpointState g_level_l08_state;
+extern CheckpointState g_level_l08_checkpoint;
 
 /* sandfly_update_pal, the PAL copy of sandfly_update: the same C, where the math_random_int_range timers take
    the 50 Hz scale except the first, the frame limits become 200, 100 and 300, and the rise and fall rates
@@ -28,12 +31,10 @@ extern void part_l08_spawn_spark_shower(void *, void *);
 extern char *g_hero_moby_target NOT_SDA;
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_str_effect_name[] __attribute__((sda));
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a;
 extern unsigned char g_moby_state_flags[] __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
 extern s32 g_moby_array __attribute__((sda));
-extern InitContext g_init_context;
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
+extern LevelFloors g_level_l08_floors;
 extern unsigned char g_moby_nibble_table[];
 
 extern int g_current_map_index MACRO_ADDR;
@@ -58,14 +59,14 @@ void sandfly_update_pal(Moby *actor) {
     int condition;
     float local[4];
     float z;
-    int mode = g_init_context.mode;
+    int mode = g_level_l08_floors.cuts;
     if (mode != 0) {
         float height = actor->position[2];
-        if (height < g_init_context.height && g_init_context.state == 1) return;
-        if (g_init_context.height < height && g_init_context.state == 0) return;
+        if (height < g_level_l08_floors.height && g_level_l08_floors.floor == 1) return;
+        if (g_level_l08_floors.height < height && g_level_l08_floors.floor == 0) return;
         if (mode == 2) {
-            if (g_init_context.second_height < height && g_init_context.state == 1) return;
-            if (height < g_init_context.second_height && g_init_context.state == mode) return;
+            if (g_level_l08_floors.second_height < height && g_level_l08_floors.floor == 1) return;
+            if (height < g_level_l08_floors.second_height && g_level_l08_floors.floor == mode) return;
         }
     }
     vars = actor->pvars;
@@ -77,7 +78,7 @@ void sandfly_update_pal(Moby *actor) {
             Moby *other = (char *)g_moby_array + (id << 8);
             if (other->mission != MISSION_NONE) {
                 unsigned short tag = (u16)other->uid;
-                if (g_moby_spawn_state_flags_b.flags[(short)tag] ||
+                if (g_level_l08_checkpoint.mobys.gone[(short)tag] ||
                     ((g_moby_nibble_table[((short)tag >> 1) + (g_current_map_index << 10)] >> ((tag & 1) ? 4 : 0)) & 7)) {
                     unsigned short ownTag = (unsigned short)actor->uid;
                     if ((g_moby_nibble_table[((short)ownTag >> 1) + (g_current_map_index << 10)] >> ((ownTag & 1) ? 4 : 0)) & 7) goto destroy;
@@ -380,11 +381,11 @@ normalize:
                       2.0f, 1.0f, 9.0f, 1.0f, -1, 0.0f, 0, 0, -1, 1, 0x810001);
         snd_stop_queued(actor);
         SetDeathBits(actor, 0, 3);
-        g_moby_spawn_state_flags_a.flags[(actor->uid)] = (actor->mission) + 2;
+        g_level_l08_state.mobys.gone[(actor->uid)] = (actor->mission) + 2;
         kind = (actor->mission);
         if (kind == 255 || (!(g_moby_state_flags[(u8)kind] & 0x80) &&
                             (g_moby_group_flags[(u8)kind + (g_current_map_index << 4)] & 0x80))) {
-            g_moby_spawn_state_flags_b.flags[(actor->uid)] = kind + 2;
+            g_level_l08_checkpoint.mobys.gone[(actor->uid)] = kind + 2;
         }
         tag = ((u16)actor->uid);
         if (tag & 1) {

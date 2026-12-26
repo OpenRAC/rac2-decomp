@@ -4,11 +4,7 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/hero.h"
-
-typedef struct {
-    u8 pad00[0xAA];
-    s16 uid;
-} MobyView;
+#include "structs/moby.h"
 
 extern s32 g_cutscene_l15_started_flag __attribute__((sda));
 extern s32 g_gorn_challenge_vars[];
@@ -22,7 +18,7 @@ extern void gorn_ship_start_falling(void *);
 
 /* On first call sets up the level's special objects, then starts the next scene once its condition is met. */
 void scene_trigger_update(void *self) {
-    MobyView **list;
+    Moby **list;
     void *obj;
     s32 n;
     s32 i;
@@ -36,7 +32,7 @@ void scene_trigger_update(void *self) {
         list = level_get_object_list();
         n = level_get_saved_value();
         for (i = 0; i < n; i++) {
-            if (list[i]->uid == 0x957 /* moby class 2391 */) {
+            if (list[i]->oclass == 0x957 /* moby class 2391 */) {
                 entry_spawn_list_objects_with_flag(list[i], 1);
                 moby_scatter_group_on_radius(list[i], g_scene_object_base[0] + g_gorn_challenge_vars[0] * 128 + 0x30, 64.0f);
                 moby_set_group_random_push(list[i], g_scene_object_base[0] + g_gorn_challenge_vars[0] * 128 + 0x30, 64.0f);

@@ -16,7 +16,7 @@ void ring_update_if_below_threshold(Moby *a0)
 {
     float value;
 
-    gfx_append_vu1_preset_c();
+    vu1_gs_regs_alt();
     value = *(float *)(a0->pvars + 0x24);
     if (value < g_distortion_ring_draw_limit)
         gfx_draw_distortion_ring(a0);
@@ -63,7 +63,7 @@ void moby_notify_nearby_of_kind(Moby *object)
             if (kind == 0xfe) return;
             if (kind == 0xfd) return;
             if (cursor && cursor->pclass &&
-                *(short *)(*(char **)((char *)cursor + 0x24) + 0x46) == 0x13) {
+                ((Moby *)cursor)->pclass->type == 0x13) {
                 if (fast_vec_dist(cursor->position, object->position) < g_pickup_notify_radius)
                     pickup_start_fly_if_idle(cursor, object);
             }

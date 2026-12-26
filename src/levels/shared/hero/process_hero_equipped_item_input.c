@@ -94,10 +94,6 @@ typedef struct {
     unsigned char pad_22E8[464];
     float transition_progress;
 } HeroActionState;
-typedef union {
-    struct { u32 held, pressed; } word;
-    u64 both;
-} ButtonPair;
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_button_hold_timer __attribute__((sda));

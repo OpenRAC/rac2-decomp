@@ -9,29 +9,7 @@
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-
 extern u16 *g_moby_l12_group_lists[];
-
-/* The path-follower state of an entity: the record fields the nearest-entity hand-over touches. */
-typedef struct {
-    u8 pad00[0x2B0];
-    s32 f2B0;
-    s32 f2B4;
-    s32 f2B8;
-    s32 f2BC;
-    s32 f2C0;
-    u8 pad2C4[0x2D0 - 0x2C4];
-    s32 f2D0;
-    s32 f2D4;
-    u8 pad2D8[0x2DC - 0x2D8];
-    s32 f2DC;
-    u16 f2E0;
-    u8 pad2E2[0x2EA - 0x2E2];
-    u8 f2EA;
-    u8 pad2EB[0x302 - 0x2EB];
-    u8 f302;
-    u8 f303;
-} PathState;
 
 extern u8 *D_L12_001B2E9C_base[3] __asm__("D_L12_001B2E9C") __attribute__((sda));
 
@@ -40,7 +18,6 @@ extern s32 g_moby_l12_group_count;
 extern u16 D_L12_001B1840_h __asm__("D_L12_001B1840") __attribute__((sda));
 
 extern u8 *g_path_zone_table[];
-
 
 /* Hands the object's path state to the nearest eligible entity of its group. */
 void path_hand_state_to_nearest(Moby *moby)
@@ -51,7 +28,7 @@ void path_hand_state_to_nearest(Moby *moby)
     f32 origin[4];
     u16 *entry;
     Moby *entity;
-    PathState *entityState;
+    TrooperVars *entityState;
     f32 distance;
 
     if (state->woken_path != -1) {
@@ -67,7 +44,7 @@ void path_hand_state_to_nearest(Moby *moby)
                 break;
             entityState = entity->pvars;
             distance = vec_distance_xy(entity->position, origin);
-            if (entityState != 0 && (entityState->f302 & 1)) {
+            if (entityState != 0 && (entityState->wake_flags & 1)) {
                 if (distance < bestDistance) {
                     bestDistance = distance;
                     bestEntity = entity;
@@ -75,20 +52,20 @@ void path_hand_state_to_nearest(Moby *moby)
             }
         }
         if (bestEntity != 0) {
-            PathState *target = bestEntity->pvars;
+            TrooperVars *target = bestEntity->pvars;
 
-            target->f2B0 = state->entry_path;
-            target->f2B4 = state->start_path;
-            target->f2B8 = state->fight_path;
-            target->f2BC = state->after_entry_path;
-            target->f2C0 = state->woken_path;
-            target->f2D0 = state->sleep_area;
-            target->f2D4 = state->awake_area;
-            target->f2E0 = D_L12_001B1840_h;
-            target->f2DC = state->woken_path;
-            target->f2EA = 1;
-            target->f302 = 2;
-            target->f303 = (state->keeps_moving);
+            target->entry_path = state->entry_path;
+            target->start_path = state->start_path;
+            target->fight_path = state->fight_path;
+            target->after_entry_path = state->after_entry_path;
+            target->woken_path = state->woken_path;
+            target->sleep_area = state->sleep_area;
+            target->awake_area = state->awake_area;
+            target->alert_timer = D_L12_001B1840_h;
+            target->path = state->woken_path;
+            target->was_woken = 1;
+            target->wake_flags = 2;
+            target->keeps_moving = (state->keeps_moving);
         }
     }
 }

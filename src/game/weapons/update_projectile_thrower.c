@@ -62,7 +62,7 @@ void UpdateProjectileThrower(unsigned char *self)
     grip.f[0] = 0.4f;
     grip.f[1] = -0.15f;
     grip.f[2] = -0.05f;
-    data = *(unsigned char **)((u8 *)self + 0x68);
+    data = ((Moby *)self)->pvars;
     copy_matrix3x4(matrix,g_active_camera);
     matrix_from_basis_rows(inverse,matrix);
     if (!data) return;

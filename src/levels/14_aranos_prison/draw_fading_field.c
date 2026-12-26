@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
@@ -71,11 +72,11 @@ void DrawFadingField(Moby *self) {
     packet.uv[2][1] = 0;
     packet.uv[3][0] = 1;
     packet.uv[3][1] = 1;
-    VU1_addGSregister(0x47, 0x31001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_ALWAYS);
     draw_world_quad(&packet, 0, 0);
     gfx_init_quad_packet_state(&packet, -1, 2, 0x80);
     packet.alpha = 0x8000000054ULL;
-    VU1_addGSregister(0x47, 0x53001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     FastVecSub(column_edge, corners[2], corners[0]);
     FastVecSub(row_edge, corners[1], corners[0]);
     for (row = 0; row < 8; row++) {
@@ -87,5 +88,5 @@ void DrawFadingField(Moby *self) {
             draw_world_quad(&packet, 0, 0);
         }
     }
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -53,14 +54,14 @@ void todano_scene_update_events(void)
     anim_start_startup_animations();
     for (obj_index = 0; obj_index < g_trail_slice_state.count; obj_index++) {
         obj = g_trail_slice_state.objects[obj_index];
-        if (obj && *(short *)(obj + 0xAA) == 0xE29) {
-            *(unsigned short *)(obj + 0x34) |= 0x800;
+        if (obj && ((Moby *)obj)->oclass == 0xE29) {
+            ((Moby *)obj)->flags |= 0x800;
         }
-        if (*(short *)(obj + 0xAA) == 0xD54) {
+        if (((Moby *)obj)->oclass == 0xD54) {
             UpdateEquipmentPieces(obj);
         }
-        if (obj && *(short *)(obj + 0xAA) == MOBY_CLASS_TV_SCREENS) {
-            char *p = *(char **)(obj + 0x68);
+        if (obj && ((Moby *)obj)->oclass == MOBY_CLASS_TV_SCREENS) {
+            char *p = ((Moby *)obj)->pvars;
             if (p) {
                 math_store_angle_update_result(obj, p + 0xC, 0x80AAAAD2, 0x80396464, 0.061086535f);
             }
@@ -98,7 +99,7 @@ void todano_scene_update_events(void)
     switch (g_trail_slice_state.event) {
     case 2:
         for (obj = g_moby_list_start[0]; obj < g_moby_list_end_alt[0]; obj += 0x100) {
-            int cls = *(short *)(obj + 0xAA);
+            int cls = ((Moby *)obj)->oclass;
             if (cls == 0x11EB || cls == MOBY_CLASS_NANOTECH_CRATE || cls == 0x326) {
                 DeleteMoby(obj);
             }

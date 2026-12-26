@@ -5,6 +5,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawPulsingGlowSphere2Vars {
@@ -19,13 +20,6 @@ typedef struct DrawPulsingGlowSphere2Vars {
     /* 0x644 */ s32 size;
     /* 0x648 */ s32 texture;
 } DrawPulsingGlowSphere2Vars;
-
-typedef struct {
-    Vec4 vertex[4];
-    unsigned int color[4];
-    float uv[4][2];
-    unsigned long long primitive, texture, mode, flags;
-} B1202Packet;
 
 extern int g_game_tick_counter[] __attribute__((sda));
 extern void gfx_l04_draw_billboard_sprite(void *, int, unsigned int, int, float, float, float, float);
@@ -42,7 +36,7 @@ extern void gfx_draw_flash_quad(void *, int, int, float, float, float, float, fl
  * already loaded for the next call, keeps it out of $f12 at the blend calls. */
 void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
 {
-    B1202Packet packet;
+    WorldQuad packet;
     float matrix[4][4] __attribute__((aligned(16)));
     DrawPulsingGlowSphere2Vars *vars = moby->pvars;
     float t, offset, lat0, lat1, lon0, lon1, u0, v0, v1, cos0, cos1;
@@ -66,10 +60,10 @@ void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
     vec_scale_to_length(matrix[0], matrix[0], 0.4f);
     vec_scale_to_length(matrix[1], matrix[1], 0.35f);
     vec_scale_to_length(matrix[2], matrix[2], 0.35f);
-    packet.texture = GetEffectTextureDescriptor(21);
-    packet.mode = 0xff9000000260ULL;
-    packet.flags = 0x8000000048ULL;
-    packet.primitive = 0;
+    packet.tex0 = GetEffectTextureDescriptor(21);
+    packet.tex1 = 0xff9000000260ULL;
+    packet.alpha = 0x8000000048ULL;
+    packet.clamp = GS_CLAMP_REPEAT;
     for (i = 0; i < rows; i++) {
         lat0 = IntToFloat(i) * 3.141593f / IntToFloat(rows) - 1.5707965f;
         lat1 = IntToFloat(i + 1) * 3.141593f / IntToFloat(rows) - 1.5707965f;
@@ -86,22 +80,22 @@ void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
             packet.uv[0][1] = v0;
             packet.uv[3][1] = v1;
             packet.uv[2][1] = v1;
-            packet.color[3] = color;
-            packet.color[2] = color;
-            packet.color[1] = color;
-            packet.color[0] = color;
+            packet.colors[3] = color;
+            packet.colors[2] = color;
+            packet.colors[1] = color;
+            packet.colors[0] = color;
             packet.uv[0][0] = u0;
             packet.uv[1][0] = t;
             packet.uv[2][0] = u0;
             packet.uv[3][0] = t;
-            vec_build_spherical_offset(packet.vertex[0].f, 1.0f, lon0, lat0);
-            vec_build_spherical_offset(packet.vertex[1].f, 1.0f, lon1, lat0);
-            vec_build_spherical_offset(packet.vertex[2].f, 1.0f, lon0, lat1);
-            vec_build_spherical_offset(packet.vertex[3].f, 1.0f, lon1, lat1);
-            packet.vertex[0].f[3] = 1.0f;
-            packet.vertex[1].f[3] = 1.0f;
-            packet.vertex[2].f[3] = 1.0f;
-            packet.vertex[3].f[3] = 1.0f;
+            vec_build_spherical_offset(packet.corners[0], 1.0f, lon0, lat0);
+            vec_build_spherical_offset(packet.corners[1], 1.0f, lon1, lat0);
+            vec_build_spherical_offset(packet.corners[2], 1.0f, lon0, lat1);
+            vec_build_spherical_offset(packet.corners[3], 1.0f, lon1, lat1);
+            packet.corners[0][3] = 1.0f;
+            packet.corners[1][3] = 1.0f;
+            packet.corners[2][3] = 1.0f;
+            packet.corners[3][3] = 1.0f;
             draw_world_quad(&packet, matrix, 0);
         }
     }

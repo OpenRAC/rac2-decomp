@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -206,14 +207,7 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
 
 typedef float LinkQuadVector[4] __attribute__((aligned(16)));
 
-/* The quad record handed to func_00280B90, as in RAC1 sentrybot.c draw_spiderbot_effect_quad. */
-typedef struct {
-    LinkQuadVector v[4];
-    unsigned int col[4];
-    float uv[4][2];
-    long a, b, c, d;
-} MobyLinkQuad;
-
+/* The quad record handed to func_00280B90, as in RAC1 sentrybot.tex1 draw_spiderbot_effect_quad. */
 /* Per-row lists of linked mobys (eight entries and a null terminator), filled by UpdateMobyLinks. */
 extern char *g_moby_link_lists[10][9];
 extern float ref_L00_003ADA30_1[];
@@ -224,7 +218,7 @@ extern float g_moby_link_quad_uvs[][2] __attribute__((sda));
 /* Draws an effect quad (texture 14) from this moby to every active moby of its class linked in its row. */
 void DrawMobyLinkQuads(Moby *moby)
 {
-    MobyLinkQuad q;
+    WorldQuad q;
     LinkQuadVector left, right, diff, pos, tmp;
     DrawMobyLinkQuadsVars *vars = moby->pvars;
     Moby *other;
@@ -242,26 +236,26 @@ void DrawMobyLinkQuads(Moby *moby)
             vec_scale_to_length(left, left, 0.1f);
             FastVecCross(right, right, diff);
             vec_scale_to_length(right, right, 0.1f);
-            q.b = GetEffectTextureDescriptor(14);
-            q.c = 0xFF9000000260L;
-            q.d = 0x8000000048L;
-            q.a = 0;
-            q.col[3] = 0x80243278;
-            q.col[2] = 0x80243278;
-            q.col[1] = 0x80243278;
-            q.col[0] = 0x80243278;
+            q.tex0 = GetEffectTextureDescriptor(14);
+            q.tex1 = 0xFF9000000260L;
+            q.alpha = 0x8000000048L;
+            q.clamp = GS_CLAMP_REPEAT;
+            q.colors[3] = 0x80243278;
+            q.colors[2] = 0x80243278;
+            q.colors[1] = 0x80243278;
+            q.colors[0] = 0x80243278;
             for (i = 0; i < 4; i++) {
                 q.uv[i][0] = g_moby_link_quad_uvs[i][0];
                 q.uv[i][1] = g_moby_link_quad_uvs[i][1];
             }
             FastVecSub(tmp, pos, left);
-            *(VecQuad *)q.v[0] = *(VecQuad *)tmp;
+            *(VecQuad *)q.corners[0] = *(VecQuad *)tmp;
             FastVecAdd(tmp, pos, left);
-            *(VecQuad *)q.v[1] = *(VecQuad *)tmp;
+            *(VecQuad *)q.corners[1] = *(VecQuad *)tmp;
             FastVecSub(tmp, other->position, right);
-            *(VecQuad *)q.v[2] = *(VecQuad *)tmp;
+            *(VecQuad *)q.corners[2] = *(VecQuad *)tmp;
             FastVecAdd(tmp, other->position, right);
-            *(VecQuad *)q.v[3] = *(VecQuad *)tmp;
+            *(VecQuad *)q.corners[3] = *(VecQuad *)tmp;
             draw_world_quad(&q, 0, 0);
         }
     }
@@ -274,7 +268,7 @@ extern float g_camera_l00_position[];
 extern void gfx_draw_spinning_quad_pair(void *);
 
 /* Steps a thrown object's arc until it lands and records the impact point;
-   RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.c) is the same routine. */
+   RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.tex1) is the same routine. */
 int PredictMineImpact(char *motion, Moby *object, int mode)
 {
     ArcVector position;
@@ -288,7 +282,7 @@ int PredictMineImpact(char *motion, Moby *object, int mode)
 
     if (((Hero *)hero)->state.current == HERO_STATE_STAND_STILL)
         return 0;
-    if (g_game_l00_mode != 0)
+    if (g_game_l00_mode != GAME_MODE_PLAY)
         return 0;
     qcopy(previous, object->position);
     if (object->state == 1) {
@@ -437,7 +431,7 @@ void stub_empty_variadic(int a0, int a1, int a2, int a3, ...)
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void transform_reset_record(WorldQuad *p)
 {
-    p->clamp = 0;
+    p->clamp = GS_CLAMP_REPEAT;
     p->uv[0][0] = 0.0f;
     p->uv[0][1] = 0.0f;
     p->uv[1][0] = 1.0f;
@@ -460,7 +454,7 @@ void transform_reset_record(WorldQuad *p)
     p->corners[0][3] = 1.0f;
     p->corners[1][3] = 1.0f;
     p->corners[2][3] = 1.0f;
-    p->tex1 = TEX1_SMOOTH;
+    p->tex1 = GS_TEX1_SMOOTH;
     p->corners[1][1] = -1.0f;
     p->corners[3][3] = 1.0f;
 }

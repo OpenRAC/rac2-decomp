@@ -386,7 +386,7 @@ void bot_update(Moby *object)
                     if (object->position[2] <= floor) {
                         object->position[2] = floor; moby_set_state(object, 4, 1);
                         for (member = g_moby_record_base; member <= g_moby_record_end; member += 256) {
-                            if (*(s16 *)(member + 0xAA) == 0xF2D /* moby class 3885 */ && route_check_object_points(member, object->position, object->position)) {
+                            if (((Moby *)member)->oclass == 0xF2D /* moby class 3885 */ && route_check_object_points(member, object->position, object->position)) {
                                 state->route = ((int)member - (int)g_moby_record_base) >> 8;
                                 state->route_start = -1; state->route_end = -1;
                             }

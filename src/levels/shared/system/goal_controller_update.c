@@ -3,6 +3,7 @@
  * symbol+offset load, and the NOT_SDA pad words split into %hi/%lo.
  */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/save.h"
@@ -61,10 +62,10 @@ void goal_controller_update(Moby *object)
     case 0:
         {
             int mode=g_game_l00_mode_gp;
-            if (g_game_l00_mode==0) {
+            if (g_game_l00_mode==GAME_MODE_PLAY) {
                 g_goal_trail_flags_gp[0]=0;
                 g_goal_trail_flags[1]=0;
-                request_begin_slot(7,1,(int)object,3,0);
+                game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,(int)object,3,0);
                 mode=g_game_l00_mode;
             }
             if (mode==7 && sheep_board_create_objects((char *)object)) {
@@ -91,13 +92,13 @@ void goal_controller_update(Moby *object)
             sheep_board_update(object);
             sheep_board_update_same_class(object);
             part_l00_spawn_random_burst(object);
-            if (g_game_l00_mode!=7) {
+            if (g_game_l00_mode!=GAME_MODE_PUZZLE) {
                 sheep_board_destroy_objects(object);
                 goto destroy;
             }
             if ((g_pad_held_flags&0x810) || (g_pad_held_flags_alt&0x810) ||
                 (g_goal_trail_flags_gp[0] && g_goal_trail_flags[1]))
-                request_end_slot(0,0);
+                game_mode_end(0,0);
         }
         break;
     case 2:
@@ -118,7 +119,7 @@ void goal_controller_update(Moby *object)
                 break;
             }
         }
-        if (g_game_l00_mode==7) {
+        if (g_game_l00_mode==GAME_MODE_PUZZLE) {
             int limit=g_goal_limit_a;
             int timer=object->state_time;
             int old=timer++;
@@ -154,7 +155,7 @@ destroy:
                 }
             }
             refresh_moby_spatial_bounds(object);
-            if (g_game_l00_mode==7) {
+            if (g_game_l00_mode==GAME_MODE_PUZZLE) {
                 int limit=g_goal_limit_b;
                 int timer=object->state_time;
                 int old=timer++;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/collision.h"
 #include "game/render.h"
 
@@ -83,7 +84,7 @@ void UpdateOwnerFollowingSpark(Particle *particle)
     spark->velocity[0] = velocity[0];
     spark->velocity[1] = velocity[1];
     spark->velocity[2] = velocity[2];
-    if (g_current_game_mode == 0) {
+    if (g_current_game_mode == GAME_MODE_PLAY) {
         owner = spark->owner;
         if ((owner != 0) && (owner->state != MOBY_FREE) && (owner->state != MOBY_DELETED)) {
             offset[0] = spark->offset[0];

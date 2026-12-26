@@ -2,7 +2,7 @@
 #define GLOBALS_HEALTH_DRAIN_SLOTS_DATA_H
 #include "common.h"
 
-/* One entry of g_health_drain_slots: 30 drain slots (was gHealthDrainSlots_00237800). */
+/* One entry of g_health_drain_slots: 30 drain slots. */
 typedef struct HealthDrainSlotsData {
     /* 0x000 */ s32 timer;
     /* 0x004 */ s32 color;

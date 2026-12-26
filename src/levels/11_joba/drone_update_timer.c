@@ -599,7 +599,7 @@ void joba_effect_update_particles(char *moby)
 /* Fills a draw packet with a plain square that is four units wide. */
 void gfx_init_square_packet(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -621,7 +621,7 @@ void gfx_init_square_packet(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -2.0f;
     packet->corners[3][1] = 2.0f;
     packet->corners[3][3] = 1.0f;
@@ -642,23 +642,23 @@ void vec_scale_four_alt(char *vectors, float scale)
 void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, int blend_flags,
                        float scale, float roll, float offset_scale)
 {
-    char pkt[144];
+    WorldQuad pkt;
     float m[16];
     float quat[4];
     float off[4];
     long long r;
 
-    part_reset_quad_record_c(pkt);
+    part_reset_quad_record_c(&pkt);
     r = GetEffectTextureDescriptor(texture);
 
-    *(long long *)(pkt + 136) = ((long long)blend_flags << 2) | 0x8000000040LL;
-    *(long long *)(pkt + 128) = 280993940374112LL;
-    *(int *)(pkt + 0x4C) = color_base + (alpha << 24);
-    *(int *)(pkt + 0x48) = color_base + (alpha << 24);
-    *(int *)(pkt + 0x44) = color_base + (alpha << 24);
-    *(int *)(pkt + 0x40) = color_base + (alpha << 24);
-    *(long long *)(pkt + 112) = 0LL;
-    *(long long *)(pkt + 120) = r;
+    pkt.alpha = ((long long)blend_flags << 2) | 0x8000000040LL;
+    pkt.tex1 = 280993940374112LL;
+    pkt.colors[3] = color_base + (alpha << 24);
+    pkt.colors[2] = color_base + (alpha << 24);
+    pkt.colors[1] = color_base + (alpha << 24);
+    pkt.colors[0] = color_base + (alpha << 24);
+    pkt.clamp = 0LL;
+    pkt.tex0 = r;
 
     quat[3] = 0.0f;
     quat[2] = fast_arc_tan(g_camera_l11_state.pos[0] - *(float *)(pos + 0),
@@ -676,6 +676,6 @@ void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, 
     m[14] = *(float *)(pos + 8) + off[2];
     m[15] = 1.0f;
 
-    vec_scale_four_alt(pkt, scale);
-    draw_world_quad(pkt, m, 0);
+    vec_scale_four_alt(&pkt, scale);
+    draw_world_quad(&pkt, m, 0);
 }

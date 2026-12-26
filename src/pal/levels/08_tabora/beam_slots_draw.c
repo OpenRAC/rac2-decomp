@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -24,7 +25,7 @@ void beam_slots_draw_pal(Moby *moby) {
     BeamSlotsDrawVars *vars = moby->pvars;
     int i;
 
-    VU1_addGSregister(0x47, 0x51001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     for (i = 0; i < 3; i++) {
         float *phase = &g_beam_phases[i];
         int j, k, x, y;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -9,6 +10,7 @@
 #include "game/gameplay.h"
 #include "structs/camera.h"
 #include "globals/render_scales.h"
+#include "structs/world_quad.h"
 
 /*
  * Counterpart of RAC1's draw_pokitaru_ocean (homing_missile_and_water_sheet.c): a fading edge
@@ -25,29 +27,23 @@ typedef struct {
     u32 unused;
     float altitude, depth;
 } GridSettings;
-typedef struct {
-    Vec4 points[4];
-    u32 colors[4];
-    u32 zero[8];
-    u64 state[4];
-} SurfacePacket;
 extern int g_hero_l01_lock_flag __attribute__((section(".sdata")));
 extern RenderScales g_render_scales;
 extern float g_water_view_matrix[16], g_camera_l01_position[4];
 extern CameraSystem g_camera_l01_state;
 extern float g_water_l01_height __attribute__((sda));
 extern float g_wave_layer_uv_scales[2] __attribute__((sda));
-typedef struct { float u, v; } WaterUV;
-extern WaterUV g_water_uv_offsets[] __attribute__((section(".sdata")));
+
+extern TexCoord g_water_uv_offsets[] __attribute__((section(".sdata")));
 extern Vec3f g_water_glint_positions_a[], g_water_glint_positions_b[];
 extern u32 g_water_glint_colors_a[], g_water_glint_colors_b[];
-extern WaterUV g_water_glint_uvs_a[], g_water_glint_uvs_b[];
+extern TexCoord g_water_glint_uvs_a[], g_water_glint_uvs_b[];
 /* Draws the ocean: a fading strip at the shore, a far-away sheet of water, and two moving layers of water tiles around the camera. */
 void DrawWaterSheet(Moby *object)
 {
     Vec4 point, scratch, right, up;
     Vec4 corners[4], along_left, along_right;
-    SurfacePacket packet;
+    WorldQuad packet;
     GridSettings *settings = object->pvars;
     float saved1, saved0;
     float x, y, t, factor;
@@ -60,11 +56,11 @@ void DrawWaterSheet(Moby *object)
         g_render_scales.scale0 = 255.0f;
         g_render_scales.scale1 = 249.9f;
     }
-    VU1_addGSregister(0x42, 0x3200000044ULL);
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x14, 0xFF9000000260ULL);
-    VU1_addGSregister(0x47, 0x513F1);
-    VU1_addGSregister(6, GetEffectTextureDescriptor(0x16));
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(50));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(63) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(0x16));
     font_queue_vu_state();
     right.f[0] = 1.0f; right.f[1] = 0.0f;
     right.f[2] = 0.0f; right.f[3] = 1.0f;
@@ -114,37 +110,37 @@ void DrawWaterSheet(Moby *object)
         g_water_glint_positions_a[i+1].z = point.f[2];
     }
     part_draw_glint_effect(12, g_water_glint_positions_a, g_water_glint_colors_a, g_water_glint_uvs_a, 1);
-    packet.state[1] = GetEffectTextureDescriptor(0x16);
-    packet.state[2] = 0xFF9000000260ULL;
-    packet.state[3] = 0x8000000044ULL;
-    packet.state[0] = 0;
+    packet.tex0 = GetEffectTextureDescriptor(0x16);
+    packet.tex1 = 0xFF9000000260ULL;
+    packet.alpha = 0x8000000044ULL;
+    packet.clamp = GS_CLAMP_REPEAT;
     if (settings->threshold < g_camera_l01_state.pos[2] - settings->altitude &&
         g_hero.state.current != HERO_STATE_VISIBOMB && g_hero_l01_lock_flag == 0) {
-        packet.zero[0] = 0;
-        packet.zero[1] = 0;
-        packet.zero[2] = 0;
-        packet.zero[3] = 0;
-        packet.zero[4] = 0;
-        packet.zero[5] = 0;
-        packet.zero[6] = 0;
-        packet.zero[7] = 0;
+        packet.uv[0][0] = 0;
+        packet.uv[0][1] = 0;
+        packet.uv[1][0] = 0;
+        packet.uv[1][1] = 0;
+        packet.uv[2][0] = 0;
+        packet.uv[2][1] = 0;
+        packet.uv[3][0] = 0;
+        packet.uv[3][1] = 0;
         packet.colors[0] = settings->color1;
         packet.colors[1] = settings->color2;
         packet.colors[2] = packet.colors[0];
         packet.colors[3] = packet.colors[1];
-        packet.points[0].q = corners[1].q;
-        packet.points[1].q = corners[1].q;
-        packet.points[1].f[2] = g_camera_l01_state.pos[2] - settings->altitude;
-        packet.points[2].q = corners[3].q;
-        packet.points[3].q = corners[3].q;
-        packet.points[3].f[2] = g_camera_l01_state.pos[2] - settings->altitude;
+        *(VecQuad *)packet.corners[0] = corners[1].q;
+        *(VecQuad *)packet.corners[1] = corners[1].q;
+        packet.corners[1][2] = g_camera_l01_state.pos[2] - settings->altitude;
+        *(VecQuad *)packet.corners[2] = corners[3].q;
+        *(VecQuad *)packet.corners[3] = corners[3].q;
+        packet.corners[3][2] = g_camera_l01_state.pos[2] - settings->altitude;
         draw_world_quad(&packet, 0, 0);
     }
-    VU1_addGSregister(0x42, 0x8000000048ULL);
-    VU1_addGSregister(8, 0);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
     grid_start = -2.0f;
-    VU1_addGSregister(0x14, 0xFF9000000260ULL);
-    VU1_addGSregister(0x47, 0x513F0);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_TEST, 0x513F0);
     lower_color = settings->color3;
     upper_color = settings->color4;
     t = 1.0f;
@@ -152,7 +148,7 @@ void DrawWaterSheet(Moby *object)
     upper_color = FastTweenColor(0, upper_color, t);
     for (layer = 0; layer < 2; ++layer) {
         int texture_id = layer + 0x3F;
-        VU1_addGSregister(6, GetEffectTextureDescriptor(settings->texture + texture_id));
+        VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(settings->texture + texture_id));
         for (y = settings->spacing * grid_start; y < settings->spacing * 2.0f;
              y += settings->spacing) {
             count = 0;
@@ -198,5 +194,5 @@ void DrawWaterSheet(Moby *object)
         }
     }
     g_render_scales.scale0 = saved0; g_render_scales.scale1 = saved1;
-    VU1_addGSregister(0x47, 0x5360A);
+    VU1_addGSregister(GS_REG_TEST, 0x5360A);
 }

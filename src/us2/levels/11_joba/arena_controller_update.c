@@ -106,17 +106,6 @@ typedef struct JobaState {
     s32 trackVolume;     /* 0x304 */
 } JobaState;
 
-typedef struct {
-    u8 pad00[0x20];
-    u8 state;            /* 0x20 */
-    u8 pad21[0x68 - 0x21];
-    JobaState *st;       /* 0x68 */
-    u8 pad6C[0x96 - 0x6C];
-    u16 timer;           /* 0x96 */
-    u8 pad98[0xBC - 0x98];
-    u8 phase;            /* 0xBC */
-} JobaObj;
-
 /* One 26-byte class record: the six target counts, then the flag bytes. */
 typedef struct {
     s16 h[10];
@@ -216,7 +205,7 @@ extern void part_emit_object_sparks(u8 *, s32);
 extern void part_spawn_timed_effect_near_anchor(u8 *, void *);
 extern void moby_update_class_specials(char *);
 
-#define OBJ ((JobaObj *)obj)
+#define OBJ ((Moby *)obj)
 
 /* Runs the arena challenge from start to finish: waiting for the player, spawning each wave of fighters, the boss fights, and the win or fail screens. (USA v2.00 message ids) */
 /* Runs the arena challenge from start to finish: waiting for the player, spawning each wave of fighters, the boss fights, and the win or fail screens. (USA v2.00 message ids) */
@@ -281,7 +270,7 @@ void arena_controller_update_us2(u8 *obj) {
     s32 snd2;
     s32 snd3;
 
-    st = OBJ->st;
+    st = OBJ->pvars;
     blast_call_helper_no_args();
     g_arena_l11_active_flag = 1;
     switch (OBJ->state) {
@@ -298,7 +287,7 @@ void arena_controller_update_us2(u8 *obj) {
             state_set_flag_one();
             st->fade = g_arena_fade_value[0];
             gfx_add_draw_callback_first(hud_draw_fade_bar, obj);
-            OBJ->timer = 0x1F;
+            OBJ->state_time = 0x1F;
         }
         break;
     case 1:
@@ -319,7 +308,7 @@ void arena_controller_update_us2(u8 *obj) {
             state_set_flag_one();
             st->fade = g_arena_fade_value[0];
             gfx_add_draw_callback_first(hud_draw_fade_bar, obj);
-            OBJ->timer = 0x1F;
+            OBJ->state_time = 0x1F;
         }
         g_arena_l11_active_flag = 0;
         break;
@@ -327,17 +316,17 @@ void arena_controller_update_us2(u8 *obj) {
         if (flag_set_first_pending(obj) != 0) {
             arena_set_group_a_active_count(obj, 0);
             arena_set_group_b_active_count(obj, 0);
-            OBJ->phase = 0;
+            OBJ->command = 0;
             g_moby_l11_table[st->door].flags |= 1;
             g_moby_l11_table[st->door].in_view = 0;
             lt3 = &g_joba_lights[*g_arena_light_lists[st->light] & 0x7FFF];
             m1 = &g_moby_l11_table[st->lamp];
             lt3->height = 419.766f;
             m1->position[2] = 419.766f;
-        } else if (OBJ->phase == 0) {
-            if (OBJ->timer < 0x1F) {
-                g_arena_timer_fraction = IntToFloat(OBJ->timer) * 0.05f < 1.0f
-                                     ? IntToFloat(OBJ->timer) * 0.05f
+        } else if (OBJ->command == 0) {
+            if (OBJ->state_time < 0x1F) {
+                g_arena_timer_fraction = IntToFloat(OBJ->state_time) * 0.05f < 1.0f
+                                     ? IntToFloat(OBJ->state_time) * 0.05f
                                      : 1.0f;
             } else {
                 f32 v[4] __attribute__((aligned(16)));
@@ -354,23 +343,23 @@ void arena_controller_update_us2(u8 *obj) {
                 *(VecQuad *)v = *(VecQuad *)(g_arena_camera_table + ((st->camera << 7) + 0x30));
                 v[2] += 2.0f;
                 SetCamera5Pose((char *)v, (char *)(g_arena_camera_table + (st->camera << 7) + 0x70), 1, 0, 0);
-                OBJ->phase = 2;
+                OBJ->command = 2;
             }
-        } else if (OBJ->phase == 2) {
+        } else if (OBJ->command == 2) {
             gfx_add_draw_callback_third(hud_draw_fade_bar, obj);
             g_arena_timer_fraction = 0.0f;
             if (st->fade <= 0) {
-                OBJ->phase = 3;
+                OBJ->command = 3;
                 hero_start_loader_state(0);
                 hero_start_target_state(arena_get_center_point(obj), 0, 0.0f);
             }
-        } else if (OBJ->phase == 3) {
+        } else if (OBJ->command == 3) {
             if (vec_distance_xy(g_hero.motion.pos, arena_get_center_point(obj)) < 10.0f) {
                 if (g_game_flag_table[0x4A] == 0) {
                     g_game_flag_table[0x4A] = 1;
-                    OBJ->phase = 1;
+                    OBJ->command = 1;
                     moby_set_flag_bit((u8 *)&g_moby_l11_table[st->gate1], 1);
-                    OBJ->timer = 0;
+                    OBJ->state_time = 0;
                 } else if (g_game_flag_table[arena_get_challenge_flag_index(0)] != 0) {
                     moby_set_state(obj, 4, -1);
                 } else {
@@ -381,8 +370,8 @@ void arena_controller_update_us2(u8 *obj) {
                     cam_set_mode_state(2);
                 }
             }
-        } else if (OBJ->phase == 1) {
-            if (OBJ->timer >= 0x3D && g_arena_state != 2) {
+        } else if (OBJ->command == 1) {
+            if (OBJ->state_time >= 0x3D && g_arena_state != 2) {
                 if (g_game_flag_table[arena_get_challenge_flag_index(0)] == 0) {
                     hero_reset_position_and_direction(arena_get_center_point(obj), g_arena_hero_reset_direction, 0, 1);
                     st->cls = 0;
@@ -396,7 +385,7 @@ void arena_controller_update_us2(u8 *obj) {
         }
         break;
     case 5:
-        if (OBJ->timer < 0xB4) {
+        if (OBJ->state_time < 0xB4) {
             arena_set_group_a_active_count(obj, 0);
             arena_set_group_b_active_count(obj, 0);
             g_hero.reach_distance = 300.0f;
@@ -425,10 +414,10 @@ void arena_controller_update_us2(u8 *obj) {
         arena_update_intro_script(obj);
         break;
     case 11:
-        if (OBJ->timer < 0x168) {
+        if (OBJ->state_time < 0x168) {
             arena_set_group_a_active_count(obj, 0);
             arena_set_group_b_active_count(obj, 0);
-            if (OBJ->timer >= 0xB5) {
+            if (OBJ->state_time >= 0xB5) {
                 g_hero.reach_distance = 200.0f;
             }
             arena_update_fighters_inside(obj);
@@ -441,10 +430,10 @@ void arena_controller_update_us2(u8 *obj) {
         if (flag_set_first_pending(obj) != 0) {
             arena_set_group_a_active_count(obj, 0);
             arena_set_group_b_active_count(obj, 0);
-            OBJ->phase = 0;
+            OBJ->command = 0;
         }
-        if (OBJ->phase == 0) {
-            if (OBJ->timer < 0xB4) {
+        if (OBJ->command == 0) {
+            if (OBJ->state_time < 0xB4) {
                 g_hero.reach_distance = 200.0f;
                 arena_update_fighters_inside(obj);
                 break;
@@ -454,9 +443,9 @@ void arena_controller_update_us2(u8 *obj) {
             } else if (OBJ->state == 13) {
                 moby_set_flag_bit((u8 *)&g_moby_l11_table[st->gate3], 1);
             }
-            OBJ->timer = 0;
-            OBJ->phase = 1;
-        } else if (g_hero.health.hp > 0 && g_arena_state != 2 && OBJ->timer >= 0xF1) {
+            OBJ->state_time = 0;
+            OBJ->command = 1;
+        } else if (g_hero.health.hp > 0 && g_arena_state != 2 && OBJ->state_time >= 0xF1) {
             arena_start_challenge_result_scene((char *)obj, st->cls);
             OBJ->state = 5;
             g_moby_l11_table[st->door].flags |= 1;
@@ -616,7 +605,7 @@ void arena_controller_update_us2(u8 *obj) {
             return;
         }
         rec2 = &g_arena_challenge_table[st->cls]->records[st->wave];
-        if (OBJ->timer >= 0x3D || rec2->b[0] != 0) {
+        if (OBJ->state_time >= 0x3D || rec2->b[0] != 0) {
             ok1 = 0;
             arena_clear_squad_slots_when_done(obj);
             arena_choose_next_squad_member(obj);
@@ -708,14 +697,14 @@ void arena_controller_update_us2(u8 *obj) {
                 }
             }
             st->mode = 1;
-            OBJ->phase = 0;
+            OBJ->command = 0;
             arena_queue_voice_line(obj, math_random_int_below(2) + 0x1B);
             for (k8 = 0; k8 < 4; k8++) {
                 st->phase[k8] = (f32)k8 * 0.25f;
                 st->speed[k8] = math_random_float_range(g_l11_laser_speed_range[0], g_l11_laser_speed_range[1]) * 0.016666668f;
                 st->delay[k8] = math_random_float_range(g_arena_spawn_delay_range[0], g_arena_spawn_delay_range[1]);
             }
-        } else if (OBJ->phase == 0) {
+        } else if (OBJ->command == 0) {
             joba_update_ribbon_scale(obj);
             arena_update_loss_history(obj);
             lt1 = &g_joba_lights[*g_arena_light_lists[st->light] & 0x7FFF];
@@ -726,7 +715,7 @@ void arena_controller_update_us2(u8 *obj) {
                 *(f32 *)(q1 + 0x18) = f1;
             }
             if (g_hero.ground_moby == (void *)q1 && g_hero.grounded_frames != 0 &&
-                (g_hero.state.current == HERO_STATE_JUMP || OBJ->timer >= 0x12D)) {
+                (g_hero.state.current == HERO_STATE_JUMP || OBJ->state_time >= 0x12D)) {
                 g_hero.motion.velocity[0] = 0;
                 g_hero_speed_param = 80.0f;
                 g_hero.motion.velocity[1] = 0;
@@ -779,8 +768,8 @@ void arena_controller_update_us2(u8 *obj) {
             }
             part_emit_object_sparks(obj, 0);
             if (g_hero_l11_input_blocked != 0 && st->mode == 3) {
-                OBJ->timer = 0;
-                OBJ->phase = 1;
+                OBJ->state_time = 0;
+                OBJ->command = 1;
                 rec6 = &g_arena_challenge_table[st->cls]->records[st->wave];
                 for (c10 = 0; c10 < 6; c10++) {
                     st->counts[c10] = 0;
@@ -804,7 +793,7 @@ void arena_controller_update_us2(u8 *obj) {
                     arena_activate_fighter_of_class(obj, 0xD98, 1);
                 }
             }
-        } else if (OBJ->phase == 1) {
+        } else if (OBJ->command == 1) {
             arena_update_loss_history(obj);
             joba_update_ribbon_scale(obj);
             if (g_arena_challenge_table[st->cls]->records[st->wave].b[4] != 0) {
@@ -858,9 +847,9 @@ void arena_controller_update_us2(u8 *obj) {
                     }
                 } else {
                     hero_l11_set_move_state(HERO_STATE_STAND_STILL, 1);
-                    OBJ->phase = 2;
+                    OBJ->command = 2;
                     st->mode = 4;
-                    OBJ->timer = 0;
+                    OBJ->state_time = 0;
                     tracked_moby_set_state(1, -1);
                     global_object_start((char *)1, -1);
                 }
@@ -887,15 +876,15 @@ void arena_controller_update_us2(u8 *obj) {
                     return;
                 }
             }
-        } else if (OBJ->phase == 2) {
+        } else if (OBJ->command == 2) {
             joba_update_ribbon_scale(obj);
-            if (OBJ->timer >= 0xB5) {
+            if (OBJ->state_time >= 0xB5) {
                 g_hero.magnet_mode = 0;
                 g_hero_speed_param = 5.0f;
                 hero_l11_set_move_state(HERO_STATE_BOUNCE_JUMP, 1);
-                OBJ->phase = 3;
+                OBJ->command = 3;
             }
-        } else if (OBJ->phase == 3) {
+        } else if (OBJ->command == 3) {
             g_hero_l11_input_blocked = 0;
             g_hero_control_locked = 0;
             if (g_hero.motion.pos[2] < g_arena_hero_height_max && g_arena_hero_height_min < g_hero.motion.pos[2]) {
@@ -924,10 +913,10 @@ void arena_controller_update_us2(u8 *obj) {
                 if (st->wave >= g_arena_challenge_table[cls2]->count) {
                     if (cls2 == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] == 0) {
                         moby_set_state(obj, 13, -1);
-                        OBJ->timer = 0xB4;
+                        OBJ->state_time = 0xB4;
                     } else {
                         moby_set_state(obj, 5, -1);
-                        OBJ->timer = 0xB4;
+                        OBJ->state_time = 0xB4;
                     }
                     tracked_moby_set_state(1, -1);
                     global_object_start((char *)1, -1);

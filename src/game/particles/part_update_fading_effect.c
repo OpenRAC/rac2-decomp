@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "game/math.h"
 #include "game/save.h"
@@ -172,9 +173,9 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
                 g_dialogue_talk_state.dialog = dialog;
                 scene = step->scene;
                 if (scene & DIALOG_SCENE_IS_MOVIE) {
-                    request_begin_slot(1, 1, 0, (s16)(scene ^ DIALOG_SCENE_IS_MOVIE), 0);
+                    game_mode_begin(GAME_MODE_MOVIE, GAME_MODE_COMES_BACK, 0, (s16)(scene ^ DIALOG_SCENE_IS_MOVIE), 0);
                 } else {
-                    request_begin_slot(2, 1, (s16)scene, 0, 0);
+                    game_mode_begin(GAME_MODE_CUTSCENE, GAME_MODE_COMES_BACK, (s16)scene, 0, 0);
                 }
             }
         }

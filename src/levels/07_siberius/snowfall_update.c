@@ -97,7 +97,7 @@ void snowfall_update(Moby *obj) {
         if (!g_snowfall_target_moby)
             break;
         hero_pos = g_hero_position_block;
-        last_index = *(short *)(g_snowfall_target_moby + 0xAA) - 0x11D9;
+        last_index = ((Moby *)g_snowfall_target_moby)->oclass - 0x11D9;
         side_min = g_snowfall_side_min_table[last_index * 2];
         side_max = g_snowfall_side_max_table[last_index * 2];
         for (burst_index = 0; burst_index < 6; burst_index++) {
@@ -107,7 +107,7 @@ void snowfall_update(Moby *obj) {
             FastVecAdd(&pos, &tmp, &pos);
             FastVecAdd(&pos, &pos, hero_pos);
             FastVecSub(&pos, &pos, g_snowfall_target_moby + 0x10);
-            pos.z -= g_camera_l07_state[0x148 / 4] - *(float *)(g_snowfall_target_moby + 0x18);
+            pos.z -= g_camera_l07_state[0x148 / 4] - ((Moby *)g_snowfall_target_moby)->position[2];
             math_random_planar_offset(&vel, 1.0f / 24.0f);
             vel.z = data->fall_speed * (math_random_float_range(0.8f, 1.2f) * (-1.0f / 120.0f));
             part_spawn_snow(&pos, &vel, 1, 0);

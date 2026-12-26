@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawSegmentedBeamsVars {
@@ -10,10 +11,8 @@ typedef struct DrawSegmentedBeamsVars {
     /* 0x8C */ f32 unk_8C;
 } DrawSegmentedBeamsVars;
 
-
 typedef struct { unsigned char pad[0x70]; long f70,f78,f80,f88; } QuadPacket;
-typedef struct { VecQuad vertices[4]; unsigned int colors[4]; float uv[4][2]; long header[4]; } QuadPayload;
-typedef union { QuadPacket raw; QuadPayload view; } BeamPacket;
+typedef union { QuadPacket raw; WorldQuad view; } BeamPacket;
 typedef struct { VecQuad start,next,ray,firstSide,secondSide,step; BeamPacket packet; VecQuad scratch; } BeamWorkspace;
 extern VecQuad g_beam_start_points[11],g_beam_end_points[11];
 extern char g_camera_l18_position[];
@@ -78,24 +77,24 @@ void DrawSegmentedBeams(Moby *object)
                 local.packet.view.uv[i][1]=g_beam_uv_v_coords[i*2];
             }
             FastVecSub(&local.scratch,&local.start,&local.firstSide);
-            local.packet.view.vertices[0]=local.scratch;
+            *(VecQuad *)local.packet.view.corners[0]=local.scratch;
             FastVecAdd(&local.scratch,&local.start,&local.firstSide);
-            local.packet.view.vertices[1]=local.scratch;
+            *(VecQuad *)local.packet.view.corners[1]=local.scratch;
             FastVecSub(&local.scratch,&local.next,&local.secondSide);
-            local.packet.view.vertices[2]=local.scratch;
+            *(VecQuad *)local.packet.view.corners[2]=local.scratch;
             FastVecAdd(&local.scratch,&local.next,&local.secondSide);
-            local.packet.view.vertices[3]=local.scratch;
+            *(VecQuad *)local.packet.view.corners[3]=local.scratch;
             draw_world_quad(&local.packet.raw,0,0);
             vec_scale_to_length(&local.firstSide,&local.firstSide,g_beam_second_side_length);
             vec_scale_to_length(&local.secondSide,&local.secondSide,g_beam_second_side_length);
             FastVecSub(&local.scratch,&local.start,&local.firstSide);
-            local.packet.view.vertices[0]=local.scratch;
+            *(VecQuad *)local.packet.view.corners[0]=local.scratch;
             FastVecAdd(&local.scratch,&local.start,&local.firstSide);
-            local.packet.view.vertices[1]=local.scratch;
+            *(VecQuad *)local.packet.view.corners[1]=local.scratch;
             FastVecSub(&local.scratch,&local.next,&local.secondSide);
-            local.packet.view.vertices[2]=local.scratch;
+            *(VecQuad *)local.packet.view.corners[2]=local.scratch;
             FastVecAdd(&local.scratch,&local.next,&local.secondSide);
-            local.packet.view.vertices[3]=local.scratch;
+            *(VecQuad *)local.packet.view.corners[3]=local.scratch;
             gfx_init_quad_packet_state(&local.packet.raw,0x2b,1,0x80);
             endColor=g_beam_end_color;
             local.packet.view.colors[3]=endColor;

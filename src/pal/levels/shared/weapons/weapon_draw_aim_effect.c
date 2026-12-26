@@ -1,23 +1,14 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "structs/throw_target.h"
 
-typedef struct AnalysisOwner {
-    unsigned char prefix_00[0x68];
-    void *context_68;
-} AnalysisOwner;
-typedef struct AnalysisConditionalContext {
-    unsigned char prefix_00[0x10];
-    float vector_10[4];
-    unsigned int field_20;
-    unsigned int active_24;
-} AnalysisConditionalContext;
-extern void part_draw_spinning_billboard_pair_pal(float scale, AnalysisConditionalContext *context,
+extern void part_draw_spinning_billboard_pair_pal(float scale, ThrowTarget *target,
                                     float *vector, int mode);
 
-/* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
-void weapon_draw_aim_effect_pal(AnalysisOwner *owner)
+void weapon_draw_aim_effect_pal(Moby *owner)
 {
-    AnalysisConditionalContext *context = owner->context_68;
-    if (context->active_24 != 0) {
-        part_draw_spinning_billboard_pair_pal(1.0f, context, context->vector_10, 0);
+    ThrowTarget *target = owner->pvars;
+    if (target->will_hit) {
+        part_draw_spinning_billboard_pair_pal(1.0f, target, target->normal, 0);
     }
 }

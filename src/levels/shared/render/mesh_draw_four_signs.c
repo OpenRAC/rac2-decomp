@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/particles.h"
 #include "game/render.h"
@@ -41,10 +42,10 @@ void MeshDrawFourSigns(unsigned char *object, float opacity)
     if (g_mesh_uv_scroll >= 7.0f) g_mesh_uv_scroll -= 7.0f;
     { u64 texture = GetEffectTextureDescriptor(g_mesh_effect_texture);
       origin = object + 0x10;
-      VU1_addGSregister(6,texture); }
-    VU1_addGSregister(0x42,0x8000000048ULL);
-    VU1_addGSregister(8,0);
-    VU1_addGSregister(0x14,0xFF9000000260ULL);
+      VU1_addGSregister(GS_REG_TEX0, texture); }
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
     font_queue_vu_state();
     FastVecSub(transform,&g_camera_l00_position,origin);
     vec_scale_to_length(transform,transform,1.0f);

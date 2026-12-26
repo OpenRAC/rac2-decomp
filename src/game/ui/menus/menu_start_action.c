@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/gs_packet.h"
+#include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/music.h"
@@ -689,7 +691,7 @@ int menu_picture_draw(MenuPanel *menu)
     MenuRow *row;
     int message;
 
-    if (menu->active < 0 || request_is_current_slot(6)) return 0;
+    if (menu->active < 0 || game_mode_is_requested(GAME_MODE_SPACE)) return 0;
     if (menu->mode < 2) {
         if (!(menu->flags & 0x100)) return 1;
         if (g_memcard_state.card[0].type == CARD_TYPE_PS2
@@ -863,17 +865,17 @@ int map_page_frame_draw(void)
     scroll = (g_frame_counter_3[0] + dialog->image * 0x2AB) % 2048;
     border = inset[style];
 
-    VU1_addGSregister(0x47, 0);
-    VU1_addGSregister(8, 0);
+    VU1_addGSregister(GS_REG_TEST, 0);
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
     if (style == 0) {
         hud_draw_sprite_region(dialog->tex0, left << 4, top << 4, 7, 7, width << 4, height << 4, 0, 0, 0x80);
     } else {
         hud_draw_sprite_region(dialog->tex0, (left + border) << 4, (top + border) << 4, 7, 7,
                       (width - border * 2) << 4, (height - border * 2) << 4, scroll, 0, 0x80);
-        VU1_addGSregister(8, 5);
+        VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_EDGE);
         hud_draw_sprite_region(dialog->tex1, left << 4, top << 4, 7, 7, width << 4, height << 4, 0, 0, 0x80);
     }
-    VU1_addGSregister(0x47, 0x360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR);
     return 4;
 }
 

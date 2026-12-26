@@ -6,6 +6,7 @@
 #include "game/hero.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
+#include "structs/moby.h"
 
 /* tilting_platform_update_pal, the PAL copy of tilting_platform_update: the same C at 50 Hz. It has a unit of its own: it needs -G8 for its $gp tuning values and -g,
    which gives the nop pairs retail has before each division, and its jump table is this
@@ -34,20 +35,9 @@ typedef struct {
     float angle_a, angle_b, sway_angle_a, sway_angle_b;
     int b0, b4, b8;
 } UpdateState;
-typedef struct {
-    u8 pad00[0x10];
-    Vec4 position;
-    u8 mode;
-    u8 pad21[0x13];
-    u16 flags34;
-    u8 pad36[0x32];
-    UpdateState *state;
-    u8 pad6c[0x84];
-    Vec4 rotation;
-} UpdateObject;
 /* Tilting platform (PAL: 50 Hz timings): bobs and sways, and once the player stands on it,
    shakes, then tilts over and drops away, and finally swings back to its place. */
-void tilting_platform_update_pal(UpdateObject *obj)
+void tilting_platform_update_pal(Moby *obj)
 {
     float oldpos[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
@@ -57,18 +47,18 @@ void tilting_platform_update_pal(UpdateObject *obj)
     float first_rate;
     float rate_scale = 0.0003490659f;
     first_rate=360.0f/g_tilt_platform_period;
-    *(VecQuad *)oldpos=(VecQuad)obj->position.q;
-    *(VecQuad *)oldrot=(VecQuad)obj->rotation.q;
-    state=obj->state;
+    *(VecQuad *)oldpos=(VecQuad)*(VecQuad *)obj->position;
+    *(VecQuad *)oldrot=(VecQuad)*(VecQuad *)obj->rot;
+    state=obj->pvars;
     state->flags8c|=1;
     state->flags3e|=8;
-    obj->flags34|=0x20;
+    obj->flags|=0x20;
     moby_bob(obj,&state->angle_a,&state->angle_b,g_tilt_platform_amplitude,first_rate*rate_scale,-1.0f);
     moby_wobble(obj,&state->sway_angle_a,&state->sway_angle_b,g_tilt_platform_sway_amp,(360.0f/g_tilt_platform_sway_period)*rate_scale,(360.0f/g_tilt_platform_tilt_period)*rate_scale);
-    switch(obj->mode) {
+    switch(obj->state) {
     case 0:
         state->origin.q=*(VecQuad *)oldpos;
-        obj->mode=1;
+        obj->state=1;
         break;
     case 1:
         if(hero_is_current_selected_id(obj)) {
@@ -82,17 +72,17 @@ void tilting_platform_update_pal(UpdateObject *obj)
         if(state->b0==50)PlayMobySound(0,0,obj);
         if(fast_dec_word_timer(&state->b0)) {
             state->b4=FloatToInt((g_tilt_platform_tilt_seconds*300.0f+2.0f)*0.16666667f);
-            obj->mode=3;
+            obj->state=3;
         } else {
             rot[0]=FastSin(math_wrap_angle_to_pi(IntToFloat(state->b0)*0.75f))*0.017453294f;
             rot[1]=FastCos(math_wrap_angle_to_pi(IntToFloat(state->b0)*0.89f))*0.017453294f;
             if((float)state->b4>(g_tilt_platform_hold_seconds*300.0f+2.0f)*0.16666667f-25.0f) {
                 t=IntToFloat(state->b0)/((g_tilt_platform_hold_seconds*300.0f+2.0f)*0.16666667f-25.333334f);
-                obj->rotation.f[0]=obj->rotation.f[0]*t+rot[0]*(1.0f-t);
-                obj->rotation.f[1]=obj->rotation.f[1]*t+rot[1]*(1.0f-t);
+                obj->rot[0]=obj->rot[0]*t+rot[0]*(1.0f-t);
+                obj->rot[1]=obj->rot[1]*t+rot[1]*(1.0f-t);
             } else {
-                obj->rotation.f[1]=rot[1];
-                obj->rotation.f[0]=rot[0];
+                obj->rot[1]=rot[1];
+                obj->rot[0]=rot[0];
             }
         }
         break;
@@ -101,28 +91,28 @@ void tilting_platform_update_pal(UpdateObject *obj)
         float t,f,b,ax,ay;
         t=IntToFloat(state->b4)/((g_tilt_platform_tilt_seconds*300.0f+2.0f)*0.16666667f);
         f=(1.0f-t)*g_tilt_platform_scale_a;
-        obj->rotation.f[1]=0;
-        obj->rotation.f[0]=(1.0f-t)*1.57079649f;
-        ax=FastCos(FastAddRotations(1.57079649f,obj->rotation.f[2]));
-        b=FastSin(obj->rotation.f[0]);
+        obj->rot[1]=0;
+        obj->rot[0]=(1.0f-t)*1.57079649f;
+        ax=FastCos(FastAddRotations(1.57079649f,obj->rot[2]));
+        b=FastSin(obj->rot[0]);
         ax*=f*b;
-        obj->position.f[0]=ax;
-        ay=FastSin(FastAddRotations(1.57079649f,obj->rotation.f[2]));
-        b=FastSin(obj->rotation.f[0]);
+        obj->position[0]=ax;
+        ay=FastSin(FastAddRotations(1.57079649f,obj->rot[2]));
+        b=FastSin(obj->rot[0]);
         ay*=f*b;
-        obj->position.f[1]=ay;
-        obj->position.f[2]=0;
-        obj->position.f[0]+=state->origin.f[0];
+        obj->position[1]=ay;
+        obj->position[2]=0;
+        obj->position[0]+=state->origin.f[0];
         ay+=state->origin.f[1];
-        obj->position.f[1]=ay;
-        f*=FastCos(obj->rotation.f[0]);
-        obj->position.f[2]=state->origin.f[2]-f;
-        obj->position.f[2]-=FastCos(t*1.57079649f)*g_tilt_platform_drop_height;
+        obj->position[1]=ay;
+        f*=FastCos(obj->rot[0]);
+        obj->position[2]=state->origin.f[2]-f;
+        obj->position[2]-=FastCos(t*1.57079649f)*g_tilt_platform_drop_height;
         state->flags8c&=~1;
         state->flags3e&=~8;
-        obj->flags34&=~0x20;
+        obj->flags&=~0x20;
         if(fast_dec_word_timer(&state->b4)) {
-            obj->mode=4;
+            obj->state=4;
             state->b8=FloatToInt((g_tilt_platform_return_seconds*300.0f+2.0f)*0.16666667f);
         }
         break;
@@ -130,42 +120,42 @@ void tilting_platform_update_pal(UpdateObject *obj)
     case 4: {
         float t,f,b,c,ax,ay;
         t=IntToFloat(state->b8)/((g_tilt_platform_return_seconds*300.0f+2.0f)*0.16666667f);
-        *(VecQuad *)rot=(VecQuad)obj->rotation.q;
+        *(VecQuad *)rot=(VecQuad)*(VecQuad *)obj->rot;
         c=1.0f-t;
         f=(1.0f-c)*g_tilt_platform_scale_a;
-        obj->rotation.f[0]=FastNormalizeAngle((rot[0]*c+c*4.71238947f)+1.57079649f);
-        obj->rotation.f[1]=rot[1]*c;
-        ax=FastCos(FastAddRotations(1.57079649f,obj->rotation.f[2]));
-        b=FastSin(obj->rotation.f[0]);
+        obj->rot[0]=FastNormalizeAngle((rot[0]*c+c*4.71238947f)+1.57079649f);
+        obj->rot[1]=rot[1]*c;
+        ax=FastCos(FastAddRotations(1.57079649f,obj->rot[2]));
+        b=FastSin(obj->rot[0]);
         ax*=f*b;
-        obj->position.f[0]=ax;
-        ay=FastSin(FastAddRotations(1.57079649f,obj->rotation.f[2]));
-        b=FastSin(obj->rotation.f[0]);
+        obj->position[0]=ax;
+        ay=FastSin(FastAddRotations(1.57079649f,obj->rot[2]));
+        b=FastSin(obj->rot[0]);
         ay*=f*b;
-        obj->position.f[1]=ay;
-        obj->position.f[2]=0;
-        obj->position.f[0]+=state->origin.f[0];
+        obj->position[1]=ay;
+        obj->position[2]=0;
+        obj->position[0]+=state->origin.f[0];
         ay+=state->origin.f[1];
-        obj->position.f[1]=ay;
-        f*=FastCos(obj->rotation.f[0]);
-        obj->position.f[2]=state->origin.f[2]-f;
-        obj->position.f[2]-=FastCos(c*1.57079649f)*g_tilt_platform_drop_height;
+        obj->position[1]=ay;
+        f*=FastCos(obj->rot[0]);
+        obj->position[2]=state->origin.f[2]-f;
+        obj->position[2]-=FastCos(c*1.57079649f)*g_tilt_platform_drop_height;
         state->flags8c&=~1;
         state->flags3e&=~8;
-        obj->flags34&=~0x20;
+        obj->flags&=~0x20;
         if(fast_dec_word_timer(&state->b8)) {
-            obj->mode=1;
+            obj->state=1;
             {
                 VecQuad home = (VecQuad)state->origin.q;
-                obj->rotation.q=*(VecQuad *)rot;
-                obj->position.q=home;
+                *(VecQuad *)obj->rot=*(VecQuad *)rot;
+                *(VecQuad *)obj->position=home;
             }
         }
         break;
     }
     }
-    if(obj->mode<3) {
-        FastVecSub(pos,&obj->position,oldpos);
-        moby_ride_from_poses((u8 *)state+0x50,pos,oldrot,&obj->rotation);
+    if(obj->state<3) {
+        FastVecSub(pos,obj->position,oldpos);
+        moby_ride_from_poses((u8 *)state+0x50,pos,oldrot,obj->rot);
     }
 }

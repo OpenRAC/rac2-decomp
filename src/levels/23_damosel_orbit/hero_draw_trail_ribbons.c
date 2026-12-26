@@ -1,14 +1,15 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "structs/world_quad.h"
 
 /* hero_draw_trail_ribbons is a unit of its own: it reads its globals through $gp (-G8) and needs the
  * qcopy/qzero macros (see config/cflags.txt). */
-
 
 /* the state object word, read through an absolute access */
 extern u8 *D_L23_001B1484_2;
@@ -60,24 +61,11 @@ extern float g_trail_width_b __attribute__((sda));
 extern float g_trail_width_c __attribute__((sda));
 
 /* the quad record handed to the draw helper */
-typedef struct {
-    VecQuad pos[4];
-    u32 col[4];
-    float uv[4][2];
-    s64 tail[4];
-} L23Quad;
-
 /* the spin state at object + 0x68 */
 typedef struct {
     float turn;
     s32 alpha;
 } L23Spin3;
-
-/* the object this update runs on */
-typedef struct {
-    u8 pad0[0x68];
-    L23Spin3 *vars;
-} L23Obj;
 
 extern s32 g_effect_link_active_flags[];
 
@@ -87,12 +75,11 @@ extern VecQuad g_trail_ribbon_dirs[];
 
 extern VecQuad g_camera_l23_position[];
 
-
 /* releases the held handle, spawns a new one from jittered values, updates the globals, then
    draws one quad for every live entry of the 72-entry table, tilted by the spin state */
 void hero_draw_trail_ribbons(Moby *moby) {
     L23Spin3 *pvars;
-    L23Quad quad;
+    WorldQuad quad;
     struct { VecQuad rows[4]; } matrix;
     VecQuad *mp;
     float *basis;
@@ -132,7 +119,7 @@ void hero_draw_trail_ribbons(Moby *moby) {
         g_effect_sound_handle_a = part_l00_alloc_effect_slot_2(light_position, 20.0f, 0.0f, light_red, light_green, light_blue);
         g_trail_l23_uv_scroll = g_trail_l23_uv_scroll - g_trail_uv_scroll_speed;
         g_star_quad_scale = g_mothership_scale_factor * 0.94f;
-        pvars = ((L23Obj *)moby)->vars;
+        pvars = ((Moby *)moby)->pvars;
         if (g_trail_l23_uv_scroll <= -6.0f) {
             g_trail_l23_uv_scroll = g_trail_l23_uv_scroll + 6.0f;
         }
@@ -142,13 +129,13 @@ void hero_draw_trail_ribbons(Moby *moby) {
         alpha_blend |= (s64)g_alpha_blend_c << 4;
         alpha_blend |= (s64)g_alpha_blend_d << 6;
         alpha_blend |= (s64)pvars->alpha << 32;
-        quad.tail[3] = alpha_blend;
+        quad.alpha = alpha_blend;
         g_trail_alpha_scale = (float)pvars->alpha * g_trail_alpha_factor;
         texture = GetEffectTextureDescriptor(g_trail_effect_texture);
-        quad.tail[2] = 0xFF9000000260LL;
-        quad.tail[1] = texture;
-        quad.tail[0] = 0;
-        VU1_addGSregister(0x47, 0x53001);
+        quad.tex1 = 0xFF9000000260LL;
+        quad.tex0 = texture;
+        quad.clamp = GS_CLAMP_REPEAT;
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
         boss = D_L23_001B1484_2;
         qcopy_nc(matrix.rows, boss + 0xC0);
         qcopy_nc(&matrix.rows[1], boss + 0xD0);
@@ -163,8 +150,8 @@ void hero_draw_trail_ribbons(Moby *moby) {
         ((float *)axis)[2] = pvars->turn;
         euler_rotation_basis(rot, axis);
         multiply_matrix3x3(basis, basis, rot);
-        quad.col[0] = quad.col[1] = g_trail_color_start;
-        quad.col[2] = quad.col[3] = g_trail_color_end;
+        quad.colors[0] = quad.colors[1] = g_trail_color_start;
+        quad.colors[2] = quad.colors[3] = g_trail_color_end;
         for (i = 0; i < 0x48; i++) {
             if (g_effect_link_active_flags[i] != 0) {
                 half_width = g_trail_alpha_scale;
@@ -183,10 +170,10 @@ void hero_draw_trail_ribbons(Moby *moby) {
                 }
                 FastVecScale(tip, direction, ribbon_length);
                 FastVecAdd(tip, tip, base);
-                FastVecAdd(quad.pos, base, side);
-                FastVecSub(&quad.pos[1], base, side);
-                FastVecAdd(&quad.pos[2], tip, side);
-                FastVecSub(&quad.pos[3], tip, side);
+                FastVecAdd(quad.corners, base, side);
+                FastVecSub(quad.corners[1], base, side);
+                FastVecAdd(quad.corners[2], tip, side);
+                FastVecSub(quad.corners[3], tip, side);
                 quad.uv[0][1] = 0.0f;
                 quad.uv[1][1] = 1.0f;
                 quad.uv[2][1] = 0.0f;

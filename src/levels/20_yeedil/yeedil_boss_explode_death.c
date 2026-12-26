@@ -139,7 +139,7 @@ objectsDone:
             if (member == 0) {
                 break;
             }
-            if ((*(unsigned short *)(member + 0x34) ^ 1) & 1) {
+            if ((((Moby *)member)->flags ^ 1) & 1) {
                 if (damage == 0.0f) {
                     char *info = moby_get_target_info(member);
 
@@ -165,7 +165,7 @@ objectsDone:
             if (member == 0) {
                 break;
             }
-            if ((*(unsigned short *)(member + 0x34) ^ 1) & 1) {
+            if ((((Moby *)member)->flags ^ 1) & 1) {
                 if (damage == 0.0f) {
                     char *info = moby_get_target_info(member);
 

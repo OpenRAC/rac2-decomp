@@ -7,15 +7,6 @@
 extern float g_follower_speed_limit __attribute__((sda));
 
 typedef float Vec000[4] __attribute__((aligned(16)));
-typedef struct {
-    char pad0[0x30];
-    float rot[4];   /* 0x30: Euler angles; x is eased and clamped here, y and z follow velocity */
-    float smooth_rot[4]; /* 0x40 */
-    char pad50[0x40];
-    float velocity[4]; /* 0x90 */
-    char padA0[0xA0];
-    float axis_scale;   /* 0x140 */
-} ObjectView;
 
 extern float g_follower_max_scale __attribute__((sda));
 extern char *g_camera_state_ptr NOT_SDA;

@@ -2,6 +2,7 @@
 /* item_reward_trigger_update_us2, the v2.00 copy of item_reward_trigger_update: the same C, where stub_empty_14 becomes
  * stub_empty_15 and snd_play_indexed becomes snd_play_indexed_us2. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/item_trigger.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -57,7 +58,7 @@ void item_reward_trigger_update_us2(Moby *moby)
             break;
         if (g_hero.health.hp <= 0)
             break;
-        if (g_current_game_mode != 0)
+        if (g_current_game_mode != GAME_MODE_PLAY)
             break;
         if (vars->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), vars->cuboid) == 0)
             break;

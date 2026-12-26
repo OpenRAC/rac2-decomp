@@ -50,7 +50,7 @@ void group_sync_counter(unsigned char *object, int *field)
                 e = (unsigned char *)g_moby_pool_start + ((*p & 0x7FFF) << 8);
                 if (e == 0)
                     break;
-                if (e->oclass == *(short *)(object + 0xAA))
+                if (e->oclass == ((Moby *)object)->oclass)
                     *(int *)(e->pvars + ((offset >> 2) << 2)) = g_game_time;
             }
         }

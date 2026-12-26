@@ -9,12 +9,6 @@
 #include "game/animation.h"
 #include "game/render.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilPartAddVars {
-    /* 0x00 */ u8 pad_00[0x74];
-    /* 0x74 */ f32 u_offset;
-} YeedilPartAddVars;
-
 extern int g_moby_glow_trail_texture __attribute__((sda));
 
 extern float g_local_to_world_vec __attribute__((sda));
@@ -34,7 +28,6 @@ extern float g_motion_range_accel __attribute__((sda));
 extern float g_motion_range_angle __attribute__((sda));
 
 extern float g_motion_range_small_angle __attribute__((sda));
-
 
 /* Sets the motion limits of a moby from four stored settings, converting them to game units. */
 void moby_set_motion_limits(char *moby) {
@@ -61,11 +54,10 @@ void moby_local_to_world_point(char *moby, char *point) {
     FastVecAdd(point, point, moby + 0x10);
 }
 
-
 /* Leaves a short glowing trail behind a moving moby. */
 void part_add_moby_glow_trail(Moby *moby) {
     VecQuad position;
-    YeedilPartAddVars *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
 
     part_draw_glow_quad(moby->position, g_moby_glow_trail_texture);
     position = *(VecQuad *)moby->position;
@@ -74,7 +66,6 @@ void part_add_moby_glow_trail(Moby *moby) {
 }
 
 extern float g_moby_smooth_value __attribute__((sda));
-
 
 /* Counts up a frame counter on the moby, up to its limit, and plays its looping animation. */
 void moby_advance_frame_counter(Moby *moby) {
@@ -90,7 +81,6 @@ void moby_advance_frame_counter(Moby *moby) {
 extern float g_yeedil_shot_speed __attribute__((sda));
 
 extern int g_yeedil_shot_homing_param __attribute__((sda));
-
 
 extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
 
@@ -111,7 +101,6 @@ extern int g_shard_color_a __attribute__((nosda));
 extern int g_shard_color_b __attribute__((nosda));
 
 extern char g_effect_color_table[];
-
 
 /* Spawns a small particle at the moby with random speed and lifetime. */
 void part_spawn_shard(char *mobyArg) {

@@ -2,6 +2,7 @@
    and the offset thresholds take the 50 Hz scale, step sizes take its inverse, and the callees
    stub_empty_2/F788/F790 become their PAL neighbours stub_empty_3/F790/F798. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,12 +24,6 @@
 #include "globals/scene_playback_state.h"
 #include "globals/view_params.h"
 
-typedef struct {
-    char pad00[0xC];
-    unsigned char count;
-    char pad0D[0x3B];
-    int slots[1];
-} PlaybackClass;
 typedef struct {
     Moby *object;
     char pad04[4];
@@ -161,8 +156,8 @@ int update_playback_scene_pal(void)
                 for (cleanup_index=0;cleanup_index<(&g_scene_playback_state)->count;cleanup_index++) {
                     Moby *object=(&g_scene_playback_state)->objects[cleanup_index];
                     if (object) {
-                        ((PlaybackClass *)object->pclass)->count--;
-                        ((PlaybackClass *)object->pclass)->slots[((PlaybackClass *)object->pclass)->count]=0;
+                        ((MobyClass *)object->pclass)->seq_count--;
+                        ((MobyClass *)object->pclass)->seqs[((MobyClass *)object->pclass)->seq_count]=0;
                         DeleteMoby(object);
                     }
                     if ((&g_hero_moby_default)->extra) DeleteMoby((&g_hero_moby_default)->extra);
@@ -180,8 +175,8 @@ int update_playback_scene_pal(void)
                 }
             }
             if ((&g_hero_moby_default)->mode==0) {
-                if (!request_begin_slot(3,1,4,0,0)) g_mode_change_flag=1;
-            } else request_end_slot(0,0);
+                if (!game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK,4,0,0)) g_mode_change_flag=1;
+            } else game_mode_end(0,0);
         } else {
             {
                 int chunk_length=g_is_pal_video ? 80 : 96;
@@ -496,7 +491,7 @@ int update_playback_scene_pal(void)
         game_update_idle_frame_counters();
         break;
     case 2:
-        g_current_game_mode=6;
+        g_current_game_mode=GAME_MODE_SPACE;
         result=transition_update_scene();
         break;
     }

@@ -7,6 +7,7 @@
 #include "game/text.h"
 #include "globals/fading_text_layouts.h"
 #include "globals/fading_text_style.h"
+#include "structs/moby.h"
 
 extern void quaternion_to_rotation_basis(char *a, char *b);
 
@@ -28,13 +29,6 @@ typedef struct {
 
 #ifndef RAC2_T_OBJ_F4778F810
 #define RAC2_T_OBJ_F4778F810
-typedef struct {
-    u8 pad000[0x10];
-    u8 at010[0x58];
-    char *pvars;
-    u8 pad06C[0xC0 - 0x6C];
-    u8 at0C0[0x10];
-} ObjectView;
 #endif
 
 /* clear five object fields; independently qualified in this overlay */
@@ -127,37 +121,37 @@ int math_return_one_alt(void) {
 /* Advances a tumbling moby one frame: applies gravity to the velocity at the start of its pvars,
    adds it to the position, and spins the moby by the quaternion at pvars+0x10 while turning it
    about the local pivot at pvars+0x20. */
-void moby_apply_gravity_spin(ObjectView *moby)
+void moby_apply_gravity_spin(Moby *moby)
 {
     Vec4f scratch[6];
     Sub *pvars = (Sub *)moby->pvars;
 
-    gravity_offset_position(moby->at010, (char *)pvars, (char *)pvars, pvars->gravity);
-    FastVecAdd(moby->at010, moby->at010, (char *)pvars);
-    matrix_mul_vec3((char *)scratch, pvars->at020, moby->at0C0);
+    gravity_offset_position(moby->position, (char *)pvars, (char *)pvars, pvars->gravity);
+    FastVecAdd(moby->position, moby->position, (char *)pvars);
+    matrix_mul_vec3((char *)scratch, pvars->at020, moby->rot_rows);
     quaternion_to_rotation_basis(pvars->at010, (char *)&scratch[3]);
-    multiply_matrix3x3(moby->at0C0, (char *)&scratch[3], moby->at0C0);
-    matrix_mul_vec3((char *)&scratch[1], pvars->at020, moby->at0C0);
+    multiply_matrix3x3(moby->rot_rows, (char *)&scratch[3], moby->rot_rows);
+    matrix_mul_vec3((char *)&scratch[1], pvars->at020, moby->rot_rows);
     FastVecSub((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
-    FastVecSub(moby->at010, moby->at010, (char *)&scratch[2]);
+    FastVecSub(moby->position, moby->position, (char *)&scratch[2]);
 }
 
 /* Advances a tumbling moby one frame: applies gravity to the velocity at the start of its pvars,
    adds it to the position, and spins the moby by the quaternion at pvars+0x10 while turning it
    about the local pivot at pvars+0x20. */
-void moby_apply_gravity_spin_alt(ObjectView *moby)
+void moby_apply_gravity_spin_alt(Moby *moby)
 {
     Vec4f scratch[6];
     Sub *pvars = (Sub *)moby->pvars;
 
-    gravity_offset_position(moby->at010, (char *)pvars, (char *)pvars, pvars->gravity);
-    FastVecAdd(moby->at010, moby->at010, (char *)pvars);
-    matrix_mul_vec3((char *)scratch, pvars->at020, moby->at0C0);
+    gravity_offset_position(moby->position, (char *)pvars, (char *)pvars, pvars->gravity);
+    FastVecAdd(moby->position, moby->position, (char *)pvars);
+    matrix_mul_vec3((char *)scratch, pvars->at020, moby->rot_rows);
     quaternion_to_rotation_basis(pvars->at010, (char *)&scratch[3]);
-    multiply_matrix3x3(moby->at0C0, (char *)&scratch[3], moby->at0C0);
-    matrix_mul_vec3((char *)&scratch[1], pvars->at020, moby->at0C0);
+    multiply_matrix3x3(moby->rot_rows, (char *)&scratch[3], moby->rot_rows);
+    matrix_mul_vec3((char *)&scratch[1], pvars->at020, moby->rot_rows);
     FastVecSub((char *)&scratch[2], (char *)&scratch[1], (char *)scratch);
-    FastVecSub(moby->at010, moby->at010, (char *)&scratch[2]);
+    FastVecSub(moby->position, moby->position, (char *)&scratch[2]);
 }
 
 ASM_FUNC("asm/levels", coll_capsule);

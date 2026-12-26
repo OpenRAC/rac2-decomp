@@ -16,7 +16,7 @@ void shop_draw_item_limit_text_box(void) {
     VendorState *model;
     int index;
     float scale;
-    gfx_set_scissor_clamped(192, 488, 59, 195);
+    VU1_setScissor(192, 488, 59, 195);
     model = &g_level_vendor_state;
     if (model->buy_step == 0) return;
     index = model->selected;

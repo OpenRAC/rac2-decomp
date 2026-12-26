@@ -88,7 +88,7 @@ The rock comes from the left and the right side; each side can be used once (`le
 | 1134 | [`platinum_bolt_update`](../../../src/levels/shared/gameplay/objects/platinum_bolt_update.c) | **Platinum Bolt** \*. Updates the Platinum Bolt: it floats and spins, throws off sparkles, and is collected when the hero touches it. | 1 |
 | 2329 | [`field_override_update`](../../../src/levels/shared/gameplay/objects/field_override_update.c) | Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. | 3 |
 | 2366 | [`UpdateOceanWaterSheet`](../../../src/levels/shared/effects/update_ocean_water_sheet.c) | Per-frame update of a water sheet moby: sets up its layer offsets on the first call, tells the hero state whether the sheet's water applies to him, scrolls the two texture layers with camera motion and time, bobs the surface on a 360-frame sine and registers the draw callback. | 1 |
-| 2480, 4747, 4928 | [`lamp_controller_update`](../../../src/levels/shared/math/vec_subtract_vec4.c) | State machine of the controller object that owns a group id list. | 16 |
+| 2480, 4747, 4928 | [`lamp_controller_update`](../../../src/levels/shared/math/math_random_curved_scale.c) | State machine of the controller object that owns a group id list. | 16 |
 | 3168 | [`teleporter_l02_update`](../../../src/levels/shared/gameplay/objects/teleporter_update_2.c) | **Teleporter** \*. Run the control's activation, orbit and captured-object transition states. | 2 |
 | 3171 | [`collectible_pickup_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates a collectible pickup: when the player touches it, it is marked as collected and the counters go up. | 3 |
 | 3206 | [`enemy_update_explode`](../../../src/levels/shared/gameplay/level/level_list_add_key.c) | Keeps an enemy object alive, and when its health runs out makes a small explosion and removes it. | 5 |
@@ -153,6 +153,6 @@ The rock comes from the left and the right side; each side can be used once (`le
 | [`snivelak_sync_child.c`](../../../src/levels/16_snivelak/snivelak_sync_child.c) | Creates the attached child object on demand and keeps it on the owner's position |
 | [`start_vendor_beam_pulse.c`](../../../src/levels/16_snivelak/start_vendor_beam_pulse.c) | The second particle loop draws this coin and never reads it; Builds a new random lightning beam with branches and spawns sparks along it |
 | [`sweep_and_draw_ribbon_ring.c`](../../../src/levels/16_snivelak/sweep_and_draw_ribbon_ring.c) | Constructs and clips the expanding ring, then draws its two surfaces |
-| [`transition_arm.c`](../../../src/levels/16_snivelak/transition_arm.c) | Starts the shared transition once, storing how fast it should step |
+| [`transition_arm.c`](../../../src/levels/16_snivelak/start_white_fade.c) | Starts the shared transition once, storing how fast it should step |
 | [`update_snivelak_boss_damage.c`](../../../src/levels/16_snivelak/update_snivelak_boss_damage.c) | Initializes the boss hierarchy and applies damage, phase changes and speech |
 | [`update_snivelak_steering.c`](../../../src/levels/16_snivelak/update_snivelak_steering.c) | Smooth the steering inputs, update yaw/pitch rates, and limit pitch travel |

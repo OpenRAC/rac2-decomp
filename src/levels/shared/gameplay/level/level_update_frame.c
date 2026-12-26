@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -11,7 +12,7 @@
 
 #include "structs/hero.h"
 
-extern int g_hero_l03_mode MACRO_ADDR;
+extern int g_game_l03_mode MACRO_ADDR;
 
 extern void ref_L03_002AD540_00(void);
 extern void ref_L03_002AD540_01(void);
@@ -38,7 +39,7 @@ void level_update_frame(void) {
     ref_L03_002AD540_03(&resident->motion, resident->motion.rot, resident->ledge_pull_pos);
     ref_L03_002AD540_04();
     ref_L03_002AD540_05();
-    if (g_hero_l03_mode == 2 || g_hero_l03_mode == 6) {
+    if (g_game_l03_mode == GAME_MODE_CUTSCENE || g_game_l03_mode == GAME_MODE_SPACE) {
         if (resident->hide_hero != 0)
             hero_set_objects_flag_bit();
         else

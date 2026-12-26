@@ -4,7 +4,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-#include "globals/platform_projection_entry.h"
+#include "structs/cuboid.h"
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -15,8 +15,8 @@ extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders(char *);
 extern int group_is_linked_to_owner(char *), group_is_misaligned(char *);
 extern unsigned int g_pad_held_flags NOT_SDA;
-extern PlatformProjectionEntry *g_platform_projection_table __attribute__((sda));
-extern PlatformProjectionEntry *g_platform_projection_table_gp SDATA(D_L14_001B268C);
+extern Cuboid *g_platform_projection_table __attribute__((sda));
+extern Cuboid *g_platform_projection_table_gp SDATA(D_L14_001B268C);
 extern char g_identity_l14_matrix[] __attribute__((sda));
 
 /* Elevator platform update (USA v2.00): moves between the initial height and the projection-table height, updating
@@ -62,7 +62,7 @@ void elevator_platform_update_us2(Moby *moby) {
                 }
             } else {
                 Hero *player = &g_hero;
-                if (math_fabs(player->motion.pos[2] - g_platform_projection_table[vars->cuboid_index].height) < 1.0f) {
+                if (math_fabs(player->motion.pos[2] - g_platform_projection_table[vars->cuboid_index].position[2]) < 1.0f) {
                     if (vec_distance_xy((&player->motion), moby->position) < 24.0f)
                         active = 1;
                 }
@@ -76,7 +76,7 @@ void elevator_platform_update_us2(Moby *moby) {
         break;
     case 2:
         if (vars->goes_up)
-            target = g_platform_projection_table_gp[vars->cuboid_index].height;
+            target = g_platform_projection_table_gp[vars->cuboid_index].position[2];
         else
             target = vars->original_height;
         speed = 0.00111111114f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -7,8 +8,8 @@
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "structs/camera.h"
+#include "structs/world_quad.h"
 
-typedef struct { float v[4][4]; int color[4]; float uv[4][2]; unsigned long gs[4]; } EmitterGlowQuad;
 typedef struct { int index; float scale; int mode; } EmitterGlowState;
 extern int g_quad_init_arg __attribute__((sda));
 extern int g_blend_mode_c __attribute__((sda));
@@ -37,11 +38,11 @@ extern int g_glow_effect_timers[] MACRO_ADDR;
 extern char *g_spawned_effect_mobys[] MACRO_ADDR;
 
 /* Selects the quad's texture and resets its GS tags. */
-static inline void InitQuadD2618(EmitterGlowQuad *q, int texture)
+static inline void InitQuadD2618(WorldQuad *q, int texture)
 {
-    q->gs[1] = GetEffectTextureDescriptor(texture);
-    q->gs[2] = 0xFF9000000260UL;
-    q->gs[0] = 0;
+    q->tex0 = GetEffectTextureDescriptor(texture);
+    q->tex1 = 0xFF9000000260UL;
+    q->clamp = GS_CLAMP_REPEAT;
 }
 
 /* One axis of the object's rotation. */
@@ -76,7 +77,7 @@ static inline void FaceCameraD2618(float *rotation, Moby *object)
    g_glow_effect_blends falls below zero, calls DeleteMoby and returns; otherwise calls VU1_addGSregister. */
 void DrawAnimatedMeshAndGlowEffect(Moby *object)
 {
-    EmitterGlowQuad q;
+    WorldQuad q;
     float matrix[16];
     float rotation[4];
     float temporary[4];
@@ -86,7 +87,7 @@ void DrawAnimatedMeshAndGlowEffect(Moby *object)
     int corner;
     int inactive;
     InitQuadD2618(&q, g_quad_init_arg);
-    VU1_addGSregister(0x47, 0x53001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     FaceCameraD2618(rotation, object);
     {
         /* Declared after the setup: its pseudo number orders the spill slots of gcse's temporaries. */
@@ -103,14 +104,14 @@ void DrawAnimatedMeshAndGlowEffect(Moby *object)
             matrix[12 + 1] = g_emitter_group_positions[state->index][group].y;
             matrix[12 + 2] = g_emitter_group_positions[state->index][group].z;
             matrix[12 + 3] = 1.0f;
-            q.color[0] = q.color[1] = q.color[2] = q.color[3] = g_quad_l05_color;
+            q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = g_quad_l05_color;
             {
                 unsigned long blend = (unsigned long)g_blend_mode_a;
                 blend |= (unsigned long)g_blend_mode_b << 2;
                 blend |= (unsigned long)g_blend_mode_c << 4;
                 blend |= (unsigned long)g_blend_mode_d << 6;
                 blend |= ((unsigned long)g_emitter_group_alphas[state->index][group] << 32);
-                q.gs[3] = blend;
+                q.alpha = blend;
             }
             if (inactive == 1) {
                 g_emitter_group_alphas[state->index][group] -= g_emitter_group_fade_rates[state->index][group];
@@ -137,7 +138,7 @@ void DrawAnimatedMeshAndGlowEffect(Moby *object)
                     int vi = g_glow_quad_corner_indices[vertex][corner][0];
                     int ti = g_glow_quad_corner_indices[vertex][corner][1];
                     FastVecAdd(temporary, g_glow_quad_vertices[vi], g_emitter_vertex_offsets[state->index][group][vi]);
-                    FastVecScale(q.v[corner], temporary, g_quad_scale * state->scale);
+                    FastVecScale(q.corners[corner], temporary, g_quad_scale * state->scale);
                     q.uv[corner][0] = g_glow_l05_quad_uvs[ti][0];
                     q.uv[corner][1] = g_glow_l05_quad_uvs[ti][1];
                     g_glow_l05_quad_uvs[ti][0] += 0.0001f;
@@ -156,19 +157,19 @@ void DrawAnimatedMeshAndGlowEffect(Moby *object)
         blend |= (unsigned long)g_blend_mode_c << 4;
         blend |= (unsigned long)g_blend_mode_d << 6;
         blend |= ((unsigned long)g_glow_effect_alphas[state->index] << 32);
-        q.gs[3] = blend;
+        q.alpha = blend;
     }
-    q.color[0] = q.color[1] = q.color[2] = q.color[3] = 0x7F204080;
+    q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = 0x7F204080;
     q.uv[0][0] = 0; q.uv[0][1] = 0; q.uv[1][0] = 1; q.uv[1][1] = 0;
     q.uv[2][0] = 0; q.uv[2][1] = 1; q.uv[3][0] = 1; q.uv[3][1] = 1;
-    q.v[0][2] = -2; q.v[1][2] = 2; q.v[2][2] = -2; q.v[3][2] = 2;
-    q.v[0][1] = -2; q.v[1][1] = -2; q.v[2][1] = 2; q.v[3][1] = 2;
-    q.v[0][0] = 0; q.v[1][0] = 0; q.v[2][0] = 0; q.v[3][0] = 0;
+    q.corners[0][2] = -2; q.corners[1][2] = 2; q.corners[2][2] = -2; q.corners[3][2] = 2;
+    q.corners[0][1] = -2; q.corners[1][1] = -2; q.corners[2][1] = 2; q.corners[3][1] = 2;
+    q.corners[0][0] = 0; q.corners[1][0] = 0; q.corners[2][0] = 0; q.corners[3][0] = 0;
     euler_to_matrix(matrix, rotation);
-    FastVecScale(q.v[0], q.v[0], g_glow_effect_scales[state->index] * state->scale);
-    FastVecScale(q.v[1], q.v[1], g_glow_effect_scales[state->index] * state->scale);
-    FastVecScale(q.v[2], q.v[2], g_glow_effect_scales[state->index] * state->scale);
-    FastVecScale(q.v[3], q.v[3], g_glow_effect_scales[state->index] * state->scale);
+    FastVecScale(q.corners[0], q.corners[0], g_glow_effect_scales[state->index] * state->scale);
+    FastVecScale(q.corners[1], q.corners[1], g_glow_effect_scales[state->index] * state->scale);
+    FastVecScale(q.corners[2], q.corners[2], g_glow_effect_scales[state->index] * state->scale);
+    FastVecScale(q.corners[3], q.corners[3], g_glow_effect_scales[state->index] * state->scale);
     matrix[12 + 0] = object->position[0];
     matrix[12 + 1] = object->position[1];
     matrix[12 + 2] = object->position[2];
@@ -180,30 +181,30 @@ void DrawAnimatedMeshAndGlowEffect(Moby *object)
     if (state->mode == 0) {
         float *angle_a, *size, *angle_b;
         int color = 0x7F8080FF;
-        q.gs[1] = GetEffectTextureDescriptor(0x44);
+        q.tex0 = GetEffectTextureDescriptor(0x44);
         angle_a = g_glow_effect_angles_a;
         size = g_glow_effect_sizes;
         angle_b = g_glow_effect_angles_b;
-        q.color[0] = q.color[1] = q.color[2] = q.color[3] = color;
+        q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = color;
         {
             unsigned long blend = (unsigned long)g_blend_mode_a;
             blend |= (unsigned long)g_blend_mode_b << 2;
             blend |= (unsigned long)g_blend_mode_c << 4;
             blend |= (unsigned long)g_blend_mode_d << 6;
             blend |= ((unsigned long)g_glow_effect_blends[state->index] << 32);
-            q.gs[3] = blend;
+            q.alpha = blend;
         }
         q.uv[0][0] = 0; q.uv[0][1] = 0; q.uv[1][0] = 1; q.uv[1][1] = 0;
         q.uv[2][0] = 0; q.uv[2][1] = 1; q.uv[3][0] = 1; q.uv[3][1] = 1;
-        q.v[0][2] = -2; q.v[1][2] = 2; q.v[2][2] = -2; q.v[3][2] = 2;
-        q.v[0][1] = -2; q.v[1][1] = -2; q.v[2][1] = 2; q.v[3][1] = 2;
-        q.v[0][0] = 0; q.v[1][0] = 0; q.v[2][0] = 0; q.v[3][0] = 0;
+        q.corners[0][2] = -2; q.corners[1][2] = 2; q.corners[2][2] = -2; q.corners[3][2] = 2;
+        q.corners[0][1] = -2; q.corners[1][1] = -2; q.corners[2][1] = 2; q.corners[3][1] = 2;
+        q.corners[0][0] = 0; q.corners[1][0] = 0; q.corners[2][0] = 0; q.corners[3][0] = 0;
         rotation[0] = angle_a[state->index];
         euler_to_matrix(matrix, rotation);
-        FastVecScale(q.v[0], q.v[0], size[state->index] * state->scale);
-        FastVecScale(q.v[1], q.v[1], size[state->index] * state->scale);
-        FastVecScale(q.v[2], q.v[2], size[state->index] * state->scale);
-        FastVecScale(q.v[3], q.v[3], size[state->index] * state->scale);
+        FastVecScale(q.corners[0], q.corners[0], size[state->index] * state->scale);
+        FastVecScale(q.corners[1], q.corners[1], size[state->index] * state->scale);
+        FastVecScale(q.corners[2], q.corners[2], size[state->index] * state->scale);
+        FastVecScale(q.corners[3], q.corners[3], size[state->index] * state->scale);
         matrix[12 + 2] = FastSin(-rotation[1]);
         matrix[12 + 0] = FastCos(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
         matrix[12 + 1] = -FastSin(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
@@ -215,18 +216,18 @@ void DrawAnimatedMeshAndGlowEffect(Moby *object)
         matrix[12 + 1] += object->position[1];
         matrix[12 + 3] = 1;
         draw_world_quad(&q, matrix, 0);
-        q.color[0] = q.color[1] = q.color[2] = q.color[3] = color;
+        q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = color;
         q.uv[0][0] = 0; q.uv[0][1] = 0; q.uv[1][0] = 1; q.uv[1][1] = 0;
         q.uv[2][0] = 0; q.uv[2][1] = 1; q.uv[3][0] = 1; q.uv[3][1] = 1;
-        q.v[0][2] = -2; q.v[1][2] = 2; q.v[2][2] = -2; q.v[3][2] = 2;
-        q.v[0][1] = -2; q.v[1][1] = -2; q.v[2][1] = 2; q.v[3][1] = 2;
-        q.v[0][0] = 0; q.v[1][0] = 0; q.v[2][0] = 0; q.v[3][0] = 0;
+        q.corners[0][2] = -2; q.corners[1][2] = 2; q.corners[2][2] = -2; q.corners[3][2] = 2;
+        q.corners[0][1] = -2; q.corners[1][1] = -2; q.corners[2][1] = 2; q.corners[3][1] = 2;
+        q.corners[0][0] = 0; q.corners[1][0] = 0; q.corners[2][0] = 0; q.corners[3][0] = 0;
         rotation[0] = angle_b[state->index];
         euler_to_matrix(matrix, rotation);
-        FastVecScale(q.v[0], q.v[0], size[state->index] * state->scale);
-        FastVecScale(q.v[1], q.v[1], size[state->index] * state->scale);
-        FastVecScale(q.v[2], q.v[2], size[state->index] * state->scale);
-        FastVecScale(q.v[3], q.v[3], size[state->index] * state->scale);
+        FastVecScale(q.corners[0], q.corners[0], size[state->index] * state->scale);
+        FastVecScale(q.corners[1], q.corners[1], size[state->index] * state->scale);
+        FastVecScale(q.corners[2], q.corners[2], size[state->index] * state->scale);
+        FastVecScale(q.corners[3], q.corners[3], size[state->index] * state->scale);
         matrix[12 + 2] = FastSin(-rotation[1]);
         matrix[12 + 0] = FastCos(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
         matrix[12 + 1] = -FastSin(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
@@ -252,5 +253,5 @@ void DrawAnimatedMeshAndGlowEffect(Moby *object)
             return;
         }
     }
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

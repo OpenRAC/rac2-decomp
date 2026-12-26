@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
 
@@ -45,10 +46,10 @@ void hud_draw_fade_bar(Moby *moby) {
         color &= 0xFFFFFF;
         color |= (s32)(fadeAmount * scale) << 24;
     }
-    VU1_addGSregister(0x42, 0x8000000049LL);
+    VU1_addGSregister(GS_REG_ALPHA, 0x8000000049LL);
     for (i = 0; i < g_fade_bar_count; i++)
         AppendScreenRectPacket(0, 0, g_screen_adjust_offsets[0xA8], g_screen_adjust_offsets[0xA9], color, 0);
-    VU1_addGSregister(0x42, 0x8000000044LL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     screen = g_screen_adjust_offsets;
     AppendScreenRectPacket(0, 0, screen[0xA8], (s16)state->bar_y, g_fade_bar_packet_arg, 0);
     texId = GetEffectTextureDescriptor(0x10);
@@ -59,7 +60,7 @@ void hud_draw_fade_bar(Moby *moby) {
         color &= 0xFFFFFF;
         color |= (s32)(fadeAmount * scale) << 24;
     }
-    VU1_addGSregister(0x42, 0x8000000048LL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
     barY = (s16)state->bar_y;
     barHeight = screen[0xA9] - barY;
     if (g_fade_bar_max_height < barHeight)

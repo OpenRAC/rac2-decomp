@@ -67,7 +67,7 @@ While it is awake, a hero who falls 1.8 metres under the water dies.
 | Class | Update | What it is | Placed |
 |---|---|---|---|
 | 1564 | [`path_flying_target_update`](../../../src/levels/01_oozla/level_get_water_height.c) | Flies a target along its path. When it is shot it falls into the water, makes a splash and disappears. | 22 |
-| 1632 | [`hit_relay_update`](../../../src/levels/01_oozla/hit_relay_helper_update.c) | Small helper object that follows its parent. If something hits it, it passes the hit on to the parent. It removes itself when the parent is gone. | made by code |
+| 1632 | [`hit_relay_update`](../../../src/levels/01_oozla/hit_relay_update.c) | Small helper object that follows its parent. If something hits it, it passes the hit on to the parent. It removes itself when the parent is gone. | made by code |
 | 1951 | [`UpdateSteeredMoby`](../../../src/levels/01_oozla/update_steered_moby.c) | Runs a vehicle that the player steers with the stick. Pressing the fire button blows it up and hurts things nearby, then it disappears. | made by code |
 | 2298, 2358, 2560 | [`UpdateEasedMoverMoby`](../../../src/levels/01_oozla/update_eased_mover_moby.c) | Moves a platform between its home spot and a target spot. It waits, glides there, waits again and glides back, with a sound while it moves. | 8 |
 | 2299 | [`moby_set_flag_bits`](../../../src/levels/01_oozla/muckdweller_fire_spit_shot.c) | Sets two flag bits on the object. | 8 |
@@ -166,7 +166,7 @@ While it is awake, a hero who falls 1.8 metres under the water dies.
 | [`math_step_damped_spring.c`](../../../src/levels/01_oozla/math_step_damped_spring.c) | Moves a value toward a target with a springy pull that slows over time |
 | [`moby_follow_attached_target.c`](../../../src/levels/01_oozla/moby_follow_attached_target.c) | Keeps the object near the thing it is attached to, easing it toward a spot beside that target each frame |
 | [`moby_pick_random_home_target.c`](../../../src/levels/01_oozla/moby_pick_random_home_target.c) | Picks a random spot near the moby's home position as its next move target; Spawns five small splash particles near the water surface under the moby; Switches on the linked trigger groups of the moby and flags it as triggered; and 5 more functions |
-| [`moby_spawn_linked_helper.c`](../../../src/levels/01_oozla/moby_spawn_linked_helper.c) | Spawns a helper object linked to a parent object and puts it at the given position |
+| [`moby_spawn_linked_helper.c`](../../../src/levels/01_oozla/hit_relay_create.c) | Spawns a helper object linked to a parent object and puts it at the given position |
 | [`moby_spawn_thrown_object.c`](../../../src/levels/01_oozla/moby_spawn_thrown_object.c) | Creates a thrown object, sets up its state and copies the start position and target into it |
 | [`moby_steer_toward_target.c`](../../../src/levels/01_oozla/moby_steer_toward_target.c) | Scalar view of g_hero.motion.pos[2] (its z): retail addresses it on its own; Steers a flying moby towards the target point kept in its pvars, speeding up and braking with distance, turning with a damped spring and following the ground height |
 | [`moby_update_floor_and_ceiling_heights.c`](../../../src/levels/01_oozla/moby_update_floor_and_ceiling_heights.c) | Works out the floor height under the moby and the ceiling height used to keep it above the player |

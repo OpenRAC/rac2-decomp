@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/move_query.h"
 #include "game/moby.h"
 #include "game/particles.h"
@@ -119,7 +120,7 @@ void UpdateTimedGroundActor_us2(Moby *actor)
     case 1:
         hero = &g_hero;
         action = hero->state.current;
-        if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == 2 || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
+        if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             ref_US2_L00_004010A0_00();
             (actor->state) = 7;
@@ -153,7 +154,7 @@ void UpdateTimedGroundActor_us2(Moby *actor)
     case 2:
         (actor->state) = 3;
         PlayMobySound(2, 0, actor);
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
             ref_US2_L00_004010A0_00();
             (actor->state) = 9;
             vars->timer = 0;
@@ -173,7 +174,7 @@ void UpdateTimedGroundActor_us2(Moby *actor)
             (actor->state) = 9;
             vars->timer = 10;
         }
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
             ref_US2_L00_004010A0_00();
             (actor->state) = 9;
             vars->timer = 0;
@@ -225,7 +226,7 @@ void UpdateTimedGroundActor_us2(Moby *actor)
             part_spawn_blast_effect_moby(actor, ((Moby *)actor)->position, &scratch.rotation, actor->position[2]);
             (actor->state) = 6;
             actor->flags |= 0x41;
-            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
                 ref_US2_L00_004010A0_00();
                 vars->timer = 0;
             } else

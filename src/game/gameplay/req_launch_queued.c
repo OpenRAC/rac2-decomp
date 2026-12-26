@@ -33,9 +33,9 @@ s32 req_launch_queued(BarlowUtilityQueueView *queue) {
         if ((u32)(g_game_l04_mode - 1) < 2) mode = 2;
         queue->field40 = mode;
         if (request[1] == 0)
-            status = request_begin_slot(1, mode, 0, request[0], 0);
+            status = game_mode_begin(1, mode, 0, request[0], 0);
         else if (request[1] == 1)
-            status = request_begin_slot(2, mode, request[0], 0, 0);
+            status = game_mode_begin(2, mode, request[0], 0, 0);
         if (status < 0) level_init_owner_object(queue);
         return status == 0;
     }

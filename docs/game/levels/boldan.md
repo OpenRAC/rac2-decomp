@@ -72,7 +72,7 @@ The code is in [`src/levels/13_boldan/`](../../../src/levels/13_boldan) (21 file
 | 2209 | [`FloorButtonUpdate`](../../../src/levels/shared/collision/floor_button_update.c) | A floor button: sinks into place, then glows until the hero stands on it (or its mission is complete), then counts the press in the level's progress and unblocks its path. | 1 |
 | 2274 | [`levitator_l13_pad_update`](../../../src/levels/shared/gameplay/level/level_list_add_key.c) | **Levitator Pad** \*. Updates a levitator pad that lifts the hero, and makes its glow pulse. | 3 |
 | 2366 | [`UpdateOceanWaterSheet`](../../../src/levels/shared/effects/update_ocean_water_sheet.c) | Per-frame update of a water sheet moby: sets up its layer offsets on the first call, tells the hero state whether the sheet's water applies to him, scrolls the two texture layers with camera motion and time, bobs the surface on a 360-frame sine and registers the draw callback. | 1 |
-| 2480, 2487, 2835, 2837, 3372 | [`lamp_controller_update`](../../../src/levels/shared/math/vec_subtract_vec4.c) | **Scenery Ship** \*. State machine of the controller object that owns a group id list. | 135 |
+| 2480, 2487, 2835, 2837, 3372 | [`lamp_controller_update`](../../../src/levels/shared/math/math_random_curved_scale.c) | **Scenery Ship** \*. State machine of the controller object that owns a group id list. | 135 |
 | 3168 | [`teleporter_l02_update`](../../../src/levels/shared/gameplay/objects/teleporter_update_2.c) | **Teleporter** \*. Run the control's activation, orbit and captured-object transition states. | 3 |
 | 3171 | [`collectible_pickup_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates a collectible pickup: when the player touches it, it is marked as collected and the counters go up. | 6 |
 | 3206 | [`enemy_update_explode`](../../../src/levels/shared/gameplay/level/level_list_add_key.c) | Keeps an enemy object alive, and when its health runs out makes a small explosion and removes it. | 26 |
@@ -94,7 +94,7 @@ The code is in [`src/levels/13_boldan/`](../../../src/levels/13_boldan) (21 file
 | 4407 | [`light_controller_update`](../../../src/levels/shared/effects/light/light_controller_update.c) | A light controller. | 9 |
 | 4548 | [`nanotech_upgrade_update`](../../../src/levels/shared/gameplay/objects/nanotech_upgrade_update.c) | **Nanotech Upgrade** \*. Updates the Nanotech Upgrade pickup (moby class 4548). | 1 |
 | 4587 | [`hopping_enemy_update`](../../../src/levels/shared/enemies/hopping_enemy_update.c) | **Megacorp Chickenbot v2.0**.  | 29 |
-| 4666 | [`hero_check_state_repeat_helper`](../../../src/levels/shared/moby/moby_call_helper_with_blocks.c) | Checks that the hero is in state 0x82 on this object, then repeats one hero helper call nine times. | 1 |
+| 4666 | [`hero_check_state_repeat_helper`](../../../src/levels/shared/moby/moby_update_collision_controller.c) | Checks that the hero is in state 0x82 on this object, then repeats one hero helper call nine times. | 1 |
 | 4853 | [`moby_update_via_shared_handler`](../../../src/levels/shared/gameplay/objects/stub_nop_3.c) | Update handler that just calls the shared update. | 1 |
 | 4875 | [`fade_in_update`](../../../src/levels/shared/gameplay/objects/fade_in_update.c) | Updates a simple object that waits, then fades in and out while it is active. | 37 |
 | 4879 | [`fade_in_spark_update`](../../../src/levels/shared/gameplay/objects/fade_in_update.c) | Updates a simple object like the one before it, and also throws sparks while it is active. | 13 |

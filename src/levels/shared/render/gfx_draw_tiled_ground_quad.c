@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -27,7 +28,7 @@ void gfx_draw_tiled_ground_quad(Moby *object)
     DrawFrame frame;
     int i;
 
-    VU1_addGSregister(0x47, 0x53001UL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     {
         float x = object->position[0], y = object->position[1], z = object->position[2];
         position.f[2] = z;

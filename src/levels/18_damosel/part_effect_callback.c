@@ -17,6 +17,7 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "structs/collision.h"
+#include "structs/world_quad.h"
 
 extern char g_water_l18_grid_data[];
 
@@ -27,7 +28,6 @@ extern int g_color_effect_freed_flag;
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
-typedef struct RibbonQuad { Vec4 position[4]; u32 color[4]; float uv[4][2]; u64 clear, texture, giftag, flags; } RibbonQuad;
 extern void effect_reset_record(void *);
 
 /* Runs the shared effect routine with this level's effect data. It is handed to the effect controller as a callback. */
@@ -165,25 +165,25 @@ void extermibot_beam_update(Moby *moby) {
 /* Draws a glowing lightning ribbon along a list of points, as a wide main strip with a thinner inner strip. */
 void gfx_l18_draw_lightning_ribbon(Vec4 *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {
     Vec4 basis[4];
-    RibbonQuad mainQuad, innerQuad;
+    WorldQuad mainQuad, innerQuad;
     Vec4 template0, template1;
     float tex_u, next_tex_u, step;
     int i;
-    mainQuad.texture = GetEffectTextureDescriptor(0x2B);
-    mainQuad.flags = ((u64)(u32)flags << 32) | 0x68;
-    mainQuad.giftag = 0xFF9000000260ULL;
-    mainQuad.color[0] = mainQuad.color[1] = mainQuad.color[2] = mainQuad.color[3] = color0;
-    mainQuad.clear = 0;
+    mainQuad.tex0 = GetEffectTextureDescriptor(0x2B);
+    mainQuad.alpha = ((u64)(u32)flags << 32) | 0x68;
+    mainQuad.tex1 = 0xFF9000000260ULL;
+    mainQuad.colors[0] = mainQuad.colors[1] = mainQuad.colors[2] = mainQuad.colors[3] = color0;
+    mainQuad.clamp = GS_CLAMP_REPEAT;
     effect_reset_record(&mainQuad);
     mainQuad.uv[0][0] = 0.0f; mainQuad.uv[0][1] = 0.0f;
     mainQuad.uv[1][0] = 0.0f; mainQuad.uv[1][1] = 1.0f;
     mainQuad.uv[2][0] = 1.0f; mainQuad.uv[2][1] = 0.0f;
     mainQuad.uv[3][0] = 1.0f; mainQuad.uv[3][1] = 1.0f;
-    innerQuad.texture = GetEffectTextureDescriptor(0x2B);
-    innerQuad.giftag = 0xFF9000000260ULL;
-    innerQuad.clear = 0;
-    innerQuad.flags = ((u64)(long)(flags / 3) << 32) | 0x68;
-    innerQuad.color[0] = innerQuad.color[1] = innerQuad.color[2] = innerQuad.color[3] = color1;
+    innerQuad.tex0 = GetEffectTextureDescriptor(0x2B);
+    innerQuad.tex1 = 0xFF9000000260ULL;
+    innerQuad.clamp = GS_CLAMP_REPEAT;
+    innerQuad.alpha = ((u64)(long)(flags / 3) << 32) | 0x68;
+    innerQuad.colors[0] = innerQuad.colors[1] = innerQuad.colors[2] = innerQuad.colors[3] = color1;
     effect_reset_record(&innerQuad);
     innerQuad.uv[0][0] = 0.0f; innerQuad.uv[0][1] = 0.0f;
     innerQuad.uv[1][0] = 0.0f; innerQuad.uv[1][1] = 1.0f;
@@ -202,19 +202,19 @@ void gfx_l18_draw_lightning_ribbon(Vec4 *points, int count, int flags, u32 color
     vec_scale_to_length((char *)&basis[2], (char *)&basis[2], 1.0f);
     FastVecCross(&basis[1], basis, &basis[2]);
     qcopy(&basis[3], points);
-    qcopy(mainQuad.position, &template0);
-    FastVecScale(&mainQuad.position[1], mainQuad.position, -1.0f);
-    transform_vector(mainQuad.position, mainQuad.position, basis);
-    transform_vector(&mainQuad.position[1], &mainQuad.position[1], basis);
-    qcopy(innerQuad.position, &template1);
-    FastVecScale(&innerQuad.position[1], innerQuad.position, -1.0f);
-    transform_vector(innerQuad.position, innerQuad.position, basis);
-    transform_vector(&innerQuad.position[1], &innerQuad.position[1], basis);
+    qcopy(mainQuad.corners, &template0);
+    FastVecScale(mainQuad.corners[1], mainQuad.corners, -1.0f);
+    transform_vector(mainQuad.corners, mainQuad.corners, basis);
+    transform_vector(mainQuad.corners[1], mainQuad.corners[1], basis);
+    qcopy(innerQuad.corners, &template1);
+    FastVecScale(innerQuad.corners[1], innerQuad.corners, -1.0f);
+    transform_vector(innerQuad.corners, innerQuad.corners, basis);
+    transform_vector(innerQuad.corners[1], innerQuad.corners[1], basis);
     for (i = 1; i < count - 1; i++) {
-        qcopy(&mainQuad.position[2], &template0);
-        FastVecScale(&mainQuad.position[3], &mainQuad.position[2], -1.0f);
-        qcopy(&innerQuad.position[2], &template1);
-        FastVecScale(&innerQuad.position[3], &innerQuad.position[2], -1.0f);
+        qcopy(mainQuad.corners[2], &template0);
+        FastVecScale(mainQuad.corners[3], mainQuad.corners[2], -1.0f);
+        qcopy(innerQuad.corners[2], &template1);
+        FastVecScale(innerQuad.corners[3], innerQuad.corners[2], -1.0f);
         FastVecSub((float *)basis, (float *)&points[i + 1], (float *)&points[i]);
         vec_scale_to_length((char *)basis, (char *)basis, 1.0f);
         FastVecSub((float *)&basis[1], g_camera_l18_position, (float *)&points[i]);
@@ -222,13 +222,13 @@ void gfx_l18_draw_lightning_ribbon(Vec4 *points, int count, int flags, u32 color
         vec_scale_to_length((char *)&basis[2], (char *)&basis[2], 1.0f);
         FastVecCross(&basis[1], basis, &basis[2]);
         qcopy(&basis[3], &points[i]);
-        transform_vector(&mainQuad.position[2], &mainQuad.position[2], basis);
-        transform_vector(&mainQuad.position[3], &mainQuad.position[3], basis);
-        transform_vector(&innerQuad.position[2], &innerQuad.position[2], basis);
-        transform_vector(&innerQuad.position[3], &innerQuad.position[3], basis);
+        transform_vector(mainQuad.corners[2], mainQuad.corners[2], basis);
+        transform_vector(mainQuad.corners[3], mainQuad.corners[3], basis);
+        transform_vector(innerQuad.corners[2], innerQuad.corners[2], basis);
+        transform_vector(innerQuad.corners[3], innerQuad.corners[3], basis);
         if (i == count - 2) {
-            mainQuad.color[2] = 0; mainQuad.color[3] = 0;
-            innerQuad.color[2] = 0; innerQuad.color[3] = 0;
+            mainQuad.colors[2] = 0; mainQuad.colors[3] = 0;
+            innerQuad.colors[2] = 0; innerQuad.colors[3] = 0;
         }
         draw_world_quad(&mainQuad, 0, 0);
         draw_world_quad(&innerQuad, 0, 0);
@@ -241,10 +241,10 @@ void gfx_l18_draw_lightning_ribbon(Vec4 *points, int count, int flags, u32 color
         }
         innerQuad.uv[0][0] = tex_u; innerQuad.uv[1][0] = tex_u;
         innerQuad.uv[2][0] = next_tex_u; innerQuad.uv[3][0] = next_tex_u;
-        qcopy(mainQuad.position, &mainQuad.position[2]);
-        qcopy(&mainQuad.position[1], &mainQuad.position[3]);
-        qcopy(innerQuad.position, &innerQuad.position[2]);
-        qcopy(&innerQuad.position[1], &innerQuad.position[3]);
+        qcopy(mainQuad.corners, mainQuad.corners[2]);
+        qcopy(mainQuad.corners[1], mainQuad.corners[3]);
+        qcopy(innerQuad.corners, innerQuad.corners[2]);
+        qcopy(innerQuad.corners[1], innerQuad.corners[3]);
     }
 }
 

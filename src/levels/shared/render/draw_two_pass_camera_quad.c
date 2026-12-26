@@ -27,7 +27,7 @@ void DrawTwoPassCameraQuad(char *object)
     packet.tex0 = GetEffectTextureDescriptor(11);
     packet.alpha = 0x8000000048ULL;
     packet.tex1 = 0xFF9000000260ULL;
-    packet.clamp = 0;
+    packet.clamp = GS_CLAMP_REPEAT;
     packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
     packet.uv[2][0] = 1; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 1;
     packet.colors[0] = packet.colors[1] =

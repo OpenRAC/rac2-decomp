@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -15,7 +16,7 @@ void moby_spawn_trail_marks_pal(Moby *obj)
     Vec4 dir, drift, tail, mark1, mark2, mark3;
     float k;
 
-    if (g_game_l00_mode == 2) return;
+    if (g_game_l00_mode == GAME_MODE_CUTSCENE) return;
     dir.q = 0;
     dir.f[0] = -0.3f;
     dir.f[3] = 1.0f;

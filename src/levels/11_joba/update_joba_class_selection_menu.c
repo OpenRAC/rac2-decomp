@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/audio.h"
@@ -20,12 +21,6 @@ extern void arena_reset_encounter(u8 *);
 extern void joba_menu_draw_selection_panel(void *);
 extern int g_hud_flag_triple[3];
 
-typedef struct {
-    u8 pad[0x1a0];
-    int field1a0, field1a4;
-    u8 gap[24];
-    int field1c0, field1c4;
-} InputView;
 extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
 extern WeaponRow g_weapon_l11_table[];
 #define MENU ((WeaponRow *)g_weapon_l11_table)
@@ -38,8 +33,8 @@ void UpdateJobaClassSelectionMenu(Moby *object)
 {
     JobaArenaVars *state = object->pvars;
     int i, found;
-    InputView *input;
-    if (mode_get_stack_top()==5) return;
+    PadState *input;
+    if (game_mode_get_last()==5) return;
     if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_l11_set_move_state(HERO_STATE_STAND_STILL,1);
     if (state->timer_1EA==0) {
         if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->selected_challenge<12) {
@@ -78,8 +73,8 @@ void UpdateJobaClassSelectionMenu(Moby *object)
             snd_play_from_global_bank(3,0,0);
         }
     } else FastDecTimer((short *)&state->timer_1EA);
-    input = (InputView *)&g_pad_state;
-    if (input->field1c4&0x40) {
+    input = (PadState *)&g_pad_state;
+    if (input->pressed_unmasked&0x40) {
         if (state->selected_challenge==0) {
             state->challenge=(unsigned short)state->selected_challenge;
             state->wave=0;
@@ -88,7 +83,7 @@ void UpdateJobaClassSelectionMenu(Moby *object)
             cam_set_mode_state(2);
             hero_start_loader_state(0);
             snd_play_from_global_bank(4,0,0);
-            input->field1c4=0;
+            input->pressed_unmasked=0;
             goto clear_buttons;
         } else {
             if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[state->selected_challenge][2])]) return;
@@ -102,18 +97,18 @@ void UpdateJobaClassSelectionMenu(Moby *object)
         cam_set_mode_state(2);
         hero_start_loader_state(0);
         snd_play_from_global_bank(4,0,0);
-        input->field1c4=0;
+        input->pressed_unmasked=0;
         goto clear_buttons;
-    } else if (input->field1c4&0x80) {
-        request_begin_slot(5,1,0,0,0);
+    } else if (input->pressed_unmasked&0x80) {
+        game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,0,0,0);
         return;
-    } else if (input->field1c4&0x10) {
+    } else if (input->pressed_unmasked&0x10) {
         arena_reset_encounter(object);
-        input->field1c4=0;
+        input->pressed_unmasked=0;
 clear_buttons:
-        input->field1a0=0;
-        input->field1c0=0;
-        input->field1a4=0;
+        input->held=0;
+        input->held_unmasked=0;
+        input->pressed=0;
         pad_clear_port_state();
         return;
     } else if (g_hud_flag_triple[0] &&

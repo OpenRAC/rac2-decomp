@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/render.h"
@@ -74,7 +75,7 @@ void draw_nanotech_ball(Moby *moby) {
     quad.texture[3] |= (u64)g_nanotech_ball_tex_bits_low << 6;
     quad.texture[3] |= (u64)g_nanotech_ball_tex_bits_high << 32;
     quad.texture[0] = 0;
-    VU1_addGSregister(0x47, 0x53001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     if (moby->state == 1) {
         Moby *parent = moby->parent;
         qcopy(moby->position, parent->position);
@@ -105,11 +106,11 @@ void draw_nanotech_ball(Moby *moby) {
         quad.colors[1] = g_nanotech_ball_color_a;
         quad.colors[0] = g_nanotech_ball_color_a;
     }
-    VU1_addGSregister(6, GetEffectTextureDescriptor(g_nanotech_ball_texture_id));
-    VU1_addGSregister(0x42, 0x8000000044ULL);
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x14, 0xff9000000260ULL);
-    VU1_addGSregister(0x4a, 0);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(g_nanotech_ball_texture_id));
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_FBA, 0);
     font_queue_vu_state();
     for (j = 0; j < 0x122; j++) {
         transform_vector(&vertex, g_nanotech_ball_vertices + j * 16, basis);
@@ -208,5 +209,5 @@ void draw_nanotech_ball(Moby *moby) {
             draw_world_quad(&quad, 0, 0);
         }
     }
-    VU1_addGSregister(0x47, 0x5360b);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

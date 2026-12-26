@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -510,7 +511,7 @@ void yeedil_boss_update_pal(Moby *self) {
         case 18:
             if (flag_set_first_pending(self) != 0) {
                 g_yeedil_boss_state_words[0] = 0;
-                request_begin_slot(9, 1, 0, 0, 0);
+                game_mode_begin(GAME_MODE_CREDITS, GAME_MODE_COMES_BACK, 0, 0, 0);
             }
             if (g_hero_vehicle_mode[0] == 0 && g_boss_timer <= 0 && req_push_queue(g_request_l20_queue, 0x1E) != 0) {
                 req_launch_queued(g_request_l20_queue);
@@ -521,7 +522,7 @@ void yeedil_boss_update_pal(Moby *self) {
             if (g_hero_vehicle_mode[0] == 0) {
                 if (g_boss_timer <= 0) {
                     g_yeedil_boss_flags[0] = 1;
-                    request_begin_slot(9, 1, 0, 0, 0);
+                    game_mode_begin(GAME_MODE_CREDITS, GAME_MODE_COMES_BACK, 0, 0, 0);
                     moby_set_state(self, 0x14, -1);
                 }
                 if (g_hero_vehicle_mode[0] == 0) {
@@ -543,7 +544,7 @@ void yeedil_boss_update_pal(Moby *self) {
                 b = GetLocalizedString(0x1122);
                 settings_store_four(a, b, GetLocalizedString(0xA1F), 1);
                 menu_set_size_limits(0x40, 0x20);
-                request_begin_slot(4, 1, 9, 0, 0);
+                game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 9, 0, 0);
             }
             break;
         case 22:

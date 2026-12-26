@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 /* Adapted from RAC1 walloper_and_beam_effects.c (OpenRAC, GPL-3.0). */
@@ -125,5 +126,5 @@ void DrawBeamAndArcTwoPassQuads(void *points, int alpha_a, int alpha_b, float sx
         }
         draw_world_quad(q2, 0, 0);
     }
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

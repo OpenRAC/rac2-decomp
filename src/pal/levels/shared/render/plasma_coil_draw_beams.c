@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -27,7 +28,7 @@ void plasma_coil_draw_beams_pal(void *object)
     char *state;
     int lookup, i;
     float *first;
-    VU1_addGSregister(0x47, 0x53001ULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     state = moby->pvars;
     part_update_wave_offsets((int)moby, g_charge_weapon_effect_table[0], 4);
     lookup = 0;
@@ -128,5 +129,5 @@ void plasma_coil_draw_beams_pal(void *object)
         selected %= 4;
         part_spawn_sparks_pal(points[selected + 1], 1, 0.001f);
     }
-    VU1_addGSregister(0x47, 0x5360BULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

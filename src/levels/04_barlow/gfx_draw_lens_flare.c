@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "pvars/barlow_encounter_trigger.h"
 #include "pvars/gadgetron_hound.h"
 #include "pvars/barlow_item_pickup.h"
@@ -34,9 +35,8 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_moby_l04_pool __attribute__((sda));
 extern u8 g_request_l04_queue[];
 
-typedef struct { u8 pad_0[0x20]; u8 flags; } FlareMoby;
 typedef struct {
-    FlareMoby *moby; s32 state; f32 intensity; s32 pad_c;
+    Moby *moby; s32 state; f32 intensity; s32 pad_c;
     s16 alpha[16]; s16 tex[16]; s32 color[16]; f32 dist[16]; f32 scale[16];
 } LensFlare;
 extern LensFlare g_lens_flare;
@@ -56,7 +56,7 @@ void gfx_l04_draw_lens_flare(Moby *object) {
     long long tex;
     int *baseSize;
 
-    if (g_lens_flare.state != 1 || (g_lens_flare.moby->flags & 0x80)) {
+    if (g_lens_flare.state != 1 || (g_lens_flare.moby->state & 0x80)) {
         g_lens_flare.state = 0;
         return;
     }
@@ -95,7 +95,7 @@ void gfx_l04_draw_lens_flare(Moby *object) {
         fade *= fx * fy * g_lens_flare.intensity;
         rgba = (FloatToInt(fade * g_lens_flare.alpha[i]) << 24) | (g_lens_flare.color[i] & 0xFFFFFF);
         size = FloatToInt(*baseSize * g_lens_flare.scale[i]);
-        VU1_addGSregister(0x42, 0x8000000048LL);
+        VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
         half = size >> 1;
         x = FloatToInt(at[0] - half);
         y = FloatToInt(at[1] - half);

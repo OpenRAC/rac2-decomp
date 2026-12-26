@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/collision.h"
 #include "pvars/aranos_projectile_falling.h"
 #include "pvars/path_walker.h"
@@ -59,7 +60,7 @@ typedef struct AranosMoby {
     Vec4 rotation;
 } AranosMoby;
 
-extern float g_effect_fade_value_a __attribute__((sda));
+extern float g_frame_time_used __attribute__((sda));
 extern float g_effect_fade_value_b __attribute__((sda));
 extern void glow_fade_update(void *);
 
@@ -186,7 +187,7 @@ void SnapMobyListToParent(AranosMoby *obj) {
                 ((AranosMatrixView *)g_launch_moby_list[i])->matrix[j][1] = row[1];
                 ((AranosMatrixView *)g_launch_moby_list[i])->matrix[j][2] = row[2];
             }
-            if (g_game_l00_mode == 2) {
+            if (g_game_l00_mode == GAME_MODE_CUTSCENE) {
                 offset.q = 0;
                 offset.f[0] = -4.1919f;
                 offset.f[2] = -1.355f;
@@ -197,7 +198,7 @@ void SnapMobyListToParent(AranosMoby *obj) {
             }
             mat_get_euler_angles(g_launch_moby_list[i]->matrix, &g_launch_moby_list[i]->rotation);
             refresh_moby_spatial_bounds_from_basis(g_launch_moby_list[i]);
-            if (g_game_l00_mode != 0) {
+            if (g_game_l00_mode != GAME_MODE_PLAY) {
                 g_launch_moby_list[i]->f98 = 0;
             } else if (obj->f98) {
                 g_launch_moby_list[i]->f98 = *(int *)((char *)g_launch_moby_list[i]->model + 0x10);
@@ -665,7 +666,7 @@ void aranos_spark_burst_update(AranosMoby *obj) {
         unsigned char alpha;
         int count = 5, n;
 
-        if (g_effect_fade_value_a < 0.85f && g_effect_fade_value_b < 0.85f)
+        if (g_frame_time_used < 0.85f && g_effect_fade_value_b < 0.85f)
             count = 14;
         for (n = 0; n < count; n++) {
             vec_random_direction(&frame.offset, 0.85f, 1.95f);

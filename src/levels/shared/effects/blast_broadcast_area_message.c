@@ -26,7 +26,7 @@ extern void ref_L00_003B3AF8_00(void *, void *);
 void blast_broadcast_area_message(Moby *object)
 {
     AreaMessage msg;
-    char *cursor;
+    Moby *cursor;
 
     if (g_frame_l00_counter & 1) {
         msg.source = object;
@@ -42,15 +42,15 @@ void blast_broadcast_area_message(Moby *object)
         if (g_frame_l00_counter & 1) {
             cursor = g_moby_l00_list_head;
             while (cursor) {
-                int kind = *(unsigned char *)(cursor + 0x20);
+                int kind = cursor->state;
                 if (kind == 0xfe) return;
                 if (kind == 0xfd) return;
-                if (cursor && *(char **)(cursor + 0x24) &&
-                    *(short *)(*(char **)(cursor + 0x24) + 0x46) == 0x13) {
-                    if (fast_vec_dist(cursor + 0x10, object->position) < g_blast_message_radius)
+                if (cursor && cursor->pclass &&
+                    cursor->pclass->type == 0x13) {
+                    if (fast_vec_dist(cursor->position, object->position) < g_blast_message_radius)
                         ref_L00_003B3AF8_00(cursor, object);
                 }
-                cursor = *(char **)(cursor + 0x28);
+                cursor = cursor->next;
             }
         }
     }

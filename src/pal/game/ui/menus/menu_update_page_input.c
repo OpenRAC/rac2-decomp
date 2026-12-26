@@ -1,12 +1,9 @@
 #include "common.h"
 #include "structs/menu.h"
+#include "structs/pad.h"
 
-/* menu_update_page_input_pal: PAL copy of menu_update_page_input (src/game/particles/part_update_falling_drift.c).
- * Menu-source dispatcher. The C logic is identical to USA v1.01 and USA v2.00
- * (src/us2/game/ui/menus/menu_update_page_input.c) with PAL symbol names. */
-typedef struct { char pad[0x1C4]; int flags; } InputState_PAL;
 extern MenuSystem g_menu_system;
-extern InputState_PAL g_pause_pad_input;
+extern PadState g_pause_pad_input;
 extern char g_pause_page_main[];
 extern char g_pause_page_sixth[];
 extern char g_pause_page_fifth[];
@@ -25,10 +22,10 @@ int menu_update_page_input_pal(void)
     int result = 0;
 
     if (g_menu_system.current == g_pause_page_main) {
-        if (g_pause_pad_input.flags & 0x910) {
+        if (g_pause_pad_input.pressed_unmasked & 0x910) {
             g_menu_system.close_request = g_menu_system.opened_as == 4 ? 2 : 1;
             result = 1;
-        } else if (g_pad_poll_funcs[0](g_pause_pad_input.flags) >= 0) {
+        } else if (g_pad_poll_funcs[0](g_pause_pad_input.pressed_unmasked) >= 0) {
             result = 1;
         }
     } else if (g_menu_system.current == g_pause_page_sixth) {
@@ -38,7 +35,7 @@ int menu_update_page_input_pal(void)
     } else if (g_menu_system.current == g_pause_page_fourth && !g_pause_menu_busy_flag) {
         if (map_page_update_pal(0))
             g_menu_system.close_request = g_menu_system.opened_as == 4 ? 2 : 1;
-        menu_update_list_screen_pal(g_pause_pad_input.flags);
+        menu_update_list_screen_pal(g_pause_pad_input.pressed_unmasked);
         result = g_menu_system.next != g_pause_page_fifth;
     } else if ((g_menu_system.current == g_pause_page_third && !g_pause_menu_busy_flag)
                || (g_menu_system.current == g_pause_page_options && !g_pause_menu_busy_flag)) {

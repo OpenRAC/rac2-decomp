@@ -42,7 +42,7 @@ void ship_draw_aim_crosshair(Moby *object)
     blend |= (u64)g_ship_crosshair_blend_e << 32;
     packet.alpha = blend;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = g_ship_crosshair_color;
-    packet.clamp = 0;
+    packet.clamp = GS_CLAMP_REPEAT;
     qcopy(matrix[3], state + 0x20);
     FastVecSub(matrix[0], g_camera_l05_position, matrix[3]);
     vec_scale_to_length(matrix[0], matrix[0], 1.0f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -32,7 +33,7 @@ void gfx_draw_ground_shadow_main_pal(Moby *object)
     scale_vector(projected, object, 0.0009765625f);
     if (bsphere_check_alpha(projected, &alpha, 32.0f) < 0)
         return;
-    if (g_current_game_mode_gp == 6 && g_hero_moby_default[16] == 1 && g_hero_moby_default[17] >= 126) {
+    if (g_current_game_mode_gp == GAME_MODE_SPACE && g_hero_moby_default[16] == 1 && g_hero_moby_default[17] >= 126) {
         alpha -= (g_hero_moby_default[17] - 125) * 4;
         if (alpha <= 0)
             return;
@@ -40,11 +41,11 @@ void gfx_draw_ground_shadow_main_pal(Moby *object)
     packet.tex0 = GetEffectTextureDescriptor(0);
     packet.tex1 = 0xFF9000000260ULL;
     packet.alpha = 0x8000000044ULL;
-    packet.clamp = 0;
+    packet.clamp = GS_CLAMP_REPEAT;
     FastMemCopy(((char *)packet.uv[0]), g_ground_shadow_header, 32);
     FastVecScale(pos, object, 0.0009765625f);
     height = object->position[2] + 0.1f;
-    if (g_current_game_mode == 6 || g_current_game_mode == 0)
+    if (g_current_game_mode == GAME_MODE_SPACE || g_current_game_mode == GAME_MODE_PLAY)
         height = coll_probe_ground_height_below(object->position, 0, 0.5f) + 0.1f;
     point = object->position;
     for (i = 0; i < 4; i++) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -29,7 +30,7 @@ void hud_draw_boss_health_bar(float fraction)
     int left;
     int right;
     float t;
-    VU1_addGSregister(0x42, 0x8000000044ULL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     if (fraction < 0.0f)
         fraction = 0.0f;
     width = FloatToInt((float)(g_boss_bar_right[0] - g_boss_bar_left) * fraction);

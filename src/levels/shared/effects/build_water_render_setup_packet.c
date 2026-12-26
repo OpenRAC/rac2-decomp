@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -9,13 +10,6 @@
  * build_water_render_setup_packet. */
 
 typedef float Vec4[4];
-struct DmaTag {
-    u32 tag, addr, vif0, vif1;
-};
-union PacketCursor {
-    struct DmaTag *tag;
-    u8 *bytes;
-};
 extern union PacketCursor g_water_dma_packet_ptr MACRO_ADDR;
 extern void gfx_append_fixed_dma_block_tags(void);
 extern char g_camera_l04_position[];
@@ -55,7 +49,7 @@ void BuildWaterRenderSetupPacket(void)
         VU1_addDataRef(g_font_vu_program, g_font_vu_state_size);
         g_level_l04_mode_word = 8;
     }
-    g_water_dma_packet_ptr.tag->tag = 0x10000000;
+    g_water_dma_packet_ptr.tag->tag = DMA_CNT(0);
     g_water_dma_packet_ptr.tag->addr = 0;
     g_water_dma_packet_ptr.tag->vif0 = 0x11000000;
     g_water_dma_packet_ptr.tag->vif1 = 0x1000404;
@@ -63,7 +57,7 @@ void BuildWaterRenderSetupPacket(void)
     base[1].tag = 0;
     base[1].addr = 0;
     base[1].vif0 = 0;
-    base[1].vif1 = 0x6C0C43A4;
+    base[1].vif1 = VIF_UNPACK_V4_32(12, 0x3a4);
     multiply_matrix(base + 2, g_camera_l04_position - 0x100, scaled_translation_matrix);
     multiply_matrix(base + 6, g_camera_l04_position - 0x80, scaled_translation_matrix);
     base[10].tag = 0x8000;
@@ -87,10 +81,10 @@ void BuildWaterRenderSetupPacket(void)
     g_water_dma_packet_ptr.tag->tag |= ((packet_write_cursor - (u8 *)g_water_dma_packet_ptr.tag) >> 4) - 1;
     g_water_dma_packet_ptr.bytes = packet_write_cursor;
     gfx_append_fixed_dma_block_tags();
-    g_water_dma_packet_ptr.tag->tag = 0x30000007;
+    g_water_dma_packet_ptr.tag->tag = DMA_REF(7);
     g_water_dma_packet_ptr.tag->addr = (u32)g_water_camera_tag_data;
     g_water_dma_packet_ptr.tag->vif0 = 0;
-    g_water_dma_packet_ptr.tag->vif1 = 0x50000007;
+    g_water_dma_packet_ptr.tag->vif1 = VIF_DIRECT(7);
     g_water_texture_id = 0xFFFFFFFFu;
     g_water_second_texture_id = 0xFFFFFFFFu;
     g_water_l04_second_alpha = 0xFFFFFFFFu;

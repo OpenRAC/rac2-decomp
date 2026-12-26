@@ -1,9 +1,11 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/save.h"
 #include "game/collision.h"
-#include "globals/dobbo_flags.h"
+
+extern CheckpointState g_level_l09_checkpoint;
 
 #include "pvars/dobbo_switch_controller.h"
 #include "structs/moby.h"
@@ -17,7 +19,6 @@ extern s16 g_current_music_id[] __attribute__((nosda));
 extern s32 g_current_map_index MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern s32 g_subtitle_pending_word __attribute__((nosda));
-extern DobboFlags g_dobbo_flags;
 extern u8 g_moby_nibble_table[][0x400];
 extern s32 dobbo_check_hero_trigger(s32, s32);
 extern void dobbo_set_linked_state(s32, u8);
@@ -76,7 +77,7 @@ void switch_controller_update_pal(Moby *obj)
             if (index5 == -1) goto inactive;
             {
                 id = *(u16 *)((index5<<8) + (u32)g_moby_record_table + 0xB2);
-                if (!g_dobbo_flags.spent[(s16)id]) {
+                if (!g_level_l09_checkpoint.mobys.gone[(s16)id]) {
                     bits = g_moby_nibble_table[g_current_map_index][(s16)id>>1];
                     if (!((id & 1) ? ((bits>>4)&7) : (bits&7))) goto inactive;
                 }

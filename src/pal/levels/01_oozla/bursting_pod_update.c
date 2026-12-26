@@ -1,11 +1,14 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/ui.h"
-#include "globals/level_save_state_backup.h"
+
+extern CheckpointState g_level_l01_state;
+extern CheckpointState g_level_l01_checkpoint;
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -17,8 +20,6 @@ extern u8 *func_00305EE8(int);
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
-extern LevelSaveStateBackup g_level_l01_save_state;
-extern LevelSaveStateBackup g_level_save_state_backup;
 extern u8 g_water_l01_height[] MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern float g_pod_scale_factor_a __attribute__((sda));
@@ -60,7 +61,7 @@ void bursting_pod_update_pal(Moby *moby)
         if (state->persistent && moby->mission != MISSION_NONE) {
             u16 id = (u16)moby->uid;
             int bits;
-            if (g_level_save_state_backup.locked[(short)id] ||
+            if (g_level_l01_checkpoint.mobys.gone[(short)id] ||
                 (bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)],
                  (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
                 if (state->child_index != -1)

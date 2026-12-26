@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/tether.h"
 #include "pvars/lock_on_tether.h"
 #include "structs/collision.h"
 #include "structs/weapon_row.h"
@@ -34,10 +35,8 @@ extern VecQuad g_tether_l13_end_point;
 extern float g_tether_l13_node_heights[];
 extern Vec4 g_tether_node_velocities[];
 extern float g_tether_l13_height_offsets[];
-typedef struct { VecQuad v[5]; } Node5;
-typedef struct { VecQuad hdr; VecQuad p[4]; } Hdr5;
-extern Hdr5 g_tether_l13_hit_headers[];
-extern Node5 g_tether_l13_hit_nodes[];
+extern TetherBoltBefore g_tether_l13_hit_headers[];
+extern TetherBolt g_tether_l13_hit_nodes[];
 
 extern float g_tether_l13_reach_dist __attribute__((sda));
 extern float g_tether_l13_second_angle_limit __attribute__((sda));
@@ -488,27 +487,27 @@ void lock_on_tether_update_boldan(Moby *moby)
             FastVecScale(s2B0, beam_dir, spark_length);
             math_apply_axis_rotation_to_quat(s2B0, s2B0, g_hero.basis[1], angle1);
             math_apply_axis_rotation_to_quat(s2B0, s2B0, g_hero.basis[2], angle0);
-            qcopy(g_tether_l13_hit_nodes[k].v, hb.q);
+            qcopy(g_tether_l13_hit_nodes[k].points, hb.q);
             kink_sign = 1.0f;
-            FastVecAdd(&g_tether_l13_hit_nodes[k].v[1], hb.q, s2B0);
+            FastVecAdd(&g_tether_l13_hit_nodes[k].points[1], hb.q, s2B0);
             for (j1 = 2; j1 < 5; j1++) {
-                FastVecSub(hb.q + 4, &g_tether_l13_hit_headers[k].p[j1 - 1], g_camera_l13_position);
+                FastVecSub(hb.q + 4, &g_tether_l13_hit_headers[k].points[j1 - 1], g_camera_l13_position);
                 spark_age = math_random_float_range(0.17453295f, 0.9599312f) * kink_sign;
                 kink_sign = -kink_sign;
                 math_apply_axis_rotation_to_quat(s2B0, s2B0, hb.q + 4, spark_age);
-                FastVecAdd(g_tether_l13_hit_nodes[k].v + j1, &g_tether_l13_hit_headers[k].p[j1 - 1], s2B0);
+                FastVecAdd(g_tether_l13_hit_nodes[k].points + j1, &g_tether_l13_hit_headers[k].points[j1 - 1], s2B0);
             }
         } else {
             for (j2 = 1; j2 < 5; j2++) {
                 relative = tmp[j2];
-                FastVecSub(relative, g_tether_l13_hit_nodes[k].v + j2, &g_tether_l13_hit_headers[k].p[j2 - 1]);
+                FastVecSub(relative, g_tether_l13_hit_nodes[k].points + j2, &g_tether_l13_hit_headers[k].points[j2 - 1]);
                 relative[0] = relative[0] + math_random_signed_float_range(0.0f, 0.1f);
                 relative[1] = relative[1] + math_random_signed_float_range(0.0f, 0.1f);
                 relative[2] = relative[2] + math_random_signed_float_range(0.0f, 0.1f);
             }
-            qcopy(g_tether_l13_hit_nodes[k].v, hb.q);
+            qcopy(g_tether_l13_hit_nodes[k].points, hb.q);
             for (j2 = 1; j2 < 5; j2++)
-                FastVecAdd(g_tether_l13_hit_nodes[k].v + j2, &g_tether_l13_hit_headers[k].p[j2 - 1], tmp[j2]);
+                FastVecAdd(g_tether_l13_hit_nodes[k].points + j2, &g_tether_l13_hit_headers[k].points[j2 - 1], tmp[j2]);
             {
                 int x = g_tether_l13_segment_x[k];
                 int y = g_tether_l13_segment_timers[k];

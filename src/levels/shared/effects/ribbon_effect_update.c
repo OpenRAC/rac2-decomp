@@ -36,10 +36,9 @@ extern Sequence g_ribbon_variant_sequence;
 extern float g_ripple_fade_duration __attribute__((sda));
 extern void gfx_draw_ripple_grid(void);
 
-/* Updates moby class 1067, a flowing ribbon of glowing strips. It picks a random order for the strips, plays a hum, and starts drawing the ribbon when the player is near. */
+/* Updates obj class 1067, a flowing ribbon of glowing strips. It picks a random order for the strips, plays a hum, and starts drawing the ribbon when the player is near. */
 void ribbon_effect_update(Moby *obj) {
-    Moby *moby = (Moby *)obj;
-    Data *data = moby->pvars;
+    Data *data = obj->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;
@@ -51,7 +50,7 @@ void ribbon_effect_update(Moby *obj) {
         STUB_printf(g_str_ribbon_error_b, obj->uid);
         DeleteMoby(obj);
     }
-    switch (moby->state) {
+    switch (obj->state) {
     case 0: {
         int i, j, k;
         float sphere_radius;
@@ -69,13 +68,13 @@ void ribbon_effect_update(Moby *obj) {
         }
         for (k = 0; k < data->count; k++)
             data->order[k] = buffer.seq.x[k];
-        sphere_radius = FastAddRotations(moby->rot[2], 1.5707964897155762f);
-        moby->update_dist = 0x60;
-        moby->state = 1;
-        moby->rot[2] = sphere_radius;
+        sphere_radius = FastAddRotations(obj->rot[2], 1.5707964897155762f);
+        obj->update_dist = 0x60;
+        obj->state = 1;
+        obj->rot[2] = sphere_radius;
         data->effect = -1;
         data->timer = FloatToInt(g_ribbon_duration * 60.0f);
-        moby->flags |= 0x41;
+        obj->flags |= 0x41;
         break;
     }
     case 1: {
@@ -118,10 +117,9 @@ void ribbon_effect_update(Moby *obj) {
     }
 }
 
-/* Updates moby class 2208, another flowing ribbon of glowing strips. It works like the first one but uses its own settings and drawing. */
+/* Updates obj class 2208, another flowing ribbon of glowing strips. It works like the first one but uses its own settings and drawing. */
 void ribbon_effect_update_variant(Moby *obj) {
-    Moby *moby = (Moby *)obj;
-    Data *data = moby->pvars;
+    Data *data = obj->pvars;
     /* State 0's shuffle and state 2's sphere share their temporary storage. */
     union {
         Sequence seq;
@@ -133,7 +131,7 @@ void ribbon_effect_update_variant(Moby *obj) {
         STUB_printf(g_str_ripple_error_b, obj->uid);
         DeleteMoby(obj);
     }
-    switch (moby->state) {
+    switch (obj->state) {
     case 0: {
         int i, j, k;
         float sphere_radius;
@@ -151,13 +149,13 @@ void ribbon_effect_update_variant(Moby *obj) {
         }
         for (k = 0; k < data->count; k++)
             data->order[k] = buffer.seq.x[k];
-        sphere_radius = FastAddRotations(moby->rot[2], 1.5707964897155762f);
-        moby->update_dist = 0xFF;
-        moby->state = 1;
-        moby->rot[2] = sphere_radius;
+        sphere_radius = FastAddRotations(obj->rot[2], 1.5707964897155762f);
+        obj->update_dist = 0xFF;
+        obj->state = 1;
+        obj->rot[2] = sphere_radius;
         data->effect = -1;
         data->timer = FloatToInt(g_ripple_fade_duration * 60.0f);
-        moby->flags |= 0x41;
+        obj->flags |= 0x41;
         break;
     }
     case 1: {

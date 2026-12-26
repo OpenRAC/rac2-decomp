@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/particle.h"
 #include "pvars/homing_collectible.h"
 #include "structs/moby.h"
@@ -12,7 +13,8 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/render.h"
-#include "globals/trigger_active_table.h"
+
+extern CheckpointState g_level_l19_checkpoint;
 
 extern struct Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
     int start_alpha, int end_alpha, float start_size, float end_size, float gravity, int picture);
@@ -21,7 +23,6 @@ extern void part_spawn_random_direction_effect(void *, float, float);
 extern char g_particle_effect_template[] MACRO_ADDR;
 extern char g_hit_position_vec[], g_camera_l19_state[];
 extern char g_leviathan_data[];
-extern TriggerActiveTable g_trigger_active_table;
 extern char *g_group_ptr_table[];
 extern char *g_moby_l19_array __attribute__((sda));
 extern void moby_fade_out_update(void *);
@@ -138,7 +139,7 @@ void leviathan_update(Moby *moby)
         if (moby->anim_flags&MOBY_ANIM_ENDED) {SetDeathBits(moby,0,3);DeleteMoby(moby);return;}
     {
     HomingCollectibleVars *childState;
-    if (vars->info.health<=0.0f && math_is_value_within_step(moby,45.0f) && !(g_trigger_active_table.entries[(s16)(flags=(u16)moby->uid)])) {
+    if (vars->info.health<=0.0f && math_is_value_within_step(moby,45.0f) && !(g_level_l19_checkpoint.mobys.gone[(s16)(flags=(u16)moby->uid)])) {
         int counts=g_moby_nibble_table[((s16)flags>>1)+(g_current_map_index<<10)];
         if (!((flags&1) ? (counts>>4)&7 : counts&7)) {
             spawnedActor=CreateMoby(0x1266 /* moby class 4710 */);

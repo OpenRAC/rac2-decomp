@@ -22,7 +22,7 @@ extern float g_ring_effect_draw_limit __attribute__((sda));
 void part_draw_ring_effect_and_trail_pal(Moby *owner)
 {
     PartDrawRingEffectAndTrailVars *data;
-    gfx_append_vu1_preset_c();
+    vu1_gs_regs_alt();
     data = owner->pvars;
     if (data->unk_64 < g_ring_effect_draw_limit)
         gfx_draw_shockwave_ring(owner);

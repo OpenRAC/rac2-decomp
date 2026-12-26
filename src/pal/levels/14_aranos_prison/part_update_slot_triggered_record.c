@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "pvars/lift_scene.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,10 +9,6 @@
 extern float g_searchlight_effect_x __attribute__((sda));
 extern float g_searchlight_effect_y __attribute__((sda));
 extern void *cam_alloc_override_slot_pal(int size);
-typedef struct {
-    float x;
-    float y;
-} EffectPair;
 
 /* Scans the four slot words at state+0x20; at the first one that is set and passes IsPointInCuboid,
    makes sure the pool record at state+0x14 exists and writes g_searchlight_effect_x/BC into its first two
@@ -27,8 +24,8 @@ void part_update_slot_triggered_record_pal(Moby *moby)
             if (state->searchlight == 0) {
                 state->searchlight = cam_alloc_override_slot_pal(5);
             }
-            (((EffectPair *)state->searchlight))->x = g_searchlight_effect_x;
-            (((EffectPair *)state->searchlight))->y = g_searchlight_effect_y;
+            (((Vec2f *)state->searchlight))->x = g_searchlight_effect_x;
+            (((Vec2f *)state->searchlight))->y = g_searchlight_effect_y;
             return;
         }
     }

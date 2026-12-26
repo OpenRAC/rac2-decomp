@@ -22,7 +22,6 @@ extern int cam_set_from_selected_record(void);
 extern void UpdateEquipmentPieces_us2(int);
 
 extern float g_screen_fade MACRO_ADDR;
-typedef struct { char pad[0x24]; MobyClass *definition; } AnimationObject;
 extern ScenePlaybackState g_scene_playback_state;        /* controller state */
 typedef struct {
  char pad[0x2c]; short flag; char pad2e[0x36]; int index, phase;
@@ -32,9 +31,7 @@ extern int D_001B2130_first SDATA(D_001B2130);
 
 extern int g_scene_sound_block_a[] MACRO_ADDR __attribute__((sda));         /* [0] +0, [1] +4, [3] +0xC */
 extern int g_transition_effect_list[] __attribute__((sda));
-extern int D_001B2148_first[] __asm__("D_001B2148") __attribute__((sda));         /* null-terminated entity list */
-typedef struct { char pad[0x24]; float scale; } ScaleClass;
-extern Moby *g_equipment_pieces[];         /* null-terminated entity list */
+extern int D_001B2148_first[] __asm__("D_001B2148") __attribute__((sda));         extern Moby *g_equipment_pieces[];         /* null-terminated entity list */
 extern int g_transition_pending_sound __attribute__((sda));
 extern int g_loader_archives;
 extern int D_001A7280_block[] __asm__("D_001A7280") MACRO_ADDR __attribute__((sda));
@@ -82,10 +79,10 @@ int transition_update_scene_us2(void)
     if (g_scene_playback_state.frame >= g_scene_playback_state.end) {
         /* the phase has ended */
         for (i = 0; i < g_scene_playback_state.count; i++) {
-            AnimationObject *anim_object = (AnimationObject *)g_scene_playback_state.objects[i];
+            Moby *anim_object = (Moby *)g_scene_playback_state.objects[i];
             if (anim_object != 0) {
-                anim_object->definition->seq_count--;
-                anim_object->definition->seqs[anim_object->definition->seq_count] = 0;
+                anim_object->pclass->seq_count--;
+                anim_object->pclass->seqs[anim_object->pclass->seq_count] = 0;
                 DeleteMoby(anim_object);
             }
         }

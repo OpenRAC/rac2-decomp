@@ -27,7 +27,7 @@
  *     delay slot (lead's ruling: one real name in its base-plus-offset form, not an alias).
  *   - mem_compute_sized_offset returns int (0 / -1), which moves x340 into $v1 in 16/3 and 17.
  *   - 16/6-16/7: game_data_size + 8 + level_index * level_data_size, and finished_card set before the compare in 16/7.
- *   - 10/19: g_current_map_index is an sda int (as in src/game/save/save_load_data_reset_menu.c); size before buf.
+ *   - 10/19: g_current_map_index is an sda int (as in src/game/save/save_load_game_data_reset_menu.c); size before buf.
  *   - The save size in 20/1 is game_data_size + level_data_size * 0x1C + 8, as in 10/19.
  */
 #include "structs/memcard.h"

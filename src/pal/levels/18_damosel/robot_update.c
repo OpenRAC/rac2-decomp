@@ -12,46 +12,6 @@
 #include "structs/vector.h"
 #include "pvars/damosel_robot.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct OldRobot {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x6A];
-    /* 0x90 */ f32 unk_90;
-    /* 0x94 */ f32 unk_94;
-    /* 0x98 */ u8 pad_98[0x4];
-    /* 0x9C */ f32 unk_9C;
-    /* 0xA0 */ u8 pad_A0[0x8];
-    /* 0xA8 */ s32 unk_A8;
-    /* 0xAC */ u8 pad_AC[0x64];
-    /* 0x110 */ f32 unk_110;
-    /* 0x114 */ f32 unk_114;
-    /* 0x118 */ f32 unk_118;
-    /* 0x11C */ f32 unk_11C;
-    /* 0x120 */ f32 unk_120;
-    /* 0x124 */ u8 pad_124[0x18];
-    /* 0x13C */ f32 unk_13C;
-    /* 0x140 */ u8 pad_140[0x4];
-    /* 0x144 */ f32 unk_144;
-    /* 0x148 */ u8 pad_148[0x4];
-    /* 0x14C */ s32 unk_14C;
-    /* 0x150 */ u8 pad_150[0x8];
-    /* 0x158 */ void *unk_158;
-    /* 0x15C */ void *unk_15C;
-    /* 0x160 */ u8 pad_160[0x5B8];
-    /* 0x718 */ s32 unk_718;
-    /* 0x71C */ s32 unk_71C;
-    /* 0x720 */ f32 turn_speed;
-    /* 0x724 */ u8 pad_724[0x8];
-    /* 0x72C */ f32 unk_72C;
-    /* 0x730 */ s32 unk_730;
-    /* 0x734 */ u8 pad_734[0x30];
-    /* 0x764 */ s16 unk_764;
-    /* 0x766 */ u8 pad_766[0x6];
-    /* 0x76C */ s16 unk_76C;
-} OldRobot;
-
 extern void func_3F7CD8(s32);
 extern void func_3F7EF8(s32);
 extern void robot_update_behavior_pal(s32);
@@ -129,7 +89,6 @@ void robot_init_pal(Moby *object) {
     }
 }
 
-
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern void SetDeathBits_pal(char *, int, int);
 extern int coll_sweep_from_object(char *, void *, float, float, float, int, int, int, int);
@@ -138,7 +97,7 @@ extern char g_robot_draw_callback[];
 /* Handles hits on the robot enemy: damages or ignores the thing it touched, destroys it if it falls too low, and draws its shadow. (PAL version) */
 void robot_handle_hits_pal(Moby *moby)
 {
-    OldRobot *vars = moby->pvars;
+    DamoselRobotVars *vars = moby->pvars;
     Impact *hit = moby_get_hit(moby, 0x10000, 1);
     int old_state;
     float position[4] __attribute__((aligned(16)));
@@ -162,9 +121,9 @@ void robot_handle_hits_pal(Moby *moby)
         return;
     }
     *(VecQuad *)zero = 0;
-    zero[2] = vars->unk_114 + vars->unk_110;
+    zero[2] = vars->move.clearance + vars->move.radius;
     *(VecQuad *)temp = *(VecQuad *)zero;
     FastVecAdd(position, moby->position, temp);
-    coll_sweep_from_object(moby, position, vars->unk_110 + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
+    coll_sweep_from_object(moby, position, vars->move.radius + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
     if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
 }

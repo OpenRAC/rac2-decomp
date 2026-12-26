@@ -75,8 +75,6 @@ int pickup_start_fly_if_idle_pal(Moby *obj, char *obj2)
 /* Walks the table of objects and lets every entry the owner owns move it. */
 void projectile_move_owner_entries(void *owner);
 
-typedef struct { float x, y, z, w; } EffectVector __attribute__((aligned(16)));
-
 extern CameraSystem g_facing_glow_camera;
 
 /* Draw three shrinking, independently colored layers facing the camera. */

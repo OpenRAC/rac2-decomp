@@ -3,15 +3,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
 typedef struct {
-    VecQuad position[4];
-    u32 color[4];
-    float uv[4][2];
-    unsigned long primitive, texture, mode, registers;
-} EffectPacket;
-typedef struct {
-    EffectPacket packet;
+    WorldQuad packet;
     float beam_dir[4];
     float side[4];
     float normal[4];
@@ -30,18 +25,18 @@ void gfx_draw_beam_between_points(Moby *moby)
     char *start_point;
     char *end_point;
 
-    work.packet.texture = GetEffectTextureDescriptor(14);
+    work.packet.tex0 = GetEffectTextureDescriptor(14);
     end_point = pvars + 0x300;
     start_point = pvars + 0x2F0;
     work.width_offset = 0;
-    work.packet.mode = 0x0000ff9000000260UL;
-    work.packet.registers = 0x0000008000000048UL;
-    work.packet.primitive = 0;
-    work.packet.color[1] = 0x1F7F7F7F;
-    work.packet.color[0] = 0x1F7F7F7F;
-    work.packet.color[3] = 0x1F7F7F7F;
+    work.packet.tex1 = 0x0000ff9000000260UL;
+    work.packet.alpha = 0x0000008000000048UL;
+    work.packet.clamp = GS_CLAMP_REPEAT;
+    work.packet.colors[1] = 0x1F7F7F7F;
+    work.packet.colors[0] = 0x1F7F7F7F;
+    work.packet.colors[3] = 0x1F7F7F7F;
     ((float *)&work.width_offset)[3] = 1.0f;
-    work.packet.color[2] = 0x1F7F7F7F;
+    work.packet.colors[2] = 0x1F7F7F7F;
     ((float *)&work.width_offset)[2] = 0.05000000074505806f;
     ref_0031A158_00(&work.packet);
     FastVecSub(work.beam_dir, end_point, start_point);
@@ -53,14 +48,14 @@ void gfx_draw_beam_between_points(Moby *moby)
     /* The three basis vectors and this origin form the matrix that places each pair of corners
        at one end of the beam. */
     work.origin = *(VecQuad *)start_point;
-    work.packet.position[0] = work.width_offset;
-    FastVecScale(&work.packet.position[1], work.packet.position, -1.0f);
-    transform_vector(work.packet.position, work.packet.position, work.beam_dir);
-    transform_vector(&work.packet.position[1], &work.packet.position[1], work.beam_dir);
+    *(VecQuad *)work.packet.corners[0] = work.width_offset;
+    FastVecScale(work.packet.corners[1], work.packet.corners, -1.0f);
+    transform_vector(work.packet.corners, work.packet.corners, work.beam_dir);
+    transform_vector(work.packet.corners[1], work.packet.corners[1], work.beam_dir);
     work.origin = *(VecQuad *)end_point;
-    work.packet.position[2] = work.width_offset;
-    FastVecScale(&work.packet.position[3], &work.packet.position[2], -1.0f);
-    transform_vector(&work.packet.position[2], &work.packet.position[2], work.beam_dir);
-    transform_vector(&work.packet.position[3], &work.packet.position[3], work.beam_dir);
+    *(VecQuad *)work.packet.corners[2] = work.width_offset;
+    FastVecScale(work.packet.corners[3], work.packet.corners[2], -1.0f);
+    transform_vector(work.packet.corners[2], work.packet.corners[2], work.beam_dir);
+    transform_vector(work.packet.corners[3], work.packet.corners[3], work.beam_dir);
     draw_world_quad(&work.packet, 0, 0);
 }

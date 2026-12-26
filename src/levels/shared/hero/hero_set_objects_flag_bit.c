@@ -1,6 +1,7 @@
 /* hero_set_objects_flag_bit in its own unit: the mode word is read through $gp, so the unit needs -G8
    (given by its name). */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -69,7 +70,7 @@ void hero_set_objects_flag_bit(void)
     }
     if (g_hero.items[0].item_id == ITEM_WRENCH) {
         tail = g_hero.items[0].moby;
-        if (tail && g_game_l00_mode == 0 && tail->state)
+        if (tail && g_game_l00_mode == GAME_MODE_PLAY && tail->state)
             tail->flags &= ~0x41;
     }
 }

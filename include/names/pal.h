@@ -201,8 +201,8 @@
 #define gauge_update_fade_counters_pal                func_PAL_002907D0
 #define gauge_popup_poll_input_pal                    func_PAL_00290EA8
 #define InitOnce_pal                                  func_PAL_002914E0
-#define gfx_lighting_init_wrapper_pal                 func_PAL_00291A20
-#define gfx_lighting_wrapper_pal                      func_PAL_00291A40
+#define credits_begin_pal                             func_PAL_00291A20
+#define credits_end_pal                               func_PAL_00291A40
 #define tex_load_pack_to_vram_pal                     func_PAL_00292988
 #define tex_load_level_pack_pal                       func_PAL_00292CD0
 #define LoadPackSingleTexture_pal                     func_PAL_00292D18
@@ -325,7 +325,7 @@
 #define request_set_setting_a_pal                     func_PAL_002B5540
 #define request_set_setting_b_pal                     func_PAL_002B5570
 #define get_pal_return_value_a                        func_PAL_002B57C8
-#define mode_apply_pending_change_pal                 func_PAL_002B57D0
+#define game_mode_apply_request_pal                   func_PAL_002B57D0
 #define moby_turn_toward_target_and_step_pal          func_PAL_002B5BA8
 #define moby_step_controller_pal                      func_PAL_002B5C98
 #define moby_step_at_own_position_pal                 func_PAL_002B5E10
@@ -1101,8 +1101,8 @@
 #define hero_update_camera_block_pal                  func_PAL_L00_002D6AD8
 #define level_is_mode_98_to_100_pal                   func_PAL_L00_002D6E48
 #define cam_alloc_override_slot_pal                   func_PAL_L00_002D7850
-#define gfx_set_draw_mode_and_render_pal              func_PAL_L00_002E7510
-#define gfx_clear_screen_and_render_pal               func_PAL_L00_002E75C8
+#define draw_play_frame_pal                           func_PAL_L00_002E7510
+#define draw_puzzle_frame_pal                         func_PAL_L00_002E75C8
 #define gfx_call_engine_routine_zero_pal              func_PAL_L00_002E7610
 #define part_l00_spawn_spark_burst_pal                func_PAL_L00_002ED7E8
 #define part_l00_update_effect_slots_pal              func_PAL_L00_002EEDD8
@@ -1242,8 +1242,8 @@
 #define pickup_update_interactive_pal                 func_PAL_L00_00362A88
 #define cutscene_start_next_chunk_pal                 func_PAL_L00_003676D8
 #define menu_reset_state_pal                          func_PAL_L00_00369AF8
-#define level_update_game_frame_input_pal             func_PAL_L00_00371E28
-#define level_run_frame_update_chain_pal              func_PAL_L00_00372508
+#define update_play_frame_pal                         func_PAL_L00_00371E28
+#define update_puzzle_frame_pal                       func_PAL_L00_00372508
 #define cutscene_update_frame_pal                     func_PAL_L00_00372EA8
 #define UpdateSelectedItemPurchaseDialog_pal          func_PAL_L00_00376810
 #define UpdateItemPurchaseConfirmation_pal            func_PAL_L00_00376A18
@@ -1262,8 +1262,8 @@
 #define shop_l00_step_message_states_pal              func_PAL_L00_0037BEC8
 #define shop_draw_purchase_menu_scene_pal             func_PAL_L00_0037D348
 #define fade_reduce_value_pal                         func_PAL_L00_00381328
-#define gfx_reset_screen_overlay_pal                  func_PAL_L00_003825C8
-#define moby_update_level_objects_pal                 func_PAL_L00_00382620
+#define draw_weapon_upgrade_frame_pal                 func_PAL_L00_003825C8
+#define update_weapon_upgrade_frame_pal               func_PAL_L00_00382620
 #define camera_marker_update_pal                      func_PAL_L00_003853C8
 #define linked_pair_watcher_update_pal                func_PAL_L00_003855E0
 #define lamp_update_pal                               func_PAL_L00_00385710

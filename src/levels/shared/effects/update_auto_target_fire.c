@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/particle.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -75,7 +76,7 @@ void UpdateAutoTargetFire(Moby *moby, State *state)
             anim_start_blended(moby, 2, 0, 5);
         FastVecSub(to_player, moby->position, g_hero.motion.pos);
         dot = FastVecDot(to_player, moby->rot_rows[2]);
-        if (g_game_l00_mode[0] != 2 && moby->seq == moby->next_seq &&
+        if (g_game_l00_mode[0] != GAME_MODE_CUTSCENE && moby->seq == moby->next_seq &&
             moby->seq == 2 && dot > 1.1f) {
             qcopy_nc(target, found->position);
             target_info = moby_get_target_info(found);

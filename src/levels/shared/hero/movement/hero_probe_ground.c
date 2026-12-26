@@ -16,52 +16,6 @@ typedef int Q __attribute__((mode(TI)));
 typedef union { float F; int I; } U32;
 typedef union { short H; unsigned short U; } U16;
 typedef union { float f[2]; int i[2]; } PAIR;
-typedef struct {
-    u8 pad0[136];
-    float xF88;
-    u8 pad8c[472];
-    float xF234;
-    u8 pad268[56];
-    int xI270;
-    int xI274;
-    float xF278;
-    u8 pad2ac[28];
-    float xF298;
-    u8 pad2cc[52];
-    PAIR side_height_delta;
-    PAIR a2c8;
-    PAIR a2d0;
-    U32 ground_z;
-    float ground_distance;
-    U32 slope_angle;
-    U32 u2e4;
-    U32 u2e8;
-    float xF2ec;
-    float xF2f0;
-    float xF2f4;
-    int xI2f8;
-    int ground_moby;
-    int xI300;
-    u8 pad344[6];
-    short xH30a;
-    U16 u30c;
-    U16 airborne_frames;
-    u8 pad350[2240];
-    int xIa80;
-    u8 padc14[2172];
-    short ground_material;
-    u8 pad1492[11];
-    u8 surface_type;
-    u8 pad149e[1058];
-    int field18c0;
-    u8 pad18c4[2508];
-    int xI2080;
-    int xI2084;
-    u8 pad2298[4];
-    int xI208c;
-    u8 pad22a0[35];
-    u8 xB20b3;
-} HeroGround;
 typedef struct { u8 pad[24]; int moby, i1C; Vec4 point; u8 pad30[16]; float f40, f44; } Hit;
 extern CollisionHit g_collision_l09_result;
 extern char g_collision_l09_hit_point[];
@@ -79,7 +33,7 @@ void hero_probe_ground(void) {
     f32 side_value;
     u8 *moby_data;
     Vec4 *normal;
-    HeroGround *ground;
+    Hero *ground;
 
     s32 offset_mode;
     f32 probe_height;
@@ -183,10 +137,10 @@ tail:
     }
     normal = (Vec4 *)g_hero.gravity_dir;
     vec_clear_128(normal);
-    ground = (HeroGround *)((u8 *)normal - 0x2C0);
-    switch (ground->xB20b3) {
+    ground = (Hero *)((u8 *)normal - 0x2C0);
+    switch (ground->gravity_mode) {
     case 0:
-        ground->xF298 = -1.0f;
+        ground->gravity_dir[2] = -1.0f;
         break;
     case 1:
         if (g_enemy_ai_frozen) vec_compute_flat_direction_from_point((u8 *)normal - 0x240, normal, 0);

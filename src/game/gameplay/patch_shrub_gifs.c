@@ -114,7 +114,7 @@ ASM_FUNC("asm/game", gfx_init_render_setup_state);
 
 ASM_FUNC("asm/game", BuildShrubTextureDma);
 
-ASM_FUNC("asm/game", shrub_process_render_data);
+ASM_FUNC("asm/game", func_002E2C38);
 
 /* Original assembly: lqc2/qmfc2 VU0 ops, $at as a working register and trapping addi. */
 ASM_FUNC("asm/game", list_shrubs_in_light);

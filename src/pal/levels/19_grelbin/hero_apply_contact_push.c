@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -11,24 +12,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-typedef struct {
-    u8 pad0[0x10];
-    float unk_10;
-    float unk_14;
-    float unk_18;
-    float unk_1c;
-    u8 *unk_20;
-    s32 unk_24;
-    u8 unk_28;
-    u8 pad29[3];
-    float unk_2c;
-    s32 unk_30;
-    u8 pad34[4];
-    u8 *unk_38;
-    u8 pad3C[4];
-} Entry;
-extern Entry g_contact_l19_push_table[];
-extern s32 g_hero_l19_mode __attribute__((sda));
+extern Impact g_impact_l19_queue[];
+extern s32 g_game_l19_mode __attribute__((sda));
 extern s32 g_hero_l19_busy_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
@@ -39,7 +24,7 @@ extern void AdjustPlayerHealth_pal(s32);
 /* Applies a contact push to the hero from the moby it touches: checks it may push, then knocks the hero back or hurts it (PAL: 50 Hz speeds). */
 s32 hero_l19_apply_contact_push_pal(s32 apply) {
     VecQuad vec;
-    Entry *entry;
+    Impact *entry;
     Moby *moby;
     Moby *other;
     s32 flag;
@@ -54,7 +39,7 @@ s32 hero_l19_apply_contact_push_pal(s32 apply) {
     if (g_hero.invulnerable_frames != 0) {
         return 0;
     }
-    if (g_hero_l19_mode != 0) {
+    if (g_game_l19_mode != GAME_MODE_PLAY) {
         return 0;
     }
     g_hero.damage_source_moby = 0;
@@ -62,28 +47,28 @@ s32 hero_l19_apply_contact_push_pal(s32 apply) {
     if (moby->hit_slot == MOBY_NO_HIT) {
         return 0;
     }
-    entry = &g_contact_l19_push_table[moby->hit_slot];
-    if (entry->unk_38 != moby) {
+    entry = &g_impact_l19_queue[moby->hit_slot];
+    if (entry->target != moby) {
         return 0;
     }
     if (g_hero.vehicle_mode == 4) {
         if (g_hero_l19_busy_flag != 0 || g_hero.state.current == HERO_STATE_STAND_STILL) {
             return 0;
         }
-    } else if ((entry->unk_24 & 9) == 0) {
+    } else if ((entry->flags & 9) == 0) {
         return 0;
     }
-    if (entry->unk_2c != 0.0f) {
+    if (entry->damage != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && g_hero.vehicle_mode == HERO_AS_RATCHET) {
-        entry->unk_2c = fade_reduce_value_pal(entry->unk_2c);
-        if (entry->unk_2c == 0.0f) {
+        entry->damage = fade_reduce_value_pal(entry->damage);
+        if (entry->damage == 0.0f) {
             return 0;
         }
     }
-    g_hero.damage_source_moby = entry->unk_20;
+    g_hero.damage_source_moby = entry->source;
     if (g_hero.vehicle_mode == 4 && g_hero_l19_busy_flag == 0 && g_hero.state.current != HERO_STATE_STAND_STILL) {
         u8 *vars = g_hero.moby->pvars;
         *(s16 *)(vars + 0x3BC) -= 0x96;
@@ -96,13 +81,13 @@ s32 hero_l19_apply_contact_push_pal(s32 apply) {
     }
     flag = 0;
     hero_clear_tracked_slots();
-    if (entry->unk_30 & 1) {
-        qcopy(&vec, &entry->unk_10);
-        if (entry->unk_1c == HIT_PUSH_MARK) {
+    if (entry->has_push & 1) {
+        qcopy(&vec, entry->push);
+        if (entry->push[3] == HIT_PUSH_MARK) {
             flag = 1;
         }
-    } else if (entry->unk_20 != 0) {
-        FastVecSub(&vec, (VecQuad *)g_hero.motion.pos, entry->unk_20 + 0x10);
+    } else if (entry->source != 0) {
+        FastVecSub(&vec, (VecQuad *)g_hero.motion.pos, entry->source->position);
     } else {
         hero_build_relative_point(&vec, 0, -1.0f, 0.0f, 0.0f);
     }
@@ -114,7 +99,7 @@ s32 hero_l19_apply_contact_push_pal(s32 apply) {
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
-            && !(entry->unk_24 & 8)) {
+            && !(entry->flags & 8)) {
             Impact *effect_slot = moby_get_hit(g_hero.moby, 1, 0);
 
             if (effect_slot != 0) {
@@ -134,7 +119,7 @@ s32 hero_l19_apply_contact_push_pal(s32 apply) {
             hero_l19_set_move_state_pal(HERO_STATE_WATER_SURFACE_HURT, 1);
         } else if (g_hero.state.control_mode == HERO_MODE_SWIM) {
             hero_l19_set_move_state_pal(HERO_STATE_SWIM_HURT, 1);
-        } else if (entry->unk_24 & 8) {
+        } else if (entry->flags & 8) {
             hero_l19_set_move_state_pal(HERO_STATE_SURFACE_HURT, 1);
         } else {
             hero_l19_set_move_state_pal(HERO_STATE_HURT, 1);
@@ -143,7 +128,7 @@ s32 hero_l19_apply_contact_push_pal(s32 apply) {
             qzero(&vec);
         } else {
             hero_flatten_push_vector(&vec, flag, g_hero.on_magnet_ground ? 0.0f : 0.06600001f, 0.034f);
-            if (flag != 0 && entry->unk_28 == 4) {
+            if (flag != 0 && entry->kind == 4) {
                 cam_scale_view_space_height(&vec, &vec, 2.0f);
             }
         }
@@ -157,7 +142,6 @@ s32 hero_l19_apply_contact_push_pal(s32 apply) {
     FastVecAdd((VecQuad *)g_hero.motion.displacement, (VecQuad *)g_hero.motion.displacement, &vec);
     return 1;
 }
-
 
 /* hero_l19_update_speed_targets_pal, the PAL copy of hero_l19_update_speed_targets: the same C, where the
    ramp step 0.02f becomes 0.024f and the last call's 0.02f, 0.3f and 0.06666667f become

@@ -20,5 +20,5 @@ void view_reset_fov_and_fog(void) {
     view->fov = 0.62f;
     UpdateViewContext();
     cam_reset_active_position();
-    gfx_build_view_matrices();
+    update_camera_view_matrices();
 }

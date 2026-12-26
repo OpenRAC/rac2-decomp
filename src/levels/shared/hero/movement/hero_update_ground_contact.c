@@ -16,52 +16,6 @@ typedef int Q __attribute__((mode(TI)));
 typedef union { float F; int I; } U32;
 typedef union { short H; unsigned short U; } U16;
 typedef union { float f[2]; int i[2]; } PAIR;
-typedef struct {
-    u8 pad0[136];
-    float xF88;
-    u8 pad8c[472];
-    float xF234;
-    u8 pad268[56];
-    int xI270;
-    int xI274;
-    float xF278;
-    u8 pad2ac[28];
-    float xF298;
-    u8 pad2cc[52];
-    PAIR a2c0;
-    PAIR a2c8;
-    PAIR a2d0;
-    U32 u2d8;
-    float xF2dc;
-    U32 u2e0;
-    U32 u2e4;
-    U32 u2e8;
-    float xF2ec;
-    float xF2f0;
-    float xF2f4;
-    int xI2f8;
-    int xI2fc;
-    int xI300;
-    u8 pad344[6];
-    short xH30a;
-    U16 u30c;
-    U16 u30e;
-    u8 pad350[2240];
-    int xIa80;
-    u8 padc14[2172];
-    short xH12e0;
-    u8 pad1492[11];
-    u8 xB12ed;
-    u8 pad149e[1058];
-    int field18c0;
-    u8 pad18c4[2508];
-    int xI2080;
-    int xI2084;
-    u8 pad2298[4];
-    int xI208c;
-    u8 pad22a0[35];
-    u8 xB20b3;
-} HeroGround;
 extern CollisionHit g_collision_result;
 extern char g_hero_l00_position[];
 extern int g_current_map_index;
@@ -78,7 +32,7 @@ void hero_l00_update_ground_contact(void) {
     f32 angle;
     u8 *data;
     Vec4 *normal;
-    HeroGround *hero;
+    Hero *hero;
 
     s32 probe_mode;
     f32 probe_depth;
@@ -187,14 +141,14 @@ tail:
     }
     normal = (Vec4 *)g_hero.gravity_dir;
     vec_clear_128(normal);
-    hero = (HeroGround *)((u8 *)normal - 0x2C0);
-    switch (hero->xB20b3) {
+    hero = (Hero *)((u8 *)normal - 0x2C0);
+    switch (hero->gravity_mode) {
     case 0:
-        hero->xF298 = -1.0f;
+        hero->gravity_dir[2] = -1.0f;
         break;
     case 1:
         if (g_enemy_ai_frozen) vec_compute_flat_direction_from_point((u8 *)normal - 0x240, normal, 0);
-        else if (*(float *)((u8 *)hero + 0x2fc) != 0.0f) {
+        else if (hero->gravity_override[3] != 0.0f) {
             ApproachValue((float *)((u8 *)normal + 0x3c), 0.0f, 1.0f);
             qcopy(normal, (u8 *)normal + 0x30);
         } else {
@@ -204,7 +158,7 @@ tail:
         break;
     case 2:
         angle = -1.0f;
-        if (*(float *)((u8 *)hero + 0xbc) > 0.0f) angle = 1.0f;
+        if (hero->motion.gravity_point[3] > 0.0f) angle = 1.0f;
         FastVecSub(normal, (u8 *)normal - 0x210, (u8 *)normal - 0x240);
         vec_scale_to_length(normal, normal, angle);
         break;

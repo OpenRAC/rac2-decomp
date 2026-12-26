@@ -28,9 +28,7 @@ extern void *projectile_spawn_targeted(int a, void *b, int c, char *d, float e, 
 
 extern int *func_L00_0032A0B8_1();
 
-typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef struct { float vertices[4][4]; unsigned int colors[4]; float uv[4][2]; u64 registers[4]; } __attribute__((aligned(16))) BeamQuad;
 extern void gfx_reset_draw_quad(WorldQuad *);
 
 /* Shared native body; original game role is unknown. */
@@ -90,7 +88,7 @@ void beam_spawn_flare(int owner, int position, int color, int alpha_base, float 
 /* Sets a drawing quad back to a plain square with default corners and texture settings. */
 void gfx_reset_draw_quad(WorldQuad *quad)
 {
-    quad->clamp = 0;
+    quad->clamp = GS_CLAMP_REPEAT;
     quad->uv[0][0] = 0.0f;
     quad->uv[1][0] = 0.0f;
     quad->uv[2][0] = 1.0f;
@@ -112,7 +110,7 @@ void gfx_reset_draw_quad(WorldQuad *quad)
     quad->corners[0][3] = 1.0f;
     quad->corners[1][3] = 1.0f;
     quad->corners[2][3] = 1.0f;
-    quad->tex1 = TEX1_SMOOTH;
+    quad->tex1 = GS_TEX1_SMOOTH;
     quad->corners[1][1] = -2.0f;
     quad->corners[3][1] = 2.0f;
     quad->corners[3][3] = 1.0f;

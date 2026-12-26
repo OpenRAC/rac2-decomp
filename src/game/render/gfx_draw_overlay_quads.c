@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -33,7 +34,7 @@ void gfx_draw_overlay_quads(void)
     float scale = 1.0f;
     int i;
 
-    VU1_addGSregister(0x47, 0x31801);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(128) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_ALWAYS);
 
     packet = g_overlay_quad_packet;
 
@@ -55,7 +56,7 @@ void gfx_draw_overlay_quads(void)
     }
 
     draw_world_quad(verts[0], 0, 0);
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }
 
 /* The state word this function reads and the word it writes back live in the

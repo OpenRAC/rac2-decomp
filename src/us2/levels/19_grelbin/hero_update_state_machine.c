@@ -19,7 +19,6 @@ extern void moby_trail_update(int, int);
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
-typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; VecQuad q[0x260]; } HeroView;
 #include "structs/record_2c.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
@@ -495,7 +494,7 @@ void hero_l19_update_state_machine_us2(void) {
                 (*(VecQuad*)vec0) = 0;
                 vec0[0] = 1.0f;
                 matrix_mul_vec3((s32) g_hero.motion.move_dir, (s32)((VecQuad*)vec0), (s32)&g_camera_l19_yaw[0x218]);
-                g_hero.motion.move_yaw = ((HeroView *)g_camera_l19_yaw)->f[0];
+                g_hero.motion.move_yaw = *(f32 *)g_camera_l19_yaw;
                 hero_steer_heading(0, 1.0f, 0.0f, 2.9088826f);
                 if ((g_hero.item_hands != 0) && (g_hero.state_timer == 0x78)) {
                     if (g_progress_statistics[18].count < 0xFFFF) {
@@ -2313,7 +2312,7 @@ block_224:
     case HERO_STATE_BURN_DEATH:                                      /* switch 1 */
         part_emit_hero_radial_particles();
         vec_clear_128((s32)g_drive_velocity_view);
-        ((HeroView *)g_drive_velocity_view)->f[8/4] = -0.016666668f;
+        ((f32 *)g_drive_velocity_view)[2] = -0.016666668f;
         break;
     case 0x8D:                                      /* switch 1 */
         hero_try_surface_push_response(3.7f, 0.0f, 0.35f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "structs/disc_table.h"
@@ -61,7 +62,7 @@ void tex_load_pack_to_vram_pal(int pack)
     unsigned long long f;
     unsigned long long a;
 
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     buffer = LOAD_BUFFER;
     snd_pump_music_and_disc_read_pal(1);
 

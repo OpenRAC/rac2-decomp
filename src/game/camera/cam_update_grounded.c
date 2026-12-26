@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
 
@@ -23,7 +24,7 @@ void cam_update_grounded(void)
     f32 bottom[4] __attribute__((aligned(16)));
     int i;
 
-    if (g_active_camera.moby->state == 6 || g_current_game_mode != 0) {
+    if (g_active_camera.moby->state == 6 || g_current_game_mode != GAME_MODE_PLAY) {
         g_active_camera.grounded = 0;
         return;
     }

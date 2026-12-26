@@ -67,7 +67,7 @@ void teleporter_l02_update(Moby *object)
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;
             *(u16 *)(*slot+0x34)|=0x1000;
-            *(int *)(*slot+0x98)=*(int *)(*(u8 **)(*slot+0x24)+0x10);
+            *(int *)(*slot+0x98)=((Moby *)*slot)->pclass->collision;
             slot++;
         } while(--left>=0);
         if(state->primary!=-1 && g_hero.ground_moby==object) {
@@ -87,7 +87,7 @@ void teleporter_l02_update(Moby *object)
         slot=state->children;left=2;
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;*(u16 *)(*slot+0x34)|=0x1000;
-            *(int *)(*slot+0x98)=*(int *)(*(u8 **)(*slot+0x24)+0x10);slot++;
+            *(int *)(*slot+0x98)=((Moby *)*slot)->pclass->collision;slot++;
         } while(--left>=0);
         answer=hero_get_target_state_kind();
         if(state->orbitA<1.0f) {
@@ -108,7 +108,7 @@ void teleporter_l02_update(Moby *object)
         slot=state->children;left=2;
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;*(u16 *)(*slot+0x34)|=0x1000;
-            *(int *)(*slot+0x98)=*(int *)(*(u8 **)(*slot+0x24)+0x10);slot++;
+            *(int *)(*slot+0x98)=((Moby *)*slot)->pclass->collision;slot++;
         } while(--left>=0);
         if(state->timer!=0.0f) {
             gfx_add_draw_callback_first((DrawCallback)DrawAnimatedEffectQuads,object);
@@ -139,7 +139,7 @@ void teleporter_l02_update(Moby *object)
         slot=state->children;left=2;
         do {
             *(u16 *)(*slot+0x34)&=0xFFBE;*(u16 *)(*slot+0x34)|=0x1000;
-            *(int *)(*slot+0x98)=*(int *)(*(u8 **)(*slot+0x24)+0x10);slot++;
+            *(int *)(*slot+0x98)=((Moby *)*slot)->pclass->collision;slot++;
         } while(--left>=0);
         if(state->timer<1.95f) {
             gfx_add_draw_callback_first((DrawCallback)DrawAnimatedEffectQuads,object);

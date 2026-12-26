@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -18,7 +19,7 @@ extern int *g_ship_path_table[];
 
 /* Picks a random lane point that is not close to the ship and returns it, pushed out by the given distance. */
 int lane_pick_random_point_away_from_ship(char *outPoint, int requireAllowed, float extra) {
-    char *state = *(char **)(g_ship_lane_controller_moby + 0x68);
+    char *state = ((Moby *)g_ship_lane_controller_moby)->pvars;
     char *slots = state + 0x2A0;
     float best = 45.0f;
     int found;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -7,7 +8,8 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/animation.h"
-#include "globals/level_save_state_backup.h"
+
+extern CheckpointState g_level_l01_checkpoint;
 
 /* camera_pose_trigger_update_us2, the USA v2.00 copy of UpdateCameraPoseTrigger
    (update_camera_pose_trigger.c): the same C, plus two calls of this level's
@@ -42,7 +44,6 @@ typedef struct {
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern LevelSaveStateBackup g_level_save_state_backup;
 extern int ref_L01_00394240_00 MACRO_ADDR;
 extern int g_camera_lock_flag[] __attribute__((sda));
 extern struct {
@@ -74,7 +75,7 @@ void camera_pose_trigger_update_us2(CamMoby *moby)
         }
         break;
     case 1:
-        if (g_level_save_state_backup.locked[(s16)moby->save_index]) goto saved_state;
+        if (g_level_l01_checkpoint.mobys.gone[(s16)moby->save_index]) goto saved_state;
         saved = g_moby_nibble_table[((s16)moby->save_index >> 1) + (g_current_map_index[0] << 10)];
         if (moby->save_index & 1) {
             if ((saved >> 4) & 7) goto saved_state;

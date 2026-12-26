@@ -37,7 +37,7 @@ void shop_draw_item_icon_strip(void) {
     unsigned int tint;
     initial_y = (int)(g_menu_slide_scale[0] * 185.0f + 0.5f);
     initial_y += g_is_pal_video[0] ? 4 : 0;
-    gfx_set_scissor_clamped(48, 298, (int)(g_menu_slide_scale[0] * 120.0f + 0.5f), initial_y);
+    VU1_setScissor(48, 298, (int)(g_menu_slide_scale[0] * 120.0f + 0.5f), initial_y);
     scroll = &g_level_vendor_state;
     if (scroll->row_scroll < 0) scroll->row_scroll += 4;
     else if (scroll->row_scroll > 0) scroll->row_scroll -= 4;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/math.h"
 /* gfx_build_screen_sprite_packet (680 bytes, 28 places): builds a textured sprite packet from the draw state
  * table g_screen_adjust_offsets. -G8 sibling of put_draw_buffer_small.c.
@@ -38,10 +39,10 @@ void gfx_build_screen_sprite_packet(s32 width_log2, s32 height_log2, s32 vram_ad
     tex |= 0x8000UL << 19;
     g_quad_texture = tex;
     FastMemZero16(g_dma_packet_cursor[0], 0xF0);
-    *(u32 *)(g_dma_packet_cursor[0] + 0) = 0x1000000E;
+    *(u32 *)(g_dma_packet_cursor[0] + 0) = DMA_CNT(14);
     *(u32 *)(g_dma_packet_cursor[0] + 4) = 0;
     *(u32 *)(g_dma_packet_cursor[0] + 8) = 0;
-    *(u32 *)(g_dma_packet_cursor[0] + 0xC) = 0x5000000E;
+    *(u32 *)(g_dma_packet_cursor[0] + 0xC) = VIF_DIRECT(14);
     register_list = 0x4410;
     prim_value = 0x106;
     {

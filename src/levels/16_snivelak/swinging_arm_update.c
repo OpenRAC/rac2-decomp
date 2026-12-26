@@ -25,8 +25,8 @@ void swinging_l16_arm_update(Moby *object)
         float size;
         object->rot[0] = fast_subtract_rotations(object->rot[2], 1.5707964897155762f);
         moby_init_child_from_parent((vars->child = CreateMoby(0x99d)), object);
-        size = *(float *)(*(char **)(vars->child + 0x24) + 0x24);
-        *(float *)(vars->child + 0x2c) = size + size;
+        size = ((Moby *)vars->child)->pclass->scale;
+        ((Moby *)vars->child)->scale = size + size;
         moby_set_state(object, 1, -1);
         break;
     }
@@ -105,7 +105,7 @@ void swinging_l16_arm_update(Moby *object)
         math_step_value_toward_target(object->rot, &vars->velocity, 0.0f, 0.0004363323678262532f, 0.174532949924469f, 2.9088826179504395f);
         break;
     }
-    *(VecQuad *)(vars->child + 0x10) = *(VecQuad *)object->position;
+    *(VecQuad *)((Moby *)vars->child)->position = *(VecQuad *)object->position;
     offset.q = 0;
     offset.f[1] = 8.0f;
     offset.f[2] = -0.5f;

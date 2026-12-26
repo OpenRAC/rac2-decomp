@@ -5,25 +5,8 @@
 #include "game/collision.h"
 #include "game/math.h"
 
-
 #include "structs/hero.h"
 #include "pvars/crate_drop_loot.h"
-typedef struct {
-    char pad00[0x50];
-    char f50[0x40];              
-    float velocity[4];           
-    Moby *above;                 
-    Moby *below;                 
-    char padA8[4];
-    int flags;                   
-    float height;                
-    int frame;                   
-    char padB8[0xD0 - 0xB8];
-    float attachOffset[4];       
-    float attachRotation[4];     
-    void *attachment;            
-    float lift;                  
-} CrateVars;
 typedef struct {
     char pad00[0x3C];
     int flags;                   
@@ -65,7 +48,7 @@ void UpdateCrateStackMotion_us2(Moby *moby)
     next = moby;
     do {
         bottom = next;
-        next = ((CrateVars *)bottom->pvars)->below;
+        next = ((CrateDropLootVars *)bottom->pvars)->below;
     } while (next != 0);
 
     next = bottom;
@@ -108,7 +91,7 @@ void UpdateCrateStackMotion_us2(Moby *moby)
                     float target;
 
                     vars->velocity[3] -= 0.0027777778f;
-                    target = ((CrateVars *)vars->below->pvars)->lift + 1.0f;
+                    target = ((CrateDropLootVars *)vars->below->pvars)->lift + 1.0f;
                     if (ApproachValue(&vars->lift, target,
                                       math_fabs(vars->velocity[3])) == 0.0f)
                         vars->velocity[3] = 0.0f;

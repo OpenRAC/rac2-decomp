@@ -1,17 +1,15 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 extern u8 *D_L02_001B359C_tbl[] __asm__("D_L02_001B359C") __attribute__((sda));
-typedef struct {
-    f32 x;
-    f32 y;
-} L02Pair_CF1B8;
+
 typedef struct {
     s32 a;
     s32 b;
 } L02Range_CF1B8;
-extern L02Pair_CF1B8 g_puff_speed_pair;
-extern L02Pair_CF1B8 g_puff_size_pair;
+extern Vec2f g_puff_speed_pair;
+extern Vec2f g_puff_size_pair;
 extern L02Range_CF1B8 g_puff_kind_range;
 typedef struct {
     L02Range_CF1B8 r[2];
@@ -23,8 +21,8 @@ extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float)
    (PAL: 50 Hz timings). */
 void part_spawn_two_puffs_pal(u8 *self)
 {
-    L02Pair_CF1B8 speed = g_puff_speed_pair;
-    L02Pair_CF1B8 size = g_puff_size_pair;
+    Vec2f speed = g_puff_speed_pair;
+    Vec2f size = g_puff_size_pair;
     L02Range_CF1B8 kind = g_puff_kind_range;
     L02Ranges_CF1B8 count = g_puff_count_ranges;
     f32 vel[4] __attribute__((aligned(16)));

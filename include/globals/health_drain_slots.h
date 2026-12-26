@@ -2,7 +2,7 @@
 #define GLOBALS_HEALTH_DRAIN_SLOTS_H
 #include "common.h"
 
-/* One entry of g_health_l00_drain_slots: 30 attached-effect slots (was gHealthDrainSlots_L00). */
+/* One entry of g_health_l00_drain_slots: 30 attached-effect slots. */
 typedef struct HealthDrainSlots {
     /* 0x000 */ s32 timer;
     /* 0x004 */ s32 first;

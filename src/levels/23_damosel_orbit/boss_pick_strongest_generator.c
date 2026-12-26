@@ -15,7 +15,7 @@ extern float g_mothership_hit_damage_floor __attribute__((nosda));
 
 /* Stores the index of the live slot with the greatest measure above the threshold (or -1). */
 void boss_pick_strongest_generator(void) {
-    char *state = *(char **)(g_mothership_boss_moby + 0x68);
+    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
     int index;
     float best;
     int i;

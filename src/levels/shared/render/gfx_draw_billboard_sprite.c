@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 #include "vector_math.h"
+#include "structs/world_quad.h"
 /* gfx_l04_draw_billboard_sprite (740 bytes, 6 places): builds a textured quad packet (corner vertices,
  * UVs and colours). Own unit: -O2 -G0 -ffunction-sections -frac2-sched-clear-holds-store
  * (config/cflags.txt). The corners are stored in plain order, c0.y..c3.w. In retail the
@@ -10,13 +12,12 @@
  */
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct { float u, v; } UVPair;
-typedef struct { float vertices[4][4]; int colors[4]; UVPair uv[4]; long state[4]; } B971Packet;
+
 extern char g_camera_l04_position[];
 /* Draws a flat glowing sprite that faces the camera at a position. It can be turned by an angle and squashed. */
 void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, int flags, float scale, float size, float angle, float skew)
 {
-    B971Packet packet;
+    WorldQuad packet;
     float tmp[2];
     float transform[4][4] __attribute__((aligned(16)));
     /* scratch type shared with gfx_draw_screen_quad, allowed by owner ruling */
@@ -27,15 +28,15 @@ void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, in
     u8 *u_ptr;
     int i;
     gfx_init_quad_packet_state(&packet, texture, flags, 128);
-    packet.state[0] = 5;
+    packet.clamp = GS_CLAMP_EDGE;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
-    packet.uv[0].u = 0; packet.uv[0].v = 0; packet.uv[1].u = 0; packet.uv[1].v = 1;
-    packet.uv[2].u = 1; packet.uv[2].v = 0; packet.uv[3].u = 1; packet.uv[3].v = 1;
+    packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
+    packet.uv[2][0] = 1; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 1;
     cos_angle = FastCos(angle);
     sin_angle = FastSin(angle);
     {
         int k;
-        u8 *v_ptr = &packet.uv[0].v;
+        u8 *v_ptr = &packet.uv[0][1];
         for (u_ptr = packet.uv, k = 3; k >= 0; k--, u_ptr += 8, v_ptr += 8) {
             tmp[0] = *(float *)u_ptr - 0.5f;
             tmp[1] = *(float *)v_ptr - 0.5f;
@@ -59,11 +60,11 @@ void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, in
     corners[2].f[1] = 1; corners[2].f[2] = 1 - skew * 0.3f; corners[2].f[3] = 1;
     corners[3].f[1] = 1; corners[3].f[2] = -(1 - skew * 0.3f); corners[3].f[3] = 1;
     for (i = 0; i < 4; i++) {
-        out = packet.vertices[i];
+        out = packet.corners[i];
         FastVecScale(out, corners[i].f, scale);
         transform_vector(out, out, transform);
     }
-    VU1_addGSregister(0x47, 0x33001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_ALWAYS);
     draw_world_quad(&packet, 0, 0);
-    VU1_addGSregister(0x47, 0x5360b);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

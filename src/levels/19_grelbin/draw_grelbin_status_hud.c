@@ -157,13 +157,13 @@ int DrawGrelbinStatusHud(void)
     struct Palette { unsigned int a,b; } palette;
     char text[64];
     int hero = (int)((u8 *)&g_hero);
-    Moby *hero_moby = *(unsigned char **)(hero + 0x1830);
+    Moby *hero_moby = ((Hero *)hero)->ship_moby;
     unsigned char *vars = hero_moby->pvars;
     int color_mask = -1;
 
     /* Below a quarter of the maximum, the HUD colors switch to a red tint in alternating
        90-frame spans. */
-    if (*(float *)(hero + 0x183C) < *(float *)(hero + 0x1840) * 0.25f)
+    if (((Hero *)hero)->ship_hp < ((Hero *)hero)->ship_hp_max * 0.25f)
         if ((g_frame_l19_counter / 90) & 1) color_mask = 0xFF0F0FFF;
     {
         unsigned long test, alpha;
@@ -205,7 +205,7 @@ int DrawGrelbinStatusHud(void)
         x = (float)(g_screen_width / 2);
         y = label_y(str, g_hud_label_y_base, g_hud_scale_factor_global, half, 1);
         sprite((char *)str, color_mask & 0x55F0C070, x, g_screen_height / 2 + y, fade, fade, z);
-        delta = *(float *)(hero + 0x183C) - ((HudState *)vars)->level;
+        delta = ((Hero *)hero)->ship_hp - ((HudState *)vars)->level;
         delta *= 0.2f;
         {
             float magnitude = math_fabs(delta);
@@ -214,7 +214,7 @@ int DrawGrelbinStatusHud(void)
         bar_color_start = g_hud_color_start;
         bar_color_end = g_hud_color_end;
         ((HudState *)vars)->level += delta;
-        ratio = ((HudState *)vars)->level / *(float *)(hero + 0x1840);
+        ratio = ((HudState *)vars)->level / ((Hero *)hero)->ship_hp_max;
         palette.a = bar_color_start;
         palette.b = bar_color_end;
         *(struct Palette *)colors = palette;

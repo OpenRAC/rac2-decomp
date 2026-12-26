@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 
 extern int *g_dma_packet_cursor;
@@ -21,7 +22,7 @@ void DrawCenteredCaptureBackground(int w, int h) {
     long hi;
 
     stripCount = w / 32;
-    VU1_addGSregister(0x42, 0x800000004AL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_KEEP | GS_BLEND_FIXED(128));
     *(int *)((char *)g_dma_packet_cursor + 0) = (stripCount + 5) | 0x10000000;
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0;
@@ -69,11 +70,11 @@ void DrawFramebufferRect(int x0, int y0, int x1, int y1, int screen_width, int s
     int half_width, half_height;
 
     vu1_add_vif_code(0x13000000);
-    VU1_addGSregister(0x42, 0x64);
-    *(int *)((char *)g_dma_packet_cursor + 0) = 0x10000006;
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX_FIXED);
+    *(int *)((char *)g_dma_packet_cursor + 0) = DMA_CNT(6);
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0;
-    *(int *)((char *)g_dma_packet_cursor + 0xC) = 0x50000006;
+    *(int *)((char *)g_dma_packet_cursor + 0xC) = VIF_DIRECT(6);
     left_fixed = (x0 << 4) + 0x8000;
     top_fixed = (y0 << 4) + 0x8000;
     right_fixed = (x1 << 4) + 0x8000;
@@ -102,6 +103,6 @@ void DrawFramebufferRect(int x0, int y0, int x1, int y1, int screen_width, int s
         *(long *)((char *)packet + 0x58) = gs_right | (gs_bottom << 16);
     }
     g_dma_packet_cursor += 0x18;
-    VU1_addGSregister(0x42, 0x8000000044L);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     vu1_add_vif_code(0x13000000);
 }

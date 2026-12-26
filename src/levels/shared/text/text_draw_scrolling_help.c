@@ -21,11 +21,11 @@ void text_draw_scrolling_help(void) {
     if (g_level_vendor_state.mode == 2) {
         baseline = 20;
         magnification = 1.0f;
-        gfx_set_scissor_clamped(75, 355, (int)(g_menu_slide_scale * 19.0f + 0.5f), (int)(g_menu_slide_scale * 36.0f + 0.5f));
+        VU1_setScissor(75, 355, (int)(g_menu_slide_scale * 19.0f + 0.5f), (int)(g_menu_slide_scale * 36.0f + 0.5f));
     } else {
         baseline = 60;
         magnification = 1.5f;
-        gfx_set_scissor_clamped(80, 432, (int)(g_menu_slide_scale * 56.0f + 0.5f), (int)(g_menu_slide_scale * 100.0f + 0.5f));
+        VU1_setScissor(80, 432, (int)(g_menu_slide_scale * 56.0f + 0.5f), (int)(g_menu_slide_scale * 100.0f + 0.5f));
     }
     if ((int)strlen((char *)((HudModel *)&g_level_vendor_state)->ptr[0x3C / 4]) - ((HudModel *)&g_level_vendor_state)->i[0x64 / 4] / 20 > 0)
         ((HudModel *)&g_level_vendor_state)->i[0x64 / 4] = ((HudModel *)&g_level_vendor_state)->i[0x64 / 4] + 2;

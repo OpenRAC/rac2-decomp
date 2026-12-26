@@ -453,28 +453,28 @@ void extermibot_shrink_piece_and_parts(Moby *object, int reason) {
     if ((state->unk_7C0)) {
         *(u16 *)((state->unk_7C0) + 0x34) &= 0xFFBE;
         *(u16 *)((state->unk_7C0) + 0x34) |= 0x1000;
-        *(int *)((state->unk_7C0) + 0x98) = *(int *)(*(u8 **)((state->unk_7C0) + 0x24) + 0x10);
+        *(int *)((state->unk_7C0) + 0x98) = ((Moby *)state->unk_7C0)->pclass->collision;
         *(int *)((state->unk_7C0) + 0x98) = 0;
         *(u16 *)((state->unk_7C0) + 0x34) &= 0xFFFD;
-        *(float *)((state->unk_7C0) + 0x2C) = *(float *)(*(u8 **)((state->unk_7C0) + 0x24) + 0x24) *
+        *(float *)((state->unk_7C0) + 0x2C) = ((Moby *)state->unk_7C0)->pclass->scale *
                                  state->unk_7E8;
     }
     if ((state->unk_7C4)) {
         *(u16 *)((state->unk_7C4) + 0x34) &= 0xFFBE;
         *(u16 *)((state->unk_7C4) + 0x34) |= 0x1000;
-        *(int *)((state->unk_7C4) + 0x98) = *(int *)(*(u8 **)((state->unk_7C4) + 0x24) + 0x10);
+        *(int *)((state->unk_7C4) + 0x98) = ((Moby *)state->unk_7C4)->pclass->collision;
         *(int *)((state->unk_7C4) + 0x98) = 0;
         *(u16 *)((state->unk_7C4) + 0x34) &= 0xFFFD;
-        *(float *)((state->unk_7C4) + 0x2C) = *(float *)(*(u8 **)((state->unk_7C4) + 0x24) + 0x24) *
+        *(float *)((state->unk_7C4) + 0x2C) = ((Moby *)state->unk_7C4)->pclass->scale *
                                  state->unk_7E8;
     }
     if ((state->unk_7C8)) {
         *(u16 *)((state->unk_7C8) + 0x34) &= 0xFFBE;
         *(u16 *)((state->unk_7C8) + 0x34) |= 0x1000;
-        *(int *)((state->unk_7C8) + 0x98) = *(int *)(*(u8 **)((state->unk_7C8) + 0x24) + 0x10);
+        *(int *)((state->unk_7C8) + 0x98) = ((Moby *)state->unk_7C8)->pclass->collision;
         *(int *)((state->unk_7C8) + 0x98) = 0;
         *(u16 *)((state->unk_7C8) + 0x34) &= 0xFFFD;
-        *(float *)((state->unk_7C8) + 0x2C) = *(float *)(*(u8 **)((state->unk_7C8) + 0x24) + 0x24) *
+        *(float *)((state->unk_7C8) + 0x2C) = ((Moby *)state->unk_7C8)->pclass->scale *
                                  state->unk_7E8;
     }
     moby_set_state(object, 2, 1);

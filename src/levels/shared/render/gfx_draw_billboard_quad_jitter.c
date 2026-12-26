@@ -1,19 +1,14 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/world_quad.h"
 
 /* Quad vertices, basis vectors and the renderer packet share 16-byte vector storage. */
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
-typedef struct {
-    Vec4 vertex[4];
-    unsigned int color[4];
-    float uv[4][2];
-    long f70, f78, f80, flags;
-} RenderPacket;
-
 extern Vec4 g_jitter_billboard_quad_corners[4];
 extern char g_camera_l04_position[];
 
@@ -21,7 +16,7 @@ extern char g_camera_l04_position[];
 void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, float roll,
                        float unused, float jitter, int texture, int mode)
 {
-    RenderPacket packet;
+    WorldQuad packet;
     Frame frame;
     /* One 64-byte scratch area: the roll angles (later the offset), then the roll rotation,
        whose first two rows are reused for the projection's centre and point. */
@@ -35,11 +30,11 @@ void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, fl
     Vec4 *corner;
 
     gfx_init_quad_packet_state(&packet, texture, 1, 0x80);
-    packet.flags = 0x800000004aULL;
-    packet.color[3] = 0x80808080;
-    packet.color[2] = 0x80808080;
-    packet.color[1] = 0x80808080;
-    packet.color[0] = 0x80808080;
+    packet.alpha = 0x800000004aULL;
+    packet.colors[3] = 0x80808080;
+    packet.colors[2] = 0x80808080;
+    packet.colors[1] = 0x80808080;
+    packet.colors[0] = 0x80808080;
     packet.uv[0][0] = 0.0f;
     packet.uv[0][1] = 0.0f;
     packet.uv[1][0] = 0.0f;
@@ -63,7 +58,7 @@ void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, fl
     FastVecScale(&scratch.angles, frame.row, offset);
     FastVecAdd(&frame.position, &frame.position, &scratch.angles);
     {
-        Vec4 *vertex = packet.vertex;
+        Vec4 *vertex = packet.corners;
         int count;
         corner = g_jitter_billboard_quad_corners;
         count = 3;
@@ -75,14 +70,14 @@ void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, fl
             ++vertex;
         } while (count >= 0);
     }
-    VU1_addGSregister(0x47, 0x31001ULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_ALWAYS);
     draw_world_quad((char *)&packet, 0, 0);
     if (mode != 0) {
         int i;
 
-        qcopy(&scratch.u.projection.center, packet.vertex);
+        qcopy(&scratch.u.projection.center, packet.corners);
         {
-            Vec4 *vertex = &packet.vertex[1];
+            Vec4 *vertex = packet.corners[1];
             int count;
             count = 2;
             do {
@@ -94,7 +89,7 @@ void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, fl
         }
         FastVecScale(&scratch.u.projection.center, &scratch.u.projection.center, 0.25f);
         for (i = 0; i < 4; ++i) {
-            FastVecSub((char *)&scratch.u.projection.point, (char *)&packet.vertex[i],
+            FastVecSub((char *)&scratch.u.projection.point, (char *)packet.corners[i],
                           (char *)&scratch.u.projection.center);
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
@@ -113,7 +108,7 @@ void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, fl
         int i;
 
         for (i = 0; i < 4; ++i) {
-            gfx_world_to_screen_unit((int)&packet.vertex[i], packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit((int)packet.corners[i], packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);
@@ -125,8 +120,8 @@ void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, fl
         }
     }
     gfx_init_quad_packet_state(&packet, -1, 1, 0x80);
-    packet.flags = 0x8000000054ULL;
-    VU1_addGSregister(0x47, 0x33001ULL);
+    packet.alpha = 0x8000000054ULL;
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_ALWAYS);
     draw_world_quad((char *)&packet, 0, 0);
-    VU1_addGSregister(0x47, 0x5360bULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

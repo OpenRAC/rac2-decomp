@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/text.h"
 #include "game/particles.h"
@@ -48,12 +49,12 @@ void light_ring_draw(Moby *moby) {
     FastVecCross(frame.mat[2], frame.mat[1], frame.mat[0]);
     qcopy(frame.mat[3], vars->unk_370);
     frame.mat[3][3] = 1.0f;
-    VU1_addGSregister(6, GetEffectTextureDescriptor(0x16));
-    VU1_addGSregister(0x42, 0x8000000048);
-    VU1_addGSregister(8, 5);
-    VU1_addGSregister(0x14, 0xFF9000000260);
-    VU1_addGSregister(0x47, 0x51001);
-    VU1_addGSregister(0x4A, 0);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(0x16));
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_EDGE);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
+    VU1_addGSregister(GS_REG_FBA, 0);
     font_queue_vu_state();
     for (i = 0; i < g_light_ring_point_count; i++) {
         float *src = g_light_ring_points[i];

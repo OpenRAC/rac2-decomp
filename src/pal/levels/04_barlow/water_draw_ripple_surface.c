@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/gs_packet.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -7,8 +9,8 @@
 #include "game/particles.h"
 /* water_draw_ripple_surface_pal, the PAL copy of water_draw_ripple_surface: the same C, where the time step 1/60 becomes 0.02 and the g_water_ripple_segment_count period is scaled to 50 Hz. */
 #include "structs/moby.h"
-typedef struct { float x, y; } WaveUV;
-typedef struct { WaveUV p[2]; } WaveRates;
+
+typedef struct { Vec2f p[2]; } WaveRates;
 extern int g_water_ripple_vertex_counts[2] __attribute__((sda));
 extern float *g_water_ripple_positions[2] __attribute__((sda));
 extern float *g_water_ripple_uvs[2] __attribute__((sda));
@@ -34,10 +36,10 @@ void water_draw_ripple_surface_pal(Moby *moby)
     int group, i, uv_group, uv_i, draw_group;
 
     time = (IntToFloat(g_game_tick_counter) * 0.020000001f) * g_water_time_scale;
-    VU1_addGSregister(6,GetEffectTextureDescriptor(g_water_effect_texture));
-    VU1_addGSregister(0x42, ((u64)g_water_gs_register_value<<32)|0x44);
-    VU1_addGSregister(8,0);
-    VU1_addGSregister(0x14,0xFF9000000260ULL);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(g_water_effect_texture));
+    VU1_addGSregister(GS_REG_ALPHA, ((u64)g_water_gs_register_value<<32)|0x44);
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
     {
         float delta = 360.0f / ((g_water_ripple_segment_count * 5.0f + 2.0f) * 0.16666667f);
         ripple_state[0] = ripple_state[1];

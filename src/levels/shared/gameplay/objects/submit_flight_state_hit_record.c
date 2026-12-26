@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "pvars/homing_projectile4467.h"
 #include "structs/hit_info.h"
@@ -9,10 +10,8 @@ extern f32 g_homing_hit_value_a __attribute__((sda));
 extern f32 g_homing_speed_alt __attribute__((sda));
 extern f32 g_homing_speed_normal __attribute__((sda));
 
-typedef struct { f32 a, b, c, d; } HitVector;
-
 typedef struct {
-    HitVector v;
+    Vec4f v;
     s32 s10;
     s32 s14;
     u8 b18;
@@ -40,7 +39,7 @@ void SubmitFlightStateHitRecord(Moby *owner, HomingProjectile4467Vars *state, ch
     qcopy(&t.v, state);
     vec_scale_to_length(&t, &t, 1.0f);
     id = (u16)owner->oclass;
-    t.v.d = HIT_PUSH_MARK;
+    t.v.w = HIT_PUSH_MARK;
     t.b18 = 3;
     t.b19 = 2;
     t.h1A = id;

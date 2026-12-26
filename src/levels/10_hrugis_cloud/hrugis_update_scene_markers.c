@@ -58,7 +58,7 @@ void hrugis_update_scene_markers(void) {
                 FastVecAdd(point, point, tmp);
             }
         }
-        *(u8 **)(g_scene_marker_state.target + 0x68) = g_scene_marker_state.objects[slot];
+        ((Moby *)g_scene_marker_state.target)->pvars = g_scene_marker_state.objects[slot];
     } else {
         g_scene_marker_state.target = 0;
     }

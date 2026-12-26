@@ -2,6 +2,7 @@
 /* item_reward_trigger_update_pal, the PAL copy of item_reward_trigger_update (src/game/gameplay/item_reward_trigger_update.c) with three
  * callees renamed. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/item_trigger.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -59,7 +60,7 @@ void item_reward_trigger_update_pal(Moby *moby)
             break;
         if (g_hero.health.hp <= 0)
             break;
-        if (g_current_game_mode != 0)
+        if (g_current_game_mode != GAME_MODE_PLAY)
             break;
         if (vars->cuboid != -1 && IsPointInCuboid((g_hero.motion.pos), vars->cuboid) == 0)
             break;

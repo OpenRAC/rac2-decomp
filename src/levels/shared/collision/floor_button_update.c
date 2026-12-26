@@ -3,7 +3,7 @@
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
-#include "globals/controller_level_state.h"
+#include "structs/checkpoint.h"
 
 /* The moby fields this unit reads. */
 
@@ -29,7 +29,7 @@ typedef union {
 extern u8 g_moby_nibble_table[];
 /* 16 missions per level: bit 0x80 is set once the mission is complete. */
 extern u8 g_moby_group_flags[][16];
-extern ControllerLevelState g_controller_level_state;
+extern CheckpointState g_level_l00_checkpoint;
 extern int g_current_map_index __attribute__((sda));       /* the current level */
 extern PathSlot *g_launch_path_table[];                /* the level's paths */
 
@@ -76,7 +76,7 @@ void FloorButtonUpdate(Moby *moby)
         vars->phase = math_random_angle();
         id = (u16)moby->uid;
         moby->position[2] -= 0.35f;
-        if (!g_controller_level_state.by_uid[id]) {
+        if (!g_level_l00_checkpoint.mobys.gone[id]) {
             count = g_moby_nibble_table[(id >> 1) + g_current_map_index * 0x400];
             if ((u16)moby->uid & 1)
                 count = (count >> 4) & 7;

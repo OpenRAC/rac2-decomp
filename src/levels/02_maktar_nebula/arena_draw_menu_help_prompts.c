@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/text.h"
@@ -121,5 +122,5 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
             break;
         }
     }
-    VU1_addGSregister(0x47, 0x5360b);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

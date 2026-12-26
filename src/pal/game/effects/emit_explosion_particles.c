@@ -34,12 +34,11 @@ typedef struct {
     char padC[16];
     float growth;
 } EffectParticleData;
-typedef struct { float x, y, z, w; } EffectVec __attribute__((aligned(16)));
 
 /* Emits the explosion layers, debris and spinning sparks configured by the object. */
 void EmitExplosionParticles_pal(Moby *object, void *radial, void *attachment, float distance)
 {
-    EffectVec pos, velocity, rotated;
+    Vec4A pos, velocity, rotated;
     EmitExplosionParticlesVars *state = object->pvars;
     char *particle;
     int i, sign;

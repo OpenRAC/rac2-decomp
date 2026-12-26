@@ -412,7 +412,7 @@ func_L15_00430B30	ApplyGornStageMaterials	descriptive	include/names.h before 202
 func_L15_0042FD40	ResetGornStageCounters	descriptive	include/names.h before 2026-11-15		
 func_L20_0039C5D0	EmitJitteredParticleTrail	descriptive	include/names.h before 2026-11-15		
 func_00328A20	DrawObjectSpriteEffects	descriptive	include/names.h before 2026-11-15		
-func_002FC280	SubmitBufferedDmaChain	descriptive	include/names.h before 2026-11-15		
+func_002FC280	VU1_sendChain	descriptive	config/names_local.tsv		SubmitBufferedDmaChain
 func_002FA880	DrawVendorPurchasePrompt	descriptive	include/names.h before 2026-11-15		
 func_L11_0045B5C8	UpdateJobaPulseController	descriptive	include/names.h before 2026-11-15		
 func_L01_00333FA8	CreateAttachedType57Effect	descriptive	include/names.h before 2026-11-15		
@@ -1913,15 +1913,15 @@ func_00279988	data_query_shared_block	descriptive	config/names_local.tsv
 func_002799A8	data_advance_to_next_item_group	descriptive	config/names_local.tsv		
 func_00279B70	stat_scale_by_nibble_lookup	descriptive	config/names_local.tsv		
 func_00279BD8	gfx_project_world_point_to_screen	descriptive	config/names_local.tsv		
-func_00279D18	gfx_build_view_matrices	descriptive	config/names_local.tsv		
-func_00279FF0	gfx_update_fog	descriptive	config/names_local.tsv		gfx_apply_display_config
+func_00279D18	update_camera_view_matrices	descriptive	config/names_local.tsv		gfx_build_view_matrices
+func_00279FF0	UpdateFog	descriptive	config/names_local.tsv		gfx_apply_display_config,gfx_update_fog
 func_0027A0F8	vis_find_cell_data	descriptive	config/names_local.tsv		
 func_0027A1D0	vis_find_nearer_cell	descriptive	config/names_local.tsv		
-func_0027A9A0	vis_update_by_mode	descriptive	config/names_local.tsv		
+func_0027A9A0	UpdateOcclusion	descriptive	config/names_local.tsv		vis_update_by_mode
 func_0027A9F0	gfx_init_view_context	descriptive	config/names_local.tsv		
 func_0027B2F8	gfx_configure_projection	descriptive	config/names_local.tsv		
 func_0027B7E0	counter_clear_group	descriptive	config/names_local.tsv		
-func_0027B858	gfx_write_clear_color_packets	descriptive	config/names_local.tsv		
+func_0027B858	ResetGsRegisters	descriptive	config/names_local.tsv		gfx_write_clear_color_packets
 func_0027B9C0	gfx_setup_offscreen_target	descriptive	config/names_local.tsv		
 func_0027BA48	gfx_call_sync_helper	descriptive	config/names_local.tsv		
 func_0027BA68	gfx_render_object_preview_to_texture	descriptive	config/names_local.tsv		
@@ -2029,7 +2029,7 @@ func_00284000	gfx_update_display_mode_from_screen_type	descriptive	config/names_
 func_00284E40	gfx_reapply_display_layout	descriptive	config/names_local.tsv		
 func_00284E80	gfx_query_display_buffer	descriptive	config/names_local.tsv		
 func_00284EA8	gfx_append_draw_list_header	descriptive	config/names_local.tsv		
-func_00284F40	gfx_append_draw_list_buffer_tag	descriptive	config/names_local.tsv		
+func_00284F40	clear_large_picture	descriptive	config/names_local.tsv		gfx_append_draw_list_buffer_tag
 func_00285030	gfx_build_screen_sprite_packet	descriptive	config/names_local.tsv		
 func_002852D8	gfx_queue_first_strip_packet	descriptive	config/names_local.tsv		
 func_00285338	gfx_queue_second_strip_packet	descriptive	config/names_local.tsv		
@@ -2148,10 +2148,10 @@ func_002908D0	level_validate_item_list	descriptive	config/names_local.tsv
 func_00290978	level_grant_starting_items	descriptive	config/names_local.tsv		
 func_00290A40	gfx_run_filter_over_all_slots	descriptive	config/names_local.tsv		
 func_00290AB0	iop_send_block	descriptive	config/names_local.tsv		
-func_00291108	gfx_lighting_init_wrapper	descriptive	config/names_local.tsv		
-func_00291128	gfx_lighting_wrapper	descriptive	config/names_local.tsv		
+func_00291108	credits_begin	descriptive	config/names_local.tsv		gfx_lighting_init_wrapper
+func_00291128	credits_end	descriptive	config/names_local.tsv		gfx_lighting_wrapper
 func_00291158	gfx_update_sky_shell_heights	descriptive	config/names_local.tsv		
-func_00291268	level_init_rendering	descriptive	config/names_local.tsv		
+func_00291268	draw_sky	descriptive	config/names_local.tsv		level_init_rendering
 func_002912F0	gfx_empty_stub	descriptive	config/names_local.tsv		
 func_00291308	gfx_add_point_light	descriptive	config/names_local.tsv		
 func_00291450	gfx_free_point_light	descriptive	config/names_local.tsv		
@@ -2277,7 +2277,7 @@ func_0029F840	moby_get_joint_matrix	descriptive	config/names_local.tsv
 func_0029F9F0	moby_detach_manipulator	descriptive	config/names_local.tsv		
 func_0029FA88	moby_alloc_object_slot	descriptive	config/names_local.tsv		
 func_0029FAE0	moby_clear_object_slots	descriptive	config/names_local.tsv		
-func_0029FB20	moby_update_watched_objects	descriptive	config/names_local.tsv		
+func_0029FB20	update_moby_blend_slots	descriptive	config/names_local.tsv		moby_update_watched_objects
 func_0029FC20	moby_transform_joint_point	descriptive	config/names_local.tsv		
 func_0029FCC0	moby_transform_joint_to_world	descriptive	config/names_local.tsv		
 func_0029FD48	moby_transform_point_list	descriptive	config/names_local.tsv		
@@ -2288,7 +2288,7 @@ func_002A01F0	mem_save_scratch_area	descriptive	config/names_local.tsv
 func_002A0220	mem_restore_scratch_area	descriptive	config/names_local.tsv		
 func_002A0300	tex_upload_object_textures	descriptive	config/names_local.tsv		
 func_002A0380	tex_run_upload_and_setup	descriptive	config/names_local.tsv		
-func_002A03C0	tex_upload_main_textures	descriptive	config/names_local.tsv		
+func_002A03C0	DrawMobys	descriptive	config/names_local.tsv		tex_upload_main_textures
 func_002A0430	moby_mark_table_entry_flagged	descriptive	config/names_local.tsv		
 func_002A0468	gfx_pack_render_command_fields	descriptive	config/names_local.tsv		
 func_002A6AE0	moby_count_kill_or_event	descriptive	config/names_local.tsv		
@@ -2445,11 +2445,11 @@ func_002B41A8	moby_init_controller_params	descriptive	config/names_local.tsv
 func_002B44C0	moby_update_sway	descriptive	config/names_local.tsv		
 func_002B49B0	request_set_setting_a	descriptive	config/names_local.tsv		
 func_002B49C0	request_set_setting_b	descriptive	config/names_local.tsv		
-func_002B49C8	request_is_current_slot	descriptive	config/names_local.tsv		
-func_002B49E0	request_begin_slot	descriptive	config/names_local.tsv		
-func_002B4B70	request_end_slot	descriptive	config/names_local.tsv		
-func_002B4BE8	mode_get_stack_top	descriptive	config/names_local.tsv		
-func_002B4C18	mode_apply_pending_change	descriptive	config/names_local.tsv		
+func_002B49C8	game_mode_is_requested	descriptive	config/names_local.tsv		request_is_current_slot
+func_002B49E0	game_mode_begin	descriptive	config/names_local.tsv		request_begin_slot
+func_002B4B70	game_mode_end	descriptive	config/names_local.tsv		request_end_slot
+func_002B4BE8	game_mode_get_last	descriptive	config/names_local.tsv		mode_get_stack_top
+func_002B4C18	game_mode_apply_request	descriptive	config/names_local.tsv		mode_apply_pending_change
 func_002B4FF0	moby_turn_toward_target_and_step	descriptive	config/names_local.tsv		
 func_002B50E0	moby_step_controller	descriptive	config/names_local.tsv		
 func_002B5258	moby_step_at_own_position	descriptive	config/names_local.tsv		
@@ -2510,7 +2510,7 @@ func_002B9180	part_kill	descriptive	config/names_local.tsv
 func_002B9288	part_update_vector	descriptive	config/names_local.tsv		
 func_002B9380	part_dispatch_update	descriptive	config/names_local.tsv		
 func_002B9390	part_update_all	descriptive	config/names_local.tsv		
-func_002B9420	part_draw_all	descriptive	config/names_local.tsv		
+func_002B9420	PartProc	descriptive	config/names_local.tsv		part_draw_all
 func_002BA048	part_process_batch	descriptive	config/names_local.tsv		
 func_002BA0E0	part_init_update_table	descriptive	config/names_local.tsv		
 func_002BA6A0	part_update_falling	descriptive	config/names_local.tsv		
@@ -2878,9 +2878,9 @@ func_002E0558	shadow_build_box_outline	descriptive	config/names_local.tsv
 func_002E0BA8	shadow_set_volume_bounds	descriptive	config/names_local.tsv		
 func_002E0C40	shadow_draw_pass	descriptive	config/names_local.tsv		
 func_002E0F98	gfx_link_display_lists_track_size	descriptive	config/names_local.tsv		
-func_002E11C0	gfx_begin_render_setup	descriptive	config/names_local.tsv		
+func_002E11C0	DrawShrubs	descriptive	config/names_local.tsv		gfx_begin_render_setup
 func_002E1228	gfx_init_render_setup_state	descriptive	config/names_local.tsv		
-func_002E2C38	shrub_process_render_data	descriptive	config/names_local.tsv		
+func_002E2C38	LightShrubs	descriptive	config/names_local.tsv		shrub_process_render_data
 func_002E31E8	list_shrubs_in_light	descriptive	config/names_local.tsv		vec_transform_vectors_vu0
 func_002E3360	vec_process_vectors_vu0	descriptive	config/names_local.tsv		
 func_002E3478	cam_update_view_rotation	descriptive	config/names_local.tsv		
@@ -2976,10 +2976,10 @@ func_002EEED0	gfx_upload_records_to_buffer_slot	descriptive	config/names_local.t
 func_002EEFE0	gfx_get_buffer_slot_record_count	descriptive	config/names_local.tsv		
 func_002EF010	cutscene_map_id_to_index	descriptive	config/names_local.tsv		
 func_002EF1E8	gfx_build_render_list_markers	descriptive	config/names_local.tsv		
-func_002EF3B0	gfx_begin_render_frame	descriptive	config/names_local.tsv		
+func_002EF3B0	DrawTfrag	descriptive	config/names_local.tsv		gfx_begin_render_frame
 func_002F0E08	gfx_run_level_render_step	descriptive	config/names_local.tsv		
-func_002F0E38	gfx_apply_object_row_overrides	descriptive	config/names_local.tsv		
-func_002F0EF8	gfx_draw_level_render_passes	descriptive	config/names_local.tsv		
+func_002F0E38	PatchTieGifs	descriptive	config/names_local.tsv		gfx_apply_object_row_overrides
+func_002F0EF8	DrawTies	descriptive	config/names_local.tsv		gfx_draw_level_render_passes
 func_002F0FA0	gfx_reset_record_list	descriptive	config/names_local.tsv		
 func_002F5220	game_reset_frame_counters	descriptive	config/names_local.tsv		
 func_002F52B8	game_update_idle_frame_counters	descriptive	config/names_local.tsv		
@@ -3010,17 +3010,17 @@ func_002FAE68	shop_step_message_states	descriptive	config/names_local.tsv
 func_002FB170	shop_clear_preview	descriptive	config/names_local.tsv		
 func_002FBFB8	game_lookup_table_value_by_key	descriptive	config/names_local.tsv		
 func_002FC010	save_test_flag_bit_2	descriptive	config/names_local.tsv		
-func_002FC070	gfx_start_dma_channel0_and_wait	descriptive	config/names_local.tsv		
+func_002FC070	VU0_loadMicroProgram	descriptive	config/names_local.tsv		gfx_start_dma_channel0_and_wait
 func_002FC138	gfx_select_packet_buffer_setup	descriptive	config/names_local.tsv		
 func_002FC190	gfx_rebuild_packet_buffer_pointers	descriptive	config/names_local.tsv		
-func_002FC1D8	gfx_reset_packet_buffer	descriptive	config/names_local.tsv		
-func_002FC220	gfx_swap_packet_buffer	descriptive	config/names_local.tsv		
-func_002FC3C0	gfx_wait_for_dma_status_bits	descriptive	config/names_local.tsv		
+func_002FC1D8	VU1_initChain	descriptive	config/names_local.tsv		gfx_reset_packet_buffer
+func_002FC220	VU1_swapChain	descriptive	config/names_local.tsv		gfx_swap_packet_buffer
+func_002FC3C0	VU1_syncChain	descriptive	config/names_local.tsv		gfx_wait_for_dma_status_bits
 func_002FC468	gfx_append_vif_unpack_data	descriptive	config/names_local.tsv		
-func_002FC620	gfx_set_scissor_clamped	descriptive	config/names_local.tsv		
+func_002FC620	VU1_setScissor	descriptive	config/names_local.tsv		gfx_set_scissor_clamped
 func_002FC748	gfx_append_vu1_preset_a	descriptive	config/names_local.tsv		
-func_002FC7A8	gfx_append_vu1_preset_b	descriptive	config/names_local.tsv		
-func_002FC808	gfx_append_vu1_preset_c	descriptive	config/names_local.tsv		
+func_002FC7A8	VU1_gsRegsNormal	descriptive	config/names_local.tsv		gfx_append_vu1_preset_b
+func_002FC808	vu1_gs_regs_alt	descriptive	config/names_local.tsv		gfx_append_vu1_preset_c
 func_002FC870	gfx_append_fixed_dma_block_tags	descriptive	config/names_local.tsv		
 func_002FC8D0	gfx_copy_image_to_gs_blocks	descriptive	config/names_local.tsv		
 func_002FC990	gfx_upload_image_to_gs_packets	descriptive	config/names_local.tsv		
@@ -3987,8 +3987,8 @@ func_L00_002E3B38	level_get_difficulty_scaled	descriptive	config/names_local.tsv
 func_L00_002E3BA0	moby_scale_by_difficulty	descriptive	config/names_local.tsv		
 func_L00_002E54E0	gfx_set_clamped_view_distance	descriptive	config/names_local.tsv		
 func_L00_002E5918	gfx_call_engine_routine	descriptive	config/names_local.tsv		
-func_L00_002E6348	gfx_set_draw_mode_and_render	descriptive	config/names_local.tsv		
-func_L00_002E6400	gfx_clear_screen_and_render	descriptive	config/names_local.tsv		
+func_L00_002E6348	draw_play_frame	descriptive	config/names_local.tsv		gfx_set_draw_mode_and_render
+func_L00_002E6400	draw_puzzle_frame	descriptive	config/names_local.tsv		gfx_clear_screen_and_render
 func_L00_002E6448	gfx_call_engine_routine_zero	descriptive	config/names_local.tsv		
 func_L00_002E6CF0	gfx_add_draw_callback_first	descriptive	config/names_local.tsv		
 func_L00_002E6D40	gfx_run_draw_callbacks_first	descriptive	config/names_local.tsv		
@@ -4051,8 +4051,8 @@ func_L00_002FC028	level_clear_flag_f	descriptive	config/names_local.tsv
 func_L00_002FC058	level_update_countdown_state_machine	descriptive	config/names_local.tsv		
 func_L00_002FC588	level_call_helper_b	descriptive	config/names_local.tsv		
 func_L00_002FC5A8	level_call_helper_c	descriptive	config/names_local.tsv		
-func_L00_002FC5C8	level_call_helper_d	descriptive	config/names_local.tsv		
-func_L00_002FC5E8	level_call_helper_e	descriptive	config/names_local.tsv		
+func_L00_002FC5C8	update_credits_frame	descriptive	config/names_local.tsv		level_call_helper_d
+func_L00_002FC5E8	draw_credits_frame	descriptive	config/names_local.tsv		level_call_helper_e
 func_L00_002FC7A0	level_do_nothing_stub	descriptive	config/names_local.tsv		
 func_L00_002FC7A8	tutorial_probe_points_update	descriptive	config/names_local.tsv		
 func_L00_002FC980	anim_start_startup_animations	descriptive	config/names_local.tsv		
@@ -4323,8 +4323,8 @@ func_L00_00368F58	gfx_update_frame_time_scales	descriptive	config/names_local.ts
 func_L00_0036ADB0	table_reset_entries	descriptive	config/names_local.tsv		
 func_L00_0036AE00	gfx_setup_scale_record	descriptive	config/names_local.tsv		
 func_L00_0036F480	stub_l00_return_zero_4	descriptive	config/names_local.tsv		
-func_L00_0036F488	level_update_game_frame_input	descriptive	config/names_local.tsv		
-func_L00_0036FA68	level_run_frame_update_chain	descriptive	config/names_local.tsv		
+func_L00_0036F488	update_play_frame	descriptive	config/names_local.tsv		level_update_game_frame_input
+func_L00_0036FA68	update_puzzle_frame	descriptive	config/names_local.tsv		level_run_frame_update_chain
 func_L00_00370408	cutscene_update_frame	descriptive	config/names_local.tsv		
 func_L00_00373F40	stub_l00_nop	descriptive	config/names_local.tsv		
 func_L00_00374708	shop_dispatch_purchase_confirm	descriptive	config/names_local.tsv		
@@ -4356,8 +4356,8 @@ func_L00_0037E670	fade_set_level	descriptive	config/names_local.tsv
 func_L00_0037E698	fade_reset_level	descriptive	config/names_local.tsv		
 func_L00_0037E6A8	gfx_set_screen_pair_run_effect	descriptive	config/names_local.tsv		
 func_L00_0037E898	stub_l00_nop_3	descriptive	config/names_local.tsv		
-func_L00_0037F790	gfx_reset_screen_overlay	descriptive	config/names_local.tsv		
-func_L00_0037F7E8	moby_update_level_objects	descriptive	config/names_local.tsv		
+func_L00_0037F790	draw_weapon_upgrade_frame	descriptive	config/names_local.tsv		gfx_reset_screen_overlay
+func_L00_0037F7E8	update_weapon_upgrade_frame	descriptive	config/names_local.tsv		moby_update_level_objects
 func_L00_0037FA90	math_compute_aim_direction	descriptive	config/names_local.tsv		
 func_L00_0037FE08	moby_find_nearest_pool_entry	descriptive	config/names_local.tsv		
 func_L00_00380058	moby_find_accepting_table_object	descriptive	config/names_local.tsv		
@@ -6388,7 +6388,7 @@ func_L06_0036F728	table_set_entry_field	descriptive	config/names_local.tsv
 func_L06_0037E6B0	part_spawn_spinning_effect_record	descriptive	config/names_local.tsv		
 func_L06_00382850	vec_find_point_nearest_wanted_distance	descriptive	config/names_local.tsv		
 func_L06_00396268	menu_l06_build_level_rows	descriptive	config/names_local.tsv		
-func_L06_0039A2F0	record_add_or_update_entry	descriptive	config/names_local.tsv		
+func_L06_0039A2F0	save_moby_bytes	descriptive	config/names_local.tsv		record_add_or_update_entry
 func_L06_003C5ED8	particle_burst_update	descriptive	config/names_local.tsv		
 func_L06_003D0AC8	thrown_l06_object_update	descriptive	config/names_local.tsv		
 func_L06_003D0EE0	falling_l06_object_update	descriptive	config/names_local.tsv		
@@ -9516,8 +9516,8 @@ D_L01_001B1A5C	g_bobbing_base_offset	descriptive	config/names_local.tsv
 D_L01_001B1A58	g_bobbing_scale_factor	descriptive	config/names_local.tsv		
 D_002A0D50	g_bolt_amount_by_level	descriptive	config/names_local.tsv		
 D_L01_001AF528	g_bolt_bob_spin_speed	descriptive	config/names_local.tsv		
-D_002119B0	g_bolt_collection_checkpoint	descriptive	config/names_local.tsv		
-D_00210D40	g_bolt_collection_table	descriptive	config/names_local.tsv		
+D_002119B0	g_level_checkpoint	descriptive	config/names_local.tsv		g_bolt_collection_checkpoint
+D_00210D40	g_level_state	descriptive	config/names_local.tsv		g_bolt_collection_table
 D_001A79FC	g_bolt_count	descriptive	config/names_local.tsv		
 D_L00_001A904C	g_bolt_counter_base	descriptive	config/names_local.tsv		
 D_001B1948	g_bolt_counter_display	descriptive	config/names_local.tsv		
@@ -10143,7 +10143,7 @@ D_001A7110	g_cd_read_error	descriptive	config/names_local.tsv
 D_00141844	g_cd_saved_callback	descriptive	config/names_local.tsv		
 D_00141848	g_cd_saved_callback_arg	descriptive	config/names_local.tsv		
 D_001A713F	g_cd_status_end	descriptive	config/names_local.tsv		
-D_L02_0021F4F0	g_cell_flags	descriptive	config/names_local.tsv		
+D_L02_0021F4F0	g_level_l02_checkpoint	descriptive	config/names_local.tsv		g_cell_flags
 D_001AE5E0	g_centered_rows_alt_x_offset	descriptive	config/names_local.tsv		
 D_001AE5E4	g_centered_rows_alt_y_base	descriptive	config/names_local.tsv		
 D_001AE5E8	g_centered_rows_alt_y_step	descriptive	config/names_local.tsv		
@@ -10354,8 +10354,8 @@ D_001B1644	g_checkpoint_float_a	descriptive	config/names_local.tsv
 D_001B1648	g_checkpoint_float_b	descriptive	config/names_local.tsv		
 D_001B164C	g_checkpoint_float_c	descriptive	config/names_local.tsv		
 D_001B1650	g_checkpoint_float_d	descriptive	config/names_local.tsv		
-D_00211A10	g_checkpoint_state_buffer_a	descriptive	config/names_local.tsv		
-D_00210DA0	g_checkpoint_state_buffer_b	descriptive	config/names_local.tsv		
+D_00211A10	g_level_checkpoint_mobys	descriptive	config/names_local.tsv		g_checkpoint_state_buffer_a
+D_00210DA0	g_level_state_mobys	descriptive	config/names_local.tsv		g_checkpoint_state_buffer_b
 D_L02_001B00C0	g_chickenbot_color_pair	descriptive	config/names_local.tsv		
 D_L02_001B00C8	g_chickenbot_spark_params	descriptive	config/names_local.tsv		
 D_L02_001B00FC	g_chickenbot_wait_max	descriptive	config/names_local.tsv		
@@ -10481,8 +10481,8 @@ D_L23_001C0AA0	g_coll_line_hit_point_2	descriptive	config/names_local.tsv
 D_L19_001BFE98	g_coll_line_result	descriptive	config/names_local.tsv		
 D_L16_001BFF50	g_coll_view_buffer	descriptive	config/names_local.tsv		
 D_L20_001B2DE0	g_collectable_group_flags	descriptive	config/names_local.tsv		
-D_L20_0021E340	g_collected_l20_flags	descriptive	config/names_local.tsv		
-D_L20_0021EFB0	g_collected_l20_flags_2	descriptive	config/names_local.tsv		
+D_L20_0021E340	g_level_l20_state	descriptive	config/names_local.tsv		g_collected_l20_flags
+D_L20_0021EFB0	g_level_l20_checkpoint	descriptive	config/names_local.tsv		g_collected_l20_flags_2
 D_L12_001B2CE0	g_collected_item_flags	descriptive	config/names_local.tsv		
 D_L12_001B12B0	g_collectible_angle_offset	descriptive	config/names_local.tsv		
 D_L12_001B3C1C	g_collectible_angle_state_a	descriptive	config/names_local.tsv		
@@ -10601,12 +10601,12 @@ D_L18_001FB320	g_condition_target_lists	descriptive	config/names_local.tsv
 D_00138152	g_console_region	descriptive	config/names_local.tsv		
 D_001A7A33	g_contact_hit_flag	descriptive	config/names_local.tsv		
 D_L01_001C3980	g_contact_moby_list	descriptive	config/names_local.tsv		
-D_L03_001C4040	g_contact_l03_push_table	descriptive	config/names_local.tsv		
-D_L12_001C44C0	g_contact_l12_push_table	descriptive	config/names_local.tsv		
-D_L19_001C4100	g_contact_l19_push_table	descriptive	config/names_local.tsv		
-D_L23_001C4D00	g_contact_l23_push_table	descriptive	config/names_local.tsv		
-D_L16_001C41C0	g_contact_reaction_table	descriptive	config/names_local.tsv		
-D_L11_001C4F80	g_contact_table	descriptive	config/names_local.tsv		
+D_L03_001C4040	g_impact_l03_queue	descriptive	config/names_local.tsv		g_contact_l03_push_table
+D_L12_001C44C0	g_impact_l12_queue	descriptive	config/names_local.tsv		g_contact_l12_push_table
+D_L19_001C4100	g_impact_l19_queue	descriptive	config/names_local.tsv		g_contact_l19_push_table
+D_L23_001C4D00	g_impact_l23_queue	descriptive	config/names_local.tsv		g_contact_l23_push_table
+D_L16_001C41C0	g_impact_l16_queue	descriptive	config/names_local.tsv		g_contact_reaction_table
+D_L11_001C4F80	g_impact_l11_queue	descriptive	config/names_local.tsv		g_contact_table
 D_001A7BAC	g_control_mode_option	descriptive	config/names_local.tsv		
 D_L23_001B1F10	g_control_zone_aim_offset_a	descriptive	config/names_local.tsv		
 D_L23_001B1F14	g_control_zone_aim_offset_b	descriptive	config/names_local.tsv		
@@ -10625,7 +10625,7 @@ D_L23_001B234C	g_control_zone_mode	descriptive	config/names_local.tsv
 D_L23_001B2144	g_control_zone_table	descriptive	config/names_local.tsv		
 D_L23_001B1F18	g_control_zone_tuning_deg	descriptive	config/names_local.tsv		
 D_0018A160	g_controller_active	descriptive	config/names_local.tsv		
-D_L00_0021DDB0	g_controller_level_state	descriptive	config/names_local.tsv		
+D_L00_0021DDB0	g_level_l00_checkpoint	descriptive	config/names_local.tsv		g_controller_level_state
 D_001AA060	g_controller_param_vec_a	descriptive	config/names_local.tsv		
 D_001AA070	g_controller_param_vec_b	descriptive	config/names_local.tsv		
 D_001AA080	g_controller_param_vec_c	descriptive	config/names_local.tsv		
@@ -10865,8 +10865,8 @@ D_L18_001B1544	g_debris_vertical_speed_min	descriptive	config/names_local.tsv
 D_L18_001B1558	g_debris_wave_amplitude	descriptive	config/names_local.tsv		
 D_L18_001B1554	g_debris_wave_period	descriptive	config/names_local.tsv		
 D_L18_001B1550	g_debris_wave_scale	descriptive	config/names_local.tsv		
-D_L00_001A7C80	g_debug_state	descriptive	config/names_local.tsv		
-D_L00_001A7C84	g_debug_tick_counter	descriptive	config/names_local.tsv		
+D_L00_001A7C80	g_slow_frame_state	descriptive	config/names_local.tsv		g_debug_state
+D_L00_001A7C84	g_slow_frame_count	descriptive	config/names_local.tsv		g_debug_tick_counter
 D_PAL_L04_001B0BC4	g_debug_l04_tune_value_a	descriptive	config/names_local.tsv		
 D_US2_L04_001B0B3C	g_debug_l04_tune_value_a_2	descriptive	config/names_local.tsv		
 D_PAL_L04_001B0BC8	g_debug_l04_tune_value_b	descriptive	config/names_local.tsv		
@@ -10967,7 +10967,7 @@ D_L09_001B11C4	g_dobbo_burst_count	descriptive	config/names_local.tsv
 D_L09_0028E364	g_dobbo_currency_limit_high	descriptive	config/names_local.tsv		
 D_L09_0028E360	g_dobbo_currency_limit_low	descriptive	config/names_local.tsv		
 D_L09_001B13F0	g_dobbo_fast_move_speed	descriptive	config/names_local.tsv		
-D_L09_0021E9F0	g_dobbo_flags	descriptive	config/names_local.tsv		
+D_L09_0021E9F0	g_level_l09_checkpoint	descriptive	config/names_local.tsv		g_dobbo_flags
 D_L09_001B1420	g_dobbo_glow_colors	descriptive	config/names_local.tsv		
 D_L09_001B1410	g_dobbo_glow_offset	descriptive	config/names_local.tsv		
 D_L09_001B13BC	g_dobbo_height_base_offset	descriptive	config/names_local.tsv		
@@ -10975,12 +10975,12 @@ D_L09_001B13CC	g_dobbo_height_blend_down	descriptive	config/names_local.tsv
 D_L09_001B13C8	g_dobbo_height_blend_up	descriptive	config/names_local.tsv		
 D_L09_001B13B8	g_dobbo_height_limit_offset	descriptive	config/names_local.tsv		
 D_L09_001B13C4	g_dobbo_height_top_offset	descriptive	config/names_local.tsv		
-D_L09_001C9F80	g_dobbo_limits	descriptive	config/names_local.tsv		
+D_L09_001C9F80	g_level_l09_floors	descriptive	config/names_local.tsv		g_dobbo_limits
 D_L09_001B13D4	g_dobbo_path_sound	descriptive	config/names_local.tsv		
 D_L09_001B294C	g_dobbo_point_table	descriptive	config/names_local.tsv		
 D_L09_0028E350	g_dobbo_prices	descriptive	config/names_local.tsv		
 D_L09_001B11D0	g_dobbo_projectile_size	descriptive	config/names_local.tsv		
-D_L09_0021DDE0	g_dobbo_record_template	descriptive	config/names_local.tsv		
+D_L09_0021DDE0	g_level_l09_state_mobys	descriptive	config/names_local.tsv		g_dobbo_record_template
 D_L09_001B13D0	g_dobbo_separation_range	descriptive	config/names_local.tsv		
 D_001395D7	g_dobbo_setting_flag_a	descriptive	config/names_local.tsv		
 D_001395D8	g_dobbo_setting_flag_b	descriptive	config/names_local.tsv		
@@ -11141,7 +11141,7 @@ D_L23_001B1938	g_effect_factor_alt	descriptive	config/names_local.tsv
 D_L23_001B1934	g_effect_factor_default	descriptive	config/names_local.tsv		
 D_L00_001B0210	g_effect_fade_alpha_scale	descriptive	config/names_local.tsv		
 D_L02_001B0060	g_effect_fade_color	descriptive	config/names_local.tsv		
-D_L00_001B19CC	g_effect_fade_value_a	descriptive	config/names_local.tsv		
+D_L00_001B19CC	g_frame_time_used	descriptive	config/names_local.tsv		g_effect_fade_value_a
 D_L00_001B19D0	g_effect_fade_value_b	descriptive	config/names_local.tsv		
 D_L16_001B15BC	g_effect_field_a	descriptive	config/names_local.tsv		
 D_L16_001B15C0	g_effect_field_b	descriptive	config/names_local.tsv		
@@ -12298,12 +12298,12 @@ D_0018C0B4	g_hero_current_state	descriptive	config/names_local.tsv		g_game_mode
 D_L00_001A8F00	g_game_l00_mode	descriptive	config/names_local.tsv		
 D_L04_001A8F00	g_game_l04_mode	descriptive	config/names_local.tsv		
 D_L09_001A8F00	g_game_l09_mode	descriptive	config/names_local.tsv		
-D_L05_001A8F00	g_game_mode_a	descriptive	config/names_local.tsv		
-D_L04_001A8F08	g_game_mode_alt	descriptive	config/names_local.tsv		
-D_L05_001A8F08	g_game_mode_b	descriptive	config/names_local.tsv		
+D_L05_001A8F00	g_game_l05_mode	descriptive	config/names_local.tsv		g_game_mode_a
+D_L04_001A8F08	g_requested_l04_game_mode	descriptive	config/names_local.tsv		g_game_mode_alt
+D_L05_001A8F08	g_requested_l05_game_mode	descriptive	config/names_local.tsv		g_game_mode_b
 D_001B1D50	g_game_mode_stack	descriptive	config/names_local.tsv		
-D_L07_001A8F00	g_game_l07_mode_state	descriptive	config/names_local.tsv		
-D_L18_001A8F00	g_game_l18_mode_state	descriptive	config/names_local.tsv		
+D_L07_001A8F00	g_game_l07_mode	descriptive	config/names_local.tsv		g_game_l07_mode_state
+D_L18_001A8F00	g_game_l18_mode	descriptive	config/names_local.tsv		g_game_l18_mode_state
 D_US2_001A7420	g_game_mode_words	descriptive	config/names_local.tsv		
 D_00220DC0	g_game_override_state	descriptive	config/names_local.tsv		
 D_L04_001B2008	g_game_tick_counter	descriptive	config/names_local.tsv		
@@ -12394,7 +12394,7 @@ D_00126288	g_gfx_gs_image_packet_build	descriptive	config/names_local.tsv
 D_001A72C4	g_gfx_hero_slot	descriptive	config/names_local.tsv		
 D_001B15F8	g_gfx_packet_cursor	descriptive	config/names_local.tsv		
 D_L02_001B3D08	g_gfx_l02_packet_cursor	descriptive	config/names_local.tsv		
-D_001B169C	g_gfx_pass_mode	descriptive	config/names_local.tsv		
+D_001B169C	g_loaded_vu1_program	descriptive	config/names_local.tsv		g_gfx_pass_mode
 D_001AFAA0	g_gfx_quad_template_table	descriptive	config/names_local.tsv		
 D_00214120	g_gfx_register_block_a	descriptive	config/names_local.tsv		
 D_00215E80	g_gfx_register_block_b	descriptive	config/names_local.tsv		
@@ -12901,7 +12901,7 @@ D_L12_001B1800	g_guard_switch_rate_b	descriptive	config/names_local.tsv
 D_L12_001B1830	g_guard_wait_max	descriptive	config/names_local.tsv		
 D_L12_001B182C	g_guard_wait_min	descriptive	config/names_local.tsv		
 D_001B1740	g_guard_word_block	descriptive	config/names_local.tsv		
-D_L12_001CA380	g_guard_zone	descriptive	config/names_local.tsv		
+D_L12_001CA380	g_level_l12_floors	descriptive	config/names_local.tsv		g_guard_zone
 D_L12_001B0A40	g_guard_zone_range	descriptive	config/names_local.tsv		
 D_L00_001B2D5C	g_guided_rocket_slot	descriptive	config/names_local.tsv		
 D_L00_001B1470	g_guided_rocket_turn_rate	descriptive	config/names_local.tsv		
@@ -12921,8 +12921,8 @@ D_L23_001B37F0	g_gun_trail_effect_a	descriptive	config/names_local.tsv
 D_L23_001B37F4	g_gun_trail_effect_b	descriptive	config/names_local.tsv		
 D_L23_001B1564	g_gun_turn_speed_degrees	descriptive	config/names_local.tsv		
 D_L00_001B0240	g_halo_effect_texture_id	descriptive	config/names_local.tsv		
-D_L20_001C4680	g_hazard_l20_contact_table	descriptive	config/names_local.tsv		
-D_L22_001C4340	g_hazard_l22_contact_table	descriptive	config/names_local.tsv		
+D_L20_001C4680	g_impact_l20_queue	descriptive	config/names_local.tsv		g_hazard_l20_contact_table
+D_L22_001C4340	g_impact_l22_queue	descriptive	config/names_local.tsv		g_hazard_l22_contact_table
 D_L17_001AFCF0	g_hazard_linked_flag	descriptive	config/names_local.tsv		
 D_L17_001AFCDC	g_hazard_var10_a	descriptive	config/names_local.tsv		
 D_L17_001AFCEC	g_hazard_var10_b	descriptive	config/names_local.tsv		
@@ -13160,7 +13160,7 @@ D_L09_001B9A18	g_camera_l09_yaw	descriptive	config/names_local.tsv		g_hero_camer
 D_001CE4EA	g_hero_class_slot_flags	descriptive	config/names_local.tsv		
 D_L12_001A9010	g_hero_condition_flag	descriptive	config/names_local.tsv		
 D_L23_001A8F00	g_hero_contact_push_flag	descriptive	config/names_local.tsv		
-D_L18_001C3E80	g_hero_contact_table	descriptive	config/names_local.tsv		
+D_L18_001C3E80	g_impact_l18_queue	descriptive	config/names_local.tsv		g_hero_contact_table
 D_L11_001A8FF0	g_hero_control_locked	descriptive	config/names_local.tsv		
 D_L01_001A8F40	g_hero_l01_control_mode	descriptive	config/names_local.tsv		
 D_L12_001A8F00	g_hero_l12_control_mode	descriptive	config/names_local.tsv		
@@ -13299,11 +13299,11 @@ D_L05_001B9710	g_hero_l05_moby	descriptive	config/names_local.tsv
 D_L16_00189E20	g_hero_l16_moby	descriptive	config/names_local.tsv		
 D_L08_001BFF58	g_hero_moby_target	descriptive	config/names_local.tsv		
 D_0018C0BC	g_hero_mode	descriptive	config/names_local.tsv		
-D_L03_001A8F00	g_hero_l03_mode	descriptive	config/names_local.tsv		
-D_L19_001A8F00	g_hero_l19_mode	descriptive	config/names_local.tsv		
+D_L03_001A8F00	g_game_l03_mode	descriptive	config/names_local.tsv		g_hero_l03_mode
+D_L19_001A8F00	g_game_l19_mode	descriptive	config/names_local.tsv		g_hero_l19_mode
 D_L18_001A7B0B	g_hero_mode_flag	descriptive	config/names_local.tsv		
 D_001A8F00	g_hero_mode_state	descriptive	config/names_local.tsv		
-D_L22_001A8F00	g_hero_l22_mode_state	descriptive	config/names_local.tsv		
+D_L22_001A8F00	g_game_l22_mode	descriptive	config/names_local.tsv		g_hero_l22_mode_state
 D_L03_00260710	g_hero_joint_eases_l03	descriptive	config/names_local.tsv		g_hero_l03_motion_params
 D_L18_00265590	g_hero_joint_eases_l18	descriptive	config/names_local.tsv		g_hero_l18_motion_params
 D_L23_00260310	g_hero_l23_motion_params	descriptive	config/names_local.tsv		
@@ -14169,11 +14169,11 @@ D_001ADF80	g_info_panel_rect_left	descriptive	config/names_local.tsv
 D_001ADF88	g_info_panel_rect_right	descriptive	config/names_local.tsv		
 D_001ADF84	g_info_panel_rect_top	descriptive	config/names_local.tsv		
 D_001AE0B0	g_info_word_pair_page	descriptive	config/names_local.tsv		
-D_L08_001CA080	g_init_context	descriptive	config/names_local.tsv		
+D_L08_001CA080	g_level_l08_floors	descriptive	config/names_local.tsv		g_init_context
 D_US2_001ABB3C	g_initial_field_value	descriptive	config/names_local.tsv		
 D_L00_001A8FB4	g_input_block_flag	descriptive	config/names_local.tsv		
-D_L00_001A8F08	g_input_lock_state	descriptive	config/names_local.tsv		
-D_L00_001A8F04	g_input_reset_value	descriptive	config/names_local.tsv		
+D_L00_001A8F08	g_requested_l00_game_mode	descriptive	config/names_local.tsv		g_input_lock_state
+D_L00_001A8F04	g_previous_l00_game_mode	descriptive	config/names_local.tsv		g_input_reset_value
 D_L02_001A9460	g_intro_frame_table	descriptive	config/names_local.tsv		
 D_L02_001A9420	g_intro_overlay_quad	descriptive	config/names_local.tsv		
 D_L02_001B2FE4	g_intro_overlay_value	descriptive	config/names_local.tsv		
@@ -14673,7 +14673,7 @@ D_L04_001B9984	g_lens_flare_light_position_flag	descriptive	config/names_local.t
 D_L00_001AECC0	g_lens_flare_quads	descriptive	config/names_local.tsv		
 D_L00_001B273C	g_lens_flare_textures	descriptive	config/names_local.tsv		
 D_L00_001B90C8	g_lens_flare_visibility	descriptive	config/names_local.tsv		
-D_L02_0021E880	g_level_active_flags	descriptive	config/names_local.tsv		
+D_L02_0021E880	g_level_l02_state	descriptive	config/names_local.tsv		g_level_active_flags
 D_L02_00280A10	g_level_background_data	descriptive	config/names_local.tsv		
 D_L02_001B33D0	g_level_background_ptr	descriptive	config/names_local.tsv		
 D_PAL_FFFF001B	g_level_base_pointer	descriptive	config/names_local.tsv		
@@ -14699,7 +14699,7 @@ D_L00_001D1740	g_level_clear_area_a	descriptive	config/names_local.tsv
 D_L00_001DE860	g_level_clear_area_b	descriptive	config/names_local.tsv		
 D_L00_001FA860	g_level_clear_area_c	descriptive	config/names_local.tsv		
 D_L00_001FE140	g_level_clear_area_d	descriptive	config/names_local.tsv		
-D_L06_0021E830	g_level_collected_flags	descriptive	config/names_local.tsv		
+D_L06_0021E830	g_level_l06_checkpoint	descriptive	config/names_local.tsv		g_level_collected_flags
 D_L00_001C5940	g_level_copy_buffer	descriptive	config/names_local.tsv		
 D_L05_001A9CD0	g_level_counter	descriptive	config/names_local.tsv		
 D_L00_001FDE78	g_level_counter_a	descriptive	config/names_local.tsv		
@@ -14743,7 +14743,7 @@ D_L00_001A8A48	g_level_l00_flag_word	descriptive	config/names_local.tsv
 D_L03_001B2AC8	g_level_flag_word_a	descriptive	config/names_local.tsv		
 D_L03_001B3730	g_level_flag_word_b	descriptive	config/names_local.tsv		
 D_L03_001B3738	g_level_flag_word_c	descriptive	config/names_local.tsv		
-D_L11_0021F8B0	g_level_flags	descriptive	config/names_local.tsv		
+D_L11_0021F8B0	g_level_l11_checkpoint	descriptive	config/names_local.tsv		g_level_flags
 D_001B2350	g_level_float_param	descriptive	config/names_local.tsv		
 D_001B2EF4	g_level_float_param_2	descriptive	config/names_local.tsv		
 D_L16_001B3AAC	g_level_l16_float_param	descriptive	config/names_local.tsv		
@@ -14855,9 +14855,9 @@ D_PAL_001B1D7C	g_level_return_value	descriptive	config/names_local.tsv
 D_L17_001AA770	g_level_row_list	descriptive	config/names_local.tsv		
 D_L02_002894E0	g_level_row_payload	descriptive	config/names_local.tsv		
 D_L02_0028DA20	g_level_row_sources	descriptive	config/names_local.tsv		
-D_L01_0021D840	g_level_l01_save_state	descriptive	config/names_local.tsv		
-D_L17_0021EBB0	g_level_l17_save_state	descriptive	config/names_local.tsv		
-D_L01_0021E4B0	g_level_save_state_backup	descriptive	config/names_local.tsv		
+D_L01_0021D840	g_level_l01_state	descriptive	config/names_local.tsv		g_level_l01_save_state
+D_L17_0021EBB0	g_level_l17_checkpoint	descriptive	config/names_local.tsv		g_level_l17_save_state
+D_L01_0021E4B0	g_level_l01_checkpoint	descriptive	config/names_local.tsv		g_level_save_state_backup
 D_L02_001B3FD0	g_level_saved_fov_scale	descriptive	config/names_local.tsv		
 D_L00_001B15DC	g_level_l00_saved_value	descriptive	config/names_local.tsv		
 D_L05_001A9CD8	g_level_l05_saved_value	descriptive	config/names_local.tsv		
@@ -14926,7 +14926,7 @@ D_L11_002BB0E0	g_level_l11_word_table	descriptive	config/names_local.tsv
 D_L01_001B2AC8	g_level_word_unused	descriptive	config/names_local.tsv		
 D_L01_001B3730	g_level_word_unused_a	descriptive	config/names_local.tsv		
 D_L01_001B3738	g_level_word_unused_b	descriptive	config/names_local.tsv		
-D_L00_0021D140	g_level_work_area	descriptive	config/names_local.tsv		
+D_L00_0021D140	g_level_l00_state	descriptive	config/names_local.tsv		g_level_work_area
 D_L00_001B2540	g_level_zero_word_first	descriptive	config/names_local.tsv		
 D_L00_001B2544	g_level_zero_word_second	descriptive	config/names_local.tsv		
 D_L00_001B2548	g_level_zero_word_third	descriptive	config/names_local.tsv		
@@ -15348,7 +15348,7 @@ D_L05_001AC4F4	g_marker_quad_v_end	descriptive	config/names_local.tsv
 D_L13_001B1A34	g_marker_l13_rise_speed	descriptive	config/names_local.tsv		
 D_L16_001B1CA4	g_marker_l16_rise_speed	descriptive	config/names_local.tsv		
 D_L13_001B1A30	g_marker_rotation_speed	descriptive	config/names_local.tsv		
-D_L19_0021DDC0	g_marker_slot_table	descriptive	config/names_local.tsv		
+D_L19_0021DDC0	g_level_l19_state	descriptive	config/names_local.tsv		g_marker_slot_table
 D_L05_001AC4D4	g_marker_sound_handle	descriptive	config/names_local.tsv		
 D_L16_001B1CA0	g_marker_spin_speed	descriptive	config/names_local.tsv		
 D_L03_001B1A9C	g_marker_sprite_height_offset	descriptive	config/names_local.tsv		
@@ -15894,8 +15894,8 @@ D_001B2860	g_moby_slot_ids	descriptive	config/names_local.tsv
 D_L13_001B2A0C	g_moby_slot_table	descriptive	config/names_local.tsv		
 D_L20_001B2024	g_moby_smooth_value	descriptive	config/names_local.tsv		
 D_US2_L19_001B1F60	g_moby_spawn_counter	descriptive	config/names_local.tsv		
-D_L08_0021DE80	g_moby_spawn_state_flags_a	descriptive	config/names_local.tsv		
-D_L08_0021EAF0	g_moby_spawn_state_flags_b	descriptive	config/names_local.tsv		
+D_L08_0021DE80	g_level_l08_state	descriptive	config/names_local.tsv		g_moby_spawn_state_flags_a
+D_L08_0021EAF0	g_level_l08_checkpoint	descriptive	config/names_local.tsv		g_moby_spawn_state_flags_b
 D_L16_001B1FE0	g_moby_spin_offset_vec	descriptive	config/names_local.tsv		
 D_L08_001B2840	g_moby_state_flags	descriptive	config/names_local.tsv		
 D_00214970	g_moby_sway_params	descriptive	config/names_local.tsv		
@@ -15920,7 +15920,7 @@ D_001B1694	g_mode_change_flag	descriptive	config/names_local.tsv
 D_001A8C7C	g_mode_fade_scale	descriptive	config/names_local.tsv		
 D_001ADE28	g_mode_option_text	descriptive	config/names_local.tsv		
 D_001A7A1C	g_mode_setting_value	descriptive	config/names_local.tsv		
-D_001AA100	g_mode_stack_depth	descriptive	config/names_local.tsv		
+D_001AA100	g_game_mode_stack_depth	descriptive	config/names_local.tsv		g_mode_stack_depth
 D_L06_001AC790	g_model_compare_value	descriptive	config/names_local.tsv		
 D_L00_001B0648	g_model_trail_params	descriptive	config/names_local.tsv		
 D_L01_001AC5A0	g_monster_vector_template	descriptive	config/names_local.tsv		
@@ -16052,7 +16052,7 @@ D_L30_001B0BF8	g_museum_charge_rate_down	descriptive	config/names_local.tsv
 D_L30_001B0BF4	g_museum_charge_rate_up	descriptive	config/names_local.tsv		
 D_L30_001B0C08	g_museum_charge_state	descriptive	config/names_local.tsv		
 D_L30_001B0BFC	g_museum_charge_target	descriptive	config/names_local.tsv		
-D_L30_0021EDB0	g_museum_completion	descriptive	config/names_local.tsv		
+D_L30_0021EDB0	g_level_l30_checkpoint	descriptive	config/names_local.tsv		g_museum_completion
 D_L30_001B189C	g_museum_dust_big_param_a	descriptive	config/names_local.tsv		
 D_L30_001B1894	g_museum_dust_big_param_b	descriptive	config/names_local.tsv		
 D_L30_001B1898	g_museum_dust_big_param_c	descriptive	config/names_local.tsv		
@@ -16282,7 +16282,7 @@ D_0026E900	g_object_dispatch_table	descriptive	config/names_local.tsv
 D_L00_001B0DB8	g_object_effect_blob	descriptive	config/names_local.tsv		
 D_L00_001B2C28	g_object_effect_slot	descriptive	config/names_local.tsv		
 D_PAL_001ABBA8	g_object_flag_value	descriptive	config/names_local.tsv		
-D_L12_0021EDF0	g_object_flags	descriptive	config/names_local.tsv		
+D_L12_0021EDF0	g_level_l12_checkpoint	descriptive	config/names_local.tsv		g_object_flags
 D_001AD9C8	g_object_free_type_table	descriptive	config/names_local.tsv		
 D_L03_001B2A38	g_object_group_count	descriptive	config/names_local.tsv		
 D_PAL_001ABBA4	g_object_initial_field	descriptive	config/names_local.tsv		
@@ -16767,9 +16767,9 @@ D_001AB850	g_pause_widget_icons_b	descriptive	config/names_local.tsv
 D_001AB890	g_pause_widget_icons_c	descriptive	config/names_local.tsv		
 D_001AB8D0	g_pause_widget_icons_d	descriptive	config/names_local.tsv		
 D_001AB7A4	g_pause_widgets_active	descriptive	config/names_local.tsv		
-D_001AA0F8	g_pending_mode_arg_a	descriptive	config/names_local.tsv		
-D_001AA0FC	g_pending_mode_arg_b	descriptive	config/names_local.tsv		
-D_001AA104	g_pending_mode_done_flag	descriptive	config/names_local.tsv		
+D_001AA0F8	g_requested_mode_arg_a	descriptive	config/names_local.tsv		g_pending_mode_arg_a
+D_001AA0FC	g_requested_mode_arg_b	descriptive	config/names_local.tsv		g_pending_mode_arg_b
+D_001AA104	g_requested_mode_done_flag	descriptive	config/names_local.tsv		g_pending_mode_done_flag
 D_US2_001B19BC	g_pending_request_flag	descriptive	config/names_local.tsv		
 D_PAL_001B1A3C	g_pending_value	descriptive	config/names_local.tsv		
 D_L02_001B0780	g_pickup_color_a	descriptive	config/names_local.tsv		
@@ -16866,7 +16866,7 @@ D_L01_001B22A8	g_platinum_bolt_flag	descriptive	config/names_local.tsv
 D_L01_001B21B0	g_platinum_bolt_timer	descriptive	config/names_local.tsv		
 D_001A73D8	g_play_counter_total	descriptive	config/names_local.tsv		
 D_001A24A8	g_play_counters	descriptive	config/names_local.tsv		
-D_L01_001C3B80	g_player_contact_table	descriptive	config/names_local.tsv		
+D_L01_001C3B80	g_impact_l01_queue	descriptive	config/names_local.tsv		g_player_contact_table
 D_L00_001A7F30	g_player_damage_scale	descriptive	config/names_local.tsv		
 D_L22_001AFA08	g_player_slot_flag_hero	descriptive	config/names_local.tsv		
 D_L22_001AFA0C	g_player_slot_flag_other	descriptive	config/names_local.tsv		
@@ -17305,7 +17305,7 @@ D_L18_001B1264	g_receiver_wander_timer	descriptive	config/names_local.tsv
 D_001A7C04	g_recent_text_count	descriptive	config/names_local.tsv		
 D_0018D0E8	g_recent_text_entries	descriptive	config/names_local.tsv		
 D_L02_001B1510	g_record_glow_marker_vec	descriptive	config/names_local.tsv		
-D_L06_0021DC20	g_record_label	descriptive	config/names_local.tsv		
+D_L06_0021DC20	g_level_l06_state_mobys	descriptive	config/names_local.tsv		g_record_label
 D_L02_001A9018	g_record_list_count	descriptive	config/names_local.tsv		
 D_L02_001A9014	g_record_lists	descriptive	config/names_local.tsv		
 D_L05_001AEC00	g_record_particle_colors	descriptive	config/names_local.tsv		
@@ -17348,7 +17348,7 @@ D_001B219C	g_render_frame_cursor	descriptive	config/names_local.tsv
 D_001A7298	g_render_group_count	descriptive	config/names_local.tsv		
 D_001A7294	g_render_group_ptr	descriptive	config/names_local.tsv		
 D_L00_001BF1B4	g_render_group_ptrs	descriptive	config/names_local.tsv		
-D_001B1594	g_render_layer_flags	descriptive	config/names_local.tsv		
+D_001B1594	g_draw_enable_mask	descriptive	config/names_local.tsv		g_render_layer_flags
 D_L00_001B24FC	g_render_list_head	descriptive	config/names_local.tsv		
 D_L00_001B2504	g_render_list_max_chain_size	descriptive	config/names_local.tsv		
 D_L00_001B2608	g_render_list_tail	descriptive	config/names_local.tsv		
@@ -17381,7 +17381,7 @@ D_L18_001BF9C0	g_request_l18_queue	descriptive	config/names_local.tsv
 D_L19_001BFC40	g_request_l19_queue	descriptive	config/names_local.tsv		
 D_L20_001C01C0	g_request_l20_queue	descriptive	config/names_local.tsv		
 D_L22_001BFE80	g_request_l22_queue	descriptive	config/names_local.tsv		
-D_001A8B88	g_request_slot_flags	descriptive	config/names_local.tsv		
+D_001A8B88	g_game_mode_blocked	descriptive	config/names_local.tsv		g_request_slot_flags
 D_001AA0F0	g_requested_setting_a	descriptive	config/names_local.tsv		
 D_001AA0F4	g_requested_setting_b	descriptive	config/names_local.tsv		
 D_L12_002A10C0	g_requirement_id_lists	descriptive	config/names_local.tsv		
@@ -18619,8 +18619,8 @@ D_L23_001B3900	g_slot_effect_alpha_table	descriptive	config/names_local.tsv
 D_L02_001B0A18	g_slot_effect_rate_range	descriptive	config/names_local.tsv		
 D_L23_001B38E8	g_slot_effect_scale_table	descriptive	config/names_local.tsv		
 D_L24_001B8500	g_wave_l24_channels	descriptive	config/names_local.tsv		g_slot_entry_table
-D_L04_0021DA00	g_slot_flag_view_a	descriptive	config/names_local.tsv		
-D_L04_0021E670	g_slot_flag_view_b	descriptive	config/names_local.tsv		
+D_L04_0021DA00	g_level_l04_state	descriptive	config/names_local.tsv		g_slot_flag_view_a
+D_L04_0021E670	g_level_l04_checkpoint	descriptive	config/names_local.tsv		g_slot_flag_view_b
 D_0018C0E8	g_slot_index_first	descriptive	config/names_local.tsv		
 D_0018C0F4	g_slot_index_fourth	descriptive	config/names_local.tsv		
 D_0018C0EC	g_slot_index_second	descriptive	config/names_local.tsv		
@@ -19356,7 +19356,7 @@ D_001A7AFE	g_starting_items_granted	descriptive	config/names_local.tsv
 D_L00_001A8FC8	g_startup_anim_param	descriptive	config/names_local.tsv		
 D_L00_0022F600	g_startup_anim_slots	descriptive	config/names_local.tsv		
 D_L00_002A0E60	g_startup_table	descriptive	config/names_local.tsv		
-D_L00_001A8ED4	g_startup_wait_flag	descriptive	config/names_local.tsv		
+D_L00_001A8ED4	g_level_is_over	descriptive	config/names_local.tsv		g_startup_wait_flag
 D_001A7A41	g_cheat_big_head_ratchet	descriptive	config/names_local.tsv		g_state_flag_a
 D_001A7A43	g_cheat_big_head_clank	descriptive	config/names_local.tsv		g_state_flag_b
 D_001A7A45	g_cheat_mirrored_hero	descriptive	config/names_local.tsv		g_state_flag_c
@@ -21488,7 +21488,7 @@ D_L00_001B0140	g_thrown_shot_query_params	descriptive	config/names_local.tsv
 D_L05_00221D50	g_thruster_glow_enabled	descriptive	config/names_local.tsv		
 D_001AC130	g_thruster_offset_a	descriptive	config/names_local.tsv		
 D_001AC140	g_thruster_offset_b	descriptive	config/names_local.tsv		
-D_001B1690	g_tick_time_scale	descriptive	config/names_local.tsv		
+D_001B1690	g_draw_frame_time_ratio	descriptive	config/names_local.tsv		g_tick_time_scale
 D_L00_00226900	g_tie_class_ids	descriptive	config/names_local.tsv		
 D_L00_00226700	g_tie_class_table	descriptive	config/names_local.tsv		
 D_L00_001B2520	g_tie_count	descriptive	config/names_local.tsv		
@@ -21787,7 +21787,7 @@ D_L11_001B0FFC	g_tribe_fighter_spark_frame_scale	descriptive	config/names_local.
 D_L11_001B35B8	g_tribe_group_limit	descriptive	config/names_local.tsv		
 D_00139646	g_tribesman_flag	descriptive	config/names_local.tsv		
 D_L04_001B24F8	g_tribesman_group_limit	descriptive	config/names_local.tsv		
-D_L19_0021EA30	g_trigger_active_table	descriptive	config/names_local.tsv		
+D_L19_0021EA30	g_level_l19_checkpoint	descriptive	config/names_local.tsv		g_trigger_active_table
 D_L02_001AFEA0	g_trigger_boxes	descriptive	config/names_local.tsv		
 D_L11_002B7800	g_trigger_entry_lists_by_map	descriptive	config/names_local.tsv		
 D_L17_002A0E60	g_trigger_entry_table	descriptive	config/names_local.tsv		
@@ -21798,9 +21798,9 @@ D_L07_001B1540	g_trigger_explode_part_bytes_a	descriptive	config/names_local.tsv
 D_L07_001B1538	g_trigger_explode_part_bytes_b	descriptive	config/names_local.tsv		
 D_L07_001B1530	g_trigger_explode_part_bytes_c	descriptive	config/names_local.tsv		
 D_L07_001B1560	g_trigger_explode_sound_slot	descriptive	config/names_local.tsv		
-D_L18_0021DB40	g_trigger_flag_tables	descriptive	config/names_local.tsv		
-D_L03_0021EA30	g_trigger_l03_flags	descriptive	config/names_local.tsv		
-D_L18_0021E7B0	g_trigger_l18_flags	descriptive	config/names_local.tsv		
+D_L18_0021DB40	g_level_l18_state	descriptive	config/names_local.tsv		g_trigger_flag_tables
+D_L03_0021EA30	g_level_l03_checkpoint	descriptive	config/names_local.tsv		g_trigger_l03_flags
+D_L18_0021E7B0	g_level_l18_checkpoint	descriptive	config/names_local.tsv		g_trigger_l18_flags
 D_001A7A7B	g_trigger_group_byte	descriptive	config/names_local.tsv		
 D_0018CCD0	g_trigger_id_word	descriptive	config/names_local.tsv		
 D_L22_001B220C	g_trigger_l22_link_table	descriptive	config/names_local.tsv		
@@ -21809,7 +21809,7 @@ D_L05_002B82C0	g_trigger_link_tables	descriptive	config/names_local.tsv
 D_L18_002BD8C0	g_trigger_message_table	descriptive	config/names_local.tsv		
 D_L03_001B2860	g_trigger_phase_flags	descriptive	config/names_local.tsv		
 D_L15_002B6840	g_trigger_pickup_table	descriptive	config/names_local.tsv		
-D_L03_0021DDC0	g_trigger_table_state	descriptive	config/names_local.tsv		
+D_L03_0021DDC0	g_level_l03_state	descriptive	config/names_local.tsv		g_trigger_table_state
 D_L06_001B21C4	g_trigger_volume_tables	descriptive	config/names_local.tsv		
 D_L09_001B0F40	g_trooper_anim_period	descriptive	config/names_local.tsv		
 D_L09_001B0F28	g_trooper_arm_shot_speed	descriptive	config/names_local.tsv		
@@ -22303,7 +22303,7 @@ D_001B1704	g_vis_cell_cursor	descriptive	config/names_local.tsv
 D_L06_001B23C0	g_vis_cell_data	descriptive	config/names_local.tsv		
 D_001B1714	g_vis_cell_found_flag	descriptive	config/names_local.tsv		
 D_001B1708	g_vis_directional_data	descriptive	config/names_local.tsv		
-D_001B170C	g_vis_fallback_mode	descriptive	config/names_local.tsv		
+D_001B170C	g_occl_fallback_mode	descriptive	config/names_local.tsv		g_vis_fallback_mode
 D_001B1718	g_vis_previous_bitmap	descriptive	config/names_local.tsv		
 D_001B1710	g_vis_update_mode	descriptive	config/names_local.tsv		
 D_001BADC0	g_visibility_bitmap	descriptive	config/names_local.tsv		
@@ -22351,7 +22351,7 @@ D_L03_001B1AE8	g_wall_arc_piece_spin	descriptive	config/names_local.tsv
 D_L11_001B2978	g_wander_angle_param	descriptive	config/names_local.tsv		
 D_L11_001B297C	g_wander_angle_speed	descriptive	config/names_local.tsv		
 D_L12_001B20AC	g_wanderer_fast_move_rate	descriptive	config/names_local.tsv		
-D_L12_0021E180	g_wanderer_flag_table	descriptive	config/names_local.tsv		
+D_L12_0021E180	g_level_l12_state	descriptive	config/names_local.tsv		g_wanderer_flag_table
 D_L12_001C0270	g_wanderer_ground_hit	descriptive	config/names_local.tsv		
 D_L12_001B20CC	g_wanderer_min_sight_dist	descriptive	config/names_local.tsv		
 D_L12_001B20B8	g_wanderer_pulse_colors	descriptive	config/names_local.tsv		
@@ -22374,8 +22374,8 @@ D_L19_001B1EC4	g_warp_trigger_reset_value	descriptive	config/names_local.tsv
 D_L19_001B1EB4	g_warp_trigger_speed_in	descriptive	config/names_local.tsv		
 D_L19_001B1EB8	g_warp_trigger_speed_out	descriptive	config/names_local.tsv		
 D_L19_001A903C	g_warp_triggered_flags	descriptive	config/names_local.tsv		
-D_001B1B00	g_watched_object_ages	descriptive	config/names_local.tsv		
-D_001B1AC0	g_watched_objects	descriptive	config/names_local.tsv		
+D_001B1B00	g_moby_blend_slot_ages	descriptive	config/names_local.tsv		g_watched_object_ages
+D_001B1AC0	g_moby_blend_slots	descriptive	config/names_local.tsv		g_watched_objects
 D_L04_001B06E8	g_water_alpha	descriptive	config/names_local.tsv		
 D_L04_001AD890	g_water_alpha_index	descriptive	config/names_local.tsv		
 D_L06_001B3290	g_water_axes_matrix	descriptive	config/names_local.tsv		
@@ -23478,8 +23478,8 @@ func_PAL_L00_002E7610	gfx_call_engine_routine_zero_pal	descriptive	config/names_
 func_US2_L00_002E6E60	gfx_call_engine_routine_zero_us2	descriptive	config/names_local.tsv		
 func_PAL_0027CA08	gfx_call_frame_helper_zero_pal	descriptive	config/names_local.tsv		
 func_US2_0027CB80	gfx_call_frame_helper_zero_us2	descriptive	config/names_local.tsv		
-func_PAL_L00_002E75C8	gfx_clear_screen_and_render_pal	descriptive	config/names_local.tsv		
-func_US2_L00_002E6E18	gfx_clear_screen_and_render_us2	descriptive	config/names_local.tsv		
+func_PAL_L00_002E75C8	draw_puzzle_frame_pal	descriptive	config/names_local.tsv		gfx_clear_screen_and_render_pal
+func_US2_L00_002E6E18	draw_puzzle_frame_us2	descriptive	config/names_local.tsv		gfx_clear_screen_and_render_us2
 func_PAL_L08_003714F8	gfx_draw_ground_shadow_pal	descriptive	config/names_local.tsv		
 func_PAL_L00_003F6A90	gfx_draw_jittered_curve_pal	descriptive	config/names_local.tsv		
 func_PAL_L12_0042F4F0	gfx_draw_laser_beam_pal	descriptive	config/names_local.tsv		
@@ -23497,11 +23497,11 @@ func_PAL_0027C968	gfx_render_frame_all_layers_pal	descriptive	config/names_local
 func_US2_0027CAE0	gfx_render_frame_all_layers_us2	descriptive	config/names_local.tsv		
 func_PAL_0027C990	gfx_render_frame_extra_layers_pal	descriptive	config/names_local.tsv		
 func_US2_0027CB08	gfx_render_frame_extra_layers_us2	descriptive	config/names_local.tsv		
-func_PAL_L00_003825C8	gfx_reset_screen_overlay_pal	descriptive	config/names_local.tsv		
-func_US2_L00_00380BF8	gfx_reset_screen_overlay_us2	descriptive	config/names_local.tsv		
+func_PAL_L00_003825C8	draw_weapon_upgrade_frame_pal	descriptive	config/names_local.tsv		gfx_reset_screen_overlay_pal
+func_US2_L00_00380BF8	draw_weapon_upgrade_frame_us2	descriptive	config/names_local.tsv		gfx_reset_screen_overlay_us2
 func_PAL_L08_0030C3A8	gfx_run_screen_update_steps_pal	descriptive	config/names_local.tsv		
-func_PAL_L00_002E7510	gfx_set_draw_mode_and_render_pal	descriptive	config/names_local.tsv		
-func_US2_L00_002E6D60	gfx_set_draw_mode_and_render_us2	descriptive	config/names_local.tsv		
+func_PAL_L00_002E7510	draw_play_frame_pal	descriptive	config/names_local.tsv		gfx_set_draw_mode_and_render_pal
+func_US2_L00_002E6D60	draw_play_frame_us2	descriptive	config/names_local.tsv		gfx_set_draw_mode_and_render_us2
 func_PAL_0032C9A8	gfx_update_screen_fade_pal	descriptive	config/names_local.tsv		
 func_US2_L09_004116E0	giant_clank_pad_update_us2	descriptive	config/names_local.tsv		
 func_US2_L08_0040FF80	glider_update_us2	descriptive	config/names_local.tsv		
@@ -23804,7 +23804,7 @@ func_PAL_L19_00427B30	level_marker_update_fading_pal	descriptive	config/names_lo
 func_PAL_L25_00377A28	level_offer_entries_ptr_pal	descriptive	config/names_local.tsv		
 func_PAL_002DF760	level_restart_keep_progress_pal	descriptive	config/names_local.tsv		
 func_PAL_0029C8A0	level_run_callbacks_and_draw_pal	descriptive	config/names_local.tsv		
-func_PAL_L00_00372508	level_run_frame_update_chain_pal	descriptive	config/names_local.tsv		
+func_PAL_L00_00372508	update_puzzle_frame_pal	descriptive	config/names_local.tsv		level_run_frame_update_chain_pal
 func_PAL_L16_0043BEF0	level_run_startup_pal	descriptive	config/names_local.tsv		
 func_PAL_0029C1F0	level_run_update_pal	descriptive	config/names_local.tsv		
 func_US2_0029C648	level_run_update_us2	descriptive	config/names_local.tsv		
@@ -24173,8 +24173,8 @@ func_PAL_002B5E58	moby_update_controller_velocity_pal	descriptive	config/names_l
 func_PAL_L02_00405BE0	moby_update_effect_by_class_pal	descriptive	config/names_local.tsv		
 func_PAL_002B63E0	moby_update_ground_contact_pal	descriptive	config/names_local.tsv		
 func_PAL_002B2AC8	moby_update_ground_motion_pal	descriptive	config/names_local.tsv		
-func_PAL_L00_00382620	moby_update_level_objects_pal	descriptive	config/names_local.tsv		
-func_US2_L00_00380C50	moby_update_level_objects_us2	descriptive	config/names_local.tsv		
+func_PAL_L00_00382620	update_weapon_upgrade_frame_pal	descriptive	config/names_local.tsv		moby_update_level_objects_pal
+func_US2_L00_00380C50	update_weapon_upgrade_frame_us2	descriptive	config/names_local.tsv		moby_update_level_objects_us2
 func_PAL_002B35A8	moby_update_positional_gravity_motion_pal	descriptive	config/names_local.tsv		
 func_PAL_L02_004275E8	moby_update_spinning_frame_orientation_pal	descriptive	config/names_local.tsv		
 func_PAL_002B5050	moby_update_sway_pal	descriptive	config/names_local.tsv		
@@ -24182,7 +24182,7 @@ func_PAL_L22_00388CB8	moby_wait_no_active_trigger_event_pal	descriptive	config/n
 func_US2_L22_00387310	moby_wait_no_active_trigger_event_us2	descriptive	config/names_local.tsv		
 func_PAL_L18_0042BD70	moby_wake_linked_enemy_pal	descriptive	config/names_local.tsv		
 func_PAL_002AF420	moby_wander_around_home_point_pal	descriptive	config/names_local.tsv		
-func_US2_002B5B38	mode_apply_pending_change_us2	descriptive	config/names_local.tsv		
+func_US2_002B5B38	game_mode_apply_request_us2	descriptive	config/names_local.tsv		mode_apply_pending_change_us2
 func_PAL_L00_0030F308	module_l00_call_handler_10_pal	descriptive	config/names_local.tsv		
 func_US2_L00_0030E700	module_l00_call_handler_10_us2	descriptive	config/names_local.tsv		
 func_PAL_L00_0030F378	module_l00_call_handler_11_pal	descriptive	config/names_local.tsv		
@@ -25516,8 +25516,8 @@ func_PAL_0026E928	gfx_draw_splash_screen_frame_pal	descriptive	config/names_loca
 func_PAL_0027B810	gfx_init_view_context_pal	descriptive	config/names_local.tsv		
 func_US2_0027B988	gfx_init_view_context_us2	descriptive	config/names_local.tsv		
 func_PAL_L06_003E8E68	gfx_l06_draw_ribbon_effect_pal	descriptive	config/names_local.tsv		
-func_PAL_00291A20	gfx_lighting_init_wrapper_pal	descriptive	config/names_local.tsv		
-func_PAL_00291A40	gfx_lighting_wrapper_pal	descriptive	config/names_local.tsv		
+func_PAL_00291A20	credits_begin_pal	descriptive	config/names_local.tsv		gfx_lighting_init_wrapper_pal
+func_PAL_00291A40	credits_end_pal	descriptive	config/names_local.tsv		gfx_lighting_wrapper_pal
 func_US2_00292650	gfx_load_texture_upload_params_us2	descriptive	config/names_local.tsv		
 func_PAL_00280EC8	gfx_refresh_engine_and_view_pal	descriptive	config/names_local.tsv		
 func_US2_00280FB8	gfx_refresh_engine_and_view_us2	descriptive	config/names_local.tsv		
@@ -26014,8 +26014,8 @@ func_PAL_L05_00328198	level_set_counter_plus_one_pal	descriptive	config/names_lo
 func_US2_L05_00327640	level_store_value_plus_one_us2	descriptive	config/names_local.tsv		
 func_PAL_002E7B78	level_transition_scene_start_pal	descriptive	config/names_local.tsv		
 func_US2_L03_002AD640	level_update_frame_us2	descriptive	config/names_local.tsv		
-func_PAL_L00_00371E28	level_update_game_frame_input_pal	descriptive	config/names_local.tsv		
-func_US2_L00_003706F0	level_update_game_frame_input_us2	descriptive	config/names_local.tsv		
+func_PAL_L00_00371E28	update_play_frame_pal	descriptive	config/names_local.tsv		level_update_game_frame_input_pal
+func_US2_L00_003706F0	update_play_frame_us2	descriptive	config/names_local.tsv		level_update_game_frame_input_us2
 func_PAL_L04_0031F198	level_update_mob_list_by_type_pal	descriptive	config/names_local.tsv		
 func_US2_L04_0031E208	level_update_mob_list_by_type_us2	descriptive	config/names_local.tsv		
 func_PAL_L02_00302948	level_update_moby_list_effects_pal	descriptive	config/names_local.tsv		
@@ -26429,7 +26429,7 @@ func_PAL_L11_00310B38	moby_update_list_flags_pal	descriptive	config/names_local.
 func_US2_L11_0030FC28	moby_update_list_flags_us2	descriptive	config/names_local.tsv		
 func_PAL_00303BA4	moby_update_rise_hold_fall_pal	descriptive	config/names_local.tsv		
 func_US2_00303880	moby_update_rise_hold_fall_us2	descriptive	config/names_local.tsv		
-func_PAL_002B57D0	mode_apply_pending_change_pal	descriptive	config/names_local.tsv		
+func_PAL_002B57D0	game_mode_apply_request_pal	descriptive	config/names_local.tsv		mode_apply_pending_change_pal
 func_US2_002B5B30	mode_get_global_value_a_us2	descriptive	config/names_local.tsv		
 func_US2_002D5540	model_preview_menu_init_us2	descriptive	config/names_local.tsv		
 func_PAL_L00_0030F0D0	module_l00_call_handler_5_pal	descriptive	config/names_local.tsv		

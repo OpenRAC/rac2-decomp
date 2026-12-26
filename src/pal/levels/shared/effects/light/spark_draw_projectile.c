@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -19,7 +20,7 @@ void spark_draw_projectile_pal(Moby *moby)
     SparkDrawVars *ctx;
 
     ctx = moby->pvars;
-    VU1_addGSregister(0x47, 0x00053001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 
     gfx_draw_billboard_quad(moby->position, 0x2C,
                   (math_random_int_range(0x80, 0xC8) << 24) | 0x72FF, 1,
@@ -41,5 +42,5 @@ void spark_draw_projectile_pal(Moby *moby)
                   0.0f, math_random_angle());
     effect_draw_slot_sprites(moby);
     spark_process_owned_records(moby);
-    VU1_addGSregister(0x47, 0x0005360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

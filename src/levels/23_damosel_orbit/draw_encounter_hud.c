@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/render.h"
@@ -135,7 +136,7 @@ int L23_DrawEncounterHud(void) {
     char *text;
     ColorView color;
     unsigned short panel[16];
-    char *boss_pvars = *(char **)(g_mothership_boss_moby + 0x68);
+    char *boss_pvars = ((Moby *)g_mothership_boss_moby)->pvars;
     int x, y, right, width, width2;
     int one, one2;
     float half, half2, unit, round;

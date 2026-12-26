@@ -139,7 +139,7 @@ void InitializeLevelRuntime_pal(void)
     FastMemSet(g_class_cache_sizes, 0, 0xf0);
     gfx_init_view_context();
     UpdateViewContext();
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     {
         DiscTable *disc = &g_disc_table;
         int *sector = &disc->transitions[0].sector;

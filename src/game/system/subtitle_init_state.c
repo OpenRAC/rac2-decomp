@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/text.h"
 #include "game/audio.h"
 #include "globals/subtitle_state.h"
@@ -97,7 +98,7 @@ int hud_set_slot_contents(int slot, int id, int callback, int value1, int value2
     int flags = slot & 0xfff0;
     int refresh;
     int serial;
-    if (g_current_game_mode == 5 && index != 2 && index != 0) return 0;
+    if (g_current_game_mode == GAME_MODE_VENDOR && index != 2 && index != 0) return 0;
     if (*(int *)(slotData + 0x2c) == value3 && *(int *)(slotData + 0x28) == value4 &&
         *(int *)(slotData + 0x20) == id && *(int *)(slotData + 0x24) == flags &&
         *(int *)(slotData + 0x30) == callback && *(int *)(slotData + 0x34) == value1 &&

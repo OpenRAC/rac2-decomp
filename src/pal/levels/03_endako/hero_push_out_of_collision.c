@@ -3,11 +3,10 @@
 #include "game/hero.h"
 #include "game/camera.h"
 
-
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct { float x, y, z, w; } Vec __attribute__((aligned(16)));
+
 typedef struct {
     unsigned char pad_0[0x8];
     void *moby;
@@ -18,41 +17,6 @@ typedef struct {
 } CollisionView;
 extern unsigned char g_collision_view_buffer[];
 #define HIT ((CollisionView *)g_collision_view_buffer)
-typedef struct {
-    unsigned char pad_0[0x20];
-    Vec basis;
-    unsigned char pad_30[0x50];
-    VecQuad position;
-    unsigned char pad_90[0x156];
-    short locked;
-    unsigned char pad_1e8[0x8];
-    short collision_off_frames;
-    unsigned char pad_1f2[0x26];
-    short timer;
-    unsigned char pad_21a[0x16];
-    VecQuad wall_contact_normal;
-    VecQuad wall_contact_point;
-    float capsule_top;
-    float capsule_bottom;
-    unsigned char pad_258[0xc];
-    float capsule_radius;
-    unsigned char pad_268[0x4];
-    void *coll_hit_moby;
-    unsigned char pad_270[0x17];
-    unsigned char wall_hit;
-    unsigned char pad_288[0x38];
-    Vec up;
-    unsigned char pad_2d0[0x1fc0];
-    char *moby;
-    unsigned char pad_2294[0x8];
-    int control_mode;
-    unsigned char pad_22a0[0x14];
-    unsigned char state;
-    unsigned char pad_22b5[0xe];
-    unsigned char gravity_mode;
-    unsigned char pad_22c4[0x23a];
-    short path_constrain_pending;
-} PlayerView;
 extern int g_hero_l03_block_flag __attribute__((sda));
 extern int coll_test_point(float, void *, int, void *);
 extern int coll_capsule(float, void *, int, void *, float);
@@ -61,8 +25,8 @@ extern int coll_process_triangles(void *, float);
 /* Moves the hero out of any wall or moby it overlaps, returning -1 if the push was too big. (PAL) */
 int hero_l03_push_out_of_collision_pal(int mode)
 {
-    Vec previous;
-    Vec offset, displacement;
+    Vec4A previous;
+    Vec4A offset, displacement;
     float extent;
     int facing_up, i, hit;
 
@@ -74,7 +38,7 @@ int hero_l03_push_out_of_collision_pal(int mode)
         g_hero.path_constrain_pending = 0;
     }
     facing_up = 0;
-    if (FastVecDot((Vec *)&g_hero.rot_matrix[8], (Vec *)g_hero.gravity_dir) > -0.92f) facing_up = 1;
+    if (FastVecDot((Vec4A *)&g_hero.rot_matrix[8], (Vec4A *)g_hero.gravity_dir) > -0.92f) facing_up = 1;
     switch (g_hero.state.control_mode) {
     case HERO_MODE_SWIM:
         break;
@@ -104,19 +68,19 @@ int hero_l03_push_out_of_collision_pal(int mode)
         if (g_hero.state.control_mode == HERO_MODE_GRIND) {
             if (!coll_test_point(0.54f, (VecQuad *)g_hero.motion.pos, 0xd24, g_hero.moby)) break;
         } else {
-            PlayerView *player = (((PlayerView *)&g_hero));
+            Hero *player = (((Hero *)&g_hero));
             if (player->gravity_mode || facing_up) {
-                hit = coll_test_point(player->capsule_radius, &player->position, 0xd24, player->moby);
-                if (!player->locked)
-                    hit |= coll_process_triangles(&player->position, player->capsule_radius);
+                hit = coll_test_point(player->capsule_radius, player->motion.pos, 0xd24, player->moby);
+                if (!player->triangles_off_timer)
+                    hit |= coll_process_triangles(player->motion.pos, player->capsule_radius);
                 if (!hit) break;
             } else {
                 extent = player->capsule_top - player->capsule_bottom;
                 if (extent < 0.05f) extent = 0.05f;
-                hit = coll_capsule(player->capsule_radius, &player->position, 0xd24,
+                hit = coll_capsule(player->capsule_radius, player->motion.pos, 0xd24,
                                         player->moby, extent);
-                if (!player->locked)
-                    hit |= coll_process_triangles(&player->position, player->capsule_radius);
+                if (!player->triangles_off_timer)
+                    hit |= coll_process_triangles(player->motion.pos, player->capsule_radius);
                 if (!hit) break;
             }
         }

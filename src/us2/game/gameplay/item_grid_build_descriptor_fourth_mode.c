@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/ui_us2.h"
 #include "game/ui.h"
 #include "game/render.h"
@@ -91,8 +92,8 @@ extern void gadget_screen_move_pair_us2(char *, int);
 extern void gadget_screen_move_column(char *, int);
 extern int g_menu_input_flags __attribute__((section(".data")));
 extern int ref_L00_00345F70_00 __attribute__((sda));
-typedef struct {float x,y;} LayoutPair;
-extern LayoutPair g_selection_menu_title_offset __attribute__((section(".data")));
+
+extern Vec2f g_selection_menu_title_offset __attribute__((section(".data")));
 extern float g_selection_menu_first_widget_x __attribute__((sda));
 extern float g_selection_menu_second_widget_x __attribute__((sda));
 extern float g_selection_menu_third_widget_x __attribute__((sda));
@@ -118,7 +119,7 @@ extern float g_selection_menu_text_c_y[] __attribute__((sda));
    places the widgets relative to the menu position; returns 0 (USA v2.00 copy). */
 int gadget_screen_update_us2(UiGadgetScreen *menu,int buttons,int *out)
 {
- LayoutPair offset;
+ Vec2f offset;
  int *color;
  int mode;
  *out=menu->group;

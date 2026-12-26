@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 
@@ -45,8 +46,8 @@ void menu_set_mode(s32 newMode, s32 modeArg)
     g_modal_state.field7C = 0;
     g_modal_state.field7E = 0;
     g_modal_state.field58 = 0;
-    g_modal_state.field88 = (mode_get_stack_top() != 3);
-    if (g_current_game_mode != 3) {
+    g_modal_state.field88 = (game_mode_get_last() != 3);
+    if (g_current_game_mode != GAME_MODE_MENU) {
         snd_PauseAllSoundsInGroup(0x5D);
         if (menu_is_state_seven() == 0) {
             music_Pause(0);

@@ -3,20 +3,15 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-
 
 typedef struct {
     int count;
     int pad04[3];
     Vec4f points[1];
 } Route;
-
-typedef struct {
-    char pad00[0x10];
-    float pos[4];
-} RouteObject;
 
 typedef struct {
     char pad000[0x1A8];
@@ -31,7 +26,6 @@ extern char g_route_frame_origin[] __attribute__((sda));
 extern char g_route_frame_delta[] __attribute__((sda));
 extern char g_route_frame_forward[] __attribute__((sda));
 extern char g_route_frame_side[] __attribute__((sda));
-
 
 /* Rebuilds the frame at g_route_frame_origin from a segment, keeping the previous direction
    when the new one is degenerate or reversed. */
@@ -51,7 +45,7 @@ extern char g_route_frame_side[] __attribute__((sda));
 
 /* Distance of the object along its route, measured on the segments either side of `point`
    of the current route (link -1) or of one of its links. */
-float ProjectLinkedRouteDistance(RouteObject *object, RouteState *state, int link, int point, int mode, int update)
+float ProjectLinkedRouteDistance(Moby *object, RouteState *state, int link, int point, int mode, int update)
 {
     float saved[4] __attribute__((aligned(16)));
     float delta0[4] __attribute__((aligned(16)));
@@ -72,10 +66,10 @@ float ProjectLinkedRouteDistance(RouteObject *object, RouteState *state, int lin
         int wrapPrev = (point + before) % base->count;
         int wrapNext = (point + after) % base->count;
 
-        math_closest_point_on_segment(projected0, &base->points[wrapPrev], &base->points[point], object->pos);
-        math_closest_point_on_segment(projected1, &base->points[point], &base->points[wrapNext], object->pos);
-        FastVecSub(delta0, projected0, object->pos);
-        FastVecSub(delta1, projected1, object->pos);
+        math_closest_point_on_segment(projected0, &base->points[wrapPrev], &base->points[point], object->position);
+        math_closest_point_on_segment(projected1, &base->points[point], &base->points[wrapNext], object->position);
+        FastVecSub(delta0, projected0, object->position);
+        FastVecSub(delta1, projected1, object->position);
         distance = vector_length_sq(delta0);
         if (distance < vector_length_sq(delta1)) {
             if (update && orient) UPDATE_FRAME(projected0, &base->points[point], &base->points[wrapPrev], 1)
@@ -95,10 +89,10 @@ float ProjectLinkedRouteDistance(RouteObject *object, RouteState *state, int lin
         if (state->entries[link] != -1)
             other = g_route_path_table[state->links[state->entries[link]]];
         else other = base;
-        math_closest_point_on_segment(projected0, &other->points[FloatToInt(path->points[1].w)], &path->points[point], object->pos);
-        math_closest_point_on_segment(projected1, &path->points[point], &path->points[next], object->pos);
-        FastVecSub(delta0, projected0, object->pos);
-        FastVecSub(delta1, projected1, object->pos);
+        math_closest_point_on_segment(projected0, &other->points[FloatToInt(path->points[1].w)], &path->points[point], object->position);
+        math_closest_point_on_segment(projected1, &path->points[point], &path->points[next], object->position);
+        FastVecSub(delta0, projected0, object->position);
+        FastVecSub(delta1, projected1, object->position);
         distance = vector_length_sq(delta0);
         if (distance < vector_length_sq(delta1)) {
             if (update && orient) UPDATE_FRAME(projected0, &path->points[point], &other->points[FloatToInt(path->points[1].w)], 0)
@@ -109,10 +103,10 @@ float ProjectLinkedRouteDistance(RouteObject *object, RouteState *state, int lin
         if (state->exits[link] != -1)
             other = g_route_path_table[state->links[state->exits[link]]];
         else other = base;
-        math_closest_point_on_segment(projected0, &path->points[point], &path->points[previous], object->pos);
-        math_closest_point_on_segment(projected1, &other->points[FloatToInt(path->points[2].w)], &path->points[point], object->pos);
-        FastVecSub(delta0, projected0, object->pos);
-        FastVecSub(delta1, projected1, object->pos);
+        math_closest_point_on_segment(projected0, &path->points[point], &path->points[previous], object->position);
+        math_closest_point_on_segment(projected1, &other->points[FloatToInt(path->points[2].w)], &path->points[point], object->position);
+        FastVecSub(delta0, projected0, object->position);
+        FastVecSub(delta1, projected1, object->position);
         distance = vector_length_sq(delta0);
         if (vector_length_sq(delta1) < distance) {
             if (update && orient) UPDATE_FRAME(projected1, &path->points[point], &other->points[FloatToInt(path->points[2].w)], 0)
@@ -121,10 +115,10 @@ float ProjectLinkedRouteDistance(RouteObject *object, RouteState *state, int lin
         next = point;
     }
 
-    math_closest_point_on_segment(projected0, &path->points[previous], &path->points[point], object->pos);
-    math_closest_point_on_segment(projected1, &path->points[point], &path->points[next], object->pos);
-    FastVecSub(delta0, projected0, object->pos);
-    FastVecSub(delta1, projected1, object->pos);
+    math_closest_point_on_segment(projected0, &path->points[previous], &path->points[point], object->position);
+    math_closest_point_on_segment(projected1, &path->points[point], &path->points[next], object->position);
+    FastVecSub(delta0, projected0, object->position);
+    FastVecSub(delta1, projected1, object->position);
     distance = vector_length_sq(delta0);
     if (distance < vector_length_sq(delta1)) {
         if (update && orient) UPDATE_FRAME(projected0, &path->points[point], &path->points[previous], 0)

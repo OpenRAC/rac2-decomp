@@ -20,9 +20,9 @@ void teleporter_bind_captured_object(Moby *object, Moby *child, float x, float y
         state->child=child;
         nanotech_crate_init((char *)child);
         child->occlusion=0x7F80;
-        *(u16 *)(state->child+0x34)&=0xFFFE;
-        *(u16 *)(state->child+0x34)&=0xFF7F;
-        data=*(u8 **)(state->child+0x68);
+        ((Moby *)state->child)->flags&=0xFFFE;
+        ((Moby *)state->child)->flags&=0xFF7F;
+        data=((Moby *)state->child)->pvars;
         *(int *)(data+0xAC)=2;
         *(float *)(data+0xB0)=1.0f;
     }

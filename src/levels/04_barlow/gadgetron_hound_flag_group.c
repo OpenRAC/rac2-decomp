@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/barlow_effect_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -107,7 +108,7 @@ void conversation_clear_target_on_talk(Moby *object) {
     u32 *entry;
     s32 i;
 
-    if (g_game_l04_mode == 2) {
+    if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
         if (g_cheats != 0) {
             for (i = 0; i < g_conversation_entry_list.count; i++) {
                 entry = g_conversation_entry_list.entries[i];

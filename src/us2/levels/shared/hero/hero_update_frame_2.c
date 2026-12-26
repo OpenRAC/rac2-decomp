@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -67,7 +68,7 @@ void hero_l00_update_frame_2_us2(void) {
     FindGrindRail();
     hero_find_ledge_candidate();
     hero_l00_update_move_decider_us2();
-    if (g_game_l00_mode == 2 || g_game_l00_mode == 6) {
+    if (g_game_l00_mode == GAME_MODE_CUTSCENE || g_game_l00_mode == GAME_MODE_SPACE) {
         if (p->hide_hero != 0)
             hero_set_objects_flag_bit();
         else

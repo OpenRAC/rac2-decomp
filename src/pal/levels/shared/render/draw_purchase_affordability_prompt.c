@@ -4,7 +4,6 @@
 #include "structs/weapon_row.h"
 #include "structs/vendor.h"
 
-typedef struct { int id, kind; int rest[4]; } ActionItem;
 extern VendorState g_level_vendor_state;
 #define MODEL ((u8 *)&D_L00_0022F7C0)
 extern u8 g_item_slot_to_record[];

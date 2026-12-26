@@ -18,7 +18,7 @@ extern void hero_l18_update_speed_targets_pal(void);
 extern s32 hero_l18_set_move_state_pal(s32, s32);
 extern void set_hero_animation_pal(s32, s32, float);
 extern u8 g_anim_entry_table_a[], g_anim_entry_table_b[];
-extern s32 g_game_l18_mode_state[] __attribute__((sda));
+extern s32 g_game_l18_mode[] __attribute__((sda));
 
 /* Puts the hero under control of another object (for example a vehicle) and saves the hero position. */
 void hero_attach_to_object_pal(s32 mode, s32 index, Moby *object)

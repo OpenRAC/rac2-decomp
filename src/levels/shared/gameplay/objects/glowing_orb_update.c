@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/moby.h"
+#include "structs/moby.h"
 
 typedef struct UpdateContext {
     int field0;
@@ -13,19 +14,6 @@ typedef struct UpdateContext {
     char pad18[8];
     Vec4 saved, velocity;
 } UpdateContext;
-typedef struct UpdateObject {
-    char pad0[0x10];
-    Vec4 position;
-    unsigned char state;
-    char pad21[0x34-0x21];
-    unsigned short flags;
-    char pad36[0x68-0x36];
-    UpdateContext *context;
-    char pad6C[0xAA-0x6C];
-    short classId;
-    char padAC[0xF0-0xAC];
-    float rotX, rotY;
-} UpdateObject;
 extern float g_orb_gravity __attribute__((sda));
 extern int g_orb_transition_frames __attribute__((sda));
 extern int g_effect_lifetime_frames __attribute__((sda));
@@ -40,26 +28,26 @@ extern int FastDecTimer(short *),fast_dec_word_timer(int *);
 extern void lerp_vector(void *,void *,void *,float),ref_L00_003B3450_00(void (*)(void *),void *);
 extern void coll_object_with_walls(void *),jitter_trail_reset_slots(void *),UpdateJitterTrails(void *),DrawTimedQuadEffects(void *),part_l00_spawn_spark_ring(void *),UpdateTimedEvents(void *),part_spawn_spark_burst_away_from_camera(void *),blast_broadcast_area_message(void *);
 /* Updates the glowing orb weapon: it flies out, slows down, then hovers and pulses with rings and sparks, and finally bursts. It goes away at once if the weapon is no longer held. */
-void glowing_orb_update(UpdateObject *object)
+void glowing_orb_update(Moby *object)
 {
     VecQuad previous;
-    UpdateContext *ctx=object->context;
-    UpdateObject *hero_object=g_hero.items[0].moby;
+    UpdateContext *ctx=object->pvars;
+    Moby *hero_object=g_hero.items[0].moby;
     float fraction;
-    if((!hero_object || hero_object->classId!=MOBY_CLASS_BOMB_GLOVE) && !object->state) { DeleteMoby(object); return; }
+    if((!hero_object || hero_object->oclass!=MOBY_CLASS_BOMB_GLOVE) && !object->state) { DeleteMoby(object); return; }
     if(g_hero.vehicle_mode && !object->state) { DeleteMoby(object); return; }
     if((g_hero.hide_hero || g_hero.hide_item) && !object->state) object->flags|=0x41;
     else object->flags&=~0x41;
     switch(object->state) {
     case 1:
-        qcopy(&previous,&object->position);
-        FastVecAdd(&object->position,&object->position,&ctx->velocity);
-        gravity_offset_position(&object->position,&ctx->velocity,&ctx->velocity,g_orb_gravity*0.00027777778f);
-        object->rotX=FastAddRotations(object->rotX,ctx->rotC);
-        object->rotY=FastAddRotations(object->rotY,ctx->rot10);
+        qcopy(&previous,object->position);
+        FastVecAdd(object->position,object->position,&ctx->velocity);
+        gravity_offset_position(object->position,&ctx->velocity,&ctx->velocity,g_orb_gravity*0.00027777778f);
+        object->rot[0]=FastAddRotations(object->rot[0],ctx->rotC);
+        object->rot[1]=FastAddRotations(object->rot[1],ctx->rot10);
         coll_object_with_walls(object);
         if(FastDecTimer(&ctx->timer4)) { DeleteMoby(object); return; }
-        if(object->position.f[0]<2.0f || object->position.f[0]>1021.0f || object->position.f[1]<2.0f || object->position.f[1]>1021.0f || object->position.f[2]<2.0f || object->position.f[2]>1021.0f) { DeleteMoby(object); return; }
+        if(object->position[0]<2.0f || object->position[0]>1021.0f || object->position[1]<2.0f || object->position[1]>1021.0f || object->position[2]<2.0f || object->position[2]>1021.0f) { DeleteMoby(object); return; }
         if(FastVecDot(g_hero.gravity_dir,&ctx->velocity)>0.0f && FastDecTimer(&ctx->timer6)) {
             object->state=2;
             {
@@ -78,13 +66,13 @@ void glowing_orb_update(UpdateObject *object)
         duration=IntToFloat(g_orb_transition_frames);
         fraction/=duration;
         lerp_vector(&ctx->velocity,g_default_vector,&ctx->saved,fraction);
-        FastVecAdd(&object->position,&object->position,&ctx->velocity);
-        object->rotX=FastAddRotations(object->rotX,ctx->rotC);
-        object->rotY=FastAddRotations(object->rotY,ctx->rot10);
+        FastVecAdd(object->position,object->position,&ctx->velocity);
+        object->rot[0]=FastAddRotations(object->rot[0],ctx->rotC);
+        object->rot[1]=FastAddRotations(object->rot[1],ctx->rot10);
         UpdateJitterTrails(object);
         ref_L00_003B3450_00(DrawTimedQuadEffects,object);
-        if(coll_test_point(&object->position,0,g_hero.moby,0.25f)) qcopy(&object->position,&g_collision_position);
-        if(object->position.f[0]<2.0f || object->position.f[0]>1021.0f || object->position.f[1]<2.0f || object->position.f[1]>1021.0f || object->position.f[2]<2.0f || object->position.f[2]>1021.0f) {
+        if(coll_test_point(object->position,0,g_hero.moby,0.25f)) qcopy(object->position,&g_collision_position);
+        if(object->position[0]<2.0f || object->position[0]>1021.0f || object->position[1]<2.0f || object->position[1]>1021.0f || object->position[2]<2.0f || object->position[2]>1021.0f) {
         DeleteMoby(object);return;
         }
         if(FastDecTimer(&ctx->timerA) && !g_active_orb) {
@@ -94,20 +82,20 @@ void glowing_orb_update(UpdateObject *object)
         return;
     }
     case 3:
-        object->rotX=FastAddRotations(object->rotX,ctx->rotC);
-        object->rotY=FastAddRotations(object->rotY,ctx->rot10);
+        object->rot[0]=FastAddRotations(object->rot[0],ctx->rotC);
+        object->rot[1]=FastAddRotations(object->rot[1],ctx->rot10);
         UpdateJitterTrails(object);UpdateTimedEvents(object);
         if(ctx->timer8>=60) part_spawn_spark_burst_away_from_camera(object);
         ref_L00_003B3450_00(DrawTimedQuadEffects,object);
         fast_dec_word_timer(&ctx->timer14);
         if(ctx->timer14) {
             fraction=IntToFloat(ctx->timer14);fraction/=IntToFloat(g_effect_lifetime_frames);
-            if(coll_test_point(&object->position,2,g_hero.moby,g_orb_hit_radius_min+(g_orb_hit_radius_max-g_orb_hit_radius_min)*fraction)) qcopy(&object->position,&g_collision_position);
+            if(coll_test_point(object->position,2,g_hero.moby,g_orb_hit_radius_min+(g_orb_hit_radius_max-g_orb_hit_radius_min)*fraction)) qcopy(object->position,&g_collision_position);
         }
         blast_broadcast_area_message(object);
         if(FastDecTimer(&ctx->timer8)) {
             qzero_nc(&previous);
-            SpawnExplosionEffects(object,&previous,&object->position,0.0f,0.0f,5,2,4,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,5,-1,0,0x810001);
+            SpawnExplosionEffects(object,&previous,object->position,0.0f,0.0f,5,2,4,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,5,-1,0,0x810001);
             g_active_orb=0;object->state=90;
         }
         return;

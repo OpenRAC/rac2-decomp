@@ -6,13 +6,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "globals/weather_camera_step.h"
-
-/* The camera's state, up to the end of its rotation. */
-typedef struct {
-    u8 unk_000[0x140];
-    /* 0x140 */ f32 position[4];
-    /* 0x150 */ f32 rotation[4]; /* pitch in 1, yaw in 2 */
-} CameraPose;
+#include "structs/camera.h"
 
 /* The own data of the weather moby holds the last position of the camera, at 0x30 bytes. */
 #define LAST_CAMERA_POSITION 12
@@ -23,7 +17,7 @@ enum WeatherType { WEATHER_RAIN = 0, WEATHER_LIGHT = 1 }; /* light: probably sno
 #define PER_SECOND 0.016666668f /* 1 / 60 */
 #define TWO_PI 6.2831855f
 #define NEAR_DISTANCE 8.0f /* within this distance the drops fall at full speed */
-#define CAMERA ((CameraPose *)(g_camera_l01_position - 0x140))
+#define CAMERA ((CameraSystem *)(g_camera_l01_position - 0x140))
 
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_weather_saved_word NOT_SDA;
@@ -127,9 +121,9 @@ void UpdateWeatherParticles(Moby *moby)
         count = FloatToInt(full_count * share);
 
         /* Drops around a place 16 units before the camera: the further away, the slower. */
-        *(VecQuad *)center = *(VecQuad *)CAMERA->position;
-        vec_add_offset(center, center, 16.0f, CAMERA->rotation[2], CAMERA->rotation[1]);
-        center[2] = CAMERA->position[2] + g_weather_height_offset;
+        *(VecQuad *)center = *(VecQuad *)CAMERA->pos;
+        vec_add_offset(center, center, 16.0f, CAMERA->rot[2], CAMERA->rot[1]);
+        center[2] = CAMERA->pos[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
             float offset, distance, ground, floor, drop_speed;
 
@@ -140,7 +134,7 @@ void UpdateWeatherParticles(Moby *moby)
             offset = FastSin(math_random_float_range(0.0f, TWO_PI));
             offset *= math_random_float_range(0.0f, g_weather_offset_range);
             position[1] += offset;
-            FastVecSub(velocity, position, CAMERA->position);
+            FastVecSub(velocity, position, CAMERA->pos);
             distance = vec_length_xy(velocity);
             if (distance <= NEAR_DISTANCE) {
                 drop_velocity[0] = g_wind_x[0] + math_random_float_range(-jitter, jitter);
@@ -158,9 +152,9 @@ void UpdateWeatherParticles(Moby *moby)
                 drop_velocity[2] = -(drop_speed * PER_SECOND);
                 drop_velocity[3] = 0.0f;
             }
-            g_falling_part_floor_height = CAMERA->position[2] - g_weather_floor_offset;
+            g_falling_part_floor_height = CAMERA->pos[2] - g_weather_floor_offset;
             ground = coll_get_heightmap_height(position);
-            top = CAMERA->position[2] + g_weather_height_offset;
+            top = CAMERA->pos[2] + g_weather_height_offset;
             if (ground < top) {
                 int kind = 0;
 
@@ -179,8 +173,8 @@ void UpdateWeatherParticles(Moby *moby)
 
         /* More drops, close around the camera. */
         count = (int)((float)count * 1.4f);
-        *(VecQuad *)center = *(VecQuad *)CAMERA->position;
-        center[2] = CAMERA->position[2] + g_weather_height_offset;
+        *(VecQuad *)center = *(VecQuad *)CAMERA->pos;
+        center[2] = CAMERA->pos[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
             float offset, ground, floor;
 
@@ -195,9 +189,9 @@ void UpdateWeatherParticles(Moby *moby)
             offset = FastSin(math_random_float_range(0.0f, TWO_PI));
             offset *= math_random_float_range(0.0f, NEAR_DISTANCE);
             position[1] += offset;
-            g_falling_part_floor_height = CAMERA->position[2] - g_weather_floor_offset;
+            g_falling_part_floor_height = CAMERA->pos[2] - g_weather_floor_offset;
             ground = coll_get_heightmap_height(position);
-            top = CAMERA->position[2] + g_weather_height_offset;
+            top = CAMERA->pos[2] + g_weather_height_offset;
             if (ground < top) {
                 floor = ground < g_falling_part_floor_height ? g_falling_part_floor_height : ground;
                 if (weather_type == WEATHER_RAIN) {
@@ -217,8 +211,8 @@ void UpdateWeatherParticles(Moby *moby)
     /* Splashes: some around a place 30 units before the camera and some closer by. */
     if (has_splashes) {
         *(VecQuad *)center = *(VecQuad *)g_camera_l01_position;
-        vec_add_offset(center, center, 30.0f, CAMERA->rotation[2], CAMERA->rotation[1]);
-        center[2] = CAMERA->position[2] + g_weather_height_offset;
+        vec_add_offset(center, center, 30.0f, CAMERA->rot[2], CAMERA->rot[1]);
+        center[2] = CAMERA->pos[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
             float offset;
 
@@ -232,8 +226,8 @@ void UpdateWeatherParticles(Moby *moby)
             part_spawn_ground_impact_effect(position);
         }
         *(VecQuad *)center = *(VecQuad *)g_camera_l01_position;
-        vec_add_offset(center, center, 4.0f, CAMERA->rotation[2], CAMERA->rotation[1]);
-        center[2] = CAMERA->position[2] + g_weather_height_offset;
+        vec_add_offset(center, center, 4.0f, CAMERA->rot[2], CAMERA->rot[1]);
+        center[2] = CAMERA->pos[2] + g_weather_height_offset;
         for (i = 0; i < count; i++) {
             float offset;
 

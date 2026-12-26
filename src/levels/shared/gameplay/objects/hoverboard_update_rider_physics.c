@@ -32,7 +32,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "pvars/hoverbike_racer.h"
-typedef union { VecQuad q; float f[4]; int i[4]; } Vec;
+
 extern u8 g_hover_config[];
 extern u8 g_hover_target_buffer[];
 extern VecQuad g_hover_debug_quad;
@@ -43,16 +43,16 @@ extern u8 *g_moby_l04_pool;
 extern float g_hover_direction_vec[];
 extern char g_effect_default_params[] MACRO_ADDR;
 extern void hoverbike_update_route_steering(u8 *, u8 *);
-extern void part_spawn_impact_smoke_and_sparks(Vec *, int, int, float, float);
+extern void part_spawn_impact_smoke_and_sparks(Vec4 *, int, int, float, float);
 extern void *part_spawn_sparkle(void *, void *, u32, float);
 extern void bike_compute_target_height(u8 *, u8 *, float, float, float, float, float);
-extern void part_spawn_spark_and_smoke_burst(Vec *, Vec *, int, u8 *, float);
+extern void part_spawn_spark_and_smoke_burst(Vec4 *, Vec4 *, int, u8 *, float);
 extern void mat_aim_with_spring(void *, void *, void *, void *, float, float, float);
 extern void math_step_angle_offset(void *, void *, float, float);
-extern int ResolveVehicleMovementCollisions(u8 *, u8 *, u8 *, u8 *, Vec *, Vec *, u8 *, int *, int, int *,
+extern int ResolveVehicleMovementCollisions(u8 *, u8 *, u8 *, u8 *, Vec4 *, Vec4 *, u8 *, int *, int, int *,
                              float, float, float, float, float);
 extern void * SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-extern void * debris_spawn(u8 *, int, Vec *, u8 *, int, int, Vec *, char *, char *, float, float);
+extern void * debris_spawn(u8 *, int, Vec4 *, u8 *, int, int, Vec4 *, char *, char *, float, float);
 extern void Hero_ProbeGround(VecQuad);
 typedef struct { u8 pad000[0x158]; float f158; u8 pad15C[4]; float f160; u8 pad164[4]; int f168; int f16C;
                  u8 pad170[0x10]; float f180; u8 pad184[4]; int f188; } L04_HoverCfg;
@@ -60,12 +60,12 @@ typedef struct { u8 pad00[0x40]; float v[4]; } L04_HoverTarget;
 #define CFG ((L04_HoverCfg *)g_hover_config)
 #define I(o) (*(s32 *)(st + (o)))
 
-#define SPAWN(id, a, b) { float r = math_random_angle(); vec_build_spherical_offset(dir->f, 0.083333336f, r, math_random_float_range(0.78539824f, 1.5707965f)); add_vectors(&v80, dir, &v50); debris_spawn(object, id, (Vec *)((u8 *)object + 0x10), (u8 *)object + 0xF0, 0, 0, dir, tag, tag, a, b); }
+#define SPAWN(id, a, b) { float r = math_random_angle(); vec_build_spherical_offset(dir->f, 0.083333336f, r, math_random_float_range(0.78539824f, 1.5707965f)); add_vectors(&v80, dir, &v50); debris_spawn(object, id, (Vec4 *)((u8 *)object + 0x10), (u8 *)object + 0xF0, 0, 0, dir, tag, tag, a, b); }
 
 /* Hover board physics for the rider: steering, speed, landing and crash handling. */
 void hoverboard_update_rider_physics(Moby *object, HoverbikeRacerVars *st)
 {
-    Vec scratch, hit_point, burst_velocity, v50, start_position, v70, v80, v90, spray_pos_a, spray_pos_b, spray_velocity, sparkle_pos_b, sparkle_pos_a, wake_pos;
+    Vec4 scratch, hit_point, burst_velocity, v50, start_position, v70, v80, v90, spray_pos_a, spray_pos_b, spray_velocity, sparkle_pos_b, sparkle_pos_a, wake_pos;
     int hit_kind, wall_hit, normal_speed_control, debug_flag;
     float ground_height, height_above_ground, turn_limit, speed, speed_ratio, damping_factor, damping, x;
 
@@ -336,13 +336,13 @@ void hoverboard_update_rider_physics(Moby *object, HoverbikeRacerVars *st)
                 break;
             }
             hit_point.f[2] = object->position[2] + 0.05f;
-            part_spawn_spark_and_smoke_burst(&hit_point, (Vec *)(st->velocity), hit_kind, object, st->speed);
+            part_spawn_spark_and_smoke_burst(&hit_point, (Vec4 *)(st->velocity), hit_kind, object, st->speed);
             break;
         case 2:
             if (st->unk_4D8 == 0) {
                 if (object->state != 3) {
                     char *tag;
-                    Vec *dir;
+                    Vec4 *dir;
                     racer_release_sound_handles(object, st);
                     CFG->f188 = 0x5A;
                     CFG->f168 = 0x3C;

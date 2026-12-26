@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -11,6 +12,9 @@
 #include "game/collision.h"
 #include "game/hero.h"
 #include "game/save.h"
+
+extern CheckpointState g_level_l18_state;
+extern CheckpointState g_level_l18_checkpoint;
 /* EE argument banks are independent; the interleaved call declaration agrees
  * with the matched motion callers and preserves each bank's argument order. */
 #include "structs/voice.h"
@@ -44,8 +48,6 @@ extern s32 g_door_trigger_flags[] __attribute__((sda));
 extern u8 g_map_flags_table[] MACRO_ADDR;
 extern s32 g_moby_l18_table MACRO_ADDR;
 extern QuadBlock g_camera_l18_position[];
-extern u8 g_trigger_flag_tables[][0x464];
-extern u8 g_trigger_l18_flags[][0x464];
 extern u8 g_receiver_flag_buffer[];
 
 extern float math_approach_target_with_direction_mode(void *out, float, void *in, float, float, float, s32);
@@ -409,9 +411,9 @@ void receiver_bot_update(Moby *moby) {
             if ((*slot_flags & 7) != 7)
                 *slot_flags += 1;
         }
-        g_trigger_flag_tables[1][((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
+        g_level_l18_state.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
         if (((View *)moby)->b[0xB0] == 0xFF || (!(g_map_flags_table[((View *)moby)->b[0xB0]] & 0x80) && (g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80)))
-            g_trigger_l18_flags[1][((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
+            g_level_l18_checkpoint.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
         state_flags = vars->spawn_kind;
         if (state_flags != 0 && state_flags != 0xFE
             && (((View *)moby)->b[0xB0] == 0xFF || !(g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80))) {

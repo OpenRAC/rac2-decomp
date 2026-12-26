@@ -12,7 +12,6 @@
    check_clear (config/cflags.txt). */
 
 typedef struct { Vec4 header, position; } MotionAnchor;
-typedef struct { unsigned char pad[0xBC], marked, tail[0x43]; } MotionMoby;
 typedef struct {
     char pad[0x3E];
     unsigned short flags;
@@ -115,15 +114,15 @@ void UpdateTriggeredAnchorMover(Moby *obj)
     case 4:
         vars->delay += 1.0f;
         if (vars->delay >= g_anchor_delay_seconds * 60.0f) {
-            MotionMoby *source_moby;
+            Moby *source_moby;
             obj->state = 3;
             if (vars->direction == 0)
-                source_moby = (MotionMoby *)((vars->source0 << 8) + (unsigned int)g_moby_l17_pool);
+                source_moby = (Moby *)((vars->source0 << 8) + (unsigned int)g_moby_l17_pool);
             else if (vars->direction == 1)
-                source_moby = (MotionMoby *)((vars->source1 << 8) + (unsigned int)g_moby_l17_pool);
+                source_moby = (Moby *)((vars->source1 << 8) + (unsigned int)g_moby_l17_pool);
             else
                 break;
-            source_moby->marked = 0;
+            source_moby->command = 0;
         }
         break;
     }

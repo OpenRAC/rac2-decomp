@@ -9,7 +9,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "structs/world_quad.h"
 
 extern void *g_group_id_lists[];
 
@@ -305,15 +305,8 @@ void saur_beast_flag_id_list(Moby *moby) {
 /* The flat quad the effect submits: four positions, four colours, four uv
    pairs and the four GS words (primitive, texture, mode, registers). */
 typedef struct {
-    VecQuad position[4];
-    u32 color[4];
-    float uv[4][2];
-    unsigned long primitive, texture, mode, registers;
-} EffectQuad;
-
-typedef struct {
     VecQuad saved;
-    EffectQuad quad;
+    WorldQuad quad;
     float a[4];
     float b[4];
     float c[4];
@@ -343,23 +336,23 @@ void saur_beast_draw_beam_quad(Moby *obj, void *q)
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.1f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
     vec_scale_to_length(quad_frame.b, quad_frame.b, 0.1f);
-    quad_frame.quad.texture = GetEffectTextureDescriptor(7);
-    quad_frame.quad.mode = 0x0000ff9000000260UL;
-    quad_frame.quad.registers = 0x7000000048UL;
-    quad_frame.quad.primitive = 0;
-    quad_frame.quad.color[0] = quad_frame.quad.color[1] = quad_frame.quad.color[2] = quad_frame.quad.color[3] = 0x2F0000FF;
+    quad_frame.quad.tex0 = GetEffectTextureDescriptor(7);
+    quad_frame.quad.tex1 = 0x0000ff9000000260UL;
+    quad_frame.quad.alpha = 0x7000000048UL;
+    quad_frame.quad.clamp = GS_CLAMP_REPEAT;
+    quad_frame.quad.colors[0] = quad_frame.quad.colors[1] = quad_frame.quad.colors[2] = quad_frame.quad.colors[3] = 0x2F0000FF;
     for (i = 0; i < 4; i++) {
         quad_frame.quad.uv[i][0] = g_saur_beast_beam_uv_u[i * 2];
         quad_frame.quad.uv[i][1] = g_saur_beast_beam_uv_v[i * 2];
     }
     FastVecSub(&quad_frame.corner, &vars->parts, quad_frame.a);
-    quad_frame.quad.position[0] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[0] = quad_frame.corner;
     FastVecAdd(&quad_frame.corner, &vars->parts, quad_frame.a);
-    quad_frame.quad.position[1] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[1] = quad_frame.corner;
     FastVecSub(&quad_frame.corner, &vars->parts.last_health, quad_frame.b);
-    quad_frame.quad.position[2] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[2] = quad_frame.corner;
     FastVecAdd(&quad_frame.corner, &vars->parts.last_health, quad_frame.b);
-    quad_frame.quad.position[3] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[3] = quad_frame.corner;
     draw_world_quad(&quad_frame.quad, 0, 0);
 }
 
@@ -386,27 +379,27 @@ void saur_beast_draw_beam_quad_overlay(Moby *obj, void *q)
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.05f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
     vec_scale_to_length(quad_frame.b, quad_frame.b, 0.05f);
-    quad_frame.quad.texture = GetEffectTextureDescriptor(0x13);
-    quad_frame.quad.mode = 0x0000ff9000000260UL;
-    quad_frame.quad.registers = 0x8000000048UL;
-    quad_frame.quad.primitive = 0;
-    quad_frame.quad.color[0] = quad_frame.quad.color[1] = quad_frame.quad.color[2] = quad_frame.quad.color[3] = 0x2FFFFFFF;
+    quad_frame.quad.tex0 = GetEffectTextureDescriptor(0x13);
+    quad_frame.quad.tex1 = 0x0000ff9000000260UL;
+    quad_frame.quad.alpha = 0x8000000048UL;
+    quad_frame.quad.clamp = GS_CLAMP_REPEAT;
+    quad_frame.quad.colors[0] = quad_frame.quad.colors[1] = quad_frame.quad.colors[2] = quad_frame.quad.colors[3] = 0x2FFFFFFF;
     for (i = 0; i < 4; i++) {
         quad_frame.quad.uv[i][0] = g_saur_beast_beam_uv_u[i * 2];
         quad_frame.quad.uv[i][1] = g_saur_beast_beam_uv_v[i * 2];
     }
     FastVecSub(&quad_frame.corner, &vars->parts, quad_frame.a);
-    quad_frame.quad.position[0] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[0] = quad_frame.corner;
     FastVecAdd(&quad_frame.corner, &vars->parts, quad_frame.a);
-    quad_frame.quad.position[1] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[1] = quad_frame.corner;
     FastVecSub(&quad_frame.corner, &vars->parts.last_health, quad_frame.b);
-    quad_frame.quad.position[2] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[2] = quad_frame.corner;
     FastVecAdd(&quad_frame.corner, &vars->parts.last_health, quad_frame.b);
-    quad_frame.quad.position[3] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[3] = quad_frame.corner;
     draw_world_quad(&quad_frame.quad, 0, 0);
-    quad_frame.quad.texture = GetEffectTextureDescriptor(0x10);
-    quad_frame.quad.mode = 0x0000ff9000000260UL;
-    quad_frame.quad.registers = 0x8000000048UL;
-    quad_frame.quad.primitive = 0;
+    quad_frame.quad.tex0 = GetEffectTextureDescriptor(0x10);
+    quad_frame.quad.tex1 = 0x0000ff9000000260UL;
+    quad_frame.quad.alpha = 0x8000000048UL;
+    quad_frame.quad.clamp = GS_CLAMP_REPEAT;
     draw_world_quad(&quad_frame.quad, 0, 0);
 }

@@ -95,7 +95,7 @@ The code is in [`src/levels/20_yeedil/`](../../../src/levels/20_yeedil) (99 file
 | 2163 | [`rotating_piece_update`](../../../src/levels/shared/gameplay/objects/rotating_piece_update.c) | Update for the moby class 2163 rotating piece. | 13 |
 | 2198 | [`challenge_controller_update`](../../../src/levels/shared/system/challenge_controller_update.c) | Update for the moby class 2198 challenge controller. | 1 |
 | 2461 | [`blue_swingshot_target_update`](../../../src/levels/shared/moby/moby_place_held_object.c) | **Blue Swingshot Target** \*. Updates the Blue Swingshot Target. Once active, it turns two of its rotation values toward their goals. | 1 |
-| 2480, 2487 | [`lamp_controller_update`](../../../src/levels/shared/math/vec_subtract_vec4.c) | **Scenery Ship** \*. State machine of the controller object that owns a group id list. | 30 |
+| 2480, 2487 | [`lamp_controller_update`](../../../src/levels/shared/math/math_random_curved_scale.c) | **Scenery Ship** \*. State machine of the controller object that owns a group id list. | 30 |
 | 2596 | [`table_positioned_update`](../../../src/levels/shared/gameplay/objects/table_positioned_update.c) | when the object is idle, retargets it at its state's table entry: takes the slot's limit and the entry's position, restarts the timer and switches to state 1 | 13 |
 | 2645 | [`table_positioned_b_update`](../../../src/levels/shared/gameplay/objects/table_positioned_b_update.c) | when the object is idle, retargets it at its state's table entry: takes the entry's position, restarts the timer and switches to state 1 | 6 |
 | 2812 | [`moby_handler_empty`](../../../src/levels/shared/moby/moby_pulse_axis_scale.c) | Does nothing. | 4 |
@@ -136,7 +136,7 @@ The code is in [`src/levels/20_yeedil/`](../../../src/levels/20_yeedil) (99 file
 | [`hero_exit_vehicle_mode.c`](../../../src/levels/20_yeedil/hero_exit_vehicle_mode.c) | Takes the hero out of vehicle or ride mode and puts it back on foot |
 | [`hero_find_aim_target.c`](../../../src/levels/20_yeedil/hero_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
 | [`hero_handle_hazard_contact.c`](../../../src/levels/20_yeedil/hero_handle_hazard_contact.c) | Handles the hero touching a hurting object and, when asked, pushes the hero away and plays the hurt animation |
-| [`hero_load_state_by_mode.c`](../../../src/levels/20_yeedil/hero_load_state_by_mode.c) | Picks the variant of the shared loader the current game state selects |
+| [`hero_load_state_by_mode.c`](../../../src/levels/20_yeedil/hero_load_state_by_game_mode.c) | Picks the variant of the shared loader the current game state selects |
 | [`hero_set_move_state.c`](../../../src/levels/20_yeedil/hero_set_move_state.c) | Changes the player's action, initializes its movement parameters and selects animation |
 | [`hero_update_frame.c`](../../../src/levels/20_yeedil/hero_update_frame.c) | Runs the hero once per frame: checks for damage, updates timers and hands the hero over to the game |
 | [`hero_update_state_machine.c`](../../../src/levels/20_yeedil/hero_update_state_machine.c) | Runs the hero's current state for one frame, switching on the state id at 0x2294: reads the pad, steers, sets speed and velocity, picks animations and spawns effects and hits |

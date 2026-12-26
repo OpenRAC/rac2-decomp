@@ -1,5 +1,6 @@
 /* minirocket_tube_update_pal, the PAL copy of minirocket_tube_update: the same C, where rename EmitLayeredSparks becomes EmitLayeredSparks_pal; rename hero_l00_set_move_state becomes hero_l00_set_move_state_pal; rename anim_start_blended becomes anim_start_blended_pal; rename part_spawn_fragment_fan_and_smoke becomes part_spawn_fragment_fan_and_smoke_pal; rename weapon_spawn_muzzle_effect becomes weapon_spawn_muzzle_effect_pal; rename set_hero_animation becomes set_hero_animation_pal; rename start_equipped_item_animation becomes start_equipped_item_animation_pal; lit 10 becomes 12. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
@@ -157,7 +158,7 @@ void minirocket_tube_update_pal(Moby *moby)
     else
         g_hero.weapon_cooldown = 0x21;
 
-    if (g_game_l00_mode != 2 && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 && moby->seq < 2 &&
+    if (g_game_l00_mode != GAME_MODE_CUTSCENE && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 && moby->seq < 2 &&
         (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 19 && ready) {
         if (moby->next_seq == 0)
             anim_start_blended_pal(moby, 1, 0, 3);

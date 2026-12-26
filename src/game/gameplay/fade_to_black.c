@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/draw.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 
 /* Fade sequence follows rac1-decomp src/game/draw.c (GPL-3.0). */
@@ -15,38 +17,38 @@ void FadeToBlack(int frames)
 {
     int i;
 
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
     g_frame_counter_3_gp = g_frame_counter_3 + 1;
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     i = frames - 1;
     if (i >= 0) {
         do {
             int q;
 
             gfx_append_draw_list_header();
-            gfx_append_draw_list_buffer_tag(1);
+            clear_large_picture(1);
             PutDrawBufferSmall();
-            VU1_addGSregister(0x42, 0x8000000044UL);
+            VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
             q = (i << 7) / (i + 1);
             i--;
-            VU1_addGSregister(1, (unsigned long)(128 - q) << 24);
-            ref_0027D330_00.words[0] = 0x30000014;
+            VU1_addGSregister(GS_REG_RGBAQ, (unsigned long)(128 - q) << 24);
+            ref_0027D330_00.words[0] = DMA_REF(20);
             ref_0027D330_00.words[1] = (int)g_gfx_clear_packet_b;
             ref_0027D330_00.words[2] = 0;
-            ref_0027D330_00.words[3] = 0x50000014;
+            ref_0027D330_00.words[3] = VIF_DIRECT(20);
             ref_0027D330_00.words += 4;
-            gfx_wait_for_dma_status_bits(1);
+            VU1_syncChain(CHAIN_END);
             sceGsSyncV(0);
             g_frame_counter_3_gp = g_frame_counter_3 + 1;
-            SubmitBufferedDmaChain();
-            gfx_swap_packet_buffer();
+            VU1_sendChain();
+            VU1_swapChain();
         } while (i >= 0);
     }
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
     g_frame_counter_3_gp = g_frame_counter_3 + 1;
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     gfx_append_draw_list_header();
-    gfx_append_draw_list_buffer_tag(1);
+    clear_large_picture(1);
 }

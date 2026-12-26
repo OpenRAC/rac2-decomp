@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "structs/hero.h"
 #include "structs/menu.h"
 #include "game/render.h"
@@ -24,8 +25,8 @@ void menu_close_and_save_choices_pal(void)
 
     if (g_menu_system.update_count < 10)
         return;
-    gfx_wait_for_dma_status_bits(1);
-    gfx_reset_packet_buffer();
+    VU1_syncChain(CHAIN_END);
+    VU1_initChain();
     if (g_menu_system.current) {
         for (i = 0; i < 14; i++) {
             char *obj = ((CallbackGroup *)g_menu_system.current)->children[i];
@@ -53,6 +54,6 @@ void menu_close_and_save_choices_pal(void)
     g_menu_system.page_frames = 0;
     g_menu_system.timer = 2;
     g_collision_hit.flags &= 0x7FFFFFFF;
-    SubmitBufferedDmaChain();
-    gfx_wait_for_dma_status_bits(1);
+    VU1_sendChain();
+    VU1_syncChain(CHAIN_END);
 }

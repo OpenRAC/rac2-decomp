@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 
 /* The sky's two piece renderers, called by gfx_process_view_entry: gfx_sky_textured_pieces_draw draws textured pieces,
@@ -49,10 +50,10 @@ void gfx_sky_textured_pieces_draw(Sky *sky)
     if (count == 0)
         return;
     vec_transform_vectors_vu0_alt((char *)sky + 0x10, count, visible);
-    *(int *)(g_dma_packet_cursor + 0) = 0x30000007;
+    *(int *)(g_dma_packet_cursor + 0) = DMA_REF(7);
     *(int *)(g_dma_packet_cursor + 4) = (int)g_gfx_sky_textured_packet;
     *(int *)(g_dma_packet_cursor + 8) = 0;
-    *(int *)(g_dma_packet_cursor + 0xC) = 0x50000007;
+    *(int *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(7);
     g_dma_packet_cursor = g_dma_packet_cursor + 16;
     g_sky_spr_buffer_index = 1 - g_sky_spr_buffer_index;
     if (visible[0] == 1)
@@ -89,10 +90,10 @@ void gfx_sky_gouraud_pieces_draw(Sky *sky)
     if (count == 0)
         return;
     vec_transform_vectors_vu0_alt((char *)sky + 0x10, count, visible);
-    *(int *)(g_dma_packet_cursor + 0) = 0x30000007;
+    *(int *)(g_dma_packet_cursor + 0) = DMA_REF(7);
     *(int *)(g_dma_packet_cursor + 4) = (int)g_gfx_sky_gouraud_packet;
     *(int *)(g_dma_packet_cursor + 8) = 0;
-    *(int *)(g_dma_packet_cursor + 0xC) = 0x50000007;
+    *(int *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(7);
     g_dma_packet_cursor = g_dma_packet_cursor + 16;
     g_sky_spr_buffer_index = 1 - g_sky_spr_buffer_index;
     if (visible[0] == 1)
@@ -117,6 +118,6 @@ void gfx_sky_gouraud_pieces_draw(Sky *sky)
                 gfx_process_render_entry_b(PIECE(sky, i)->face_count, face_list, colour_list, SKY_VERTEX_RECORDS);
         }
     }
-    VU1_addGSregister(0x47, 0x3180B);
-    VU1_addGSregister(0x4E, (long)(g_vram_zbuffer_address >> 13) | 0x1000000 | 0x100000000L);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(128) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_ALWAYS);
+    VU1_addGSregister(GS_REG_ZBUF, (long)(g_vram_zbuffer_address >> 13) | 0x1000000 | 0x100000000L);
 }

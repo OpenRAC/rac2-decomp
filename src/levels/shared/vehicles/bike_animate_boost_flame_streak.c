@@ -33,40 +33,6 @@ typedef struct BikeVars {
     /* 0x1FC */ f32 unk_1FC;
 } BikeVars;
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct RacerDrawVars {
-    /* 0x00 */ u8 pad_00[0x4D8];
-    /* 0x4D8 */ u32 unk_4D8;
-    /* 0x4DC */ u8 pad_4DC[0x288];
-    /* 0x764 */ u32 alpha;
-    /* 0x768 */ u32 unk_768;
-} RacerDrawVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RacerVars {
-    /* 0x00 */ u8 pad_00[0x254];
-    /* 0x254 */ s32 group_254;
-    /* 0x258 */ u8 pad_258[0x4];
-    /* 0x25C */ s32 group_25C;
-    /* 0x260 */ u8 pad_260[0x18];
-    /* 0x278 */ s32 timer_278;
-    /* 0x27C */ f32 boost_speed;
-    /* 0x280 */ u8 pad_280[0xC];
-    /* 0x28C */ f32 view_angle;
-    /* 0x290 */ f32 unk_290[4];
-    /* 0x2A0 */ u8 pad_2A0[0x98];
-    /* 0x338 */ s32 timer_338;
-    /* 0x33C */ s32 unk_33C;
-    /* 0x340 */ u8 pad_340[0x184];
-    /* 0x4C4 */ void *unk_4C4;
-    /* 0x4C8 */ u8 pad_4C8[0x178];
-    /* 0x640 */ s32 unk_640;
-    /* 0x644 */ u8 pad_644[0xC];
-    /* 0x650 */ s32 unk_650;
-    /* 0x654 */ u8 pad_654[0xC0];
-    /* 0x714 */ s32 sound;
-} RacerVars;
-
 extern unsigned char *g_racer_moby_list __attribute__((sda));
 
 extern signed char *g_moby_l04_pool __attribute__((sda));
@@ -490,17 +456,16 @@ extern void racer_emit_exhaust_particles();
 /* Draws the glow around a racer: the pulsing sphere when it has a shield, otherwise the normal flame effect. */
 void racer_draw_glow_effects(Moby *moby)
 {
-    RacerDrawVars *vars = moby->pvars;
+    HoverbikeRacerVars *vars = moby->pvars;
 
     if (vars->unk_4D8 != 0) {
         DrawPulsingGlowSphere(moby, -1);
     } else if (vars->unk_768 != 0) {
-        DrawPulsingGlowSphere(moby, vars->alpha);
+        DrawPulsingGlowSphere(moby, vars->unk_764);
     } else if (moby->command != 6) {
         racer_emit_exhaust_particles(moby);
     }
 }
-
 
 /* The five floats come first and the two ints last: the floats then go to
    f12-f16 and the ints to a1 and a2, and the int argument is set up after
@@ -574,7 +539,6 @@ void racer_emit_exhaust_particles(Moby *moby)
         }
     }
 }
-
 
 /* Releases the callback records this moby still holds: every handle slot that is set
    names a record of the callback table, and the one that belongs to this moby is
@@ -668,7 +632,7 @@ void racer_update_boost(Moby *moby)
     int red, green, blue;
     int period = 50;
     int alpha = 128;
-    RacerVars *vars = moby->pvars;
+    HoverbikeRacerVars *vars = moby->pvars;
     unsigned char *state;
     int *data;
     float wave, active, angle, sine, radius;
@@ -683,26 +647,26 @@ void racer_update_boost(Moby *moby)
     green = FloatToInt(wave * 64.0f) + 208;
     blue = FloatToInt(wave * 24.0f) + 60;
     if (green > 255) green = 255;
-    if (vars->timer_278) {
+    if (vars->start_delay) {
         ApproachValue(&vars->boost_speed, 0.16666669f, 0.00555555569008f);
-        ApproachValue(&vars->view_angle, 97.0f, 0.5666667f);
-        if (vars->timer_278) fast_dec_word_timer(&vars->timer_278);
+        ApproachValue(&vars->unk_28C, 97.0f, 0.5666667f);
+        if (vars->start_delay) fast_dec_word_timer(&vars->start_delay);
         moby_trail_update((unsigned char *)vars + 0x4e0, 1);
         state = (unsigned char *)vars + 0x4e0;
     } else {
-        if ((moby->state == 3 || (g_pad_pressed_flags & 10)) && vars->timer_338 < 30 && vars->unk_33C > 0) {
-            vars->timer_338 = 240;
+        if ((moby->state == 3 || (g_pad_pressed_flags & 10)) && vars->unk_338 < 30 && vars->unk_33C > 0) {
+            vars->unk_338 = 240;
             --vars->unk_33C;
             if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0x474);
-            if (!snd_is_voice_playing_for_owner(moby, vars->sound)) {
-                if (moby->state != 3) vars->sound = PlayMobySound(15, 4, moby);
+            if (!snd_is_voice_playing_for_owner(moby, vars->crash_effect)) {
+                if (moby->state != 3) vars->crash_effect = PlayMobySound(15, 4, moby);
                 else {
-                    vars->sound = PlayMobySound(24, 5, moby);
-                    snd_set_slot_field(vars->sound, 0x400);
+                    vars->crash_effect = PlayMobySound(24, 5, moby);
+                    snd_set_slot_field(vars->crash_effect, 0x400);
                 }
             }
-            if (vars->unk_4C4) {
-                Moby *child = vars->unk_4C4;
+            if (vars->bomb) {
+                Moby *child = vars->bomb;
                 unsigned char *childState = child->pvars;
                 if (vars->boost_speed <= 0.016666668f) *(int *)(childState + 0x1c0) = 0;
             }
@@ -716,7 +680,7 @@ void racer_update_boost(Moby *moby)
             }
         }
         state = (unsigned char *)vars + 0x4e0;
-        if (fast_dec_word_timer(&vars->timer_338)) {
+        if (fast_dec_word_timer(&vars->unk_338)) {
             active = 0.0f;
             moby_trail_end(state);
             vars->unk_640 = 0;
@@ -726,11 +690,11 @@ void racer_update_boost(Moby *moby)
         }
         ApproachValue(&vars->boost_speed, active * 0.10000001f, 0.00138888892252f);
         if (vars->boost_speed < 0.0f) vars->boost_speed = 0.0f;
-        if (active > 0.5f) ApproachValue(&vars->view_angle, 97.0f, 0.5666667f);
-        else ApproachValue(&vars->view_angle, 80.0f, 0.14166668f);
+        if (active > 0.5f) ApproachValue(&vars->unk_28C, 97.0f, 0.5666667f);
+        else ApproachValue(&vars->unk_28C, 80.0f, 0.14166668f);
     }
     if (moby->state != 3) {
-        float viewAngle = vars->view_angle;
+        float viewAngle = vars->unk_28C;
         viewAngle *= 0.008726647f;
         sine = FastSin(viewAngle);
         sine /= FastCos(viewAngle);
@@ -746,15 +710,15 @@ void racer_update_boost(Moby *moby)
                 if (*data == 0 && vars->unk_33C < 3 && vector_length_sq(delta) < 1.0f) {
                     ++vars->unk_33C;
                     if (moby->state != 3) snd_play_from_class_bank(0, 0, moby, 0xa99);
-                    part_l04_spawn_burst((VecQuad *)pickup_moby->position, (VecQuad *)vars->unk_290, 8, 0);
+                    part_l04_spawn_burst((VecQuad *)pickup_moby->position, (VecQuad *)vars->velocity, 8, 0);
                     *data = 300;
                 }
             }
             GetNextMobyInGroup(&pickup_moby, pickup_moby, 0, 0);
         } while (pickup_moby);
     }
-    if (vars->group_254 != -1) {
-        GetFirstMobyInGroup(&boost_moby, vars->group_254, 0, 0);
+    if (vars->effects[6] != -1) {
+        GetFirstMobyInGroup(&boost_moby, vars->effects[6], 0, 0);
         if (boost_moby) {
             /* One four-term OR would be rebalanced by fold, so the terms join in steps. */
             unsigned int high = (alpha << 24) | (blue << 16);
@@ -774,19 +738,19 @@ void racer_update_boost(Moby *moby)
                 transform_vector(delta, delta, rotation);
                 if (!(math_fabs(delta[0]) < 2.8f) || !(math_fabs(delta[1]) < radius) || !(math_fabs(delta[2]) < 1.5f)) goto next;
                 data = boost_moby->pvars;
-                vars->timer_278 += *data;
-                if (!snd_is_voice_playing_for_owner(moby, vars->sound)) {
-                    if (moby->state != 3) vars->sound = PlayMobySound(15, 4, moby);
+                vars->start_delay += *data;
+                if (!snd_is_voice_playing_for_owner(moby, vars->crash_effect)) {
+                    if (moby->state != 3) vars->crash_effect = PlayMobySound(15, 4, moby);
                     else {
-                        vars->sound = PlayMobySound(24, 5, moby);
-                        snd_set_slot_field(vars->sound, 0x400);
+                        vars->crash_effect = PlayMobySound(24, 5, moby);
+                        snd_set_slot_field(vars->crash_effect, 0x400);
                     }
                 }
                 if (moby->state != 3) PlayMobySound(12, 0, moby);
                 vars->unk_650 = *data;
                 boost_moby->command = 60;
-                if (vars->unk_4C4) {
-                    Moby *child = vars->unk_4C4;
+                if (vars->bomb) {
+                    Moby *child = vars->bomb;
                     unsigned char *childState = child->pvars;
                     if (vars->boost_speed <= 0.016666668f) *(int *)(childState + 0x1c0) = 0;
                 }

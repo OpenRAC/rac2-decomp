@@ -2,7 +2,7 @@
 #define GLOBALS_HERO_MOBY_DEFAULT_H
 #include "common.h"
 
-/* One entry of g_hero_moby_default, g_load_slots: default base for equipment (was gHeroMoby_00152C00). */
+/* One entry of g_hero_moby_default, g_load_slots: default base for equipment. */
 typedef struct HeroMobyDefault {
     /* 0x000 */ struct Moby *object;
     /* 0x004 */ u8 pad_004[0x4];

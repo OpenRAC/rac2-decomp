@@ -17,7 +17,7 @@ void moby_apply_fade_color_to_linked(Moby *moby)
 {
     SparkBurst2Vars *vars = moby->pvars;
     char *linked;
-    char *linked2;
+    Moby *linked2;
     char *linked3;
     char *linked4;
     float scale;
@@ -27,7 +27,7 @@ void moby_apply_fade_color_to_linked(Moby *moby)
     *(u16 *)(linked + 0x34) &= 0xFFFE;
     *(u8 *)(((char *)vars->linked) + 0x31) = 1;
     linked2 = vars->linked;
-    *(s32 *)(linked2 + 0x98) = *(s32 *)(*(s32 *)(linked2 + 0x24) + 0x10);
+    *(s32 *)((char *)linked2 + 0x98) = linked2->pclass->collision;
     linked3 = vars->linked;
     euler_rotation_basis(linked3 + 0xC0, linked3 + 0xF0);
     linked4 = vars->linked;

@@ -1,11 +1,14 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "vector_math.h"
-#include "globals/waypoint_entry.h"
+#include "structs/cuboid.h"
+
+extern CheckpointState g_level_l18_checkpoint;
 /* triggered_l18_mover_update_pal, the PAL copy of triggered_l18_mover_update: the same C, where rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename hero_detach_from_object becomes hero_detach_from_object_pal; expr 0.083333336f becomes 0.10000001f; wrap F(state,0x84) (({e}) * 5.0f + 2.0f) * 0.16666667f; wrap ((F(state,0x84)) * 5.0f + 2.0f) * 0.16666667f (({e}) * . */
 #include "pvars/damosel_triggered_mover.h"
 #include "structs/moby.h"
@@ -17,9 +20,8 @@
 typedef union { int i; float f; } Word;
 extern int g_current_map_index;
 extern u8 g_moby_group_flags[];
-typedef struct { u8 prefix[0x464]; u8 flags[0]; } FlagTable;
-extern FlagTable g_trigger_l18_flags;
-extern WaypointEntry *g_waypoint_table MACRO_ADDR;
+
+extern Cuboid *g_waypoint_table MACRO_ADDR;
 extern u8 *g_moby_l18_table;
 extern int g_hero_l18_attached_flag NOT_SDA;
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);
@@ -47,7 +49,7 @@ void triggered_l18_mover_update_pal(Moby *obj)
         state->ride.flags|=1;
         *(VecQuad *)state->start_position = *(VecQuad *)obj->position;
         *(VecQuad *)state->start_rotation = *(VecQuad *)obj->rot;
-        if (g_trigger_l18_flags.flags[state->linked_moby] ||
+        if (g_level_l18_checkpoint.mobys.gone[state->linked_moby] ||
             (B((u8 *)obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B((u8 *)obj,0xB0)+g_current_map_index*16]&128)) ||
             (state->region!=-1 && coll_point_inside_region(g_hero.motion.pos,state->region))) {
             qcopy_nc(obj->position,g_waypoint_table[state->target_cuboid].position);

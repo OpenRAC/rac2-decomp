@@ -464,7 +464,7 @@ void smasher_robot_init(Moby *object, int mode, int active) {
         if (*slot != 0) {
             *(u16 *)(*slot + 0x34) &= 0xFFFE;
             *(u8 *)(*slot + 0x31) = 1;
-            *(int *)(*slot + 0x98) = *(int *)(*(char **)(*slot + 0x24) + 0x10);
+            *(int *)(*slot + 0x98) = ((Moby *)*slot)->pclass->collision;
         }
     }
     state->mode = mode;

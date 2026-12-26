@@ -1,3 +1,4 @@
+#include "names.h"
 /*
  * Three particle updates of level 0, the nearest point on a path, and the small functions that the pages of the pause
  * menu call. The functions stay together because they are one compiled object.
@@ -1016,15 +1017,15 @@ int stub_l00_return_one(void)
     return 1;
 }
 
-extern char g_level_work_area[];
-extern char g_controller_level_state[];
+extern char g_level_l00_state[];
+extern char g_level_l00_checkpoint[];
 extern char g_work_area_clear_buffer[] __attribute__((sda));
 
 /* Clears three work areas. */
 void mem_clear_work_areas(void)
 {
-    FastMemSet(g_level_work_area, 0, 0xC70);
-    FastMemSet(g_controller_level_state, 0, 0xC70);
+    FastMemSet(g_level_l00_state, 0, 0xC70);
+    FastMemSet(g_level_l00_checkpoint, 0, 0xC70);
     FastMemSet(g_work_area_clear_buffer, 0, 0x40);
 }
 

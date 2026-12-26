@@ -51,11 +51,6 @@ typedef struct {
 } Worker;
 
 typedef struct {
-    unsigned char pad00[104];
-    Worker *child;
-} Owner;
-
-typedef struct {
     float x;
     float y;
     float z;
@@ -556,9 +551,9 @@ void moby_follow_attached_motion(Moby *object)
 }
 
 /* Advances a growing effect each frame and marks it finished when it reaches full size. */
-void part_advance_grow_effect(Owner *self)
+void part_advance_grow_effect(Moby *self)
 {
-    Worker *child = self->child;
+    Worker *child = self->pvars;
 
     F9e2cd219_FUN_002ACF68((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
             F9e2cd219_FUN_002A7798(child->field54));
@@ -605,7 +600,7 @@ void projectile_move_owner_entries(void *owner)
 /* Fills an effect packet with default corner positions, colours and drawing settings. */
 void gfx_init_effect_packet(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -627,7 +622,7 @@ void gfx_init_effect_packet(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -2.0f;
     packet->corners[3][1] = 2.0f;
     packet->corners[3][3] = 1.0f;
@@ -642,13 +637,6 @@ void projectile_draw_effects(Moby *owner)
     projectile_move_owner_entries(owner);
 }
 
-typedef struct { float x, y, z, w; } EffectVector __attribute__((aligned(16)));
-typedef struct {
-    EffectVector position[4];
-    u32 color[4];
-    float uv[4][2];
-    unsigned long primitive, texture, mode, registers;
-} EffectPacket;
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
 
@@ -657,19 +645,19 @@ extern CameraSystem g_facing_glow_camera;
 /* Draw three shrinking, independently colored layers facing the camera. */
 void gfx_draw_facing_glow(void *owner, float *position)
 {
-    EffectPacket packet;
-    EffectVector matrix[4];
+    WorldQuad packet;
+    Vec4A matrix[4];
     float rotation[4], offset[4];
     u32 color;
     float distance, scale;
     gfx_init_effect_packet((char *)&packet);
-    packet.texture = GetEffectTextureDescriptor(44);
-    packet.mode = 0x0000ff9000000260UL;
-    packet.registers = 0x0000008000000048UL;
-    packet.primitive = 0;
+    packet.tex0 = GetEffectTextureDescriptor(44);
+    packet.tex1 = 0x0000ff9000000260UL;
+    packet.alpha = 0x0000008000000048UL;
+    packet.clamp = GS_CLAMP_REPEAT;
     color = ((u32)math_random_int_range(48,64) << 24) + 0x8183f;
     rotation[3] = 0;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     rotation[2] = fast_arc_tan(g_facing_glow_camera.pos[0]-position[0], g_facing_glow_camera.pos[1]-position[1]);
     distance = vec_distance_xy(position, &g_facing_glow_camera.pos);
     rotation[1] = -fast_arc_tan(distance, g_facing_glow_camera.pos[2]-position[2]);
@@ -682,24 +670,24 @@ void gfx_draw_facing_glow(void *owner, float *position)
     matrix[3].z = position[2] + offset[2];
     matrix[3].w = 1.0f;
     scale = math_random_float_range(0.3f,0.4f);
-    FastVecScale(packet.position,packet.position,scale);
-    FastVecScale(&packet.position[1],&packet.position[1],scale);
-    FastVecScale(&packet.position[2],&packet.position[2],scale);
-    FastVecScale(&packet.position[3],&packet.position[3],scale);
+    FastVecScale(packet.corners,packet.corners,scale);
+    FastVecScale(packet.corners[1],packet.corners[1],scale);
+    FastVecScale(packet.corners[2],packet.corners[2],scale);
+    FastVecScale(packet.corners[3],packet.corners[3],scale);
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(packet.position,packet.position,0.5f);
-    FastVecScale(&packet.position[1],&packet.position[1],0.5f);
-    FastVecScale(&packet.position[2],&packet.position[2],0.5f);
-    FastVecScale(&packet.position[3],&packet.position[3],0.5f);
+    FastVecScale(packet.corners,packet.corners,0.5f);
+    FastVecScale(packet.corners[1],packet.corners[1],0.5f);
+    FastVecScale(packet.corners[2],packet.corners[2],0.5f);
+    FastVecScale(packet.corners[3],packet.corners[3],0.5f);
     color = ((u32)math_random_int_range(64,127) << 24) + 0x103080;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(packet.position,packet.position,0.5f);
-    FastVecScale(&packet.position[1],&packet.position[1],0.5f);
-    FastVecScale(&packet.position[2],&packet.position[2],0.5f);
-    FastVecScale(&packet.position[3],&packet.position[3],0.5f);
+    FastVecScale(packet.corners,packet.corners,0.5f);
+    FastVecScale(packet.corners[1],packet.corners[1],0.5f);
+    FastVecScale(packet.corners[2],packet.corners[2],0.5f);
+    FastVecScale(packet.corners[3],packet.corners[3],0.5f);
     color = ((u32)math_random_int_range(64,127) << 24) + 0x7f7f7f;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     draw_world_quad(&packet,matrix,0);
 }
 
@@ -710,19 +698,19 @@ extern void ref_00306040_01(void *packet);
 /* Draw three shrinking, independently colored layers facing the camera. */
 void gfx_draw_facing_glow_small(void *owner, float *position)
 {
-    EffectPacket packet;
-    EffectVector matrix[4];
+    WorldQuad packet;
+    Vec4A matrix[4];
     float rotation[4], offset[4];
     u32 color;
     float distance, scale;
     ref_00306040_01(&packet);
-    packet.texture = GetEffectTextureDescriptor(11);
-    packet.mode = 0x0000ff9000000260UL;
-    packet.registers = 0x0000008000000048UL;
-    packet.primitive = 0;
+    packet.tex0 = GetEffectTextureDescriptor(11);
+    packet.tex1 = 0x0000ff9000000260UL;
+    packet.alpha = 0x0000008000000048UL;
+    packet.clamp = GS_CLAMP_REPEAT;
     color = ((u32)math_random_int_range(48,64) << 24) + 0x80;
     rotation[3] = 0;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     rotation[2] = fast_arc_tan(g_small_glow_camera.pos[0]-position[0], g_small_glow_camera.pos[1]-position[1]);
     distance = vec_distance_xy(position, &g_small_glow_camera.pos);
     rotation[1] = -fast_arc_tan(distance, g_small_glow_camera.pos[2]-position[2]);
@@ -735,24 +723,24 @@ void gfx_draw_facing_glow_small(void *owner, float *position)
     matrix[3].z = position[2];
     matrix[3].w = 1.0f;
     scale = math_random_float_range(0.03f,0.0625f);
-    FastVecScale(packet.position,packet.position,scale);
-    FastVecScale(&packet.position[1],&packet.position[1],scale);
-    FastVecScale(&packet.position[2],&packet.position[2],scale);
-    FastVecScale(&packet.position[3],&packet.position[3],scale);
+    FastVecScale(packet.corners,packet.corners,scale);
+    FastVecScale(packet.corners[1],packet.corners[1],scale);
+    FastVecScale(packet.corners[2],packet.corners[2],scale);
+    FastVecScale(packet.corners[3],packet.corners[3],scale);
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(packet.position,packet.position,0.5f);
-    FastVecScale(&packet.position[1],&packet.position[1],0.5f);
-    FastVecScale(&packet.position[2],&packet.position[2],0.5f);
-    FastVecScale(&packet.position[3],&packet.position[3],0.5f);
+    FastVecScale(packet.corners,packet.corners,0.5f);
+    FastVecScale(packet.corners[1],packet.corners[1],0.5f);
+    FastVecScale(packet.corners[2],packet.corners[2],0.5f);
+    FastVecScale(packet.corners[3],packet.corners[3],0.5f);
     color = ((u32)math_random_int_range(64,127) << 24) + 0x1f1f1f;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(packet.position,packet.position,0.5f);
-    FastVecScale(&packet.position[1],&packet.position[1],0.5f);
-    FastVecScale(&packet.position[2],&packet.position[2],0.5f);
-    FastVecScale(&packet.position[3],&packet.position[3],0.5f);
+    FastVecScale(packet.corners,packet.corners,0.5f);
+    FastVecScale(packet.corners[1],packet.corners[1],0.5f);
+    FastVecScale(packet.corners[2],packet.corners[2],0.5f);
+    FastVecScale(packet.corners[3],packet.corners[3],0.5f);
     color = ((u32)math_random_int_range(64,127) << 24) + 0x7f7f7f;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     draw_world_quad(&packet,matrix,0);
 }
 
@@ -805,9 +793,9 @@ void moby_follow_attached_motion_2(Moby *object)
 }
 
 /* Advances a growing effect each frame and marks it finished when it reaches full size. */
-void part_advance_grow_effect_2(Owner *self)
+void part_advance_grow_effect_2(Moby *self)
 {
-    Worker *child = self->child;
+    Worker *child = self->pvars;
 
     F9e2cd219_FUN_002ACF68((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
             F9e2cd219_FUN_002A7798(child->field54));
@@ -837,7 +825,7 @@ void projectile_draw_effects_2(Moby *owner) { void *vars = owner->pvars; if (fas
 /* Fills an effect packet with default corner positions, colours and drawing settings. */
 void gfx_init_effect_packet_2(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -859,7 +847,7 @@ void gfx_init_effect_packet_2(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -2.0f;
     packet->corners[3][1] = 2.0f;
     packet->corners[3][3] = 1.0f;
@@ -870,19 +858,19 @@ extern CameraSystem g_facing_glow_2_camera;
 /* Draw three shrinking, independently colored layers facing the camera. */
 void gfx_draw_facing_glow_2(void *owner, float *position)
 {
-    EffectPacket packet;
-    EffectVector matrix[4];
+    WorldQuad packet;
+    Vec4A matrix[4];
     float rotation[4], offset[4];
     u32 color;
     float distance, scale;
     gfx_init_effect_packet_2((char *)&packet);
-    packet.texture = GetEffectTextureDescriptor(44);
-    packet.mode = 0x0000ff9000000260UL;
-    packet.registers = 0x0000008000000048UL;
-    packet.primitive = 0;
+    packet.tex0 = GetEffectTextureDescriptor(44);
+    packet.tex1 = 0x0000ff9000000260UL;
+    packet.alpha = 0x0000008000000048UL;
+    packet.clamp = GS_CLAMP_REPEAT;
     color = ((u32)math_random_int_range(48,64) << 24) + 0x8183f;
     rotation[3] = 0;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     rotation[2] = fast_arc_tan(g_facing_glow_2_camera.pos[0]-position[0], g_facing_glow_2_camera.pos[1]-position[1]);
     distance = vec_distance_xy(position, &g_facing_glow_2_camera.pos);
     rotation[1] = -fast_arc_tan(distance, g_facing_glow_2_camera.pos[2]-position[2]);
@@ -895,23 +883,23 @@ void gfx_draw_facing_glow_2(void *owner, float *position)
     matrix[3].z = position[2] + offset[2];
     matrix[3].w = 1.0f;
     scale = math_random_float_range(0.3f,0.4f);
-    FastVecScale(packet.position,packet.position,scale);
-    FastVecScale(&packet.position[1],&packet.position[1],scale);
-    FastVecScale(&packet.position[2],&packet.position[2],scale);
-    FastVecScale(&packet.position[3],&packet.position[3],scale);
+    FastVecScale(packet.corners,packet.corners,scale);
+    FastVecScale(packet.corners[1],packet.corners[1],scale);
+    FastVecScale(packet.corners[2],packet.corners[2],scale);
+    FastVecScale(packet.corners[3],packet.corners[3],scale);
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(packet.position,packet.position,0.5f);
-    FastVecScale(&packet.position[1],&packet.position[1],0.5f);
-    FastVecScale(&packet.position[2],&packet.position[2],0.5f);
-    FastVecScale(&packet.position[3],&packet.position[3],0.5f);
+    FastVecScale(packet.corners,packet.corners,0.5f);
+    FastVecScale(packet.corners[1],packet.corners[1],0.5f);
+    FastVecScale(packet.corners[2],packet.corners[2],0.5f);
+    FastVecScale(packet.corners[3],packet.corners[3],0.5f);
     color = ((u32)math_random_int_range(64,127) << 24) + 0x103080;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     draw_world_quad(&packet,matrix,0);
-    FastVecScale(packet.position,packet.position,0.5f);
-    FastVecScale(&packet.position[1],&packet.position[1],0.5f);
-    FastVecScale(&packet.position[2],&packet.position[2],0.5f);
-    FastVecScale(&packet.position[3],&packet.position[3],0.5f);
+    FastVecScale(packet.corners,packet.corners,0.5f);
+    FastVecScale(packet.corners[1],packet.corners[1],0.5f);
+    FastVecScale(packet.corners[2],packet.corners[2],0.5f);
+    FastVecScale(packet.corners[3],packet.corners[3],0.5f);
     color = ((u32)math_random_int_range(64,127) << 24) + 0x7f7f7f;
-    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
+    packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     draw_world_quad(&packet,matrix,0);
 }

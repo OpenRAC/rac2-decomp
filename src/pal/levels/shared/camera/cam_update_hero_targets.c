@@ -7,80 +7,7 @@
 #include "game/math.h"
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
-/* Player (Ratchet) state block in the level's data, reached through g_hero_l03. */
-typedef struct {
-    HopVector field_0;
-    unsigned char pad_10[0x10];
-    HopVector field_20;
-    unsigned char pad_30[0x68];
-    float rot_z;
-    unsigned char pad_9C[0x54];
-    float vel_x;
-    float vel_y;
-    unsigned char pad_F8[0x68];
-    HopVector field_160;
-    unsigned char pad_170[0x4];
-    float field_174;
-    unsigned char pad_178[0x18];
-    HopVector field_190;
-    float facing_angle;
-    float field_1A4;
-    float field_1A8;
-    unsigned char pad_1AC[0x4];
-    float field_1B0;
-    float field_1B4;
-    int state_time;
-    unsigned char pad_1BC[0x18c];
-    short field_348;
-    short field_34A;
-    unsigned char pad_34C[0x108];
-    float field_454;
-    unsigned char pad_458[0x18];
-    HopVector field_470;
-    HopVector field_480;
-    unsigned char pad_490[0x4];
-    float field_494;
-    unsigned char pad_498[0x6];
-    unsigned char field_49E;
-    unsigned char pad_49F[0xf];
-    short field_4AE;
-    unsigned char pad_4B0[0xc];
-    float field_4BC;
-    float field_4C0;
-    float field_4C4;
-    unsigned char pad_4C8[0xc];
-    int field_4D4;
-    float field_4D8;
-    float field_4DC;
-    unsigned char pad_4E0[0x10];
-    HopVector field_4F0;
-    unsigned char pad_500[0x20];
-    float field_520;
-    short field_524;
-    unsigned char pad_526[0x7];
-    unsigned char field_52D;
-    unsigned char pad_52E[0x532];
-    HopVector field_A60;
-    unsigned char pad_A70[0x14];
-    float field_A84;
-    unsigned char pad_A88[0x1b0];
-    float anim_time;
-    unsigned char pad_C3C[0x804];
-    HopVector field_1440;
-    unsigned char pad_1450[0x4];
-    short field_1454;
-    unsigned char pad_1456[0x2];
-    float field_1458;
-    unsigned char pad_145C[0xe38];
-    int state;
-    unsigned char pad_2298[0x4];
-    int field_229C;
-    unsigned char pad_22A0[0x23];
-    unsigned char field_22C3;
-    unsigned char pad_22C4[0x1f4];
-    float field_24B8;
-} HopPlayer;
-#define HOP_PLAYER (*(HopPlayer *)g_hero_l03)
+#define HOP_PLAYER (*(Hero *)g_hero_l03)
 typedef struct {
     unsigned char pad_0[0x158];
     float angle;
@@ -104,7 +31,6 @@ extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, vo
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-
 extern unsigned char g_hero_l03[];
 
 extern int r1_D_L02_0015F04C MACRO_ADDR;
@@ -112,7 +38,6 @@ extern int r1_D_L02_0015F04C MACRO_ADDR;
 extern VecQuad g_default_quad;
 
 /* hero_place_held_object_in_front is in its dedicated zero-vector profile unit. */
-
 
 /* Picks target values for the hero's camera settings from the hero's state, then eases the current values toward them. (PAL: 50 Hz easing rates) */
 void cam_update_hero_targets_pal(void) {
@@ -166,7 +91,6 @@ extern float (*g_path_l03_entry_table[])[4];
 /* Effect state hung off an object: four vertex-table indices, a vertex count and an offset. */
 /* Adjusts each vertex of the object's groups relative to a computed centre, then offsets it by the state vector. */
 float bot_compute_speed_from_turn(unsigned char *);
-
 
 /* The level's own copy of the object's tilt routine (moby_aim_body_toward_point), at another address
    in every level that has it. */

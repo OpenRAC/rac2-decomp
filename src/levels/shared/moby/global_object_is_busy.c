@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/placement_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -76,28 +77,28 @@ extern int pickup_start_fly_if_idle(char *a, char *b);
    otherwise acting on the entries whose handle reports type 0x13 */
 void nearby_typed_objects_notify(Moby *arg)
 {
-    char *o;
+    Moby *o;
 
     if ((D_L00_001B19C8_1[0] & 1) == 0)
         return;
 
-    for (o = D_L00_001B1EA8_1[0]; o != 0; o = *(char **)(o + 0x28)) {
-        unsigned char state = *(unsigned char *)(o + 0x20);
+    for (o = D_L00_001B1EA8_1[0]; o != 0; o = o->next) {
+        unsigned char state = o->state;
 
         if (state == 0xFE)
             return;
         if (state == 0xFD)
             return;
-        if (o == 0 || *(int *)(o + 0x24) == 0 || *(short *)(*(int *)(o + 0x24) + 70) != 0x13)
+        if (o == 0 || (int)o->pclass == 0 || *(short *)((int)o->pclass + 70) != 0x13)
             continue;
-        if (fast_vec_dist(o + 16, arg->position) < g_nearby_object_notify_range)
+        if (fast_vec_dist(o->position, arg->position) < g_nearby_object_notify_range)
             pickup_start_fly_if_idle(o, arg);
     }
 }
 
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode;
-extern int g_input_lock_state;
+extern int g_requested_l00_game_mode;
 extern int g_hero_action_blocked_flag;
 extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, float c, float d, float e, float f, int b);
 extern void moby_get_facing_direction(void *a, void *b);
@@ -129,7 +130,7 @@ void placement_object_update(Moby *obj)
     }
     ctx->has_hit = coll_trace_projectile_to_impact(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0030555557f);
     blocked = weapon_get_group(surface);
-    if (g_game_l00_mode != 0 || g_input_lock_state != -2)
+    if (g_game_l00_mode != GAME_MODE_PLAY || g_requested_l00_game_mode != -2)
         ctx->is_shown = 1;
     if (g_hero_action_blocked_flag != 0 && ctx->hero_distance < 462.43f)
         ctx->is_shown = 1;

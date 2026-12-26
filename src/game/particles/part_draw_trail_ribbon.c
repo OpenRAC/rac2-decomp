@@ -1,5 +1,6 @@
 /* KEPT: built with -G8 for the $gp loads, and with -g for the two nops before the divide. */
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -17,9 +18,6 @@ typedef struct {
     u64 alpha;
 } RibbonQuad;
 
-typedef struct {
-    float u, v;
-} TexCoord;
 
 extern int g_trail_texture_id __attribute__((sda));
 extern int g_trail_flags_a __attribute__((sda));
@@ -53,7 +51,7 @@ void part_draw_trail_ribbon(Vec4 *points, int point_count, Vec4 *positions, Vec4
     for (i = 0; i < (point_count >> 1); i++) {
         quads[i].tex0 = GetEffectTextureDescriptor(g_trail_texture_id);
         quads[i].tex1 = 0xFF9000000260UL; /* bilinear filtering */
-        quads[i].clamp = 5; /* the texture does not repeat */
+        quads[i].clamp = GS_CLAMP_EDGE; /* the texture does not repeat */
         quads[i].alpha = ((long)g_trail_flags_a << 2) | ((long)g_trail_flags_b << 6) | 0x8000000000UL;
         quads[i].colors[0] = color;
         quads[i].colors[1] = color;

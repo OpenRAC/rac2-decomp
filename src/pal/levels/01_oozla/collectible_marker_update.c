@@ -1,11 +1,13 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "vector_math.h"
-#include "globals/level_save_state_backup.h"
 #include "globals/moby_entry.h"
+
+extern CheckpointState g_level_l01_checkpoint;
 
 #include "pvars/collectible_marker.h"
 #include "structs/moby.h"
@@ -19,7 +21,6 @@ extern s32 coll_process_hit(f32 radius, void *pos, s32 flag, void *obj, s32 arg)
 extern u32 g_contact_moby_list[];
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern LevelSaveStateBackup g_level_save_state_backup;
 extern u8 *g_camera_path_configs __attribute__((sda));
 extern s32 cam_is_hero_in_trigger(void *);
 
@@ -53,7 +54,7 @@ void collectible_marker_update_pal(Moby *moby) {
         if (moby->mission != MISSION_NONE) {
             s32 nibble;
             moby_id = (u16)moby->uid;
-            if (g_level_save_state_backup.locked[(s16)moby_id] != 0) goto activate;
+            if (g_level_l01_checkpoint.mobys.gone[(s16)moby_id] != 0) goto activate;
             nibble = g_moby_nibble_table[((s16)moby_id >> 1) + (g_current_map_index[0] << 10)];
             if ((moby_id & 1) ? ((nibble >> 4) & 7) : (nibble & 7)) {
 activate:

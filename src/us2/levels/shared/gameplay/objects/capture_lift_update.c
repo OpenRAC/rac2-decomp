@@ -4,13 +4,13 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "vector_math.h"
-#include "globals/cell_flags.h"
+#include "structs/checkpoint.h"
 
 /* capture_lift_update_us2, the USA v2.00 copy of capture_lift_update: the same C, with the released child's
    save records cleared. */
 
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;
-extern CellFlags g_level_active_flags, g_cell_flags;
+extern CheckpointState g_level_l02_state, g_level_l02_checkpoint;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 
@@ -21,8 +21,8 @@ void capture_lift_update_us2(Moby *moby)
     if (capture->child && moby_is_state_six(capture->child)) {
         int map_offset=g_current_map_index<<10;
         unsigned short save_index;
-        g_level_active_flags.spent[*(short *)(capture->child+0xB2)]=0;
-        g_cell_flags.spent[*(short *)(capture->child+0xB2)]=0;
+        g_level_l02_state.mobys.gone[*(short *)(capture->child+0xB2)]=0;
+        g_level_l02_checkpoint.mobys.gone[*(short *)(capture->child+0xB2)]=0;
         save_index=*(unsigned short *)(capture->child+0xB2);
         {
             u8 *entry=&g_moby_nibble_table[((short)save_index>>1)+map_offset];

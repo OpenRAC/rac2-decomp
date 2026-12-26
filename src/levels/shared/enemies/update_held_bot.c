@@ -91,9 +91,6 @@ typedef struct {
 
 /* The record handed to the collision test (its fifth argument). */
 
-/* 0xE0-byte weapon record: +4 upgraded flag, +0x70 a rate. */
-typedef struct { char pad00[4]; unsigned char upgraded; char pad05[0x6B]; float rate; char pad74[0x6C]; } WeaponAE900 __attribute__((aligned(16)));
-
 /* Sound state has a 0x70-byte header followed by 52 0x70-byte voices. */
 typedef struct {
     unsigned int handle;

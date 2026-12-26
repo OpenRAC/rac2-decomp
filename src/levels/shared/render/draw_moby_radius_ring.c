@@ -5,8 +5,8 @@
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
+#include "structs/world_quad.h"
 
-typedef struct { Vec4f vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } RingPacket __attribute__((aligned(16)));
 extern int g_ring_tex_flags_table[4] __attribute__((sda));
 extern int g_ring_texture __attribute__((sda));
 extern unsigned int g_ring_l13_vertex_color __attribute__((sda));
@@ -18,7 +18,7 @@ extern float g_ring_vertex_z __attribute__((sda));
 void DrawMobyRadiusRing(void *opaque) {
     Moby *object = opaque;
     int uvIndex;
-    RingPacket packet;
+    WorldQuad packet;
     float matrix[16] __attribute__((aligned(16)));
     char *private = object->pvars;
     float thickness;
@@ -31,20 +31,20 @@ void DrawMobyRadiusRing(void *opaque) {
     Vec4f *vertex;
     copy_matrix_rotation(matrix, object->rot_rows);
     qcopy(matrix + 12, object->position);
-    packet.state[1] = GetEffectTextureDescriptor(g_ring_texture);
+    packet.tex0 = GetEffectTextureDescriptor(g_ring_texture);
     {
         long long state = g_ring_tex_flags_table[0];
         state |= (long long)g_ring_tex_flags_table[1] << 2;
         state |= (long long)g_ring_tex_flags_table[2] << 4;
         state |= (long long)g_ring_tex_flags_table[3] << 6;
-        packet.state[3] = state | 0x8000000000ULL;
+        packet.alpha = state | 0x8000000000ULL;
     }
-    packet.state[2] = 0xFF9000000260ULL;
-    packet.state[0] = 0;
+    packet.tex1 = 0xFF9000000260ULL;
+    packet.clamp = GS_CLAMP_REPEAT;
     for (uvIndex = 0; uvIndex < 4; uvIndex++) {
         packet.uv[uvIndex][0] = g_ring_uv_table[uvIndex][0];
         packet.uv[uvIndex][1] = g_ring_l13_uv_v_table[uvIndex * 2];
-        packet.color[uvIndex] = g_ring_l13_vertex_color;
+        packet.colors[uvIndex] = g_ring_l13_vertex_color;
     }
     thickness = 0.1f;
     {
@@ -65,7 +65,7 @@ void DrawMobyRadiusRing(void *opaque) {
     for (i = 0; i < 32; i = next) {
         j = 0;
         next = i + 1;
-        vertex = packet.vertex;
+        vertex = packet.corners;
         for (; j < 4; j++, vertex++) {
             angle = (float)(i + j / 2) * 0.19637252f - 3.14159f;
             vertex->x = FastCos(angle) * *(float *)(private + 0x34);

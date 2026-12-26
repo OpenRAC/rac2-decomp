@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -7,7 +8,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/sandfly.h"
-typedef struct { float unk_0, unk_4, unk_8, unk_C; } Quad;
+
 /* The EE ABI assigns integer and FP argument registers independently. */
 extern float MobySpringTurn(void *, float, float, float, float, void *);
 
@@ -51,7 +52,7 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     height=state->height;
     if ((unsigned char)(s8)object->state == 8)
         height = height > g_hero.motion.pos[2] ? height : g_hero.motion.pos[2];
-    point[2]=coll_find_ground_height((Quad *)point,state->goal[2]+3.0f,
+    point[2]=coll_find_ground_height((Vec4f *)point,state->goal[2]+3.0f,
                               state->goal[2]-10.0f,height,state->ground_offset);
     if (vec_distance_xy(object->position,g_hero.motion.pos)<5.0f && point[2]>g_hero.motion.pos[2])
         point[2]=g_hero.motion.pos[2];

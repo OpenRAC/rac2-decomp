@@ -46,7 +46,7 @@ int moby_fuse_linked_objects(Moby *moby, VecQuad *position, VecQuad *rotation, u
     for (i = 0; i < count && i < 3; i++) {
         if (linked_mobys[i]) {
             fuse_data->owner[i + 1] = linked_mobys[i];
-            fuse_data->flags[i + 1] = *(u16 *)(linked_mobys[i] + 0x34);
+            fuse_data->flags[i + 1] = ((Moby *)linked_mobys[i])->flags;
             fuse_data->handle[i + 1] = moby_pack_handle((char *)linked_mobys[i]);
             FastVecSub(relative_offset, linked_mobys[i] + 0x10, (VecQuad *)moby->position);
             matrix_mul_vec3(relative_offset, relative_offset, inverse_rotation);
@@ -54,10 +54,10 @@ int moby_fuse_linked_objects(Moby *moby, VecQuad *position, VecQuad *rotation, u
             multiply_matrix3x3(rotationWork.full, inverse_rotation, linked_mobys[i] + 0xC0);
             mat_get_euler_angles(rotationWork.full, rotationWork.view.angles);
             vec_pack_to_word(rotationWork.view.angles, &fuse_data->angle[i]);
-            *(u16 *)(linked_mobys[i] + 0x34) |= 0x102;
-            *(u16 *)(linked_mobys[i] + 0x34) |= 1;
+            ((Moby *)linked_mobys[i])->flags |= 0x102;
+            ((Moby *)linked_mobys[i])->flags |= 1;
             linked_mobys[i][0x31] = 0;
-            *(int *)(linked_mobys[i] + 0x98) = 0;
+            ((Moby *)linked_mobys[i])->collision = 0;
         }
     }
     qcopy((VecQuad *)moby->position, position);

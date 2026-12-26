@@ -3,6 +3,8 @@
  * of its screens. The functions stay together because they are one compiled object.
  */
 #include "common.h"
+#include "structs/draw.h"
+#include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/memcard.h"
@@ -625,7 +627,7 @@ void menu_restore_saved_screen_image(int from_end)
     MenuSystem *menu = &g_menu_system;
 
     menu->restored_from = (from_end != 0) ? 2 : 1;
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
     g_frame_counter_3++;
     remaining = g_screen_height * SCREEN_LINE_SIZE;
@@ -675,7 +677,7 @@ void menu_update_pause(void)
     }
     process_unlock_code_input();
     if ((g_save_menu_flags & 1) && (g_menu_system.state == MENU_IS_OPEN) && (g_load_progress_counter >= 8)) {
-        if (!request_begin_slot(4, 1, 1, (int)g_menu_system.current, 0)) {
+        if (!game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0)) {
             return;
         }
     }
@@ -760,17 +762,17 @@ void menu_handle_pause_fade_timer(void)
         return;
     }
     if (g_menu_system.close_request == MENU_CLOSE_TRAVEL) {
-        request_end_slot(0, g_selected_map_index);
+        game_mode_end(0, g_selected_map_index);
     } else if (g_menu_system.close_request == MENU_CLOSE_MOVIE) {
-        request_begin_slot(1, 1, 0, g_menu_system.action_value, 0);
+        game_mode_begin(GAME_MODE_MOVIE, GAME_MODE_COMES_BACK, 0, g_menu_system.action_value, 0);
     } else if (g_menu_system.close_request == MENU_CLOSE_MOVIE_IN_LANGUAGE) {
-        request_begin_slot(1, 1, 0, g_menu_system.action_value, 0);
+        game_mode_begin(GAME_MODE_MOVIE, GAME_MODE_COMES_BACK, 0, g_menu_system.action_value, 0);
     } else if (g_menu_system.close_request == MENU_CLOSE_MOVIE_LANGUAGE_0) {
-        request_begin_slot(1, 1, 0, g_menu_system.action_value, 0);
+        game_mode_begin(GAME_MODE_MOVIE, GAME_MODE_COMES_BACK, 0, g_menu_system.action_value, 0);
     } else if (g_menu_system.close_request == MENU_CLOSE_SCENE) {
-        request_begin_slot(2, 1, g_menu_system.action_value, 0, 0);
+        game_mode_begin(GAME_MODE_CUTSCENE, GAME_MODE_COMES_BACK, g_menu_system.action_value, 0, 0);
     } else {
-        request_end_slot(0, 0);
+        game_mode_end(0, 0);
     }
     if ((g_menu_system.equipped[0] != 0) && (g_menu_system.equipped_before[0] != g_menu_system.equipped[0])) {
         int item;

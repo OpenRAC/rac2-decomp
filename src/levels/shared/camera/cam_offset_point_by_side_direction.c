@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -673,7 +674,7 @@ void level_fade_glow_colors(void)
     }
     node = (Node *)g_hero_state_record.p1364;
     if (node != 0) {
-        if (g_game_l00_mode != 2) {
+        if (g_game_l00_mode != GAME_MODE_CUTSCENE) {
             float angle;
             int target_color;
 
@@ -691,7 +692,7 @@ void level_fade_glow_colors(void)
         }
     }
     if (g_hero_state_record.p1368 != 0) {
-        if (g_game_l00_mode == 2)
+        if (g_game_l00_mode == GAME_MODE_CUTSCENE)
             math_store_angle_update_result((int)g_hero_state_record.p1368, &g_hero_state_record.f2514, 0xdcdcdc, 0x323232,
                     0.026179943233728409f);
         else

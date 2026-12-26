@@ -42,7 +42,6 @@ void moby_turn_toward_move_direction_pal(Moby *object) {
     }
 }
 
-
 extern float g_moby_l03_push_scale __attribute__((sda));
 extern float g_moby_push_clamp __attribute__((sda));
 
@@ -91,12 +90,6 @@ extern int g_pulse_tint_frame_counter;
 extern unsigned short *g_pulse_tint_group_id_lists[];
 extern int g_pulse_tint_group_count __attribute__((sda));
 extern unsigned char *g_pulse_tint_moby_base[3] __attribute__((sda));
-typedef struct {
-    unsigned char pad0[0x35C];
-    float phase;
-    unsigned char pad1[0x378 - 0x360];
-    int stamp;
-} L03State;
 
 /* Per object kind (object->kind: 1 and 7, 8, 2..6, else) it picks a pair of ids and a scale, turns
    the object's phase (the float at 0x35C of its state) by that scale, stores the result of
@@ -173,7 +166,7 @@ join:
                 other = (Moby *)(g_pulse_tint_moby_base[0] + ((*id_list & 0x7FFF) << 8));
                 if (other == 0)
                     break;
-                ((L03State *)other->pvars)->stamp = g_pulse_tint_frame_counter;
+                ((BotVars *)other->pvars)->stamp = g_pulse_tint_frame_counter;
             }
             gfx_add_draw_callback_first(part_spawn_at_attachment_points, object);
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -34,7 +35,7 @@ void racer_update_event_streak(void) {
     s32 new_count;
     s32 event_flag;
 
-    vars = *(s8 **)(g_racer_streak_moby + 0x68);
+    vars = ((Moby *)g_racer_streak_moby)->pvars;
     if (*(s32 *)(vars + 0x744) < 5) {
         event_flag = *(s32 *)(vars + 0x724);
         g_racer_streak_event_seen = 1;

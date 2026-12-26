@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
@@ -53,7 +54,7 @@ void hovering_robot_update_pal(Moby *self)
         return;
     }
 
-    if (g_current_game_mode == 2) {
+    if (g_current_game_mode == GAME_MODE_CUTSCENE) {
         self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         self->flags &= ~MOBY_IS_TARGET;
         self->collision = 0;
@@ -69,7 +70,7 @@ void hovering_robot_update_pal(Moby *self)
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         if (vars->target_near == 1 && vars->may_fight != 0
-            && math_fabs(self->position[2] - vars->aim.position[2]) < 2.0f && g_current_game_mode != 2) {
+            && math_fabs(self->position[2] - vars->aim.position[2]) < 2.0f && g_current_game_mode != GAME_MODE_CUTSCENE) {
             moby_set_state(self, ROBOT_NOTICES, ROBOT_FIGHTS);
             if (self->next_seq != 1)
                 anim_start_blended_pal(self, 1, 0, 3);

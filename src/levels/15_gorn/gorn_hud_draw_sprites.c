@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/math.h"
@@ -85,7 +86,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* Draws the Gorn HUD sprite pairs, including the timed pair with its countdown and fade. */
 void gorn_hud_draw_sprites(s32 first, s32 timed, s32 third, s32 fourth)
 {
-    HudTimerVars *vars = *(HudTimerVars **)(g_gorn_hud_moby + 0x68);
+    HudTimerVars *vars = ((Moby *)g_gorn_hud_moby)->pvars;
     f32 fade;
     void *sprite;
     char text[128];

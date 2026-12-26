@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
@@ -17,7 +18,7 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "game/particles.h"
-#include "globals/cell_flags.h"
+#include "structs/checkpoint.h"
 typedef struct { Vec4 row[4]; } Matrix;
 typedef void (*DrawCallback)(void *);
 
@@ -59,7 +60,7 @@ extern u8 g_moby_nibble_table[];
 extern int g_current_map_index;
 extern u8 g_challenge_nearby_flag;
 extern WeaponRow g_weapon_l02_table[];
-extern CellFlags g_cell_flags;
+extern CheckpointState g_level_l02_checkpoint;
 extern int g_challenge_pad_flags __attribute__((nosda));
 extern int g_arena_state_words;
 extern char *g_moby_l02_pool;
@@ -174,7 +175,7 @@ void challenge_controller_update(Moby *object)
         if (state->platformCount == 0)
             STUB_printf(g_str_l02_challenge_debug_c, object->uid);
         id = (u16)object->uid;
-        if (g_cell_flags.spent[(short)id] != 0
+        if (g_level_l02_checkpoint.mobys.gone[(short)id] != 0
             || (status = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400],
                 (id & 1) ? ((status >> 4) & 7) != 0 : (status & 7) != 0)) {
                 moby_set_flag_bit((u8 *)object, 1);
@@ -344,7 +345,7 @@ void challenge_controller_update(Moby *object)
                 }
                 moby_set_state((u8 *)object, 6, -1);
             } else {
-                if (request_begin_slot(7, 1, (int)object, 1, 0) == 0)
+                if (game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK, (int)object, 1, 0) == 0)
                     break;
                 cam_set_mode_state(3);
                 g_hero.cameraRequest = state->savedCamera;
@@ -386,7 +387,7 @@ void challenge_controller_update(Moby *object)
                 }
                 g_screen_brightness = state->savedBrightness;
                 g_screen_alpha = state->savedAlpha;
-                request_end_slot(0, 0);
+                game_mode_end(0, 0);
                 if (state->restoreMode != -1)
                     cam_reset_entry(state->restoreMode);
                 script_queue_keyed_request(state->previousSelector, state->selectorMode);
@@ -500,7 +501,7 @@ void challenge_controller_update(Moby *object)
             }
             g_screen_brightness = state->savedBrightness;
             g_screen_alpha = state->savedAlpha;
-            request_end_slot(0, 0);
+            game_mode_end(0, 0);
             if (state->restoreMode != -1)
                 cam_reset_entry(state->restoreMode);
             script_queue_keyed_request(state->previousSelector, state->selectorMode);
@@ -563,7 +564,7 @@ void challenge_controller_update(Moby *object)
                 g_screen_brightness = state->savedBrightness;
                 g_screen_alpha = state->savedAlpha;
                 script_queue_keyed_request(state->previousSelector, state->selectorMode);
-                request_end_slot(0, 0);
+                game_mode_end(0, 0);
                 moby_set_state((u8 *)object, 1, -1);
             } else if (((u64)((PadDwords *)&g_pad_state)->held_pressed.l) & PAD_IN_PRESSED(PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) {
                 puzzle_reset_linked_part_group(object);

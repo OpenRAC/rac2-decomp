@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 
 extern int g_skip_frame_updates[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
@@ -53,8 +54,8 @@ void menu_callbacks_run_pal(void)
         if (result != 0)
             return;
     }
-    if (g_current_game_mode[0] != 0 && g_current_game_mode[0] != 5) {
-        if (g_current_game_mode[0] == 4) {
+    if (g_current_game_mode[0] != GAME_MODE_PLAY && g_current_game_mode[0] != GAME_MODE_VENDOR) {
+        if (g_current_game_mode[0] == GAME_MODE_MESSAGE) {
             if (level_get_word_a() != 7)
                 return;
         }

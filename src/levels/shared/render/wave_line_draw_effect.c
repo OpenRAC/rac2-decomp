@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "pvars/wave_line_draw.h"
 #include "game/render.h"
@@ -20,7 +21,7 @@ void wave_line_draw_effect(Moby *object)
     if (scroll <= -8.0f) {
         state->scroll = scroll + 8.0f;
     }
-    VU1_addGSregister(0x47, 0x51001ULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
 
     wave_line_draw_ribbon(object, state->points_00, g_wave_ribbon_first_color, g_wave_ribbon_first_alpha, 10);
     wave_line_draw_ribbon(object, state->points_04, g_wave_ribbon_second_color, g_wave_ribbon_second_alpha, 20);

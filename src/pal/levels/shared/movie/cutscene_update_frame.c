@@ -56,7 +56,7 @@ void cutscene_update_frame_pal(void) {
     if (((SequenceState *)&g_tutorial_probe_context)->end_time == 0) {
         req_flush_queue(&g_request_l00_queue);
         ((SequenceState *)&g_tutorial_probe_context)->done = 1;
-        request_end_slot(0, 0);
+        game_mode_end(0, 0);
         return;
     }
     game_reset_frame_counters();
@@ -81,11 +81,11 @@ void cutscene_update_frame_pal(void) {
         g_request_l00_queue.abort = 1;
         req_flush_queue(&g_request_l00_queue);
         ((SequenceState *)&g_tutorial_probe_context)->done = 1;
-        request_end_slot(0, 0);
+        game_mode_end(0, 0);
     } else {
         if (ended) {
             ((SequenceState *)&g_tutorial_probe_context)->done = 1;
-            if (!req_launch_queued(&g_request_l00_queue)) request_end_slot(0, 0);
+            if (!req_launch_queued(&g_request_l00_queue)) game_mode_end(0, 0);
         } else {
             threshold = g_is_pal_video ? 80 : 96;
             if (((SequenceState *)&g_tutorial_probe_context)->frame >= threshold) {

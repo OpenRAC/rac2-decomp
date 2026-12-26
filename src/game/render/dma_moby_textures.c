@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 
 extern int g_moby_tex_dma_cursor[] __attribute__((sda));
@@ -56,8 +57,8 @@ void DrawMobysSetup(void)
 
     VU1_addDataRef((unsigned int)g_water_vu_program, g_water_vu_data_size[0]);
     g_moby_setup_pass_mode[0] = 6;
-    gfx_start_dma_channel0_and_wait((int)g_str_dma_boot_data);
-    VU1_addGSregister(0x47, 0x5360B);
+    VU0_loadMicroProgram((int)g_str_dma_boot_data);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     p = g_moby_setup_dma_cursor[0];
     limit = g_moby_setup_packet_area_end[0] + 0xFFFF0000;
     frame = g_vram_frame_base;

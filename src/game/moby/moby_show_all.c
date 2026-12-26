@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/gs_packet.h"
+#include "enums/game_mode.h"
 #include "game/save.h"
 #include "game/render.h"
 
@@ -39,7 +41,7 @@ void moby_show_all(void)
     char *end;
     char *p;
 
-    request_end_slot(0, 0);
+    game_mode_end(0, 0);
     SetBackgroundColor(g_moby_show_background_params[0x8F], g_moby_show_background_params[0x90], g_moby_show_background_params[0x91]);
     start = g_moby_show_pool_start;
     end = g_moby_show_pool_end;
@@ -51,10 +53,10 @@ void moby_show_all(void)
 /* Adds a shadow drawing step to the packet list and starts it. */
 void gfx_shadow_submit_packet(int pass, int tableIndex, int recordIndex)
 {
-    *(int *)(*(char *volatile *)&g_dma_packet_cursor + 0x0) = 0x30000003;
+    *(int *)(*(char *volatile *)&g_dma_packet_cursor + 0x0) = DMA_REF(3);
     *(int *)(*(char *volatile *)&g_dma_packet_cursor + 0x4) = (int)(g_shadow_packet_records + recordIndex * 0x30);
     *(int *)(*(char *volatile *)&g_dma_packet_cursor + 0x8) = 0x13000000;
-    *(int *)(*(char *volatile *)&g_dma_packet_cursor + 0xC) = 0x50000003;
+    *(int *)(*(char *volatile *)&g_dma_packet_cursor + 0xC) = VIF_DIRECT(3);
     g_dma_packet_cursor = *(char *volatile *)&g_dma_packet_cursor + 0x10;
     shadow_draw_pass(pass, g_shadow_pass_table[tableIndex]);
 }
@@ -66,7 +68,7 @@ void moby_hide_all(int firstArg, int secondArg)
     char *end;
     char *p;
 
-    request_begin_slot(7, 1, 0, 0, 0);
+    game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK, 0, 0, 0);
     g_moby_hide_mode_b = secondArg;
     g_moby_hide_mode_a = firstArg;
     g_world_draw_callback_count[0] = 0;

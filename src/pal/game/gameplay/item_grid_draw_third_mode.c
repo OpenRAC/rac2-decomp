@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/ui_pal.h"
 #include "game/render.h"
 #include "game/ui.h"
@@ -95,10 +96,6 @@ extern float g_info_panel_counter_y0;
 extern float g_info_panel_counter_y1;
 extern float g_info_panel_counter_y2;
 extern float g_info_panel_counter_offset_y;
-typedef struct pos {
-    float x;
-    float y;
-} pos;
 
 extern float g_object_offset_x_a __attribute__((sda));
 extern float g_object_offset_y_a;
@@ -114,14 +111,14 @@ void item_screen_place_widgets_pal(UiItemScreen *self)
 {
     float zero = 0.0f;
 
-    widget_set_position(self->counters, g_object_offset_x_a + ((pos *)self->position)->x,
-            g_object_offset_y_a + ((pos *)self->position)->y, zero, zero);
-    widget_set_position(&self->counters[1], g_object_offset_x_b + ((pos *)self->position)->x,
-            g_object_offset_y_b + ((pos *)self->position)->y, zero, zero);
-    widget_set_position(&self->counters[2], g_object_offset_x_c + ((pos *)self->position)->x,
-            g_object_offset_y_c + ((pos *)self->position)->y, zero, zero);
-    widget_set_position(&self->status, g_object_offset_x_d + ((pos *)self->position)->x,
-            g_object_offset_y_d + ((pos *)self->position)->y, zero, zero);
+    widget_set_position(self->counters, g_object_offset_x_a + ((Vec2f *)self->position)->x,
+            g_object_offset_y_a + ((Vec2f *)self->position)->y, zero, zero);
+    widget_set_position(&self->counters[1], g_object_offset_x_b + ((Vec2f *)self->position)->x,
+            g_object_offset_y_b + ((Vec2f *)self->position)->y, zero, zero);
+    widget_set_position(&self->counters[2], g_object_offset_x_c + ((Vec2f *)self->position)->x,
+            g_object_offset_y_c + ((Vec2f *)self->position)->y, zero, zero);
+    widget_set_position(&self->status, g_object_offset_x_d + ((Vec2f *)self->position)->x,
+            g_object_offset_y_d + ((Vec2f *)self->position)->y, zero, zero);
 }
 
 extern char g_str_menu_item_a[];

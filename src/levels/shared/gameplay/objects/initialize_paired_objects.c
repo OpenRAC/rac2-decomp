@@ -41,7 +41,7 @@ int InitializePairedObjects(Moby *moby)
         *position_out=*position;
         *velocity=0;
         ((float *)velocity)[1]=*rate*(1.0f/60.0f);
-        *(float *)(*child_slot+0x2c)=*(float *)(*(char **)(*child_slot+0x24)+0x24)* *scale;
+        *(float *)(*child_slot+0x2c)=((Moby *)*child_slot)->pclass->scale* *scale;
         moby_set_light_color(*child_slot,*material);
         child_slot++;rate++;position++;position_out++;source++;velocity++;scale++;material++;i++;
     }while(i<2);

@@ -2,7 +2,7 @@
 #define GLOBALS_MAP_OVERLAY_STATE_H
 #include "common.h"
 
-/* The record of g_map_overlay_state: map page and textures (was gMapOverlayState). */
+/* The record of g_map_overlay_state: map page and textures. */
 typedef struct MapOverlayState {
     /* 0x000 */ u8 pad_000[0xC];
     /* 0x00C */ void *mask;

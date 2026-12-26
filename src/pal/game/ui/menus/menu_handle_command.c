@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/save.h"
 
@@ -77,7 +78,7 @@ goto *g_menu_command_jump_table[rc2_selector];
         result = menu_send_request_pal(3, g_page_options);
         goto rc2_switch_end;
     rc2_case_4:
-        if (request_begin_slot(4, 2, 8, 4, 0) == 0) {
+        if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, 8, 4, 0) == 0) {
             request_set_setting_b_pal(3);
             g_pal_flag_words[0] = 1;
             result = 1;

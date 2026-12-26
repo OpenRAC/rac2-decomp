@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "vector_math.h"
@@ -6,11 +7,9 @@
 #include "game/collision.h"
 #include "game/moby.h"
 
-typedef struct { float x,y,z,w; } EffectVector __attribute__((aligned(16)));
 extern void EmitExplosionParticles(char *, void *, void *, float);
 /* The camera: its position at 0x140 and the shake fields part_emit_blast_and_shake also sets. */
 extern CameraSystem g_active_camera;
-
 
 typedef struct {
     short time, duration, visible, pad6;
@@ -24,11 +23,11 @@ typedef struct {
 /* Creates an explosion moby at the position, fills in its particle counts and size, and emits
    the particles. When it passes the view check and is within 48 units of the camera, a nonzero
    shake_camera also shakes the camera. Returns the moby, or 0 if none could be created. */
-char *SpawnExplosion(EffectVector *position, int shake_camera, int puff_count, int puff_count_2,
+char *SpawnExplosion(Vec4A *position, int shake_camera, int puff_count, int puff_count_2,
                   int puff_count_3, int spark_count, int trail_count, int orient, float size, float distance,
                   int has_shockwave, int extra, int flags, char *owner)
 {
-    EffectVector delta, radial, attachment, sphere, direction;
+    Vec4A delta, radial, attachment, sphere, direction;
     Moby *moby;
     EffectState *pvars;
     float angle;
@@ -41,7 +40,7 @@ char *SpawnExplosion(EffectVector *position, int shake_camera, int puff_count, i
         pvars=moby->pvars;
         qcopy(moby->position,position);
         moby->position[3]=1.0f;
-        FastVecSub(&delta,(EffectVector *)g_active_camera.pos,moby->position);
+        FastVecSub(&delta,(Vec4A *)g_active_camera.pos,moby->position);
         vec_scale_to_length(&delta,&delta,1.0f);
         gravity_get_up_direction(moby->position,(char *)&radial,1);
         qcopy(moby->rot_rows,&delta);
@@ -70,16 +69,16 @@ char *SpawnExplosion(EffectVector *position, int shake_camera, int puff_count, i
         if (fast_bsphere_check(&sphere,128.0f)==1) {
             pvars->visible=10;
             pvars->fade=0.1f;
-            if (fast_vec_dist(position,(EffectVector *)g_active_camera.pos)<48.0f && shake_camera) {
+            if (fast_vec_dist(position,(Vec4A *)g_active_camera.pos)<48.0f && shake_camera) {
                 camera=&g_active_camera;
                 camera->shake[0].frames_max=0;
                 camera->shake[0].frames=40;
                 camera->shake[0].amplitude=0.075f;
             }
             if (pvars->orient) {
-                FastVecSub(&direction,moby->position,(EffectVector *)g_active_camera.pos);
+                FastVecSub(&direction,moby->position,(Vec4A *)g_active_camera.pos);
                 vec_scale_to_length(&direction,&direction,1.0f);
-                angle=1.5707963705062866f-FastArcSin(FastVecDot(&direction,(EffectVector *)g_active_camera.matrix[0]));
+                angle=1.5707963705062866f-FastArcSin(FastVecDot(&direction,(Vec4A *)g_active_camera.matrix[0]));
                 if (angle<0.45378565788269043f) pvars->orient=1;
                 else pvars->orient=0;
             }

@@ -39,7 +39,7 @@ void boss_update_damage_phases(Moby *object) {
     char *particle;
     unsigned short timer;
     float scale;
-    cursor.state = *(PartState **)(g_mothership_boss_moby + 0x68);
+    cursor.state = ((Moby *)g_mothership_boss_moby)->pvars;
     if (g_player_stats[0xFD]) {
         if (object->state_time > g_boss_phase_timer_base + 60) {
             SetDeathBits(object, 0, 3);
@@ -55,7 +55,7 @@ void boss_update_damage_phases(Moby *object) {
         if (!g_player_stats[0xFD] && object->state_time > g_boss_phase_timer_base + 60) {
             char *entryState;
             if (!g_mothership_moby) return;
-            entryState = *(char **)(g_mothership_moby + 0x68);
+            entryState = ((Moby *)g_mothership_moby)->pvars;
             entryState[13] = 1;
             entryState[8] = 0;
             moby_set_flag_bit((unsigned char *)g_mothership_moby, 1);

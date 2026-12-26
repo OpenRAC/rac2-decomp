@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/math.h"
 #include "game/render.h"
 
@@ -64,8 +65,8 @@ void gfx_draw_spinning_quad_table_pal(Moby *moby) {
         quad.alpha = alpha | ((u64)payload->fix << 32);
         quad.tex0 = GetEffectTextureDescriptor(g_quad_effect_texture);
         quad.tex1 = 0xFF9000000260ULL;
-        quad.clamp = 0;
-        VU1_addGSregister(0x47, 0x53001);
+        quad.clamp = GS_CLAMP_REPEAT;
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
         qcopy(matrix, moby->rot_rows);
         qcopy(matrix + 4, moby->rot_rows[1]);
         qcopy(matrix + 8, moby->rot_rows[2]);

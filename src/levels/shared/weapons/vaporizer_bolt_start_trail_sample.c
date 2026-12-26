@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/collision.h"
-
+#include "structs/moby.h"
 
 typedef struct {
     Vec4 pos;            /* 0x00 */
@@ -25,13 +25,6 @@ typedef struct {
     short id;           /* 0x1A */
 } Source;
 
-typedef struct {
-    char pad0[0x10];
-    Vec4 pos;            /* 0x10 */
-    char pad20[0x48];
-    Source *source;     /* 0x68 */
-} Actor;
-
 extern int g_hero_locked_flag MACRO_ADDR;
 extern short g_vaporizer_trail_sample_count __attribute__((sda));
 extern char *level_get_slot_body(int, int);
@@ -39,14 +32,14 @@ extern int *level_get_slot_header(int, int);
 
 /* Writes a fresh trail record for a bolt, with its position, side directions and fade timer,
    so its trail starts here. */
-void vaporizer_bolt_start_trail_sample(Actor *self)
+void vaporizer_bolt_start_trail_sample(Moby *self)
 {
     Slot *slots;
     Source *source;
     Vec4 m, dir, tmp;
     char *base;
 
-    source = self->source;
+    source = self->pvars;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) return;
     base = level_get_slot_body(MOBY_CLASS_VAPORIZER, source->id);
     slots = (Slot *)(base + *level_get_slot_header(MOBY_CLASS_VAPORIZER, source->id));
@@ -54,13 +47,13 @@ void vaporizer_bolt_start_trail_sample(Actor *self)
     dir.q = 0;
     dir.f[2] = 1.0f;
     dir.f[3] = 1.0f;
-    if (g_hero_locked_flag) gravity_get_up_direction(&self->pos, &dir, 1);
+    if (g_hero_locked_flag) gravity_get_up_direction(self->position, &dir, 1);
     FastVecCross(&tmp, &m, &dir);
     vec_scale_to_length(&tmp, &tmp, 1.0f);
     FastVecCross(&slots[source->index].d, &tmp, &m);
     qcopy_nc(&slots[source->index].c, &m);
-    qcopy_nc(&slots[source->index].pos, &self->pos);
-    FastVecAdd(&slots[source->index].a, &self->pos, source);
+    qcopy_nc(&slots[source->index].pos, self->position);
+    FastVecAdd(&slots[source->index].a, self->position, source);
     qcopy_nc(&slots[source->index].b, &slots[source->index].a);
     slots[source->index].count = g_vaporizer_trail_sample_count;
     slots[source->index].rate = 1.0f / slots[source->index].count;

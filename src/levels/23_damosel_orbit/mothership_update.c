@@ -15,37 +15,9 @@
 #include "game/text.h"
 #include "game/collision.h"
 #include "game/save.h"
-
-
-typedef struct L23Class {
-    char pad00[0x24];
-    float scale;
-} L23Class;
+#include "structs/moby.h"
 
 typedef struct L23Boss L23Boss;
-
-typedef struct L23Moby {
-    char pad00[0x10];
-    VecQuad pos;
-    unsigned char mode;
-    char pad21[3];
-    L23Class *cls;
-    struct L23Moby *next;
-    float scale;
-    unsigned char alpha;
-    char pad31;
-    short colour;
-    unsigned short flags;
-    char pad36[0x68 - 0x36];
-    void *vars;
-    char pad6C[0x7C - 0x6C];
-    short timer;
-    char pad7E[0xAA - 0x7E];
-    short kind;
-    char padAC[0xC0 - 0xAC];
-    VecQuad rot;
-    char padD0[0x100 - 0xD0];
-} L23Moby;
 
 typedef struct L23Tint {
     char pad00[8];
@@ -86,7 +58,7 @@ struct L23Boss {
     float f320, f324, f328, f32C, f330;
     short h334, h336, h338;
     char pad33A[0x358 - 0x33A];
-    L23Moby *parts[10];
+    Moby *parts[10];
     char pad380[0x390 - 0x380];
     short h390;
     char pad392[6];
@@ -115,15 +87,11 @@ struct L23Boss {
     int i5D8;
     char pad5DC[0x608 - 0x5DC];
     int i608, i60C;
-    L23Moby *m610, *m614;
+    Moby *m610, *m614;
     char pad618[8];
-    L23Moby *m620, *m624;
+    Moby *m620, *m624;
 };
 
-typedef struct {
-    char pad0[0x1A4];
-    unsigned int f1A4;
-} L23Pad;
 extern int g_mothership_state_pair[2];
 extern int g_boss_part_age_counter __attribute__((sda));
 extern int g_boss_part_was_active __attribute__((sda));
@@ -162,40 +130,40 @@ extern float g_boss_second_measure_a __attribute__((sda));
 extern float g_mothership_scale_factor __attribute__((sda));
 extern int g_mothership_init_value_a __attribute__((sda));
 extern int g_boss_hud_timer MACRO_ADDR;
-extern L23Moby *g_mothership_boss_moby __attribute__((sda));
-extern L23Moby *g_mothership_part_moby __attribute__((sda));
-extern L23Moby *g_mothership_moby __attribute__((sda));
-extern L23Moby *g_mothership_moby_begin, *g_mothership_moby_end, *g_mothership_moby_list;
+extern Moby *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_part_moby __attribute__((sda));
+extern Moby *g_mothership_moby __attribute__((sda));
+extern Moby *g_mothership_moby_begin, *g_mothership_moby_end, *g_mothership_moby_list;
 extern int *g_path_piece_table;
-extern L23Moby *g_mothership_effect_handles[4] MACRO_ADDR;
+extern Moby *g_mothership_effect_handles[4] MACRO_ADDR;
 extern int g_mothership_init_values[4] MACRO_ADDR;
 extern int g_mothership_scan_slots[4] SDATA(D_L23_001B1658);
 extern VecQuad g_mothership_start_position SDATA(D_L23_001B13F0);
 extern VecQuad g_boss_target_pos_a, g_boss_target_pos_b;
 extern int g_mothership_beam_handles[8][3];
-extern L23Moby *g_mothership_beam_end_handles[8][3];
+extern Moby *g_mothership_beam_end_handles[8][3];
 extern VecQuad g_mothership_barrier_points[8][3];
-extern L23Moby *g_mothership_crowd_mobys[];
+extern Moby *g_mothership_crowd_mobys[];
 extern unsigned char g_path_end_masks[0xFE0];
 extern void mothership_project_point_onto_surface(void *, float);
-extern void mothership_link_touching_path_ends(L23Moby *);
-extern void part_spawn_random_path_effects(L23Moby *);
-extern void mothership_advance_scan_slot(L23Moby *);
+extern void mothership_link_touching_path_ends(Moby *);
+extern void part_spawn_random_path_effects(Moby *);
+extern void mothership_advance_scan_slot(Moby *);
 extern int mothership_call_helper_return_true(void);
 extern int L23_DrawEncounterHud(void);
-extern void UpdateShieldHitsAndStrength(L23Moby *);
+extern void UpdateShieldHitsAndStrength(Moby *);
 
 /* Initialize the encounter objects and refresh their shared presentation state. */
-void mothership_update(L23Moby *moby) {
+void mothership_update(Moby *moby) {
     VecQuad vecs[10];
-    L23Boss *state = moby->vars;
-    L23Moby *obj;
-    L23Moby *scan;
+    L23Boss *state = moby->pvars;
+    Moby *obj;
+    Moby *scan;
     int i, j, class_id, crowd_count, part_count, mode;
     float health;
 
     fast_dec_word_timer(&g_boss_hud_timer);
-    if (moby->mode == 0) {
+    if (moby->state == 0) {
         g_mothership_state_pair[1] = 0;
         g_mothership_state_pair[0] = 0;
         g_boss_part_age_counter = 1;
@@ -260,12 +228,12 @@ void mothership_update(L23Moby *moby) {
         if (g_mothership_moby_begin < g_mothership_moby_end) {
         for (; &g_mothership_moby_begin[i] < g_mothership_moby_end; i++) {
                 obj = &g_mothership_moby_begin[i];
-                class_id = obj->kind;
+                class_id = obj->oclass;
                 if (class_id == 0x7E5 /* moby class 2021 */) {
                     g_mothership_crowd_mobys[crowd_count++] = obj;
                 } else if (class_id == 0x27D /* moby class 637 */) {
-                    qcopy(vecs, &obj->pos);
-                    qcopy(g_hero.motion.pos, &obj->pos);
+                    qcopy(vecs, obj->position);
+                    qcopy(g_hero.motion.pos, obj->position);
                 } else if (class_id == 0xF7E /* moby class 3966 */) {
                     state->parts[part_count++] = obj;
                 } else if (class_id == 0x120F /* moby class 4623 */) {
@@ -277,8 +245,8 @@ void mothership_update(L23Moby *moby) {
                 } else if (class_id == 0xF6E /* moby class 3950 */) {
                     L23Tint *tint;
                     g_mothership_moby = obj;
-                    obj->alpha = 255;
-                    tint = g_mothership_moby->vars;
+                    obj->update_dist = 255;
+                    tint = g_mothership_moby->pvars;
                     tint->r = 0;
                     tint->g = 0;
                     tint->b = -1;
@@ -299,10 +267,10 @@ void mothership_update(L23Moby *moby) {
         ((float *)&vecs[1])[2] = 552.0f;
         mothership_project_point_onto_surface(&vecs[1], 0.0f);
         qcopy(&g_boss_target_pos_b, &vecs[1]);
-        qcopy(&moby->pos, &g_mothership_start_position);
-        mothership_project_point_onto_surface(&moby->pos, g_boss_surface_height);
-        moby->colour = 255;
-        moby->alpha = 255;
+        qcopy(moby->position, &g_mothership_start_position);
+        mothership_project_point_onto_surface(moby->position, g_boss_surface_height);
+        moby->draw_dist = 255;
+        moby->update_dist = 255;
         moby->flags |= 0x100;
         health = (float)state->h2F6;
         state->f17C = 0.15f;
@@ -347,10 +315,10 @@ void mothership_update(L23Moby *moby) {
         part_spawn_random_path_effects(moby);
         state->f588 = g_boss_second_measure_a;
         state->flags88 |= 16;
-        moby->timer = 15;
+        moby->parts_left = 15;
     } else {
         mothership_advance_scan_slot(moby);
-        mode = moby->mode;
+        mode = moby->state;
         if (mode != 4 && mode != 10 && mode != 11) {
             int part;
             for (part = 5; part < 10; part++) {
@@ -359,7 +327,7 @@ void mothership_update(L23Moby *moby) {
         }
         if (!state->m620) {
             for (scan = g_mothership_moby_list; scan; scan = scan->next) {
-                if (scan->kind == 0x1252 /* moby class 4690 */) {
+                if (scan->oclass == 0x1252 /* moby class 4690 */) {
                     state->m620 = scan;
                     break;
                 }
@@ -367,7 +335,7 @@ void mothership_update(L23Moby *moby) {
         }
         if (!state->m624) {
             for (scan = g_mothership_moby_list; scan; scan = scan->next) {
-                if (scan->kind == 0x1251 /* moby class 4689 */) {
+                if (scan->oclass == 0x1251 /* moby class 4689 */) {
                     state->m624 = scan;
                     break;
                 }
@@ -375,26 +343,26 @@ void mothership_update(L23Moby *moby) {
         }
     }
     level_store_value_pair((int)mothership_call_helper_return_true, (int)L23_DrawEncounterHud);
-    moby->scale = moby->cls->scale * g_mothership_scale_factor;
+    moby->scale = moby->pclass->scale * g_mothership_scale_factor;
     {
         int part;
         for (part = 0; part < 10; part++) {
-            if (state->parts[part]) state->parts[part]->scale = state->parts[part]->cls->scale * g_mothership_scale_factor;
+            if (state->parts[part]) state->parts[part]->scale = state->parts[part]->pclass->scale * g_mothership_scale_factor;
         }
     }
-    if (state->m610) state->m610->scale = state->m610->cls->scale * g_mothership_scale_factor;
-    if (state->m614) state->m614->scale = state->m614->cls->scale * g_mothership_scale_factor;
+    if (state->m610) state->m610->scale = state->m610->pclass->scale * g_mothership_scale_factor;
+    if (state->m614) state->m614->scale = state->m614->pclass->scale * g_mothership_scale_factor;
     if (g_boss_part_age_counter) {
         Hero *game = &g_hero;
-        L23Pad *pad = (L23Pad *)&g_pad_state;
+        PadState *pad = (PadState *)&g_pad_state;
         g_boss_part_age_counter++;
         game->move_lock_timer = 10;
         state->h390 = 0;
-        if (pad->f1A4 & 0x50) {
+        if (pad->pressed & 0x50) {
             g_boss_part_age_counter = 0;
             moby_set_state(moby, 1, 0);
             game->move_lock_timer = 20;
-            pad->f1A4 = 0;
+            pad->pressed = 0;
             g_boss_hud_timer = g_mothership_init_value_a;
             level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x3157), -1);
         } else if (g_boss_part_age_counter < 30) {
@@ -405,8 +373,8 @@ void mothership_update(L23Moby *moby) {
             hero_l22_set_move_state(HERO_STATE_IDLE, 1);
         }
     }
-    gravity_get_up_direction(&moby->pos, state->m410, 0);
-    vec_negate_and_forward(&moby->rot, state->m410, 0);
-    if (moby->mode != 7) mothership_project_point_onto_surface(&moby->pos, state->f588);
+    gravity_get_up_direction(moby->position, state->m410, 0);
+    vec_negate_and_forward(moby->rot_rows[0], state->m410, 0);
+    if (moby->state != 7) mothership_project_point_onto_surface(moby->position, state->f588);
     UpdateShieldHitsAndStrength(moby);
 }

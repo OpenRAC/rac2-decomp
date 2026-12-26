@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -12,16 +13,15 @@
 #include "game/audio.h"
 #include "game/camera.h"
 
-/* This unit is built with -G8: every body here reaches a global through $gp. */
+extern CheckpointState g_level_l17_checkpoint;
 
+/* This unit is built with -G8: every body here reaches a global through $gp. */
 
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 
 extern f32 g_effect_spawner_seconds __attribute__((sda));
 
-
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
-
 
 extern s32 g_hit_burst_piece_param __attribute__((sda));
 
@@ -31,9 +31,7 @@ extern s32 g_hit_burst_piece_table_b __attribute__((sda));
 
 extern s32 g_hit_burst_piece_table_a __attribute__((sda));
 
-
 extern char *g_moby_l17_pool __attribute__((sda));
-
 
 /* The 0x30-byte record MoveCtl_Init fills with its defaults. */
 
@@ -49,10 +47,6 @@ extern void moby_l17_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
 extern void STUB_printf(void *, ...);
 
-
-/* The level's save record: one collected flag per object id from 0x464. */
-typedef struct { u8 pad[0x464]; u8 collected[0]; } L17SaveState;
-extern L17SaveState g_level_l17_save_state;
 
 /* The current level, read with the lw macro: absolute in ordinary flow, $gp in a
    delay slot. */
@@ -105,7 +99,7 @@ void target_pad_update_pal(Moby *obj)
         if (g_hero.ground_moby == obj) {
             if (vars->group != -1) {
                 id = (u16)obj->uid;
-                if (!g_level_l17_save_state.collected[(s16)id]) {
+                if (!g_level_l17_checkpoint.mobys.gone[(s16)id]) {
                     nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
                     nibble = ((id & 1) ? nibble >> 4 : nibble) & 7;
                     if (!nibble) {

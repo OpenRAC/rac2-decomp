@@ -68,5 +68,5 @@ void gfx_init_view_context_us2(void)
     view->half_height = half_height_f;
     view->center_x4 = view->half_width * 4.0f;
     view->center_y4 = half_height_f * 4.0f;
-    gfx_update_fog();
+    UpdateFog();
 }

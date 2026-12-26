@@ -38,7 +38,7 @@ void shop_draw_vendor_item_list(void)
 
     bottom=MY(382.0f);
     top=(int)(g_menu_slide_scale[0]*320.0f+0.5f);
-    gfx_set_scissor_clamped(58,456,top,bottom);
+    VU1_setScissor(58,456,top,bottom);
     if (g_level_vendor_state.row_scroll<0) g_level_vendor_state.row_scroll+=4;
     else if(g_level_vendor_state.row_scroll>0) g_level_vendor_state.row_scroll-=4;
     color=0xf0f0b0;

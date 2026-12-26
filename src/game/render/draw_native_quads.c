@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -145,10 +146,10 @@ void DrawNativeQuads(char *object, float x, float y, int flags, float frame, flo
             else command=0x80000004cc007ffbULL;
             --quadIndex;
         } else {
-            nativeQueue[0]=0x10000008;
+            nativeQueue[0]=DMA_CNT(8);
             g_dma_packet_cursor[1]=0;
             g_dma_packet_cursor[2]=0;
-            g_dma_packet_cursor[3]=0x50000008;
+            g_dma_packet_cursor[3]=VIF_DIRECT(8);
             tagPacket=g_dma_packet_cursor+4;
             g_dma_packet_cursor=tagPacket;
             qcopy((void *)tagPacket,&g_native_quad_gif_tag);

@@ -14,33 +14,17 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
+#include "structs/world_quad.h"
+#include "structs/moby.h"
 
 typedef struct {
-    unsigned char pad0[0x10];
-    Vec4 pos;
-    unsigned char pad20[0x11];
-    unsigned char f31;
-} MobyView;
-
-typedef struct {
-    MobyView *target;
+    Moby *target;
     unsigned char pad4[0x1C];
     Vec4 pos;
     Vec4 dir;
     float scroll;
     float length;
 } Ctl;
-
-typedef struct {
-    Vec4 m[4];
-    int col[4];
-    float uv[8];
-    long long q70;
-    long long q78;
-    long long q80;
-    long long q88;
-} Packet;
-
 
 extern int g_target_lock_disabled __attribute__((sda));
 extern float g_tether_beam_length __attribute__((sda));
@@ -84,9 +68,9 @@ extern float math_complement_power(float, int);
 /* Draws the tether beam from the aim state's position as four quads per segment, with pulsing
    width and cycling colors. The beam grows towards the target while the hero holds one of its
    buttons and shrinks otherwise; when it arrives it flags the target. */
-void target_tether_draw_beam(MobyView *moby)
+void target_tether_draw_beam(Moby *moby)
 {
-    Packet quad;
+    WorldQuad quad;
     Vec4 beam_dir;
     Vec4 side_a;
     Vec4 side_b;
@@ -118,7 +102,7 @@ void target_tether_draw_beam(MobyView *moby)
     if (tether == 0) {
         return;
     }
-    quad.q78 = GetEffectTextureDescriptor(g_tether_texture);
+    quad.tex0 = GetEffectTextureDescriptor(g_tether_texture);
     {
         /* Two ALPHA register values: blend_reg_swapped swaps the A and B fields of blend_reg. The order of
            these steps, and building each value in a local of its own, decides sched1's order
@@ -139,29 +123,29 @@ void target_tether_draw_beam(MobyView *moby)
         swappedFull |= (long long)g_tether_prim_field_e << 32;
         blend_reg_swapped = swappedFull;
     }
-    quad.col[3] = g_tether_vertex_color;
-    quad.col[2] = g_tether_vertex_color;
-    quad.col[1] = g_tether_vertex_color;
+    quad.colors[3] = g_tether_vertex_color;
+    quad.colors[2] = g_tether_vertex_color;
+    quad.colors[1] = g_tether_vertex_color;
     button_held = (g_pad_state.held & g_hero.items[0].button_mask) != 0;
-    quad.col[0] = g_tether_vertex_color;
-    quad.q88 = blend_reg;
-    quad.uv[0] = g_tether_uv_offset;
-    quad.uv[4] = g_tether_uv_offset;
-    quad.q80 = 0xFF9000000260LL;
-    quad.uv[2] = uv_far;
-    quad.uv[6] = uv_far;
-    quad.uv[1] = g_tether_uv_offset;
-    quad.q70 = 4;
-    quad.uv[3] = g_tether_uv_offset;
-    quad.uv[5] = uv_far;
-    quad.uv[7] = uv_far;
+    quad.colors[0] = g_tether_vertex_color;
+    quad.alpha = blend_reg;
+    quad.uv[0][0] = g_tether_uv_offset;
+    quad.uv[2][0] = g_tether_uv_offset;
+    quad.tex1 = 0xFF9000000260LL;
+    quad.uv[1][0] = uv_far;
+    quad.uv[3][0] = uv_far;
+    quad.uv[0][1] = g_tether_uv_offset;
+    quad.clamp = 4;
+    quad.uv[1][1] = g_tether_uv_offset;
+    quad.uv[2][1] = uv_far;
+    quad.uv[3][1] = uv_far;
 
     target_distance = g_tether_beam_length;
     if (g_hero.grounded_frames == 0 || g_hero.air_frames != 0 || g_target_lock_disabled != 0 || g_hero.move_lock_timer != 0) {
         button_held = 0;
     }
-    if (tether->target != 0 && tether->target->f31 != 0) {
-        target_distance = vec_distance_xy(&moby->pos, &tether->target->pos);
+    if (tether->target != 0 && tether->target->in_view != 0) {
+        target_distance = vec_distance_xy(moby->position, tether->target->position);
     }
     if (tether->length < target_distance - g_tether_grow_speed * 0.016666668f && button_held != 0) {
         tether->length = tether->length + g_tether_grow_speed * 0.016666668f;
@@ -248,18 +232,18 @@ void target_tether_draw_beam(MobyView *moby)
                 color = red | (green << 8);
                 color = color | (blue << 16);
                 color = color | (alpha << 24);
-                quad.col[3] = color;
-                quad.col[2] = color;
-                quad.col[1] = color;
-                quad.col[0] = color;
+                quad.colors[3] = color;
+                quad.colors[2] = color;
+                quad.colors[1] = color;
+                quad.colors[0] = color;
             } else {
                 color = red | (green << 8);
                 color = color | (blue << 16);
                 color = color | (alpha << 24);
-                quad.col[3] = color;
-                quad.col[2] = color;
-                quad.col[1] = color;
-                quad.col[0] = color;
+                quad.colors[3] = color;
+                quad.colors[2] = color;
+                quad.colors[1] = color;
+                quad.colors[0] = color;
             }
             odd_segment ^= 1;
 
@@ -267,33 +251,33 @@ void target_tether_draw_beam(MobyView *moby)
             vec_scale_to_length(&width_offset_a, &side_a, half_width);
             vec_scale_to_length(&width_offset_b, &side_b, half_width);
             FastVecSub(&point, &tether->pos, &along_offset);
-            quad.m[3].q = (VecQuad)point.q;
-            FastVecAdd(&point, &quad.m[3], &width_offset_b);
-            quad.m[1].q = (VecQuad)point.q;
-            FastVecSub(&point, &quad.m[1], &width_offset_a);
-            quad.m[0].q = (VecQuad)point.q;
-            FastVecSub(&point, &quad.m[3], &width_offset_a);
-            quad.m[2].q = (VecQuad)point.q;
+            *(VecQuad *)quad.corners[3] = (VecQuad)point.q;
+            FastVecAdd(&point, quad.corners[3], &width_offset_b);
+            *(VecQuad *)quad.corners[1] = (VecQuad)point.q;
+            FastVecSub(&point, quad.corners[1], &width_offset_a);
+            *(VecQuad *)quad.corners[0] = (VecQuad)point.q;
+            FastVecSub(&point, quad.corners[3], &width_offset_a);
+            *(VecQuad *)quad.corners[2] = (VecQuad)point.q;
             draw_world_quad(&quad, 0, 1);
-            FastVecAdd(&point, &quad.m[1], &width_offset_a);
-            quad.m[0].q = (VecQuad)point.q;
-            FastVecAdd(&point, &quad.m[3], &width_offset_a);
-            quad.m[2].q = (VecQuad)point.q;
+            FastVecAdd(&point, quad.corners[1], &width_offset_a);
+            *(VecQuad *)quad.corners[0] = (VecQuad)point.q;
+            FastVecAdd(&point, quad.corners[3], &width_offset_a);
+            *(VecQuad *)quad.corners[2] = (VecQuad)point.q;
             draw_world_quad(&quad, 0, 1);
-            FastVecSub(&point, &quad.m[3], &width_offset_b);
-            quad.m[1].q = (VecQuad)point.q;
-            FastVecSub(&point, &quad.m[2], &width_offset_b);
-            quad.m[0].q = (VecQuad)point.q;
+            FastVecSub(&point, quad.corners[3], &width_offset_b);
+            *(VecQuad *)quad.corners[1] = (VecQuad)point.q;
+            FastVecSub(&point, quad.corners[2], &width_offset_b);
+            *(VecQuad *)quad.corners[0] = (VecQuad)point.q;
             draw_world_quad(&quad, 0, 1);
-            FastVecSub(&point, &quad.m[1], &width_offset_a);
-            quad.m[0].q = (VecQuad)point.q;
-            FastVecSub(&point, &quad.m[3], &width_offset_a);
-            quad.m[2].q = (VecQuad)point.q;
+            FastVecSub(&point, quad.corners[1], &width_offset_a);
+            *(VecQuad *)quad.corners[0] = (VecQuad)point.q;
+            FastVecSub(&point, quad.corners[3], &width_offset_a);
+            *(VecQuad *)quad.corners[2] = (VecQuad)point.q;
             draw_world_quad(&quad, 0, 1);
             if (odd_segment) {
-                quad.q88 = blend_reg_swapped;
+                quad.alpha = blend_reg_swapped;
             } else {
-                quad.q88 = blend_reg;
+                quad.alpha = blend_reg;
             }
         }
     }

@@ -27,11 +27,11 @@ int moby_steer_toward_nearby(Moby *object, float *direction, void *in_direction,
         kept = 0;
         for (i = 0; i < found && i < 16; i++) {
             if (moby_is_in_special_class_range(g_nearby_mobys[i]) ||
-                (*(char **)(g_nearby_mobys[i] + 0x24) &&
-                 *(short *)(*(char **)(g_nearby_mobys[i] + 0x24) + 0x46) == 22)) {
+                (((Moby *)g_nearby_mobys[i])->pclass &&
+                 ((Moby *)g_nearby_mobys[i])->pclass->type == 22)) {
                 radius = fast_arc_tan(
-                    *(float *)(g_nearby_mobys[i] + 0x10) - object->position[0],
-                    *(float *)(g_nearby_mobys[i] + 0x14) - object->position[1]);
+                    ((Moby *)g_nearby_mobys[i])->position[0] - object->position[0],
+                    ((Moby *)g_nearby_mobys[i])->position[1] - object->position[1]);
                 if (FastDiffRots(wanted_heading, radius) < tolerance)
                     headings[kept++] = radius;
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/moby.h"
@@ -8,8 +9,10 @@
 #include "game/save.h"
 #include "game/collision.h"
 #include "globals/scene_played_bits.h"
-#include "globals/init_context.h"
-#include "globals/moby_spawn_state_flags_b.h"
+#include "structs/level_floors.h"
+
+extern CheckpointState g_level_l08_state;
+extern CheckpointState g_level_l08_checkpoint;
 /* tabora_progress_update_us2, the USA v2.00 copy of tabora_progress_update: the same C, where the 0x88 float
    is read as a member of g_hero and a block runs after TriggerSubtitleInCuboid while the mode word is
    0x31 and the level's object is class 0xEEF. D_00139568_1 is g_item_slot_to_record: gcse numbers its reaching
@@ -23,9 +26,8 @@
 extern Moby *g_moby_array;
 extern u8 g_game_flag_table[], D_00139568_1[];
 extern ScenePlayedBits g_scene_played_bits;
-extern InitContext g_init_context;
+extern LevelFloors g_level_l08_floors;
 extern WeaponRow g_weapon_l08_table[];
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b, g_moby_spawn_state_flags_a;
 extern u8 g_moby_group_flags[], g_moby_nibble_table[], g_level_progress_flags[];
 extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern int g_current_map_index, g_tabora_seen_mask NOT_SDA;
@@ -68,10 +70,10 @@ void tabora_progress_update_us2(Moby *moby)
         moby->update_dist=255;
         moby->state_time=0;
         if (!g_game_flag_table[0x1C]) state_set_flag_one();
-        if (state->second_index!=-1 && g_hero.motion.pos[2] < g_init_context.height) {
+        if (state->second_index!=-1 && g_hero.motion.pos[2] < g_level_l08_floors.height) {
             child=(g_moby_array+state->second_index);
             if (child->state || (g_moby_group_flags[child->mission+(g_current_map_index<<4)]&128) ||
-                g_moby_spawn_state_flags_b.flags[child->uid])
+                g_level_l08_checkpoint.mobys.gone[child->uid])
                 goto relocate_child;
             bits = g_moby_nibble_table[(child->uid>>1)+(g_current_map_index<<10)];
             if (((u16)child->uid & 1) ? ((bits >> 4) & 7) : (bits & 7)) {
@@ -86,7 +88,7 @@ relocate_child:
                 DeleteMoby((g_moby_array+state->extra_index));
                 state->extra_index=-1;
             }
-            if (g_hero.motion.pos[2] < g_init_context.height) {
+            if (g_hero.motion.pos[2] < g_level_l08_floors.height) {
                 mode=0;
                 STUB_printf(g_str_tabora_progress_first);
                 g_tabora_progress_mode=0;
@@ -198,12 +200,12 @@ relocate_child:
             if (state->first_index!=-1) {
                 child=g_moby_array + state->first_index;
                 STUB_printf(g_str_tabora_progress_eleventh);
-                g_moby_spawn_state_flags_a.flags[child->uid]=child->mission+2;
+                g_level_l08_state.mobys.gone[child->uid]=child->mission+2;
                 {
                     int id = child->mission;
                     if (id == 255 || (!(g_moby_state_flags[(u8)id] & 128) &&
                         (g_moby_group_flags[(u8)id + (g_current_map_index << 4)] & 128)))
-                        g_moby_spawn_state_flags_b.flags[child->uid]=id+2;
+                        g_level_l08_checkpoint.mobys.gone[child->uid]=id+2;
                 }
             }
             STUB_printf(g_str_tabora_progress_twelfth);
@@ -225,7 +227,7 @@ relocate_child:
             level_store_pair_with_increment((int)(g_hud_l08_scale * scale + 0.5f), 2);
         }
     }
-    if (g_init_context.state==1) {
+    if (g_level_l08_floors.floor==1) {
         g_tabora_ground_height=level_get_height_map_ground(moby);
         gfx_add_draw_callback_first(gfx_l08_draw_lens_flare,moby);
     }

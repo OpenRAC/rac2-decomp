@@ -30,7 +30,7 @@ void RestoreMenuDisplayState(void)
     qcopy(dst + 1, src);
     *(float *)g_fov_tangent = pause_state->saved_fov;
     select_moby_context(0);
-    gfx_update_fog();
+    UpdateFog();
     mode = pause_state->close_request;
     pause_state->picture_buffer = 0;
     pause_state->memory = 0;

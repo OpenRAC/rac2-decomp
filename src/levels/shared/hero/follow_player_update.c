@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pvars/spinning_object.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -35,16 +36,16 @@ void follow_player_update(u8 *object)
 #define position vectors.position
 #define direction vectors.direction
 #define forward vectors.forward
-    SpinningObjectVars *state=*(u8 **)(object+0x68);
+    SpinningObjectVars *state=((Moby *)object)->pvars;
     u8 *target;
     float value,velocity,zero,ground;
     u8 mode;
     switch (object[0x20]) {
     case 0:
         if (!g_hero_l16_block_flag) return;
-        *(float *)((u8 *)object + 0x2C)=*(float *)((u8 *)*(u8 **)(object+0x24) + 0x24);
+        ((Moby *)object)->scale=((Moby *)object)->pclass->scale;
         gravity_get_up_direction((char *)object+0x10,(char *)position,0);
-        *(u16 *)(object+0x34)|=0x100;
+        ((Moby *)object)->flags|=0x100;
         vec_negate_and_forward(object+0xC0,position,0);
         vec_negate_and_forward(object+0xC0,position,0);
         qcopy(state->last_position,object+0x10);
@@ -130,7 +131,7 @@ active:
         if (value<=ground) {
             state->ground=ground;
             if (math_fabs(state->bounce_speed)>0.0016666668f) state->bounce_speed*=-0.333f;
-            else *(u16 *)(object+0x34)|=2;
+            else ((Moby *)object)->flags|=2;
         }
         vec_scale_to_length(position,object+0xE0,state->ground);
         FastVecAdd(object+0x10,position,state->last_position);

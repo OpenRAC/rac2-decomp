@@ -8,18 +8,10 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "game/collision.h"
-#include "globals/guard_zone.h"
+#include "structs/level_floors.h"
 #include "pvars/trooper.h"
 
-/* Small-data companion of helper_has_live_object.c: the guard's tuning words live at
-   $gp-relative offsets. */
-
-typedef struct {
-    char pad00[0x10];
-    s32 f10;                /* 0x10 */
-} GuardClass;
-
-extern GuardZone g_guard_zone;
+extern LevelFloors g_level_l12_floors;
 extern s32 g_hero_l12_control_mode __attribute__((sda));
 extern s32 g_guard_low_timer_threshold __attribute__((sda));
 extern f32 g_guard_near_distance __attribute__((sda));
@@ -67,16 +59,16 @@ void todano_guard_update(Moby *moby)
     s32 helper_count;
     s8 alarm;
 
-    if (g_guard_zone.kind != 0) {
+    if (g_level_l12_floors.cuts != 0) {
         f32 z = moby->position[2];
-        if (z < g_guard_zone.low && g_guard_zone.mode == 1)
+        if (z < g_level_l12_floors.height && g_level_l12_floors.floor == 1)
             return;
-        if (g_guard_zone.low < z && g_guard_zone.mode == 0)
+        if (g_level_l12_floors.height < z && g_level_l12_floors.floor == 0)
             return;
-        if (g_guard_zone.kind == 2) {
-            if (g_guard_zone.high < z && g_guard_zone.mode == 1)
+        if (g_level_l12_floors.cuts == 2) {
+            if (g_level_l12_floors.second_height < z && g_level_l12_floors.floor == 1)
                 return;
-            if (z < g_guard_zone.high && g_guard_zone.mode == 2)
+            if (z < g_level_l12_floors.second_height && g_level_l12_floors.floor == 2)
                 return;
         }
     }
@@ -185,13 +177,13 @@ void todano_guard_update(Moby *moby)
             STUB_printf(g_str_guard_alarm_debug, g_frame_l12_counter, moby->uid, alarm);
             moby->in_view = 1;
             moby->flags = moby->flags & 0xFFFE;
-            moby->collision = ((GuardClass *)moby->pclass)->f10;
+            moby->collision = ((MobyClass *)moby->pclass)->collision;
             set_moby_color(moby, g_guard_color_red, g_guard_color_green, g_guard_color_blue);
             head = vars->torso;
             if (head != 0 && head->oclass == 0x114B /* moby class 4427 */ && head->state != MOBY_FREE && head->state != MOBY_DELETED) {
                 head->flags = head->flags & 0xFFFE;
                 vars->torso->in_view = 1;
-                vars->torso->collision = ((GuardClass *)vars->torso->pclass)->f10;
+                vars->torso->collision = ((MobyClass *)vars->torso->pclass)->collision;
             }
             for (i = 0; i < 2; i++) {
                 Moby *hand = vars->arms[i];

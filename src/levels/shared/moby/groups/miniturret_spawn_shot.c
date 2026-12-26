@@ -37,20 +37,6 @@ typedef struct {
     int f70;
 } TrailWork;
 
-typedef struct {
-    char pad00[0x10];
-    VecQuad position;
-    unsigned char state;
-    char pad21[0xB];
-    float scale;
-    unsigned char alpha;
-    char pad31;
-    unsigned short drawMask;
-    unsigned short flags;
-    char pad36[0x32];
-    TrailWork *work;
-} TrailMoby;
-
 /* Creates a Miniturret shot at the given position moving the given way, and turns it to face its direction. Returns null if it cannot be set up. */
 char *miniturret_spawn_shot(Vec4 *position, Vec4 *velocity)
 {
@@ -61,13 +47,13 @@ char *miniturret_spawn_shot(Vec4 *position, Vec4 *velocity)
     float angle;
     if (object) {
         int initialState = 255;
-        ((TrailMoby *)object)->scale *= 0.75f;
-        ((TrailMoby *)object)->flags |= 0x100;
-        work = ((TrailMoby *)object)->work;
-        ((TrailMoby *)object)->drawMask = initialState;
-        ((TrailMoby *)object)->state = 0;
-        ((TrailMoby *)object)->alpha = initialState;
-        qcopy(&((TrailMoby *)object)->position, position);
+        ((Moby *)object)->scale *= 0.75f;
+        ((Moby *)object)->flags |= 0x100;
+        work = ((Moby *)object)->pvars;
+        ((Moby *)object)->draw_dist = initialState;
+        ((Moby *)object)->state = 0;
+        ((Moby *)object)->update_dist = initialState;
+        qcopy(((Moby *)object)->position, position);
         qcopy(&work->velocity, velocity);
         euler_rotation_basis(object->rot_rows, g_hero.moby->rot);
         moby_get_facing_direction(object->position, &direction);
@@ -113,12 +99,12 @@ char *megaturret_spawn_shot(void *owner, Vec4 *position, Vec4 *velocity)
     float angle;
     if (object) {
         int initialState = 255;
-        ((TrailMoby *)object)->flags |= 0x100;
-        work = ((TrailMoby *)object)->work;
-        ((TrailMoby *)object)->drawMask = initialState;
-        ((TrailMoby *)object)->state = 0;
-        ((TrailMoby *)object)->alpha = initialState;
-        qcopy(&((TrailMoby *)object)->position, position);
+        ((Moby *)object)->flags |= 0x100;
+        work = ((Moby *)object)->pvars;
+        ((Moby *)object)->draw_dist = initialState;
+        ((Moby *)object)->state = 0;
+        ((Moby *)object)->update_dist = initialState;
+        qcopy(((Moby *)object)->position, position);
         qcopy(&work->velocity, velocity);
         euler_rotation_basis(object->rot_rows, g_hero.moby->rot);
         moby_get_facing_direction(object->position, &direction);

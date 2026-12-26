@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -54,7 +55,7 @@ void barlow_hint_npc_update_us2(Moby *moby) {
         }
         break;
     case 2:
-        if (g_game_l04_mode == 2) {
+        if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= MOBY_HIDDEN;
         }
@@ -75,7 +76,7 @@ void barlow_hint_npc_update_us2(Moby *moby) {
             message = GetLocalizedString(0x31C3);
             settings_store_four(message, 0, GetLocalizedString(0x312C), 1);
             menu_set_size_limits(0x40, 0);
-            request_begin_slot(4, 1, 10, 0, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 10, 0, 0);
             moby_set_state(moby, 4, -1);
         }
         break;

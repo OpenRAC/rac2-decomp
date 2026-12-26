@@ -10,6 +10,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "globals/burst_effect_a.h"
+#include "structs/moby.h"
 
 typedef struct {
     Vec4 pos;            /* 0x00 */
@@ -30,27 +31,20 @@ typedef struct {
     short id;           /* 0x1A */
 } Source;
 
-typedef struct {
-    char pad0[0x10];
-    Vec4 pos;            /* 0x10 */
-    char pad20[0x48];
-    Source *source;     /* 0x68 */
-} Actor;
-
 extern int g_hero_locked_flag MACRO_ADDR;
 extern short g_trail_sample_count __attribute__((sda));
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
 
 /* Stores a new position sample for a trail in the slot that belongs to its source. */
-void trail_store_sample(Actor *self)
+void trail_store_sample(Moby *self)
 {
     Slot *slots;
     Source *source;
     Vec4 forward, up, side;
     char *base;
 
-    source = self->source;
+    source = self->pvars;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) return;
     base = level_get_slot_body(0x5CB, source->id);
     slots = (Slot *)(base + *level_get_slot_header(0x5CB, source->id));
@@ -58,13 +52,13 @@ void trail_store_sample(Actor *self)
     up.q = 0;
     up.f[2] = 1.0f;
     up.f[3] = 1.0f;
-    if (g_hero_locked_flag) gravity_get_up_direction(&self->pos, &up, 1);
+    if (g_hero_locked_flag) gravity_get_up_direction(self->position, &up, 1);
     FastVecCross(&side, &forward, &up);
     vec_scale_to_length(&side, &side, 1.0f);
     FastVecCross(&slots[source->index].d, &side, &forward);
     qcopy_nc(&slots[source->index].c, &forward);
-    qcopy_nc(&slots[source->index].pos, &self->pos);
-    FastVecAdd(&slots[source->index].a, &self->pos, source);
+    qcopy_nc(&slots[source->index].pos, self->position);
+    FastVecAdd(&slots[source->index].a, self->position, source);
     qcopy_nc(&slots[source->index].b, &slots[source->index].a);
     slots[source->index].count = g_trail_sample_count;
     slots[source->index].rate = 1.0f / slots[source->index].count;

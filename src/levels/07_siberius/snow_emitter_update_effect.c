@@ -13,7 +13,7 @@ extern int table_run_entry_by_index(int offset, int a1, char *a2, void *a3, int 
    snowfall object) 45 units past `path_distance` (probably wrapped at 1000) and hands that point
    to the emitter data at pvars +0x20. */
 void snow_emitter_update_effect(float path_distance) {
-    char *pvars = *(char **)(g_snowfall_moby + 0x68);
+    char *pvars = ((Moby *)g_snowfall_moby)->pvars;
     int sample_pos;
 
     table_run_entry_by_index(*(int *)(pvars + 0x14), 1, pvars + 0x50, &sample_pos, 0, fast_fmod(path_distance + 45.0f, 1000.0f));

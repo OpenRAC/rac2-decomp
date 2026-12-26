@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/ui_us2.h"
 #include "game/math.h"
 #include "globals/menu_item_table_first.h"
@@ -19,9 +20,9 @@ extern int option_list_get_selected(unsigned char *);
 /* hud_get_ring_icon_alpha: owner ABI/declaration review retained. */
 /* The two menu labels at +0x2E8 and +0x330: shown according to the flags of the highlighted
    grid entry, and placed relative to the owner's position record. */
-typedef struct { int x; int y; } MenuLabelOffset;
+
 extern MenuItemTableFirst g_menu_item_table_first[];
-extern MenuLabelOffset g_menu_grid_movie_label_offset;
+extern Vec2i g_menu_grid_movie_label_offset;
 extern void widget_set_visible(void *, int);
 
 unsigned long long option_list_construct(unsigned long long value);

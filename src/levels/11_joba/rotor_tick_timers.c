@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "structs/world_quad.h"
 
 #include "pvars/chain_creature.h"
 #include "structs/moby.h"
@@ -55,7 +56,6 @@ void rotor_tick_timers(Moby *obj)
 
 extern float g_rotor_random_spin_rate __attribute__((sda));
 
-
 /* Re-aims the object: resets the measured state, draws a random angle and
    clears the two rotation slots of the state. */
 void rotor_reaim_random_spin(Moby *obj)
@@ -94,7 +94,6 @@ void rotor_reaim_random_spin(Moby *obj)
 extern float g_rotor_aim_motion_speed __attribute__((sda));
 
 extern int g_moby_l11_table;
-
 
 extern char *arena_get_center_point(char *object);
 
@@ -155,15 +154,8 @@ void rotor_aim_at_entry(Moby *obj, int index, int flag)
 /* The flat quad the effect submits: four positions, four colours, four uv
    pairs and the four GS words (primitive, texture, mode, registers). */
 typedef struct {
-    VecQuad position[4];
-    u32 color[4];
-    float uv[4][2];
-    unsigned long primitive, texture, mode, registers;
-} EffectQuad;
-
-typedef struct {
     VecQuad saved;
-    EffectQuad quad;
+    WorldQuad quad;
     float a[4];
     float b[4];
     float c[4];
@@ -195,23 +187,23 @@ void joba_draw_beam_first_stage(Moby *obj, void *q)
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.1f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
     vec_scale_to_length(quad_frame.b, quad_frame.b, 0.1f);
-    quad_frame.quad.texture = GetEffectTextureDescriptor(7);
-    quad_frame.quad.mode = 0x0000ff9000000260UL;
-    quad_frame.quad.registers = ((unsigned long)g_joba_beam_first_stage_registers << 32) | 0x48;
-    quad_frame.quad.primitive = 0;
-    quad_frame.quad.color[0] = quad_frame.quad.color[1] = quad_frame.quad.color[2] = quad_frame.quad.color[3] = g_joba_beam_first_stage_color;
+    quad_frame.quad.tex0 = GetEffectTextureDescriptor(7);
+    quad_frame.quad.tex1 = 0x0000ff9000000260UL;
+    quad_frame.quad.alpha = ((unsigned long)g_joba_beam_first_stage_registers << 32) | 0x48;
+    quad_frame.quad.clamp = GS_CLAMP_REPEAT;
+    quad_frame.quad.colors[0] = quad_frame.quad.colors[1] = quad_frame.quad.colors[2] = quad_frame.quad.colors[3] = g_joba_beam_first_stage_color;
     for (i = 0; i < 4; i++) {
         quad_frame.quad.uv[i][0] = g_joba_beam_stage_uv_u[i * 2];
         quad_frame.quad.uv[i][1] = g_joba_beam_stage_uv_v[i * 2];
     }
     FastVecSub(&quad_frame.corner, vars, quad_frame.a);
-    quad_frame.quad.position[0] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[0] = quad_frame.corner;
     FastVecAdd(&quad_frame.corner, vars, quad_frame.a);
-    quad_frame.quad.position[1] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[1] = quad_frame.corner;
     FastVecSub(&quad_frame.corner, &vars->blocks.reaction, quad_frame.b);
-    quad_frame.quad.position[2] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[2] = quad_frame.corner;
     FastVecAdd(&quad_frame.corner, &vars->blocks.reaction, quad_frame.b);
-    quad_frame.quad.position[3] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[3] = quad_frame.corner;
     draw_world_quad(&quad_frame.quad, 0, 0);
 }
 
@@ -235,27 +227,27 @@ void joba_draw_beam_second_stage(Moby *obj, void *q)
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.05f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
     vec_scale_to_length(quad_frame.b, quad_frame.b, 0.05f);
-    quad_frame.quad.texture = GetEffectTextureDescriptor(0x13);
-    quad_frame.quad.mode = 0x0000ff9000000260UL;
-    quad_frame.quad.registers = ((unsigned long)g_joba_beam_second_stage_registers << 32) | 0x48;
-    quad_frame.quad.primitive = 0;
-    quad_frame.quad.color[0] = quad_frame.quad.color[1] = quad_frame.quad.color[2] = quad_frame.quad.color[3] = g_joba_beam_second_stage_color;
+    quad_frame.quad.tex0 = GetEffectTextureDescriptor(0x13);
+    quad_frame.quad.tex1 = 0x0000ff9000000260UL;
+    quad_frame.quad.alpha = ((unsigned long)g_joba_beam_second_stage_registers << 32) | 0x48;
+    quad_frame.quad.clamp = GS_CLAMP_REPEAT;
+    quad_frame.quad.colors[0] = quad_frame.quad.colors[1] = quad_frame.quad.colors[2] = quad_frame.quad.colors[3] = g_joba_beam_second_stage_color;
     for (i = 0; i < 4; i++) {
         quad_frame.quad.uv[i][0] = g_joba_beam_stage_uv_u[i * 2];
         quad_frame.quad.uv[i][1] = g_joba_beam_stage_uv_v[i * 2];
     }
     FastVecSub(&quad_frame.corner, vars, quad_frame.a);
-    quad_frame.quad.position[0] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[0] = quad_frame.corner;
     FastVecAdd(&quad_frame.corner, vars, quad_frame.a);
-    quad_frame.quad.position[1] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[1] = quad_frame.corner;
     FastVecSub(&quad_frame.corner, &vars->blocks.reaction, quad_frame.b);
-    quad_frame.quad.position[2] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[2] = quad_frame.corner;
     FastVecAdd(&quad_frame.corner, &vars->blocks.reaction, quad_frame.b);
-    quad_frame.quad.position[3] = quad_frame.corner;
+    *(VecQuad *)quad_frame.quad.corners[3] = quad_frame.corner;
     draw_world_quad(&quad_frame.quad, 0, 0);
-    quad_frame.quad.texture = GetEffectTextureDescriptor(0x10);
-    quad_frame.quad.mode = 0x0000ff9000000260UL;
-    quad_frame.quad.registers = 0x8000000048UL;
-    quad_frame.quad.primitive = 0;
+    quad_frame.quad.tex0 = GetEffectTextureDescriptor(0x10);
+    quad_frame.quad.tex1 = 0x0000ff9000000260UL;
+    quad_frame.quad.alpha = 0x8000000048UL;
+    quad_frame.quad.clamp = GS_CLAMP_REPEAT;
     draw_world_quad(&quad_frame.quad, 0, 0);
 }

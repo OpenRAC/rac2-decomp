@@ -3,6 +3,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "structs/world_quad.h"
 
 #include "structs/moby.h"
 
@@ -17,27 +18,20 @@ typedef struct DrawFiveLayerScrollingRibbons2Vars {
     /* 0x7C */ s32 unk_7C;
 } DrawFiveLayerScrollingRibbons2Vars;
 
-typedef struct {
-    float pos[4][4];
-    unsigned int color[4];
-    float uv[4][2];
-    unsigned long reserved, texture, state, primitive;
-} Quad;
-
 /* Draws the glowing scrolling ribbon strips of the moby in five layers (PAL). */
 void draw_five_layer_scrolling_ribbons_pal(Moby *moby)
 {
-    Quad q;
+    WorldQuad q;
     float origin[4], step[4], center[4], width[4], offset[4];
     float scratch;
     DrawFiveLayerScrollingRibbons2Vars *vars = moby->pvars;
     float phase, v, t, double_scale, scale;
     float step_scale = 2.0f;
     float increment;
-    q.texture = GetEffectTextureDescriptor(vars->unk_78 + 63);
-    q.state = 0xFF9000000260UL;
-    q.primitive = 0x8000000044UL;
-    q.reserved = 0;
+    q.tex0 = GetEffectTextureDescriptor(vars->unk_78 + 63);
+    q.tex1 = 0xFF9000000260UL;
+    q.alpha = 0x8000000044UL;
+    q.clamp = GS_CLAMP_REPEAT;
     scale = moby->scale / moby->pclass->scale;
     vars->unk_74 -= (vars->unk_68 * 0.020000001f) / step_scale;
     qzero_nc(origin);
@@ -57,19 +51,19 @@ void draw_five_layer_scrolling_ribbons_pal(Moby *moby)
             case 0:
                 origin[2] += 0.02f;
                 qcopy(center, origin);
-                q.color[2] = q.color[3] = gfx_pack_color_floats(0.25f, 1.0f, 0.5f, 0.0f);
+                q.colors[2] = q.colors[3] = gfx_pack_color_floats(0.25f, 1.0f, 0.5f, 0.0f);
                 phase = SplitFloatFraction(&scratch, vars->unk_74);
                 v = phase;
                 break;
             case 1:
                 qcopy(center, origin);
-                q.color[2] = q.color[3] = gfx_pack_color_floats(0.25f, 0.5f, 1.0f, 0.0f);
+                q.colors[2] = q.colors[3] = gfx_pack_color_floats(0.25f, 0.5f, 1.0f, 0.0f);
                 v = SplitFloatFraction(&scratch, vars->unk_74 + 0.5f);
                 break;
             case 2:
                 origin[2] += 0.02f;
                 qcopy(center, origin);
-                q.color[2] = q.color[3] = gfx_pack_color_floats(1.0f, 0.0f, 0.0f, 0.0f);
+                q.colors[2] = q.colors[3] = gfx_pack_color_floats(1.0f, 0.0f, 0.0f, 0.0f);
                 vec_scale_to_length(width, width, double_scale * 0.2f);
                 step_scale *= 0.4f;
                 increment *= 0.4f;
@@ -78,16 +72,16 @@ void draw_five_layer_scrolling_ribbons_pal(Moby *moby)
                 break;
             case 3:
                 v = SplitFloatFraction(&scratch, vars->unk_74 * 3.5f);
-                q.color[2] = q.color[3] = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.0f);
+                q.colors[2] = q.colors[3] = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.0f);
                 FastVecAdd(center, origin, offset);
                 break;
             case 4:
                 FastVecSub(center, origin, offset);
                 break;
             }
-            FastVecSub(q.pos[2], center, width);
+            FastVecSub(q.corners[2], center, width);
             t = increment;
-            FastVecAdd(q.pos[3], center, width);
+            FastVecAdd(q.corners[3], center, width);
             FastVecAdd(center, center, step);
             q.uv[2][0] = q.uv[0][0] = 0.0f;
             q.uv[3][0] = q.uv[1][0] = 1.0f;
@@ -95,15 +89,15 @@ void draw_five_layer_scrolling_ribbons_pal(Moby *moby)
             q.uv[3][1] = q.uv[2][1] = v + 1.0f;
             while (t < 1.0f) {
                 phase = math_ease_out_quad(FastSin(t * 3.1415927f));
-                q.color[0] = q.color[1] = q.color[2];
+                q.colors[0] = q.colors[1] = q.colors[2];
                 {
                     int alpha = FloatToInt(phase * (vars->unk_70 * 102.4f));
-                    q.color[2] = q.color[3] = (q.color[0] & 0xFFFFFF) | (alpha << 24);
+                    q.colors[2] = q.colors[3] = (q.colors[0] & 0xFFFFFF) | (alpha << 24);
                 }
-                qcopy(q.pos[0], q.pos[2]);
-                qcopy(q.pos[1], q.pos[3]);
-                FastVecSub(q.pos[2], center, width);
-                FastVecAdd(q.pos[3], center, width);
+                qcopy(q.corners[0], q.corners[2]);
+                qcopy(q.corners[1], q.corners[3]);
+                FastVecSub(q.corners[2], center, width);
+                FastVecAdd(q.corners[3], center, width);
                 FastVecAdd(center, center, step);
                 draw_world_quad(&q, 0, 1);
                 t += increment;

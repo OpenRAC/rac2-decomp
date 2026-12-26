@@ -1,66 +1,29 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/memcard.h"
 #include "game/gameplay.h"
 
 extern int memcard_GetDataSize(void *records);
 
-/* Measured partial layouts; original type and game roles are unknown. */
-typedef struct SDataMoreCleanup184Layout {
-    unsigned char unknown_00[0x10];
-    int selector_10;
-    unsigned char unknown_14[0x168];
-    int value_17c;
-} SDataMoreCleanup184Layout;
-
-extern SDataMoreCleanup184Layout g_memcard_state_on_clear_flags;
+extern MemoryCardState g_memcard_state_on_clear_flags;
 
 extern int g_save_menu_flags_on_clear_flags;
 
 extern int g_save_menu_screen_on_clear_flags;
 
-/* Measured partial layouts; original type and game roles are unknown. */
-typedef struct SDataGuardedFlags112Layout {
-    unsigned char unknown_00[0x24];
-    int word_24;
-    unsigned char unknown_28[0x134];
-    int mode_15c;
-    unsigned char unknown_160[0x4];
-    int selected_164;
-    unsigned char unknown_168[0x4];
-    int extra_16c;
-    unsigned char unknown_170[0xc];
-    int value_17c;
-} SDataGuardedFlags112Layout;
-
-extern SDataGuardedFlags112Layout g_memcard_state_after_check;
+extern MemoryCardState g_memcard_state_after_check;
 
 extern unsigned int g_save_menu_flags_after_check;
 
 extern int g_save_menu_screen_after_check;
 
-/* Measured partial layouts; original type and game roles are unknown. */
-typedef struct SDataRootClear72Layout {
-    unsigned char unknown_00[0x8];
-    int mode_08;
-    unsigned char unknown_0c[0x4];
-    int selector_10;
-} SDataRootClear72Layout;
-
-extern SDataRootClear72Layout g_memcard_state_on_button_a;
+extern MemoryCardState g_memcard_state_on_button_a;
 
 extern int g_save_menu_flags_on_button_a;
 
 extern int g_save_menu_screen_on_button_a;
 
-/* Measured partial layouts; original type and game roles are unknown. */
-typedef struct SDataRootClear68Layout {
-    unsigned char unknown_00[0x8];
-    int mode_08;
-    unsigned char unknown_0c[0x4];
-    int selector_10;
-} SDataRootClear68Layout;
-
-extern SDataRootClear68Layout g_memcard_state_on_button_b;
+extern MemoryCardState g_memcard_state_on_button_b;
 
 extern int g_save_menu_flags_on_button_b;
 
@@ -83,11 +46,11 @@ void save_menu_clear_flags_choose_screen(void)
         g_save_menu_flags_on_clear_flags = (g_save_menu_flags_on_clear_flags ^ 0x100) | 0x40;
         return;
     }
-    if (g_memcard_state_on_clear_flags.selector_10 != 0) {
+    if (g_memcard_state_on_clear_flags.card[0].result != 0) {
         g_save_menu_screen_on_clear_flags = 3;
         return;
     }
-    if (g_memcard_state_on_clear_flags.value_17c != 0)
+    if (g_memcard_state_on_clear_flags.save_requests != 0)
         g_save_menu_screen_on_clear_flags = 1;
 }
 
@@ -129,21 +92,21 @@ void save_menu_return_if_not_busy_4(void) {
 /* When the memory card is idle, moves the save menu to screen 21 if there is an error, or to screen 1 if everything is fine. */
 void save_menu_choose_screen_after_check(void)
 {
-    if (g_memcard_state_after_check.mode_15c != 2 || g_memcard_state_after_check.selected_164 >= 0)
+    if (g_memcard_state_after_check.state != 2 || g_memcard_state_after_check.job >= 0)
         return;
-    if (g_memcard_state_after_check.extra_16c != 0 || g_memcard_state_after_check.word_24 != 0) {
-        g_memcard_state_after_check.value_17c = 0;
+    if (g_memcard_state_after_check.error != 0 || g_memcard_state_after_check.card[0].outdated_parts != 0) {
+        g_memcard_state_after_check.save_requests = 0;
         g_save_menu_screen_after_check = 21;
         g_save_menu_flags_after_check |= 0x440u;
         return;
     }
-    g_memcard_state_after_check.value_17c = 1;
+    g_memcard_state_after_check.save_requests = 1;
     g_save_menu_screen_after_check = 1;
 }
 
 extern int g_current_game_mode[] __attribute__((sda));
 extern int g_current_game_mode_card_idle __attribute__((sda));
-extern int request_begin_slot(int, int, unsigned int, unsigned int, unsigned char *);
+extern int game_mode_begin(int, int, unsigned int, unsigned int, unsigned char *);
 extern void flag_set_word(void);
 /* When the memory card is idle, decides if the save menu should show an error screen, start a save, or ask for confirmation. */
 void save_menu_choose_screen_after_card_idle(void)
@@ -157,11 +120,11 @@ void save_menu_choose_screen_after_card_idle(void)
             if (mode != 0) {
                 g_save_menu_screen[0] = 21;
                 g_save_menu_flags[0] = 0x40;
-                if (g_current_game_mode[0] == 0) {
-                    request_begin_slot(4, 1, 1, 0, 0);
+                if (g_current_game_mode[0] == GAME_MODE_PLAY) {
+                    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0);
                     mode = g_current_game_mode_card_idle;
                 } else {
-                    request_begin_slot(4, 2, 1, 0, 0);
+                    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, 1, 0, 0);
                     mode = g_current_game_mode[0];
                 }
                 if (mode == 6) flag_set_word();
@@ -177,11 +140,10 @@ void save_menu_choose_screen_after_card_idle(void)
     }
 }
 
-
 /* Save menu screen step: goes to screen 3 unless the selection is -2; a button flag then sends it to screen 5. */
 void save_menu_choose_screen_on_button_a(void)
 {
-    if (g_memcard_state_on_button_a.selector_10 != -2) {
+    if (g_memcard_state_on_button_a.card[0].result != -2) {
         g_save_menu_screen_on_button_a = 3;
         return;
     }
@@ -194,7 +156,7 @@ void save_menu_choose_screen_on_button_a(void)
 /* Save menu screen step: goes to screen 3 when something is selected; a button flag then sends it to screen 12. */
 void save_menu_choose_screen_on_button_b(void)
 {
-    if (g_memcard_state_on_button_b.selector_10 != 0) {
+    if (g_memcard_state_on_button_b.card[0].result != 0) {
         g_save_menu_screen_on_button_b = 3;
         return;
     }
@@ -261,7 +223,6 @@ void save_load_packet(int *packet)
     }
     save_reset_slot_ids();
 }
-
 
 extern int g_save_record_layout_main[];
 extern char g_save_record_layout_slot[];

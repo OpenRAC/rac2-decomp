@@ -12,7 +12,7 @@
 #define g_hero_l19_animation_remap          D_L19_001A7DE0
 #define g_hero_action_anim_data             D_L19_001A7E00
 #define g_hero_l19_transition_flag          D_L19_001A8A48
-#define g_hero_l19_mode                     D_L19_001A8F00
+#define g_game_l19_mode                     D_L19_001A8F00
 #define g_particle_effect_template          D_L19_001A8F20
 #define g_warp_state                        D_L19_001A8FB4
 #define g_hero_l19_lock_flag                D_L19_001A8FF0
@@ -213,14 +213,14 @@
 #define g_hit_position_vec                  D_L19_001BFEA0
 #define g_hit_matrix_buf                    D_L19_001BFEC0
 #define g_impact_l19_moby_table             D_L19_001C3F00
-#define g_contact_l19_push_table            D_L19_001C4100
+#define g_impact_l19_queue                  D_L19_001C4100
 #define g_mover_var_index                   D_L19_001C9FC0
 #define g_group_ptr_table                   D_L19_001FB5A0
 #define g_moby_pointer_list                 D_L19_001FB960
 #define g_train_path_table                  D_L19_001FE700
 #define g_leviathan_data                    D_L19_001FF5C0
-#define g_marker_slot_table                 D_L19_0021DDC0
-#define g_trigger_active_table              D_L19_0021EA30
+#define g_level_l19_state                   D_L19_0021DDC0
+#define g_level_l19_checkpoint              D_L19_0021EA30
 #define g_tether_l19_segment_starts         D_L19_0023A5B0
 #define g_tether_segment_rest               D_L19_0023A5C0
 #define g_tether_l19_points                 D_L19_0023A5D0

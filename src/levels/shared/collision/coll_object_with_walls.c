@@ -3,20 +3,18 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
-
+#include "structs/moby.h"
 
 extern VecQuad g_collision_position[2];
 extern int g_hero_locked_flag[] __attribute__((sda));
 extern int coll_test_point(void *, int, void *, float);
 
-typedef struct { char pad[0x10]; VecQuad position; char pad20[0x48]; char *data; } CollisionObject;
-
 /* Pushes a moving object out of walls and slides its speed along the wall it hit. */
-void coll_object_with_walls(CollisionObject *object)
+void coll_object_with_walls(Moby *object)
 {
     float normal[4],projection[4],remaining[4];
-    char *data=object->data;
-    void *position=&object->position;
+    char *data=object->pvars;
+    void *position=object->position;
     int collided;
     collided = coll_test_point(position, 0, (void *)(int)g_hero.moby, 0.25f);
     if (collided) {

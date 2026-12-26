@@ -15,7 +15,7 @@
 #define g_hero_animation_bytes                  D_L07_001A7DE0
 #define g_hero_effect_bytes                     D_L07_001A7E00
 #define g_hero_flag_word                        D_L07_001A8A48
-#define g_game_l07_mode_state                   D_L07_001A8F00
+#define g_game_l07_mode                         D_L07_001A8F00
 #define g_default_hit_direction                 D_L07_001A8F20
 #define g_hero_l07_input_block                  D_L07_001A8FB4
 #define g_hero_l07_lock_flag                    D_L07_001A8FF0

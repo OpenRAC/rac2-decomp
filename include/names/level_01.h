@@ -561,7 +561,7 @@
 #define g_collision_hit_offset                      D_L01_001BF930
 #define g_ground_normal                             D_L01_001BF940
 #define g_contact_moby_list                         D_L01_001C3980
-#define g_player_contact_table                      D_L01_001C3B80
+#define g_impact_l01_queue                          D_L01_001C3B80
 #define g_pair_table_keys                           D_L01_001C5D20
 #define g_trail_camera                              D_L01_001C5F90
 #define g_dynamic_light_table                       D_L01_001C7640
@@ -576,8 +576,8 @@
 #define g_trail_flag_byte                           D_L01_001FF19C
 #define g_level_l01_word_table                      D_L01_001FFE80
 #define g_menu_l01_init_entries                     D_L01_0021D5F0
-#define g_level_l01_save_state                      D_L01_0021D840
-#define g_level_save_state_backup                   D_L01_0021E4B0
+#define g_level_l01_state                           D_L01_0021D840
+#define g_level_l01_checkpoint                      D_L01_0021E4B0
 #define g_tether_l01_ray_origins                    D_L01_0023A030
 #define g_tether_l01_ray_offsets                    D_L01_0023A040
 #define g_tether_l01_points                         D_L01_0023A050

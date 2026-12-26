@@ -1236,9 +1236,9 @@ void water_update_controller(char *self) {
 
 extern u32 FastDecTimer(u8 *ptr);
 /* Switches the water controller to its next state when its timer runs out. */
-void water_advance_controller_state(u8 *self) {
-    if (FastDecTimer((u8 *)(*(u32 *)(*(u32 *)(self + 0x28) + 0x68) + 0x16)) != 0)
-        *(u8 *)(*(u32 *)(self + 0x28) + 0x20) = 1;
+void water_advance_controller_state(Moby *self) {
+    if (FastDecTimer((u8 *)((u32)((Moby *)self->next)->pvars + 0x16)) != 0)
+        ((Moby *)self->next)->state = 1;
 }
 
 typedef struct {

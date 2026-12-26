@@ -2,7 +2,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
-#include "globals/platform_projection_entry.h"
+#include "structs/cuboid.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,7 +12,7 @@ extern s32 hero_l00_set_move_state_pal(int a0, int a1);
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool MACRO_ADDR;
 extern int g_group_link_limit __attribute__((sda));
-extern PlatformProjectionEntry *g_platform_projection_table MACRO_ADDR;
+extern Cuboid *g_platform_projection_table MACRO_ADDR;
 typedef struct OwnerPrefix { char reserved00[0x60]; int tableIndex, groupIndex; } OwnerPrefix;
 
 /* Launch volume of a platform: throws every entity of its group that stands inside the box to the platform height, and does the same for the hero. */
@@ -50,7 +50,7 @@ void UpdateLaunchVolume_pal(Moby *self) {
                 if (inside) {
                     transform_vector(tmp, off, &g_platform_projection_table[state->table_index]);
                     entity_start_launch_to_target((char *)rider, tmp,
-                                      g_platform_projection_table[state->table_index].height +
+                                      g_platform_projection_table[state->table_index].position[2] +
                                           math_random_float_range(1.0f, 2.0f),
                                       0.008f, 0.008f);
                 }
@@ -68,7 +68,7 @@ void UpdateLaunchVolume_pal(Moby *self) {
         if (inside) {
             transform_vector(tmp, off, &g_platform_projection_table[state->table_index]);
             hero2 = &g_hero;
-            target_height = g_platform_projection_table[state->table_index].height + 1.5f;
+            target_height = g_platform_projection_table[state->table_index].position[2] + 1.5f;
             rise = target_height - hero2->motion.pos[2];
             rise *= 2.0f; duration = square_root(rise / 0.008f);
             fall = (target_height - tmp[2]) * 2.0f; duration += square_root(fall / 0.008f);

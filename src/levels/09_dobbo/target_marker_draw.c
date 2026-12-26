@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
@@ -35,9 +36,9 @@ void target_marker_draw(Moby *object)
     packet.tex0 = GetEffectTextureDescriptor(11);
     packet.tex1 = 0xFF9000000260ULL;
     packet.alpha = 0x8000000048ULL;
-    packet.clamp = 0;
-    VU1_addGSregister(0x4A, 0);
-    VU1_addGSregister(0x47, 0x51001);
+    packet.clamp = GS_CLAMP_REPEAT;
+    VU1_addGSregister(GS_REG_FBA, 0);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     FastVecSub(direction, g_camera_l09_position, position);
     distance = FastVecLength(direction);
     if (distance > 0.0f) {

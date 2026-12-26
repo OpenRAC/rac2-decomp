@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/vector.h"
 
 /* Manual retail reconstruction, 2026-10-24. */
@@ -11,7 +12,6 @@
  * include/rnc/rendering/dma_tag.h. Local changes: canonical scoped binding,
  * ordinary C fields, no assembler name/alias/SDA wrapper or SDK dependency.
  */
-typedef struct { u32 tag, address, vif0, vif1; } DmaTag;
 typedef union { DmaTag *tag; int *words; u8 *bytes; int address; } PacketCursor;
 extern PacketCursor g_quad_packet_cursor;
 extern VecQuad g_quad_gif_tag;
@@ -21,10 +21,10 @@ void AppendDisplayListEntry(const s64 *vertices, const int *uv, const int *color
 {
     int *tag;
     u64 *packet;
-    g_quad_packet_cursor.words[0] = 0x10000009;
+    g_quad_packet_cursor.words[0] = DMA_CNT(9);
     g_quad_packet_cursor.words[1] = 0;
     g_quad_packet_cursor.words[2] = 0;
-    g_quad_packet_cursor.words[3] = 0x50000009;
+    g_quad_packet_cursor.words[3] = VIF_DIRECT(9);
     tag = g_quad_packet_cursor.words;
     g_quad_packet_cursor.words = tag + 4;
     *(VecQuad *)(tag + 4) = g_quad_gif_tag;

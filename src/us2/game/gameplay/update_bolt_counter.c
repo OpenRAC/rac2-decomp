@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/save.h"
 
 typedef struct {
@@ -37,7 +38,7 @@ void UpdateBoltCounter_us2(void)
     if (level_has_value_pair_us2())
         return;
     resident_hud_set_bolt_counter((int)&g_bolt_counter_state.shown);
-    if (g_current_game_mode[0] == 5 && g_player_bolts[0] < g_bolt_counter_state.shown) {
+    if (g_current_game_mode[0] == GAME_MODE_VENDOR && g_player_bolts[0] < g_bolt_counter_state.shown) {
         hud_reset_bolt_counter_display();
     } else {
         falling = g_bolt_counter_state.falling;

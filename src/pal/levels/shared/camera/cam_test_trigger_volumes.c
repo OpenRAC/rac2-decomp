@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/camera.h"
 #include "game/collision.h"
 #include "game/math.h"
@@ -187,7 +188,7 @@ int cam_update_entry_reset_pal(Camera *trigger)
     if (*(short *)(params + 0x26) != 0) {
         return 0;
     }
-    if (g_game_l00_mode != 0) {
+    if (g_game_l00_mode != GAME_MODE_PLAY) {
         if (cam_test_trigger_volumes_pal(trigger) != 0) {
             *(short *)(params + 0x26) = 0;
             *(int *)(params + 0x20) = 0;

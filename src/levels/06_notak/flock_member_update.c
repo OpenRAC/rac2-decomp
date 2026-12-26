@@ -36,7 +36,7 @@ void flock_member_update(Moby *object)
         vec_scale_to_length(&work.probe, state, 0.2f);
         FastVecAdd(&work.probe, &work.probe, object->position);
         object->collision = 0;
-        *(int *)(state->owner + 0x98) = 0;
+        ((Moby *)state->owner)->collision = 0;
         if (CollLine(&work.old_position, &work.probe, 4, object, 0)) {
             FastVecSub(&work.probe, &COLLISION.point, &work.probe);
             vec_scale_to_length(&work.probe, &work.probe, 0.215f);
@@ -49,7 +49,7 @@ void flock_member_update(Moby *object)
                         object->state = 1;
                 }
             } else {
-                if (*(short *)(COLLISION.moby + 0xaa) != 0x75e /* moby class 1886 */) {
+                if (((Moby *)COLLISION.moby)->oclass != 0x75e /* moby class 1886 */) {
                     reflect_vector(state, state, &COLLISION.normal);
                     if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
                         FastVecScale(state, state, 1.2f);
@@ -73,7 +73,7 @@ void flock_member_update(Moby *object)
                     if (FastVecLength(state) < 0.025f)
                         object->state = 1;
                 }
-            } else if (*(short *)(COLLISION.moby + 0xaa) != 0x75e /* moby class 1886 */) {
+            } else if (((Moby *)COLLISION.moby)->oclass != 0x75e /* moby class 1886 */) {
                 reflect_vector(state, state, &COLLISION.normal);
                 if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
                     FastVecScale(state, state, 1.2f);
@@ -85,7 +85,7 @@ void flock_member_update(Moby *object)
                 state->cooldown = 12;
             }
         }
-        siblings = (char **)(*(char **)(state->owner + 0x68) + 0xa0);
+        siblings = (char **)(((Moby *)state->owner)->pvars + 0xa0);
         for (i = 0; i < 20; i++, siblings++) {
             other = *siblings;
             if (other != object && other != 0 && other->oclass == 0x75e /* moby class 1886 */ && other->state != 0xfe && other->state != 0xfd) {
@@ -103,7 +103,7 @@ void flock_member_update(Moby *object)
         object->rot[0] = math_wrap_angle_to_pi(state->velocity.f[0]);
         object->rot[1] = math_wrap_angle_to_pi(state->velocity.f[1]);
         object->collision = object->pclass->collision;
-        *(int *)(state->owner + 0x98) = *(int *)(*(char **)(state->owner + 0x24) + 0x10);
+        ((Moby *)state->owner)->collision = ((Moby *)state->owner)->pclass->collision;
         state->velocity.f[2] -= 0.0027222223579883575439f;
         object->rot[0] += 0.01f;
         object->rot[1] += 0.02f;

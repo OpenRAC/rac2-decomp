@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -144,7 +145,7 @@ void beam_draw_ring_and_core(Moby *moby)
         FastVecSub(quad.vertex[3], corner, vertical);
         draw_world_quad(&quad, 0, 0);
         quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = (FloatToInt(g_beam_l00_ring_alpha_scale * alpha) << 24) | 0x808080;
-        VU1_addGSregister(0x42, 0x48ULL);
+        VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
         gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], quad.color[0]);
     }
 }

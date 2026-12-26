@@ -77,7 +77,7 @@ void level_apply_nearest_env_preset(Moby *object)
             }
             g_fog_near_intensity = row->nearIntensity;
             g_fog_far_intensity = row->farIntensity;
-            gfx_update_fog();
+            UpdateFog();
         }
     }
 }

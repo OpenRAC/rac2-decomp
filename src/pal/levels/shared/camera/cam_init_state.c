@@ -18,7 +18,6 @@ extern float g_cam_yaw_param_third __attribute__((sda));
 extern float g_cam_param_c_default __attribute__((sda));
 extern float g_cam_param_d_default __attribute__((sda));
 
-
 extern float g_cam_init_pos_x __attribute__((sda));
 extern float g_cam_init_pos_y __attribute__((sda));
 extern float g_cam_init_pos_z __attribute__((sda));
@@ -85,12 +84,6 @@ typedef struct ActorVars {
     int f214;
 } ActorVars;
 
-typedef struct Actor {
-    char pad0[0x68];
-    ActorVars *vars;
-    char pad6C[0x94];
-} Actor;
-
 typedef struct Object {
     char pad0[0x70];
     State *state;
@@ -152,7 +145,7 @@ void cam_init_state_pal(Object *object)
     rate = g_cam_chase_goal_rate * 0.020000001f;
     entry = table[object->f84].entry;
     entry->f58 = 0;
-    vars = ((Actor *)(actors + (entry->index << 8)))->vars;
+    vars = ((Moby *)(actors + (entry->index << 8)))->pvars;
     vars->rate = rate;
     vars->f214 = -1;
     object->f7E = 0;

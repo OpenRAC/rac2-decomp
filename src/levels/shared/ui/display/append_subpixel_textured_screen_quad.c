@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 extern int g_screen_offset_x[] __attribute__((sda)), g_screen_offset_y[] __attribute__((sda));
 typedef union { int *p; int address; } PacketCursor;
@@ -17,10 +18,10 @@ void AppendSubpixelTexturedScreenQuad(float x, float y, float w, float h, int u,
     long *gif_data;
     int *packet;
 
-    g_dma_packet_cursor_2[0].p[0] = 0x10000007;
+    g_dma_packet_cursor_2[0].p[0] = DMA_CNT(7);
     g_dma_packet_cursor_2[0].p[1] = 0;
     g_dma_packet_cursor_2[0].p[2] = 0;
-    g_dma_packet_cursor_2[0].p[3] = 0x50000007;
+    g_dma_packet_cursor_2[0].p[3] = VIF_DIRECT(7);
     packet = g_dma_packet_cursor_2[0].p;
     g_dma_packet_cursor_2[0].p = packet + 4;
     qcopy(packet + 4, g_quad_copy_template);

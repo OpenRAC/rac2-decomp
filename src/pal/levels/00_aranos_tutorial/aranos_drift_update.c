@@ -109,7 +109,7 @@ void random_turner_update_pal(Moby *obj) {
     }
 }
 
-extern float g_effect_fade_value_a __attribute__((sda));
+extern float g_frame_time_used __attribute__((sda));
 extern float g_effect_fade_value_b __attribute__((sda));
 extern AranosMoby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void glow_fade_update_pal(void *);
@@ -150,7 +150,7 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
         unsigned char alpha;
         int count = 5, n;
 
-        if (g_effect_fade_value_a < 0.85f && g_effect_fade_value_b < 0.85f)
+        if (g_frame_time_used < 0.85f && g_effect_fade_value_b < 0.85f)
             count = 14;
         for (n = 0; n < count; n++) {
             vec_random_direction(&frame.offset, 0.85f, 1.95f);

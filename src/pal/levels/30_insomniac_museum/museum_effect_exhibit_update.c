@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/game_mode.h"
+#include "structs/checkpoint.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/math.h"
@@ -9,6 +11,8 @@
 #include "game/animation.h"
 #include "game/save.h"
 
+extern CheckpointState g_level_l30_checkpoint;
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,8 +21,7 @@
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
-typedef struct MuseumCompletion { char pad[0x464]; unsigned char complete[0]; } MuseumCompletion;
-extern char g_museum_completion[];
+
 extern WeaponRow g_weapon_l30_table[];
 extern int g_hero_focus_frame_count;
 extern char *g_moby_l30_table;
@@ -69,7 +72,7 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         int j, state;
         unsigned short id = (unsigned short)obj->uid;
         char *o;
-        if (((MuseumCompletion *)g_museum_completion)->complete[(short)id]
+        if (g_level_l30_checkpoint.mobys.gone[(short)id]
             || (state = g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id & 1) ? (state>>4)&7 : state&7)) {
             moby_set_state(obj,8,-1);
             moby_set_flag_bit(obj,1);
@@ -152,7 +155,7 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         if (elapsed<26) break;
         g_museum_angle_scale=1.1243411f;
         cam_set_value_target(1,0,1.1243411f,0.005f,0.2f,0.0f);
-        if (!request_begin_slot(7,1,obj,0,0)) moby_set_state(obj,5,-1);
+        if (!game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,obj,0,0)) moby_set_state(obj,5,-1);
         break;
     }
     case 5:

@@ -53,7 +53,7 @@ void level_init_systems(void)
     gfx_init_view_context();
     UpdateViewContext();
     text_clear_font_queue_buffer();
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     part_init_update_table();
     gfx_install_dma_handlers();
     level_grant_starting_items();

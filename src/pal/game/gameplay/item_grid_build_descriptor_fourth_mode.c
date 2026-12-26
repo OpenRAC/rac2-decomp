@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/ui_pal.h"
 #include "game/ui.h"
 #include "game/render.h"
@@ -91,8 +92,8 @@ extern void gadget_screen_move_column(char *, int);
 extern int g_menu_input_flags __attribute__((section(".data")));
 extern int math_ping_pong_blend_values_pal(int,int,int,int,int);
 extern int ref_L00_00345F70_00 __attribute__((sda));
-typedef struct {float x,y;} LayoutPair;
-extern LayoutPair g_selection_menu_title_offset __attribute__((section(".data")));
+
+extern Vec2f g_selection_menu_title_offset __attribute__((section(".data")));
 extern float g_selection_menu_first_widget_x __attribute__((sda));
 extern float g_selection_menu_second_widget_x __attribute__((sda));
 extern float g_selection_menu_third_widget_x __attribute__((sda));
@@ -117,7 +118,7 @@ extern float g_selection_menu_text_c_y[] __attribute__((sda));
 /* Runs the input handler for the current selection mode, then lays out the menu widgets from the menu origin. (PAL) */
 int gadget_screen_update_pal(UiGadgetScreen *menu,int buttons,int *out)
 {
- LayoutPair offset;
+ Vec2f offset;
  int *color_ptr;
  int mode;
  *out=menu->group;

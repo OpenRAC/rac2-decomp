@@ -53,7 +53,7 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
     fast_dec_word_timer(record + 0x58);
     if (g_current_map_index == 10 && coll_test_point(moby->position, 16, moby, 0.5f) &&
         (char *)g_collision_l05_result.moby &&
-        *(short *)((char *)g_collision_l05_result.moby + 0xAA) == 0xF86 /* moby class 3974 */) {
+        ((Moby *)g_collision_l05_result.moby)->oclass == 0xF86 /* moby class 3974 */) {
         hero_apply_damage(1000);
         ship_start_crash_recovery(obj);
         return;
@@ -81,7 +81,7 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
 
         if ((char *)g_collision_l05_result.moby && !level_has_pending_inner_flag((char *)g_collision_l05_result.moby)) {
             if ((char *)g_collision_l05_result.moby) {
-                char *link = *(char **)((char *)g_collision_l05_result.moby + 0x24);
+                char *link = ((Moby *)g_collision_l05_result.moby)->pclass;
 
                 if (link && *(short *)(link + 0x46) == 11) {
                     FastVecSub(dir, moby->position, (char *)g_collision_l05_result.moby + 0x10);
@@ -92,10 +92,10 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
                 }
             }
             if ((char *)g_collision_l05_result.moby && g_current_map_index == 10 &&
-                *(short *)((char *)g_collision_l05_result.moby + 0xAA) == 0x1315 /* moby class 4885 */)
+                ((Moby *)g_collision_l05_result.moby)->oclass == 0x1315 /* moby class 4885 */)
                 return;
             {
-                int kind = *(short *)((char *)g_collision_l05_result.moby + 0xAA);
+                int kind = ((Moby *)g_collision_l05_result.moby)->oclass;
 
                 if (kind == 0x1327 /* moby class 4903 */)
                     return;
@@ -109,7 +109,7 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
             {
                 float facing;
 
-                if (*(unsigned short *)((char *)g_collision_l05_result.moby + 0x34) & 0x100) {
+                if (((Moby *)g_collision_l05_result.moby)->flags & 0x100) {
                     facing = FastVecDot((char *)g_collision_l05_result.moby + 0xC0, moby->rot_rows[0]);
                 } else {
                     euler_rotation_basis(event.rotation, (char *)g_collision_l05_result.moby + 0xF0);

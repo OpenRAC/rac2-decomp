@@ -25,7 +25,7 @@ typedef struct {
     u8 pad3c[4];
 } ContactEntry;
 
-extern ContactEntry g_contact_table[];
+extern ContactEntry g_impact_l11_queue[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_arena_l11_active_flag __attribute__((sda));
 extern int g_arena_state __attribute__((sda));
@@ -48,7 +48,7 @@ int hero_handle_contact_hit(long apply)
     g_hero.damage_source_moby = 0;
     object = g_hero.moby;
     if (object->hit_slot == 0xff) return 0;
-    entry = &g_contact_table[object->hit_slot];
+    entry = &g_impact_l11_queue[object->hit_slot];
     if (entry->owner != object) return 0;
     if (!(entry->flags & 9)) return 0;
     if (entry->strength != 0.0f) {

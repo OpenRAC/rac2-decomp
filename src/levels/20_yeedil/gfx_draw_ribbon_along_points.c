@@ -1,15 +1,11 @@
 /* gfx_draw_ribbon_along_points: Yeedil's own copy of gfx_draw_ribbon_strip (same C); needs -frac2-sticky-volatile-refs, see docs/build/compiler-notes.md. */
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "structs/vector.h"
+#include "structs/world_quad.h"
 
-typedef struct {
-    Vec4 vertex[4];
-    unsigned int color[4];
-    float uv[8];
-    long reserved, texture, state, flags;
-} QuadPacket;
 extern Vec4 g_camera_l20_position;
 
 /* Draws a ribbon along a loop of points, with a second narrower bevel strip drawn on the inside edge. */
@@ -17,25 +13,25 @@ void gfx_draw_ribbon_along_points(Vec4 *points,int count,int texture1,int textur
     unsigned int colorEnd1,unsigned int colorStart1,unsigned int colorEnd2,unsigned int colorStart2,
     int first,int last,int segments,float width1,float width2,float inset)
 {
-    QuadPacket strip, bevel;
+    WorldQuad strip, bevel;
     Vec4 cross, scaledCross, radial, tangent, left, right, nextRadial, previousRadial, scaledRadial, equalRadial1, equalRadial2, offset;
     float step, fraction, previousLength, nextLength;
     int current, previous, next;
     gfx_init_quad_packet_state(&strip,texture1,1,128);
-    strip.color[0]=strip.color[1]=strip.color[2]=strip.color[3]=colorStart1;
-    strip.uv[0]=0; strip.uv[1]=0; strip.uv[2]=0; strip.uv[3]=1;
-    strip.uv[4]=1; strip.uv[5]=0; strip.uv[6]=1; strip.uv[7]=1;
+    strip.colors[0]=strip.colors[1]=strip.colors[2]=strip.colors[3]=colorStart1;
+    strip.uv[0][0]=0; strip.uv[0][1]=0; strip.uv[1][0]=0; strip.uv[1][1]=1;
+    strip.uv[2][0]=1; strip.uv[2][1]=0; strip.uv[3][0]=1; strip.uv[3][1]=1;
     gfx_init_quad_packet_state(&bevel,texture2,1,128);
-    bevel.color[0]=bevel.color[1]=bevel.color[2]=bevel.color[3]=colorStart2;
-    bevel.uv[0]=0; bevel.uv[1]=0; bevel.uv[2]=0; bevel.uv[3]=1;
-    bevel.uv[4]=1; bevel.uv[5]=0; bevel.uv[6]=1; bevel.uv[7]=1;
+    bevel.colors[0]=bevel.colors[1]=bevel.colors[2]=bevel.colors[3]=colorStart2;
+    bevel.uv[0][0]=0; bevel.uv[0][1]=0; bevel.uv[1][0]=0; bevel.uv[1][1]=1;
+    bevel.uv[2][0]=1; bevel.uv[2][1]=0; bevel.uv[3][0]=1; bevel.uv[3][1]=1;
     next=(first+1)%count;
     FastVecSub(&radial,&points[first],&g_camera_l20_position);
     FastVecSub(&tangent,&points[next],&points[first]);
     FastVecCross(&cross,&tangent,&radial);
     vec_scale_to_length(&cross,&cross,width1);
-    FastVecAdd(&strip.vertex[0],&points[first],&cross);
-    FastVecSub(&strip.vertex[1],&points[first],&cross);
+    FastVecAdd(strip.corners[0],&points[first],&cross);
+    FastVecSub(strip.corners[1],&points[first],&cross);
     step=1.0f/IntToFloat(segments-1);
     fraction=step;
     current=next;
@@ -45,13 +41,13 @@ void gfx_draw_ribbon_along_points(Vec4 *points,int count,int texture1,int textur
         FastVecSub(&tangent,&points[current],&points[previous]);
         FastVecCross(&cross,&tangent,&radial);
         vec_scale_to_length(&cross,&cross,width1);
-        FastVecAdd(&strip.vertex[2],&points[current],&cross);
-        FastVecSub(&strip.vertex[3],&points[current],&cross);
-        strip.color[2]=strip.color[3]=FastTweenColor(colorStart1,colorEnd1,fraction);
+        FastVecAdd(strip.corners[2],&points[current],&cross);
+        FastVecSub(strip.corners[3],&points[current],&cross);
+        strip.colors[2]=strip.colors[3]=FastTweenColor(colorStart1,colorEnd1,fraction);
         draw_world_quad(&strip,0,0);
-        qcopy(&strip.vertex[0],&strip.vertex[2]);
-        qcopy(&strip.vertex[1],&strip.vertex[3]);
-        strip.color[0]=strip.color[1]=strip.color[2];
+        qcopy(strip.corners[0],strip.corners[2]);
+        qcopy(strip.corners[1],strip.corners[3]);
+        strip.colors[0]=strip.colors[1]=strip.colors[2];
         fraction+=step;
         previous=current;
         current=(previous+1)%count;
@@ -81,17 +77,17 @@ void gfx_draw_ribbon_along_points(Vec4 *points,int count,int texture1,int textur
         FastVecSub(&scaledRadial,&g_camera_l20_position,&left);
         FastVecCross(&cross,&scaledRadial,&tangent);
         vec_scale_to_length(&scaledCross,&cross,width2);
-        FastVecAdd(&bevel.vertex[0],&left,&scaledCross);
-        FastVecSub(&bevel.vertex[1],&left,&scaledCross);
-        FastVecAdd(&bevel.vertex[2],&right,&scaledCross);
-        FastVecSub(&bevel.vertex[3],&right,&scaledCross);
-        bevel.color[2]=bevel.color[3]=FastTweenColor(colorStart2,colorEnd2,fraction);
+        FastVecAdd(bevel.corners[0],&left,&scaledCross);
+        FastVecSub(bevel.corners[1],&left,&scaledCross);
+        FastVecAdd(bevel.corners[2],&right,&scaledCross);
+        FastVecSub(bevel.corners[3],&right,&scaledCross);
+        bevel.colors[2]=bevel.colors[3]=FastTweenColor(colorStart2,colorEnd2,fraction);
         draw_world_quad(&bevel,0,0);
         qcopy(&previousRadial,&nextRadial);
-        bevel.color[0]=bevel.color[1]=bevel.color[2];
+        bevel.colors[0]=bevel.colors[1]=bevel.colors[2];
         current=(current+1)%count;
         fraction+=step;
         previousLength=nextLength;
     }
-    VU1_addGSregister(0x47,0x5360b);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

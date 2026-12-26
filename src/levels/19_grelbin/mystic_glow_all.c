@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "enums/cheat.h"
 #include "pvars/two_item_trader_npc.h"
 #include "structs/moby.h"
@@ -18,7 +19,7 @@ typedef struct L19Thing {
 } L19Thing;
 
 extern CutsceneState g_cutscene_l19_state;
-extern s32 g_hero_l19_mode[] __attribute__((sda));
+extern s32 g_game_l19_mode[] __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
 extern u8 g_glow_manipulator_data[] __attribute__((sda));
 extern f32 g_glow_scale_vec[] __attribute__((sda));
@@ -44,7 +45,7 @@ void mystic_glow_all(void)
     L19Thing *mystic;
     s32 i;
 
-    if (g_hero_l19_mode[0] != 2)
+    if (g_game_l19_mode[0] != GAME_MODE_CUTSCENE)
         return;
     if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
@@ -67,7 +68,7 @@ void moby_glow_all_same_class(L19Thing *ref_moby)
     L19Thing *other;
     s32 i;
 
-    if (g_hero_l19_mode[0] != 2)
+    if (g_game_l19_mode[0] != GAME_MODE_CUTSCENE)
         return;
     if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
@@ -157,11 +158,11 @@ void UpdateTwoItemTraderNpc(Moby *moby)
         break;
     case 3:
         g_glow_state_flags[1] = 1;
-        if (g_hero_l19_mode[0] == 2) {
+        if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }
-        if (vars->linked_moby != -1 && g_hero_l19_mode[0] == 2) {
+        if (vars->linked_moby != -1 && g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
             companion = g_moby_l19_array;
             *(u16 *)((u8 *)(companion + vars->linked_moby * 0x100) + 0x34) |= 1;
             (companion + vars->linked_moby * 0x100)[0x31] = 0;
@@ -207,7 +208,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
         break;
     case 6:
         g_glow_state_flags[1] = 1;
-        if (g_hero_l19_mode[0] == 2) {
+        if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }

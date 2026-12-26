@@ -2,35 +2,23 @@
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
-/* Accessed base-object fields, not the complete allocation extent. */
-typedef struct {
-    u8 unknown00[0x10];
-    VecQuad position;
-    u8 mode;
-    u8 unknown21[0xF];
-    u8 intensity, enabled;
-    u16 colour;
-    u8 unknown34[4];
-    u64 ownerIdentity;
-    u8 unknown40[0xB0];
-    float rotationX, rotationY, rotationZ;
-} CtorObject;
+#include "structs/moby.h"
 
 /* Install the full position and owner identity before activating the new object. */
 /* Creates a copy of the breakable object at the given position, using the colour and owner of the original. */
-CtorObject *breakable_spawn_copy(CtorObject *owner, const VecQuad *position)
+Moby *breakable_spawn_copy(Moby *owner, const VecQuad *position)
 {
-    CtorObject *object = CreateMoby(0xA26 /* moby class 2598 */);
+    Moby *object = CreateMoby(0xA26 /* moby class 2598 */);
     if (object != 0) {
-        object->intensity = owner->intensity;
-        object->colour = owner->colour;
-        object->enabled = 1;
-        object->mode = 1;
-        object->position = *position;
-        object->rotationX = owner->rotationX;
-        object->rotationY = owner->rotationY;
-        object->rotationZ = math_random_float_range(-3.1415927f, 3.1415927f);
-        object->ownerIdentity = owner->ownerIdentity;
+        object->update_dist = owner->update_dist;
+        object->draw_dist = owner->draw_dist;
+        object->in_view = 1;
+        object->state = 1;
+        *(VecQuad *)object->position = *position;
+        object->rot[0] = owner->rot[0];
+        object->rot[1] = owner->rot[1];
+        object->rot[2] = math_random_float_range(-3.1415927f, 3.1415927f);
+        object->light = owner->light;
         refresh_moby_spatial_bounds(object);
     }
     return object;

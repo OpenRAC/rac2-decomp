@@ -96,12 +96,12 @@ void climbing_enemy_update_pal(Moby *moby)
         if ((g_frame_tick_counter & 15) == (((int)moby >> 8) & 15)) {
             if (vars->linked_moby == -1)
                 break;
-            if (vars->hero_is_above && g_hero.motion.pos[2] + 2.0f < moby->position[2] &&
+            if (vars->is_at_top && g_hero.motion.pos[2] + 2.0f < moby->position[2] &&
                 vec_distance_xy(moby->position, ((g_hero.motion.pos))) < 16.0f) {
                 moby_set_state(moby, 2, -1);
                 break;
             }
-            if (!vars->hero_is_above && moby->position[2] < g_hero.motion.pos[2] - 2.0f &&
+            if (!vars->is_at_top && moby->position[2] < g_hero.motion.pos[2] - 2.0f &&
                 vec_distance_xy(moby->position, ((g_hero.motion.pos))) < 8.0f)
                 moby_set_state(moby, 3, -1);
         } else {
@@ -128,7 +128,7 @@ void climbing_enemy_update_pal(Moby *moby)
         }
         if (moby_l01_turn_toward_target_pal(moby, g_moby_l14_pool + vars->linked_moby * 256 + 0x10) & 128) {
             moby_l14_set_state_value(g_moby_l14_pool + vars->linked_moby * 256, 1);
-            vars->hero_is_above = 0;
+            vars->is_at_top = 0;
             moby_set_state(moby, 1, -1);
         }
         break;
@@ -139,7 +139,7 @@ void climbing_enemy_update_pal(Moby *moby)
             moby_l14_set_state_value(g_moby_l14_pool + vars->linked_moby * 256, 0);
         }
         if (moby_l01_turn_toward_target_pal(moby, vars->goal) & 128) {
-            vars->hero_is_above = 1;
+            vars->is_at_top = 1;
             moby_set_state(moby, 1, -1);
         }
         break;

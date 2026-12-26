@@ -16,7 +16,7 @@ void spinning_trigger_burst_update(Moby *obj)
     SpinningTriggerVars *vars = obj->pvars;
     float vec[4];
     Impact *hit;
-    char *hitMoby;
+    Moby *hitMoby;
 
     switch (stateId) {
     case 0:
@@ -28,7 +28,7 @@ void spinning_trigger_burst_update(Moby *obj)
         hit = moby_get_hit(obj, 0x4010000, 0);
         if (hit != 0) {
             hitMoby = hit->source;
-            if (hitMoby != 0 && *(short *)(hitMoby + 0xAA) == 0x12C4 /* moby class 4804 */) {
+            if (hitMoby != 0 && hitMoby->oclass == 0x12C4 /* moby class 4804 */) {
                 vars->state_id = stateId;
             }
             moby_set_state(obj, 2, -1);

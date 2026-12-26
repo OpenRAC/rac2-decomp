@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/font_window.h"
 #include "vector_math.h"
 #include "game/text.h"
@@ -298,16 +299,16 @@ void joba_hud_draw_challenge(Moby *moby)
             LABEL(1, one);
             LABEL50(1);
             obj = *(u8 **)(data + 0x180);
-            switch (*(s16 *)(obj + 0xAA)) {
+            switch (((Moby *)obj)->oclass) {
             case 0xD4A /* moby class 3402 */:
-                boss_pvars = *(u8 **)(obj + 0x68);
+                boss_pvars = ((Moby *)obj)->pvars;
                 if (*(f32 *)(boss_pvars + 0x20) > 0.0f) {
                     hud_draw_boss_health_bar(*(f32 *)(boss_pvars + 0x20) / IntToFloat(*(s16 *)(boss_pvars + 0x24)));
                 }
                 gfx_draw_scaled_object_two_axes(((char *)image_table_find(g_help_prompt_table[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 1.0f);
                 break;
             case MOBY_CLASS_ARACHNOID:
-                boss_pvars = *(u8 **)(obj + 0x68);
+                boss_pvars = ((Moby *)obj)->pvars;
                 hud_draw_boss_health_bar(*(f32 *)(boss_pvars + 0x20) / IntToFloat(*(s16 *)(boss_pvars + 0x24)));
                 gfx_draw_scaled_object_two_axes(((char *)image_table_find(g_help_prompt_table[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 2.0f);
                 break;
@@ -326,8 +327,8 @@ void joba_hud_draw_challenge(Moby *moby)
         DRAWBUF(text_draw_window_large, &wave_window);
         DRAW(text_draw_window_small, &wave_label_window, ((char *)GetLocalizedString(0x2F60)));
     }
-    VU1_addGSregister(0x47, 0x5360B);
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     ((HudRenderState *)g_hud_l11_render_state)->text_scale = saved_scale;
     UpdateViewContext();
 }

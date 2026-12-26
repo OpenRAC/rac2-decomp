@@ -1,3 +1,4 @@
+#include "names.h"
 /* robot_guard_update_us2, the USA v2.00 copy of robot_guard_update: the same C, where rename SetDeathBits becomes SetDeathBits_us2; rename math_is_value_within_step becomes math_is_value_within_step_us2. */
 /* robot_guard_update_us2: update of a path-following enemy (levels 12 and 17).
  * Own unit for its -G8 data, -ffast-math and jump tables.
@@ -5,6 +6,8 @@
  * array whose unknown size gives the even arm its absolute lui/lw.
  */
 #include "common.h"
+#include "structs/checkpoint.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
 #include "vector_math.h"
@@ -15,10 +18,8 @@
 #include "game/collision.h"
 #include "game/math.h"
 
-typedef struct { float x, y, z, w; } L12Vector __attribute__((aligned(16)));
+extern CheckpointState g_level_l12_checkpoint;
 
-
-extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern int g_robot_kill_counter_gp SDATA(D_L12_001A79F0);
 extern u8 g_robot_guard_entry_flags[];
 extern int g_hero_l12_control_mode[3] __attribute__((sda));
@@ -63,10 +64,10 @@ extern u8 *blast_projectile_spawn(void *, void *, void *, int, float);
 /* Updates a path-following robot guard (levels 12 and 17): patrols, spots the hero, attacks and explodes when destroyed (v2.00 copy). */
 void robot_guard_update_us2(Moby *moby) {
     RobotGuardVars *state = moby->pvars;
-    L12Vector pos;
+    Vec4A pos;
     u8 matrix[64] __attribute__((aligned(16)));
-    L12Vector velocity;
-    L12Vector target;
+    Vec4A velocity;
+    Vec4A target;
     float distance;
     float angle;
     float limit;
@@ -76,7 +77,7 @@ void robot_guard_update_us2(Moby *moby) {
     if (state->saves_death) {
         u16 id = (u16)moby->uid;
         int value;
-        if (g_object_flags.flags[(s16)id])
+        if (g_level_l12_checkpoint.mobys.gone[(s16)id])
             goto destroy;
         value = g_robot_guard_entry_flags[((s16)id >> 1) + (g_robot_kill_counter_gp << 10)];
         if (id & 1)

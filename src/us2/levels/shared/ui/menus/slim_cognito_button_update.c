@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -16,7 +17,7 @@ extern u8 *g_moby_record_base_gp SDATA(D_L03_001B2A1C);
 extern u8 g_game_flag_table[];
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_pad_held_flags __attribute__((nosda));
-extern int g_hero_l03_mode[] MACRO_ADDR;
+extern int g_game_l03_mode[] MACRO_ADDR;
 extern u8 g_str_clank_scene_key[];
 extern CameraSystem g_camera_l03_state;
 extern void level_set_bit_in_flag_table(int,int);
@@ -69,17 +70,17 @@ void slim_cognito_button_update_us2(Moby *moby) {
   other=g_moby_record_base[0]+(vars->linked_moby<<8);
   if(delta>1.5707964f)moby_start_drop(other,0);
   if(hero_get_target_state_kind()==2 && delta>3.135f && moby_is_at_stored_height(other)) {
-   moby_set_state(moby,1,-1);hero_start_loader_state(0);request_begin_slot(5,1,moby,0,0);
+   moby_set_state(moby,1,-1);hero_start_loader_state(0);game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,moby,0,0);
   } else if((unsigned)(g_hero.state.current-0x62)>=3)moby_set_state(moby,1,-1);
   break;
  case 4:
   {unsigned timer=moby->state_time,old=timer++;
   moby->state_time=timer;
-  if(old>20 && !g_hero_l03_mode[0]) {
-   moby_start_drop(g_moby_record_base[0]+(vars->linked_moby<<8),1);request_begin_slot(5,1,moby,0,0);
+  if(old>20 && !g_game_l03_mode[0]) {
+   moby_start_drop(g_moby_record_base[0]+(vars->linked_moby<<8),1);game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,moby,0,0);
   }}break;
  case 3:
-  if(g_hero_l03_mode[0]==2){moby->in_view=0;moby->flags|=MOBY_HIDDEN;}
+  if(g_game_l03_mode[0]==GAME_MODE_CUTSCENE){moby->in_view=0;moby->flags|=MOBY_HIDDEN;}
   else {moby->in_view=1;moby->flags&=~MOBY_HIDDEN;}
   break;
  }

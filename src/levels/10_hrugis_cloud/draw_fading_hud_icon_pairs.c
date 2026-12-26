@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/math.h"
@@ -76,7 +77,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* Draws the HUD icon pairs (and the fading counter) used by the mission screens. */
 void DrawFadingHudIconPairs(s32 first, s32 second, s32 third, s32 fourth)
 {
-    u8 *state = *(u8 **)(g_hud_blink_moby + 0x68);
+    u8 *state = ((Moby *)g_hud_blink_moby)->pvars;
     f32 fade;
     void *sprite;
     char text[128];

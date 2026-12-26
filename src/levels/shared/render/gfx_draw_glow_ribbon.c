@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
@@ -55,11 +56,11 @@ void gfx_draw_glow_ribbon(Moby *object, Vec4A *points, int count,
     int i, j;
     float *uv;
     part_l03_init_effect_record((unsigned char *)&inner, state->unk_9C, 1, colorA);
-    inner.clamp = 0;
+    inner.clamp = GS_CLAMP_REPEAT;
     for (uv = ((float *)inner.uv[0]), j = 3; j >= 0; j--, uv += 2)
         *uv += state->unk_84;
     part_l03_init_effect_record((unsigned char *)&outer, state->unk_80, 1, glowA);
-    outer.clamp = 0;
+    outer.clamp = GS_CLAMP_REPEAT;
     qcopy(&origin, object->position);
     origin.z += 1.1f;
     if (object->state == 3) {
@@ -139,5 +140,5 @@ void gfx_draw_glow_ribbon(Moby *object, Vec4A *points, int count,
         FastVecAdd((Vec4A *)outer.corners[3], (Vec4A *)outer.corners[3], &direction);
         draw_world_quad(&outer, 0, 0);
     }
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

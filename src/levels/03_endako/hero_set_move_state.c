@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/usage_stat.h"
 #include "structs/moby_trail.h"
 #include "structs/impact.h"
@@ -42,7 +43,7 @@ extern s32 g_hero_state_params[][11];
 extern u32 g_current_map_index;
 extern UsageStat g_statistics_table[];
 extern UsageStat g_progress_statistics[];
-extern s32 g_hero_l03_mode;
+extern s32 g_game_l03_mode;
 extern s32 g_hero_special_flag;
 extern s32 g_hero_l03_lock_flag __attribute__((sda));
 extern f32 g_hero_l03_state_param_a __attribute__((sda));
@@ -82,7 +83,7 @@ s32 hero_l03_set_move_state(s32 action, s32 animate) {
        animation; 2 gets past the lock of game modes 2 and 6 and, for action 0x61 only, that of
        group 0x14. */
     if (g_hero.state.control_mode == HERO_MODE_DYING && (action != HERO_STATE_CUTSCENE || animate != 2)) return 0;
-    if ((g_hero_l03_mode == 2 || g_hero_l03_mode == 6) && animate != 2) return 0;
+    if ((g_game_l03_mode == GAME_MODE_CUTSCENE || g_game_l03_mode == GAME_MODE_SPACE) && animate != 2) return 0;
     if (g_hero.health.hp == 0 && (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_HURT)) {
         if (action != HERO_STATE_FALL && action != HERO_STATE_DYING && action != HERO_STATE_CLANK_DYING && action != HERO_STATE_DEATH_145 &&
             action != HERO_STATE_GIANT_CLANK_DYING && action != HERO_STATE_FATAL_FALL && action != HERO_STATE_DEADLY_GROUND_SINK && action != HERO_STATE_BURN_DEATH &&

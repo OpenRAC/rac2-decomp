@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
@@ -50,14 +51,14 @@ void DrawOceanWaterSheet(Moby *owner)
         g_water_fog.f228 = 255.0f;
         g_water_fog.f22C = 249.9f;
     }
-    VU1_addGSregister(0x42, 0x3200000044UL);
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x14, 0xFF9000000260UL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(50));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
     if (state->color0 < 0)
-        VU1_addGSregister(0x47, 0x5310B);
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(16) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     else
-        VU1_addGSregister(0x47, 0x513F1);
-    VU1_addGSregister(6, GetEffectTextureDescriptor(22));
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(63) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(22));
     font_queue_vu_state();
     if (g_current_map_index == 13 || (g_current_map_index == 16 && g_hero.magnet_mode == 1)) {
         qcopy(g_water_axes_matrix[1], g_water_basis_matrix[1]);
@@ -155,10 +156,10 @@ void DrawOceanWaterSheet(Moby *owner)
         g_glint_edge_positions[i + 1][2] = edge_start[2];
     }
     part_draw_glint_effect(12, g_glint_edge_positions, g_glint_edge_colors, g_glint_edge_uvs, 1);
-    VU1_addGSregister(0x42, 0x8000000048UL);
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x14, 0xFF9000000260UL);
-    VU1_addGSregister(0x47, 0x513F1);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(63) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     near_color = state->color3;
     far_color = state->color4;
     range = state->range;
@@ -169,7 +170,7 @@ void DrawOceanWaterSheet(Moby *owner)
 
     for (layer = 0; layer < 2; layer++) {
         int texture_offset = layer + 63;
-        VU1_addGSregister(6, GetEffectTextureDescriptor(state->texture + texture_offset));
+        VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(state->texture + texture_offset));
         for (cell_y = range * -2; cell_y < range * 2; cell_y += range) {
             count = 0;
             height_above_water = g_camera_l06_state.pos[2] - g_water_surface_height;
@@ -221,5 +222,5 @@ void DrawOceanWaterSheet(Moby *owner)
     }
     g_water_fog.f228 = saved228;
     g_water_fog.f22C = saved22C;
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

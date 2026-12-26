@@ -25,13 +25,6 @@ typedef struct {
     float level;
 } C0E8State;
 
-typedef struct {
-    char pad0[0x10];
-    VecQuad pos;
-    unsigned char state;
-} C0E8Moby;
-
-
 extern int g_charged_blast_saved_value __attribute__((sda));
 
 extern float g_boss_blast_range __attribute__((sda));
@@ -52,7 +45,6 @@ extern float g_boss_hit_point[4] __attribute__((sda));
 
 extern int g_charged_l23_blast_timer_2;
 
-
 extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 extern void cam_play_effect_on_target_pal(void *, int, int, VecQuad *, float *, int);
@@ -62,7 +54,7 @@ extern void *slot_effect_create_pal(void *, void *, int, int, int, int, int, int
 /* mothership_update_charged_blast_pal, the PAL copy of mothership_update_charged_blast: the same C, with every timer limit scaled to 50 Hz.
    The two wait extensions scale their sum, and g_charged_l23_blast_timer is stored before g_charged_blast_armed_flag is cleared. */
 /* Charges, fires and cools down the boss blast, and pushes the hero when it lands. (PAL: 50 Hz timings) */
-void mothership_update_charged_blast_pal(C0E8Moby *boss) {
+void mothership_update_charged_blast_pal(Moby *boss) {
     C0E8State *state = *(C0E8State **)(g_mothership_boss_moby + 0x68);
     float push_vec[4] __attribute__((aligned(16)));
     VecQuad origin;
@@ -123,9 +115,9 @@ void mothership_update_charged_blast_pal(C0E8Moby *boss) {
             Hero *hero = &g_hero;
 
             if (hero->grounded_frames != 0 && state->range < 10.0f && state->level > state->limit) {
-                FastVecSub(push_vec, (&hero->motion), (float *)&boss->pos);
+                FastVecSub(push_vec, (&hero->motion), (float *)boss->position);
                 vec_scale_to_length(push_vec, push_vec, 3.0f);
-                origin = boss->pos;
+                origin = *(VecQuad *)boss->position;
                 push_vec[3] = HIT_PUSH_MARK;
                 cam_play_effect_on_target_pal((void *)state->handle, 0x10007, 0x46, &origin, push_vec, 0);
                 g_charged_l23_blast_timer_2 = (g_charged_blast_saved_value * 5 + 2) / 6;
@@ -135,7 +127,7 @@ void mothership_update_charged_blast_pal(C0E8Moby *boss) {
     } else if (g_charged_l23_blast_timer > 0) {
         fast_dec_word_timer(&g_charged_l23_blast_timer);
         if (g_charged_l23_blast_timer == 0) {
-            state->handle = slot_effect_create_pal(&boss->pos, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
+            state->handle = slot_effect_create_pal(boss->position, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
             g_charged_l23_blast_timer = -((g_charged_blast_cooldown_frames * 5 + 2) / 6);
             PlayMobySound(7, 0, (char *)boss);
             PlayMobySound(12, 0, (char *)boss);
@@ -143,9 +135,9 @@ void mothership_update_charged_blast_pal(C0E8Moby *boss) {
                 Hero *hero = &g_hero;
 
                 if (hero->invulnerable_frames == 0) {
-                    FastVecSub(push_vec, (&hero->motion), (float *)&boss->pos);
+                    FastVecSub(push_vec, (&hero->motion), (float *)boss->position);
                     vec_scale_to_length(push_vec, push_vec, g_blast_impulse_length);
-                    origin = boss->pos;
+                    origin = *(VecQuad *)boss->position;
                     push_vec[3] = HIT_PUSH_MARK;
                     cam_play_effect_on_target_pal(boss, 0x10007, 0x46, &origin, push_vec, 0);
                     SpawnExplosion_pal((char *)g_boss_hit_point, 1, 5, 0x46, 3, 15, 20, 1, 3.0f, 20.0f, 0, 1, 0, 0);

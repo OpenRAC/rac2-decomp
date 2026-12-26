@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 
@@ -32,11 +33,11 @@ void gfx_finish_wave_grid_packet(void)
         *(float *)(render_settings + 0x22C) = saved_setting_d;
     }
     UpdateViewContext();
-    gfx_build_view_matrices();
-    *(u32 *)(g_water_packet_headers[0] + 0) = 0x10000002;
+    update_camera_view_matrices();
+    *(u32 *)(g_water_packet_headers[0] + 0) = DMA_CNT(2);
     *(u32 *)(g_water_packet_headers[0] + 4) = 0;
     *(u32 *)(g_water_packet_headers[0] + 8) = 0x11000000;
-    *(u32 *)(g_water_packet_headers[0] + 12) = 0x50000002;
+    *(u32 *)(g_water_packet_headers[0] + 12) = VIF_DIRECT(2);
     {
         u8 *gif_packet = g_water_packet_headers[0];
         g_water_packet_headers[0] = gif_packet + 16;

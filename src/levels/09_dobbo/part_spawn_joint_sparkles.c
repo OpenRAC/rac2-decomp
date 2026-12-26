@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/game_mode.h"
+#include "structs/checkpoint.h"
 #include "pvars/dobbo_paid_offer_npc.h"
 #include "pvars/dobbo_path_enemy.h"
 #include "pvars/dobbo_switch_controller.h"
@@ -19,6 +21,8 @@
 #include "game/save.h"
 #include "game/animation.h"
 #include "globals/scene_played_bits.h"
+
+extern MobyStates g_level_l09_state_mobys;
 
 extern void moby_set_group_flags();
 
@@ -213,14 +217,14 @@ void dobbo_set_linked_state(s32 moby_index, u8 new_state) {
     if (moby == 0) {
         return;
     }
-    if (*(u8 *)(moby + 0x20) == 0xFE) {
+    if (((Moby *)moby)->state == 0xFE) {
         return;
     }
-    if (*(u8 *)(moby + 0x20) == 0xFD) {
+    if (((Moby *)moby)->state == 0xFD) {
         return;
     }
-    if (*(s16 *)(moby + 0xAA) == 0x102 /* moby class 258 */ || *(s16 *)(moby + 0xAA) == 0xDE0 /* moby class 3552 */) {
-        *(u8 *)(moby + 0x95) = new_state;
+    if (((Moby *)moby)->oclass == 0x102 /* moby class 258 */ || ((Moby *)moby)->oclass == 0xDE0 /* moby class 3552 */) {
+        ((Moby *)moby)->behavior = new_state;
     }
 }
 
@@ -326,7 +330,7 @@ extern ScenePlayedBits g_scene_played_bits;
 extern u8 g_moby_group_flags[];
 extern int g_pad_held_flags;
 extern char g_str_dobbo_setting_a[], g_str_dobbo_setting_b[], g_str_dobbo_setting_c[], g_str_dobbo_setting_d[], g_str_dobbo_setting_e[], g_str_dobbo_setting_f[], g_str_dobbo_setting_g[], g_str_dobbo_setting_h[];
-extern char g_request_l09_queue[], g_dobbo_record_template[];
+extern char g_request_l09_queue[];
 extern int g_player_bolts SDATA(D_001A79F8);
 extern int g_current_map_index SDATA(D_001A79F0);
 extern char *g_dobbo_point_table SDATA(D_L09_001B294C);
@@ -335,7 +339,7 @@ extern int g_dobbo_setting_flags[] __attribute__((sda));
 extern int g_dobbo_prices[];
 extern int g_dobbo_currency_limit_low, g_dobbo_currency_limit_high;
 extern void STUB_printf(char *, ...);
-extern void record_add_or_update_entry(char *, int, char *, int, char *);
+extern void save_moby_bytes(char *, int, char *, int, char *);
 /* Per-frame update of the bolt-trading character (moby class 3600): it talks to the hero, offers a deal for bolts, and takes the payment when he accepts. */
 void UpdateDobboPaidOfferNpc(Moby *obj)
 {
@@ -397,7 +401,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         break;
     case 2:
         g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode[0] == 2) {
+        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
@@ -433,7 +437,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         break;
     case 5:
         obj->update_dist = 0x40;
-        if (g_game_l09_mode[0] == 2) {
+        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
@@ -512,7 +516,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         break;
     case 8:
         g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode[0] == 2) {
+        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
@@ -524,7 +528,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         moby_mark_flag_and_append_to_list(10);
         snd_play_indexed(10);
         moby_set_state(obj, 9, -1);
-        record_add_or_update_entry(&obj->state, 1, obj, 1, g_dobbo_record_template);
+        save_moby_bytes(&obj->state, 1, obj, 1, &g_level_l09_state_mobys);
         if (obj->mission != 0xff) {
             if (!(g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80))
                 moby_mark_table_entry_flagged(obj->mission);

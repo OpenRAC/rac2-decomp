@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaGfxDraw2Vars {
@@ -14,12 +15,6 @@ typedef struct JobaGfxDraw2Vars {
     /* 0x60 */ f32 unk_60;
 } JobaGfxDraw2Vars;
 
-typedef struct {
-    Vec4 point[4];
-    unsigned int color[4];
-    float uv[8];
-    u64 reserved, texture, setup, state;
-} EffectPacket;
 extern unsigned int g_beam_strips_l11_middle_color __attribute__((sda));
 extern unsigned int g_beam_strips_l11_outer_color __attribute__((sda));
 extern unsigned int g_beam_strips_l11_inner_color __attribute__((sda));
@@ -31,24 +26,24 @@ extern void ref_L11_00459F30_3(void *);
 /* Draws the crackling energy strips between the two ends of a beam effect. */
 void gfx_l11_draw_beam_strips(Moby *moby)
 {
-    EffectPacket middle_strip,outer_strip,inner_strip;
+    WorldQuad middle_strip,outer_strip,inner_strip;
     u64 texture;
     Vec4 basis[4];
     Vec4 middle_offset,outer_offset,inner_offset;
     JobaGfxDraw2Vars *pvars=moby->pvars;
     u64 setup=0xFF9000000260ULL;
     u64 state=0x8000000048ULL;
-    middle_strip.texture=GetEffectTextureDescriptor(16);
-    middle_strip.setup=setup;
-    middle_strip.reserved=0;
-    middle_strip.state=0x8000000040ULL | ((u64)(rand()%2+1)<<2);
-    middle_strip.color[1]=g_beam_strips_l11_middle_color; middle_strip.color[0]=g_beam_strips_l11_middle_color; middle_strip.color[3]=g_beam_strips_l11_middle_color; middle_strip.color[2]=g_beam_strips_l11_middle_color;
-    outer_strip.texture=GetEffectTextureDescriptor(16);
-    outer_strip.setup=setup; outer_strip.state=state; outer_strip.reserved=0;
-    outer_strip.color[1]=g_beam_strips_l11_outer_color; outer_strip.color[0]=g_beam_strips_l11_outer_color; outer_strip.color[3]=g_beam_strips_l11_outer_color; outer_strip.color[2]=g_beam_strips_l11_outer_color;
+    middle_strip.tex0=GetEffectTextureDescriptor(16);
+    middle_strip.tex1=setup;
+    middle_strip.clamp=0;
+    middle_strip.alpha=0x8000000040ULL | ((u64)(rand()%2+1)<<2);
+    middle_strip.colors[1]=g_beam_strips_l11_middle_color; middle_strip.colors[0]=g_beam_strips_l11_middle_color; middle_strip.colors[3]=g_beam_strips_l11_middle_color; middle_strip.colors[2]=g_beam_strips_l11_middle_color;
+    outer_strip.tex0=GetEffectTextureDescriptor(16);
+    outer_strip.tex1=setup; outer_strip.alpha=state; outer_strip.clamp=0;
+    outer_strip.colors[1]=g_beam_strips_l11_outer_color; outer_strip.colors[0]=g_beam_strips_l11_outer_color; outer_strip.colors[3]=g_beam_strips_l11_outer_color; outer_strip.colors[2]=g_beam_strips_l11_outer_color;
     texture=GetEffectTextureDescriptor(16);
-    inner_strip.texture=texture; inner_strip.setup=setup; inner_strip.state=state;
-    inner_strip.reserved=0; inner_strip.color[1]=g_beam_strips_l11_inner_color; inner_strip.color[0]=g_beam_strips_l11_inner_color; inner_strip.color[3]=g_beam_strips_l11_inner_color; inner_strip.color[2]=g_beam_strips_l11_inner_color;
+    inner_strip.tex0=texture; inner_strip.tex1=setup; inner_strip.alpha=state;
+    inner_strip.clamp=0; inner_strip.colors[1]=g_beam_strips_l11_inner_color; inner_strip.colors[0]=g_beam_strips_l11_inner_color; inner_strip.colors[3]=g_beam_strips_l11_inner_color; inner_strip.colors[2]=g_beam_strips_l11_inner_color;
     middle_offset.q=0; outer_offset.q=0; inner_offset.q=0;
     middle_offset.f[3]=1.0f; outer_offset.f[3]=1.0f; inner_offset.f[3]=1.0f;
     inner_offset.f[2]=math_random_float_range(0.2f,0.25f);
@@ -58,9 +53,9 @@ void gfx_l11_draw_beam_strips(Moby *moby)
     outer_offset.f[2]*=pvars->unk_60;
     middle_offset.f[2]*=pvars->unk_60;
     ref_L11_00459F30_3(&middle_strip); ref_L11_00459F30_3(&outer_strip); ref_L11_00459F30_3(&inner_strip);
-    middle_strip.uv[0]=0; middle_strip.uv[1]=0; middle_strip.uv[2]=0; middle_strip.uv[3]=1; middle_strip.uv[4]=1; middle_strip.uv[5]=0; middle_strip.uv[6]=1; middle_strip.uv[7]=1;
-    outer_strip.uv[0]=0; outer_strip.uv[1]=0; outer_strip.uv[2]=0; outer_strip.uv[3]=1; outer_strip.uv[4]=1; outer_strip.uv[5]=0; outer_strip.uv[6]=1; outer_strip.uv[7]=1;
-    inner_strip.uv[0]=0; inner_strip.uv[1]=0; inner_strip.uv[2]=0; inner_strip.uv[3]=1; inner_strip.uv[4]=1; inner_strip.uv[5]=0; inner_strip.uv[6]=1; inner_strip.uv[7]=1;
+    middle_strip.uv[0][0]=0; middle_strip.uv[0][1]=0; middle_strip.uv[1][0]=0; middle_strip.uv[1][1]=1; middle_strip.uv[2][0]=1; middle_strip.uv[2][1]=0; middle_strip.uv[3][0]=1; middle_strip.uv[3][1]=1;
+    outer_strip.uv[0][0]=0; outer_strip.uv[0][1]=0; outer_strip.uv[1][0]=0; outer_strip.uv[1][1]=1; outer_strip.uv[2][0]=1; outer_strip.uv[2][1]=0; outer_strip.uv[3][0]=1; outer_strip.uv[3][1]=1;
+    inner_strip.uv[0][0]=0; inner_strip.uv[0][1]=0; inner_strip.uv[1][0]=0; inner_strip.uv[1][1]=1; inner_strip.uv[2][0]=1; inner_strip.uv[2][1]=0; inner_strip.uv[3][0]=1; inner_strip.uv[3][1]=1;
     /* Builds a basis with the beam direction first and the start point as the origin. */
     FastVecSub(basis,pvars->unk_20,pvars->unk_10);
     vec_scale_to_length(basis,basis,1.0f);
@@ -69,26 +64,26 @@ void gfx_l11_draw_beam_strips(Moby *moby)
     vec_scale_to_length(&basis[2],&basis[2],1.0f);
     FastVecCross(&basis[1],basis,&basis[2]);
     qcopy(&basis[3], pvars->unk_10);
-    qcopy(middle_strip.point, &middle_offset); qcopy(outer_strip.point, &outer_offset); qcopy(inner_strip.point, &inner_offset);
-    FastVecScale(&middle_strip.point[1],middle_strip.point,-1.0f);
-    FastVecScale(&outer_strip.point[1],outer_strip.point,-1.0f);
-    FastVecScale(&inner_strip.point[1],inner_strip.point,-1.0f);
-    transform_vector(middle_strip.point,middle_strip.point,basis);
-    transform_vector(&middle_strip.point[1],&middle_strip.point[1],basis);
-    transform_vector(outer_strip.point,outer_strip.point,basis);
-    transform_vector(&outer_strip.point[1],&outer_strip.point[1],basis);
-    transform_vector(inner_strip.point,inner_strip.point,basis);
-    transform_vector(&inner_strip.point[1],&inner_strip.point[1],basis);
+    qcopy(middle_strip.corners, &middle_offset); qcopy(outer_strip.corners, &outer_offset); qcopy(inner_strip.corners, &inner_offset);
+    FastVecScale(middle_strip.corners[1],middle_strip.corners,-1.0f);
+    FastVecScale(outer_strip.corners[1],outer_strip.corners,-1.0f);
+    FastVecScale(inner_strip.corners[1],inner_strip.corners,-1.0f);
+    transform_vector(middle_strip.corners,middle_strip.corners,basis);
+    transform_vector(middle_strip.corners[1],middle_strip.corners[1],basis);
+    transform_vector(outer_strip.corners,outer_strip.corners,basis);
+    transform_vector(outer_strip.corners[1],outer_strip.corners[1],basis);
+    transform_vector(inner_strip.corners,inner_strip.corners,basis);
+    transform_vector(inner_strip.corners[1],inner_strip.corners[1],basis);
     qcopy(&basis[3], pvars->unk_20);
-    qcopy(&middle_strip.point[2], &middle_offset); qcopy(&outer_strip.point[2], &outer_offset); qcopy(&inner_strip.point[2], &inner_offset);
-    FastVecScale(&middle_strip.point[3],&middle_strip.point[2],-1.0f);
-    FastVecScale(&outer_strip.point[3],&outer_strip.point[2],-1.0f);
-    FastVecScale(&inner_strip.point[3],&inner_strip.point[2],-1.0f);
-    transform_vector(&middle_strip.point[2],&middle_strip.point[2],basis);
-    transform_vector(&middle_strip.point[3],&middle_strip.point[3],basis);
-    transform_vector(&outer_strip.point[2],&outer_strip.point[2],basis);
-    transform_vector(&outer_strip.point[3],&outer_strip.point[3],basis);
-    transform_vector(&inner_strip.point[2],&inner_strip.point[2],basis);
-    transform_vector(&inner_strip.point[3],&inner_strip.point[3],basis);
+    qcopy(middle_strip.corners[2], &middle_offset); qcopy(outer_strip.corners[2], &outer_offset); qcopy(inner_strip.corners[2], &inner_offset);
+    FastVecScale(middle_strip.corners[3],middle_strip.corners[2],-1.0f);
+    FastVecScale(outer_strip.corners[3],outer_strip.corners[2],-1.0f);
+    FastVecScale(inner_strip.corners[3],inner_strip.corners[2],-1.0f);
+    transform_vector(middle_strip.corners[2],middle_strip.corners[2],basis);
+    transform_vector(middle_strip.corners[3],middle_strip.corners[3],basis);
+    transform_vector(outer_strip.corners[2],outer_strip.corners[2],basis);
+    transform_vector(outer_strip.corners[3],outer_strip.corners[3],basis);
+    transform_vector(inner_strip.corners[2],inner_strip.corners[2],basis);
+    transform_vector(inner_strip.corners[3],inner_strip.corners[3],basis);
     draw_world_quad(&middle_strip,0,0); draw_world_quad(&outer_strip,0,0); draw_world_quad(&inner_strip,0,0);
 }

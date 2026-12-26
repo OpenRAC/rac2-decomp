@@ -56,7 +56,7 @@ void gfx_draw_animated_water_background(void)
         *(float *)(context + 0x22c) = g_water_bg_context_float_d;
     }
     UpdateViewContext();
-    gfx_build_view_matrices();
+    update_camera_view_matrices();
     {
         u8 *header = g_water_packet_headers[0];
         qcopy(header, &g_water_bg_header_a);

@@ -3,7 +3,7 @@
 
 /* A -G0 unit of its own: retail loads g_dma_packet_cursor absolutely (lui/lw) everywhere except the
    store in the call's delay slot, which the assembler turns into the one-instruction $gp form
-   for a bare small-data symbol. gfx_wait_for_dma_status_bits.c is -G8 and would load it through $gp too. */
+   for a bare small-data symbol. VU1_syncChain.c is -G8 and would load it through $gp too. */
 extern unsigned char *g_dma_packet_cursor __attribute__((sda));
 
 /* FastMemCopy is a quadword copy: (destination, source, byte count). */

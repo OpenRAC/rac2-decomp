@@ -27,7 +27,7 @@ void DrawOffsetBillboardBatch(int count, Vec4 *positions, int *colors,
     color = colors[0];
     packet.alpha = 0x8000000048ULL;
     packet.tex1 = 0xff9000000260ULL;
-    packet.clamp = 5;
+    packet.clamp = GS_CLAMP_EDGE;
     packet.uv[0][0] = 0; packet.uv[0][1] = 0;
     packet.uv[1][0] = 0; packet.uv[1][1] = 1;
     packet.uv[2][0] = 1; packet.uv[2][1] = 0;

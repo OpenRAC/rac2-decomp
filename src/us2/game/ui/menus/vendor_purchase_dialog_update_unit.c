@@ -9,7 +9,6 @@
 
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
-typedef struct { int item, kind, c, d, e, special; } PurchaseRow;
 extern VendorState g_vendor_menu_state;
 extern int g_item_ammo_counts[];
 extern int g_player_bolts __attribute__((sda));

@@ -43,7 +43,7 @@ void gfx_draw_glow_quad(Moby *object)
     FastVecAdd(basis[3], basis[3], offset);
     packet.alpha = 0x8000000048ULL;
     packet.tex1 = 0xFF9000000260ULL;
-    packet.clamp = 5;
+    packet.clamp = GS_CLAMP_EDGE;
     packet.uv[0][0] = 0;
     packet.uv[0][1] = 0;
     packet.uv[1][0] = 0;

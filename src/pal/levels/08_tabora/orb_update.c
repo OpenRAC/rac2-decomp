@@ -1,8 +1,12 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+
+extern CheckpointState g_level_l08_state;
+extern CheckpointState g_level_l08_checkpoint;
 /* orb_update_pal, the PAL copy of orb_update: the same C, where 1/60 becomes 0.02, the 180-tick
    limit becomes 150, and the fall-through speed and the shrink rate gain their 6/5 scale. */
 #include "structs/moby.h"
@@ -12,7 +16,6 @@
 extern char g_moby_group_flags[];
 extern char g_moby_nibble_table[];
 extern u8 g_moby_state_flags[] MACRO_ADDR;
-extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
 extern int g_current_map_index;
 extern u16 g_orb_counter;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
@@ -71,11 +74,11 @@ void orb_update_pal(Moby *object) {
             snd_play_from_class_bank(3,0,object,0x96A);
             g_orb_counter++;
             if ((*(char * *)((char *)(((char *)state))+4))) {
-                g_moby_spawn_state_flags_a.flags[(*(short *)((char *)((state->flag_owner))+0xB2))] = (*(u8 *)((char *)((state->flag_owner))+0xB0))+2;
+                g_level_l08_state.mobys.gone[(*(short *)((char *)((state->flag_owner))+0xB2))] = (*(u8 *)((char *)((state->flag_owner))+0xB0))+2;
                 if ((*(u8 *)((char *)((state->flag_owner))+0xB0)) == 0xFF ||
                     (!(g_moby_state_flags[(*(u8 *)((char *)((state->flag_owner))+0xB0))] & 0x80) &&
                      ((*(u8 *)((char *)(g_moby_group_flags)+((*(u8 *)((char *)((state->flag_owner))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
-                    g_moby_spawn_state_flags_b.flags[(*(short *)((char *)((state->flag_owner))+0xB2))] = (*(u8 *)((char *)((state->flag_owner))+0xB0))+2;
+                    g_level_l08_checkpoint.mobys.gone[(*(short *)((char *)((state->flag_owner))+0xB2))] = (*(u8 *)((char *)((state->flag_owner))+0xB0))+2;
                 {
                     u16 index = (*(u16 *)((char *)((state->flag_owner))+0xB2));
                     if (index & 1) {

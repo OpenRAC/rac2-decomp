@@ -5,7 +5,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "structs/moby.h"
 
 extern float g_bolt_pickup_scale_1 SDATA(ref_00302470_03);
 extern float g_bolt_pickup_scale_5 SDATA(ref_00302470_04);
@@ -33,12 +33,11 @@ typedef struct BoltVars {
     u8 pad5c[0xC];
     float startZ;
 } BoltVars;
-typedef struct BoltClass { u8 pad00[0x24]; float scale; } BoltClass;
 typedef struct BoltSpawnObject {
     u8 pad00[0x10];
     Vec4 position;
     u8 state, pad21[3];
-    BoltClass *objectClass;
+    MobyClass *objectClass;
     u8 pad28[4];
     float scale;
     u8 updateDistance, visible;

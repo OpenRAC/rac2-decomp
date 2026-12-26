@@ -9,28 +9,18 @@
 #include "structs/moby.h"
 #include "structs/flight_motion.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct GornPathMoverWaitInitVars {
-    /* 0x00 */ u8 pad_00[0x180];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0xEC];
-    /* 0x270 */ s32 unk_270;
-    /* 0x274 */ s32 unk_274;
-} GornPathMoverWaitInitVars;
-
 /* Puts a path-mover object into its waiting state: sets its timers, speed and flags. */
 void gorn_path_mover_wait_init_pal(Moby *moby) {
-    GornPathMoverWaitInitVars *vars = moby->pvars;
+    GornPathMoverVars *vars = moby->pvars;
 
     vars->unk_270 = 1;
-    vars->unk_274 = 0x190;
+    vars->fire_delay = 0x190;
     moby->alpha = 0x20;
     moby->state = 2;
     moby->flags |= 8;
-    vars->unk_180 = 450.0f;
+    vars->info.health = 450.0f;
     moby->collision = 0;
 }
-
 
 extern void DrawPath(char *, int, int, int, float, int);
 extern void follower_l05_update_pal(char *);
@@ -106,7 +96,6 @@ void gorn_path_mover_update_pal(char *object) {
         break;
     }
 }
-
 
 extern void gorn_path_mover_init(char *);
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/impact.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -90,7 +91,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         return;
     }
 
-    if (g_game_l00_mode == 2) {
+    if (g_game_l00_mode == GAME_MODE_CUTSCENE) {
         moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         moby->flags &= ~MOBY_IS_TARGET;
         moby->collision = 0;
@@ -106,7 +107,7 @@ void flying_l07_l00_enemy_update_pal(Moby *moby)
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         if (vars->unk_258 == 1 && vars->unk_294 != 0
-            && math_fabs(moby->position[2] - vars->unk_238) < 2.0f && g_game_l00_mode != 2) {
+            && math_fabs(moby->position[2] - vars->unk_238) < 2.0f && g_game_l00_mode != GAME_MODE_CUTSCENE) {
             moby_set_state(moby, 0xB, 4);
             if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, 3);

@@ -2,13 +2,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
-
-typedef struct {
-    Vec4 point[4];
-    unsigned int color[4];
-    float uv[8];
-    unsigned long tag, tex, alpha, test;
-} Beam;
+#include "structs/world_quad.h"
 
 extern void gfx_init_beam_packet(void *);
 extern Vec4 g_camera_l05_position;
@@ -18,33 +12,33 @@ extern Vec4 g_camera_l05_position;
 /* Draws a flat coloured strip between two points, facing the camera. */
 void gfx_l05_draw_beam_strip(Vec4 *start, Vec4 *end, unsigned int color, int texture, float width)
 {
-    Beam strip;
+    WorldQuad strip;
     Vec4 basis[4], size;
 
-    strip.tex = GetEffectTextureDescriptor(texture);
+    strip.tex0 = GetEffectTextureDescriptor(texture);
     size.q = 0;
-    strip.alpha = 0xFF9000000260UL;
-    strip.test = 0x8000000048UL;
-    strip.color[3] = strip.color[2] = strip.color[1] = strip.color[0] = color;
+    strip.tex1 = 0xFF9000000260UL;
+    strip.alpha = 0x8000000048UL;
+    strip.colors[3] = strip.colors[2] = strip.colors[1] = strip.colors[0] = color;
     size.f[2] = width;
-    strip.tag = 0;
+    strip.clamp = GS_CLAMP_REPEAT;
     size.f[3] = 1;
     gfx_init_beam_packet(&strip);
-    strip.uv[0] = 0; strip.uv[1] = 0; strip.uv[2] = 0; strip.uv[3] = 1;
-    strip.uv[4] = 1; strip.uv[5] = 0; strip.uv[6] = 1; strip.uv[7] = 1;
+    strip.uv[0][0] = 0; strip.uv[0][1] = 0; strip.uv[1][0] = 0; strip.uv[1][1] = 1;
+    strip.uv[2][0] = 1; strip.uv[2][1] = 0; strip.uv[3][0] = 1; strip.uv[3][1] = 1;
     FastVecSub(basis, end, start); vec_scale_to_length(basis, basis, 1);
     FastVecSub(&basis[1], &g_camera_l05_position, start); FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], basis, &basis[2]);
     basis[3].q = (VecQuad)start->q;
-    strip.point[0].q = (VecQuad)size.q;
-    FastVecScale(&strip.point[1], &strip, -1);
-    transform_vector(&strip, &strip, basis); transform_vector(&strip.point[1], &strip.point[1], basis);
+    *(VecQuad *)strip.corners[0] = (VecQuad)size.q;
+    FastVecScale(strip.corners[1], &strip, -1);
+    transform_vector(&strip, &strip, basis); transform_vector(strip.corners[1], strip.corners[1], basis);
     FastVecSub(basis, end, start); vec_scale_to_length(basis, basis, 1);
     FastVecSub(&basis[1], &g_camera_l05_position, end); FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], basis, &basis[2]);
     basis[3].q = (VecQuad)end->q;
-    strip.point[2].q = (VecQuad)size.q;
-    FastVecScale(&strip.point[3], &strip.point[2], -1);
-    transform_vector(&strip.point[2], &strip.point[2], basis); transform_vector(&strip.point[3], &strip.point[3], basis);
+    *(VecQuad *)strip.corners[2] = (VecQuad)size.q;
+    FastVecScale(strip.corners[3], strip.corners[2], -1);
+    transform_vector(strip.corners[2], strip.corners[2], basis); transform_vector(strip.corners[3], strip.corners[3], basis);
     draw_world_quad(&strip, 0, 0);
 }

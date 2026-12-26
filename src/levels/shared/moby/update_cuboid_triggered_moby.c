@@ -54,7 +54,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
         }
         if (vars->unk_B0 != -1) {
             char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-            if (other && *(unsigned char *)(other + 0x20) != 254 && *(unsigned char *)(other + 0x20) != 253 &&
+            if (other && ((Moby *)other)->state != 254 && ((Moby *)other)->state != 253 &&
                 IsPointInCuboid(other + 0x10, vars->cuboid_index)) {
                 if (!vars->unk_B8) PlayMobySound(0, 0, moby);
                 moby_set_state(moby, 2, -1);
@@ -85,7 +85,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
         if (!vars->unk_A8 && !IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             if (vars->unk_B0 != -1) {
                 char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-                if (!other || *(unsigned char *)(other + 0x20) == 254 || *(unsigned char *)(other + 0x20) == 253 ||
+                if (!other || ((Moby *)other)->state == 254 || ((Moby *)other)->state == 253 ||
                     IsPointInCuboid(other + 0x10, vars->cuboid_index))
                     break;
             }
@@ -116,7 +116,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
         }
         if (vars->unk_B0 != -1) {
             char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-            if (other && *(unsigned char *)(other + 0x20) != 254 && *(unsigned char *)(other + 0x20) != 253 &&
+            if (other && ((Moby *)other)->state != 254 && ((Moby *)other)->state != 253 &&
                 IsPointInCuboid(other + 0x10, vars->cuboid_index)) {
                 if (!vars->unk_B8) PlayMobySound(0, 0, moby);
                 moby_set_state(moby, 2, -1);
@@ -131,7 +131,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
     moby->command = 0;
     if (vars->unk_B0 != -1) {
         char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
-        if (!other || *(unsigned char *)(other + 0x20) == 254 || *(unsigned char *)(other + 0x20) == 253) vars->unk_B0 = -1;
+        if (!other || ((Moby *)other)->state == 254 || ((Moby *)other)->state == 253) vars->unk_B0 = -1;
     }
     if (moby->state < 5) {
         FastVecSub(offset, moby->position, oldPosition);

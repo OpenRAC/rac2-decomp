@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/parts_purchase_npc.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -15,8 +16,6 @@
 #include "game/ui.h"
 #include "globals/game_flag_table.h"
 
-typedef struct { u8 pad[0xE0]; float x; float y; } PurchaseHero;
-
 extern WeaponRow g_weapon_l18_table[];
 extern u8 g_request_l18_queue[];
 extern GameFlagTable g_game_flag_table;
@@ -26,7 +25,7 @@ extern int g_pad_held_flags NOT_SDA;
 extern u8 g_mover_trigger_flag;
 extern u8 g_purchase_level_index NOT_SDA;
 extern u8 g_cheats;
-extern int g_game_l18_mode_state;
+extern int g_game_l18_mode;
 extern int g_door_trigger_flags[] __attribute__((sda));
 extern u8 *g_waypoint_table, *g_moby_l18_table;
 
@@ -61,7 +60,7 @@ void UpdatePartsPurchaseNpc(Moby *obj)
         break;
     case 2:
         g_door_trigger_flags[1] = 1;
-        if (g_game_l18_mode_state == 2) {
+        if (g_game_l18_mode == GAME_MODE_CUTSCENE) {
             (*(&obj->in_view)) = 0;
             obj->flags |= 1;
         }
@@ -117,7 +116,7 @@ void UpdatePartsPurchaseNpc(Moby *obj)
         }
         break;
     case 6:
-        if (g_game_l18_mode_state == 2) {
+        if (g_game_l18_mode == GAME_MODE_CUTSCENE) {
             (*(&obj->in_view)) = 0;
             obj->flags |= 1;
         }
@@ -177,8 +176,8 @@ void UpdatePartsPurchaseNpc(Moby *obj)
         active = 1;
         if (vec_distance_xy(obj->position, g_hero.motion.pos) < 8 &&
             FastDiffRots(obj->rot[2],
-                          fast_arc_tan(((PurchaseHero *)(((char *)&g_hero + 0x80) - 128))->x - obj->position[0],
-                                        ((PurchaseHero *)(((char *)&g_hero + 0x80) - 128))->y - obj->position[1])) < 1.5707965f) {
+                          fast_arc_tan(((Hero *)(((char *)&g_hero + 0x80) - 128))->motion.body_center[0] - obj->position[0],
+                                        ((Hero *)(((char *)&g_hero + 0x80) - 128))->motion.body_center[1] - obj->position[1])) < 1.5707965f) {
             if (FastVecLength(g_hero.motion.displacement) > 0.01f)
                 state->timer_114 = 120;
             else

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -8,15 +9,15 @@
 #include "pvars/crawler.h"
 #include "game/collision.h"
 #include "game/math.h"
-#include "globals/init_context.h"
-#include "globals/moby_spawn_state_flags_b.h"
+#include "structs/level_floors.h"
+
+extern CheckpointState g_level_l08_checkpoint;
 
 extern void moby_store_ground_height(void *);
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 
-extern InitContext g_init_context;
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
+extern LevelFloors g_level_l08_floors;
 typedef struct {
     u8 pad0[0xB0];
     u8 fB0;
@@ -116,15 +117,15 @@ void herd_animal_init(Moby *object)
     vars->info.look_range = FloatToInt(15.0f);
     vars->info.look_height = FloatToInt(9.6f);
     vars->info.unk_09 = 1;
-    if (g_init_context.mode) {
-        if (object->position[2] < g_init_context.height && g_init_context.state == 1)
+    if (g_level_l08_floors.cuts) {
+        if (object->position[2] < g_level_l08_floors.height && g_level_l08_floors.floor == 1)
             return;
-        if (object->position[2] > g_init_context.height && g_init_context.state == 0)
+        if (object->position[2] > g_level_l08_floors.height && g_level_l08_floors.floor == 0)
             return;
-        if (g_init_context.mode == 2) {
-            if (object->position[2] > g_init_context.second_height && g_init_context.state == 1)
+        if (g_level_l08_floors.cuts == 2) {
+            if (object->position[2] > g_level_l08_floors.second_height && g_level_l08_floors.floor == 1)
                 return;
-            if (object->position[2] < g_init_context.second_height && g_init_context.state == 2)
+            if (object->position[2] < g_level_l08_floors.second_height && g_level_l08_floors.floor == 2)
                 return;
         }
     }
@@ -134,7 +135,7 @@ void herd_animal_init(Moby *object)
         linked_entry = g_moby_array + (linked_entry << 8);
         if (((InitEntry *)linked_entry)->fB0 != 255) {
             linked_flag = ((InitEntry *)linked_entry)->fB2;
-            if (g_moby_spawn_state_flags_b.flags[(short)linked_flag] ||
+            if (g_level_l08_checkpoint.mobys.gone[(short)linked_flag] ||
                 ((flag_bits = (u8)g_moby_nibble_table[((short)linked_flag >> 1) + (g_current_map_index << 10)]),
                  (linked_flag & 1) ? (flag_bits >> 4) & 7 : flag_bits & 7)) {
                 unsigned short saved_flag = (u16)object->uid;

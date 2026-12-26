@@ -2,7 +2,7 @@
 #define GLOBALS_SOUND_STATE_H
 #include "common.h"
 
-/* The record of g_sound_state: 0x70 stride sound slots (was gSoundState). */
+/* The record of g_sound_state: 0x70 stride sound slots. */
 typedef struct SoundState {
     /* 0x000 */ s8 header[112];
     /* 0x070 */ u8 pad_070[0x1730];

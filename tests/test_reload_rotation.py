@@ -1,6 +1,6 @@
 """The opt-in -frac2-reload-lone-class-no-rotate: transformer drift and EE compiler-output controls.
 
-The positive control is a matched unit the switch is known to change (func_00336828's unit, src/game/ui/display/hud_draw_colored_quad_widget.c); it is
+The positive control is a matched unit the switch is known to change (func_00336828's unit, src/game/ui/display/icon_draw.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -19,7 +19,7 @@ spec.loader.exec_module(transformer)
 
 OPTION = "-frac2-reload-lone-class-no-rotate"
 OPTION2 = "-frac2-reload-reuse-pseudo-reg"
-UNIT = ROOT / "src/game/ui/display/hud_draw_colored_quad_widget.c"
+UNIT = ROOT / "src/game/ui/display/icon_draw.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections")
 PROFILES = {"default": [], "enabled": [OPTION, OPTION2],
             "disabled": [OPTION, OPTION2, "-fno-rac2-reload-lone-class-no-rotate", "-fno-rac2-reload-reuse-pseudo-reg"]}

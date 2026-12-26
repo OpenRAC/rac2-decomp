@@ -248,7 +248,7 @@
 #define g_impact_l09_moby_table              D_L09_001C3EC0
 #define g_target_slot_table                  D_L09_001C40C0
 #define g_sound_effect_table                 D_L09_001C7B80
-#define g_dobbo_limits                       D_L09_001C9F80
+#define g_level_l09_floors                   D_L09_001C9F80
 #define g_menu_l09_state                     D_L09_001C9FE0
 #define g_track_entry_table                  D_L09_001FB560
 #define g_target_l09_list                    D_L09_001FB920
@@ -256,8 +256,8 @@
 #define g_spark_bank                         D_L09_001FF580
 #define g_part_header_bytes                  D_L09_001FF65C
 #define g_menu_l09_entry_list_2              D_L09_0021DB30
-#define g_dobbo_record_template              D_L09_0021DDE0
-#define g_dobbo_flags                        D_L09_0021E9F0
+#define g_level_l09_state_mobys              D_L09_0021DDE0
+#define g_level_l09_checkpoint               D_L09_0021E9F0
 #define g_water_sheet_positions              D_L09_002336A0
 #define g_water_sheet_colors                 D_L09_002339A0
 #define g_water_sheet_fade_positions         D_L09_00233AA0

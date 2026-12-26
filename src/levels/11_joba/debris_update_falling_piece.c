@@ -7,13 +7,6 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaGfxDrawVars {
-    /* 0x00 */ u8 pad_00[0x2C];
-    /* 0x2C */ f32 unk_2C;
-} JobaGfxDrawVars;
-
-
 /* The scale factor of the state's two velocity halves, reached through $gp. */
 extern f32 g_debris_velocity_scale __attribute__((sda));
 
@@ -72,13 +65,13 @@ void gfx_draw_random_ribbon(Moby *self) {
     f32 control[10][4];
     s32 count = g_ribbon_l11_point_count;
     VecQuad points[count];
-    JobaGfxDrawVars *vars = self->pvars;
+    DebrisFallingPieceVars *vars = self->pvars;
     s32 texture;
     f32 width, height;
 
     qcopy(control[0], self->position);
     qcopy(control[1], self->position);
-    vec_add_random_offset(control[1], g_ribbon_offset_scale * vars->unk_2C);
+    vec_add_random_offset(control[1], g_ribbon_offset_scale * vars->pitch_speed);
     vec_random_direction(control[2], g_ribbon_direction_min, g_ribbon_direction_max);
     vec_random_direction(control[3], g_ribbon_direction_min, g_ribbon_direction_max);
     texture = math_random_int_range(16, 64);
@@ -105,7 +98,6 @@ typedef struct {
     f32 spinRate;
     f32 swingRate;
 } Piece;
-
 
 /* Spawns a moby at POSITION pushed three frames along MOTION, with random swing and spin
    rates, a random lifetime around g_debris_lifetime_base frames and the level's scale (doubled

@@ -32,7 +32,7 @@ typedef struct ClimbingEnemyVars {
     /* 0x30C */ s32 attack_delay;
     /* 0x310 */ s32 timer_310;
     /* 0x314 */ u8 pad_314[0x8];
-    /* 0x31C */ s32 hero_is_above;
+    /* 0x31C */ s32 is_at_top;
     /* 0x320 */ s32 has_attacked;
     /* 0x324 */ u8 pad_324[0x5C];
 } ClimbingEnemyVars;

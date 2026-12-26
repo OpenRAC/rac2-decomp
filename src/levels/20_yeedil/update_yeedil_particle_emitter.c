@@ -37,7 +37,6 @@ typedef struct {
 } YeedilStatePrefix;
 extern YeedilStatePrefix g_yeedil_state_prefix;
 extern u32 g_current_map_index;
-typedef struct { u8 before_owner[0x5C0]; int owner; } YeedilHeroPrefix;
 extern u8 g_hero_matrix[];
 typedef struct {
     Vec4 origin, point;
@@ -165,11 +164,11 @@ void level_script_update(void *incoming)
     {
         if ((u32)(g_yeedil_state_prefix.mode-4) < 2) {
             {
-                YeedilHeroPrefix *hero = ((YeedilHeroPrefix *)&g_hero);
+                Hero *hero = ((Hero *)&g_hero);
                 int owner = g_yeedil_state_prefix.refs.named.owner;
-                hero->owner = owner;
+                hero->lock_moby = owner;
                 if (g_yeedil_state_prefix.mode == 4) {
-                    hero->owner = g_yeedil_state_prefix.refs.named.secondary_owner;
+                    hero->lock_moby = g_yeedil_state_prefix.refs.named.secondary_owner;
                     target = g_yeedil_state_prefix.refs.named.secondary_target;
                     lower = g_level_script_lower_a;
                     upper = g_level_script_upper_a;
@@ -177,7 +176,7 @@ void level_script_update(void *incoming)
                     lower = g_level_script_lower_b;
                     /* Same value as the store above. It leaves no instruction of its
                      * own, but it keeps owner live into this arm. */
-                    hero->owner = owner;
+                    hero->lock_moby = owner;
                     target = g_yeedil_state_prefix.refs.named.alternate;
                     upper = g_level_script_upper_b;
                 }
@@ -248,7 +247,7 @@ void level_script_update(void *incoming)
  * -frac2-gcse-hash-fp-112 (config/cflags.txt): PRE's reaching registers, and so the spill slots at
  * sp+0x148..0x168, are created in retail's order (docs/build/compiler-notes.md). Owner standard
  * of 12 November 2026. */
-/* 9 November 2026 (o148): loop 3 now `float width = -(i > 1 ? B4 : 7C);` passing width: the neg.s $f12,$f0 register is fixed (27 -> 24 rows, all 24 PRE spill-slot offsets; check.py us/pal/us2 0/1, +0x8c). Forced S=129 then leaves only the obj+16 slot swap (5 rows). Slot model: only S=129 (max_cuid 256..259; ours 269) with the obj+16 base pseudo R in 113..128 or 242..257 gives retail order (S=161 swaps sp+64/sp+208, fixed hashes). A late `char *base = object;` block after loop 1 gives R=150; loop-1 pointer locals pos/cp/odd reach R=134 but reshuffle the giv registers, and only adding `Pair *uv` reaches 128, which changes size (310/314). cse1 already deletes redundant address insns, so these spellings do not lower max_cuid; no honest -11 insn route found. */
+/* 9 November 2026 (o148): loop 3 now `float width = -(i > 1 ? B4 : 7C);` passing width: the neg.s $f12,$f0 register is fixed (27 -> 24 rows, all 24 PRE spill-slot offsets; check.py us/pal/us2 0/1, +0x8c). Forced S=129 then leaves only the obj+16 slot swap (5 rows). Slot model: only S=129 (max_cuid 256..259; ours 269) with the obj+16 base pseudo R in 113..128 or 242..257 gives retail order (S=161 swaps sp+64/sp+208, fixed hashes). A late `char *base = object;` block after loop 1 gives R=150; loop-1 pointer locals pos/cp/odd reach R=134 but reshuffle the giv registers, and only adding `Vec2f *uv` reaches 128, which changes size (310/314). cse1 already deletes redundant address insns, so these spellings do not lower max_cuid; no honest -11 insn route found. */
 /* 9 November 2026 (o143, set-once constant lever): forced-S sweep of the s31 base (max_cuid 268, 135 buckets): S=129 gives 8 rows, S=161 9, every other odd S 125..181 18-30. Set-once constant locals only add insns (+1 each), and S=161 would need +54, so the lever does not reach it; no C change. */
 /* 9 November 2026 (Codex, inline-helper/lifetime follow-up): 311 new C
  * variants checked with game -O2 -G8 -ffunction-sections: 255 combinations
@@ -298,13 +297,13 @@ void level_script_update(void *incoming)
  *   (indices 1..3 become unsplit CONST lui/lw loads) plus a SDATA view
  *   for index 0 reproduces the colour-argument loads.
  */
-typedef struct { float x, y; } Pair;
-typedef struct { Vec4 position[4]; u32 color[4]; Pair uv[4]; u64 descriptor[4]; } TrailPacket;
+
+typedef struct { Vec4 position[4]; u32 color[4]; Vec2f uv[4]; u64 descriptor[4]; } TrailPacket;
 extern int g_glow_trail_texture_a __attribute__((sda)), g_glow_trail_texture_b __attribute__((sda));
 extern u32 g_glow_trail_colors_a[2] __attribute__((sda)), g_glow_trail_colors_b[2] __attribute__((sda));
 extern float g_glow_trail_uv_a[] __attribute__((sda)) NOT_SDA, g_glow_trail_uv_b[] __attribute__((sda)) NOT_SDA;
-extern Pair g_glow_trail_pairs_a_gp[4] SDATA(D_L20_001AEC80) __attribute__((sda));
-extern Pair g_glow_trail_pairs_b_gp[4] SDATA(D_L20_001AECB8) __attribute__((sda));
+extern Vec2f g_glow_trail_pairs_a_gp[4] SDATA(D_L20_001AEC80) __attribute__((sda));
+extern Vec2f g_glow_trail_pairs_b_gp[4] SDATA(D_L20_001AECB8) __attribute__((sda));
 extern float g_glow_trail_z_offset __attribute__((sda)), g_glow_trail_width_a __attribute__((sda)), g_glow_trail_width_b __attribute__((sda));
 extern u32 g_glow_trail_tween_colors_gp SDATA(D_L20_001AECD8) __attribute__((sda));
 extern u32 g_glow_trail_tween_colors[] __attribute__((sda));

@@ -639,9 +639,9 @@ void linked_trigger_update(Moby *moby)
         int first_index = vars->first_index;
         char *moby_table = (char *)g_moby_l06_table;
         char *first_moby = (char *)(moby_table + (first_index << 8));
-        int first_state = *(unsigned char *)(first_moby + 0x20);
+        int first_state = ((Moby *)first_moby)->state;
         int second_index;
-        char *second_moby;
+        Moby *second_moby;
 
         if (first_state != 2) {
             break;
@@ -651,10 +651,10 @@ void linked_trigger_update(Moby *moby)
         if (second_moby == 0) {
             break;
         }
-        if (*(unsigned char *)(second_moby + 0x20) == 0xFE) {
+        if (second_moby->state == 0xFE) {
             break;
         }
-        if (*(unsigned char *)(second_moby + 0x20) == 0xFD) {
+        if (second_moby->state == 0xFD) {
             break;
         }
         cam_lock_entry(vars->camera);
@@ -665,7 +665,7 @@ void linked_trigger_update(Moby *moby)
         int first_index = vars->first_index;
         char *first_moby = (char *)(g_moby_l06_table + (first_index << 8));
 
-        if (*(unsigned char *)(first_moby + 0x20) != 2) {
+        if (((Moby *)first_moby)->state != 2) {
             moby->state = 1;
         }
         break;

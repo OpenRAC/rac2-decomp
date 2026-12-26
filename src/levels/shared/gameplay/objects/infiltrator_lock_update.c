@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/game_mode.h"
+#include "structs/checkpoint.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -15,18 +17,19 @@
 #include "game/animation.h"
 #include "game/moby.h"
 #include "game/save.h"
+
+extern CheckpointState g_level_l03_checkpoint;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
-typedef struct MuseumCompletion { char pad[0x464]; unsigned char complete[0]; } MuseumCompletion;
-extern char g_trigger_l03_flags[];
+
 extern WeaponRow g_weapon_l03_table[];
 extern int g_infiltrator_lock_timer;
 extern char *g_moby_record_base;
 extern char g_level_data_block_d_gp[] SDATA(D_L03_001B0C70), g_level_data_block_e_gp[] SDATA(D_L03_001B0C80), g_level_data_block_f_gp[] SDATA(D_L03_001B0C90);
 extern char g_camera_pose_buffer[], g_moby_basis_matrix[];
 extern float g_infiltrator_lock_angle NOT_SDA, g_infiltrator_lock_fade MACRO_ADDR;
-extern int g_hero_l03_mode;
+extern int g_game_l03_mode;
 extern int g_path_puzzle_step_count MACRO_ADDR, g_path_puzzle_timer_max MACRO_ADDR, g_path_puzzle_duration MACRO_ADDR, g_path_puzzle_limit MACRO_ADDR;
 extern int g_path_entries[][4];
 extern void infiltrator_ball_spawn_for_moby(char *),moby_update_attached_child(char *),gadget_reset_state(char *);
@@ -67,8 +70,8 @@ void infiltrator_lock_update(Moby *obj) {
     case 0: {
         int j, state;
         unsigned short id = (unsigned short)obj->uid;
-        char *display_moby;
-        if (((MuseumCompletion *)g_trigger_l03_flags)->complete[(short)id]
+        Moby *display_moby;
+        if (g_level_l03_checkpoint.mobys.gone[(short)id]
             || (state = g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id & 1) ? (state>>4)&7 : state&7)) {
             moby_set_state(obj,8,-1);
             moby_set_flag_bit(obj,1);
@@ -77,8 +80,8 @@ void infiltrator_lock_update(Moby *obj) {
             moby_set_state(obj,1,-1);
             infiltrator_ball_spawn_for_moby(obj);
             display_moby=(char *)lock_vars->display;
-            qcopy(display_moby+0x10,obj->position);
-            *(float *)((u8 *)display_moby + 0x18)+=1.0f;
+            qcopy(display_moby->position,obj->position);
+            display_moby->position[2]+=1.0f;
             *(unsigned short *)((u8 *)lock_vars->display + 0x34)|=1;
             *(unsigned char *)((u8 *)lock_vars->display + 0x31)=0;
         }
@@ -158,11 +161,11 @@ void infiltrator_lock_update(Moby *obj) {
         if (elapsed<31) break;
         g_infiltrator_lock_angle=1.1243411f;
         cam_set_value_target(1,0,1.1243411f,0.005f,0.2f,0.0f);
-        if (!request_begin_slot(7,1,obj,0,0)) moby_set_state(obj,5,-1);
+        if (!game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,obj,0,0)) moby_set_state(obj,5,-1);
         break;
     }
     case 5:
-        if (g_hero_l03_mode==7) {
+        if (g_game_l03_mode==GAME_MODE_PUZZLE) {
             int i;
             qzero_nc(g_camera_pose_buffer);
             infiltrator_ball_spawn_for_moby(obj);
@@ -192,7 +195,7 @@ void infiltrator_lock_update(Moby *obj) {
         }
         break;
     case 6:
-        if (g_hero_l03_mode==7) {set_identity_rotation_rows(g_moby_basis_matrix);moby_update_attached_child(obj);break;}
+        if (g_game_l03_mode==GAME_MODE_PUZZLE) {set_identity_rotation_rows(g_moby_basis_matrix);moby_update_attached_child(obj);break;}
         gadget_reset_state(obj);
         script_queue_keyed_request(lock_vars->resume,lock_vars->volume);
         if (lock_vars->cleanupId!=-1) cam_reset_entry(lock_vars->cleanupId);

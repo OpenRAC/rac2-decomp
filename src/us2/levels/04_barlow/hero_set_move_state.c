@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/usage_stat.h"
 #include "structs/moby_trail.h"
 #include "pvars/swingshot_node.h"
@@ -66,7 +67,7 @@ s32 hero_l04_set_move_state_us2(s32 action, s32 animate) {
     f32 angle_53;
     f32 value_18, value_21, value_22, value_37;
     if (g_hero.state.control_mode == HERO_MODE_DYING && (action != HERO_STATE_CUTSCENE || animate != 2)) return 0;
-    if ((g_game_l04_mode == 2 || g_game_l04_mode == 6) && animate != 2) return 0;
+    if ((g_game_l04_mode == GAME_MODE_CUTSCENE || g_game_l04_mode == GAME_MODE_SPACE) && animate != 2) return 0;
     if (g_hero.health.hp == 0 && (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_HURT)) {
         if (action != HERO_STATE_FALL && action != HERO_STATE_DYING && action != HERO_STATE_CLANK_DYING && action != HERO_STATE_DEATH_145 &&
             action != HERO_STATE_GIANT_CLANK_DYING && action != HERO_STATE_FATAL_FALL && action != HERO_STATE_DEADLY_GROUND_SINK && action != HERO_STATE_BURN_DEATH &&

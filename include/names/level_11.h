@@ -678,7 +678,7 @@
 #define g_hit_l11_result                         D_L11_001C0D18
 #define g_aim_position                           D_L11_001C0D20
 #define g_damage_target_list                     D_L11_001C4D80
-#define g_contact_table                          D_L11_001C4F80
+#define g_impact_l11_queue                       D_L11_001C4F80
 #define g_turret_beam_table                      D_L11_001C8A40
 #define g_enemy_freeze_flag                      D_L11_001CAE40
 #define g_item_menu_state                        D_L11_001CAEA0
@@ -689,7 +689,7 @@
 #define g_flamethrower_palette                   D_L11_00200440
 #define g_hud_flag_triple                        D_L11_00200864
 #define g_owned_l11_item_rows_2                  D_L11_0021E9F0
-#define g_level_flags                            D_L11_0021F8B0
+#define g_level_l11_checkpoint                   D_L11_0021F8B0
 #define g_tether_l11_segment_starts              D_L11_0023B430
 #define g_tether_segment_steps                   D_L11_0023B440
 #define g_tether_l11_points                      D_L11_0023B450

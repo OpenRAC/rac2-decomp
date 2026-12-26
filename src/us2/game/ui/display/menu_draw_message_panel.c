@@ -4,6 +4,7 @@
  * release's func_00287018 copy. Same unit flags as the v1.01 copy (config/cflags.txt).
  */
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
@@ -115,8 +116,8 @@ void menu_draw_message_panel_us2(void)
     if (g_modal_state.timer != 0)
         return;
     SetupGifPaging(0);
-    VU1_addGSregister(0x42, 0x8000000044UL);
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     switch (g_modal_state.mode) {
     case 2: {
         unsigned char *spr;
@@ -143,7 +144,7 @@ void menu_draw_message_panel_us2(void)
         spr[len + 5] = 0;
         level_forward_draw_args(&box, 0x80F0F0F0, spr, 1, 1, -1, 1, GetLocalizedString(0x31C3), 0, 0);
         x = box.unk_000 + h;
-        VU1_addGSregister(0x47, 0x3004B);
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_ALWAYS);
         y = x + 8;
         hud_draw_sprite(GetIconFrame(0x755D, 0), 0xE0, y, 0x40, 0x40, 0x80);
         DrawRotatedSprite(4096.0f, (x + 40) * 16, 272.0f, 272.0f,

@@ -31,26 +31,25 @@ extern void STUB_printf(void *);
 /* Turns a ring of four linked objects a quarter turn at a time, pausing between turns and playing a sound while they turn. */
 void UpdateRotatingObjectGroup(Moby *moby_ptr)
 {
-    Moby *obj = (Moby *)moby_ptr;
     Private8010 *vars = moby_ptr->pvars;
     unsigned char part_pos[16] __attribute__((aligned(16))),
         old_pos[16] __attribute__((aligned(16))),
         delta[16] __attribute__((aligned(16))),
         rot[16] __attribute__((aligned(16)));
 
-    switch (obj->state) {
+    switch (moby_ptr->state) {
     case 0: {
-        float initialZ = obj->position[2];
+        float initialZ = moby_ptr->position[2];
 
-        obj->update_dist = 128;
-        obj->draw_dist = 128;
+        moby_ptr->update_dist = 128;
+        moby_ptr->draw_dist = 128;
         vars->initialHeight = initialZ;
         vars->stopFrame = 30;
         vars->selected = 2;
         vars->sound = -1;
-        vars->targetAngle = FastAddRotations(obj->rot[2], 1.5707964897155762f);
+        vars->targetAngle = FastAddRotations(moby_ptr->rot[2], 1.5707964897155762f);
         if (vars->direction)
-            vars->targetAngle = fast_subtract_rotations(obj->rot[2], 1.5707964897155762f);
+            vars->targetAngle = fast_subtract_rotations(moby_ptr->rot[2], 1.5707964897155762f);
         anim_start_blended(moby_ptr, 1, 0, 0);
         moby_set_state(moby_ptr, 1, -1);
         {
@@ -67,7 +66,7 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
         }
         if (vars->direction)
             anim_start_blended(moby_ptr, 2, 0, 0);
-        obj->anim_speed = 1.0f / 3;
+        moby_ptr->anim_speed = 1.0f / 3;
         break;
     }
     case 1: {
@@ -97,7 +96,7 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
                 *(VecQuad *)(part + 0x10) = *(VecQuad *)part_pos;
                 *(VecQuad *)rot = *(VecQuad *)(part + 0xF0);
                 if (vars->direction)
-                    *(float *)(part + 0xF8) = FastAddRotations(obj->rot[2], 0.00872664712369442f);
+                    *(float *)(part + 0xF8) = FastAddRotations(moby_ptr->rot[2], 0.00872664712369442f);
                 FastVecSub(delta, part + 0x10, old_pos);
                 if (vars->selected == i && vars->direction)
                     moby_ride_from_poses(part_vars + 0x20, delta, rot, part + 0xF0);
@@ -107,7 +106,7 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
         }
         if (frame == vars->stopFrame) {
             vars->timer = vars->duration;
-            obj->anim_speed = 0;
+            moby_ptr->anim_speed = 0;
             vars->stopFrame += 30;
             if (vars->stopFrame >= 120)
                 vars->stopFrame = 0;
@@ -133,15 +132,15 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
                 STUB_printf(g_str_debug_stub_message);
                 vars->selected = 0;
             }
-            vars->targetAngle = FastAddRotations(obj->rot[2], 1.5707964897155762f);
+            vars->targetAngle = FastAddRotations(moby_ptr->rot[2], 1.5707964897155762f);
             if (vars->direction)
-                vars->targetAngle = fast_subtract_rotations(obj->rot[2], 1.5707964897155762f);
+                vars->targetAngle = fast_subtract_rotations(moby_ptr->rot[2], 1.5707964897155762f);
             moby_set_state(moby_ptr, 1, -1);
-            obj->position[2] = vars->initialHeight;
-            obj->anim_speed = 1.0f / 3;
+            moby_ptr->position[2] = vars->initialHeight;
+            moby_ptr->anim_speed = 1.0f / 3;
         } else if (vars->timer < 25) {
-            obj->position[2] = vars->initialHeight;
-            obj->position[2] += -FastSin(IntToFloat(vars->timer) * 0.1256636083126068f) * 0.25f;
+            moby_ptr->position[2] = vars->initialHeight;
+            moby_ptr->position[2] += -FastSin(IntToFloat(vars->timer) * 0.1256636083126068f) * 0.25f;
         }
         {
             int i;
@@ -159,6 +158,6 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
         break;
     }
     }
-    if (obj->state_time <= 0xFFFE)
-        ++obj->state_time;
+    if (moby_ptr->state_time <= 0xFFFE)
+        ++moby_ptr->state_time;
 }

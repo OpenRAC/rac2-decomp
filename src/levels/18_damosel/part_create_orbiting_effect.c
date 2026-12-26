@@ -17,47 +17,6 @@
 #include "pvars/damosel_robot.h"
 #include "game/hero.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct OldRobot {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x6A];
-    /* 0x90 */ f32 unk_90;
-    /* 0x94 */ f32 unk_94;
-    /* 0x98 */ u8 pad_98[0x4];
-    /* 0x9C */ f32 unk_9C;
-    /* 0xA0 */ u8 pad_A0[0x8];
-    /* 0xA8 */ s32 unk_A8;
-    /* 0xAC */ u8 pad_AC[0x64];
-    /* 0x110 */ f32 unk_110;
-    /* 0x114 */ f32 unk_114;
-    /* 0x118 */ f32 unk_118;
-    /* 0x11C */ f32 unk_11C;
-    /* 0x120 */ f32 unk_120;
-    /* 0x124 */ u8 pad_124[0x18];
-    /* 0x13C */ f32 unk_13C;
-    /* 0x140 */ u8 pad_140[0x4];
-    /* 0x144 */ f32 unk_144;
-    /* 0x148 */ u8 pad_148[0x4];
-    /* 0x14C */ s32 unk_14C;
-    /* 0x150 */ u8 pad_150[0x8];
-    /* 0x158 */ void *unk_158;
-    /* 0x15C */ void *unk_15C;
-    /* 0x160 */ u8 pad_160[0x5B8];
-    /* 0x718 */ s32 unk_718;
-    /* 0x71C */ s32 unk_71C;
-    /* 0x720 */ f32 turn_speed;
-    /* 0x724 */ u8 pad_724[0x8];
-    /* 0x72C */ f32 unk_72C;
-    /* 0x730 */ s32 unk_730;
-    /* 0x734 */ u8 pad_734[0x30];
-    /* 0x764 */ s16 unk_764;
-    /* 0x766 */ u8 pad_766[0x6];
-    /* 0x76C */ s16 unk_76C;
-} OldRobot;
-
-
 extern u16 g_two_step_trigger_flag;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
@@ -71,7 +30,6 @@ extern void func_3F7EF8(s32);
 extern void robot_update_behavior(s32);
 extern void enemy_update_movement(s32);
 extern void enemy_update_body_parts(s32);
-
 
 extern u8 *g_orbiting_effect_type_table;
 
@@ -192,7 +150,6 @@ void robot_l18_update(Moby *moby)
     enemy_update_body_parts(moby);
 }
 
-
 /* Sets up the robot enemy: its speeds, turning and bounce values, a random spin direction and its starting behaviour. */
 void robot_init(Moby *object) {
     DamoselRobotVars *vars = object->pvars;
@@ -245,7 +202,7 @@ void robot_init(Moby *object) {
 /* Handles hits on the robot enemy: damages or ignores the thing it touched, destroys it if it falls too low, and draws its shadow. */
 void robot_handle_hits(Moby *moby)
 {
-    OldRobot *vars = moby->pvars;
+    DamoselRobotVars *vars = moby->pvars;
     Impact *hit_info = moby_get_hit(moby, 0x10000, 1);
     int old_anim;
     float world_pos[4] __attribute__((aligned(16)));
@@ -269,9 +226,9 @@ void robot_handle_hits(Moby *moby)
         return;
     }
     *(VecQuad *)offset = 0;
-    offset[2] = vars->unk_114 + vars->unk_110;
+    offset[2] = vars->move.clearance + vars->move.radius;
     *(VecQuad *)offset_temp = *(VecQuad *)offset;
     FastVecAdd(world_pos, moby->position, offset_temp);
-    coll_sweep_from_object(moby, world_pos, vars->unk_110 + 0.2f, 0x4000000, 10.0f, 1.0f, 0, 1, 0);
+    coll_sweep_from_object(moby, world_pos, vars->move.radius + 0.2f, 0x4000000, 10.0f, 1.0f, 0, 1, 0);
     if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
 }

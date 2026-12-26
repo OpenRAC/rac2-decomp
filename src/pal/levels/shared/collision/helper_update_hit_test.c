@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 
 typedef struct NODE {
     char pad0[0x8];
@@ -17,11 +18,8 @@ typedef struct NODE {
     int fB8;
     unsigned char fBC;
 } NODE;
-typedef struct V2 {
-    float x;
-    float y;
-} V2;
-extern V2 g_helper_hit_position;
+
+extern Vec2f g_helper_hit_position;
 extern void part_draw_spinning_billboard_pair_pal(void *, void *, float, void *);
 
 /* Updates the helper object by testing its position, with an extra offset when one is set. (PAL) */
@@ -34,7 +32,7 @@ void helper_update_hit_test_pal(NODE *object)
     if (vars->f2C == 0) {
         part_draw_spinning_billboard_pair_pal(vars, (char *)vars + 0x10, 1.0f, 0);
     } else {
-        V2 offset = g_helper_hit_position;
+        Vec2f offset = g_helper_hit_position;
 
         part_draw_spinning_billboard_pair_pal(vars, (char *)vars + 0x10, 1.0f, &offset);
     }

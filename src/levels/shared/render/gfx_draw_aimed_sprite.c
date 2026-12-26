@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/world_quad.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
@@ -21,23 +22,23 @@ extern void ref_L00_003E70B8_01(char *p, float scale);
 void gfx_draw_aimed_sprite(char *position, int colorRgb, int alpha, char *texture, int blendFlags,
                        float sizeScale, float roll, float offsetScale)
 {
-    char drawPacket[144];
+    WorldQuad drawPacket;
     float orientation[16];
     float aim[4];
     float towardAim[4];
     long long textureReg;
 
-    ref_L00_003E70B8_00(drawPacket);
+    ref_L00_003E70B8_00(&drawPacket);
     textureReg = GetEffectTextureDescriptor(texture);
 
-    *(long long *)(drawPacket + 136) = ((long long)blendFlags << 2) | 0x8000000040LL;
-    *(long long *)(drawPacket + 128) = 280993940374112LL;
-    *(int *)(drawPacket + 0x4C) = colorRgb + (alpha << 24);
-    *(int *)(drawPacket + 0x48) = colorRgb + (alpha << 24);
-    *(int *)(drawPacket + 0x44) = colorRgb + (alpha << 24);
-    *(int *)(drawPacket + 0x40) = colorRgb + (alpha << 24);
-    *(long long *)(drawPacket + 112) = 0LL;
-    *(long long *)(drawPacket + 120) = textureReg;
+    drawPacket.alpha = ((long long)blendFlags << 2) | 0x8000000040LL;
+    drawPacket.tex1 = 280993940374112LL;
+    drawPacket.colors[3] = colorRgb + (alpha << 24);
+    drawPacket.colors[2] = colorRgb + (alpha << 24);
+    drawPacket.colors[1] = colorRgb + (alpha << 24);
+    drawPacket.colors[0] = colorRgb + (alpha << 24);
+    drawPacket.clamp = 0LL;
+    drawPacket.tex0 = textureReg;
 
     aim[3] = 0.0f;
     aim[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(position + 0),
@@ -55,6 +56,6 @@ void gfx_draw_aimed_sprite(char *position, int colorRgb, int alpha, char *textur
     orientation[14] = *(float *)(position + 8) + towardAim[2];
     orientation[15] = 1.0f;
 
-    ref_L00_003E70B8_01(drawPacket, sizeScale);
-    draw_world_quad(drawPacket, orientation, 0);
+    ref_L00_003E70B8_01(&drawPacket, sizeScale);
+    draw_world_quad(&drawPacket, orientation, 0);
 }

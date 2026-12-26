@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/three_child_rise.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,7 +7,8 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
+extern CheckpointState g_level_l12_checkpoint;
+
 extern u8 g_moby_nibble_table[];
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_moby_list_start MACRO_ADDR;
@@ -36,7 +38,7 @@ void UpdateThreeChildRiseController(Moby *self)
         self->state = 1;
         vars->start_z = self->position[2];
         id = (u16)self->uid;
-        if (g_object_flags.flags[(s16)id])
+        if (g_level_l12_checkpoint.mobys.gone[(s16)id])
             goto Destroy0;
         packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
         if (id & 1) {

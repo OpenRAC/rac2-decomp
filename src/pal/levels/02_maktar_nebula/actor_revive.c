@@ -7,41 +7,20 @@
 #include "pvars/combat_actor.h"
 #include "structs/moby.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarActorReviveVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x3A];
-    /* 0x60 */ s16 unk_60;
-    /* 0x62 */ s16 unk_62;
-    /* 0x64 */ u8 unk_64;
-    /* 0x65 */ u8 unk_65;
-    /* 0x66 */ u8 unk_66;
-    /* 0x67 */ u8 pad_67[0x13];
-    /* 0x7A */ u8 unk_7A;
-    /* 0x7B */ u8 pad_7B[0x1D];
-    /* 0x98 */ u16 unk_98;
-    /* 0x9A */ u8 pad_9A[0x450];
-    /* 0x4EA */ u16 unk_4EA;
-    /* 0x4EC */ u8 pad_4EC[0x4];
-    /* 0x4F0 */ u16 unk_4F0;
-} MaktarActorReviveVars;
-
 extern u8 g_actor_match_key;
 
 /* Sets the actor up: re-registers its sub-objects and arms its effects. */
 void actor_revive_pal(Moby *moby, int wave_threshold) {
-    MaktarActorReviveVars *state = moby->pvars;
+    CombatActorVars *state = moby->pvars;
     int i;
 
-    state->unk_20 = (float)state->unk_24;
-    state->unk_98 = 0;
+    state->info.health = (float)state->info.max_health;
+    state->reaction.flags = 0;
     moby_set_controller_speed_limits((u8 *)moby, 0.0064000003f, 0.16000001f,
                   0.0016755164f, 0.12566373f);
     moby_set_state(moby, 3, 0);
     moby->collision = moby->pclass->collision;
-    state->unk_7A = 0;
+    state->reaction.phase = 0;
     moby->in_view = 1;
     moby->unk_7F = 0;
     moby->flags = (moby->flags | MOBY_IS_TARGET) & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
@@ -58,15 +37,15 @@ void actor_revive_pal(Moby *moby, int wave_threshold) {
         }
     }
     {
-        short flag = state->unk_60;
+        short flag = state->reaction.fade.timer;
 
-        state->unk_4F0 = wave_threshold;
+        state->state_frames = wave_threshold;
         state->unk_4EA = 0;
         if (flag != 0) {
-            state->unk_60 = 0;
-            set_moby_color(moby, state->unk_64, state->unk_65,
-                          state->unk_66);
-            state->unk_62 = 1;
+            state->reaction.fade.timer = 0;
+            set_moby_color(moby, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
+                          state->reaction.fade.normal[2]);
+            state->reaction.fade.goes_back = 1;
         }
     }
 }

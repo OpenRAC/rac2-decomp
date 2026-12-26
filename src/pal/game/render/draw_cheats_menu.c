@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/font_window.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -21,7 +22,7 @@ int DrawCheatsMenu_pal(struct CheatsMenu *menu) {
     int color;
     int enabled;
 
-    VU1_addGSregister(0x47, 0x2004B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_OFF);
     SetupGifPaging(0);
     if ((menu->flags & 1) && menu->entries->text_id == 0) {
         memset(window_fields, 0, sizeof(window_fields));

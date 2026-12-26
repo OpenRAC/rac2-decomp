@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/ui.h"
@@ -203,7 +204,7 @@ void menu_enter_pause_state_us2(void)
     mem_copy_aligned(g_menu_system.v200, g_camera_eye_state + 0x230, 0x30);
     g_menu_system.unkF8 = g_view_params.fov;
     view_reset_fov_and_fog();
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
     D_001B1598_sda = g_frame_counter_3[0] + 1;
 
@@ -241,7 +242,7 @@ void menu_enter_pause_state_us2(void)
         menu_stream_chunk_table_init(1);
     }
     g_packet_buffer_offset = 0x2000;
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     if (queued) {
         map_reset_cache_and_reload();
     }

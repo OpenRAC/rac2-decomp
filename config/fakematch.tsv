@@ -3,14 +3,14 @@
 src/game/gameplay/update_item_status_hud.c	func_0034CEA0	do { } while (0) adds loop notes, so flow counts the 0x70202080 register's refs at a deeper loop level; global then allocates it (s6) before `low`, as retail
 src/game/gameplay/update_item_status_hud.c	func_0034CEA0	volatile load, see above
 src/game/gameplay/update_item_status_hud.c	func_0034CEA0	volatile x store + volatile D_001B18D4 load below keep the x/y/color zero stores ahead of the slot-table load (retail +0x114..+0x124)
-src/game/render/render_configured_text_label.c	func_002CC6B0	RAC1's win_shift/win_unshift pair with the shadow DRAW removed, on stand-in
-src/game/render/render_configured_text_label.c	func_002CC6B0	dead shift/unshift on stand-in globals (RAC1 win_shift/win_unshift without the
-src/game/render/render_configured_text_label.c	func_002CC6B0	mask kept in the reused stand-in (shares s0 with its USE)
-src/game/render/render_configured_text_label.c	func_002CC6B0	second dead shift/unshift pair (USE slots at the block head)
-src/game/render/render_configured_text_label.c	func_002CC6B0	shift stand-in, then the 0x20000 mask (s0)
-src/game/render/render_configured_text_label.c	func_002CC6B0	unshift after the s[0] copy, so the s[5] store comes last
-src/game/render/render_configured_text_label.c	func_002CC6B0	y holds gap*3 and then the s[0] copy, so the lhu waits for the add that
-src/game/render/render_configured_text_label.c	func_002CC6B0	y/x/m only serve the second scroll block below
+src/game/render/menu_label_draw.c	func_002CC6B0	RAC1's win_shift/win_unshift pair with the shadow DRAW removed, on stand-in
+src/game/render/menu_label_draw.c	func_002CC6B0	dead shift/unshift on stand-in globals (RAC1 win_shift/win_unshift without the
+src/game/render/menu_label_draw.c	func_002CC6B0	mask kept in the reused stand-in (shares s0 with its USE)
+src/game/render/menu_label_draw.c	func_002CC6B0	second dead shift/unshift pair (USE slots at the block head)
+src/game/render/menu_label_draw.c	func_002CC6B0	shift stand-in, then the 0x20000 mask (s0)
+src/game/render/menu_label_draw.c	func_002CC6B0	unshift after the s[0] copy, so the s[5] store comes last
+src/game/render/menu_label_draw.c	func_002CC6B0	y holds gap*3 and then the s[0] copy, so the lhu waits for the add that
+src/game/render/menu_label_draw.c	func_002CC6B0	y/x/m only serve the second scroll block below
 src/levels/17_smolg/snapper_init_state_check_hits.c	func_L17_003E8A58	`register` keeps t live to the end of its scope (-frac2-register-scope, retail's $f20); no-code copy chain of the 1.0 for state->f30 (tied in local-alloc, deleted by reload); its quantity holds $f2 over the init window like retail
 src/levels/17_smolg/snapper_init_state_check_hits.c	func_L17_003E8A58	chain copy
 src/levels/17_smolg/snapper_init_state_check_hits.c	func_L17_003E8A58	chain copy
@@ -39,19 +39,19 @@ src/pal/game/gameplay/update_item_status_hud.c	func_PAL_0034F068	do { } while (0
 src/pal/game/gameplay/update_item_status_hud.c	func_PAL_0034F068	volatile load, see above
 src/pal/game/gameplay/update_item_status_hud.c	func_PAL_0034F068	volatile x store + volatile D_001B18D4 load below keep the x/y/color zero stores ahead of the slot-table load (retail +0x114..+0x124)
 src/pal/game/render/draw_radial_selector_panel.c	func_PAL_0028DC40	do { } while (0) group; its loop notes make the read after the last draw a
-src/pal/game/render/render_configured_text_label.c	-	the #pragma rac2_sched1_order list fixes the pre-reload order of the clip and scroll
-src/pal/game/render/render_configured_text_label.c	-	the #pragma rac2_sched2_order list fixes the post-reload order of the same blocks
-src/pal/game/render/render_configured_text_label.c	func_PAL_002CD520	dead shift/unshift on stand-in globals (v1.01 func_002CC6B0's win_shift/win_unshift)
-src/pal/game/render/render_configured_text_label.c	func_PAL_002CD520	dead stand-in values: combine cancels the pairs, the four loads stay until
-src/pal/game/render/render_configured_text_label.c	func_PAL_002CD520	loop group weights the text references (allocation priority)
-src/pal/game/render/render_configured_text_label.c	func_PAL_002CD520	loop groups weight center_y/center_x
-src/pal/game/render/render_configured_text_label.c	func_PAL_002CD520	mask kept in the reused stand-in
-src/pal/game/render/render_configured_text_label.c	func_PAL_002CD520	nested loop groups weight the wflags/center_x references (allocation priority)
-src/pal/game/render/render_configured_text_label.c	func_PAL_002CD520	second dead shift/unshift pair
-src/pal/game/render/render_configured_text_label.c	func_PAL_002CD520	shift stand-in, then the 0x20000 mask
-src/pal/game/render/render_configured_text_label.c	func_PAL_002CD520	unshift after the s[0] copy
-src/pal/game/render/render_configured_text_label.c	func_PAL_002CD520	y holds gap*3 and then the s[0] copy
-src/pal/game/render/render_configured_text_label.c	func_PAL_002CD520	y/x/m only serve the scroll block
+src/pal/game/render/menu_label_draw.c	-	the #pragma rac2_sched1_order list fixes the pre-reload order of the clip and scroll
+src/pal/game/render/menu_label_draw.c	-	the #pragma rac2_sched2_order list fixes the post-reload order of the same blocks
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	dead shift/unshift on stand-in globals (v1.01 func_002CC6B0's win_shift/win_unshift)
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	dead stand-in values: combine cancels the pairs, the four loads stay until
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	loop group weights the text references (allocation priority)
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	loop groups weight center_y/center_x
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	mask kept in the reused stand-in
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	nested loop groups weight the wflags/center_x references (allocation priority)
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	second dead shift/unshift pair
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	shift stand-in, then the 0x20000 mask
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	unshift after the s[0] copy
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	y holds gap*3 and then the s[0] copy
+src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	y/x/m only serve the scroll block
 src/pal/levels/11_joba/joba_shot_update.c	func_PAL_L11_0045DCE0	set-once copies so loop pass 1 hoists both
 src/pal/levels/17_smolg/snapper_init_state_check_hits.c	func_PAL_L17_003ED568	`register` keeps t live to the end of its scope (-frac2-register-scope, retail's $f20); no-code copy chain of the 1.0 for state->f30 (tied in local-alloc, deleted by reload); its quantity holds $f2 over the init window like retail
 src/pal/levels/17_smolg/snapper_init_state_check_hits.c	func_PAL_L17_003ED568	chain copy
@@ -82,15 +82,15 @@ src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	was
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	label_y4	label_y plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	label_y5	label_y plus a dead test of the result: two more references to the title row's y, so it is allocated before n20
 src/us2/game/render/draw_radial_selector_panel.c	func_US2_0028DC24	do { } while (0) group; its loop notes make the read after the last draw a
-src/us2/game/render/render_configured_text_label.c	-	the #pragma rac2_sched1_order list below fixes the pre-reload order of the clip
-src/us2/game/render/render_configured_text_label.c	-	the #pragma rac2_sched2_order lists below fix the post-reload order of the clip
-src/us2/game/render/render_configured_text_label.c	-	the clip block and the scroll DRAW are ordered by instruction lists before reload
-src/us2/game/render/render_configured_text_label.c	func_US2_002CD670	dead shift/unshift on stand-in globals (RAC1 win_shift/win_unshift without the
-src/us2/game/render/render_configured_text_label.c	func_US2_002CD670	mask kept in the reused stand-in
-src/us2/game/render/render_configured_text_label.c	func_US2_002CD670	unshift after the s[0] copy
-src/us2/game/render/render_configured_text_label.c	func_US2_002CD670	volatile store keeps the sum's store, which the constant gap no longer
-src/us2/game/render/render_configured_text_label.c	func_US2_002CD670	y holds s[5] + 48 and then the s[0] copy, so the lhu waits for the add
-src/us2/game/render/render_configured_text_label.c	func_US2_002CD670	y/x only serve the second scroll block below
+src/us2/game/render/menu_label_draw.c	-	the #pragma rac2_sched1_order list below fixes the pre-reload order of the clip
+src/us2/game/render/menu_label_draw.c	-	the #pragma rac2_sched2_order lists below fix the post-reload order of the clip
+src/us2/game/render/menu_label_draw.c	-	the clip block and the scroll DRAW are ordered by instruction lists before reload
+src/us2/game/render/menu_label_draw.c	func_US2_002CD670	dead shift/unshift on stand-in globals (RAC1 win_shift/win_unshift without the
+src/us2/game/render/menu_label_draw.c	func_US2_002CD670	mask kept in the reused stand-in
+src/us2/game/render/menu_label_draw.c	func_US2_002CD670	unshift after the s[0] copy
+src/us2/game/render/menu_label_draw.c	func_US2_002CD670	volatile store keeps the sum's store, which the constant gap no longer
+src/us2/game/render/menu_label_draw.c	func_US2_002CD670	y holds s[5] + 48 and then the s[0] copy, so the lhu waits for the add
+src/us2/game/render/menu_label_draw.c	func_US2_002CD670	y/x only serve the second scroll block below
 src/us2/game/ui/display/hud_update_item_status.c	func_US2_0034DBE0	do { } while (0) adds loop notes, so flow counts the 0x70202080 register's refs at a deeper loop level; global then allocates it (s6) before `low`, as retail
 src/us2/game/ui/display/hud_update_item_status.c	func_US2_0034DBE0	volatile load, see above
 src/us2/game/ui/display/hud_update_item_status.c	func_US2_0034DBE0	volatile x store + volatile D_001B18D4 load below keep the x/y/color zero stores ahead of the slot-table load (retail +0x114..+0x124)

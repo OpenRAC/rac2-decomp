@@ -21,16 +21,9 @@ typedef struct MobyIs2Vars {
     /* 0x04 */ f32 unk_04;
 } MobyIs2Vars;
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyRebuildVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30;
-} MobyRebuildVars;
-
 extern void func_0032B890(int, int, int);
 
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;
-
 
 /* Plays one of nine resident messages, chosen by the sub-object's state word. */
 /* True while the record's state byte still says 2. */
@@ -68,8 +61,8 @@ void capture_lift_update(Moby *object)
             moby_set_state(object,4,-1);
             return;
         }
-        *(float *)(state->child+0x18)+=state->speed;
-        *(float *)(state->child+0xF8)=FastAddRotations(*(float *)(state->child+0xF8),state->turn);
+        ((Moby *)state->child)->position[2]+=state->speed;
+        ((Moby *)state->child)->rot[2]=FastAddRotations(((Moby *)state->child)->rot[2],state->turn);
         if (!(object->anim_flags&2)) return;
         moby_set_state(object,3,-1);
         return;
@@ -80,11 +73,11 @@ void capture_lift_update(Moby *object)
             return;
         }
         {
-            u8 *data=*(u8 **)(state->child+0x68);
-            *(float *)(state->child+0x18)+=state->speed;
-            *(float *)(state->child+0xF8)=FastAddRotations(*(float *)(state->child+0xF8),state->turn);
+            u8 *data=((Moby *)state->child)->pvars;
+            ((Moby *)state->child)->position[2]+=state->speed;
+            ((Moby *)state->child)->rot[2]=FastAddRotations(((Moby *)state->child)->rot[2],state->turn);
             *(int *)(data+0xAC)=2;
-            if (!(*(float *)(state->child+0x18)>object->position[2]+0.2f)) return;
+            if (!(((Moby *)state->child)->position[2]>object->position[2]+0.2f)) return;
             *(int *)(data+0xAC)=8;
         }
         moby_set_state(object,4,-1);
@@ -95,16 +88,16 @@ void capture_lift_update(Moby *object)
             object->anim_speed=1;
         }
         if (!(object->anim_flags&2)) return;
-        if (state->child) state->height=*(float *)(state->child+0x18);
+        if (state->child) state->height=((Moby *)state->child)->position[2];
         moby_set_state(object,1,-1);
         if(object->next_seq) anim_start_blended(object,0,0,7);
         return;
     case 1:
         if (!state->child) return;
-        if (*(float *)(state->child+0x18)==state->height)
-            *(int *)(*(u8 **)(state->child+0x68)+0xAC)=2;
+        if (((Moby *)state->child)->position[2]==state->height)
+            *(int *)(((Moby *)state->child)->pvars+0xAC)=2;
         else
-            state->height=*(float *)(state->child+0x18);
+            state->height=((Moby *)state->child)->position[2];
         return;
     }
 }
@@ -122,16 +115,15 @@ int moby_is_state_one_cleared_vars(Moby *object) {
     return result;
 }
 
-
 /* Rebuilds the sub-object's frame from the record's own transform. */
 void moby_rebuild_frame_from_transform(Moby *object) {
-    MobyRebuildVars *vars = object->pvars;
+    HoveringObjectVars *vars = object->pvars;
     u8 *position = object->position;
 
     FastVecAdd(vars, position, (u8 *)vars + 0x40);
     FastVecCross(vars, vars, position);
     vec_scale_to_length(vars, vars, 0.25f);
-    vars->unk_30 = math_random_angle();
+    vars->tilt_speed_x = math_random_angle();
 }
 
 extern void gfx_l02_draw_beam_strips(u8 *);
@@ -150,7 +142,6 @@ void gfx_draw_beam_effect_passes(u8 *object) {
     } while (--i >= 0);
 }
 
-
 /* Restarts the record's resident effect once it has settled, picking the
    variant by the resident query and the record's own byte 0x43. */
 void moby_start_idle_anim_variant(u8 *object) {
@@ -167,7 +158,6 @@ void moby_start_idle_anim_variant(u8 *object) {
             anim_start_blended(self, 1, 0, 0xA);
     }
 }
-
 
 /* Picks the evasive state the object should take while the resident timer runs. */
 void moby_pick_evasive_anim_state(u8 *object) {

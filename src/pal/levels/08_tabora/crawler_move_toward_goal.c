@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -10,12 +11,7 @@
 
 #include "structs/hero.h"
 extern u8 g_hero_position_vec[];
-typedef struct {
-    f32 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-} Quad;
+
 extern f32 g_ground_height_result;
 extern int moby_turn_toward_target_and_step_pal(u8 *, void *, float);
 extern u8 g_inventory_have_flags[] __attribute__((sda));
@@ -58,7 +54,6 @@ int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float d
     return result;
 }
 
-
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
 
@@ -88,7 +83,6 @@ void crawler_tick_timers_pal(Moby *moby)
     fast_dec_word_timer(&state->delay);
     fast_dec_word_timer(&state->wander_frames);
 }
-
 
 extern int coll_test_hit_at_bone(void *, int, int, int, int, int, float, float, float);
 extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, float, float);

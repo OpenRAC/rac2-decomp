@@ -3,7 +3,7 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
-#include "globals/moby_spawn_state_flags_b.h"
+
 /* update_tabora_chase_enemy_ai_pal, the PAL copy of UpdateTaboraChaseEnemyAI: the same C, where nine math_random_int_range results take the 50 Hz
    scale, 0.0027222f becomes 0.00392f, 600 becomes 500 and the 360 limit becomes 300. */
 #include "common.h"
@@ -11,6 +11,10 @@
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "game/math.h"
+#include "structs/checkpoint.h"
+
+extern CheckpointState g_level_l08_state;
+extern CheckpointState g_level_l08_checkpoint;
 extern void crawler_update_hits_aim_pal(void *), herd_animal_init_pal(void *), crawler_choose_goal(void *), crawler_tick_timers_pal(void *), crawler_spawn_spit_effect_pal(void *);
 extern int rand(void);
 extern int moby_l08_is_linked_running(int),moby_l08_is_linked_gone_2(int),moby_l08_is_linked_gone(int),moby_l08_is_linked_running_or_gone(int);
@@ -29,7 +33,6 @@ extern void part_spawn_sparks_around(void *),part_spawn_yellow_spark_burst_pal(v
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void SetDeathBits_pal(void *,int,int);
 extern u8 g_str_effect_name[] MACRO_ADDR;
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
 extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern u8 g_moby_group_flags[],g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
@@ -317,10 +320,10 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         part_spawn_sparks_around(object);part_spawn_yellow_spark_burst_pal(object,g_str_effect_name);
         SpawnExplosionEffects_pal(object,g_str_effect_name,0,0,0,4,0,0,2,1,9,1,-1,0,0,0,-1,1,0x810001);
         SetDeathBits_pal(object,0,3);
-        g_moby_spawn_state_flags_a.flags[object->uid]=object->mission+2;
+        g_level_l08_state.mobys.gone[object->uid]=object->mission+2;
         index=object->mission;
         if(index==0xFF || (idx=index, !(g_moby_state_flags[idx]&0x80) && (g_moby_group_flags[idx+(g_current_map_index<<4)]&0x80)))
-            g_moby_spawn_state_flags_b.flags[object->uid]=object->mission+2;
+            g_level_l08_checkpoint.mobys.gone[object->uid]=object->mission+2;
         if((u16)object->uid&1) {
             u8 *flag=g_moby_nibble_table+((object->uid>>1)+(g_current_map_index<<10));
             if(((*flag>>4)&7)!=7)*flag+=0x10;

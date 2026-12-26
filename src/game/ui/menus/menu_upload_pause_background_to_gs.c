@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 /* Carried from rac3-decomp (src/levels/shared/L01_0047DBB0.c, func_L01_0047DCB8): the
@@ -26,7 +27,7 @@ void menu_upload_pause_background_to_gs(void) {
     s32 dst;
     s32 src;
 
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     sceGsSyncV(0);
     g_frame_counter_3++;
     size = g_screen_height * 1536;

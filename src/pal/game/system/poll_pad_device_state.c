@@ -9,34 +9,17 @@ extern int sceVibSetActParam(int socket, int profile_size, void *profile, int da
 extern void ClearPadInput(void *pad);
 extern void pad_decode_reading_pal(void *pad, void *data, int size);
 extern int g_pad_device_idle_flag;
-typedef struct {
-    unsigned char pad0[0x180];
-    unsigned char profile[4];
-    unsigned char act[4];
-    unsigned char vibration0;
-    unsigned char vibration1;
-    unsigned char pad18a[10];
-    int socket;
-    int profile_state;
-    int device_state;
-    int held, pressed, released, prev_held;
-    int raw_held, raw_pressed, raw_released, prev_raw_held;
-    unsigned char pad1c0[0x1C];
-    int profile_mask;
-    unsigned char pad1e0[0x168];
-    int latched_held;
-} PadPollState;
 
 /* Polls one controller: reads its state, identifies the device and its vibration support, sends vibration and decodes the button reading (PAL). */
 void poll_pad_device_state_pal(void *device)
 {
-    PadPollState *pad = device;
+    PadState *pad = device;
     unsigned char buf[64];
     short vibration;
     int status, count, i;
 
     pad->held = 0;
-    pad->prev_held = pad->latched_held;
+    pad->prev_held = pad->last_held;
     pad->prev_raw_held = pad->raw_held;
     pad->raw_held = 0;
     status = scePad2GetState(pad->socket);
@@ -48,9 +31,9 @@ void poll_pad_device_state_pal(void *device)
 
             count = pad_read_button_mask(pad->socket, buf);
             if (*(unsigned int *)buf == 0xFFFFFFFF)
-                pad->profile_mask = 0x79;
+                pad->model = 0x79;
             else
-                pad->profile_mask = 0;
+                pad->model = 0;
             if (count < 5) {
                 for (i = 0; i < count; i++)
                     pad->profile[i] = buf[i];
@@ -77,11 +60,11 @@ void poll_pad_device_state_pal(void *device)
             count = pad_read_record(pad->socket, buf);
             vibration = 0;
             if (pad->act[0] & 2)
-                vibration = pad->vibration1;
+                vibration = pad->large_motor;
             if (pad->act[0] & 1) {
                 short shifted = vibration << 1;
 
-                vibration = shifted | (pad->vibration0 & 1);
+                vibration = shifted | (pad->small_motor & 1);
             }
             sceVibSetActParam(pad->socket, 1, pad->act, 2, &vibration);
             pad_decode_reading_pal(pad, buf, count);
@@ -94,7 +77,7 @@ void poll_pad_device_state_pal(void *device)
         ClearPadInput(pad);
         pad->profile_state = 0;
     }
-    pad->vibration0 = 0;
-    pad->vibration1 = 0;
+    pad->small_motor = 0;
+    pad->large_motor = 0;
     g_pad_device_idle_flag = g_pad_state.device_state == 0;
 }

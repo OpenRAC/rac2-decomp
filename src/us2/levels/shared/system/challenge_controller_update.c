@@ -1,6 +1,7 @@
 /* challenge_controller_update_us2, the USA v2.00 copy of challenge_controller_update: the same C, where the sound id 0x27BD becomes
    0x130F, entering state 9 saves fovScale and sets it to tan(0.56217057f), and leaving state 6 by the button restores it. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
@@ -19,7 +20,7 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/particles.h"
-#include "globals/cell_flags.h"
+#include "structs/checkpoint.h"
 typedef struct { Vec4 row[4]; } Matrix;
 typedef void (*DrawCallback)(void *);
 
@@ -61,7 +62,7 @@ extern u8 g_moby_nibble_table[];
 extern int g_current_map_index;
 extern u8 g_challenge_nearby_flag;
 extern WeaponRow g_weapon_l02_table[];
-extern CellFlags g_cell_flags;
+extern CheckpointState g_level_l02_checkpoint;
 extern int g_challenge_pad_flags __attribute__((nosda));
 extern int g_arena_state_words;
 extern char *g_moby_l02_pool;
@@ -180,7 +181,7 @@ void challenge_controller_update_us2(Moby *object)
         if (state->platform_count == 0)
             STUB_printf(g_str_l02_challenge_debug_c, object->uid);
         id = (u16)object->uid;
-        if (g_cell_flags.spent[(short)id] != 0
+        if (g_level_l02_checkpoint.mobys.gone[(short)id] != 0
             || (status = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400],
                 (id & 1) ? ((status >> 4) & 7) != 0 : (status & 7) != 0)) {
                 moby_set_flag_bit((u8 *)object, 1);
@@ -358,7 +359,7 @@ void challenge_controller_update_us2(Moby *object)
                 }
                 moby_set_state((u8 *)object, 6, -1);
             } else {
-                if (request_begin_slot(7, 1, (int)object, 1, 0) == 0)
+                if (game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK, (int)object, 1, 0) == 0)
                     break;
                 cam_set_mode_state(3);
                 g_hero.camera_request = state->saved_camera;
@@ -402,7 +403,7 @@ void challenge_controller_update_us2(Moby *object)
                 g_screen_alpha = state->saved_alpha;
                 g_hud_l02_render_state.fov_scale = g_level_saved_fov_scale;
                 UpdateViewContext();
-                request_end_slot(0, 0);
+                game_mode_end(0, 0);
                 if (state->restore_mode != -1)
                     cam_reset_entry(state->restore_mode);
                 script_queue_keyed_request(state->previous_selector, state->selector_mode);
@@ -516,7 +517,7 @@ void challenge_controller_update_us2(Moby *object)
             }
             g_screen_brightness = state->saved_brightness;
             g_screen_alpha = state->saved_alpha;
-            request_end_slot(0, 0);
+            game_mode_end(0, 0);
             if (state->restore_mode != -1)
                 cam_reset_entry(state->restore_mode);
             script_queue_keyed_request(state->previous_selector, state->selector_mode);
@@ -579,7 +580,7 @@ void challenge_controller_update_us2(Moby *object)
                 g_screen_brightness = state->saved_brightness;
                 g_screen_alpha = state->saved_alpha;
                 script_queue_keyed_request(state->previous_selector, state->selector_mode);
-                request_end_slot(0, 0);
+                game_mode_end(0, 0);
                 moby_set_state((u8 *)object, 1, -1);
             } else if (((u64)((PadDwords *)&g_pad_state)->held_pressed.l) & PAD_IN_PRESSED(PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) {
                 puzzle_reset_linked_part_group(object);

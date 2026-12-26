@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/text.h"
 #include "game/render.h"
 #include "game/ui.h"
@@ -57,8 +58,8 @@ int menu_draw_five_row_progress_us2(void) {
         label = GetLocalizedString(g_skill_text_entries[index][0]);
         if (g_item_enabled_flags[index]) color = 0x7029A1FF;
         color &= 0xFFFFFF;
-        if (i == 0 || i == 4) color |= 0x10000000;
-        else if (i == 1 || i == 3) color |= 0x50000000;
+        if (i == 0 || i == 4) color |= DMA_CNT(0);
+        else if (i == 1 || i == 3) color |= VIF_DIRECT(0);
         else {
             color |= 0x70000000;
             menu_draw_text_highlight_frame(text_measure_width_medium(label, strlen(label)), color);

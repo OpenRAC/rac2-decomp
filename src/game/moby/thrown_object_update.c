@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/ui.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -108,7 +109,7 @@ void thrown_object_update(Moby *object)
         /* fall through */
     case 1: {
         player = &g_hero;
-        if (player->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == 2 || player->state.current == HERO_STATE_STAND_STILL || player->state.current == HERO_STATE_AT_TARGET_POSE || player->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
+        if (player->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == GAME_MODE_CUTSCENE || player->state.current == HERO_STATE_STAND_STILL || player->state.current == HERO_STATE_AT_TARGET_POSE || player->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
             player->state.current == HERO_STATE_LEDGE_HANG_ENTRY || player->state.current == HERO_STATE_LEDGE_HANG || player->state.current == HERO_STATE_BOUNCE_JUMP || player->state.current == HERO_STATE_GRIND) {
             cam_clear_moby_in_view();
             object->state = 7;
@@ -144,7 +145,7 @@ void thrown_object_update(Moby *object)
     case 2: {
         object->state = 3;
         PlayMobySound(2, 0, object);
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
             cam_clear_moby_in_view();
             object->state = 9;
             data->timer = 0;
@@ -165,7 +166,7 @@ void thrown_object_update(Moby *object)
             object->state = 9;
             data->timer = 10;
         }
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
             cam_clear_moby_in_view();
             object->state = 9;
             data->timer = 0;
@@ -228,7 +229,7 @@ void thrown_object_update(Moby *object)
             PlayMobySound(1, 0, object);
             object->state = 6;
             object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
                 cam_clear_moby_in_view();
                 data->timer = 0;
             } else data->timer = g_thrown_object_timer_init;

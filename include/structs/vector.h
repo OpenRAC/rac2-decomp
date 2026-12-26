@@ -26,6 +26,24 @@ typedef struct {
     f32 z;
 } Vec3f;
 
+/* A place on the screen or on the ground. */
+typedef struct {
+    f32 x;
+    f32 y;
+} Vec2f;
+
+/* The same in whole numbers. */
+typedef struct {
+    s32 x;
+    s32 y;
+} Vec2i;
+
+/* A place in a texture, 0 to 1 is all of it. */
+typedef struct {
+    f32 u;
+    f32 v;
+} TexCoord;
+
 /* The quadword. Not called u128: source files declare their own u128,
    and a second typedef of one name is an error. */
 typedef u32 VecQuad __attribute__((mode(TI), aligned(16)));

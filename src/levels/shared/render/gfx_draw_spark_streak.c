@@ -4,19 +4,13 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw3Vars {
     /* 0x00 */ u8 pad_00[0x60];
     /* 0x60 */ f32 unk_60;
 } GfxDraw3Vars;
-
-typedef struct {
-    Vec4 point[4];
-    unsigned int color[4];
-    float uv[8];
-    unsigned long tag, tex, alpha, test;
-} Beam;
 
 extern void ref_L02_004230B0_00(void *);
 extern Vec4 g_camera_l02_position;
@@ -28,7 +22,7 @@ extern unsigned int g_spark_streak_outer_color __attribute__((sda));
 /* Draws a short bright spark streak starting at a point, with a wider glow behind it. */
 void gfx_draw_spark_streak(Moby *object, Vec4 *start)
 {
-    Beam first, second;
+    WorldQuad first, second;
     Vec4 basis[4], end, nearSize, farSize;
     GfxDraw3Vars *work = object->pvars;
     float width;
@@ -39,21 +33,21 @@ void gfx_draw_spark_streak(Moby *object, Vec4 *start)
     end.f[2] = math_random_float_range(-1, 1);
     vec_scale_to_length(&end, &end, math_random_float_range(0.25f, 0.65f));
     FastVecAdd(&end, start, &end);
-    first.tex = GetEffectTextureDescriptor(23);
-    first.alpha = 0xFF9000000260UL;
-    first.tag = 0;
+    first.tex0 = GetEffectTextureDescriptor(23);
+    first.tex1 = 0xFF9000000260UL;
+    first.clamp = GS_CLAMP_REPEAT;
     test = ((unsigned long)(rand() % 2 + 1) << 2) | 0x8000000040UL;
-    first.color[0] = first.color[1] = g_spark_streak_inner_color;
-    first.color[2] = first.color[3] = g_spark_streak_inner_color;
-    first.test = test;
-    second.tex = GetEffectTextureDescriptor(23);
+    first.colors[0] = first.colors[1] = g_spark_streak_inner_color;
+    first.colors[2] = first.colors[3] = g_spark_streak_inner_color;
+    first.alpha = test;
+    second.tex0 = GetEffectTextureDescriptor(23);
     nearSize.q = 0;
     farSize.q = 0;
-    second.alpha = 0xFF9000000260UL;
-    second.test = 0x8000000048UL;
-    second.tag = 0;
-    second.color[0] = second.color[1] = g_spark_streak_outer_color;
-    second.color[2] = second.color[3] = g_spark_streak_outer_color & 0xFFFFFF;
+    second.tex1 = 0xFF9000000260UL;
+    second.alpha = 0x8000000048UL;
+    second.clamp = GS_CLAMP_REPEAT;
+    second.colors[0] = second.colors[1] = g_spark_streak_outer_color;
+    second.colors[2] = second.colors[3] = g_spark_streak_outer_color & 0xFFFFFF;
     nearSize.f[3] = 1;
     farSize.f[3] = 1;
     width = math_random_float_range(0.1f, 0.2f);
@@ -64,28 +58,28 @@ void gfx_draw_spark_streak(Moby *object, Vec4 *start)
     ref_L02_004230B0_00(&first);
     ref_L02_004230B0_00(&second);
     if (rand() & 1) {
-        first.uv[0] = 0; first.uv[1] = 0; first.uv[2] = 0; first.uv[3] = 1;
-        first.uv[4] = 1; first.uv[5] = 0; first.uv[6] = 1; first.uv[7] = 1;
-        second.uv[0] = 0; second.uv[1] = 0; second.uv[2] = 0; second.uv[3] = 1;
-        second.uv[4] = 1; second.uv[5] = 0; second.uv[6] = 1; second.uv[7] = 1;
+        first.uv[0][0] = 0; first.uv[0][1] = 0; first.uv[1][0] = 0; first.uv[1][1] = 1;
+        first.uv[2][0] = 1; first.uv[2][1] = 0; first.uv[3][0] = 1; first.uv[3][1] = 1;
+        second.uv[0][0] = 0; second.uv[0][1] = 0; second.uv[1][0] = 0; second.uv[1][1] = 1;
+        second.uv[2][0] = 1; second.uv[2][1] = 0; second.uv[3][0] = 1; second.uv[3][1] = 1;
     } else {
-        first.uv[0] = 0; first.uv[1] = 1; first.uv[2] = 0; first.uv[3] = 0;
-        first.uv[4] = 1; first.uv[5] = 1; first.uv[6] = 1; first.uv[7] = 0;
-        second.uv[0] = 0; second.uv[1] = 1; second.uv[2] = 0; second.uv[3] = 0;
-        second.uv[4] = 1; second.uv[5] = 1; second.uv[6] = 1; second.uv[7] = 0;
+        first.uv[0][0] = 0; first.uv[0][1] = 1; first.uv[1][0] = 0; first.uv[1][1] = 0;
+        first.uv[2][0] = 1; first.uv[2][1] = 1; first.uv[3][0] = 1; first.uv[3][1] = 0;
+        second.uv[0][0] = 0; second.uv[0][1] = 1; second.uv[1][0] = 0; second.uv[1][1] = 0;
+        second.uv[2][0] = 1; second.uv[2][1] = 1; second.uv[3][0] = 1; second.uv[3][1] = 0;
     }
     FastVecSub(basis, &end, start); vec_scale_to_length(basis, basis, 1);
     FastVecSub(&basis[1], &g_camera_l02_position, start); FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1); FastVecCross(&basis[1], basis, &basis[2]);
     basis[3].q = (VecQuad)start->q;
-    first.point[0].q = (VecQuad)nearSize.q; second.point[0].q = (VecQuad)farSize.q;
-    FastVecScale(&first.point[1], &first, -1); FastVecScale(&second.point[1], &second, -1);
-    transform_vector(&first, &first, basis); transform_vector(&first.point[1], &first.point[1], basis);
-    transform_vector(&second, &second, basis); transform_vector(&second.point[1], &second.point[1], basis);
+    *(VecQuad *)first.corners[0] = (VecQuad)nearSize.q; *(VecQuad *)second.corners[0] = (VecQuad)farSize.q;
+    FastVecScale(first.corners[1], &first, -1); FastVecScale(second.corners[1], &second, -1);
+    transform_vector(&first, &first, basis); transform_vector(first.corners[1], first.corners[1], basis);
+    transform_vector(&second, &second, basis); transform_vector(second.corners[1], second.corners[1], basis);
     basis[3].q = (VecQuad)end.q; nearSize.f[2] *= 0.15f; farSize.f[2] = nearSize.f[2] + nearSize.f[2];
-    first.point[2].q = (VecQuad)nearSize.q; second.point[2].q = (VecQuad)farSize.q;
-    FastVecScale(&first.point[3], &first.point[2], -1); FastVecScale(&second.point[3], &second.point[2], -1);
-    transform_vector(&first.point[2], &first.point[2], basis); transform_vector(&first.point[3], &first.point[3], basis);
-    transform_vector(&second.point[2], &second.point[2], basis); transform_vector(&second.point[3], &second.point[3], basis);
+    *(VecQuad *)first.corners[2] = (VecQuad)nearSize.q; *(VecQuad *)second.corners[2] = (VecQuad)farSize.q;
+    FastVecScale(first.corners[3], first.corners[2], -1); FastVecScale(second.corners[3], second.corners[2], -1);
+    transform_vector(first.corners[2], first.corners[2], basis); transform_vector(first.corners[3], first.corners[3], basis);
+    transform_vector(second.corners[2], second.corners[2], basis); transform_vector(second.corners[3], second.corners[3], basis);
     draw_world_quad(&first, 0, 0); draw_world_quad(&second, 0, 0);
 }

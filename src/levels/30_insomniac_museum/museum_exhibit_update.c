@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/game_mode.h"
+#include "structs/checkpoint.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,11 +15,12 @@
 #include "game/camera.h"
 #include "game/animation.h"
 #include "game/save.h"
+
+extern CheckpointState g_level_l30_checkpoint;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
-typedef struct MuseumCompletion { char pad[0x464]; unsigned char complete[0]; } MuseumCompletion;
-extern char g_museum_completion[];
+
 extern WeaponRow g_weapon_l30_table[];
 extern int g_hero_focus_frame_count;
 extern char *g_moby_l30_table;
@@ -69,8 +72,8 @@ void museum_exhibit_update(Moby *moby) {
     case 0: {
         int j, save_bits;
         unsigned short uid = (unsigned short)moby->uid;
-        char *display_moby;
-        if (((MuseumCompletion *)g_museum_completion)->complete[(short)uid]
+        Moby *display_moby;
+        if (g_level_l30_checkpoint.mobys.gone[(short)uid]
             || (save_bits = g_moby_nibble_table[((short)uid>>1)+(g_current_map_index<<10)], (uid & 1) ? (save_bits>>4)&7 : save_bits&7)) {
             moby_set_state(moby,8,-1);
             moby_set_flag_bit(moby,1);
@@ -79,8 +82,8 @@ void museum_exhibit_update(Moby *moby) {
             moby_set_state(moby,1,-1);
             museum_effect_object_spawn(moby);
             display_moby=(char *)exhibit->display;
-            qcopy(display_moby+0x10,moby->position);
-            *(float *)((u8 *)display_moby + 0x18)+=1.0f;
+            qcopy(display_moby->position,moby->position);
+            display_moby->position[2]+=1.0f;
             *(unsigned short *)((u8 *)exhibit->display + 0x34)|=1;
             *(unsigned char *)((u8 *)exhibit->display + 0x31)=0;
         }
@@ -153,7 +156,7 @@ void museum_exhibit_update(Moby *moby) {
         if (elapsed<31) break;
         g_museum_angle_scale=1.1243411f;
         cam_set_value_target(1,0,1.1243411f,0.005f,0.2f,0.0f);
-        if (!request_begin_slot(7,1,moby,0,0)) moby_set_state(moby,5,-1);
+        if (!game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,moby,0,0)) moby_set_state(moby,5,-1);
         break;
     }
     case 5:

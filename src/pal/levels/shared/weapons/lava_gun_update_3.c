@@ -1,5 +1,6 @@
 /* lava_l03_l00_gun_update_pal, the PAL copy of lava_l00_gun_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename StartAttachedEffect becomes StartAttachedEffect_pal; rename-macro hero_l12_set_move_state becomes hero_l12_set_move_state_pal; rename lava_gun_update_blobs becomes lava_gun_update_blobs_pal; rename part_l00_update_effect_slots_2 becomes part_l00_update_effect_slots_2_pal; lit 10.0f becomes 12.0f; rename hero_l00_set_move_state becomes hero_l12_set_move_state_pal. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -140,5 +141,5 @@ void lava_l03_l00_gun_update_pal(Moby *moby)
     if (state->unk_50!=0) { lava_gun_update_blobs_pal(moby); lava_gun_update_ring_entries(moby); }
     else { state->unk_44=0; state->unk_3C=0; state->unk_48=0; state->unk_40=0; }
     part_l00_update_effect_slots_2_pal(moby);
-    if (g_game_l00_mode!=2 && ((unsigned char *)moby)[0x31]) ref_L00_00419C98_01(ref_L00_00419C98_00,moby);
+    if (g_game_l00_mode!=GAME_MODE_CUTSCENE && ((unsigned char *)moby)[0x31]) ref_L00_00419C98_01(ref_L00_00419C98_00,moby);
 }

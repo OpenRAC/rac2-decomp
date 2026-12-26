@@ -6,6 +6,7 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/audio.h"
+#include "structs/moby.h"
 /*
  * beam_damage_and_particles_update_pal, the PAL copy of UpdateBeamDamageAndParticles: the same C, where the effect timer and the
  * particle lifetimes take the 50 Hz scale, the literal 30 becomes 25, and the second burst loop keeps its
@@ -48,7 +49,7 @@ typedef struct {
 
 typedef struct BeamVars {
     char pad00[0xC];
-    struct BeamMoby *target;
+    Moby *target;
     int timer;
     int pad14;
     int effect;
@@ -61,20 +62,8 @@ typedef struct BeamVars {
     float right[4];
 } BeamVars;
 
-typedef struct BeamMoby {
-    char pad00[0x10];
-    float pos[4];
-    unsigned char state;
-    char pad21[0x13];
-    unsigned short flags;
-    char pad36[0x32];
-    BeamVars *vars;
-    char pad6c[0x3E];
-    unsigned short oClass;
-} BeamMoby;
-
 /* Per-frame update for the Clank Zapper beam (moby class 3800). It fires the beam from the hero, hurts what it hits, shows sparks and a light, then removes itself when the timer ends. (PAL: 50 Hz timings) */
-void beam_damage_and_particles_update_pal(BeamMoby *self)
+void beam_damage_and_particles_update_pal(Moby *self)
 {
     float old_position[4];
     float mtx[4];
@@ -83,23 +72,23 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
     float scratch_a[4];
     float scratch_b[4];
     Hit hit;
-    BeamVars *vars = self->vars;
+    BeamVars *vars = self->pvars;
     float angle;
     float tilt;
     int i;
     int m;
-    BeamMoby *target_moby;
+    Moby *target_moby;
     float scale_1, scale_2, scale_3, scale_4, scale_5, scale_6, scale_7, scale_8, scale_9;
     int n;
     int hero_node;
     WeaponRow *weapons;
 
-    qcopy(old_position, self->pos);
-    gravity_get_up_direction(self->pos, mtx, 1);
+    qcopy(old_position, self->position);
+    gravity_get_up_direction(self->position, mtx, 1);
     hero_node = (int)g_hero.items[3].moby2;
     moby_transform_joint_to_world(hero_node, 6, vars->left);
     moby_transform_joint_to_world(hero_node, 7, vars->right);
-    qcopy(start_position, self->pos);
+    qcopy(start_position, self->position);
     FastVecSub(dir, vars->end, g_hero.glow_pos[3]);
     vec_scale_to_length(dir, dir, 1.0f);
     angle = fast_arc_tan(*(float *)(((char *)g_hero.beam_target) + 0x10) - g_hero.motion.pos[0],
@@ -120,7 +109,7 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
         } else if (target_moby->state == 0xFD) {
             vars->target = 0;
         } else {
-            FastVecSub(scratch_a, target_moby->pos, self->pos);
+            FastVecSub(scratch_a, target_moby->position, self->position);
             if (FastVecLength(scratch_a) != 0.0f) {
                 char *target = moby_get_target_info(vars->target);
                 if (target != 0) {
@@ -150,7 +139,7 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
             hit.b18 = 1;
             hit.b19 = 1;
             hit.v[3] = 5627.9248046875f;
-            hit.h1A = self->oClass;
+            hit.h1A = self->oclass;
         } else {
             hit.flags = 0x10000;
             hit.owner = (char *)self;
@@ -161,7 +150,7 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
             hit.b18 = 1;
             hit.b19 = 1;
             hit.v[3] = 5627.9248046875f;
-            hit.h1A = self->oClass;
+            hit.h1A = self->oclass;
         }
         if (g_clank_zapper_cone_angle * 0.01745329424738884f < angle) {
             if (vars->enabled == 0)
@@ -314,8 +303,8 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
         ref_L00_0040BA30_00(DrawBeamSegmentsOrRibbons, self);
         break;
     }
-    if (self->pos[0] < 2.0f || self->pos[0] > 1021.0f ||
-        self->pos[1] < 2.0f || self->pos[1] > 1021.0f ||
-        self->pos[2] < 2.0f || self->pos[2] > 1021.0f)
+    if (self->position[0] < 2.0f || self->position[0] > 1021.0f ||
+        self->position[1] < 2.0f || self->position[1] > 1021.0f ||
+        self->position[2] < 2.0f || self->position[2] > 1021.0f)
         DeleteMoby(self);
 }

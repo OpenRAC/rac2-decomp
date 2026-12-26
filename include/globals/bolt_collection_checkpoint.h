@@ -2,7 +2,7 @@
 #define GLOBALS_BOLT_COLLECTION_CHECKPOINT_H
 #include "common.h"
 
-/* The record of g_bolt_collection_checkpoint, g_bolt_collection_table: checkpoint copy of table. */
+/* The record of g_level_checkpoint, g_level_state: checkpoint copy of table. */
 typedef struct BoltCollectionCheckpoint {
     /* 0x000 */ s32 active;
     /* 0x004 */ u8 pad_004[0xC];

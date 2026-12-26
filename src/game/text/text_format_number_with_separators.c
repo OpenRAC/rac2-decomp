@@ -95,7 +95,7 @@ int save_test_flag_bit_2(int key, int bit)
 }
 
 /* Starts a transfer on DMA channel 0 from the given list address and waits until it is done. */
-void gfx_start_dma_channel0_and_wait(int listAddress)
+void VU0_loadMicroProgram(int listAddress)
 {
     while (((int)D0_CHCR) & 0x100)
         Fbbb7bee1_FUN_00282A38(16);
@@ -108,7 +108,7 @@ void gfx_start_dma_channel0_and_wait(int listAddress)
 
 /* shared native body of family 74e6a904f3b4f71c (default profile) */
 /* Switches to the other of the two packet buffers and works out where drawing into it starts. */
-void gfx_swap_packet_buffer(void)
+void VU1_swapChain(void)
 {
     int nextBuffer;
     int target;

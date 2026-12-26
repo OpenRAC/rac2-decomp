@@ -644,7 +644,7 @@
 #define g_collision_aim_vector               D_L08_001BFF80
 #define g_impact_l08_moby_list               D_L08_001C3FC0
 #define g_effect_l08_light_table             D_L08_001C7C80
-#define g_init_context                       D_L08_001CA080
+#define g_level_l08_floors                   D_L08_001CA080
 #define g_level_select_menu                  D_L08_001CA0E0
 #define g_screen_update_headers              D_L08_001DAC40
 #define g_screen_update_index                D_L08_001DB5E7
@@ -656,8 +656,8 @@
 #define g_part_tex_l08_short_lived           D_L08_001FF794
 #define g_pause_menu_batch                   D_L08_001FF980
 #define g_level_l08_select_rows              D_L08_0021DC30
-#define g_moby_spawn_state_flags_a           D_L08_0021DE80
-#define g_moby_spawn_state_flags_b           D_L08_0021EAF0
+#define g_level_l08_state                    D_L08_0021DE80
+#define g_level_l08_checkpoint               D_L08_0021EAF0
 #define g_tabora_progress_mode               D_L08_0021F758
 #define g_disabled_object_list               D_L08_00221AE0
 #define g_tether_rope_coll_starts            D_L08_0023A670

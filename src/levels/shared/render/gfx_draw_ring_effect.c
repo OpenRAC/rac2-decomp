@@ -56,7 +56,7 @@ void gfx_draw_ring_effect(Moby *object)
     flags |= (long long)g_ring_effect_flag_bits_d << 6;
     flags |= (long long)g_ring_effect_flag_bits_e << 32;
     packet.alpha = flags;
-    packet.clamp = 0;
+    packet.clamp = GS_CLAMP_REPEAT;
     FastVecSub(matrix, &g_camera_l00_position, object->position);
     vec_scale_to_length(matrix, matrix, 1.0f);
     FastVecCross(&matrix[1], matrix, &up);

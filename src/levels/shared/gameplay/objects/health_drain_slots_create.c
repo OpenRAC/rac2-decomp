@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
 extern void DeleteMoby(void *object);
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
@@ -52,9 +53,7 @@ extern float g_vaporizer_chain_phase __attribute__((sda));
 
 extern float g_vaporizer_chain_phase_step __attribute__((sda));
 
-
 extern void vaporizer_set_chain_joint_offset(char *rec, int index);
-
 
 /* Updates the Vaporizer joint chain each frame: it fires each joint, eases a shared offset back toward zero, and returns 1 when the chain timer has run out. */
 int vaporizer_update_joint_chain(Moby *moby)
@@ -100,13 +99,6 @@ int vaporizer_update_joint_chain(Moby *moby)
    per face takes four corners and UVs from the face table, transforms them through the matrix,
    the object's basis (0xC0) and position (0x10) plus an offset, and draws the quad. */
 
-typedef struct {
-    Vec4 vertex[4];
-    unsigned int color[4];
-    float uv[4][2];
-    long f70, f78, f80, flags;
-} RenderPacket;
-
 extern int g_sphere_quad_flag_base __attribute__((sda));
 extern int g_sphere_quad_flag_field_a __attribute__((sda));
 extern int g_sphere_quad_flag_field_b __attribute__((sda));
@@ -122,7 +114,7 @@ extern float g_quad_sphere_uvs[][2];
 /* Draws a ball made of 64 textured quads around the object, a larger and flatter version than the next function. */
 void gfx_draw_quad_sphere_large(Moby *object)
 {
-    RenderPacket packet;
+    WorldQuad packet;
     Vec4 matrix[3];
     Vec4 offset;
     GfxDrawVars *state = object->pvars;
@@ -133,15 +125,15 @@ void gfx_draw_quad_sphere_large(Moby *object)
     long flags;
     float quarter;
 
-    packet.f78 = GetEffectTextureDescriptor(g_sphere_quad_texture_id);
+    packet.tex0 = GetEffectTextureDescriptor(g_sphere_quad_texture_id);
     flags = (long)g_sphere_quad_flag_base;
     flags |= (long)g_sphere_quad_flag_field_a << 2;
     flags |= (long)g_sphere_quad_flag_field_b << 4;
     flags |= (long)g_sphere_quad_flag_field_c << 6;
     flags |= (long)g_sphere_quad_flag_field_high << 32;
-    packet.f80 = 0xFF9000000260L;
-    packet.flags = flags;
-    packet.f70 = 0;
+    packet.tex1 = 0xFF9000000260L;
+    packet.alpha = flags;
+    packet.clamp = GS_CLAMP_REPEAT;
     quarter = 0.25f;
     vec_clear_128(matrix);
     vec_clear_128(&matrix[1]);
@@ -150,10 +142,10 @@ void gfx_draw_quad_sphere_large(Moby *object)
     matrix[1].f[1] = state->unk_10 + state->unk_10;
     matrix[2].f[2] = state->unk_10 * quarter;
     color = g_sphere_quad_base_color + (state->unk_24 << 24);
-    packet.color[3] = color;
-    packet.color[2] = color;
-    packet.color[1] = color;
-    packet.color[0] = color;
+    packet.colors[3] = color;
+    packet.colors[2] = color;
+    packet.colors[1] = color;
+    packet.colors[0] = color;
     gravity_get_up_direction(object->position, (char *)&offset, 1);
     FastVecScale(&offset, &offset, quarter);
     u_base = packet.uv[0];
@@ -164,13 +156,13 @@ void gfx_draw_quad_sphere_large(Moby *object)
             Vec4 *position = &g_quad_sphere_vertices[g_quad_sphere_quad_indices[face][corner][0]];
             int uv = g_quad_sphere_quad_indices[face][corner][1];
 
-            FastVecScale(&packet.vertex[corner], position, g_sphere_quad_corner_scale);
+            FastVecScale(packet.corners[corner], position, g_sphere_quad_corner_scale);
             u_base[corner * 2] = g_quad_sphere_uvs[uv][0];
             v_base[corner * 2] = g_quad_sphere_uvs[uv][1];
-            matrix_mul_vec3(&packet.vertex[corner], &packet.vertex[corner], matrix);
-            matrix_mul_vec3(&packet.vertex[corner], &packet.vertex[corner], object->rot_rows);
-            FastVecAdd(&packet.vertex[corner], &packet.vertex[corner], origin);
-            FastVecAdd(&packet.vertex[corner], &packet.vertex[corner], &offset);
+            matrix_mul_vec3(packet.corners[corner], packet.corners[corner], matrix);
+            matrix_mul_vec3(packet.corners[corner], packet.corners[corner], object->rot_rows);
+            FastVecAdd(packet.corners[corner], packet.corners[corner], origin);
+            FastVecAdd(packet.corners[corner], packet.corners[corner], &offset);
         }
         draw_world_quad(&packet, 0, 0);
     }
@@ -179,7 +171,7 @@ void gfx_draw_quad_sphere_large(Moby *object)
 /* Draws a ball made of 64 textured quads around the object, a smaller version of the previous function. */
 void gfx_draw_quad_sphere_small(Moby *object)
 {
-    RenderPacket packet;
+    WorldQuad packet;
     Vec4 matrix[3];
     Vec4 offset;
     GfxDrawVars *state = object->pvars;
@@ -189,15 +181,15 @@ void gfx_draw_quad_sphere_small(Moby *object)
     unsigned int color;
     long flags;
 
-    packet.f78 = GetEffectTextureDescriptor(g_sphere_quad_texture_id);
+    packet.tex0 = GetEffectTextureDescriptor(g_sphere_quad_texture_id);
     flags = (long)g_sphere_quad_flag_base;
     flags |= (long)g_sphere_quad_flag_field_a << 2;
     flags |= (long)g_sphere_quad_flag_field_b << 4;
     flags |= (long)g_sphere_quad_flag_field_c << 6;
     flags |= (long)g_sphere_quad_flag_field_high << 32;
-    packet.f80 = 0xFF9000000260L;
-    packet.flags = flags;
-    packet.f70 = 0;
+    packet.tex1 = 0xFF9000000260L;
+    packet.alpha = flags;
+    packet.clamp = GS_CLAMP_REPEAT;
     vec_clear_128(matrix);
     vec_clear_128(&matrix[1]);
     vec_clear_128(&matrix[2]);
@@ -205,10 +197,10 @@ void gfx_draw_quad_sphere_small(Moby *object)
     matrix[1].f[1] = state->unk_10;
     matrix[2].f[2] = state->unk_10 * 0.125f;
     color = g_sphere_quad_base_color + (state->unk_24 << 24);
-    packet.color[3] = color;
-    packet.color[2] = color;
-    packet.color[1] = color;
-    packet.color[0] = color;
+    packet.colors[3] = color;
+    packet.colors[2] = color;
+    packet.colors[1] = color;
+    packet.colors[0] = color;
     gravity_get_up_direction(object->position, (char *)&offset, 1);
     FastVecScale(&offset, &offset, 0.25f);
     u_base = packet.uv[0];
@@ -219,13 +211,13 @@ void gfx_draw_quad_sphere_small(Moby *object)
             Vec4 *position = &g_quad_sphere_vertices[g_quad_sphere_quad_indices[face][corner][0]];
             int uv = g_quad_sphere_quad_indices[face][corner][1];
 
-            FastVecScale(&packet.vertex[corner], position, g_sphere_quad_corner_scale);
+            FastVecScale(packet.corners[corner], position, g_sphere_quad_corner_scale);
             u_base[corner * 2] = g_quad_sphere_uvs[uv][0];
             v_base[corner * 2] = g_quad_sphere_uvs[uv][1];
-            matrix_mul_vec3(&packet.vertex[corner], &packet.vertex[corner], matrix);
-            matrix_mul_vec3(&packet.vertex[corner], &packet.vertex[corner], object->rot_rows);
-            FastVecAdd(&packet.vertex[corner], &packet.vertex[corner], origin);
-            FastVecAdd(&packet.vertex[corner], &packet.vertex[corner], &offset);
+            matrix_mul_vec3(packet.corners[corner], packet.corners[corner], matrix);
+            matrix_mul_vec3(packet.corners[corner], packet.corners[corner], object->rot_rows);
+            FastVecAdd(packet.corners[corner], packet.corners[corner], origin);
+            FastVecAdd(packet.corners[corner], packet.corners[corner], &offset);
         }
         draw_world_quad(&packet, 0, 0);
     }

@@ -24,7 +24,6 @@ extern float g_tether_break_separation __attribute__((sda));
 extern float g_tether_strand_params[4] __attribute__((sda, aligned(16)));
 /* The vector address uses GP; its fourth component uses the absolute view. */
 extern float effectOffset003E87D8[4] SDATA(D_L02_001B0BF0);
-typedef struct { char pad[0x34]; unsigned short flags; } Actor;
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void tether_pull_entity(void *);
 extern int tether_swing_entity(void *);
@@ -83,7 +82,7 @@ void tether_update(Moby *actor) {
                 if (distance < 0.0f)
                     distance = 0.0f;
                 scaledDistance = distance * 0.016666668f;
-                ((Actor *)target)->flags &= 0xEFFF;
+                ((Moby *)target)->flags &= 0xEFFF;
                 state->radius = g_tether_speed_base * 0.016666668f + g_tether_speed_scale * scaledDistance;
                 PlayMobySound(0, 0, actor);
                 moby_set_state(actor, 3, -1);

@@ -8,19 +8,12 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "structs/world_quad.h"
 
 /* UpdateWaveLineEffect and wave_line_draw_ribbon read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
 
-
 /* A textured quad as draw_world_quad draws it. */
-typedef struct {
-    Vec4 v[4];
-    unsigned color[4];
-    float uv[4][2];
-    long tag0, texture, tag2, tag3;
-} QuadPacket;
-
 typedef struct { Vec4 row[3], pos; } Frame;
 
 extern unsigned g_wave_line_color __attribute__((sda));
@@ -30,11 +23,10 @@ extern float g_wave_ribbon_outline_scale __attribute__((sda));
 extern int g_wave_ribbon_second_alpha __attribute__((sda));
 extern char g_camera_l00_state[];
 
-
 /* Draws a two-layer ribbon through count points, one quad per segment. */
 void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, int count)
 {
-    QuadPacket outer, inner;
+    WorldQuad outer, inner;
     Vec4 size, size2, dir;
     Frame frame;
     Vec4 first, second;
@@ -43,18 +35,18 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
     int i;
     float progress, width;
 
-    outer.texture = GetEffectTextureDescriptor(0x17);
-    outer.tag3 = 0x8000000048ULL;
-    outer.tag2 = 0xff9000000260ULL;
-    outer.color[0] = outer.color[1] = outer.color[2] = outer.color[3] =
+    outer.tex0 = GetEffectTextureDescriptor(0x17);
+    outer.alpha = 0x8000000048ULL;
+    outer.tex1 = 0xff9000000260ULL;
+    outer.colors[0] = outer.colors[1] = outer.colors[2] = outer.colors[3] =
         (g_wave_line_color & 0xffffff) | ((unsigned)alpha << 24);
-    outer.tag0 = 0;
-    inner.texture = GetEffectTextureDescriptor(0xe);
-    inner.color[0] = inner.color[1] = inner.color[2] = inner.color[3] =
+    outer.clamp = GS_CLAMP_REPEAT;
+    inner.tex0 = GetEffectTextureDescriptor(0xe);
+    inner.colors[0] = inner.colors[1] = inner.colors[2] = inner.colors[3] =
         (state->line_color & 0xffffff) | ((unsigned)alpha2 << 24);
-    inner.tag3 = outer.tag3;
-    inner.tag2 = outer.tag2;
-    inner.tag0 = outer.tag0;
+    inner.alpha = outer.alpha;
+    inner.tex1 = outer.tex1;
+    inner.clamp = outer.clamp;
     inner.uv[0][0] = 1;
     inner.uv[0][1] = 0;
     inner.uv[1][0] = 1;
@@ -86,10 +78,10 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
     FastVecCross(&frame.row[2], &frame.row[1], frame.row);
     qcopy(&frame.pos, object->position);
 
-    qcopy(outer.v, &size);
-    FastVecScale(&outer.v[1], outer.v, -1);
-    qcopy(inner.v, &size2);
-    FastVecScale(&inner.v[1], inner.v, -1);
+    qcopy(outer.corners, &size);
+    FastVecScale(outer.corners[1], outer.corners, -1);
+    qcopy(inner.corners, &size2);
+    FastVecScale(inner.corners[1], inner.corners, -1);
     transform_vector(&first, points, &frame);
     transform_vector(&second, &points[1], &frame);
     FastVecSub(segment.row, &second, &first);
@@ -99,16 +91,16 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
     vec_scale_to_length(&segment.row[2], &segment.row[2], 1);
     FastVecCross(&segment.row[1], segment.row, &segment.row[2]);
     qcopy(&segment.pos, &first);
-    transform_vector(outer.v, outer.v, &segment);
-    transform_vector(&outer.v[1], &outer.v[1], &segment);
-    transform_vector(inner.v, inner.v, &segment);
-    transform_vector(&inner.v[1], &inner.v[1], &segment);
+    transform_vector(outer.corners, outer.corners, &segment);
+    transform_vector(outer.corners[1], outer.corners[1], &segment);
+    transform_vector(inner.corners, inner.corners, &segment);
+    transform_vector(inner.corners[1], inner.corners[1], &segment);
 
     for (i = 1; i < count; i++) {
-        qcopy(&outer.v[2], &size);
-        FastVecScale(&outer.v[3], &outer.v[2], -1);
-        qcopy(&inner.v[2], &size2);
-        FastVecScale(&inner.v[3], &inner.v[2], -1);
+        qcopy(outer.corners[2], &size);
+        FastVecScale(outer.corners[3], outer.corners[2], -1);
+        qcopy(inner.corners[2], &size2);
+        FastVecScale(inner.corners[3], inner.corners[2], -1);
         if (i == count - 1) {
             transform_vector(&segment.pos, &points[i], &frame);
         } else {
@@ -122,43 +114,43 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
             FastVecCross(&segment.row[1], segment.row, &segment.row[2]);
             qcopy(&segment.pos, &first);
         }
-        transform_vector(&outer.v[2], &outer.v[2], &segment);
-        transform_vector(&outer.v[3], &outer.v[3], &segment);
-        transform_vector(&inner.v[2], &inner.v[2], &segment);
-        transform_vector(&inner.v[3], &inner.v[3], &segment);
+        transform_vector(outer.corners[2], outer.corners[2], &segment);
+        transform_vector(outer.corners[3], outer.corners[3], &segment);
+        transform_vector(inner.corners[2], inner.corners[2], &segment);
+        transform_vector(inner.corners[3], inner.corners[3], &segment);
 
         if (i == 1 && g_wave_ribbon_second_alpha == alpha2) {
             /* Fade the ribbon's first edge out (alpha 0) for this draw only. */
             unsigned color, color2;
 
-            color = outer.color[0];
-            outer.color[0] = outer.color[1] = 0xffffff;
-            color2 = inner.color[0];
-            inner.color[0] = inner.color[1] = state->line_color & 0xffffff;
+            color = outer.colors[0];
+            outer.colors[0] = outer.colors[1] = 0xffffff;
+            color2 = inner.colors[0];
+            inner.colors[0] = inner.colors[1] = state->line_color & 0xffffff;
             draw_world_quad(&outer, 0, 0);
             draw_world_quad(&inner, 0, 0);
-            outer.color[0] = outer.color[1] = outer.color[2] = outer.color[3] = color;
-            inner.color[0] = inner.color[1] = inner.color[2] = inner.color[3] = color2;
+            outer.colors[0] = outer.colors[1] = outer.colors[2] = outer.colors[3] = color;
+            inner.colors[0] = inner.colors[1] = inner.colors[2] = inner.colors[3] = color2;
         } else if (i == count - 2 && g_wave_ribbon_second_alpha == alpha2) {
             /* Likewise its last edge. */
             unsigned color, color2;
 
-            color = outer.color[2];
-            outer.color[2] = outer.color[3] = 0xffffff;
-            color2 = inner.color[2];
-            inner.color[2] = inner.color[3] = state->line_color & 0xffffff;
+            color = outer.colors[2];
+            outer.colors[2] = outer.colors[3] = 0xffffff;
+            color2 = inner.colors[2];
+            inner.colors[2] = inner.colors[3] = state->line_color & 0xffffff;
             draw_world_quad(&outer, 0, 0);
             draw_world_quad(&inner, 0, 0);
-            outer.color[0] = outer.color[1] = outer.color[2] = outer.color[3] = color;
-            inner.color[0] = inner.color[1] = inner.color[2] = inner.color[3] = color2;
+            outer.colors[0] = outer.colors[1] = outer.colors[2] = outer.colors[3] = color;
+            inner.colors[0] = inner.colors[1] = inner.colors[2] = inner.colors[3] = color2;
         } else {
             draw_world_quad(&outer, 0, 0);
             draw_world_quad(&inner, 0, 0);
         }
-        qcopy(outer.v, &outer.v[2]);
-        qcopy(&outer.v[1], &outer.v[3]);
-        qcopy(inner.v, &inner.v[2]);
-        qcopy(&inner.v[1], &inner.v[3]);
+        qcopy(outer.corners, outer.corners[2]);
+        qcopy(outer.corners[1], outer.corners[3]);
+        qcopy(inner.corners, inner.corners[2]);
+        qcopy(inner.corners[1], inner.corners[3]);
 
         progress = IntToFloat(i);
         progress /= IntToFloat(count);
@@ -175,7 +167,6 @@ void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, in
         outer.uv[3][1] = 1;
     }
 }
-
 
 /* What QueueMobyImpact takes: a direction with a range in its last word, then the hit itself. */
 typedef union {

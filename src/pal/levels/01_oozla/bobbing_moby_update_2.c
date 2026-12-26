@@ -11,10 +11,6 @@ typedef struct {
     f32 f64;
     f32 f68;
 } State;
-typedef struct {
-    u8 pad0[0x24];
-    f32 f24;
-} Class;
 extern void part_spawn_sparkle_drift_pal(Moby *a0);
 extern float g_collectible_height_scale __attribute__((sda));
 extern float g_bob_base_height __attribute__((sda));
@@ -35,7 +31,7 @@ void bobbing_l01_moby_update_2_pal(Moby *moby)
     GoldBolt4688Vars *vars = moby->pvars;
     float sine;
 
-    moby->scale = ((Class *)moby->pclass)->f24 * g_class_float_scale;
+    moby->scale = ((MobyClass *)moby->pclass)->scale * g_class_float_scale;
 
     if (moby->state == 1) {
         sine = FastSin(moby->rot[3]);

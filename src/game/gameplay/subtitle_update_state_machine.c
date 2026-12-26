@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/music.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -53,7 +54,7 @@ void subtitle_update_state_machine(void)
             }
         }
     }
-    if ((g_current_game_mode[0] != 0 && g_current_game_mode[0] != 7) || !g_subtitle_state.enabled) {
+    if ((g_current_game_mode[0] != GAME_MODE_PLAY && g_current_game_mode[0] != GAME_MODE_PUZZLE) || !g_subtitle_state.enabled) {
         g_subtitle_state.pending = -1;
         g_subtitle_state.state = 0;
         g_subtitle_state.timer = 0;

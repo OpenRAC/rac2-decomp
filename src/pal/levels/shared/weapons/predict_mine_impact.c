@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -33,7 +34,7 @@ int PredictMineImpact_pal(char *motion, Moby *object, int mode)
 
     if (((Hero *)hero)->state.current == HERO_STATE_STAND_STILL)
         return 0;
-    if (g_game_l00_mode != 0)
+    if (g_game_l00_mode != GAME_MODE_PLAY)
         return 0;
     qcopy(previous, object->position);
     if (object->state == 1) {

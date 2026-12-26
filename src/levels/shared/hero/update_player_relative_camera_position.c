@@ -7,20 +7,7 @@
 #include "game/collision.h"
 #include "globals/moby_definition_entry.h"
 #include "structs/collision.h"
-
-typedef struct {
-    char pad[0x30];
-    Vec4 position;
-    char pad40[0x30];
-    char *motion;
-    char pad74[0x10];
-    short index;
-} CameraObject;
-
-typedef struct {
-    Vec4 basis[8];
-    Vec4 position;
-} CameraPlayer;
+#include "structs/camera.h"
 
 typedef struct {
     char pad[0x18];
@@ -41,7 +28,7 @@ extern float g_cam_boost_zoom __attribute__((sda));
 extern CollisionHit g_probe_hit;
 /* Smooth a player-relative camera offset, then resolve movement collisions.
  * Debug line labels preserve the horizontal scaling division's padding. */
-void UpdatePlayerRelativeCameraPosition(CameraObject *obj) {
+void UpdatePlayerRelativeCameraPosition(Camera *obj) {
     Vec4 old, offset, negative, projection, axis, center, velocity, rotated, delta;
     Moby *entry;
     char *state;
@@ -49,11 +36,11 @@ void UpdatePlayerRelativeCameraPosition(CameraObject *obj) {
     Vec4 *motion;
     float scale;
     float smoothing;
-    old.q = (VecQuad)obj->position.q;
-    entry = (char *)&g_moby_l04_pool[*(int *)(g_moby_definition_table[obj->index].definition + 0x60)];
+    old.q = (VecQuad)*(VecQuad *)obj->pos;
+    entry = (char *)&g_moby_l04_pool[*(int *)(g_moby_definition_table[obj->def_index].definition + 0x60)];
     state = entry->pvars;
     smoothing = g_cam_smoothing;
-    motion = (Vec4 *)(obj->motion + 0x70);
+    motion = (Vec4 *)(obj->state_buf + 0x70);
     offset.f[0] = g_cam_offset_x;
     offset.f[1] = g_cam_offset_y;
     offset.f[2] = g_cam_offset_z;
@@ -67,7 +54,7 @@ void UpdatePlayerRelativeCameraPosition(CameraObject *obj) {
         if (g_cam_boost_timer == -1 && (*(int *)(state + 0x278) > 0 || *(int *)(state + 0x338) > 0)) g_cam_boost_timer = 90;
         if (*(int *)(state + 0x278) <= 0 && *(int *)(state + 0x338) <= 0) g_cam_boost_timer = -1;
     }
-    FastVecScale(&negative, ((CameraPlayer *)&g_hero), -1.0f);
+    FastVecScale(&negative, ((Hero *)&g_hero), -1.0f);
     qcopy(&center, (Vec4 *)g_hero.motion.pos);
     velocity.q = 0;
     velocity.f[2] = 1.0f;
@@ -91,25 +78,25 @@ void UpdatePlayerRelativeCameraPosition(CameraObject *obj) {
         }
         fast_dec_word_timer(&g_cam_boost_timer);
     }
-    FastVecAdd(&obj->position, (Vec4 *)g_hero.motion.pos, &velocity);
-    if (CollLine(&old, &obj->position, 4, 0, 0)) {
+    FastVecAdd(obj->pos, (Vec4 *)g_hero.motion.pos, &velocity);
+    if (CollLine(&old, obj->pos, 4, 0, 0)) {
         hit = g_probe_hit.moby;
         if (!hit || (hit->oclass != MOBY_CLASS_ENEMY_HOVERBIKE && hit->oclass != 0xBBC /* moby class 3004 */ && hit->oclass != 0xA1F /* moby class 2591 */)) {
             FastVecSub(&rotated, (CameraCollision *)&g_probe_hit.point, &old);
             FastVecScale(&velocity, &rotated, 0.95f);
-            FastVecAdd(&obj->position, &old, &velocity);
+            FastVecAdd(obj->pos, &old, &velocity);
         }
     }
-    if (CollLine((Vec4 *)g_hero.motion.pos, &obj->position, 2, 0, 0)) {
+    if (CollLine((Vec4 *)g_hero.motion.pos, obj->pos, 2, 0, 0)) {
         hit = g_probe_hit.moby;
         if (!hit || (hit->oclass != MOBY_CLASS_ENEMY_HOVERBIKE && hit->oclass != 0xBBC /* moby class 3004 */ && hit->oclass != 0xA1F /* moby class 2591 */)) {
             FastVecSub(&rotated, (CameraCollision *)&g_probe_hit.point, (Vec4 *)g_hero.motion.pos);
             FastVecScale(&velocity, &rotated, 0.95f);
-            FastVecAdd(&obj->position, (Vec4 *)g_hero.motion.pos, &velocity);
+            FastVecAdd(obj->pos, (Vec4 *)g_hero.motion.pos, &velocity);
         }
     }
-    if (coll_test_point(&obj->position, 4, 0, 0.15f)) {
+    if (coll_test_point(obj->pos, 4, 0, 0.15f)) {
         hit = g_probe_hit.moby;
-        if (!hit || (hit->oclass != MOBY_CLASS_ENEMY_HOVERBIKE && hit->oclass != 0xBBC /* moby class 3004 */)) obj->position.q = (VecQuad)g_probe_hit.pushed.q;
+        if (!hit || (hit->oclass != MOBY_CLASS_ENEMY_HOVERBIKE && hit->oclass != 0xBBC /* moby class 3004 */)) *(VecQuad *)obj->pos = (VecQuad)g_probe_hit.pushed.q;
     }
 }

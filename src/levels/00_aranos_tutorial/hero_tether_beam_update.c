@@ -11,8 +11,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/collision.h"
-#include "globals/tether_hair_bases.h"
-#include "globals/tether_hair_nodes.h"
+#include "structs/tether.h"
 
 /* The lock-on tether: a chain of twenty points that hangs from the player's hand to up to two
    locked targets, its glow spots and sparks. Only the fields this function touches are named. */
@@ -34,8 +33,8 @@ extern VecQuad g_tether_beam_color;
 extern float g_tether_l00_prev_heights[];
 extern Vec4 g_tether_l00_point_offsets[];
 extern float g_tether_l00_heights[];
-extern TetherHairBases g_tether_hair_bases[];
-extern TetherHairNodes g_tether_hair_nodes[];
+extern TetherBoltBefore g_tether_hair_bases[];
+extern TetherBolt g_tether_hair_nodes[];
 
 extern float g_tether_beam_reach __attribute__((sda));
 extern float g_tether_beam_range __attribute__((sda));
@@ -488,27 +487,27 @@ void hero_tether_beam_update(Moby *moby)
             FastVecScale(scratch_vec, beam_dir, spark_length);
             math_apply_axis_rotation_to_quat(scratch_vec, scratch_vec, g_hero.basis[1], angle1);
             math_apply_axis_rotation_to_quat(scratch_vec, scratch_vec, g_hero.basis[2], angle0);
-            qcopy(g_tether_hair_nodes[k].unk_000, hb.q);
+            qcopy(g_tether_hair_nodes[k].points, hb.q);
             kink_sign = 1.0f;
-            FastVecAdd(&g_tether_hair_nodes[k].unk_000[1], hb.q, scratch_vec);
+            FastVecAdd(&g_tether_hair_nodes[k].points[1], hb.q, scratch_vec);
             for (j1 = 2; j1 < 5; j1++) {
-                FastVecSub(hb.q + 4, &g_tether_hair_bases[k].unk_010[j1 - 1], g_camera_l00_position);
+                FastVecSub(hb.q + 4, &g_tether_hair_bases[k].points[j1 - 1], g_camera_l00_position);
                 kf = math_random_float_range(0.17453295f, 0.9599312f) * kink_sign;
                 kink_sign = -kink_sign;
                 math_apply_axis_rotation_to_quat(scratch_vec, scratch_vec, hb.q + 4, kf);
-                FastVecAdd(g_tether_hair_nodes[k].unk_000 + j1, &g_tether_hair_bases[k].unk_010[j1 - 1], scratch_vec);
+                FastVecAdd(g_tether_hair_nodes[k].points + j1, &g_tether_hair_bases[k].points[j1 - 1], scratch_vec);
             }
         } else {
             for (j2 = 1; j2 < 5; j2++) {
                 relative = tmp[j2];
-                FastVecSub(relative, g_tether_hair_nodes[k].unk_000 + j2, &g_tether_hair_bases[k].unk_010[j2 - 1]);
+                FastVecSub(relative, g_tether_hair_nodes[k].points + j2, &g_tether_hair_bases[k].points[j2 - 1]);
                 relative[0] = relative[0] + math_random_signed_float_range(0.0f, 0.1f);
                 relative[1] = relative[1] + math_random_signed_float_range(0.0f, 0.1f);
                 relative[2] = relative[2] + math_random_signed_float_range(0.0f, 0.1f);
             }
-            qcopy(g_tether_hair_nodes[k].unk_000, hb.q);
+            qcopy(g_tether_hair_nodes[k].points, hb.q);
             for (j2 = 1; j2 < 5; j2++)
-                FastVecAdd(g_tether_hair_nodes[k].unk_000 + j2, &g_tether_hair_bases[k].unk_010[j2 - 1], tmp[j2]);
+                FastVecAdd(g_tether_hair_nodes[k].points + j2, &g_tether_hair_bases[k].points[j2 - 1], tmp[j2]);
             {
                 int x = g_tether_beam_offsets[k];
                 int y = g_tether_beam_timers[k];

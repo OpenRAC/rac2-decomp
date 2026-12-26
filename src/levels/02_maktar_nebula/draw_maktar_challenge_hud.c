@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/font_window.h"
 #include "vector_math.h"
 #include "game/text.h"
@@ -268,14 +269,14 @@ void DrawMaktarChallengeHud(Moby *moby)
             LABEL(k2, 1);
             LABEL50(1);
             obj = *(u8 **)(data + 0xD0);
-            switch (*(s16 *)(obj + 0xAA)) {
+            switch (((Moby *)obj)->oclass) {
             case MOBY_CLASS_CHAINBLADE:
-                pvars = *(u8 **)(obj + 0x68);
+                pvars = ((Moby *)obj)->pvars;
                 hud_draw_boss_health_bar(*(f32 *)(pvars + 0x20) / IntToFloat(*(s16 *)(pvars + 0x24)));
                 LBL4(0x51, g_hud_label_a_word0, g_hud_label_a_word1, g_hud_label_a_word2, g_hud_label_unit_float, 1.0f, 2.0f, half, k3);
                 break;
             case MOBY_CLASS_B2_BRAWLER_LEGS:
-                pvars = *(u8 **)(obj + 0x68);
+                pvars = ((Moby *)obj)->pvars;
                 hud_draw_boss_health_bar(*(f32 *)(pvars + 0x20) / IntToFloat(*(s16 *)(pvars + 0x24)));
                 LBL4(0x51, g_hud_label_a_word0, g_hud_label_a_word1, g_hud_label_a_word2, g_hud_label_unit_float, 1.0f, 1.0f, half, k2);
                 break;
@@ -290,7 +291,7 @@ void DrawMaktarChallengeHud(Moby *moby)
         DRAWBUF(text_draw_window_large, &round_window);
         DRAW(text_draw_window_small, &round_label_window, GetLocalizedString(0x2F60));
     }
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     ((HudRenderState *)g_hud_l02_render_state)->text_scale = saved_text_scale;
     UpdateViewContext();
 }

@@ -27,23 +27,6 @@ typedef struct {
     float f20;                    /* 0x20 */
     int f24, f28;                 /* 0x24 */
 } Bolt;
-typedef struct {
-    char pad0[0x10];
-    float pos[4];                 /* 0x10 */
-    char pad20[0x23 - 0x20];
-    u8 b23;                       /* 0x23 */
-    char pad24[0x2C - 0x24];
-    float scale;                  /* 0x2C */
-    u8 b30, b31;                  /* 0x30 */
-    short h32;                    /* 0x32 */
-    u16 h34;                      /* 0x34 */
-    char pad36[0x68 - 0x36];
-    Bolt *state;     /* 0x68 */
-    char pad6C[0xF0 - 0x6C];
-    int fF0;                      /* 0xF0 */
-    float fF4, fF8;               /* 0xF4 */
-} MobyView;
-
 
  /* GetEffectTex(int, int) */
 
@@ -82,7 +65,7 @@ extern void moby_set_visibility_flags(void *, s32, s32, s32);
    and $f12-$f18; the work is done by the shared worker on that save area. */
 extern WeaponRow g_bouncing_l08_weapon_table[];
 extern CollisionHit g_bouncing_l08_coll_result;
-MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int life);
+Moby *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int life);
 
 extern Vec4 g_bolt_effect_bounds_center, g_bolt_effect_hit_point, g_bolt_effect_hit_normal;
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);

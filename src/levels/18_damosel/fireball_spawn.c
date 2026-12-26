@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/damosel_triggered_mover.h"
 #include "pvars/fireball.h"
 #include "structs/moby.h"
@@ -10,7 +11,9 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/math.h"
-#include "globals/waypoint_entry.h"
+#include "structs/cuboid.h"
+
+extern CheckpointState g_level_l18_checkpoint;
 
 extern void refresh_moby_spatial_bounds(char *);
 extern unsigned short g_fireball_lifetime_frames __attribute__((sda));
@@ -54,9 +57,8 @@ char *fireball_spawn(int owner, char *position, char *velocity, int value, float
 typedef union { int i; float f; } Word;
 extern int g_current_map_index;
 extern u8 g_moby_group_flags[];
-typedef struct { u8 prefix[0x464]; u8 flags[0]; } FlagTable;
-extern FlagTable g_trigger_l18_flags;
-extern WaypointEntry *g_waypoint_table MACRO_ADDR;
+
+extern Cuboid *g_waypoint_table MACRO_ADDR;
 extern u8 *g_moby_l18_table;
 extern int g_hero_l18_attached_flag NOT_SDA;
 extern void moby_set_state(void *,int,int);
@@ -89,7 +91,7 @@ void triggered_l18_mover_update(Moby *obj)
         state->ride.flags|=1;
         *(VecQuad *)state->start_position = *(VecQuad *)obj->position;
         *(VecQuad *)state->start_rotation = *(VecQuad *)obj->rot;
-        if (g_trigger_l18_flags.flags[state->linked_moby] ||
+        if (g_level_l18_checkpoint.mobys.gone[state->linked_moby] ||
             ((*(&obj->mission))!=255 && (*((u8 *)((u8 *)state)+0x92)) && (g_moby_group_flags[(*(&obj->mission))+g_current_map_index*16]&128)) ||
             (state->region!=-1 && coll_point_inside_region(g_hero.motion.pos,state->region))) {
             qcopy_nc(obj->position,g_waypoint_table[state->target_cuboid].position);

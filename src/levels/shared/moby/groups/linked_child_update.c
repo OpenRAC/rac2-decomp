@@ -118,8 +118,8 @@ int linked_child_update(Moby *obj) {
             child=data->attached_moby;
             if (!child) return 1;
             ref_L02_003CC7B0_03(child,obj);
-            *(unsigned short *)((u8 *)data->attached_moby + 0x32)=(unsigned short)obj->draw_dist;
-            *(unsigned short *)((u8 *)data->attached_moby + 0x34)|=0x100;
+            ((Moby *)data->attached_moby)->draw_dist=(unsigned short)obj->draw_dist;
+            ((Moby *)data->attached_moby)->flags|=0x100;
             data->glow_phase=ref_L02_003CC7B0_04();
             data->phase=ref_L02_003CC7B0_04();
             data->move.arrive_distance=0.05f; data->move.clearance=0.2f; data->move.radius=0.825f; data->move.max_step_up=0.4f;
@@ -130,8 +130,8 @@ int linked_child_update(Moby *obj) {
             if (data->unk_312) {
                 ref_L02_003CC7B0_06(obj,23,4);
                 obj->collision=0; obj->flags=(obj->flags|0x41)&0xefff;
-                *(unsigned short *)((u8 *)data->attached_moby + 0x34)|=0x41;
-                *(unsigned short *)((u8 *)data->attached_moby + 0x34)&=0xefff; *(int *)((u8 *)data->attached_moby + 0x98)=0;
+                ((Moby *)data->attached_moby)->flags|=0x41;
+                ((Moby *)data->attached_moby)->flags&=0xefff; ((Moby *)data->attached_moby)->collision=0;
             } else if (data->path_2!=-1 && data->cuboid_index_324!=-1) ref_L02_003CC7B0_06(obj,17,4);
             else if (data->group!=-1) ref_L02_003CC7B0_06(obj,19,4);
             else ref_L02_003CC7B0_06(obj,1,0);

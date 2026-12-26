@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/checkpoint.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
 #include "vector_math.h"
@@ -9,10 +11,8 @@
 #include "game/animation.h"
 #include "game/collision.h"
 
-typedef struct { float x, y, z, w; } L12Vector __attribute__((aligned(16)));
+extern CheckpointState g_level_l12_checkpoint;
 
-
-extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern int g_robot_kill_counter_gp SDATA(D_L12_001A79F0);
 extern u8 g_robot_guard_entry_flags[];
 extern int g_hero_l12_control_mode[3] __attribute__((sda));
@@ -54,10 +54,10 @@ extern u8 *blast_projectile_spawn(void *, void *, void *, int, float);
 
 void robot_guard_update(Moby *moby) {
     RobotGuardVars *state = moby->pvars;
-    L12Vector pos;
+    Vec4A pos;
     u8 matrix[64] __attribute__((aligned(16)));
-    L12Vector velocity;
-    L12Vector target;
+    Vec4A velocity;
+    Vec4A target;
     float distance;
     float angle;
     float limit;
@@ -67,7 +67,7 @@ void robot_guard_update(Moby *moby) {
     if (state->saves_death) {
         u16 id = (u16)moby->uid;
         int value;
-        if (g_object_flags.flags[(s16)id])
+        if (g_level_l12_checkpoint.mobys.gone[(s16)id])
             goto destroy;
         value = g_robot_guard_entry_flags[((s16)id >> 1) + (g_robot_kill_counter_gp << 10)];
         if (id & 1)

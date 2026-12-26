@@ -9,7 +9,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct { float x,y,z,w; } BurstVec __attribute__((aligned(16)));
+
 extern PartTexByType g_part_tex_l00_by_type;
 extern float g_muzzle_burst_rotation_degrees __attribute__((sda));
 extern float g_muzzle_burst_jitter __attribute__((sda));
@@ -21,11 +21,11 @@ extern float g_muzzle_burst_speed_max __attribute__((sda));
 extern float g_muzzle_burst_life_min __attribute__((sda));
 extern float g_muzzle_burst_life_max __attribute__((sda));
 extern float g_muzzle_burst_size __attribute__((sda));
-typedef struct { int kind, color, pad08, color2; BurstVec position, previous, velocity; } BurstParticle;
+typedef struct { int kind, color, pad08, color2; Vec4A position, previous, velocity; } BurstParticle;
 /* Spawns a burst of ten shots and ten sparks in a cone from the muzzle of the weapon. */
 void weapon_spawn_muzzle_burst(Moby *object)
 {
-    BurstVec matrix, start, saved, position, velocity, local, temp, offset;
+    Vec4A matrix, start, saved, position, velocity, local, temp, offset;
     float angle, speed, life;
     int i, kind, mode;
 
@@ -46,7 +46,7 @@ void weapon_spawn_muzzle_burst(Moby *object)
         FastVecScale(&velocity,&start,speed);
         p=part_spawn_streak_effect(&position,&velocity);
         if(p) {
-            BurstVec *tail;
+            Vec4A *tail;
             float tailW;
             FastVecScale(&velocity,&start,0.75f);
             tail = &p->velocity;
@@ -68,7 +68,7 @@ void weapon_spawn_muzzle_burst(Moby *object)
     angle=0.0f;
     qcopy(&start,&saved);
     qzero_nc(&offset);
-    if(g_hero.grounded_frames) FastVecScale(&offset,(BurstVec *)g_hero.motion.displacement,1.7f);
+    if(g_hero.grounded_frames) FastVecScale(&offset,(Vec4A *)g_hero.motion.displacement,1.7f);
     for(i=9;i>=0;i--) {
         char *p;
         angle=FastAddRotations(angle,math_random_float_range(0.0f,0.6283186f));

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -6,13 +7,13 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-#include "globals/moby_spawn_state_flags_b.h"
+
+extern CheckpointState g_level_l08_checkpoint;
 
 #include "structs/moby.h"
 #include "pvars/crystal_shell.h"
 extern char g_hero_position_vec[], g_moby_nibble_table[];
 extern char g_str_effect_name[] __attribute__((sda));
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
 extern int g_current_map_index;
 extern int g_cutscene_l08_active_flag __attribute__((sda));
 extern float g_crystal_shell_speed __attribute__((sda)), g_crystal_shell_random_low __attribute__((sda)), g_crystal_shell_random_high __attribute__((sda));
@@ -38,7 +39,7 @@ void crystal_shell_update_damage_pal(Moby *o) {
     }
     if((o->mission)!=255) {
         unsigned short index=((u16)o->uid);
-        if(g_moby_spawn_state_flags_b.flags[(short)index]) {DeleteMoby(o);return;}
+        if(g_level_l08_checkpoint.mobys.gone[(short)index]) {DeleteMoby(o);return;}
         bits=(*(u8 *)((char *)(g_moby_nibble_table)+(((short)index>>1)+(g_current_map_index<<10))));
         if((index&1) ? ((bits>>4)&7) : (bits&7)) {DeleteMoby(o);return;}
     }

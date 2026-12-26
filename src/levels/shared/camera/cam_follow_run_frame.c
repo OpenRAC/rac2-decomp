@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/ui.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -707,7 +708,7 @@ int cam_update_entry_reset(Camera *camera)
     if (*(short *)(entry + 0x26) != 0) {
         return 0;
     }
-    if (g_game_l00_mode != 0) {
+    if (g_game_l00_mode != GAME_MODE_PLAY) {
         if (cam_test_trigger_volumes(camera) != 0) {
             *(short *)(entry + 0x26) = 0;
             *(int *)(entry + 0x20) = 0;

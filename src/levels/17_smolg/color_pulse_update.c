@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/snapper.h"
 #include "pvars/fan.h"
 #include "pvars/grulch.h"
@@ -15,6 +16,8 @@
 #include "game/collision.h"
 #include "globals/entity_base_gp.h"
 #include "structs/vector.h"
+
+extern CheckpointState g_level_l17_checkpoint;
 
 extern s32 g_path_l17_table[];
 
@@ -270,8 +273,6 @@ s32 grulch_is_target_reachable(Moby *moby) {
     return g_aim_hit_result == (s32)vars->aim.moby;
 }
 
-typedef struct { unsigned char pad[0x464]; unsigned char flags[0]; } PickupFlags;
-extern PickupFlags g_level_l17_save_state;
 extern unsigned char g_moby_nibble_table[], g_grulch_reachable_flag, g_game_flag_table[];
 extern int g_current_map_index SDATA(D_001A79F0);
 extern EntityBaseGp *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
@@ -292,7 +293,7 @@ void UpdateProximityPickup(Moby *moby)
     float pos[4] __attribute__((aligned(16)));
     if (moby->state == 0) {
         id=(u16)moby->uid;
-        if(g_level_l17_save_state.flags[(short)id]!=0) goto remove_self;
+        if(g_level_l17_checkpoint.mobys.gone[(short)id]!=0) goto remove_self;
         {
             bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
             if(id&1) bits=(bits>>4)&7; else bits=bits&7;

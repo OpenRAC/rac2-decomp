@@ -66,7 +66,7 @@ void mission_first_update(Moby *object)
         moby_list = level_get_object_list();
         result = level_get_saved_value();
         for (i = 0; i < result; i++) {
-            if (*(short *)(moby_list[i] + 0xAA) == 0xF85 /* moby class 3973 */) entry_spawn_list_objects_with_flag(moby_list[i], 1);
+            if (((Moby *)moby_list[i])->oclass == 0xF85 /* moby class 3973 */) entry_spawn_list_objects_with_flag(moby_list[i], 1);
         }
         cloud_destroy_leftover_objects();
         cloud_spawn_objects(75,16);

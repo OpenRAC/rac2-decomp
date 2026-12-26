@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/draw.h"
+#include "structs/gs_packet.h"
 #include "structs/vector.h"
 
 extern void FontSetWindow(void *window, int y_min, int y_max, int x_min, int x_max, int x_anchor, int y_start,
@@ -100,10 +102,10 @@ void gfx_setup_offscreen_target(int width, int height)
     address = 0x3ff000 - (4 << sum);
     address = (address >> 13) << 13;
     gfx_build_screen_sprite_packet(width, height, address, 1);
-    VU1_addGSregister(0x47, 0x30000UL);
-    VU1_addGSregister(0x42, 0x8000000044UL);
+    VU1_addGSregister(GS_REG_TEST, GS_DEPTH_ALWAYS);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     DrawCenteredCaptureBackground(0x100, 0x100);
-    VU1_addGSregister(0x42, 0x8000000044UL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
 }
 
 /* Calls a graphics helper and returns. */
@@ -116,17 +118,17 @@ void gfx_call_sync_helper(void)
 
 /* Draws a frame with every basic layer switched on. */
 void gfx_render_frame_all_layers(void) {
-    extern void gfx_append_draw_list_buffer_tag(int);
+    extern void clear_large_picture(int);
     extern void RenderFrame(void);
-    extern int g_render_layer_flags __attribute__((sda));
-    gfx_append_draw_list_buffer_tag(0);
-    g_render_layer_flags = 0x7F;
+    extern int g_draw_enable_mask __attribute__((sda));
+    clear_large_picture(0);
+    g_draw_enable_mask = DRAW_GAME_SCENE;
     RenderFrame();
 }
 
 extern unsigned int menu_get_second_value(void);
-extern void gfx_append_draw_list_buffer_tag(int);
-extern int g_render_layer_flags __attribute__((sda));
+extern void clear_large_picture(int);
+extern int g_draw_enable_mask __attribute__((sda));
 extern void RenderFrame(void);
 extern void menu_draw_pause_panels(int);
 extern void menu_draw_message_panel(void);
@@ -135,8 +137,8 @@ extern void menu_draw_message_panel(void);
 void gfx_render_frame_extra_layers(void)
 {
     if (menu_get_second_value() == 1) {
-        gfx_append_draw_list_buffer_tag(0);
-        g_render_layer_flags = 0x100FF;
+        clear_large_picture(0);
+        g_draw_enable_mask = DRAW_EMPTY_HOOK | DRAW_HUD | DRAW_GAME_SCENE;
         RenderFrame();
     } else if (menu_get_second_value() == 0) {
         menu_draw_pause_panels(1);
@@ -385,10 +387,10 @@ void EmitTexturedRectangle(float x, float y, float w, float h, int u, int v, int
     z_bits = (long)0xFFFFF0 << 32;
     u0_fixed = u * 16;
     u1_fixed = u_right * 16;
-    g_dma_packet_cursor.tag->tag = 0x10000009;
+    g_dma_packet_cursor.tag->tag = DMA_CNT(9);
     g_dma_packet_cursor.tag->addr = 0;
     g_dma_packet_cursor.tag->vif0 = 0;
-    g_dma_packet_cursor.tag->vif1 = 0x50000009;
+    g_dma_packet_cursor.tag->vif1 = VIF_DIRECT(9);
     wide_u = u;
     max_u = ((long)u_right << 14) | 0xA;
     min_u = (wide_u << 4) | max_u;
@@ -489,10 +491,10 @@ void AppendRotatedSpriteQuad(float center_x, float center_y, float quad_width, f
     FastVecSub(&bottom_right, &center, &temporary);
     FastVecScale(&temporary, &horizontal_edge, pivot_u);
     FastVecAdd(&bottom_right, &bottom_right, &temporary);
-    g_dma_packet_cursor.tag->tag = 0x10000007;
+    g_dma_packet_cursor.tag->tag = DMA_CNT(7);
     g_dma_packet_cursor.tag->addr = 0;
     g_dma_packet_cursor.tag->vif0 = 0;
-    g_dma_packet_cursor.tag->vif1 = 0x50000007;
+    g_dma_packet_cursor.tag->vif1 = VIF_DIRECT(7);
     tag = g_dma_packet_cursor.tag;
     packet_words = (unsigned long *)(tag + 1);
     g_dma_packet_cursor.tag = tag + 1;

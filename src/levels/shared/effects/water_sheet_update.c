@@ -7,14 +7,12 @@
 #include "game/math.h"
 #include "game/render.h"
 
-typedef struct { float u, v; } ScrollLayer;
-
 extern float g_frame_delta_scale;
-extern int g_dobbo_limits[];
+extern int g_level_l09_floors[];
 extern VecQuad g_water_sheet_prev_pos SDATA(D_L09_001B3100);
 extern Vec4 g_camera_l09_position[];
 extern u8 *g_dobbo_point_table;
-extern ScrollLayer g_water_layer_uv_offsets[] MACRO_ADDR;
+extern TexCoord g_water_layer_uv_offsets[] MACRO_ADDR;
 extern float g_water_sheet_uv_scales[] SDATA(D_L09_001AEC38);
 extern float g_water_sheet_u_speeds[] SDATA(D_L09_001AEC48);
 extern float g_water_sheet_v_speeds[] MACRO_ADDR;
@@ -34,7 +32,7 @@ void water_sheet_update(Moby *object)
     int found;
     int *scan;
 
-    if (g_dobbo_limits[0] != state->needed_limit)
+    if (g_level_l09_floors[0] != state->needed_limit)
         return;
     if (object->state == 0) {
         object->state = 1;

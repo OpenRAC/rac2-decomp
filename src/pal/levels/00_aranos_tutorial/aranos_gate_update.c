@@ -4,10 +4,8 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-
 #include "structs/hero.h"
 #include "structs/moby.h"
-typedef struct { char pad[0x10]; int collision; } GateClass;
 typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
 extern short *g_turn_state_table[];
 extern Moby *g_moby_array_base;
@@ -50,7 +48,7 @@ void aranos_gate_update_pal(Moby *moby)
                 do {
                     Moby *other=base+(*ids&0x7fff);
                     other->flags&=0xffbc;
-                    other->collision=((GateClass *)other->pclass)->collision;
+                    other->collision=((MobyClass *)other->pclass)->collision;
                 } while(*ids++>=0);
             }
         } else if(IsPointInCuboid(g_hero.motion.pos,ctx->close_volume)) moby->state=5;
@@ -116,7 +114,7 @@ closing:
         if(moby->next_seq!=3)anim_start_blended_pal(moby,3,0,0);
     }
     if(moby->state==4 && (moby->anim_flags&2)) {
-        moby->state=5;moby->collision=((GateClass *)moby->pclass)->collision;
+        moby->state=5;moby->collision=((MobyClass *)moby->pclass)->collision;
         if(moby->next_seq!=0)anim_start_blended_pal(moby,0,0,0);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/skill_point_zone.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,11 +7,11 @@
 #include "game/text.h"
 #include "vector_math.h"
 #include "structs/usage_stat.h"
-extern char g_skill_point_state[], g_level_collected_flags[], g_progress_statistics[];
+
+extern CheckpointState g_level_l06_checkpoint;
+extern char g_skill_point_state[], g_progress_statistics[];
 extern unsigned char g_moby_nibble_table[][0x400];
 typedef struct { char pad[0x70]; unsigned int timestamp; } L06Session;
-
-typedef struct { char padding[0x464]; unsigned char flag[0]; } L06TriggerFlags;
 
 extern UsageStat g_subtitle_history[];
 
@@ -48,7 +49,7 @@ void skill_point_zone_update(Moby *obj)
         }
         if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_00)) {
             slot_index=(unsigned short)obj->uid;
-            if (!((L06TriggerFlags *)g_level_collected_flags)->flag[(short)slot_index]) {
+            if (!g_level_l06_checkpoint.mobys.gone[(short)slot_index]) {
                 slot_bits=g_moby_nibble_table[g_current_map_index][(short)slot_index>>1];
                 if (!((slot_index&1) ? (slot_bits>>4)&7 : slot_bits&7)) {
                     if(g_hero.item_anim_item_id==0x27) {

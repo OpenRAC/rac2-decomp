@@ -661,9 +661,9 @@ void guard_alt_update(Moby *guard)
             } else {
                 hit_moby = *(u8 **)(g_collision_l13_result + 0x18);
                 if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == pvars->aim.moby
-                                 || *(s16 *)(hit_moby + 0xAA) == 0xC87 || *(s16 *)(hit_moby + 0xAA) == 0xC86
-                                 || *(s16 *)(hit_moby + 0xAA) == 0x1F4 || *(s16 *)(hit_moby + 0xAA) == 0x200
-                                 || *(s16 *)(hit_moby + 0xAA) == 0x1FF)) {
+                                 || ((Moby *)hit_moby)->oclass == 0xC87 || ((Moby *)hit_moby)->oclass == 0xC86
+                                 || ((Moby *)hit_moby)->oclass == 0x1F4 || ((Moby *)hit_moby)->oclass == 0x200
+                                 || ((Moby *)hit_moby)->oclass == 0x1FF)) {
                     if (guard->next_seq != 5) {
                         anim_start_blended(guard, 5, 0, 0xA);
                     }
@@ -715,9 +715,9 @@ void guard_alt_update(Moby *guard)
                 } else {
                     hit_moby = *(u8 **)(g_collision_l13_result + 0x18);
                     if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == pvars->aim.moby
-                                     || *(s16 *)(hit_moby + 0xAA) == 0xC87 || *(s16 *)(hit_moby + 0xAA) == 0xC86
-                                     || *(s16 *)(hit_moby + 0xAA) == 0x1F4 || *(s16 *)(hit_moby + 0xAA) == 0x200
-                                     || *(s16 *)(hit_moby + 0xAA) == 0x1FF)) {
+                                     || ((Moby *)hit_moby)->oclass == 0xC87 || ((Moby *)hit_moby)->oclass == 0xC86
+                                     || ((Moby *)hit_moby)->oclass == 0x1F4 || ((Moby *)hit_moby)->oclass == 0x200
+                                     || ((Moby *)hit_moby)->oclass == 0x1FF)) {
                         blast_projectile_spawn(guard, shot_dir, scratch_mtx, 0, pvars->info.damage);
                         (pvars->shots_fired)++;
                     }
@@ -798,9 +798,9 @@ void guard_alt_update(Moby *guard)
             } else {
                 hit_moby = *(u8 **)(g_collision_l13_result + 0x18);
                 if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == pvars->aim.moby
-                                 || *(s16 *)(hit_moby + 0xAA) == 0xC87 || *(s16 *)(hit_moby + 0xAA) == 0xC86
-                                 || *(s16 *)(hit_moby + 0xAA) == 0x1F4 || *(s16 *)(hit_moby + 0xAA) == 0x200
-                                 || *(s16 *)(hit_moby + 0xAA) == 0x1FF)) {
+                                 || ((Moby *)hit_moby)->oclass == 0xC87 || ((Moby *)hit_moby)->oclass == 0xC86
+                                 || ((Moby *)hit_moby)->oclass == 0x1F4 || ((Moby *)hit_moby)->oclass == 0x200
+                                 || ((Moby *)hit_moby)->oclass == 0x1FF)) {
                     blast_projectile_spawn(guard, shot_dir, scratch_mtx, 0, pvars->info.damage);
                     (pvars->shots_fired)++;
                 }

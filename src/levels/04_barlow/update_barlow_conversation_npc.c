@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/barlow_conversation_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -60,7 +61,7 @@ void UpdateBarlowConversationNpc(Moby *object) {
     break;
     case 2:
     g_cutscene_flags[1] = 1;
-    if (g_game_l04_mode == 2) {
+    if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
         object->in_view = 0;
         object->flags |= MOBY_HIDDEN;
     }
@@ -86,7 +87,7 @@ void UpdateBarlowConversationNpc(Moby *object) {
     break;
     case 4:
     g_cutscene_flags[1] = 1;
-    if (g_game_l04_mode == 2) {
+    if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
         object->in_view = 0;
         object->flags |= MOBY_HIDDEN;
     }

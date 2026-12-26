@@ -1,10 +1,13 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-#include "globals/waypoint_entry.h"
+#include "structs/cuboid.h"
+
+extern CheckpointState g_level_l18_checkpoint;
 
 #include "pvars/damosel_triggered_mover.h"
 #include "structs/moby.h"
@@ -15,9 +18,8 @@
 typedef union { int i; float f; } Word;
 extern int g_current_map_index;
 extern u8 g_moby_group_flags[];
-typedef struct { u8 prefix[0x464]; u8 flags[0]; } FlagTable;
-extern FlagTable g_trigger_l18_flags;
-extern WaypointEntry *g_waypoint_table MACRO_ADDR;
+
+extern Cuboid *g_waypoint_table MACRO_ADDR;
 extern u8 *g_moby_l18_table;
 extern int g_hero_l18_attached_flag NOT_SDA;
 extern void moby_set_state(void *,int,int);
@@ -50,7 +52,7 @@ void triggered_l18_mover_update_us2(Moby *obj)
         state->ride.flags|=1;
         *(VecQuad *)state->start_position = *(VecQuad *)obj->position;
         *(VecQuad *)state->start_rotation = *(VecQuad *)obj->rot;
-        if (g_trigger_l18_flags.flags[state->linked_moby] ||
+        if (g_level_l18_checkpoint.mobys.gone[state->linked_moby] ||
             (B(obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) ||
             (state->region!=-1 && coll_point_inside_region(g_hero.motion.pos,state->region))) {
             qcopy_nc(obj->position,g_waypoint_table[state->target_cuboid].position);

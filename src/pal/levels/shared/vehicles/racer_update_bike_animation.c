@@ -13,31 +13,6 @@
 #include "game/animation.h"
 #include "pvars/hoverbike_racer.h"
 typedef struct { char pad0[0x24]; float scale; } Model1006;
-typedef struct {
- char pad0[0x10];
- VecQuad pos;
- char pad20[0x4];
- Model1006 * model;
- char pad28[0x4];
- float scale;
- u8 state;
- u8 enabled;
- s16 opacity;
- u16 flags;
- char pad36[0xc];
- u8 anim_state;
- u8 anim;
- char pad44[0x4];
- float animSpeed;
- char pad4c[0x14];
- u8 flags60;
- char pad61[0x5f];
- VecQuad axis0;
- VecQuad axis1;
- VecQuad axis2;
- VecQuad rotation;
-} Object1006;
-
 
 extern int g_race_bike_mode __attribute__((sda));
 extern char *g_moby_l04_pool;
@@ -46,7 +21,7 @@ extern float g_stick_axis_scaled NOT_SDA;
 extern unsigned char g_cheats[] __attribute__((sda));
 extern unsigned char g_bike_variant_flag NOT_SDA;
 extern int g_race_time_ticks __attribute__((sda));
-extern Object1006 *g_race_bike_child_moby __attribute__((sda));
+extern Moby *g_race_bike_child_moby __attribute__((sda));
 extern void func_PAL_002A0F68(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void racer_spawn_exhaust_effects_pal(void *);
@@ -56,7 +31,7 @@ extern void emit_trail_effects_pal(char *,void *,void *,float);
 void racer_update_bike_animation_pal(Moby *moby,HoverbikeRacerVars *s) {
  float v[4] __attribute__((aligned(16)));
  float mat[16] __attribute__((aligned(16)));
- float a,b,c,target,scale,d,angle,period=0.6f; Object1006 *obj;
+ float a,b,c,target,scale,d,angle,period=0.6f; Moby *obj;
  if(!moby->command) return;
  a=s->speed+s->boost_speed;
  if(a<0.10000001f) a=0.10000001f;
@@ -79,25 +54,25 @@ void racer_update_bike_animation_pal(Moby *moby,HoverbikeRacerVars *s) {
   if(moby->state!=3 && g_hero.stick_magnitude<0.2f) target=0;
  }
  math_approach_with_velocity(moby->rot,target,&s->unk_300,scale*0.050400004f,0.648f,scale*0.03316126f,0);
- obj=(Object1006 *)(g_moby_l04_pool+(s->linked_moby<<8));
+ obj=(Moby *)(g_moby_l04_pool+(s->linked_moby<<8));
  if(obj) {
-  obj->scale=obj->model->scale*0.25f;
-  obj->opacity=127; obj->enabled=1;
-  obj->pos=*(VecQuad *)moby->position; obj->rotation=*(VecQuad *)moby->rot;
-  obj->state=0;
+  obj->scale=obj->pclass->scale*0.25f;
+  obj->draw_dist=127; obj->in_view=1;
+  *(VecQuad *)obj->position=*(VecQuad *)moby->position; *(VecQuad *)obj->rot=*(VecQuad *)moby->rot;
+  obj->update_dist=0;
   func_PAL_002A0F68(obj);refresh_moby_spatial_bounds(obj);
   obj->flags|=6;
-  if((obj->flags60&2) && (unsigned)(obj->anim_state-2)<4) anim_start_blended_pal(obj,0,0,2);
+  if((obj->anim_flags&2) && (unsigned)(obj->seq-2)<4) anim_start_blended_pal(obj,0,0,2);
   if(!s->rider_lean_frames) {
-   if(s->is_airborne && (obj->anim==0 || obj->anim==2)) anim_start_blended_pal(obj,1,0,10);
-   if(!s->is_airborne && obj->anim==1) {
+   if(s->is_airborne && (obj->next_seq==0 || obj->next_seq==2)) anim_start_blended_pal(obj,1,0,10);
+   if(!s->is_airborne && obj->next_seq==1) {
     if(*(short *)(((u8 *)s) + 0x276)>=13) anim_start_blended_pal(obj,2,0,2);
     else anim_start_blended_pal(obj,0,0,5);
    }
   } else fast_dec_word_timer(&s->rider_lean_frames);
-  if(obj->anim<2) {
-   obj->animSpeed=s->speed*3.0f/period;
-   if(s->speed>0.40000004f) obj->animSpeed*=3.0f;
+  if(obj->next_seq<2) {
+   obj->anim_speed=s->speed*3.0f/period;
+   if(s->speed>0.40000004f) obj->anim_speed*=3.0f;
   }
   if(moby->command==5) {
    *(float *)((u8 *)s + 0x428)=g_stick_axis_scaled*-0.5f;
@@ -121,17 +96,17 @@ void racer_update_bike_animation_pal(Moby *moby,HoverbikeRacerVars *s) {
    if(g_bike_variant_flag) g_race_bike_child_moby=CreateMoby(0x12df); else g_race_bike_child_moby=CreateMoby(0x50a);
    if(g_race_bike_child_moby) {
     moby_init_child_from_parent(g_race_bike_child_moby,obj);
-    g_race_bike_child_moby->scale=g_race_bike_child_moby->model->scale*0.25f;
+    g_race_bike_child_moby->scale=g_race_bike_child_moby->pclass->scale*0.25f;
     g_race_bike_child_moby->flags|=0x106;
    }
   } else {
    moby_copy_joint_transform_to_object(obj,g_race_bike_child_moby,1,0);
    moby_transform_joint_point(obj,1,mat);
    FastVecScale(v,mat+8,-0.03f);
-   FastVecAdd(&g_race_bike_child_moby->pos,&g_race_bike_child_moby->pos,v);
-   qcopy_nc(&g_race_bike_child_moby->axis0,mat);
-   qcopy_nc(&g_race_bike_child_moby->axis1,mat+4);
-   qcopy_nc(&g_race_bike_child_moby->axis2,mat+8);
+   FastVecAdd(g_race_bike_child_moby->position,g_race_bike_child_moby->position,v);
+   qcopy_nc(g_race_bike_child_moby->rot_rows[0],mat);
+   qcopy_nc(g_race_bike_child_moby->rot_rows[1],mat+4);
+   qcopy_nc(g_race_bike_child_moby->rot_rows[2],mat+8);
    func_PAL_002A0F68(g_race_bike_child_moby);refresh_moby_spatial_bounds(g_race_bike_child_moby);
   }
  }

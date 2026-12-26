@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -50,6 +51,6 @@ void cam_build_view_transforms(void)
         gfx_process_view_entry(i);
     }
     gfx_link_packet_chain();
-    VU1_addGSregister(0x47, 0x5360B);
-    VU1_addGSregister(0x4E, 0x1000000 | (g_vram_zbuffer_address >> 13));
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
+    VU1_addGSregister(GS_REG_ZBUF, GS_ZBUF_24(g_vram_zbuffer_address));
 }

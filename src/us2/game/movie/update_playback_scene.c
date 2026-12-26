@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/save.h"
@@ -21,12 +22,6 @@
 #include "structs/pad.h"
 #define scene (&g_scene_playback_state)
 #define state (&g_hero_moby_default)
-typedef struct {
-    char pad00[0xC];
-    unsigned char count;
-    char pad0D[0x3B];
-    int slots[1];
-} PlaybackClass;
 typedef struct {
     Moby *object;
     char pad04[4];
@@ -171,8 +166,8 @@ int UpdatePlaybackScene_us2(void)
                 for (cleanup_index=0;cleanup_index<scene->count;cleanup_index++) {
                     Moby *object=scene->objects[cleanup_index];
                     if (object) {
-                        ((PlaybackClass *)object->pclass)->count--;
-                        ((PlaybackClass *)object->pclass)->slots[((PlaybackClass *)object->pclass)->count]=0;
+                        ((MobyClass *)object->pclass)->seq_count--;
+                        ((MobyClass *)object->pclass)->seqs[((MobyClass *)object->pclass)->seq_count]=0;
                         DeleteMoby(object);
                     }
                     if (state->extra) DeleteMoby(state->extra);
@@ -190,8 +185,8 @@ int UpdatePlaybackScene_us2(void)
                 }
             }
             if (state->mode==0) {
-                if (!request_begin_slot(3,1,4,0,0)) g_mode_change_flag=1;
-            } else request_end_slot(0,0);
+                if (!game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK,4,0,0)) g_mode_change_flag=1;
+            } else game_mode_end(0,0);
         } else {
             {
                 int chunk_length=g_is_pal_video ? 80 : 96;
@@ -506,7 +501,7 @@ int UpdatePlaybackScene_us2(void)
         game_update_idle_frame_counters();
         break;
     case 2:
-        g_current_game_mode=6;
+        g_current_game_mode=GAME_MODE_SPACE;
         result=transition_update_scene_us2();
         break;
     }

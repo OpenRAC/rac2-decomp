@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
-
 
 /* The moby fields SelectCurrentOrPreferredTarget reads. */
 
@@ -22,7 +22,6 @@ typedef struct {
 
 extern u32 g_pad_pressed_flags[];        /* controller 1's held buttons (g_pad_state + 0x1A0) */
 extern char *SelectBestTargetInCone(void *origin, void *direction, float angle0, float angle1, int *count, Moby **candidates, int capacity, int, float range, float angle2, float angle3, int, void *config);
-
 
 extern Moby *D_L06_001B2820_1 __attribute__((sda));
 
@@ -48,20 +47,13 @@ typedef struct NODE {
     unsigned char fBC;
 } NODE;
 
-typedef struct V2 {
-    float x;
-    float y;
-} V2;
-
-extern V2 g_helper_hit_position;
+extern Vec2f g_helper_hit_position;
 
 extern void part_draw_spinning_billboard_pair(float, void *, void *, void *);
-
 
 extern float g_pair_game_wrap_half_width __attribute__((sda));
 
 extern float g_pair_game_wrap_half_height __attribute__((sda));
-
 
 extern void UpdatePairedActorMovement();
 extern void pair_game_resolve_collisions();
@@ -122,7 +114,6 @@ void pair_game_destroy_objects(NODE *object)
     }
 }
 
-
 /* Wraps two coordinates around to the opposite side when they go past the edge of the play area. */
 void pair_game_wrap_coordinates(float *value_a, float *value_b)
 {
@@ -140,7 +131,6 @@ void pair_game_wrap_coordinates(float *value_a, float *value_b)
             *value_b = -g_pair_game_wrap_half_height;
     }
 }
-
 
 /* shared native body of family 32969de2c02196ef */
 /* Calls the update function of every other live object of the same kind as the main object. */
@@ -164,7 +154,6 @@ void moby_update_same_class(void *object)
     }
 }
 
-
 /* Updates the helper object by testing its position, with an extra offset when one is set. */
 void helper_update_hit_test(NODE *object)
 {
@@ -175,12 +164,11 @@ void helper_update_hit_test(NODE *object)
     if (vars->f2C == 0) {
         part_draw_spinning_billboard_pair(1.0f, vars, (char *)vars + 0x10, 0);
     } else {
-        V2 v = g_helper_hit_position;
+        Vec2f v = g_helper_hit_position;
 
         part_draw_spinning_billboard_pair(1.0f, vars, (char *)vars + 0x10, &v);
     }
 }
-
 
 /* Picks a target: the hero's current one while it is live; else, of the class 0xEE1 mobies
    SelectBestTargetInCone finds, the preferred one (while controller 1 holds a button of the hero's

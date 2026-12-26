@@ -2,7 +2,7 @@
 #define GLOBALS_SUBTITLE_STATE_H
 #include "common.h"
 
-/* The record of g_subtitle_state: subtitle state machine fields (was gSubtitleState). */
+/* The record of g_subtitle_state: subtitle state machine fields. */
 typedef struct SubtitleState {
     /* 0x000 */ s32 state;
     /* 0x004 */ s32 timer;

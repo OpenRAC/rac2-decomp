@@ -80,7 +80,7 @@ void gravity_bomb_projectile_update(Moby *object) {
         if (collision == 2)
             object->state = 2;
         if (work.query.hit) {
-            category = *(short *)(*(char **)(work.query.hit + 0x24) + 0x46);
+            category = ((Moby *)work.query.hit)->pclass->type;
             if (category == 5 || category == 9 || (*(unsigned short *)(work.query.hit + 0x34) & 0x4000)) {
                 info = moby_get_target_info(work.query.hit);
                 moby_get_facing_direction(work.query.hit + 0x10, work.normal.f);

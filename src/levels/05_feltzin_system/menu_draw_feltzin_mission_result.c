@@ -18,7 +18,7 @@ extern s32 sprintf(char *, char *, ...);
    FontPrintWrapped (which the wrapper forwards to) takes it; the wrapper's matched C still says int. */
 extern s32 g_screen_width;
 extern u8 g_extras_unlocked_flag;
-extern s32 g_game_mode_a;
+extern s32 g_game_l05_mode;
 extern u8 *g_feltzin_mission_data;
 extern f32 g_screen_l05_scale;
 extern s32 g_label_mode;
@@ -99,7 +99,7 @@ s32 menu_draw_feltzin_mission_result(void) {
     char *text;
 
     center = IntToFloat(g_screen_width) * 0.5f;
-    if (g_game_mode_a) return 1;
+    if (g_game_l05_mode) return 1;
     if (g_feltzin_mission_data) {
     g_ship_fade_level_b = 0;
     sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x45);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -227,5 +228,5 @@ void DrawPrisonScrollingRibbonWithHalo(Moby *object, RibbonPoint *points, int al
         draw_world_quad(haloVertices, 0, 0);
     }
 
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

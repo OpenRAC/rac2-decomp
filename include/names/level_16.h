@@ -330,7 +330,7 @@
 #define g_debris_hit_state                      D_L16_001BFF70
 #define g_projectile_hit_normal                 D_L16_001BFF80
 #define g_blocker_moby_table                    D_L16_001C3FC0
-#define g_contact_reaction_table                D_L16_001C41C0
+#define g_impact_l16_queue                      D_L16_001C41C0
 #define g_group_l16_id_lists                    D_L16_001FB660
 #define g_path_l16_table                        D_L16_001FE7C0
 #define g_part_tex_l16_by_type                  D_L16_001FF680

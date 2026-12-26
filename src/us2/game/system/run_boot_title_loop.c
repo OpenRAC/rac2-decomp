@@ -5,6 +5,8 @@
  * table 1 when it unpacks the archive's six resource tables, and sixteen of its callees are
  * v2.00's own functions. As elsewhere in v2.00, the pad's pressed word is at 0x1A4, not 0x1A0. */
 #include "common.h"
+#include "structs/draw.h"
+#include "enums/game_mode.h"
 #include "structs/music.h"
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
@@ -67,7 +69,7 @@ extern void map_setup_screen_us2(void);
 extern void mc_update_state_us2(void);
 extern void level_init_callbacks_us2(void);
 extern int fast_decompress_us2(int, int);
-extern void mode_apply_pending_change_us2(void);
+extern void game_mode_apply_request_us2(void);
 extern void snd_start_bank_load(int, int);
 extern void menu_reset_slots(void);
 extern void menu_update_pause_us2(void);
@@ -203,9 +205,9 @@ void RunBootTitleLoop_us2(void)
         g_loader_constant_flag[0] = 20;
         g_global_sound_bank_table[0] = (int)g_loader_buffer;
         ((MusicStreamState *)sound)->updates_suspended = 0;
-        g_requested_game_mode[0] = -2;
-        g_current_game_mode[0] = 0;
-        g_previous_game_mode[0] = 0;
+        g_requested_game_mode[0] = GAME_MODE_NONE;
+        g_current_game_mode[0] = GAME_MODE_PLAY;
+        g_previous_game_mode[0] = GAME_MODE_PLAY;
         g_load_progress_counter[0] = 0;
     }
     map_setup_screen_us2();
@@ -226,7 +228,7 @@ void RunBootTitleLoop_us2(void)
     g_loader_state_word = 3;
     req_push_queue((unsigned char *)&g_loader_movie, 0xB2);
     req_launch_queued(&g_loader_movie);
-    mode_apply_pending_change_us2();
+    game_mode_apply_request_us2();
     while (!g_frontend_done_flag[0]) {
         g_subtitle_entries = tables[g_language_settings[4]];
         g_subtitle_state.count = counts[g_language_settings[4]];
@@ -234,17 +236,17 @@ void RunBootTitleLoop_us2(void)
         g_timer_base_count += T1_COUNT;
         T1_COUNT = 0;
         gfx_process_screen_copy_regions();
-        SubmitBufferedDmaChain();
-        gfx_swap_packet_buffer();
+        VU1_sendChain();
+        VU1_swapChain();
         PutDrawBufferSmall();
         gfx_queue_second_strip_packet();
         gfx_append_draw_list_header();
         snd_Pump();
         state = g_current_game_mode[0];
         switch (state) {
-        case -1:
-        case 0:
-            if (g_previous_game_mode[0] == 3 || frames >= 1800) {
+        case GAME_MODE_DEBUG_MENU:
+        case GAME_MODE_PLAY:
+            if (g_previous_game_mode[0] == GAME_MODE_MENU || frames >= 1800) {
                 frames = 0;
                 menu_fill_shuffled_tile_table((unsigned short *)sequence);
                 g_loader_movie.active = 1;
@@ -254,10 +256,10 @@ void RunBootTitleLoop_us2(void)
                 req_launch_queued(&g_loader_movie);
             } else {
                 tex_upload_blocks_return_setup((int)(image + 0x10), g_vram_cursor[3], 512, 416);
-                request_begin_slot(3, 1, 6, 0, 0);
+                game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 6, 0, 0);
             }
             break;
-        case 1:
+        case GAME_MODE_MOVIE:
             mpeg_play_movie_us2();
             if (extra) {
                 int i;
@@ -268,7 +270,7 @@ void RunBootTitleLoop_us2(void)
                 extra = 0;
             }
             break;
-        case 3:
+        case GAME_MODE_MENU:
             frames++;
             pad_poll_ports();
             if (g_pad_pressed_flags[0])
@@ -277,15 +279,15 @@ void RunBootTitleLoop_us2(void)
             gfx_call_frame_helper_zero_us2();
             if (frames >= 1800) {
                 frames = 0;
-                request_end_slot(0, 0);
+                game_mode_end(0, 0);
             }
             break;
-        case 4:
+        case GAME_MODE_MESSAGE:
             pad_poll_ports();
             UpdateModalState_us2();
             gfx_render_frame_extra_layers_us2();
             break;
-        case 6:
+        case GAME_MODE_SPACE:
             pad_poll_ports();
             UpdatePlaybackScene_us2();
             transition_draw_background_us2();
@@ -300,11 +302,11 @@ void RunBootTitleLoop_us2(void)
             g_load_progress_counter[0]++;
         mc_update_state_us2();
         map_update_state_machine();
-        gfx_wait_for_dma_status_bits(1);
+        VU1_syncChain(CHAIN_END);
         time = IntToFloat(T1_COUNT);
         g_frame_time_scale = time * (g_is_pal_video[0] ? 0.0000868055578f : 0.000104166669f);
         ResetGsRegistersPr();
-        mode_apply_pending_change_us2();
+        game_mode_apply_request_us2();
         g_frame_counter_3[0]++;
         sceGsSyncV(0);
     }

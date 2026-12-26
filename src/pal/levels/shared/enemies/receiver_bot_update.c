@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -6,6 +7,9 @@
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/collision.h"
+
+extern CheckpointState g_level_l18_state;
+extern CheckpointState g_level_l18_checkpoint;
 /* receiver_bot_update_pal, the PAL copy of receiver_bot_update: the same C, with frame counts scaled to
  * 50 Hz, per-frame float rates multiplied by 6/5 or 36/25, and g_receiver_timer_reset read as a word.  The
  * callback passed to level_store_value_pair_pal is a different function in level 20, hence its ref_ name. */
@@ -42,8 +46,6 @@ extern s32 g_door_trigger_flags[] __attribute__((sda));
 extern u8 g_map_flags_table[] MACRO_ADDR;
 extern s32 g_moby_l18_table MACRO_ADDR;
 extern QuadBlock g_camera_l18_position[];
-extern u8 g_trigger_flag_tables[][0x464];
-extern u8 g_trigger_l18_flags[][0x464];
 extern u8 g_receiver_flag_buffer[];
 
 extern s32 subtitle_request_voice_line_pal(s32, s32);
@@ -424,9 +426,9 @@ void receiver_bot_update_pal(Moby *moby) {
             if ((*slot_flags & 7) != 7)
                 *slot_flags += 1;
         }
-        g_trigger_flag_tables[1][((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
+        g_level_l18_state.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
         if (((View *)moby)->b[0xB0] == 0xFF || (!(g_map_flags_table[((View *)moby)->b[0xB0]] & 0x80) && (g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80)))
-            g_trigger_l18_flags[1][((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
+            g_level_l18_checkpoint.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
         state_flags = vars->spawn_kind;
         if (state_flags != 0 && state_flags != 0xFE
             && (((View *)moby)->b[0xB0] == 0xFF || !(g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80))) {

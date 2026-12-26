@@ -4,12 +4,7 @@
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/hero.h"
-/* scene_trigger_update_pal, the PAL copy of scene_trigger_update: the same C, which also deletes the two tracked mobys. */
-
-typedef struct {
-    u8 pad00[0xAA];
-    s16 uid;
-} MobyView;
+#include "structs/moby.h"
 
 extern s32 g_cutscene_l15_started_flag __attribute__((sda));
 extern char *g_gorn_path_first_node __attribute__((sda));
@@ -27,7 +22,7 @@ extern void gorn_path_mover_wait_init_pal(void *);
 
 /* Gorn scene trigger: sets the stage up once, spawns its objects, and finishes the stage when none are left. */
 void scene_trigger_update_pal(void *self) {
-    MobyView **list;
+    Moby **list;
     void *spawned;
     s32 object_count;
     s32 i;
@@ -41,7 +36,7 @@ void scene_trigger_update_pal(void *self) {
         list = level_get_object_list();
         object_count = level_get_saved_value();
         for (i = 0; i < object_count; i++) {
-            if (list[i]->uid == 0x957) {
+            if (list[i]->oclass == 0x957) {
                 entry_spawn_list_objects_with_flag_pal(list[i], 1);
                 moby_scatter_group_on_radius(list[i], g_scene_object_base[0] + g_gorn_challenge_vars[0] * 128 + 0x30, 64.0f);
                 moby_set_group_random_push(list[i], g_scene_object_base[0] + g_gorn_challenge_vars[0] * 128 + 0x30, 64.0f);

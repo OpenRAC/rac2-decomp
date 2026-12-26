@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "pvars/color.h"
 #include "pvars/emit_explosion_particles.h"
 #include "pvars/homing_shot.h"
@@ -13,36 +14,18 @@
 #include "game/save.h"
 #include "game/particles.h"
 #include "structs/camera.h"
+#include "structs/world_quad.h"
+#include "structs/throw_target.h"
 
 /* gfx_draw_flash_quad: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
    colours and UVs. */
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
-typedef struct {
-    Vec4 vertex[4];
-    unsigned int color[4];
-    float uv[4][2];
-    long f70, f78, f80, flags;
-} RenderPacket;
-
 extern Vec4 g_billboard_corner_table[4];
 
 /* The 0x50-stride record table both walkers below scan; the retail reaches it through $gp in
    ordinary flow, which the assembler only selects from a bare symbol operand. */
 extern char *D_L00_001B2BB4_1 __attribute__((sda));
-
-/* Measured partial layouts; original type and game roles are unknown. */
-typedef struct AnalysisOwner {
-    unsigned char prefix_00[0x68];
-    void *context_68;
-} AnalysisOwner;
-
-typedef struct AnalysisConditionalContext {
-    unsigned char prefix_00[0x10];
-    float vector_10[4];
-    unsigned int field_20;
-    unsigned int active_24;
-} AnalysisConditionalContext;
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
@@ -144,13 +127,12 @@ int weapon_can_target_object(char *object)
     return 1;
 }
 
-/* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
 /* Draws the aiming effect of a weapon object while its active flag is set. */
-void weapon_draw_aim_effect(AnalysisOwner *owner)
+void weapon_draw_aim_effect(Moby *owner)
 {
-    AnalysisConditionalContext *context = owner->context_68;
-    if (context->active_24 != 0) {
-        part_draw_spinning_billboard_pair(1.0f, context, context->vector_10, 0);
+    ThrowTarget *target = owner->pvars;
+    if (target->will_hit) {
+        part_draw_spinning_billboard_pair(1.0f, target, target->normal, 0);
     }
 }
 
@@ -345,28 +327,28 @@ extern void ref_L00_003F0B10_01(char *, float);
 
 extern CameraSystem g_camera_l00_state;
 
-/* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
+/* Builds a 144-byte &packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
 /* Draws a flat sprite at a position that turns to face the camera. */
 void gfx_draw_camera_facing_sprite_d(char *pos, int color_base, int alpha, char *texture, int flag_bits,
                        float size, float roll, float pull)
 {
-    char packet[144];
+    WorldQuad packet;
     float matrix[16];
     float quat[4];
     float offset[4];
     long long texture_key;
 
-    ref_L00_003F0B10_00(packet);
+    ref_L00_003F0B10_00(&packet);
     texture_key = GetEffectTextureDescriptor(texture);
 
-    *(long long *)(packet + 136) = ((long long)flag_bits << 2) | 0x8000000040LL;
-    *(long long *)(packet + 128) = 280993940374112LL;
-    *(int *)(packet + 0x4C) = color_base + (alpha << 24);
-    *(int *)(packet + 0x48) = color_base + (alpha << 24);
-    *(int *)(packet + 0x44) = color_base + (alpha << 24);
-    *(int *)(packet + 0x40) = color_base + (alpha << 24);
-    *(long long *)(packet + 112) = 0LL;
-    *(long long *)(packet + 120) = texture_key;
+    packet.alpha = ((long long)flag_bits << 2) | 0x8000000040LL;
+    packet.tex1 = 280993940374112LL;
+    packet.colors[3] = color_base + (alpha << 24);
+    packet.colors[2] = color_base + (alpha << 24);
+    packet.colors[1] = color_base + (alpha << 24);
+    packet.colors[0] = color_base + (alpha << 24);
+    packet.clamp = 0LL;
+    packet.tex0 = texture_key;
 
     quat[3] = 0.0f;
     quat[2] = fast_arc_tan(g_camera_l00_state.pos[0] - *(float *)(pos + 0),
@@ -384,8 +366,8 @@ void gfx_draw_camera_facing_sprite_d(char *pos, int color_base, int alpha, char 
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;
 
-    ref_L00_003F0B10_01(packet, size);
-    draw_world_quad(packet, matrix, 0);
+    ref_L00_003F0B10_01(&packet, size);
+    draw_world_quad(&packet, matrix, 0);
 }
 
 extern int g_lightning_burst_object __attribute__((sda));
@@ -638,7 +620,7 @@ extern float g_shape_a_uvs[][2];
 /* Draws the 50 quads of the first shape, fading with the object alpha. */
 void shape_a_draw_fifty_quads(Moby *object)
 {
-    RenderPacket packet;
+    WorldQuad packet;
     struct {
         Frame frame;
         Vec4 facing, transformed;
@@ -648,11 +630,11 @@ void shape_a_draw_fifty_quads(Moby *object)
     unsigned int color;
     Vec4 *matrix;
 
-    packet.f78 = GetEffectTextureDescriptor((char *)5);
+    packet.tex0 = GetEffectTextureDescriptor((char *)5);
     matrix = scratch.frame.row;
-    packet.f80 = 0xff9000000260LL;
-    packet.flags = 0x8000000048LL;
-    packet.f70 = 0;
+    packet.tex1 = 0xff9000000260LL;
+    packet.alpha = 0x8000000048LL;
+    packet.clamp = GS_CLAMP_REPEAT;
     qcopy(matrix, object->rot_rows);
     qcopy(&scratch.frame.row[1], object->rot_rows[1]);
     qcopy(&scratch.frame.row[2], object->rot_rows[2]);
@@ -661,10 +643,10 @@ void shape_a_draw_fifty_quads(Moby *object)
     scratch.frame.position.f[2] = object->position[2];
     scratch.frame.position.f[3] = 1.0f;
     color = (*state << 24) | 0xff0000;
-    packet.color[3] = color;
-    packet.color[2] = color;
-    packet.color[1] = color;
-    packet.color[0] = color;
+    packet.colors[3] = color;
+    packet.colors[2] = color;
+    packet.colors[1] = color;
+    packet.colors[0] = color;
     for (face = 0; face < 50; face++) {
         FastVecScale(&scratch.transformed, &g_shape_a_face_vectors[face], 1.0f);
         transform_vector(&scratch.transformed, &scratch.transformed, &scratch.frame);
@@ -677,11 +659,11 @@ void shape_a_draw_fifty_quads(Moby *object)
             Vec4 *position = &g_shape_a_vertices[g_shape_a_quad_indices[face][corner][0]];
             int uv = g_shape_a_quad_indices[face][corner][1];
 
-            FastVecScale(&packet.vertex[corner], position, 1.0f);
+            FastVecScale(packet.corners[corner], position, 1.0f);
             packet.uv[corner][0] = g_shape_a_uvs[uv][0];
             packet.uv[corner][1] = g_shape_a_uvs[uv][1];
             if (position->f[2] == -0.002112f)
-                packet.color[corner] = 0xff0000;
+                packet.colors[corner] = 0xff0000;
         }
         draw_world_quad((char *)&packet, (float *)&scratch.frame, 0);
     }
@@ -710,7 +692,7 @@ extern float g_shape_b_uvs[][2];
 /* Draws the 50 quads of the second shape, fading with the object alpha. */
 void shape_b_draw_fifty_quads(Moby *object)
 {
-    RenderPacket packet;
+    WorldQuad packet;
     struct {
         Frame frame;
         Vec4 facing, transformed;
@@ -720,11 +702,11 @@ void shape_b_draw_fifty_quads(Moby *object)
     unsigned int color;
     Vec4 *matrix;
 
-    packet.f78 = GetEffectTextureDescriptor((char *)5);
+    packet.tex0 = GetEffectTextureDescriptor((char *)5);
     matrix = scratch.frame.row;
-    packet.f80 = 0xff9000000260LL;
-    packet.flags = 0x8000000048LL;
-    packet.f70 = 0;
+    packet.tex1 = 0xff9000000260LL;
+    packet.alpha = 0x8000000048LL;
+    packet.clamp = GS_CLAMP_REPEAT;
     qcopy(matrix, object->rot_rows);
     qcopy(&scratch.frame.row[1], object->rot_rows[1]);
     qcopy(&scratch.frame.row[2], object->rot_rows[2]);
@@ -733,10 +715,10 @@ void shape_b_draw_fifty_quads(Moby *object)
     scratch.frame.position.f[2] = object->position[2];
     scratch.frame.position.f[3] = 1.0f;
     color = (*state << 24) | 0xff0000;
-    packet.color[3] = color;
-    packet.color[2] = color;
-    packet.color[1] = color;
-    packet.color[0] = color;
+    packet.colors[3] = color;
+    packet.colors[2] = color;
+    packet.colors[1] = color;
+    packet.colors[0] = color;
     for (face = 0; face < 50; face++) {
         FastVecScale(&scratch.transformed, &g_shape_b_face_vectors[face], 1.0f);
         transform_vector(&scratch.transformed, &scratch.transformed, &scratch.frame);
@@ -749,11 +731,11 @@ void shape_b_draw_fifty_quads(Moby *object)
             Vec4 *position = &g_shape_b_vertices[g_shape_b_quad_indices[face][corner][0]];
             int uv = g_shape_b_quad_indices[face][corner][1];
 
-            FastVecScale(&packet.vertex[corner], position, 1.0f);
+            FastVecScale(packet.corners[corner], position, 1.0f);
             packet.uv[corner][0] = g_shape_b_uvs[uv][0];
             packet.uv[corner][1] = g_shape_b_uvs[uv][1];
             if (position->f[2] == 0.001432f)
-                packet.color[corner] = 0xff0000;
+                packet.colors[corner] = 0xff0000;
         }
         draw_world_quad((char *)&packet, (float *)&scratch.frame, 0);
     }
@@ -878,7 +860,7 @@ void follow_target_update(Moby *moby)
 void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
                        float unused, float jitter, int texture, int mode)
 {
-    RenderPacket packet;
+    WorldQuad packet;
     Frame frame;
     /* One 64-byte scratch area: the roll angles (later the offset), then the roll rotation,
        whose first two rows are reused for the projection's centre and point. */
@@ -892,11 +874,11 @@ void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
     Vec4 *corner;
 
     gfx_init_quad_packet_state(&packet, texture, 1, 0x80);
-    packet.flags = 0x800000004aULL;
-    packet.color[3] = 0x80808080;
-    packet.color[2] = 0x80808080;
-    packet.color[1] = 0x80808080;
-    packet.color[0] = 0x80808080;
+    packet.alpha = 0x800000004aULL;
+    packet.colors[3] = 0x80808080;
+    packet.colors[2] = 0x80808080;
+    packet.colors[1] = 0x80808080;
+    packet.colors[0] = 0x80808080;
     packet.uv[0][0] = 0.0f;
     packet.uv[0][1] = 0.0f;
     packet.uv[1][0] = 0.0f;
@@ -920,7 +902,7 @@ void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
     FastVecScale(&scratch.angles, frame.row, offset);
     FastVecAdd(&frame.position, &frame.position, &scratch.angles);
     {
-        Vec4 *vertex = packet.vertex;
+        Vec4 *vertex = packet.corners;
         int count;
         corner = g_billboard_corner_table;
         count = 3;
@@ -932,14 +914,14 @@ void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
             ++vertex;
         } while (count >= 0);
     }
-    VU1_addGSregister(0x47, 0x31001ULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_ALWAYS);
     draw_world_quad((char *)&packet, 0, 0);
     if (mode != 0) {
         int i;
 
-        qcopy(&scratch.u.projection.center, packet.vertex);
+        qcopy(&scratch.u.projection.center, packet.corners);
         {
-            Vec4 *vertex = &packet.vertex[1];
+            Vec4 *vertex = packet.corners[1];
             int count;
             count = 2;
             do {
@@ -951,7 +933,7 @@ void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
         }
         FastVecScale(&scratch.u.projection.center, &scratch.u.projection.center, 0.25f);
         for (i = 0; i < 4; ++i) {
-            FastVecSub((char *)&scratch.u.projection.point, (char *)&packet.vertex[i],
+            FastVecSub((char *)&scratch.u.projection.point, (char *)packet.corners[i],
                           (char *)&scratch.u.projection.center);
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
@@ -970,7 +952,7 @@ void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
         int i;
 
         for (i = 0; i < 4; ++i) {
-            gfx_world_to_screen_unit((int)&packet.vertex[i], packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit((int)packet.corners[i], packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);
@@ -982,10 +964,10 @@ void gfx_draw_flash_quad(Vec4 *position, float size, float offset, float roll,
         }
     }
     gfx_init_quad_packet_state(&packet, -1, 1, 0x80);
-    packet.flags = 0x8000000054ULL;
-    VU1_addGSregister(0x47, 0x33001ULL);
+    packet.alpha = 0x8000000054ULL;
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_ALWAYS);
     draw_world_quad((char *)&packet, 0, 0);
-    VU1_addGSregister(0x47, 0x5360bULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }
 
 /* Same body as 23626ad829daa908 with the node field 4 bytes earlier: calls a helper with a referenced node and three identity bytes, then copies them into a linked record guarded by a flag bit and a non-zero leading short. */

@@ -4,9 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-typedef struct { u8 pad[0x100]; } Ent;
-
-extern void moby_set_ease_target_height(Ent *, f32);
+extern void moby_set_ease_target_height(Moby *, f32);
 
 /* Counts down the creature's timers and ages it by one frame. */
 void sandfly_tick_timers(char *moby) {
@@ -28,6 +26,6 @@ void sandfly_tick_timers(char *moby) {
     FastDecTimer(&vars->timer);
     FastDecTimer(&vars->attack_delay);
     if (self->state >= 2) {
-        moby_set_ease_target_height((Ent *)self, vars->lowest_z);
+        moby_set_ease_target_height((Moby *)self, vars->lowest_z);
     }
 }

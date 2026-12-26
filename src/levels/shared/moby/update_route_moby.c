@@ -1,10 +1,13 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
-#include "globals/level_collected_flags.h"
+#include "structs/moby.h"
+
+extern CheckpointState g_level_l06_checkpoint;
 extern int g_current_map_index;
 extern u8 g_inventory_have_flags;
 extern u8 g_moby_nibble_table[];
@@ -17,7 +20,6 @@ extern float g_path_wait_seconds __attribute__((sda));
 extern float g_path_pitch_rate __attribute__((sda));
 extern float g_path_roll_rate __attribute__((sda));
 extern char *g_path_list[];
-extern LevelCollectedFlags g_level_collected_flags;
 extern int taxi_is_flying(void *);
 extern void table_set_entry_field(void *, int);
 extern float MobySpringTurn(void *, float, void *, float, float, float);
@@ -48,15 +50,7 @@ typedef struct {
     int returnTimer;
     float baseHeight;
 } Routes;
-typedef struct {
-    char pad0[0x20];
-    u8 state;
-    char pad21[0x11];
-    u16 flags32;
-    char pad34[0x88];
-    u8 route;
-} RouteMoby;
-#define M ((RouteMoby *)moby)
+#define M ((Moby *)moby)
 /* Updates the Taxi moby (class 816). It waits at a stop, flies along a path to the next stop when called, and flies back when it is done. */
 void UpdateRouteMoby(char *moby)
 {
@@ -64,7 +58,7 @@ void UpdateRouteMoby(char *moby)
     float oldrot[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
-    Routes *st = *(Routes **)(moby+0x68);
+    Routes *st = ((Moby *)moby)->pvars;
     char *node;
     if (g_current_map_index == 11) {
       if (!st->persistent && g_inventory_have_flags) {
@@ -110,11 +104,11 @@ void UpdateRouteMoby(char *moby)
                 st->baseHeight=F(g_path_list[st->depart[0]],0x18);
             }
         }
-        M->flags32=0x80; B(moby,0x30)=255; st->forcedRoute=-1;
+        M->draw_dist=0x80; B(moby,0x30)=255; st->forcedRoute=-1;
         M->state=1; I(moby,0x98)=0;
         {
             u16 id=H(moby,0xB2);
-            if (!g_level_collected_flags.collected[(s16)id]) {
+            if (!g_level_l06_checkpoint.mobys.gone[(s16)id]) {
                 int bits=g_moby_nibble_table[((s16)id>>1)+(currentLevelGp<<10)];
                 if (!((id & 1) ? ((bits >> 4) & 7) != 0 : (bits & 7) != 0)) break;
             }
@@ -140,31 +134,31 @@ void UpdateRouteMoby(char *moby)
                 }
                 MobySpringTurn(moby, fast_arc_tan(F(g_path_list[st->depart[i]],0x20)-F(moby,0x10),F(g_path_list[st->depart[i]],0x24)-F(moby,0x14)), &st->yawRate, 0.00116355298087f, 0.00116355298087f, 0.104719772935f);
             }
-            M->route=i; M->state=2; M->flags32=0x80;
+            M->command=i; M->state=2; M->draw_dist=0x80;
             st->timer=g_path_wait_seconds*(1.0f/60); st->moving=1; st->forcedRoute=-1;
             break;
         }
         break;
     }
     case 2:
-        if(st->approach[M->route]==-1 || moby_move_along_path(moby,st->approach[M->route],&st->pointIndex)) {
+        if(st->approach[M->command]==-1 || moby_move_along_path(moby,st->approach[M->command],&st->pointIndex)) {
             M->state=3; I((char *)st,0xE4)=-1;
         }
         break;
     case 3: {
         int i;
-        MobySpringTurn(moby, fast_arc_tan(F(g_path_list[st->depart[M->route]],0x20)-F(moby,0x10),F(g_path_list[st->depart[M->route]],0x24)-F(moby,0x14)), &st->yawRate, 0.000581776490435f, 0.000581776490435f, 0.0203621778637f);
+        MobySpringTurn(moby, fast_arc_tan(F(g_path_list[st->depart[M->command]],0x20)-F(moby,0x10),F(g_path_list[st->depart[M->command]],0x24)-F(moby,0x14)), &st->yawRate, 0.000581776490435f, 0.000581776490435f, 0.0203621778637f);
         math_approach_target_with_direction_mode(moby+0xF4,0,&st->pitchRate,g_path_pitch_rate*0.000004848137291264255f,g_path_pitch_rate*0.000004848137291264255f,0.20943954586982727f,0);
         math_approach_target_with_direction_mode(moby+0xF0,0,&st->rollRate,g_path_roll_rate*0.000004848137291264255f,g_path_roll_rate*0.000004848137291264255f,0.20943954586982727f,0);
         if(g_hero.ground_moby==moby && !g_hero.air_frames) {
-            hud_show_event_notice(moby,M->route);
+            hud_show_event_notice(moby,M->command);
             if((g_pad_held_flags&16) && g_route_state_value==8) {
                 st->timer=0; M->state=5; st->moving=1;
             }
         }
         for(i=0;i<5;i++) {
             if(st->trigger[i]==-1 && st->forcedRoute!=i) continue;
-            if(i==M->route) continue;
+            if(i==M->command) continue;
             if(!IsPointInCuboid(g_hero.motion.pos,st->trigger[i]) && st->forcedRoute!=i) continue;
             I(moby,0x98)=I(*(char **)(moby+0x24),0x10);
             if(st->approach[i]!=-1) {
@@ -179,7 +173,7 @@ void UpdateRouteMoby(char *moby)
                 }
                 MobySpringTurn(moby, fast_arc_tan(F(g_path_list[st->depart[i]],0x20)-F(moby,0x10),F(g_path_list[st->depart[i]],0x24)-F(moby,0x14)), &st->yawRate, 0.00116355298087f, 0.00116355298087f, 0.104719772935f);
             }
-            M->route=i; M->state=2; M->flags32=0x80;
+            M->command=i; M->state=2; M->draw_dist=0x80;
             st->timer=g_path_wait_seconds*(1.0f/60); st->moving=1; st->forcedRoute=-1;
             break;
         }
@@ -191,20 +185,20 @@ void UpdateRouteMoby(char *moby)
             g_hero.jump_lock_timer=4; g_hero.carried_timer=8;
             path_update_attached_point_table(moby);
         }
-        if(moby_move_along_path(moby,st->depart[M->route],&st->pointIndex)) {
+        if(moby_move_along_path(moby,st->depart[M->command],&st->pointIndex)) {
             M->state=6; st->returnTimer=120;
         }
         break;
     case 6:
         math_approach_target_with_direction_mode(moby+0xF4,0,&st->pitchRate,g_path_pitch_rate*0.000004848137291264255f,g_path_pitch_rate*0.000004848137291264255f,0.20943954586982727f,0);
         math_approach_target_with_direction_mode(moby+0xF0,0,&st->rollRate,g_path_roll_rate*0.000004848137291264255f,g_path_roll_rate*0.000004848137291264255f,0.20943954586982727f,0);
-        if(st->back[M->route]!=-1 && fast_vec_dist(moby+0x10,g_hero.motion.pos)>15) {
+        if(st->back[M->command]!=-1 && fast_vec_dist(moby+0x10,g_hero.motion.pos)>15) {
             M->state=7; st->moving=1;
-        } else if(st->back[M->route]==-1 && vec_distance_xy(moby+0x10,g_hero.motion.pos)>5) M->state=1;
+        } else if(st->back[M->command]==-1 && vec_distance_xy(moby+0x10,g_hero.motion.pos)>5) M->state=1;
         break;
     case 7:
-        if(moby_move_along_path(moby,st->back[M->route],&st->pointIndex)) {
-            M->flags32=0; M->state=1; I(moby,0x98)=0;
+        if(moby_move_along_path(moby,st->back[M->command],&st->pointIndex)) {
+            M->draw_dist=0; M->state=1; I(moby,0x98)=0;
         }
         break;
     }

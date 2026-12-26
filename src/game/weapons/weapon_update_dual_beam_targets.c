@@ -74,8 +74,8 @@ void weapon_update_dual_beam_targets(Moby *actor) {
             active = 1;
             if (beam->target) {
                 if (FastDiffRots(g_hero.motion.rot[2],
-                                  fast_arc_tan(*(float *)(beam->target + 0x10) - g_hero.motion.pos[0],
-                                                *(float *)(beam->target + 0x14) - g_hero.motion.pos[1])) > 2.0943f ||
+                                  fast_arc_tan(((Moby *)beam->target)->position[0] - g_hero.motion.pos[0],
+                                                ((Moby *)beam->target)->position[1] - g_hero.motion.pos[1])) > 2.0943f ||
                     !((u8 *)beam->target)[0x31] || fast_vec_dist(beam->target + 0x10, g_hero.motion.pos) > 20) {
                     beam->target = 0;
                     beam->targetReady = 0;
@@ -158,7 +158,7 @@ void weapon_update_dual_beam_targets(Moby *actor) {
         if (!snd_is_voice_playing_for_owner(actor, beam->sound)) beam->sound = PlayMobySound(4, 4, actor);
     }
     if (!beam->target || (u8)beam->target[0x20] == 0xFE || (u8)beam->target[0x20] == 0xFD ||
-        !(*(u16 *)(beam->target + 0x34) & 0x1000))
+        !(((Moby *)beam->target)->flags & 0x1000))
         beam->targetReady = 1;
     if (!beam->secondary || (u8)beam->secondary[0x20] == 0xFE || (u8)beam->secondary[0x20] == 0xFD ||
         !(*(u16 *)(beam->secondary + 0x34) & 0x1000))

@@ -138,10 +138,10 @@ acquired:
         }
         target = (void *)pvars->target;
         if (target) {
-            u8 kind = *(u8 *)((u8 *)target + 0x20);
+            u8 kind = ((Moby *)target)->state;
             if (kind == 0xFE)
                 goto drift;
-            if (kind == 0xFD || !*(int *)((u8 *)target + 0x98)) goto drift;
+            if (kind == 0xFD || !(int)((Moby *)target)->collision) goto drift;
         }
         vec_steer_toward_target(moby->position, pvars, target, &pvars->turn_speed, 1, 0.02f, 0.3f, 0.0f);
     drift:

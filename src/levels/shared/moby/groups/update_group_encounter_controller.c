@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "pvars/damosel_group_trigger.h"
 #include "structs/hero.h"
@@ -20,7 +21,7 @@ extern u8 g_hero_l19_reset_position[] SDATA(D_L19_001B0A70);
 extern u8 g_hero_l19_reset_direction[] SDATA(D_L19_001B0A80);
 extern s32 g_frame_l19_counter[] __attribute__((sda));
 extern s32 g_glow_state_flags[] __attribute__((sda));
-extern s32 g_hero_l19_mode[] __attribute__((sda));
+extern s32 g_game_l19_mode[] __attribute__((sda));
 extern s32 g_warp_triggered_flags[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
@@ -141,7 +142,7 @@ void UpdateGroupEncounterController(Moby *object)
         } else if (g_warp_sequence_state == 2) {
             if (game_is_either_mode_two()) {
                 g_glow_state_flags[1] = 1;
-                if (g_hero_l19_mode[0] == 2) {
+                if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
                     object->in_view = 0;
                     (object->flags) |= 1;
                 }

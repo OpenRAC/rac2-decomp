@@ -5,10 +5,8 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-
 extern MobList ref_L13_00306F38_00;
 extern int g_current_map_index __attribute__((sda));
-typedef struct { unsigned char pad[0x7C]; short f7C; } ObjectView;
 
 /* Sets up the level's objects each load: shows some, runs setup on others, and prepares two special ones (PAL: 50 Hz timings, and the TV screens are also skipped in map 0x33). */
 void boldan_init_level_objects_pal(void) {
@@ -37,12 +35,12 @@ void boldan_init_level_objects_pal(void) {
     if (g_current_map_index == 0xD) {
         switch (ref_L13_00306F38_00.mode) {
         case 0:
-            (*(ObjectView **)((char *)&ref_L13_00306F38_00 + 0x1A0))->f7C = 7;
-            (*(ObjectView **)((char *)&ref_L13_00306F38_00 + 0x1A4))->f7C = 7;
+            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A0))->parts_left = 7;
+            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A4))->parts_left = 7;
             break;
         case 1:
-            (*(ObjectView **)((char *)&ref_L13_00306F38_00 + 0x19C))->f7C = 7;
-            (*(ObjectView **)((char *)&ref_L13_00306F38_00 + 0x1A0))->f7C = 7;
+            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x19C))->parts_left = 7;
+            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A0))->parts_left = 7;
             break;
         }
     }

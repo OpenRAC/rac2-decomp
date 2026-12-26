@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -39,12 +40,11 @@ extern u8 *g_flare_last_moby __attribute__((sda));
 extern u8 g_moby_group_flags[], g_hero[];
 extern int g_current_map_index;
 extern void DrawLayeredDoorQuads(void *object);
-typedef struct { float upper, lower, phase, rate; } DoorState;
 
 /* Updates a door: sets up the drawing data at the start, opens it when triggered, moves it up and down, and registers it for drawing (PAL: 50 Hz timings). */
 void door_update_pal(Moby *object)
 {
-    DoorState *data = object->pvars;
+    Vec4f *data = object->pvars;
     float rate;
     float half;
     float phase;
@@ -64,8 +64,8 @@ void door_update_pal(Moby *object)
             FastMemSet(g_moby_pointer_table, 0, 128);
             g_flare_quad_count = 0;
         }
-        data->rate *= 0.0003490659f;
-        data->phase = 0;
+        data->w *= 0.0003490659f;
+        data->z = 0;
         texture = GetEffectTextureDescriptor(g_flare_l08_texture_id);
         alpha = (unsigned long)((long)((unsigned long)(
                     (long)((unsigned long)g_flare_tex_bits_a |
@@ -107,7 +107,7 @@ void door_update_pal(Moby *object)
         ((Moby *)object)->in_view = 0;
         ((Moby *)object)->flags |= 1;
         if (g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) {
-            data->phase = 3.1415927410125732f;
+            data->z = 3.1415927410125732f;
             object->behavior = 3;
         } else {
             object->behavior = 1;
@@ -121,25 +121,25 @@ void door_update_pal(Moby *object)
         }
         break;
     case 2:
-        phase = data->phase;
+        phase = data->z;
         if (phase >= 3.1415927410125732f || phase < -3.0f) {
-            data->phase = 3.1415927410125732f;
+            data->z = 3.1415927410125732f;
             object->behavior = 3;
         }
         break;
     }
-    rate = data->rate;
-    if (object->behavior != 2 || data->phase >= 3.1415927410125732f || data->phase < -3.0f)
-        data->rate = 0;
-    half = (data->upper - data->lower) * 0.5f;
-    phase = FastCos(fast_subtract_rotations(data->phase, 3.1415927410125732f));
-    object->position[2] = data->lower + (phase * half + half);
+    rate = data->w;
+    if (object->behavior != 2 || data->z >= 3.1415927410125732f || data->z < -3.0f)
+        data->w = 0;
+    half = (data->x - data->y) * 0.5f;
+    phase = FastCos(fast_subtract_rotations(data->z, 3.1415927410125732f));
+    object->position[2] = data->y + (phase * half + half);
     if (g_hero[0x22b4] == 4 ||
         (*(int *)(g_hero + 0x229c) != 20 && *(int *)(g_hero + 0x229c) != 25 &&
          *(int *)(g_hero + 0x2294) != 0x39 && *(int *)(g_hero + 0x2294) != 0x78 &&
          *(int *)(g_hero + 0x2294) != 0x79))
-        data->phase = FastAddRotations(data->phase, data->rate);
-    data->rate = rate;
+        data->z = FastAddRotations(data->z, data->w);
+    data->w = rate;
     if (g_frame_l08_counter != g_flare_last_frame) {
         phase = FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * g_flare_wave_speed));
         g_flare_z_offset = g_flare_wave_amplitude * phase;

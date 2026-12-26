@@ -1,12 +1,14 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
 
+extern CheckpointState g_level_l12_checkpoint;
+
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 *g_moby_list_start MACRO_ADDR;
 extern u8 *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
 extern int g_break_controller_duration __attribute__((sda));
@@ -31,7 +33,7 @@ void three_child_break_controller_update(Moby *self)
         self->state = 1;
         *(float *)(state + 0x10) = self->position[2];
         id = (u16)self->uid;
-        if (g_object_flags.flags[(s16)id])
+        if (g_level_l12_checkpoint.mobys.gone[(s16)id])
             goto Destroy0;
         {
             int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];

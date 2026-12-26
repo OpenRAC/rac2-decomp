@@ -24,16 +24,6 @@ typedef struct L02Kind330 {
     float f32C;
     int f330;
 } L02Kind330;
-typedef struct L02Kind330Entity {
-    char pad0[0x20];
-    unsigned char state;
-    char pad1[0x10];
-    unsigned char f31;
-    char pad2[0x36];
-    L02Kind330 *obj;
-    char pad3[0x3E];
-    short type;
-} L02Kind330Entity;
 
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
    counter g_frame_l02_counter differs from the object's word at +0x330, walks the object's group
@@ -43,7 +33,7 @@ void chickenbot_update_group_pulse_color_pal(Moby *moby) {
     L02PairWord colors = g_chickenbot_color_pair;
     float value;
     unsigned short *member;
-    L02Kind330Entity *entity;
+    Moby *entity;
     L02Kind330 *entity_data;
 
     value = FastAddRotations(pulse->angle, 0.25132746f);
@@ -56,11 +46,11 @@ void chickenbot_update_group_pulse_color_pal(Moby *moby) {
              moby->group != 0xFF && moby->group <= g_group_max_index && member != 0 &&
              ((member != 0 && (short)member[-1] >= 0) || member == (unsigned short *)g_entity_group_lists[moby->group]);
              member++) {
-            entity = (L02Kind330Entity *)(g_moby_l02_pool + ((*member & 0x7FFF) << 8));
+            entity = (Moby *)(g_moby_l02_pool + ((*member & 0x7FFF) << 8));
             if (entity == 0)
                 break;
-            if (entity->f31 != 0 && entity->type == MOBY_CLASS_MEGACORP_CHICKENBOT && entity->state != 0xFE && entity->state != 0xFD) {
-                entity_data = entity->obj;
+            if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_MEGACORP_CHICKENBOT && entity->state != 0xFE && entity->state != 0xFD) {
+                entity_data = entity->pvars;
                 moby_transform_joint_point((char *)entity, 0, (char *)entity_data + 0x220);
                 entity_data->f330 = g_frame_l02_counter;
             }

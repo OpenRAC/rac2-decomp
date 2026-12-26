@@ -19,11 +19,6 @@ typedef struct L02TurnSub {
     int f14;
     void *f18;
 } L02TurnSub;
-typedef struct L02TurnObj {
-    char pad0[0x10];
-    char pad1[0x58];
-    L02TurnSub *f68;
-} L02TurnObj;
 typedef struct L02SpinSub {
     char pad0[4];
     float f04;
@@ -31,19 +26,14 @@ typedef struct L02SpinSub {
     float f0C;
     void *f10;
 } L02SpinSub;
-typedef struct L02SpinObj {
-    char pad0[0x10];
-    char pad1[0x58];
-    L02SpinSub *f68;
-} L02SpinObj;
 
 /* Measured pointer-list starts are accessed without guessing their capacities. */
 void puzzle_reset_linked_part_group_pal(Moby *moby)
 {
     ChallengeControllerVars *parent = moby->pvars;
     Moby **list;
-    L02TurnObj **turn;
-    L02SpinObj **spin;
+    Moby **turn;
+    Moby **spin;
     int i;
     int j;
 
@@ -65,10 +55,10 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
     }
     j = 0;
     if ((parent->turning_count) > 0) {
-        turn = (L02TurnObj **)((char *)parent + 0x20);
+        turn = (Moby **)((char *)parent + 0x20);
         do {
-            L02TurnObj *obj = turn[j];
-            L02TurnSub *sub = obj->f68;
+            Moby *obj = turn[j];
+            L02TurnSub *sub = obj->pvars;
             float angle;
 
             sub->f14 = 0;
@@ -81,10 +71,10 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
     }
     j = 0;
     if ((parent->spinning_count) > 0) {
-        spin = (L02SpinObj **)((char *)parent + 0x70);
+        spin = (Moby **)((char *)parent + 0x70);
         do {
-            L02SpinObj *obj = spin[j];
-            L02SpinSub *sub = obj->f68;
+            Moby *obj = spin[j];
+            L02SpinSub *sub = obj->pvars;
 
             sub->f08 = 0;
             sub->f04 = 0.040000003f;

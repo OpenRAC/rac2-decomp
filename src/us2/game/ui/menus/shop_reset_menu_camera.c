@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/render.h"
@@ -35,7 +36,7 @@ void shop_reset_menu_camera_us2(void)
     g_vendor_menu_state.bolts_hud = -1;
     g_vendor_menu_state.ammo_hud = -1;
     hud_tick_countdown();
-    g_current_game_mode = 0;
+    g_current_game_mode = GAME_MODE_PLAY;
     stub_empty_8(0, 1);
     g_hero.hide_hero = 0;
     stub_empty_4();

@@ -43,16 +43,6 @@ extern void start_equipped_item_animation_pal(void);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void AimAndSpawnBeamWithMuzzleFlashes_pal(char *);
 extern int gfx_add_point_light(float, void *, unsigned int, float);
-typedef struct {
-    short scoped;
-    short firingDelay;
-    float cooldown, initialFov, zoomFov;
-    int light, flashTimer, resource, sound;
-    char *resourceBase;
-    int unused;
-    short targeting, targetFrames;
-    u8 *target;
-} ScopedWeaponState;
 
 /* Update targeting, zoom, fire/recharge states and the muzzle light.
  * Debug labels reproduce retail division padding; keep the tuning lookup and

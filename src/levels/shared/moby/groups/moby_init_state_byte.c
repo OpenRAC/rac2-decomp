@@ -5,7 +5,6 @@
 #include "game/render.h"
 #include "game/moby.h"
 
-
 extern u16 g_moby_init_state_value __attribute__((sda));
 
 /* Sets the object's byte at +0x95 to 9 and copies a level-wide halfword into its private data. */
@@ -13,7 +12,6 @@ void moby_init_state_byte(Moby *moby) {
     moby->behavior = 9;
     ((RobotGuardVars *)moby->pvars)->wait_timer = g_moby_init_state_value;
 }
-
 
 extern void group_draw_entity_glows(Moby *);
 
@@ -45,18 +43,6 @@ typedef struct L12Kind348 {
     int f350;
 } L12Kind348;
 
-typedef struct L12Kind348Entity {
-    char pad0[0x20];
-    u8 state;
-    char pad1[0x10];
-    u8 f31;
-    char pad2[0x36];
-    L12Kind348 *obj;
-    char pad3[0x3E];
-    short type;
-} L12Kind348Entity;
-
-
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
    counter g_frame_l12_counter differs from the object's word at +0x350, walks the object's group
    and refreshes every live entity of kind 0x11EB, then registers group_draw_entity_glows. */
@@ -65,7 +51,7 @@ void pulsing_group_update(Moby *moby) {
     L12PairWord colorPair = g_pulsing_group_color_pair;
     float wave;
     unsigned short *groupEntry;
-    L12Kind348Entity *entity;
+    Moby *entity;
     L12Kind348 *entityVars;
 
     wave = FastAddRotations(vars->f348, 0.2094395458f);
@@ -78,11 +64,11 @@ void pulsing_group_update(Moby *moby) {
              moby->group != MOBY_NO_GROUP && moby->group <= g_moby_l12_group_count && groupEntry != 0 &&
              ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_l12_group_lists[moby->group]);
              groupEntry++) {
-            entity = (L12Kind348Entity *)(g_moby_list_start[0] + ((*groupEntry & 0x7FFF) << 8));
+            entity = (Moby *)(g_moby_list_start[0] + ((*groupEntry & 0x7FFF) << 8));
             if (entity == 0)
                 break;
-            if (entity->f31 != 0 && entity->type == 0x11EB && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
-                entityVars = entity->obj;
+            if (entity->in_view != 0 && entity->oclass == 0x11EB && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
+                entityVars = entity->pvars;
                 moby_transform_joint_point((char *)entity, 0, (char *)entityVars + 0x240);
                 entityVars->f350 = g_frame_l12_counter[0];
             }
@@ -90,7 +76,6 @@ void pulsing_group_update(Moby *moby) {
         gfx_add_draw_callback_first((void *)group_draw_entity_glows, moby);
     }
 }
-
 
 /* Here the group count is read bare, so it takes a second name sized over 8 bytes (its .extern
    re-sizes the symbol after pulsing_group_update's $gp reads). The vector's address is $gp-relative.

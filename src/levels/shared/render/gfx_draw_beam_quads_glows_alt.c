@@ -3,24 +3,13 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/particles.h"
-
+#include "structs/world_quad.h"
 
 #include "common.h"
 #include "structs/vector.h"
 
 /* Draw six beam quads and two endpoint glows from the object's beam state.
  * The object pointer occupies the sixth integer argument slot. */
-
-
-typedef struct {
-    VecQuad corner[4];
-    s32 rgba[4];
-    float uv[4][2];
-    s64 d70;
-    s64 d78;
-    s64 d80;
-    s64 d88;
-} L23Quad;
 
 /* the beam's own variables (the object's +0x68 block) */
 typedef struct {
@@ -72,12 +61,11 @@ extern float g_beam_quads_white_layer_start_offset __attribute__((sda));
 extern float g_beam_quads_start_offset __attribute__((nosda));
 extern float g_beam_quads_camera_position[];
 
-
 /* Same body as gfx_l23_draw_glowing_beam, with this function's own callees. */
-extern void ref_L16_00414038_00(L23Quad *);
+extern void ref_L16_00414038_00(WorldQuad *);
 /* Draws a glowing beam as several scrolling, spinning quads plus two glows at the start. */
 void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3, s32 unused_arg4, Moby *object) {
-    L23Quad quad;
+    WorldQuad quad;
     float vrel[4] __attribute__((aligned(16)));
     float vaxis[4] __attribute__((aligned(16)));
     float vtip[4] __attribute__((aligned(16)));
@@ -99,16 +87,16 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     vars = object->pvars;
     ref_L16_00414038_00(&quad);
     gfx_init_quad_packet_state(&quad, g_beam_quads_main_texture, 1, 0x80);
-    quad.rgba[1] = g_beam_quads_main_start_alpha << 24;
-    quad.rgba[1] |= g_beam_quads_main_start_blue << 16;
-    quad.rgba[1] |= g_beam_quads_main_start_green << 8;
-    quad.rgba[1] |= g_beam_quads_main_start_red;
-    quad.rgba[3] = g_beam_quads_main_end_alpha << 24;
-    quad.rgba[3] |= g_beam_quads_main_end_blue << 16;
-    quad.rgba[3] |= g_beam_quads_main_end_green << 8;
-    quad.rgba[3] |= g_beam_quads_main_end_red;
-    quad.rgba[0] = quad.rgba[1];
-    quad.rgba[2] = quad.rgba[3];
+    quad.colors[1] = g_beam_quads_main_start_alpha << 24;
+    quad.colors[1] |= g_beam_quads_main_start_blue << 16;
+    quad.colors[1] |= g_beam_quads_main_start_green << 8;
+    quad.colors[1] |= g_beam_quads_main_start_red;
+    quad.colors[3] = g_beam_quads_main_end_alpha << 24;
+    quad.colors[3] |= g_beam_quads_main_end_blue << 16;
+    quad.colors[3] |= g_beam_quads_main_end_green << 8;
+    quad.colors[3] |= g_beam_quads_main_end_red;
+    quad.colors[0] = quad.colors[1];
+    quad.colors[2] = quad.colors[3];
     quad.uv[0][0] = 0.0f;
     quad.uv[0][1] = 0.0f;
     quad.uv[1][0] = 0.0f;
@@ -139,20 +127,20 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     vec_scale_to_length(side, side, g_beam_quads_main_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_start_offset);
     FastVecAdd(base, object->position, base);
-    FastVecAdd((float *)quad.corner, base, side);
-    FastVecSub((float *)&quad.corner[1], base, side);
-    FastVecAdd((float *)&quad.corner[2], tip, side);
-    FastVecSub((float *)&quad.corner[3], tip, side);
+    FastVecAdd((float *)quad.corners, base, side);
+    FastVecSub(quad.corners[1], base, side);
+    FastVecAdd(quad.corners[2], tip, side);
+    FastVecSub(quad.corners[3], tip, side);
     draw_world_quad(&quad, 0, 0);
 
-    quad.rgba[0] = quad.rgba[2];
-    quad.rgba[1] = quad.rgba[3];
-    quad.rgba[3] = 0x801010;
-    quad.rgba[2] = 0x801010;
-    qcopy(quad.corner, &quad.corner[2]);
-    qcopy(&quad.corner[1], &quad.corner[3]);
-    FastVecAdd((float *)&quad.corner[2], (float *)&quad.corner[2], axis);
-    FastVecAdd((float *)&quad.corner[3], (float *)&quad.corner[3], axis);
+    quad.colors[0] = quad.colors[2];
+    quad.colors[1] = quad.colors[3];
+    quad.colors[3] = 0x801010;
+    quad.colors[2] = 0x801010;
+    qcopy(quad.corners, quad.corners[2]);
+    qcopy(quad.corners[1], quad.corners[3]);
+    FastVecAdd(quad.corners[2], quad.corners[2], axis);
+    FastVecAdd(quad.corners[3], quad.corners[3], axis);
     draw_world_quad(&quad, 0, 0);
 
     vec_scale_to_length(axis, vars->dir, -4.0f);
@@ -177,85 +165,85 @@ void gfx_draw_beam_quads_glows_alt(s32 unused_arg0, s32 unused_arg1, s32 unused_
     }
     vars->spin = FastAddRotations(vars->spin, g_beam_quads_spin_degrees * 0.017453294f);
     gfx_init_quad_packet_state(&quad, g_beam_quads_layer_texture, 1, 0x80);
-    quad.d70 = 5;
+    quad.clamp = GS_CLAMP_EDGE;
 
-    quad.rgba[1] = g_beam_quads_layer12_alpha << 24;
-    quad.rgba[1] |= g_beam_quads_layer_start_blue << 16;
-    quad.rgba[1] |= g_beam_quads_layer_start_green << 8;
-    quad.rgba[1] |= g_beam_quads_layer_start_red;
-    quad.rgba[3] = g_beam_quads_layer_end_blue << 16;
-    quad.rgba[3] |= g_beam_quads_layer_end_green << 8;
-    quad.rgba[3] |= g_beam_quads_layer_end_red;
-    quad.rgba[0] = quad.rgba[1];
-    quad.rgba[2] = quad.rgba[3];
+    quad.colors[1] = g_beam_quads_layer12_alpha << 24;
+    quad.colors[1] |= g_beam_quads_layer_start_blue << 16;
+    quad.colors[1] |= g_beam_quads_layer_start_green << 8;
+    quad.colors[1] |= g_beam_quads_layer_start_red;
+    quad.colors[3] = g_beam_quads_layer_end_blue << 16;
+    quad.colors[3] |= g_beam_quads_layer_end_green << 8;
+    quad.colors[3] |= g_beam_quads_layer_end_red;
+    quad.colors[0] = quad.colors[1];
+    quad.colors[2] = quad.colors[3];
     vec_scale_to_length(side, side, g_beam_quads_layer1_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_start_offset);
     FastVecAdd(base, object->position, base);
-    FastVecAdd((float *)quad.corner, base, side);
-    FastVecSub((float *)&quad.corner[1], base, side);
+    FastVecAdd((float *)quad.corners, base, side);
+    FastVecSub(quad.corners[1], base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
-    FastVecAdd((float *)&quad.corner[2], tip, side);
-    FastVecSub((float *)&quad.corner[3], tip, side);
+    FastVecAdd(quad.corners[2], tip, side);
+    FastVecSub(quad.corners[3], tip, side);
     draw_world_quad(&quad, 0, 0);
 
-    quad.rgba[1] = g_beam_quads_layer12_alpha << 24;
-    quad.rgba[1] |= g_beam_quads_layer_start_blue << 16;
-    quad.rgba[1] |= g_beam_quads_layer_start_green << 8;
-    quad.rgba[1] |= g_beam_quads_layer_start_red;
-    quad.rgba[3] = g_beam_quads_layer_end_blue << 16;
-    quad.rgba[3] |= g_beam_quads_layer_end_green << 8;
-    quad.rgba[3] |= g_beam_quads_layer_end_red;
-    quad.rgba[0] = quad.rgba[1];
-    quad.rgba[2] = quad.rgba[3];
+    quad.colors[1] = g_beam_quads_layer12_alpha << 24;
+    quad.colors[1] |= g_beam_quads_layer_start_blue << 16;
+    quad.colors[1] |= g_beam_quads_layer_start_green << 8;
+    quad.colors[1] |= g_beam_quads_layer_start_red;
+    quad.colors[3] = g_beam_quads_layer_end_blue << 16;
+    quad.colors[3] |= g_beam_quads_layer_end_green << 8;
+    quad.colors[3] |= g_beam_quads_layer_end_red;
+    quad.colors[0] = quad.colors[1];
+    quad.colors[2] = quad.colors[3];
     vec_scale_to_length(side, side, g_beam_quads_layer2_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_layer23_start_offset);
     FastVecAdd(base, object->position, base);
-    FastVecAdd((float *)quad.corner, base, side);
-    FastVecSub((float *)&quad.corner[1], base, side);
+    FastVecAdd((float *)quad.corners, base, side);
+    FastVecSub(quad.corners[1], base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
-    FastVecAdd((float *)&quad.corner[2], tip, side);
-    FastVecSub((float *)&quad.corner[3], tip, side);
+    FastVecAdd(quad.corners[2], tip, side);
+    FastVecSub(quad.corners[3], tip, side);
     draw_world_quad(&quad, 0, 0);
 
-    quad.rgba[1] = g_beam_quads_layer3_alpha << 24;
-    quad.rgba[1] |= g_beam_quads_layer_start_blue << 16;
-    quad.rgba[1] |= g_beam_quads_layer_start_green << 8;
-    quad.rgba[1] |= g_beam_quads_layer_start_red;
-    quad.rgba[3] = g_beam_quads_layer_end_blue << 16;
-    quad.rgba[3] |= g_beam_quads_layer_end_green << 8;
-    quad.rgba[3] |= g_beam_quads_layer_end_red;
-    quad.rgba[0] = quad.rgba[1];
-    quad.rgba[2] = quad.rgba[3];
+    quad.colors[1] = g_beam_quads_layer3_alpha << 24;
+    quad.colors[1] |= g_beam_quads_layer_start_blue << 16;
+    quad.colors[1] |= g_beam_quads_layer_start_green << 8;
+    quad.colors[1] |= g_beam_quads_layer_start_red;
+    quad.colors[3] = g_beam_quads_layer_end_blue << 16;
+    quad.colors[3] |= g_beam_quads_layer_end_green << 8;
+    quad.colors[3] |= g_beam_quads_layer_end_red;
+    quad.colors[0] = quad.colors[1];
+    quad.colors[2] = quad.colors[3];
     vec_scale_to_length(side, side, g_beam_quads_layer3_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_layer23_start_offset);
     FastVecAdd(base, object->position, base);
-    FastVecAdd((float *)quad.corner, base, side);
-    FastVecSub((float *)&quad.corner[1], base, side);
+    FastVecAdd((float *)quad.corners, base, side);
+    FastVecSub(quad.corners[1], base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
-    FastVecAdd((float *)&quad.corner[2], tip, side);
-    FastVecSub((float *)&quad.corner[3], tip, side);
+    FastVecAdd(quad.corners[2], tip, side);
+    FastVecSub(quad.corners[3], tip, side);
     draw_world_quad(&quad, 0, 0);
 
-    quad.rgba[1] = g_beam_quads_white_layer_alpha << 24;
-    quad.rgba[1] |= 0xFFFFFF;
-    quad.rgba[3] = g_beam_quads_layer_end_blue << 16;
-    quad.rgba[3] |= g_beam_quads_layer_end_green << 8;
-    quad.rgba[3] |= g_beam_quads_layer_end_red;
-    quad.rgba[0] = quad.rgba[1];
-    quad.rgba[2] = quad.rgba[3];
+    quad.colors[1] = g_beam_quads_white_layer_alpha << 24;
+    quad.colors[1] |= 0xFFFFFF;
+    quad.colors[3] = g_beam_quads_layer_end_blue << 16;
+    quad.colors[3] |= g_beam_quads_layer_end_green << 8;
+    quad.colors[3] |= g_beam_quads_layer_end_red;
+    quad.colors[0] = quad.colors[1];
+    quad.colors[2] = quad.colors[3];
     vec_scale_to_length(side, side, g_beam_quads_layer1_half_width);
     vec_scale_to_length(base, vars->dir, g_beam_quads_white_layer_start_offset);
     FastVecAdd(base, object->position, base);
-    FastVecAdd((float *)quad.corner, base, side);
-    FastVecSub((float *)&quad.corner[1], base, side);
+    FastVecAdd((float *)quad.corners, base, side);
+    FastVecSub(quad.corners[1], base, side);
     vec_scale_to_length(axis, vars->dir, -0.6f);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
-    FastVecAdd((float *)&quad.corner[2], tip, side);
-    FastVecSub((float *)&quad.corner[3], tip, side);
+    FastVecAdd(quad.corners[2], tip, side);
+    FastVecSub(quad.corners[3], tip, side);
     draw_world_quad(&quad, 0, 0);
 
     gfx_draw_billboard_quad(object->position, g_beam_quads_glow_texture, g_beam_quads_glow_color, 1, g_beam_quads_glow_size, 0.08f, math_random_angle());

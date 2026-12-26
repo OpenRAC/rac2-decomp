@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -82,7 +83,7 @@ void kilonoid_fire_shot_pal(Moby *moby, EffectLauncherState *state)
             ref_L00_003D40D8_03(moby, 2, 0, 4);
         ref_L00_003D40D8_04(delta, moby->position, g_hero.motion.pos);
         angle = ref_L00_003D40D8_05(delta, moby->rot_rows[2]);
-        if (g_game_l00_mode == 2 || moby->seq != moby->next_seq || (unsigned char)moby->seq != 2
+        if (g_game_l00_mode == GAME_MODE_CUTSCENE || moby->seq != moby->next_seq || (unsigned char)moby->seq != 2
             || !(angle > 1.1f))
             return;
         qcopy(target, target_moby->position);

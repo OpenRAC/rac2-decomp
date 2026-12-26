@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/aranos.h"
 #include "pvars/particle_burst_emitter.h"
 #include "pvars/tutorial_prompt_trigger.h"
@@ -17,7 +18,7 @@
 #include "structs/camera.h"
 #include "globals/tutorial_probe_context.h"
 #include "globals/tutorial_prompt_state.h"
-#include "globals/controller_level_state.h"
+#include "structs/checkpoint.h"
 
 /* EE integer and floating-point argument banks retain their independent order. */
 extern void *aranos_spark_spawn(void *, void *, int, float, int, int);
@@ -119,14 +120,14 @@ void tutorial_prompt_trigger_update(Moby *object) {
                 int first,second;
                 g_subtitle_history[0x5a0/2]=1;
                 first=GetLocalizedString(0x112b);second=GetLocalizedString(0xa21);
-                settings_store_four(first,0,second,1);menu_set_size_limits(0x40,0);request_begin_slot(4,1,10,0,0);
+                settings_store_four(first,0,second,1);menu_set_size_limits(0x40,0);game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK,10,0,0);
             } else if(!flag_is_byte_set() && !g_subtitle_history[0x3c/2] && !g_tutorial_flag_first[0]) subtitle_request_voice_line(0x9ae,5);
         }
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_10) && !g_tutorial_flag_second[0] && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.unk_024==-1 && !g_subtitle_history[0x78/2]) subtitle_request_voice_line(0x9b3,10);
         break;
     }
     g_hero.moby->unk_7E|=1;
-    { unsigned char *scan_moby; for(scan_moby=g_moby_l00_list_head;scan_moby;scan_moby=*(unsigned char **)(scan_moby+0x28)) if(*(short *)(scan_moby+0xaa)==0xac1) scan_moby[0x7e]|=1; }
+    { Moby *scan_moby; for(scan_moby=g_moby_l00_list_head;scan_moby;scan_moby=scan_moby->next) if(scan_moby->oclass==0xac1) scan_moby->unk_7E|=1; }
     if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_18) || IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_1C)) g_hero.vent_updraft=1;
     else g_hero.vent_updraft=0;
 }
@@ -245,7 +246,7 @@ void part_spawn_three_bursts(unsigned char *moby)
     }
 }
 
-extern ControllerLevelState g_controller_level_state;
+extern CheckpointState g_level_l00_checkpoint;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_game_l00_mode __attribute__((sda));
@@ -269,7 +270,7 @@ void aranos_controller_update(Moby *object)
         vars->second_part_2 = 0;
         object->update_dist = 255;
         object->state = 1;
-        if (!g_controller_level_state.by_uid[(short)(u16)object->uid]) {
+        if (!g_level_l00_checkpoint.mobys.gone[(short)(u16)object->uid]) {
             int count_byte = g_moby_nibble_table[((short)(u16)object->uid >> 1) + (g_current_map_index << 10)];
             /* One 3-bit count per nibble; the low bit of the number picks the nibble. */
             if (!(((u16)object->uid & 1) ? (count_byte >> 4) & 7 : count_byte & 7)) {
@@ -284,12 +285,12 @@ void aranos_controller_update(Moby *object)
         }
         break;
     case 1:
-        if (g_game_l00_mode != 2 && vars->second_moby != -1) {
+        if (g_game_l00_mode != GAME_MODE_CUTSCENE && vars->second_moby != -1) {
             Moby *other = (Moby *)(g_moby_array_base + (vars->second_moby << 8));
             other->flags = (other->flags & 0xffbe) | 0x1000;
             other->collision = other->pclass->collision;
         }
-        if (g_tutorial_probe_context.state == 1 && g_game_l00_mode == 2) {
+        if (g_tutorial_probe_context.state == 1 && g_game_l00_mode == GAME_MODE_CUTSCENE) {
             if (g_tutorial_probe_context.timer == 0) {
                 Moby *other = (Moby *)(g_moby_array_base + (vars->second_moby << 8));
                 other->collision = 0;
@@ -335,7 +336,7 @@ void aranos_controller_update(Moby *object)
                 STUB_printf(g_str_aranos_debug_message);
             }
         }
-        if (g_game_l00_mode != 2) {
+        if (g_game_l00_mode != GAME_MODE_CUTSCENE) {
             if (vars->first_part) {
                 DeleteMoby((void *)vars->first_part);
                 DeleteMoby((void *)vars->first_part_2);
@@ -349,7 +350,7 @@ void aranos_controller_update(Moby *object)
                 vars->second_part_2 = 0;
             }
         }
-        if (g_tutorial_probe_context.state == 2 && g_game_l00_mode == 2) {
+        if (g_tutorial_probe_context.state == 2 && g_game_l00_mode == GAME_MODE_CUTSCENE) {
             if (g_tutorial_probe_context.timer == 0) {
                 Moby *other = (Moby *)(g_moby_array_base + (vars->first_moby << 8));
                 other->collision = 0;
@@ -385,63 +386,63 @@ void aranos_controller_update(Moby *object)
 
 /* Marks the object as ready on its first frame by setting a flag. */
 void moby_init_on_first_frame_a(void *moby) {
-    unsigned char *moby_bytes = (unsigned char *)moby;
-    if (moby_bytes[0x20] == 0) {
-        moby_bytes[0x20] = 1;
-        *(unsigned short *)(moby_bytes + 0x34) |= 0x800;
+    Moby *moby_bytes = (unsigned char *)moby;
+    if (moby_bytes->state == 0) {
+        moby_bytes->state = 1;
+        moby_bytes->flags |= 0x800;
     }
 }
 
 /* Marks the object as ready on its first frame by setting a flag. */
 void moby_init_on_first_frame_b(void *moby) {
-    unsigned char *moby_bytes = (unsigned char *)moby;
-    if (moby_bytes[0x20] == 0) {
-        moby_bytes[0x20] = 1;
-        *(unsigned short *)(moby_bytes + 0x34) |= 0x800;
+    Moby *moby_bytes = (unsigned char *)moby;
+    if (moby_bytes->state == 0) {
+        moby_bytes->state = 1;
+        moby_bytes->flags |= 0x800;
     }
 }
 
 /* Marks the object as ready on its first frame by setting a flag. */
 void moby_init_on_first_frame_c(void *moby) {
-    unsigned char *moby_bytes = (unsigned char *)moby;
-    if (moby_bytes[0x20] == 0) {
-        moby_bytes[0x20] = 1;
-        *(unsigned short *)(moby_bytes + 0x34) |= 0x800;
+    Moby *moby_bytes = (unsigned char *)moby;
+    if (moby_bytes->state == 0) {
+        moby_bytes->state = 1;
+        moby_bytes->flags |= 0x800;
     }
 }
 
 /* Marks the object as ready on its first frame by setting a flag. */
 void moby_init_on_first_frame_d(void *moby) {
-    unsigned char *moby_bytes = (unsigned char *)moby;
-    if (moby_bytes[0x20] == 0) {
-        moby_bytes[0x20] = 1;
-        *(unsigned short *)(moby_bytes + 0x34) |= 0x800;
+    Moby *moby_bytes = (unsigned char *)moby;
+    if (moby_bytes->state == 0) {
+        moby_bytes->state = 1;
+        moby_bytes->flags |= 0x800;
     }
 }
 
 /* Marks the object as ready on its first frame by setting a flag. */
 void moby_init_on_first_frame_e(void *moby) {
-    unsigned char *moby_bytes = (unsigned char *)moby;
-    if (moby_bytes[0x20] == 0) {
-        moby_bytes[0x20] = 1;
-        *(unsigned short *)(moby_bytes + 0x34) |= 0x800;
+    Moby *moby_bytes = (unsigned char *)moby;
+    if (moby_bytes->state == 0) {
+        moby_bytes->state = 1;
+        moby_bytes->flags |= 0x800;
     }
 }
 
 /* Marks the object as ready on its first frame by setting a flag. */
 void moby_init_on_first_frame_f(void *moby) {
-    unsigned char *moby_bytes = (unsigned char *)moby;
-    if (moby_bytes[0x20] == 0) {
-        moby_bytes[0x20] = 1;
-        *(unsigned short *)(moby_bytes + 0x34) |= 0x800;
+    Moby *moby_bytes = (unsigned char *)moby;
+    if (moby_bytes->state == 0) {
+        moby_bytes->state = 1;
+        moby_bytes->flags |= 0x800;
     }
 }
 
 /* Marks the object as ready on its first frame by setting a flag. */
 void moby_init_on_first_frame_g(void *moby) {
-    unsigned char *moby_bytes = (unsigned char *)moby;
-    if (moby_bytes[0x20] == 0) {
-        moby_bytes[0x20] = 1;
-        *(unsigned short *)(moby_bytes + 0x34) |= 0x800;
+    Moby *moby_bytes = (unsigned char *)moby;
+    if (moby_bytes->state == 0) {
+        moby_bytes->state = 1;
+        moby_bytes->flags |= 0x800;
     }
 }

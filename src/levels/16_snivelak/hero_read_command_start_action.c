@@ -7,9 +7,6 @@
 #include "game/camera.h"
 #include "game/math.h"
 
-
-typedef struct { float x, y, z, w; } Vec __attribute__((aligned(16)));
-
 /* Collision query output; the push-out loop reads position, normal and point. */
 typedef struct {
     unsigned char pad_0[0x8];
@@ -26,7 +23,7 @@ extern unsigned char g_coll_view_buffer[];
 /* Field names follow RAC1's hero collision step (hero_collision.c). */
 typedef struct {
     unsigned char pad_0[0x20];
-    Vec basis;
+    Vec4A basis;
     unsigned char pad_30[0x50];
     VecQuad position;
     unsigned char pad_90[0x156];
@@ -47,7 +44,7 @@ typedef struct {
     unsigned char pad_270[0x17];
     unsigned char wall_hit;
     unsigned char pad_288[0x38];
-    Vec up;
+    Vec4A up;
     unsigned char pad_2d0[0x1fc0];
     char *moby;
     unsigned char pad_2294[0x8];
@@ -66,7 +63,6 @@ extern int g_hero_l16_block_flag __attribute__((sda));
 extern int coll_test_point(float, void *, int, void *);
 extern int coll_capsule(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
-
 
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_special_enter_flag __attribute__((sda));
@@ -127,12 +123,11 @@ void hero_read_command_start_action(void)
     hero_l16_set_move_state(HERO_STATE_DEADLY_GROUND_SINK, 1);
 }
 
-
 /* Moves the player out of walls and floors after a step; returns -1 if it was pushed far, 1 otherwise. */
 int hero_l16_push_out_of_collision(int mode)
 {
-    Vec previous;
-    Vec offset, displacement;
+    Vec4A previous;
+    Vec4A offset, displacement;
     float extent;
     int facingUp, iteration, hit;
 

@@ -2,13 +2,7 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "game/moby.h"
-
-
-/* The parts of a camera and of its definition that this file uses. */
-typedef struct {
-    u8 unk_00[0x84];
-    /* 0x84 */ s16 definition;
-} CameraRecord;
+#include "structs/camera.h"
 
 typedef struct {
     u8 unk_00[0x1D];
@@ -30,9 +24,9 @@ extern char g_camera_eye_state[];
 void cam_switch_to_camera_27(VecQuad *first, VecQuad *second, void *user_data)
 {
     VecQuad vectors[4]; /* the caller's two, then the camera's eye and the vector after it */
-    CameraRecord *camera = cam_find_record(27);
+    Camera *camera = cam_find_record(27);
     CameraDefinition *definitions = (CameraDefinition *)g_camera_definition_table;
-    short index = camera->definition;
+    short index = camera->def_index;
     CameraData *data = definitions[index].data;
     char *eye;
     int one = 1;

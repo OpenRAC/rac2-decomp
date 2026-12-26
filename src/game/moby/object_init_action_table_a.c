@@ -63,7 +63,7 @@ extern float g_ring_effect_draw_limit __attribute__((sda));
 void part_draw_ring_effect_and_trail(Moby *owner)
 {
     PartDrawVars *data;
-    gfx_append_vu1_preset_c();
+    vu1_gs_regs_alt();
     data = owner->pvars;
     if (data->unk_64 < g_ring_effect_draw_limit)
         gfx_draw_shockwave_ring(owner);
@@ -87,7 +87,7 @@ void moby_push_nearby_away(Moby *object)
             if (kind == 0xfe) return;
             if (kind == 0xfd) return;
             if (cursor && cursor->pclass &&
-                *(short *)(*(char **)((char *)cursor + 0x24) + 0x46) == 0x13) {
+                ((Moby *)cursor)->pclass->type == 0x13) {
                 if (fast_vec_dist(cursor->position, object->position) < g_pickup_attract_radius)
                     pickup_start_fly_if_idle(cursor, object);
             }

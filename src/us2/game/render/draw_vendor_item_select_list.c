@@ -25,7 +25,7 @@ void DrawVendorItemSelectList_us2(void)
     int i, index, y, icon, kind, special, alpha0, alpha1;
     unsigned int color, colors[4];
     double distance;
-    gfx_set_scissor_clamped(58,456,(int)(g_pal_aspect_scale[0]*320.0f+0.5f),screen_y(388));
+    VU1_setScissor(58,456,(int)(g_pal_aspect_scale[0]*320.0f+0.5f),screen_y(388));
     if (g_vendor_menu_state.row_scroll < 0) g_vendor_menu_state.row_scroll += 4;
     else if (g_vendor_menu_state.row_scroll > 0) g_vendor_menu_state.row_scroll -= 4;
     i = -5;

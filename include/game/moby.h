@@ -212,7 +212,7 @@ extern void moby_update_ground_check(struct Moby *moby);
 extern void moby_update_movement_state(struct Moby *moby);
 extern void moby_update_sway(struct Moby *self, void *sway, void *target);
 extern void moby_update_visible_objects(void);
-extern void moby_update_watched_objects(void);
+extern void func_0029FB20(void);
 extern void moby_wander_around_home_point(void *object_ptr, void *state_ptr, float speed, float slope_limit);
 extern void moby_wobble(struct Moby *moby_words, void *tilt_phase, struct Moby *turn_phase, float amplitude,
     float tilt_step, float turn_step);

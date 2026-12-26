@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -155,7 +156,7 @@ void sky_update_effects(void)
         }
     }
     gfx_draw_sky_effects();
-    VU1_addGSregister(0x42, (0x8000ULL << 24) | 0x44);
+    VU1_addGSregister(GS_REG_ALPHA, (0x8000ULL << 24) | 0x44);
     cam_update_view_rotation(2);
     gfx_process_view_entry(2);
     cam_update_view_rotation(3);

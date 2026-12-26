@@ -7,12 +7,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-
-typedef struct {
-    u8 pad00[0x10];
-    s32 f10;
-} Class;
-
 typedef struct {
     u8 pad00[0x54];
     s16 delay;
@@ -34,7 +28,6 @@ typedef struct {
     u8 pad0F[0x17 - 0xF];
     u8 f17;
 } Link;
-
 
 extern s32 g_hero_action_blocked_flag[] __attribute__((sda));
 extern s32 g_hero_locked_flag[] __attribute__((sda));
@@ -78,7 +71,7 @@ Moby *dark_sheep_spawn_from_object_us2(Moby *source) {
         vars->f5C = 0;
         vars->f78 = 0;
         dark_sheep->state = 4;
-        dark_sheep->collision = ((Class *)dark_sheep->pclass)->f10;
+        dark_sheep->collision = ((MobyClass *)dark_sheep->pclass)->collision;
         weapon = (WeaponRow *)&g_weapon_l00_table[g_sheepinator_weapon_index[0]].is_weapon;
         rate = 1.0f;
         if (weapon->level != 0) {

@@ -548,8 +548,8 @@ case HERO_STATE_SWIM: case HERO_STATE_SWIM_IDLE: case HERO_STATE_HYDRO_PACK_DASH
         else g_hero.puff_timer=math_random_int_range(40,90);
     }
     if (g_hero.state.current==HERO_STATE_HYDRO_PACK_DASH) {
-        u8 *attachment;
-        if (FastDecTimer(&g_hero.pack_particle_timer) && (attachment=g_hero.items[3].moby) && ((Moby *)attachment)->oclass == 0x261) {
+        Moby *attachment;
+        if (FastDecTimer(&g_hero.pack_particle_timer) && (attachment=g_hero.items[3].moby) && attachment->oclass == 0x261) {
             int i;
             for(i=0;i<4;++i) {
 

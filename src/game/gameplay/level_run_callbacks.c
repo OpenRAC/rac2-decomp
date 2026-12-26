@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "globals/map_overlay_state.h"
 #include "globals/ref_l000030cfe001.h"
@@ -58,8 +59,8 @@ void level_run_callbacks(void)
         if (result != 0)
             return;
     }
-    if (g_current_game_mode[0] != 0 && g_current_game_mode[0] != 5) {
-        if (g_current_game_mode[0] == 4) {
+    if (g_current_game_mode[0] != GAME_MODE_PLAY && g_current_game_mode[0] != GAME_MODE_VENDOR) {
+        if (g_current_game_mode[0] == GAME_MODE_MESSAGE) {
             if (menu_get_saved_state() != 7)
                 return;
         }
@@ -136,8 +137,8 @@ void level_run_callbacks_and_draw(void)
         if (result != 0)
             return;
     }
-    if (g_current_game_mode[0] != 0 && g_current_game_mode[0] != 5) {
-        if (g_current_game_mode[0] == 4) {
+    if (g_current_game_mode[0] != GAME_MODE_PLAY && g_current_game_mode[0] != GAME_MODE_VENDOR) {
+        if (g_current_game_mode[0] == GAME_MODE_MESSAGE) {
             if (menu_get_saved_state() != 7)
                 return;
         }

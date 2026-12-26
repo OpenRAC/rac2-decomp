@@ -322,7 +322,7 @@ ASM_FUNC("asm/game", part_dispatch_update);
 ASM_FUNC("asm/game", part_update_all);
 
 /* Draws all the live particles. */
-ASM_FUNC("asm/game", part_draw_all);
+ASM_FUNC("asm/game", func_002B9420);
 
 /* Original assembly: qmfc2 VU0 op and trapping add/addi; the compiler cannot emit them. */
 /* Processes a batch of particles with the vector unit. */

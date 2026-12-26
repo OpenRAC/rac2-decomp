@@ -2,7 +2,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
-#include "globals/dobbo_limits.h"
+#include "structs/level_floors.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -34,11 +34,7 @@ typedef struct {
     float duration_f;
     int hit_timer;
 } DobboLinkState;
-typedef struct {
-    char pad00[0x24];
-    float scale;
-} DobboMobyClass;
-extern DobboLimits g_dobbo_limits;
+extern LevelFloors g_level_l09_floors;
 
 /* Steps a beam link (class 0xD09) once per frame: spins it, runs its state (ramp up, hold, fade
    out and destroy once its owner is gone, too far or past the level limits), damages what the
@@ -51,15 +47,15 @@ void UpdateBeamLink_pal(Moby *moby)
     float distance;
     int hit;
 
-    if (g_dobbo_limits.mode) {
-        if (moby->position[2] < g_dobbo_limits.low && g_dobbo_limits.side == 1)
+    if (g_level_l09_floors.cuts) {
+        if (moby->position[2] < g_level_l09_floors.height && g_level_l09_floors.floor == 1)
             goto destroy;
-        if (g_dobbo_limits.low < moby->position[2] && !g_dobbo_limits.side)
+        if (g_level_l09_floors.height < moby->position[2] && !g_level_l09_floors.floor)
             goto destroy;
-        if (g_dobbo_limits.mode == 2) {
-            if (g_dobbo_limits.high < moby->position[2] && g_dobbo_limits.side == 1)
+        if (g_level_l09_floors.cuts == 2) {
+            if (g_level_l09_floors.second_height < moby->position[2] && g_level_l09_floors.floor == 1)
                 goto destroy;
-            if (moby->position[2] < g_dobbo_limits.high && g_dobbo_limits.side == 2)
+            if (moby->position[2] < g_level_l09_floors.second_height && g_level_l09_floors.floor == 2)
                 goto destroy;
         }
     }
@@ -133,7 +129,7 @@ void UpdateBeamLink_pal(Moby *moby)
                 }
                 if (!math_random_int_below(4) && distance < 2 &&
                     coll_sweep_from_object(state->owner, moby->position, 0x210001, 0, 1, 0,
-                                  moby->scale * 0.4f / ((DobboMobyClass *)moby->pclass)->scale, state->f2c, 1)) {
+                                  moby->scale * 0.4f / ((MobyClass *)moby->pclass)->scale, state->f2c, 1)) {
                     if (g_collision_hit_object == g_hero.moby)
                         hit = 1;
                 }

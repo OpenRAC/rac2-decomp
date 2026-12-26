@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,7 +10,9 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/ui.h"
-#include "globals/level_save_state_backup.h"
+
+extern CheckpointState g_level_l01_state;
+extern CheckpointState g_level_l01_checkpoint;
 
 extern u8 *g_moby_l01_table;
 
@@ -88,8 +91,6 @@ void muckdweller_flag_group(s32 index)
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
-extern LevelSaveStateBackup g_level_l01_save_state;
-extern LevelSaveStateBackup g_level_save_state_backup;
 typedef struct { u8 flags[256]; } MissionFlags;
 extern MissionFlags g_mission_flags __attribute__((sda));
 
@@ -109,12 +110,12 @@ void level_record_moby_collected(Moby *moby)
             counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index << 10));
             if ((*counter & 7) != 7) ++*counter;
         }
-        g_level_l01_save_state.locked[moby->uid] = moby->mission + 2;
+        g_level_l01_state.mobys.gone[moby->uid] = moby->mission + 2;
         if (moby->mission == MISSION_NONE) goto record;
         group = moby->mission;
         if (!(g_mission_flags.flags[group] & 0x80) && (g_moby_group_flags[group + (g_current_map_index << 4)] & 0x80)) {
         record:
-            g_level_save_state_backup.locked[moby->uid] = moby->mission + 2;
+            g_level_l01_checkpoint.mobys.gone[moby->uid] = moby->mission + 2;
         }
     }
 }
@@ -163,7 +164,7 @@ void bursting_pod_update(Moby *moby)
         if (state->persistent && moby->mission != MISSION_NONE) {
             u16 id = (u16)moby->uid;
             int bits;
-            if (g_level_save_state_backup.locked[(short)id] ||
+            if (g_level_l01_checkpoint.mobys.gone[(short)id] ||
                 (bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)],
                  (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
                 if (state->child_index != -1)

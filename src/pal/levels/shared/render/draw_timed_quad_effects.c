@@ -6,20 +6,11 @@
 #include "pvars/effect.h"
 #include "game/render.h"
 #include "globals/ring_entry.h"
+#include "structs/world_quad.h"
 
 /* A quadword vector: .q moves all four floats at once. */
 
 /* A textured quad as draw_world_quad draws it (gfx_init_quad_packet_state fills the same layout). */
-typedef struct {
-    Vec4 corners[4];          /* 0x00 */
-    u32 colors[4];              /* 0x40: one per corner */
-    float uv[4][2];             /* 0x50: u, v per corner */
-    u64 f70;                    /* 0x70 */
-    u64 tex0;                   /* 0x78: from GetEffectTextureDescriptor */
-    u64 tex1;                   /* 0x80 */
-    u64 alpha;                  /* 0x88: GS ALPHA blend (0x48 additive, 0x44 normal) */
-} EffectQuad;
-
 extern RingEntry g_ring_table[10];
 /* These vectors are outside small data even in this unit's G64 profile. */
 extern Vec4 g_camera_l00_position __attribute__((section(".data")));    /* the point the quads face */
@@ -51,7 +42,7 @@ extern void jitter_trail_draw(void);
    facing g_camera_l00_position; the effect fades out over the last 30 frames of its life. */
 void draw_timed_quad_effects_pal(Moby *moby)
 {
-    EffectQuad quad;
+    WorldQuad quad;
     Vec4 billboard[4];
     Vec4 corner;
     float fade;
@@ -77,7 +68,7 @@ void draw_timed_quad_effects_pal(Moby *moby)
         quad.tex0 = GetEffectTextureDescriptor(8);
         quad.alpha = 0x8000000048ULL;
         quad.tex1 = 0xFF9000000260ULL;
-        quad.f70 = 0;
+        quad.clamp = GS_CLAMP_REPEAT;
         quad.uv[0][0] = 0.0f;
         quad.uv[0][1] = 0.0f;
         quad.uv[1][0] = 0.0f;
@@ -110,7 +101,7 @@ void draw_timed_quad_effects_pal(Moby *moby)
                 = (g_ring_color & 0xFFFFFF) | ((u32)alpha << 24);
             for (j = 0; j < 4; ++j) {
                 FastVecScale(&corner, size, &g_ring_quad_corners[j]);
-                transform_vector(&quad.corners[j], &corner, billboard);
+                transform_vector(quad.corners[j], &corner, billboard);
             }
             draw_world_quad(&quad, 0, 0);
         }
@@ -125,7 +116,7 @@ void draw_timed_quad_effects_pal(Moby *moby)
         radius = g_ring_core_size + math_random_signed_float_range(0.0f, 0.1f);
         for (k = 0; k < 4; ++k) {
             FastVecScale(&corner, radius, &g_ring_quad_corners[k]);
-            transform_vector(&quad.corners[k], &corner, billboard);
+            transform_vector(quad.corners[k], &corner, billboard);
         }
         draw_world_quad(&quad, 0, 0);
         mesh_draw_four_signs_pal(moby, fade);

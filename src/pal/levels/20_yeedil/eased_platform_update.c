@@ -1,9 +1,12 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "globals/linked_moby_entry.h"
+
+extern CheckpointState g_level_l20_checkpoint;
 
 #include "pvars/eased_platform.h"
 #include "structs/moby.h"
@@ -13,7 +16,6 @@
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_group_l20_member_table __attribute__((sda));
 extern u8 g_moby_group_flags[][16] __attribute__((nosda));
-extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags_2;
 extern LinkedMobyEntry *g_linked_moby_table;
 extern void hero_exit_vehicle_mode_pal(s32);
 
@@ -36,7 +38,7 @@ void eased_platform_update_pal(Moby *moby) {
         qcopy(state->start_position, moby->position);
         qcopy(state->start_rotation, moby->rot);
         moby->flags |= MOBY_OWN_MATRIX;
-        if (g_collected_l20_flags_2.collected[state->needed_flag] != 0
+        if (g_level_l20_checkpoint.mobys.gone[state->needed_flag] != 0
             || (moby->mission != MISSION_NONE && state->uses_mission != 0
                 && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
             || (state->region != -1

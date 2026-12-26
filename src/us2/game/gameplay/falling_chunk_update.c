@@ -13,7 +13,6 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-typedef struct { char pad[0x10]; VecQuad position; } EffectObject;
 extern float g_falling_chunk_random_range SDATA(D_001B0228);
 extern char *part_spawn_drifting_2(void *, void *, int);
 extern int moby_place_at_collision_point_mirror(void *, void *);
@@ -65,7 +64,7 @@ void falling_chunk_update_us2(Moby *moby)
             else {
                 if (state->lock_mode) {
                     moby->position[2]+=1;
-                    *(VecQuad *)velocity = ((EffectObject *)moby)->position;
+                    *(VecQuad *)velocity = *(VecQuad *)((Moby *)moby)->position;
                     part_spawn_ground_impact_effect(velocity);
                     moby->position[2]-=1;
                     SampleSurfaceHeightMap(&moby->position[2], velocity, moby->position[0], moby->position[1], moby->position[2]);
@@ -88,7 +87,7 @@ void falling_chunk_update_us2(Moby *moby)
             moby->state=3;
             state->timer=80;
             moby->position[2]+=1;
-            *(VecQuad *)position = ((EffectObject *)moby)->position;
+            *(VecQuad *)position = *(VecQuad *)((Moby *)moby)->position;
             part_spawn_ground_impact_effect(position);
             moby->position[2]-=1;
             SampleSurfaceHeightMap(&moby->position[2], velocity, moby->position[0], moby->position[1], moby->position[2]);

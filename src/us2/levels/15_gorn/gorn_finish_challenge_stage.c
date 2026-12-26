@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/gorn_controller.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -84,7 +85,7 @@ void gorn_finish_challenge_stage_us2(Moby *moby, int stage_num)
             g_gorn_cutscene_started_flag = 0;
             ResetGornStageCounters(moby);
         } else if (g_pad_held_flags & 0x10) {
-            request_begin_slot(3, 1, 4, 0, 0);
+            game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 4, 0, 0);
         }
     } else {
         vars->timer_50 = 5400;

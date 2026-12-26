@@ -20,7 +20,7 @@ extern void ref_L00_003B7D48_00(void (*)(void *), void *);
 extern void helper_update_hit_test_pal(void *);
 extern ActivePickupObject *g_active_pickup_object __attribute__((sda));
 extern int g_game_l00_mode MACRO_ADDR;
-extern int g_input_lock_state MACRO_ADDR;
+extern int g_requested_l00_game_mode MACRO_ADDR;
 extern int g_hero_action_blocked_flag MACRO_ADDR;
 extern int g_pad_held_flags NOT_SDA;
 
@@ -48,7 +48,7 @@ void spiderbot_glove_pickup_update_pal(Moby *moby) {
     }
     vars->has_hit = coll_trace_projectile_to_impact_pal(pos, sweep, vars, vars->normal, moby, &hit, &aux, 0.0044f);
     weapon_group = weapon_get_group(aux);
-    if (g_game_l00_mode || g_input_lock_state != -2)
+    if (g_game_l00_mode || g_requested_l00_game_mode != -2)
         vars->is_shown = 1;
     if (g_hero_action_blocked_flag && vars->hero_distance < 462.42999267578125f)
         vars->is_shown = 1;

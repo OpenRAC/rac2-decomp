@@ -84,8 +84,8 @@ void target_l00_follower_update(Moby *self)
             st->moby = moby;
             if (moby != 0) {
                 moby_init_child_from_parent(moby, self);
-                *(u16 *)(st->moby + 0x34) |= 0x41;
-                *(u16 *)(st->moby + 0x34) |= 0x5000;
+                ((Moby *)st->moby)->flags |= 0x41;
+                ((Moby *)st->moby)->flags |= 0x5000;
             }
         }
         BuildObjectAttachmentTransforms(self, st->track, 100, st->group_b, st->group, st->x18, 8, 0);
@@ -118,11 +118,11 @@ void target_l00_follower_update(Moby *self)
     case 1:
         if (st->moby != 0 && (entry = st->target) != 0) {
             qcopy_nc(st->moby + 0x10, entry + 0x30);
-            *(f32 *)(st->moby + 0xF8) = fast_arc_tan(*(f32 *)entry, *(f32 *)(entry + 4));
+            ((Moby *)st->moby)->rot[2] = fast_arc_tan(*(f32 *)entry, *(f32 *)(entry + 4));
             if (moby_get_hit(st->moby, 0x10000, 0) != 0) {
-                *(f32 *)(st->moby + 0x2C) = *(f32 *)(*(u8 **)(st->moby + 0x24) + 0x24) * 1.35f;
+                ((Moby *)st->moby)->scale = ((Moby *)st->moby)->pclass->scale * 1.35f;
                 euler_rotation_basis(st->moby + 0xC0, st->moby + 0xF0);
-                if (math_fabs(*(f32 *)(st->moby + 0xF8)) > 1.6f) {
+                if (math_fabs(((Moby *)st->moby)->rot[2]) > 1.6f) {
                     qcopy_nc(cols, g_follower_color_table);
                     qcopy_nc(&cols[1], &g_follower_color_vec);
                 } else {

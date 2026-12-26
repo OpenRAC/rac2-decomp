@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -16,14 +17,13 @@ extern Vec4A g_camera_l00_position;
 /* The draw packet has four positions, four packed colors and four UV pairs. */
 typedef unsigned long long PacketWord;
 typedef struct { int index[2]; } JointPair;
-typedef struct { float u, v; } BeamUV;
-typedef struct { char pad[0xAA]; short kind; } BeamChild;
+
 typedef struct { int first, alternate; char pad08[0x18]; float ribbonScale; char pad24[8]; float quadScale; } BeamState;
 extern JointPair g_joint_beam_pairs_a[], g_joint_beam_pairs_b[];
 extern float g_joint_beam_corner_table_a[4][4] SDATA(D_L00_001AF030);
 extern float g_joint_beam_corner_table_b[4][4] SDATA(D_L00_001AF070);
-extern BeamUV g_joint_beam_uv_table[4] MACRO_ADDR;
-extern BeamUV beamUVGP[4] SDATA(D_L00_001AF0B0);
+extern TexCoord g_joint_beam_uv_table[4] MACRO_ADDR;
+extern TexCoord beamUVGP[4] SDATA(D_L00_001AF0B0);
 extern Vec4A g_joint_beam_ribbon_points[196];
 extern Vec3f g_joint_beam_points[196];
 extern float g_joint_beam_scroll_uvs[196][2];
@@ -39,18 +39,18 @@ void gfx_draw_joint_beam_effect(Moby *object)
     Vec4A up, matrix[4], adjustment[4], frame[4], point;
     BeamState *state = object->pvars;
     int i;
-    if (*(BeamChild * *)((char *)&g_hero + 0x1310) == 0 ||
-        ((*(BeamChild * *)((char *)&g_hero + 0x1310))->kind != 0x260 && (*(BeamChild * *)((char *)&g_hero + 0x1310))->kind != 0x96C))
+    if (*(Moby * *)((char *)&g_hero + 0x1310) == 0 ||
+        ((*(Moby * *)((char *)&g_hero + 0x1310))->oclass != 0x260 && (*(Moby * *)((char *)&g_hero + 0x1310))->oclass != 0x96C))
         return;
     packet.tex1 = 0xFF9000000260ULL;
     packet.alpha = 0x8000000048ULL;
-    packet.clamp = 0;
+    packet.clamp = GS_CLAMP_REPEAT;
     if (state->alternate) {
         jointIndices = g_joint_beam_pairs_a[0];
-        moby_transform_point_list(*(BeamChild * *)((char *)&g_hero + 0x1310), 2, &jointIndices, joints);
+        moby_transform_point_list(*(Moby * *)((char *)&g_hero + 0x1310), 2, &jointIndices, joints);
     } else {
         jointIndices = g_joint_beam_pairs_b[0];
-        moby_transform_point_list(*(BeamChild * *)((char *)&g_hero + 0x1310), 2, &jointIndices, joints);
+        moby_transform_point_list(*(Moby * *)((char *)&g_hero + 0x1310), 2, &jointIndices, joints);
     }
     *(VecQuad *)&up = 0;
     up.y = 1.0f;
@@ -115,11 +115,11 @@ void gfx_draw_joint_beam_effect(Moby *object)
         }
     }
     draw_world_quad(&packet, 0, 0);
-    VU1_addGSregister(6, GetEffectTextureDescriptor(10));
-    VU1_addGSregister(0x42, packet.alpha);
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x14, 0xFF9000000260ULL);
-    VU1_addGSregister(0x4A, 0);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(10));
+    VU1_addGSregister(GS_REG_ALPHA, packet.alpha);
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_FBA, 0);
     font_queue_vu_state();
     for (i = 0; i < 196; i++) {
         FastVecScale(&point, &g_joint_beam_ribbon_points[i], state->ribbonScale);

@@ -14,12 +14,6 @@
 #include "structs/moby.h"
 #include "pvars/gold_bolt4688.h"
 
-typedef struct {
-    u8 pad0[0x24];
-    f32 scale;
-} GoldBoltClass;
-
-
 extern u8 g_hero_override_flag MACRO_ADDR;
 extern u8 g_cheat_mirrored_hero MACRO_ADDR;
 extern f32 g_bobbing_scale_factor __attribute__((sda));
@@ -79,7 +73,7 @@ void GoldBoltUpdate_pal(Moby *moby) {
         gold_bolt_glow_init_pal(moby);
         break;
     case 1:
-        moby->scale = ((GoldBoltClass *)moby->pclass)->scale * g_bobbing_scale_factor;
+        moby->scale = ((MobyClass *)moby->pclass)->scale * g_bobbing_scale_factor;
         moby->rot[0] = FastAddRotations(moby->rot[0], g_spin_rate_x * SPIN);
         moby->rot[1] = FastAddRotations(moby->rot[1], g_spin_rate_y * SPIN);
         moby->rot[2] = FastAddRotations(moby->rot[2], g_spin_rate_z * SPIN);

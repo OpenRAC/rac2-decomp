@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -12,12 +13,7 @@
 #include "structs/hero.h"
 
 extern u8 g_hero_position_vec[];
-typedef struct {
-    f32 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-} Quad;
+
 extern f32 g_ground_height_result;
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_request_l08_queue[];

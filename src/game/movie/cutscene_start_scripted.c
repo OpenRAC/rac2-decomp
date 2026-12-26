@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/hero.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
@@ -59,7 +60,7 @@ void cutscene_start_scripted(unsigned int id) {
  g_scene_playback_state.start=start;
  g_scene_playback_state.destination=dest;
  g_screen_fade=1.0f;
- g_current_game_mode=2;
+ g_current_game_mode=GAME_MODE_CUTSCENE;
  g_cutscene_active_flag=1;
  g_cutscene_letterbox_progress=0x34;
  g_screen_flash_alpha=0;

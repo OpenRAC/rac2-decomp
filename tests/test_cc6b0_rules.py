@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-flow2-trap-mem', '-frac2-la-multi-death-locals', '-frac2-sched-temp-store-after-args', '-frac2-sched-const-first']
-UNIT = ROOT / "src/game/render/render_configured_text_label.c"
+UNIT = ROOT / "src/game/render/menu_label_draw.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

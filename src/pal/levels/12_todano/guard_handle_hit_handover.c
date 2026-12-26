@@ -4,12 +4,12 @@
 #include "game/text.h"
 #include "game/animation.h"
 #include "vector_math.h"
-#include "globals/contact_push_entry.h"
+#include "structs/impact.h"
 
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 typedef struct TodanoPartnerBlock { float x[12]; } TodanoPartnerBlock;
-extern ContactPushEntry g_contact_l12_push_table[];
+extern Impact g_impact_l12_queue[];
 extern u8 g_hero_prev_position[];
 extern void guard_init_state_with_partner_pal(u8 *);
 extern void enemy_apply_stored_values_helper(u8 *);
@@ -42,11 +42,11 @@ void guard_handle_hit_handover_pal(Moby *moby) {
         if (partner && partner->oclass==0x114B && partner->state!=254 && partner->state!=253) {
             int index;
             if (partner->hit_slot!=255) {
-                ContactPushEntry *slots=g_contact_l12_push_table;
+                Impact *slots=g_impact_l12_queue;
                 index=partner->hit_slot;
-                if (slots[index].object==partner) {
+                if (slots[index].target==partner) {
                     moby->hit_slot=index;
-                    slots[moby->hit_slot].object=moby;
+                    slots[moby->hit_slot].target=moby;
                 }
             }
         }

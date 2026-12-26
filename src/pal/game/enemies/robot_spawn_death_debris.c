@@ -4,7 +4,7 @@
 
 #include "structs/moby.h"
 #include "pvars/robot.h"
-typedef struct Vec3 { f32 x; f32 y; f32 z; } Vec3;
+
 extern void *cam_moby_create_pal(void *, s32, s16, s32, void *, void *, void *, s32, f32, f32);
 extern void part_update_fading_debris_pal(void);
 extern s32 g_ground_check_inhibit;
@@ -12,7 +12,7 @@ extern s32 g_ground_check_inhibit;
 /* Throws out eight pieces of debris in random directions when the robot enemy is destroyed. */
 void robot_spawn_death_debris_pal(Moby *moby) {
     Vec4f back_dir;
-    Vec3 velocity;
+    Vec3f velocity;
     HoveringRobotVars *data;
     void *piece;
     f32 angle;

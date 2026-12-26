@@ -77,9 +77,9 @@ void part_draw_spinning_billboard_pair(float *origin, float *direction, float sc
             }
         }
         quad.tex0 = GetEffectTextureDescriptor(odd ? 18 : 17);
-        quad.tex1 = TEX1_SMOOTH;
-        quad.alpha = ALPHA_BLENDS;
-        quad.clamp = 0;
+        quad.tex1 = GS_TEX1_SMOOTH;
+        quad.alpha = GS_BLEND_MIX | GS_BLEND_FIXED(128);
+        quad.clamp = GS_CLAMP_REPEAT;
         quad.corners[0][0] = -1.0f; quad.corners[0][1] = 0; quad.corners[0][2] = 1.0f; quad.corners[0][3] = 1.0f;
         quad.corners[1][0] = 1.0f; quad.corners[1][1] = 0; quad.corners[1][2] = 1.0f; quad.corners[1][3] = 1.0f;
         quad.corners[2][0] = -1.0f; quad.corners[2][1] = 0; quad.corners[2][2] = -1.0f; quad.corners[2][3] = 1.0f;

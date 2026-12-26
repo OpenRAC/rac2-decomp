@@ -9,6 +9,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "structs/collision.h"
+#include "structs/camera.h"
 
 typedef struct {
     float vel[4];
@@ -47,8 +48,7 @@ extern unsigned int g_guided_rocket_slot MACRO_ADDR;
 extern char g_camera_l00_state[];
 extern char g_cam_follow_matrix[];
 extern CollisionHit g_collision_result;
-typedef struct { char pad[0x150]; float v[4]; } View;
-#define VIEW (((View *)g_camera_l00_state)->v)
+#define VIEW (((CameraSystem *)g_camera_l00_state)->rot)
 /* Creates a guided rocket (class 2170) for the owner, places it at the muzzle, aims it and picks a target if there is one. Returns the new rocket, or 0 if it could not be set up. */
 char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int slot_id, char *fallback_target, int from_hero)
 {
@@ -129,8 +129,8 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
     rocket->flags |= MOBY_OWN_MATRIX;
     vars->scale = 1.0f;
     if (coll_process_hit(rocket->position, 1.0f, 1, g_hero.moby, 0) != 0
-        && ((g_collision_result.moby != 0 && *(char **)(g_collision_result.moby + 0x24) != 0
-             && *(s16 *)(*(char **)(g_collision_result.moby + 0x24) + 0x46) == 5)
+        && ((g_collision_result.moby != 0 && ((Moby *)g_collision_result.moby)->pclass != 0
+             && ((Moby *)g_collision_result.moby)->pclass->type == 5)
             || moby_is_in_special_class_range(g_collision_result.moby) != 0)) {
         vars->target = g_collision_result.moby;
         target_vars = moby_get_target_info(vars->target);

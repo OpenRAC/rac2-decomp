@@ -12,13 +12,13 @@ extern VecQuad g_ocean_origin_quad SDATA(D_L01_001B2FC0);
 extern Vec4 g_camera_l01_position;
 extern u8 *g_swamp_patrol_positions;
 /* Bounded views of the two accessed layers, not whole-global extent claims. */
-typedef struct { float u, v; } LayerPair;
-extern LayerPair g_water_uv_offsets[] MACRO_ADDR;
+
+extern TexCoord g_water_uv_offsets[] MACRO_ADDR;
 typedef struct { float speed[2]; } LayerSpeedPrefix;
 extern LayerSpeedPrefix g_wave_layer_uv_scales SDATA(D_L01_001AFDF0);
 /* Retail reads the scroll speeds' u through GP and v through an absolute address. */
-extern LayerPair g_wave_layer_uv_speeds[] MACRO_ADDR;
-extern LayerPair g_wave_layer_uv_speeds_gp[] SDATA(D_L01_001AFE00);
+extern TexCoord g_wave_layer_uv_speeds[] MACRO_ADDR;
+extern TexCoord g_wave_layer_uv_speeds_gp[] SDATA(D_L01_001AFE00);
 extern float g_water_l01_height __attribute__((sda));
 extern float g_water_l01_base_height __attribute__((sda));
 

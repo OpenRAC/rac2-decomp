@@ -19,23 +19,6 @@
 #include "game/collision.h"
 #include "game/render.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilMobyEnterVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x152];
-    /* 0x178 */ u16 unk_178;
-} YeedilMobyEnterVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TumblingDebrisVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x14];
-    /* 0x20 */ f32 unk_20;
-} TumblingDebrisVars;
-
 extern char *g_group_l20_id_lists[];
 
 extern int g_group_count __attribute__((sda));
@@ -93,13 +76,12 @@ end:
     return count;
 }
 
-
 /* Gets a moby ready for its next state: clears a counter, sets its hit value and flags, then switches to state 6. */
 void moby_enter_state_six(Moby *moby) {
-    YeedilMobyEnterVars *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
 
-    state->unk_178 = 0;
-    state->unk_20 = (float)state->unk_24;
+    state->reaction.flags = 0;
+    state->info.health = (float)state->info.max_health;
     moby->collision = 0;
     moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
     moby_set_state(moby, 6, 3);
@@ -121,7 +103,6 @@ void falling_l20_debris_update(Moby *moby) {
     }
 }
 
-
 /* Starts a screen-wide effect with fixed settings. */
 void gfx_start_screen_effect(void) {
     gfx_set_clear_color_packet(0, 0, 0, 0x80);
@@ -131,7 +112,6 @@ void gfx_start_screen_effect(void) {
    nonmatching/levels/func_L20_004424A0.c and belongs in the -G8 sibling. */
 
 extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
-
 
 /* Draws an effect at the moby, then moves it toward a target if it is close enough, or uses the other approach when it is far away. */
 void moby_chase_target_update(Moby *moby, char *target, float speed) {
@@ -145,9 +125,7 @@ void moby_chase_target_update(Moby *moby, char *target, float speed) {
     }
 }
 
-
 extern char *yeedil_boss_find_group_target(char *);
-
 
 /* Picks the next behaviour state for an enemy based on what it did last, and remembers the choice. */
 void enemy_choose_next_state(Moby *moby) {
@@ -174,7 +152,6 @@ other:
 done:
     state->previous_mode = moby->behavior;
 }
-
 
 extern void moby_reset_to_idle(char *);
 
@@ -239,14 +216,13 @@ ret0:
     return 0;
 }
 
-
 /* Moves and spins a piece of debris, pulls it down, and removes it when its timer runs out. */
 void tumbling_debris_update(Moby *moby) {
-    TumblingDebrisVars *state = moby->pvars;
+    YeedilDebrisVars *state = moby->pvars;
     Vec4 work[6];
 
     FastVecAdd(moby->position, moby->position, state);
-    state->unk_08 = state->unk_08 - state->unk_20;
+    state->velocity_z = state->velocity_z - state->gravity;
     work[2].q = 0;
     work[2].f[2] = 0.5f;
     matrix_mul_vec3(work, &work[2], moby->rot_rows);
@@ -293,7 +269,6 @@ char *enemy_fire_projectile_along_aim(Moby *moby) {
     return yeedil_projectile_spawn(moby, (char *)&origin, (char *)&direction, spread_copy, lifetime, (float)state->info.attack_damage[1]);
 }
 
-
 /* Works out how far an enemy must turn to face a point and stores it, limited to about 60 degrees. */
 void enemy_compute_aim_turn_angle(Moby *moby, float *target_pos) {
     YeedilBossVars *state = moby->pvars;
@@ -310,7 +285,6 @@ void enemy_compute_aim_turn_angle(Moby *moby, float *target_pos) {
     state->joint0_turn.goal[2] = angle;
 }
 
-
 /* Puts a moby into state 18 and queues the screen effect. */
 void moby_start_screen_effect_state(int moby) {
     moby_set_state(moby, 0x12, -1);
@@ -319,7 +293,6 @@ void moby_start_screen_effect_state(int moby) {
 
 /* The level's own jump table (the label of the data blob at 0x002B5960). */
 extern void *jtbl_002B5960[];
-
 
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
@@ -380,7 +353,6 @@ out:
 
 /* The level's own jump table (the label of the data blob at 0x002B5980). */
 extern void *jtbl_002B5980[];
-
 
 extern unsigned char g_moby_group_flags[];
 
@@ -585,12 +557,10 @@ void cycling_platform_update(Moby *moby) {
 
 extern char g_water_tile_grid[];
 
-
 /* Starts the level effect with a fixed setting. */
 void level_start_fixed_effect(void) {
     render_water_grids(g_water_tile_grid, 6);
 }
-
 
 extern char g_debris_hit_info[];
 

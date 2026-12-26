@@ -103,9 +103,9 @@ void sheepinator_update_beam_shape(Moby *object)
             char *hit;
             if (++tries >= 7) break;
             col = &g_collision_result;
-            if (g_collision_result.moby != 0 && (*(short *)(g_collision_result.moby + 0xAA) == 0xE7D || *(short *)(g_collision_result.moby + 0xAA) == 0xEB0)) {
+            if (g_collision_result.moby != 0 && (((Moby *)g_collision_result.moby)->oclass == 0xE7D || ((Moby *)g_collision_result.moby)->oclass == 0xEB0)) {
                 disabled[disabled_count++] = g_collision_result.moby;
-                *(int *)(g_collision_result.moby + 0x98) = 0;
+                ((Moby *)g_collision_result.moby)->collision = 0;
                 if (disabled_count < 128) {
                     qcopy(temp, &g_collision_result.point);
                     continue;
@@ -122,7 +122,7 @@ void sheepinator_update_beam_shape(Moby *object)
             break;
         }
         for (disabled_index = 0; disabled_index < disabled_count; disabled_index++) {
-            *(int *)(disabled[disabled_index] + 0x98) = *(int *)(*(char **)(disabled[disabled_index] + 0x24) + 0x10);
+            *(int *)(disabled[disabled_index] + 0x98) = ((Moby *)disabled[disabled_index])->pclass->collision;
         }
     } else {
         FastVecSub(temp, obj, obj->owner->position);

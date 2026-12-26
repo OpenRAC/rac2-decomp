@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -10,7 +11,7 @@
 #include "structs/moby.h"
 
 extern u8 *g_feltzin_target_mobys;
-extern int g_game_mode_a;
+extern int g_game_l05_mode;
 extern int g_feltzin_mission_data __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
 extern int g_feltzin_challenge_data[] MACRO_ADDR;
@@ -45,7 +46,7 @@ void UpdateFeltzinMissionReward_us2(Moby *actor, int mission)
             snd_stop_voice(sound);
     }
     owner_state->id = -1;
-    if (g_game_mode_a == 2)
+    if (g_game_l05_mode == GAME_MODE_CUTSCENE)
         return;
     if (fast_dec_word_timer(&state->fifth) == 0)
         return;
@@ -95,7 +96,7 @@ void UpdateFeltzinMissionReward_us2(Moby *actor, int mission)
             }
             feltzin_challenge_reset(actor);
         } else if (buttons & 0x10) {
-            request_begin_slot(3, 1, 4, 0, 0);
+            game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 4, 0, 0);
         }
     } else {
         state->warmup = 600;

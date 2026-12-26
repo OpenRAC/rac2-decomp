@@ -37,7 +37,6 @@
  *   index-first (g_arena_choice_enabled[g_weapon_l02_table]), as retail adds the index first.
  */
 
-
 extern int sprintf(char *, const char *, ...);
 extern void chainblade_reset_to_idle(char *);
 extern void chainblade_set_helper(char *, char *);
@@ -141,20 +140,6 @@ typedef struct MaktarState {
     s32 trackVolume;     /* 0x234 */
 } MaktarState;
 
-/* The object's own fields: state 0x20, the state block 0x68, timer 0x96, phase 0xBC. */
-typedef struct MaktarObj {
-    u8 pad00[0x20];
-    u8 state;            /* 0x20 */
-    u8 pad21[0x68 - 0x21];
-    MaktarState *st;     /* 0x68 */
-    u8 pad6C[0x96 - 0x6C];
-    u16 timer;           /* 0x96 */
-    u8 pad98[0xBC - 0x98];
-    u8 phase;            /* 0xBC */
-    u8 padBD;
-    u8 flags;            /* 0xBE */
-} MaktarObj;
-
 typedef struct { u8 pad0[0x284]; char *owner; s32 timer; } MaktarFlags;
 
 /* The persistent player-progress block starts at g_current_map_index (the level index); its word at
@@ -165,10 +150,10 @@ extern WeaponRow g_weapon_l02_table[] __attribute__((section(".data")));
 
 /* The hero block at g_hero; 0x80 is the position read as g_hero.motion.pos elsewhere. */
 
-#define OBJ ((MaktarObj *)actor)
+#define OBJ ((Moby *)actor)
 /* Per-frame update of the Maktar arena controller (moby class 2905). It runs the challenge menu, starts each wave of enemies, and ends the challenge. */
 void UpdateArenaController(char *actor) {
-    MaktarState *arena = OBJ->st;
+    MaktarState *arena = OBJ->pvars;
     float fadeLevel;
     float camera_pos[4];
     char message[112];
@@ -185,7 +170,7 @@ void UpdateArenaController(char *actor) {
             state_set_flag_one();
             arena->fade = g_arena_fade_value;
             gfx_add_draw_callback_first(gfx_draw_screen_wipe,actor);
-            OBJ->timer = 31;
+            OBJ->state_time = 31;
         }
         break;
     case 1:
@@ -203,20 +188,20 @@ void UpdateArenaController(char *actor) {
             state_set_flag_one();
             arena->fade = g_arena_fade_value;
             gfx_add_draw_callback_first(gfx_draw_screen_wipe,actor);
-            OBJ->timer = 31;
+            OBJ->state_time = 31;
         }
         g_level_script_flag = 0;
         break;
     case 2: {
         char *a;
         if (flag_set_first_pending(actor)) {
-            arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0); OBJ->phase=0;
+            arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0); OBJ->command=0;
             break;
         }
-        if (OBJ->phase==0) {
-            if (OBJ->timer<31) {
-                fadeLevel=IntToFloat(OBJ->timer)*0.05f;
-                if (fadeLevel<1.0f) fadeLevel=IntToFloat(OBJ->timer)*0.05f;
+        if (OBJ->command==0) {
+            if (OBJ->state_time<31) {
+                fadeLevel=IntToFloat(OBJ->state_time)*0.05f;
+                if (fadeLevel<1.0f) fadeLevel=IntToFloat(OBJ->state_time)*0.05f;
                 else fadeLevel=1.0f;
                 g_grab_highlight_level=fadeLevel;
                 break;
@@ -231,27 +216,27 @@ void UpdateArenaController(char *actor) {
             *(VecQuad *)camera_pos=*(VecQuad *)(g_matrix_l02_record_table[0]+arena->camera*128+0x30);
             camera_pos[2]+=2.0f;
             SetCamera5Pose(camera_pos,g_matrix_l02_record_table[0]+arena->camera*128+0x70,1,0,0);
-            OBJ->phase=2;
-        } else if (OBJ->phase==2) {
+            OBJ->command=2;
+        } else if (OBJ->command==2) {
             gfx_add_draw_callback_first(gfx_draw_screen_wipe,actor);
             g_grab_highlight_level=0;
             if (arena->fade>0) break;
             if (!g_game_flag_table[5]) {
-                g_game_flag_table[5]=1; OBJ->phase=1;
+                g_game_flag_table[5]=1; OBJ->command=1;
                 moby_set_flag_bit(g_moby_l02_pool[0]+arena->gate1*256,1);
-                OBJ->timer=0;
+                OBJ->state_time=0;
                 break;
             }
             goto beginApproach;
-        } else if (OBJ->phase==1 && OBJ->timer>=61 && g_arena_state_words[0]!=2) {
+        } else if (OBJ->command==1 && OBJ->state_time>=61 && g_arena_state_words[0]!=2) {
         beginApproach:
-            OBJ->phase=3;
+            OBJ->command=3;
             hero_start_loader_state(0);
             hero_start_target_state(arena_get_camera_point(actor),0,0.0f);
-        } else if (OBJ->phase==3) {
+        } else if (OBJ->command==3) {
             if (g_game_flag_table[arena_get_challenge_save_index(0)]) {
                 if (vec_distance_xy(g_hero.motion.pos,arena_get_camera_point(actor))<10.0f) moby_set_state(actor,4,-1);
-                else if (OBJ->timer>=61) cam_set_mode_state(2);
+                else if (OBJ->state_time>=61) cam_set_mode_state(2);
             } else {
                 arena->challenge=0; arena->wave=0;
                 g_game_flag_table[0x3c]=arena->menu_choice;
@@ -262,7 +247,7 @@ void UpdateArenaController(char *actor) {
         break;
     }
     case 5:
-        if (OBJ->timer<180) {
+        if (OBJ->state_time<180) {
             arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0);
             g_hero.reach_distance=200.0f;
             arena_update_group_enemies(actor); gfx_add_draw_callback_first(DrawRadialQuadEffect,actor);
@@ -280,23 +265,23 @@ void UpdateArenaController(char *actor) {
         arena_check_hero_at_console(actor); g_hero.reach_distance=200.0f;
         break;
     case 10:
-        if (OBJ->timer<360) {
+        if (OBJ->state_time<360) {
             arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0);
-            if (OBJ->timer>180) g_hero.reach_distance=200.0f;
+            if (OBJ->state_time>180) g_hero.reach_distance=200.0f;
             arena_update_group_enemies(actor); gfx_add_draw_callback_first(DrawRadialQuadEffect,actor);
             break;
         }
         moby_set_state(actor,4,-1);
         break;
     case 11:
-        if (flag_set_first_pending(actor)) { arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0); OBJ->phase=0; }
-        if (!OBJ->phase) {
-            if (OBJ->timer<180) {
+        if (flag_set_first_pending(actor)) { arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0); OBJ->command=0; }
+        if (!OBJ->command) {
+            if (OBJ->state_time<180) {
                 g_hero.reach_distance=200.0f;
                 arena_update_group_enemies(actor); gfx_add_draw_callback_first(DrawRadialQuadEffect,actor);
-            } else { moby_set_flag_bit(g_moby_l02_pool[0]+arena->gate2*256,1); OBJ->phase=1; }
-        } else if (g_hero.health.hp>0 && g_arena_state_words[0]!=2 && OBJ->timer>=241) {
-            OBJ->state=5; OBJ->flags&=0xfe;
+            } else { moby_set_flag_bit(g_moby_l02_pool[0]+arena->gate2*256,1); OBJ->command=1; }
+        } else if (g_hero.health.hp>0 && g_arena_state_words[0]!=2 && OBJ->state_time>=241) {
+            OBJ->state=5; OBJ->pending_flags&=0xfe;
         }
         break;
     case 6:
@@ -437,7 +422,7 @@ void UpdateArenaController(char *actor) {
         }
         gfx_add_draw_callback_first(DrawMaktarChallengeHud,actor);
         wave_row=*(char **)((g_arena_challenge_table_2[arena->challenge]) + 4)+arena->wave*20;
-        if (OBJ->timer >= 61 || *(unsigned short *)(wave_row + 0x10)) {
+        if (OBJ->state_time >= 61 || *(unsigned short *)(wave_row + 0x10)) {
             arena_clear_spawn_slots(actor); spawned=0; actor_pick_watched_entity(actor);
             if(arena->slots[arena->spawn_slot] && moby_has_free_child_slot_state2(arena->slots[arena->spawn_slot])) {
                 int i;

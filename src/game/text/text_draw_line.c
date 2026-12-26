@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 /* Adapted from RAC1 draw.c func_001F6668_r (GPL-3.0), the FontPrint counterpart. */
@@ -20,7 +21,7 @@ void text_draw_line(s32 x, s32 y, u64 color, u8 *text, s32 character_limit, u64 
     if (g_text_flag_enabled == 0) {
         g_text_color_table[0] = color;
     }
-    VU1_addGSregister(0x47, 0x33001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_ALWAYS);
     character_count = 0;
     if (character_limit == 0 || *text == 0) {
         return;

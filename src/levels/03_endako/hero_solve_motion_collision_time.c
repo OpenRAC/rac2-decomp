@@ -184,8 +184,8 @@ void level_update_objects(void)
         return;
     state = &g_endako_state;
     if (state->mode < 3) {
-        u8 *main_object = state->objects[1];
-        *(f32 *)(main_object + 0x2C) = *(f32 *)(*(u8 **)(main_object + 0x24) + 0x24) * g_object_scale;
+        Moby *main_object = state->objects[1];
+        main_object->scale = main_object->pclass->scale * g_object_scale;
     }
     if (state->mode == 6)
         EmitScaledObjectParticles(state->objects[1]);

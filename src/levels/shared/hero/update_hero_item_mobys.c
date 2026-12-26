@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -64,7 +65,7 @@ void update_hero_item_mobys(int value)
     if (!value)
         value = (int)g_hero.moby;
     for (i = 0; i < 7; i++) {
-        if (g_game_l00_mode[0] == 2 || g_game_l00_mode[0] == 6) {
+        if (g_game_l00_mode[0] == GAME_MODE_CUTSCENE || g_game_l00_mode[0] == GAME_MODE_SPACE) {
             if (!(i == 2 && g_hero.items[2].item_id == ITEM_MEGACORP_HELMET) && i != 1 && i != 4)
                 continue;
         }
@@ -130,7 +131,7 @@ void update_hero_item_mobys(int value)
                                 moby->next_frame_data = g_hero_pose_buffer_b;
                             } else if (third) {
                                 int k;
-                                if (g_game_l00_mode[0] == 2 || g_game_l00_mode[0] == 6) {
+                                if (g_game_l00_mode[0] == GAME_MODE_CUTSCENE || g_game_l00_mode[0] == GAME_MODE_SPACE) {
                                     u8 *p = g_glow_records;
                                     for (k = 1; k >= 0; k--, p += 64) {
                                         *(float *)(p + 0x20) = 1;
@@ -159,7 +160,7 @@ void update_hero_item_mobys(int value)
                                 }
                                 *(int *)((char *)moby + 0x40) = 0;
                                 *(int *)((char *)moby + 0x44) = 0;
-                                if (g_game_l00_mode[0] == 2 || g_game_l00_mode[0] == 6) {
+                                if (g_game_l00_mode[0] == GAME_MODE_CUTSCENE || g_game_l00_mode[0] == GAME_MODE_SPACE) {
                                     u8 *p = g_glow_records;
                                     for (k = 1; k >= 0; k--, p += 64) {
                                         *(float *)(p + 0x20) = 0.01f;

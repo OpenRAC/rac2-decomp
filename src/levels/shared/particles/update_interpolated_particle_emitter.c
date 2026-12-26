@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -37,7 +38,7 @@ typedef struct {
 
 #define SOUND_SLOT_SIZE 0x70
 
-extern int g_hero_l03_mode;
+extern int g_game_l03_mode;
 extern char g_effect_descriptor_default[] __attribute__((sda));
 extern char g_collision_start_point[]; /* where the last ray hit (assumed) */
 extern float g_vars_drift_rate_a __attribute__((sda)); /* these two: turns of the scroll per second */
@@ -55,7 +56,7 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
     SoundSlotView *slot;
     float angle, speed;
 
-    if (g_hero_l03_mode == 2) {
+    if (g_game_l03_mode == GAME_MODE_CUTSCENE) {
         DeleteMoby(moby);
         return;
     }

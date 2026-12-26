@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "game/render.h"
 
@@ -40,7 +41,7 @@ void gfx_draw_screen_stripe_effect(void)
     height = g_screen_adjust_offsets[0xA9];
     background_alpha = g_screen_stripe_settings->background_alpha;
     if (background_alpha != 0)
-        VU1_addGSregister(0x42, background_alpha & 0xFF000000FFULL);
+        VU1_addGSregister(GS_REG_ALPHA, background_alpha & 0xFF000000FFULL);
     background_color = g_screen_stripe_settings->background;
     if (background_color & 0xFF000000u)
         gfx_draw_colored_rectangle(0, height, 0, g_screen_adjust_offsets[0xA8], (unsigned long)background_color);
@@ -48,7 +49,7 @@ void gfx_draw_screen_stripe_effect(void)
         do {
             first_alpha = g_screen_stripe_settings->first_alpha;
             if (first_alpha != 0)
-                VU1_addGSregister(0x42, first_alpha & 0xFF000000FFULL);
+                VU1_addGSregister(GS_REG_ALPHA, first_alpha & 0xFF000000FFULL);
             first_color = g_screen_stripe_settings->first_color;
             if (first_color & 0xFF000000u)
                 gfx_draw_colored_rectangle(line,
@@ -58,7 +59,7 @@ void gfx_draw_screen_stripe_effect(void)
             line += g_screen_stripe_settings->first_step;
             second_alpha = g_screen_stripe_settings->second_alpha;
             if (second_alpha != 0)
-                VU1_addGSregister(0x42, second_alpha & 0xFF000000FFULL);
+                VU1_addGSregister(GS_REG_ALPHA, second_alpha & 0xFF000000FFULL);
             second_color = g_screen_stripe_settings->second_color;
             if (second_color & 0xFF000000u)
                 gfx_draw_colored_rectangle(line,

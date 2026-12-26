@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -7,7 +8,8 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/moby.h"
-extern u8 g_moby_spawn_state_flags_b[];
+
+extern CheckpointState g_level_l08_checkpoint;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
 typedef struct { int duration; int timer; float progress; } PickupState;
@@ -20,7 +22,6 @@ extern float g_pickup_pull_scale __attribute__((sda));
 extern int g_raritanium_pickup_timer __attribute__((sda));
 extern void SpawnParticlesAndDrawGlowRings(u8 *object);
 
-typedef struct { u8 p[0x464]; u8 x[1]; } Hist;
 typedef struct { u8 p[0x8e]; short lock; } VData;
 typedef struct { u8 p[0x31]; u8 held; u8 p2[2]; u16 flags; u8 p3[0x12]; float scale; } OView;
 /* Updates a pickup (moby class 2458, Raritanium): it waits to be grabbed, is pulled towards the
@@ -37,7 +38,7 @@ void raritanium_pickup_update(Moby *object)
         pickup_id = (u16)object->uid;
         {
         int saved_bits;
-        if (((Hist *)g_moby_spawn_state_flags_b)->x[(short)pickup_id])
+        if (g_level_l08_checkpoint.mobys.gone[(short)pickup_id])
             goto kill;
         saved_bits = g_moby_nibble_table[((short)pickup_id >> 1) + (g_current_map_index[0] << 10)];
         if (pickup_id & 1) { if ((saved_bits >> 4) & 7) goto kill; }

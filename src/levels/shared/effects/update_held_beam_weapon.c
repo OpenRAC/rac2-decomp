@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/damosel_lava_gun.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -31,7 +32,7 @@ extern unsigned char *g_update_point_list __attribute__((sda));
 extern unsigned char *g_update_arc_list __attribute__((sda));
 extern unsigned char *g_update_beam_list __attribute__((sda));
 extern int g_hero_l07_lock_flag;
-extern int g_game_l07_mode_state;
+extern int g_game_l07_mode;
 extern int coll_process_hit(void *, float, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern s32 hero_l07_set_move_state(int, int);
@@ -178,6 +179,6 @@ void UpdateHeldBeamWeapon(Moby *object)
         data->ring_frames = 0;
     }
     part_l00_update_effect_slots_2(object);
-    if (g_game_l07_mode_state != 2 && object->in_view)
+    if (g_game_l07_mode != GAME_MODE_CUTSCENE && object->in_view)
         gfx_add_draw_callback_third(ref_L07_00416510_00, object);
 }

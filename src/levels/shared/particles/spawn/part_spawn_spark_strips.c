@@ -6,15 +6,9 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/world_quad.h"
 
 /* The WorldQuad of structs/world_quad.h, with corners that can be copied whole. */
-typedef struct {
-    Vec4 corners[4];
-    unsigned int colors[4];
-    float uv[8];
-    unsigned long clamp, tex0, tex1, alpha;
-} SparkQuad;
-
 /* The moby's own data, as far as this function reads it. */
 typedef struct {
     u8 unk_00[0x50];
@@ -33,7 +27,7 @@ extern Vec4 g_camera_l09_position;
    to 0.65 away. They get narrower to the end and turn from white to a clear orange. */
 void part_spawn_spark_strips(Moby *moby, Vec4 *start)
 {
-    SparkQuad inner, outer;
+    WorldQuad inner, outer;
     Vec4 basis[4], end, inner_edge, outer_edge;
     SparkVars *vars = moby->pvars;
     float width;
@@ -47,7 +41,7 @@ void part_spawn_spark_strips(Moby *moby, Vec4 *start)
 
     inner.tex0 = GetEffectTextureDescriptor(SPARK_TEXTURE);
     inner.tex1 = SMOOTH;
-    inner.clamp = 0;
+    inner.clamp = GS_CLAMP_REPEAT;
     alpha = ALPHA_MODE(rand() % 2 + 1);
     inner.colors[0] = inner.colors[1] = 0x7F7F7F7F;
     inner.colors[2] = inner.colors[3] = 0x103080;
@@ -57,7 +51,7 @@ void part_spawn_spark_strips(Moby *moby, Vec4 *start)
     outer_edge.q = 0;
     outer.tex1 = SMOOTH;
     outer.alpha = ADDS;
-    outer.clamp = 0;
+    outer.clamp = GS_CLAMP_REPEAT;
     outer.colors[0] = outer.colors[1] = 0x3F030B1F;
     outer.colors[2] = outer.colors[3] = 0x30B1F;
     inner_edge.f[3] = 1;
@@ -72,39 +66,39 @@ void part_spawn_spark_strips(Moby *moby, Vec4 *start)
 
     /* Half of the sparks have the picture the other way round. */
     if (rand() & 1) {
-        inner.uv[0] = 0;
-        inner.uv[1] = 0;
-        inner.uv[2] = 0;
-        inner.uv[3] = 1;
-        inner.uv[4] = 1;
-        inner.uv[5] = 0;
-        inner.uv[6] = 1;
-        inner.uv[7] = 1;
-        outer.uv[0] = 0;
-        outer.uv[1] = 0;
-        outer.uv[2] = 0;
-        outer.uv[3] = 1;
-        outer.uv[4] = 1;
-        outer.uv[5] = 0;
-        outer.uv[6] = 1;
-        outer.uv[7] = 1;
+        inner.uv[0][0] = 0;
+        inner.uv[0][1] = 0;
+        inner.uv[1][0] = 0;
+        inner.uv[1][1] = 1;
+        inner.uv[2][0] = 1;
+        inner.uv[2][1] = 0;
+        inner.uv[3][0] = 1;
+        inner.uv[3][1] = 1;
+        outer.uv[0][0] = 0;
+        outer.uv[0][1] = 0;
+        outer.uv[1][0] = 0;
+        outer.uv[1][1] = 1;
+        outer.uv[2][0] = 1;
+        outer.uv[2][1] = 0;
+        outer.uv[3][0] = 1;
+        outer.uv[3][1] = 1;
     } else {
-        inner.uv[0] = 0;
-        inner.uv[1] = 1;
-        inner.uv[2] = 0;
-        inner.uv[3] = 0;
-        inner.uv[4] = 1;
-        inner.uv[5] = 1;
-        inner.uv[6] = 1;
-        inner.uv[7] = 0;
-        outer.uv[0] = 0;
-        outer.uv[1] = 1;
-        outer.uv[2] = 0;
-        outer.uv[3] = 0;
-        outer.uv[4] = 1;
-        outer.uv[5] = 1;
-        outer.uv[6] = 1;
-        outer.uv[7] = 0;
+        inner.uv[0][0] = 0;
+        inner.uv[0][1] = 1;
+        inner.uv[1][0] = 0;
+        inner.uv[1][1] = 0;
+        inner.uv[2][0] = 1;
+        inner.uv[2][1] = 1;
+        inner.uv[3][0] = 1;
+        inner.uv[3][1] = 0;
+        outer.uv[0][0] = 0;
+        outer.uv[0][1] = 1;
+        outer.uv[1][0] = 0;
+        outer.uv[1][1] = 0;
+        outer.uv[2][0] = 1;
+        outer.uv[2][1] = 1;
+        outer.uv[3][0] = 1;
+        outer.uv[3][1] = 0;
     }
 
     /* The basis: along the spark, towards the camera, and across the two. */
@@ -117,27 +111,27 @@ void part_spawn_spark_strips(Moby *moby, Vec4 *start)
 
     /* The corners at the start. */
     basis[3].q = (VecQuad)start->q;
-    inner.corners[0].q = (VecQuad)inner_edge.q;
-    outer.corners[0].q = (VecQuad)outer_edge.q;
-    FastVecScale(&inner.corners[1], &inner, -1);
-    FastVecScale(&outer.corners[1], &outer, -1);
+    *(VecQuad *)inner.corners[0] = (VecQuad)inner_edge.q;
+    *(VecQuad *)outer.corners[0] = (VecQuad)outer_edge.q;
+    FastVecScale(inner.corners[1], &inner, -1);
+    FastVecScale(outer.corners[1], &outer, -1);
     transform_vector(&inner, &inner, basis);
-    transform_vector(&inner.corners[1], &inner.corners[1], basis);
+    transform_vector(inner.corners[1], inner.corners[1], basis);
     transform_vector(&outer, &outer, basis);
-    transform_vector(&outer.corners[1], &outer.corners[1], basis);
+    transform_vector(outer.corners[1], outer.corners[1], basis);
 
     /* The corners at the end. */
     basis[3].q = (VecQuad)end.q;
     inner_edge.f[2] *= 0.15f;
     outer_edge.f[2] = inner_edge.f[2] + inner_edge.f[2];
-    inner.corners[2].q = (VecQuad)inner_edge.q;
-    outer.corners[2].q = (VecQuad)outer_edge.q;
-    FastVecScale(&inner.corners[3], &inner.corners[2], -1);
-    FastVecScale(&outer.corners[3], &outer.corners[2], -1);
-    transform_vector(&inner.corners[2], &inner.corners[2], basis);
-    transform_vector(&inner.corners[3], &inner.corners[3], basis);
-    transform_vector(&outer.corners[2], &outer.corners[2], basis);
-    transform_vector(&outer.corners[3], &outer.corners[3], basis);
+    *(VecQuad *)inner.corners[2] = (VecQuad)inner_edge.q;
+    *(VecQuad *)outer.corners[2] = (VecQuad)outer_edge.q;
+    FastVecScale(inner.corners[3], inner.corners[2], -1);
+    FastVecScale(outer.corners[3], outer.corners[2], -1);
+    transform_vector(inner.corners[2], inner.corners[2], basis);
+    transform_vector(inner.corners[3], inner.corners[3], basis);
+    transform_vector(outer.corners[2], outer.corners[2], basis);
+    transform_vector(outer.corners[3], outer.corners[3], basis);
     draw_world_quad(&inner, 0, 0);
     draw_world_quad(&outer, 0, 0);
 }

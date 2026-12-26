@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -32,7 +33,7 @@ void part_update_spark_follow_owner_pal(char *self)
     motion->vx = velocity[0];
     motion->vy = velocity[1];
     motion->vz = velocity[2];
-    if (g_current_game_mode == 0) {
+    if (g_current_game_mode == GAME_MODE_PLAY) {
         owner = motion->owner;
         if (owner != 0 && owner->state != 0xFE && owner->state != 0xFD) {
             offset[0] = motion->ox;

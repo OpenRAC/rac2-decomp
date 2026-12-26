@@ -16,7 +16,6 @@ extern int g_frame_moby_id_frame;
 extern int g_frame_moby_id_count;
 extern int g_moby_frame_id_list[] __attribute__((nosda));
 
-
 /* Finds a point in front of an object: its facing direction scaled by a level constant, added to its position. */
 void moby_compute_point_ahead(unsigned char *object, unsigned char *outPoint) {
     unsigned char *point = outPoint;
@@ -29,7 +28,6 @@ void moby_compute_point_ahead(unsigned char *object, unsigned char *outPoint) {
 extern int g_random_vector_frame __attribute__((sda));
 
 extern float g_random_vector_table[] __attribute__((nosda));
-
 
 /* Once per frame, refills a table of 16 random vectors. */
 void math_refresh_random_vector_table(void) {
@@ -62,7 +60,6 @@ void moby_add_id_to_frame_list(int value) {
 }
 
 /* A 16-byte vector: the engine's VU0 helpers take and return these. */
-
 
 extern float g_aim_height_offset_a __attribute__((sda));
 extern float g_aim_height_offset_b __attribute__((sda));
@@ -132,7 +129,6 @@ extern int g_object_group_count __attribute__((sda));
 extern unsigned char *g_moby_record_base[3] __attribute__((sda));
 
 extern unsigned short *g_entity_id_lists[];
-
 
 /* Walks the entities of the object's group (the others of its team at +0x95, not in state 0xFE or
    0xFD), puts each one's offset from the object into the frame that faces the point a1, and
@@ -211,14 +207,6 @@ extern unsigned short *g_pulse_tint_group_id_lists[];
 extern int g_pulse_tint_group_count __attribute__((sda));
 extern unsigned char *g_pulse_tint_moby_base[3] __attribute__((sda));
 
-/* The parts of the object and of its state block (at +0x68) that this function reads. */
-typedef struct {
-    unsigned char pad0[0x35C];
-    float phase;
-    unsigned char pad1[0x378 - 0x360];
-    int stamp;
-} L03State;
-
 /* Per object kind (a0->kind: 1 and 7, 8, 2..6, else) it picks a pair of ids and a scale, turns
    the object's phase (the float at 0x35C of its state) by that scale, stores the result of
    FastTweenColor on the pair in a0->tint, and, when the state's stamp is not the frame counter,
@@ -294,13 +282,12 @@ join:
                 other = (Moby *)(g_pulse_tint_moby_base[0] + ((*entry & 0x7FFF) << 8));
                 if (other == 0)
                     break;
-                ((L03State *)other->pvars)->stamp = g_pulse_tint_frame_counter;
+                ((BotVars *)other->pvars)->stamp = g_pulse_tint_frame_counter;
             }
             gfx_add_draw_callback_first(part_spawn_at_attachment_points, moby);
         }
     }
 }
-
 
 /* The level's own copies of the helpers this function calls, at another address in every level
    that has them. */

@@ -51,13 +51,12 @@ void breakable_object_update_basic(Moby *obj)
         return;
     case 3:
         if (flag_set_first_pending(obj) != 0) {
-            Moby *retiring = (Moby *)obj;
-            unsigned int flags = retiring->flags;
+            unsigned int flags = obj->flags;
             int count;
-            retiring->in_view = 0;
-            retiring->collision = 0;
+            obj->in_view = 0;
+            obj->collision = 0;
             count = D_L01_001B3468_1;
-            retiring->flags = flags | 1;
+            obj->flags = flags | 1;
             vars->timer = 0x78;
             D_L01_001B3468_1 = count + 1;
         }

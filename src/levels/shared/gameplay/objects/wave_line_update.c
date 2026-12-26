@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "pvars/effect_with.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "pvars/parented_explosion.h"
@@ -19,15 +20,7 @@
 #include "structs/moby_blocks.h"
 
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
-typedef struct {
-    Vec4 vertex[4];
-    unsigned int color[4];
-    float uv[4][2];
-    long f70, f78, f80, flags;
-} RenderPacket;
-
 extern Vec4 g_billboard_corner_table[4];
-
 
 extern void part_l00_spawn_explosion_burst_2(char *, char *);
 extern void SpawnBurstParticles(char *, char *);
@@ -59,14 +52,11 @@ typedef struct AttachedSpawnState {
     char *parent;
 } AttachedSpawnState;
 
-
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
 
-
 extern void func_002E6EF8(char *callback, char *object);
-
 
 extern char ref_L00_00415A38_00[];
 
@@ -74,7 +64,6 @@ extern char ref_L00_00414350_00[];
 
 extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
 extern char g_default_vector[] __attribute__((sda));
-typedef struct { char pad[0x140]; float x, y; } CameraHead;
 
 /* One of the twenty-four 0xB0-byte records at g_spark_l00_records (claimed by spark_record_claim,
    updated by spark_records_update). Measured layout; field roles are inferred from those two. */
@@ -283,7 +272,7 @@ void parented_explosion_update(Moby *object)
 void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offset, float roll,
                        float unused, float jitter, int texture, int mode)
 {
-    RenderPacket packet;
+    WorldQuad packet;
     Frame frame;
     /* One 64-byte scratch area: the roll angles (later the offset), then the roll rotation,
        whose first two rows are reused for the projection's centre and point. */
@@ -297,11 +286,11 @@ void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
     Vec4 *corner;
 
     gfx_init_quad_packet_state(&packet, texture, 1, 0x80);
-    packet.flags = 0x800000004aULL;
-    packet.color[3] = 0x80808080;
-    packet.color[2] = 0x80808080;
-    packet.color[1] = 0x80808080;
-    packet.color[0] = 0x80808080;
+    packet.alpha = 0x800000004aULL;
+    packet.colors[3] = 0x80808080;
+    packet.colors[2] = 0x80808080;
+    packet.colors[1] = 0x80808080;
+    packet.colors[0] = 0x80808080;
     packet.uv[0][0] = 0.0f;
     packet.uv[0][1] = 0.0f;
     packet.uv[1][0] = 0.0f;
@@ -325,7 +314,7 @@ void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
     FastVecScale(&scratch.angles, frame.row, offset);
     FastVecAdd(&frame.position, &frame.position, &scratch.angles);
     {
-        Vec4 *vertex = packet.vertex;
+        Vec4 *vertex = packet.corners;
         int count;
         corner = g_billboard_corner_table;
         count = 3;
@@ -337,14 +326,14 @@ void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
             ++vertex;
         } while (count >= 0);
     }
-    VU1_addGSregister(0x47, 0x31001ULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_ALWAYS);
     draw_world_quad((char *)&packet, 0, 0);
     if (mode != 0) {
         int i;
 
-        qcopy(&scratch.u.projection.center, packet.vertex);
+        qcopy(&scratch.u.projection.center, packet.corners);
         {
-            Vec4 *vertex = &packet.vertex[1];
+            Vec4 *vertex = packet.corners[1];
             int count;
             count = 2;
             do {
@@ -356,7 +345,7 @@ void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
         }
         FastVecScale(&scratch.u.projection.center, &scratch.u.projection.center, 0.25f);
         for (i = 0; i < 4; ++i) {
-            FastVecSub((char *)&scratch.u.projection.point, (char *)&packet.vertex[i],
+            FastVecSub((char *)&scratch.u.projection.point, (char *)packet.corners[i],
                           (char *)&scratch.u.projection.center);
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
@@ -375,7 +364,7 @@ void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
         int i;
 
         for (i = 0; i < 4; ++i) {
-            gfx_world_to_screen_unit((int)&packet.vertex[i], packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit((int)packet.corners[i], packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);
@@ -387,10 +376,10 @@ void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
         }
     }
     gfx_init_quad_packet_state(&packet, -1, 1, 0x80);
-    packet.flags = 0x8000000054ULL;
-    VU1_addGSregister(0x47, 0x33001ULL);
+    packet.alpha = 0x8000000054ULL;
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_ALWAYS);
     draw_world_quad((char *)&packet, 0, 0);
-    VU1_addGSregister(0x47, 0x5360bULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }
 
 /* Creates an explosion effect (moby class 5021). It sets up the sizes and timers and shakes the camera when close. */
@@ -478,7 +467,7 @@ void explosion_update(Moby *object)
 void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float offset, float roll,
                        float unused, float jitter, int texture, int mode)
 {
-    RenderPacket packet;
+    WorldQuad packet;
     Frame frame;
     /* One 64-byte scratch area: the roll angles (later the offset), then the roll rotation,
        whose first two rows are reused for the projection's centre and point. */
@@ -492,11 +481,11 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
     Vec4 *corner;
 
     gfx_init_quad_packet_state(&packet, texture, 1, 0x80);
-    packet.flags = 0x800000004aULL;
-    packet.color[3] = 0x80808080;
-    packet.color[2] = 0x80808080;
-    packet.color[1] = 0x80808080;
-    packet.color[0] = 0x80808080;
+    packet.alpha = 0x800000004aULL;
+    packet.colors[3] = 0x80808080;
+    packet.colors[2] = 0x80808080;
+    packet.colors[1] = 0x80808080;
+    packet.colors[0] = 0x80808080;
     packet.uv[0][0] = 0.0f;
     packet.uv[0][1] = 0.0f;
     packet.uv[1][0] = 0.0f;
@@ -520,7 +509,7 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
     FastVecScale(&scratch.angles, frame.row, offset);
     FastVecAdd(&frame.position, &frame.position, &scratch.angles);
     {
-        Vec4 *vertex = packet.vertex;
+        Vec4 *vertex = packet.corners;
         int count;
         corner = g_billboard_corner_table;
         count = 3;
@@ -532,14 +521,14 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
             ++vertex;
         } while (count >= 0);
     }
-    VU1_addGSregister(0x47, 0x31001ULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_ALWAYS);
     draw_world_quad((char *)&packet, 0, 0);
     if (mode != 0) {
         int i;
 
-        qcopy(&scratch.u.projection.center, packet.vertex);
+        qcopy(&scratch.u.projection.center, packet.corners);
         {
-            Vec4 *vertex = &packet.vertex[1];
+            Vec4 *vertex = packet.corners[1];
             int count;
             count = 2;
             do {
@@ -551,7 +540,7 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
         }
         FastVecScale(&scratch.u.projection.center, &scratch.u.projection.center, 0.25f);
         for (i = 0; i < 4; ++i) {
-            FastVecSub((char *)&scratch.u.projection.point, (char *)&packet.vertex[i],
+            FastVecSub((char *)&scratch.u.projection.point, (char *)packet.corners[i],
                           (char *)&scratch.u.projection.center);
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
@@ -570,7 +559,7 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
         int i;
 
         for (i = 0; i < 4; ++i) {
-            gfx_world_to_screen_unit((int)&packet.vertex[i], packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit((int)packet.corners[i], packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);
@@ -582,10 +571,10 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
         }
     }
     gfx_init_quad_packet_state(&packet, -1, 1, 0x80);
-    packet.flags = 0x8000000054ULL;
-    VU1_addGSregister(0x47, 0x33001ULL);
+    packet.alpha = 0x8000000054ULL;
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_ALWAYS);
     draw_world_quad((char *)&packet, 0, 0);
-    VU1_addGSregister(0x47, 0x5360bULL);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }
 
 /* Creates a spark effect object (moby class 5022) that can be attached to a parent. */
@@ -594,8 +583,7 @@ char *spark_effect_spawn(VecQuad *position, int kind, char *parent)
     VecQuad direction[1], up[1];
     Moby *object = CreateMoby(0x139E /* moby class 5022 */);
     if (object != 0) {
-        Moby *self = (Moby *)object;
-        AttachedSpawnState *state = (AttachedSpawnState *)self->pvars;
+        AttachedSpawnState *state = (AttachedSpawnState *)object->pvars;
         char *first = object->position;
         char *second;
         char *third;
@@ -613,7 +601,7 @@ char *spark_effect_spawn(VecQuad *position, int kind, char *parent)
         FastVecCross(third, second, up);
         vec_scale_to_length(third, third, 1.0f);
         FastVecCross(object->rot_rows[2], third, second);
-        self->rot_rows[0][3] = self->rot_rows[1][3] = self->rot_rows[2][3] = 0.0f;
+        object->rot_rows[0][3] = object->rot_rows[1][3] = object->rot_rows[2][3] = 0.0f;
         state->life = 60;
         state->kind = kind;
         state->parent = parent;
@@ -630,8 +618,8 @@ void part_spawn_drifting_particles(char *object)
     int i;
 
     for (i = 24; i >= 0; i--) {
-        heading = fast_arc_tan(((CameraHead *)g_camera_l00_state)->x - ((Moby *)object)->position[0],
-                                ((CameraHead *)g_camera_l00_state)->y - ((Moby *)object)->position[1]);
+        heading = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - ((Moby *)object)->position[0],
+                                ((CameraSystem *)g_camera_l00_state)->pos[1] - ((Moby *)object)->position[1]);
         speed = math_random_signed_float_range(1.0f, 2.0f);
         FloatToInt(speed);
         spawn[0] = ((Moby *)object)->position[0] + math_random_signed_float_range(-0.25f, 0.25f);
@@ -729,7 +717,7 @@ void curve_compute_next_neighbour_point(Vec4f *object, int index)
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void effect_init_transform_record(WorldQuad *record)
 {
-    record->clamp = 0;
+    record->clamp = GS_CLAMP_REPEAT;
     record->uv[0][0] = 0.0f;
     record->uv[0][1] = 0.0f;
     record->uv[1][0] = 1.0f;
@@ -752,7 +740,7 @@ void effect_init_transform_record(WorldQuad *record)
     record->corners[0][3] = 1.0f;
     record->corners[1][3] = 1.0f;
     record->corners[2][3] = 1.0f;
-    record->tex1 = TEX1_SMOOTH;
+    record->tex1 = GS_TEX1_SMOOTH;
     record->corners[1][1] = -1.0f;
     record->corners[3][3] = 1.0f;
 }

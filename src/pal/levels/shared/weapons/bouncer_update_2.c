@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
@@ -81,7 +82,7 @@ void bouncer_l06_update_pal(Moby *object) {
         PlayMobySound(1, 0, object);
         g_bouncer_timer = 17;
     }
-    if (g_game_l00_mode == 0 && vars->was_running == 0.0f && g_hero.item_use_locked == 0 &&
+    if (g_game_l00_mode == GAME_MODE_PLAY && vars->was_running == 0.0f && g_hero.item_use_locked == 0 &&
         (u8)object->seq <= 1 && (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 19 && allowed) {
         if (get_ammo(-1)) {
             PlayMobySound(0, 0, object);

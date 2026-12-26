@@ -8,7 +8,6 @@
 #include "game/math.h"
 
 extern float g_cam_target_offset[];
-typedef struct { u8 pad[0x140]; Vec4 pos; u8 pad150[8]; float yaw; } CamView;
 extern CameraSystem g_camera_l00_state;
 
 extern void cam_set_target_and_weight(char *, void *, float, void *);
@@ -48,7 +47,7 @@ int cam_follow_update_target_pal(Camera *self, Moby *target)
             angle = FastDiffRots(fast_arc_tan(g_camera_l00_state.pos[0] - g_hero.motion.pos[0],
                                                 g_camera_l00_state.pos[1] - g_hero.motion.pos[1]),
                                   g_camera_l00_state.rot[2]);
-            dist = vec_distance_xy((Vec4 *)g_hero.motion.pos, (CamView *)&g_camera_l00_state.pos);
+            dist = vec_distance_xy((Vec4 *)g_hero.motion.pos, (CameraSystem *)&g_camera_l00_state.pos);
             if (dist < 0.77f) {
                 if (angle < 1.5707965f) {
                     *(float *)(cam + 0x1C) -= 0.7f - dist;

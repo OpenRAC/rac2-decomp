@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "structs/world_quad.h"
 
 /* Small data reached through $gp: only one instruction at -G8. */
 extern int g_barlow_water_color_r __attribute__((sda));
@@ -14,7 +14,6 @@ extern int g_barlow_water_color_g __attribute__((sda));
 extern int g_barlow_water_color_b __attribute__((sda));
 
 extern char water_draw_ripple_surface[];
-
 
 extern int g_tether_l04_hit_result __attribute__((nosda));
 extern char g_effect_default_params[1];
@@ -69,19 +68,11 @@ void barlow_hit_countdown_update(char *mobyArg)
     }
 }
 
-
 /* The flat quad the effect submits: four positions, four colours, four uv
    pairs and the four GS words (primitive, texture, mode, registers). */
 typedef struct {
-    VecQuad position[4];
-    unsigned int color[4];
-    float uv[4][2];
-    unsigned long primitive, texture, mode, registers;
-} EffectQuad;
-
-typedef struct {
     VecQuad saved;
-    EffectQuad quad;
+    WorldQuad quad;
     float a[4];
     float b[4];
     float c[4];
@@ -112,23 +103,23 @@ void gfx_draw_tether_beam_red(Moby *obj, void *q)
     vec_scale_to_length(frame.a, frame.a, 0.1f);
     FastVecCross(frame.b, frame.b, frame.c);
     vec_scale_to_length(frame.b, frame.b, 0.1f);
-    frame.quad.texture = GetEffectTextureDescriptor(7);
-    frame.quad.mode = 0x0000ff9000000260UL;
-    frame.quad.registers = 0x7000000048UL;
-    frame.quad.primitive = 0;
-    frame.quad.color[0] = frame.quad.color[1] = frame.quad.color[2] = frame.quad.color[3] = 0x2F0000FF;
+    frame.quad.tex0 = GetEffectTextureDescriptor(7);
+    frame.quad.tex1 = 0x0000ff9000000260UL;
+    frame.quad.alpha = 0x7000000048UL;
+    frame.quad.clamp = GS_CLAMP_REPEAT;
+    frame.quad.colors[0] = frame.quad.colors[1] = frame.quad.colors[2] = frame.quad.colors[3] = 0x2F0000FF;
     for (i = 0; i < 4; i++) {
         frame.quad.uv[i][0] = g_tether_beam_uv_u_table[i * 2];
         frame.quad.uv[i][1] = g_tether_beam_uv_v_table[i * 2];
     }
     FastVecSub(&frame.corner, vars + 0x260, frame.a);
-    frame.quad.position[0] = frame.corner;
+    *(VecQuad *)frame.quad.corners[0] = frame.corner;
     FastVecAdd(&frame.corner, vars + 0x260, frame.a);
-    frame.quad.position[1] = frame.corner;
+    *(VecQuad *)frame.quad.corners[1] = frame.corner;
     FastVecSub(&frame.corner, vars + 0x270, frame.b);
-    frame.quad.position[2] = frame.corner;
+    *(VecQuad *)frame.quad.corners[2] = frame.corner;
     FastVecAdd(&frame.corner, vars + 0x270, frame.b);
-    frame.quad.position[3] = frame.corner;
+    *(VecQuad *)frame.quad.corners[3] = frame.corner;
     draw_world_quad(&frame.quad, 0, 0);
 }
 
@@ -156,27 +147,27 @@ void gfx_draw_tether_beam_white(Moby *obj, void *q)
     vec_scale_to_length(frame.a, frame.a, 0.05f);
     FastVecCross(frame.b, frame.b, frame.c);
     vec_scale_to_length(frame.b, frame.b, 0.05f);
-    frame.quad.texture = GetEffectTextureDescriptor(0x13);
-    frame.quad.mode = 0x0000ff9000000260UL;
-    frame.quad.registers = 0x8000000048UL;
-    frame.quad.primitive = 0;
-    frame.quad.color[0] = frame.quad.color[1] = frame.quad.color[2] = frame.quad.color[3] = 0x2FFFFFFF;
+    frame.quad.tex0 = GetEffectTextureDescriptor(0x13);
+    frame.quad.tex1 = 0x0000ff9000000260UL;
+    frame.quad.alpha = 0x8000000048UL;
+    frame.quad.clamp = GS_CLAMP_REPEAT;
+    frame.quad.colors[0] = frame.quad.colors[1] = frame.quad.colors[2] = frame.quad.colors[3] = 0x2FFFFFFF;
     for (i = 0; i < 4; i++) {
         frame.quad.uv[i][0] = g_tether_beam_uv_u_table[i * 2];
         frame.quad.uv[i][1] = g_tether_beam_uv_v_table[i * 2];
     }
     FastVecSub(&frame.corner, vars + 0x260, frame.a);
-    frame.quad.position[0] = frame.corner;
+    *(VecQuad *)frame.quad.corners[0] = frame.corner;
     FastVecAdd(&frame.corner, vars + 0x260, frame.a);
-    frame.quad.position[1] = frame.corner;
+    *(VecQuad *)frame.quad.corners[1] = frame.corner;
     FastVecSub(&frame.corner, vars + 0x270, frame.b);
-    frame.quad.position[2] = frame.corner;
+    *(VecQuad *)frame.quad.corners[2] = frame.corner;
     FastVecAdd(&frame.corner, vars + 0x270, frame.b);
-    frame.quad.position[3] = frame.corner;
+    *(VecQuad *)frame.quad.corners[3] = frame.corner;
     draw_world_quad(&frame.quad, 0, 0);
-    frame.quad.texture = GetEffectTextureDescriptor(0x10);
-    frame.quad.mode = 0x0000ff9000000260UL;
-    frame.quad.registers = 0x8000000048UL;
-    frame.quad.primitive = 0;
+    frame.quad.tex0 = GetEffectTextureDescriptor(0x10);
+    frame.quad.tex1 = 0x0000ff9000000260UL;
+    frame.quad.alpha = 0x8000000048UL;
+    frame.quad.clamp = GS_CLAMP_REPEAT;
     draw_world_quad(&frame.quad, 0, 0);
 }

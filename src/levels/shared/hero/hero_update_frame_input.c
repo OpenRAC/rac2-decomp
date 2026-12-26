@@ -558,8 +558,8 @@ void protopet_attach_to_target(Moby *moby, BatchA_A18_u8 *target, BatchA_A18_s32
         }
         FastVecAdd((BatchA_A18_u8 *)moby->position, target + 0x10, local);
         moby->rot[2] =
-            fast_arc_tan(*(float *)(target + 0x10) - moby->position[0],
-                          *(float *)(target + 0x14) - moby->position[1]);
+            fast_arc_tan(((Moby *)target)->position[0] - moby->position[0],
+                          ((Moby *)target)->position[1] - moby->position[1]);
     }
     *(BatchA_A18_s32 *)(vars + 0x258) = (BatchA_A18_s32)target;
     moby_set_state(moby, 0xB, 2);
@@ -732,21 +732,21 @@ void protopet_wake_group_members(Moby *owner) {
         member = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100; \
         if (member == 0) \
             break; \
-        flags = *(unsigned short *)(member + 0x34) & 0xffbc; \
-        *(unsigned short *)(member + 0x34) = flags | 0x1000; \
-        *(int *)(member + 0x98) = *(int *)(*(char **)(member + 0x24) + 0x10); \
-        if (*(short *)(owner + 0xaa) != MOBY_CLASS_PROTOPET) { \
-            member[0x31] = 0; \
-            *(unsigned short *)(member + 0x34) = flags | 0x1001; \
+        flags = member->flags & 0xffbc; \
+        member->flags = flags | 0x1000; \
+        member->collision = member->pclass->collision; \
+        if (owner->oclass != MOBY_CLASS_PROTOPET) { \
+            member->in_view = 0; \
+            member->flags = flags | 0x1001; \
         } \
     }
 
 /* Disables the actor groups that belong to mode 0-4 of the owner's state block. */
-void L18_DisableModeGroups(char *owner, unsigned int mode)
+void L18_DisableModeGroups(Moby *owner, unsigned int mode)
 {
     unsigned char *state = ((Moby *)owner)->pvars;
     unsigned short *entry;
-    char *member;
+    Moby *member;
     unsigned short flags;
 
     if (mode >= 8)

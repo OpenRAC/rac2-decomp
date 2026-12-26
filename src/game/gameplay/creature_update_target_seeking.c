@@ -32,7 +32,7 @@ void creature_update_target_seeking(Moby *object)
 {
     float end[4], offset[4], scratch[4], front[4], back[4], matrix[4];
     char *state = object->pvars;
-    char *target;
+    Moby *target;
     char *position;
     float angle, choice;
     int hit;
@@ -89,7 +89,7 @@ void creature_update_target_seeking(Moby *object)
         break;
     case 8:
         target=*(char **)((u8 *)state + 0x7C);
-        choice=fast_arc_tan(*(float *)((u8 *)target + 0x10)-object->position[0],*(float *)((u8 *)target + 0x14)-object->position[1]);
+        choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
         MobySpringTurn(object, choice, state+0x58, 0.00021816618391312659f, 0.00043633236782625318f, 0.017453296110033989f);
         vec_scale_to_length(offset,object->rot_rows,1.0f/24.0f);
         FastVecAdd(end,object->position,offset);
@@ -126,7 +126,7 @@ void creature_update_target_seeking(Moby *object)
         *(char **)((u8 *)state + 0x7C)=FindBestTargetByReach(scratch,1.5707964897155762f,999.0f,-1.0f,-1.0f);
         target=*(char **)((u8 *)state + 0x7C);
         if (target) {
-            choice=fast_arc_tan(*(float *)((u8 *)target + 0x10)-object->position[0],*(float *)((u8 *)target + 0x14)-object->position[1]);
+            choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
             MobySpringTurn(object, choice, state+0x58, 0.00021816618391312659f, 0.00043633236782625318f, 0.017453296110033989f);
             vec_scale_to_length(offset,object->rot_rows,1.0f/24.0f);
             FastVecAdd(end,position,offset);

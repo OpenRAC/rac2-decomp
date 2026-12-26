@@ -105,8 +105,8 @@ void MorphorayUpdate(Moby *object)
         target=sheepinator_find_target(object,matrix,&state->aim_x,&state->aim_y);
         fast_dec_word_timer(&state->delay);
         if (state->owner) {
-            if (*(unsigned char *)((u8 *)state->owner + 0x20)==254) goto clear_target;
-            if (*(unsigned char *)((u8 *)state->owner + 0x20)==253) {
+            if (((Moby *)state->owner)->state==254) goto clear_target;
+            if (((Moby *)state->owner)->state==253) {
 clear_target:
                 state->owner=0; state->delay=0;
             }
@@ -136,7 +136,7 @@ clear_target:
         } else g_sheepinator_gauge_fraction=1.0f;
         gauge_popup_show(1,0x60000000,0,g_sheepinator_gauge_fraction);
         if (state->owner && state->left<=0.0f) {
-            int oclass=*(short *)((u8 *)state->owner + 0xaa);
+            int oclass=((Moby *)state->owner)->oclass;
             if (g_current_map_index==12 && oclass==MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 if (++g_sheepinator_shot_counter>=16 && !g_item_enabled_flags[ITEM_CHOPPER]) {
                     g_item_enabled_flags[ITEM_CHOPPER]=1; snd_play_from_global_bank(1,0,0); msg_box_show_short_text_id(4659,-1); g_collection_progress_flag=1;

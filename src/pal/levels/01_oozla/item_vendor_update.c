@@ -19,29 +19,6 @@
 #include "game/save.h"
 #include "game/animation.h"
 
-
-typedef struct {
-    u8 pad[0xE0];
-    f32 position[4];
-} HeroView;
-
-typedef struct PurchaseMoby {
-    u8 pad_00[0x10];
-    f32 position[4];
-    u8 state, group;
-    u8 pad_22[0xE];
-    u8 field_30, enabled;
-    u16 field_32, flags;
-    u8 pad_36[0xD];
-    u8 animation;
-    u8 pad_44[0x1C];
-    u8 anim_flags;
-    u8 pad_61[7];
-    u8 *data;
-    u8 pad_6C[0x8C];
-    f32 yaw;
-} PurchaseMoby;
-
 extern u8 g_removal_trigger_flag[] MACRO_ADDR;
 extern u8 g_cheats[] MACRO_ADDR;
 extern s32 g_player_bolts[] MACRO_ADDR;
@@ -70,12 +47,12 @@ extern void anim_start_blended_pal(void *, s32, s32, s32);
 
 /* An item vendor: offers the current item table entry, compares its cost with g_player_bolts, takes
    the cost on purchase and removes itself. */
-void item_vendor_update_pal(PurchaseMoby *moby)
+void item_vendor_update_pal(Moby *moby)
 {
     u8 target[16] __attribute__((aligned(16)));
     u8 origin[16] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
-    u8 *state = moby->data;
+    u8 *state = moby->pvars;
     Moby *child;
     u8 *record;
     f32 turn_rate, turn_limit, angle, yaw, pitch;
@@ -100,8 +77,8 @@ void item_vendor_update_pal(PurchaseMoby *moby)
         child = CreateMoby(0xD7E);
         STATE_CHILD = child;
         if (child) {
-            child->update_dist = moby->field_30;
-            *(u16 *)(STATE_CHILD + 0x32) = moby->field_32;
+            child->update_dist = moby->update_dist;
+            *(u16 *)(STATE_CHILD + 0x32) = moby->draw_dist;
             STATE_CHILD[0x31] = 1;
             refresh_moby_spatial_bounds(STATE_CHILD);
             moby_copy_hero_light(STATE_CHILD);
@@ -117,7 +94,7 @@ void item_vendor_update_pal(PurchaseMoby *moby)
     case 2:
         g_cutscene_trigger_state.busy = 1;
         if (g_hero_l01_control_mode == 2) {
-            moby->enabled = 0;
+            moby->in_view = 0;
             moby->flags |= 1;
             if (g_hero_l01_control_mode == 2) {
                 *(u16 *)(STATE_CHILD + 0x34) |= 1;
@@ -128,7 +105,7 @@ void item_vendor_update_pal(PurchaseMoby *moby)
             g_cutscene_trigger_state.busy = 0;
             record = g_swamp_patrol_positions[0] + (*(s32 *)(state + 0x120) << 7);
             hero_reset_position_and_direction_pal(record + 0x30, record + 0x70, 0, 1);
-            moby->enabled = 1;
+            moby->in_view = 1;
             moby->flags &= 0xFFFE;
             *(u16 *)(STATE_CHILD + 0x34) &= 0xFFFE;
             STATE_CHILD[0x31] = 1;
@@ -164,7 +141,7 @@ void item_vendor_update_pal(PurchaseMoby *moby)
     case 5:
         g_cutscene_trigger_state.busy = 1;
         if (g_hero_l01_control_mode == 2) {
-            moby->enabled = 0;
+            moby->in_view = 0;
             moby->flags |= 1;
             if (g_hero_l01_control_mode == 2) {
                 *(u16 *)(STATE_CHILD + 0x34) |= 1;
@@ -173,7 +150,7 @@ void item_vendor_update_pal(PurchaseMoby *moby)
         }
         if (!game_is_either_mode_two()) {
             g_cutscene_trigger_state.busy = 0;
-            moby->enabled = 1;
+            moby->in_view = 1;
             moby->flags &= 0xFFFE;
             *(u16 *)(STATE_CHILD + 0x34) &= 0xFFFE;
             STATE_CHILD[0x31] = 1;
@@ -200,20 +177,20 @@ remove_self:
         break;
     }
     if (moby->state) {
-        if (!moby->animation && FastDecTimer(state + 0x11E)) {
+        if (!moby->next_seq && FastDecTimer(state + 0x11E)) {
             *(u16 *)(state + 0x11E) = FloatToInt((math_random_float_range(1200.0f, 2400.0f) * 5.0f + 2.0f) * 0.16666667f);
-        } else if ((moby->anim_flags & 2) && moby->animation) {
+        } else if ((moby->anim_flags & 2) && moby->next_seq) {
             anim_start_blended_pal(moby, 0, 0, 8);
         }
     }
     turn_rate = 0.02f;
     turn_limit = 0.3f;
     active = 0;
-    if (!moby->animation) {
+    if (!moby->next_seq) {
         active = 1;
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f &&
-            FastDiffRots(moby->yaw, fast_arc_tan(((HeroView *)(((char *)&g_hero + 0x80) - 0x80))->position[0] - moby->position[0],
-                                                   ((HeroView *)(((char *)&g_hero + 0x80) - 0x80))->position[1] - moby->position[1])) < 1.5707965f) {
+            FastDiffRots(moby->rot[2], fast_arc_tan(((Hero *)(((char *)&g_hero + 0x80) - 0x80))->motion.body_center[0] - moby->position[0],
+                                                   ((Hero *)(((char *)&g_hero + 0x80) - 0x80))->motion.body_center[1] - moby->position[1])) < 1.5707965f) {
             if (0.01f < FastVecLength(g_hero.motion.displacement))
                 *(s32 *)(state + 0x114) = 100;
             else
@@ -224,7 +201,7 @@ remove_self:
         }
         if (fast_dec_word_timer(state + 0x118)) {
             *(s32 *)(state + 0x118) = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
-            angle = FastAddRotations(moby->yaw, math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
+            angle = FastAddRotations(moby->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
             vec_build_spherical_offset(state + 0x100, 6.0f, angle, math_random_float_range(0.0f, 30.0f) * 0.017453294f);
             FastVecAdd(state + 0x100, state + 0x100, moby->position);
         }
@@ -240,7 +217,7 @@ remove_self:
         qcopy(origin, moby->position);
         ((f32 *)origin)[2] += 2.0f;
         FastVecSub(delta, target, origin);
-        yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), moby->yaw);
+        yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), moby->rot[2]);
         pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
         if (1.5707965f < yaw)
             yaw = 1.5707965f;

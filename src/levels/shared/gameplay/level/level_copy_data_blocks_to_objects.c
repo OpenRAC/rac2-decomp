@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/font_window.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -262,7 +263,7 @@ void pickup_update_interactive(Moby *object) {
         key = g_pickup_key_ids[(g_equipment_bits >> 4) & 1];
         for (index = 0; g_launch_moby_list[index]; index++) {
             slot = g_launch_moby_list + index;
-            if (*(short *)(g_launch_moby_list[index] + 0xAA) == key) {
+            if (((Moby *)g_launch_moby_list[index])->oclass == key) {
                 shade = (int)(FastCos(IntToFloat((unsigned char)((unsigned char *)private)[0xE] - 128) * 0.024543693f) * 50.0f) + 140;
                 *(unsigned int *)(*slot + 0x78) = shade | (shade << 8) | (shade << 16);
                 *(unsigned short *)(*slot + 0x34) |= 0x10;
@@ -388,12 +389,7 @@ extern unsigned int g_save_menu_flags __attribute__((sda));
  * the retail bytes (0x001A8F00 and 0x001AC0C0 in 00_aranos_tutorial), so both are sda. */
 extern int g_level_game_mode __attribute__((sda));
 
-typedef struct Object {
-    unsigned char pad00[0x64];
-    void (*field64)(struct Object *);
-} Object;
-
-extern Object *g_level_update_object __attribute__((sda));
+extern Moby *g_level_update_object __attribute__((sda));
 
 extern void game_reset_frame_counters(void);
 
@@ -411,13 +407,13 @@ extern void subtitle_update_state_machine(void);
 /* Runs the level's tick chain once: the three-argument engine reset, a gate on the resident
  * word and the boot flag, then the subsystem updates and the resident object's callback. */
 /* Runs one frame of the main update steps, then calls the update function of the level object. */
-void level_run_frame_update_chain(void)
+void update_puzzle_frame(void)
 {
-    Object *object;
+    Moby *object;
 
     SetBackgroundColor(0, 0, 0);
-    if (g_level_game_mode == 0 && (g_save_menu_flags & 1)) {
-        if (request_begin_slot(4, 1, 1, 0, 0) == 0)
+    if (g_level_game_mode == GAME_MODE_PLAY && (g_save_menu_flags & 1)) {
+        if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0) == 0)
             return;
     }
     if (ref_L00_0036FA68_00() != 0)
@@ -427,7 +423,7 @@ void level_run_frame_update_chain(void)
     part_update_all();
     level_count_active_records();
     object = g_level_update_object;
-    object->field64(object);
+    object->update(object);
     game_update_idle_frame_counters();
     subtitle_update_state_machine();
 }

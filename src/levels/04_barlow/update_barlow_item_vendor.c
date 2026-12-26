@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/game_mode.h"
+#include "structs/checkpoint.h"
 #include "pvars/barlow_item_vendor.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -14,6 +16,9 @@
 #include "game/save.h"
 #include "game/ui.h"
 
+extern CheckpointState g_level_l04_state;
+extern CheckpointState g_level_l04_checkpoint;
+
 extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_cheats;
 extern unsigned g_pad_held_flags NOT_SDA;
 extern u32 g_scene_played_bits[];
@@ -25,9 +30,8 @@ extern char *g_moby_l04_pool[] __attribute__((sda));
 extern int g_game_tick_counter, g_game_l04_mode;
 extern int g_cutscene_flags[] __attribute__((sda));
 extern char g_request_l04_queue[];
-typedef struct { u8 pad[0x464]; u8 active[0]; } SlotFlagView;
+
 typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
-extern SlotFlagView g_slot_flag_view_a, g_slot_flag_view_b;
 extern void moby_reset_matching_effects_alt(char *);
 
 /* Offers the item in slot 0x27 of g_item_slot_to_record for sale: compares the currency with
@@ -54,9 +58,9 @@ void UpdateBarlowItemVendor(Moby *object)
             other[0x20] = 2;
             (*(OtherVars **)(other+0x68))->x9c = 0;
             save = g_current_map_index<<10;
-            g_slot_flag_view_a.active[*(short *)((u8 *)other + 0xb2)] = 0;
-            g_slot_flag_view_b.active[*(short *)((u8 *)other + 0xb2)] = 0;
-            index = *(u16 *)((u8 *)other + 0xb2);
+            g_level_l04_state.mobys.gone[((Moby *)other)->uid] = 0;
+            g_level_l04_checkpoint.mobys.gone[((Moby *)other)->uid] = 0;
+            index = (u16)((Moby *)other)->uid;
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
                 unsigned flags = *entry;
@@ -106,7 +110,7 @@ void UpdateBarlowItemVendor(Moby *object)
     }
     case 2:
         g_cutscene_flags[1] = 1;
-        if (g_game_l04_mode == 2) {
+        if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
             object->in_view = 0;
             object->flags |= 1;
         }
@@ -153,7 +157,7 @@ void UpdateBarlowItemVendor(Moby *object)
         unsigned index;
         int save;
         g_cutscene_flags[1] = 1;
-        if (g_game_l04_mode == 2) {
+        if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
             object->in_view = 0;
             object->flags |= 1;
         }
@@ -180,9 +184,9 @@ void UpdateBarlowItemVendor(Moby *object)
             other[0x20] = 2;
             (*(OtherVars **)(other+0x68))->x9c = 0;
             save = g_current_map_index<<10;
-            g_slot_flag_view_a.active[*(short *)((u8 *)other + 0xb2)] = 0;
-            g_slot_flag_view_b.active[*(short *)((u8 *)other + 0xb2)] = 0;
-            index = *(u16 *)((u8 *)other + 0xb2);
+            g_level_l04_state.mobys.gone[((Moby *)other)->uid] = 0;
+            g_level_l04_checkpoint.mobys.gone[((Moby *)other)->uid] = 0;
+            index = (u16)((Moby *)other)->uid;
             {
                 u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
                 unsigned flags = *entry;

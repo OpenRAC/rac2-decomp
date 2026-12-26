@@ -247,7 +247,7 @@
 #define save_count_entries_above_threshold_us2        func_US2_002B1C90
 #define level_get_table_value_us2                     func_US2_002B1D18
 #define mode_get_global_value_a_us2                   func_US2_002B5B30
-#define mode_apply_pending_change_us2                 func_US2_002B5B38
+#define game_mode_apply_request_us2                   func_US2_002B5B38
 #define BuildFrameDmaChain_us2                        func_US2_002B73A0
 #define menu_disable_subsystem_us2                    func_US2_002CAA38
 #define menu_enable_subsystem_us2                     func_US2_002CAA70
@@ -668,8 +668,8 @@
 #define hero_l00_update_move_decider_us2              func_US2_L00_002CB650
 #define hero_update_collection_progress_us2           func_US2_L00_002D6258
 #define game_mode_is_98_to_100_us2                    func_US2_L00_002D6C98
-#define gfx_set_draw_mode_and_render_us2              func_US2_L00_002E6D60
-#define gfx_clear_screen_and_render_us2               func_US2_L00_002E6E18
+#define draw_play_frame_us2                           func_US2_L00_002E6D60
+#define draw_puzzle_frame_us2                         func_US2_L00_002E6E18
 #define gfx_call_engine_routine_zero_us2              func_US2_L00_002E6E60
 #define tutorial_scene_objects_update_us2             func_US2_L00_002FD818
 #define load_level_data_us2                           func_US2_L00_003012A0
@@ -770,7 +770,7 @@
 #define setup_l00_run_three_return_zero_7_us2         func_US2_L00_0034FDF8
 #define setup_l00_run_three_return_zero_8_us2         func_US2_L00_0034FFE0
 #define pickup_update_interactive_us2                 func_US2_L00_00361628
-#define level_update_game_frame_input_us2             func_US2_L00_003706F0
+#define update_play_frame_us2                         func_US2_L00_003706F0
 #define UpdateSelectedItemPurchaseDialog_us2          func_US2_L00_00375068
 #define UpdateItemPurchaseConfirmation_us2            func_US2_L00_00375270
 #define shop_dispatch_purchase_confirm_us2            func_US2_L00_00375A30
@@ -792,8 +792,8 @@
 #define shop_l00_step_message_states_us2              func_US2_L00_0037A5D0
 #define shop_draw_purchase_menu_scene_us2             func_US2_L00_0037BA50
 #define level_init_object_tables_us2                  func_US2_L00_0037F858
-#define gfx_reset_screen_overlay_us2                  func_US2_L00_00380BF8
-#define moby_update_level_objects_us2                 func_US2_L00_00380C50
+#define draw_weapon_upgrade_frame_us2                 func_US2_L00_00380BF8
+#define update_weapon_upgrade_frame_us2               func_US2_L00_00380C50
 #define moby_trigger_nearby_response_us2              func_US2_L00_0038D100
 #define wrench_update_us2                             func_US2_L00_0038D318
 #define visibomb_gun_update_us2                       func_US2_L00_00390CB4

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "pvars/countdown_explosive.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -41,8 +42,8 @@ void level_update_background(void) {
     else
         gfx_update_all_view_transforms();
     gfx_link_packet_chain();
-    VU1_addGSregister(0x47, 0x5360B);
-    VU1_addGSregister(0x4E, 0x01000000 | (g_vram_zbuffer_address >> 13));
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
+    VU1_addGSregister(GS_REG_ZBUF, GS_ZBUF_24(g_vram_zbuffer_address));
 }
 
 /* Flags the actor's target when its record is on screen, and refreshes it afterwards. */

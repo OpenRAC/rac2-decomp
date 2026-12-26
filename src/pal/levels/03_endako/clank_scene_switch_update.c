@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -20,7 +21,7 @@ typedef struct {
 extern GameFlagTable g_game_flag_table;
 extern char g_moby_group_flags[];
 extern u8 g_item_owned_flags[] MACRO_ADDR;
-extern int g_current_map_index, g_hero_l03_mode;
+extern int g_current_map_index, g_game_l03_mode;
 extern char *g_moby_record_base;
 extern EndakoPlacement *g_linked_effect_records;
 extern char g_str_clank_scene_key[];
@@ -110,7 +111,7 @@ void clank_scene_switch_update_pal(Moby *obj)
             game_set_stored_value_pair(object_restore_linked_after_scene_pal, obj);
             g_game_flag_table.first = state;
         }
-        if (g_hero_l03_mode != 2) {
+        if (g_game_l03_mode != GAME_MODE_CUTSCENE) {
             {
                 u32 timer = *(unsigned short *)(vars->spawned + 0x96);
                 u32 old = timer++;

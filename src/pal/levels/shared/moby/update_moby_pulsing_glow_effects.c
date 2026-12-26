@@ -3,20 +3,11 @@
 #include "vector_math.h"
 #include "globals/tutorial_probe_context.h"
 #include "globals/pulsing_glow_record_alt.h"
+#include "structs/moby.h"
 
 #include "enums/cheat.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct {
-    u8 pad0[0x18];
-    float z;
-    u8 pad1c[0x34 - 0x1c];
-    unsigned short flags;
-    u8 pad36[0x78 - 0x36];
-    unsigned int color;
-    u8 pad7c[0xaa - 0x7c];
-    short kind;
-} GlowMoby;
 extern int g_frame_l00_counter[] __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern TutorialProbeContext g_tutorial_probe_context;
@@ -28,7 +19,7 @@ extern float g_big_head_clank_scale_gp SDATA(D_L00_001A7CF8);
 extern void hero_queue_glow_point(Vec4 *, unsigned int, float, float);
 
 /* Animate the object's glow and bind the appropriate auxiliary joint record. */
-void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
+void update_moby_pulsing_glow_effects_pal(Moby *object) {
     Vec4 position;
     PulsingGlowRecordAlt *record;
     int red, green, blue, alpha;
@@ -48,12 +39,12 @@ void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
     color |= 0x80000000U;
     color |= middle;
     color |= red + 0x44;
-    object->color = color;
-    if (object->kind == 0x1159) {
+    object->glow_color = color;
+    if (object->oclass == 0x1159) {
         moby_transform_joint_to_world((char *)object, 6, (char *)&position);
-        if (math_fabs(object->z - position.f[2]) > 2.0f)
+        if (math_fabs(object->position[2] - position.f[2]) > 2.0f)
             hero_queue_glow_point(&position, 0x200000C0U, 0.25f, 0.15f);
-    } else if (object->kind == 0x57) {
+    } else if (object->oclass == 0x57) {
         emit = 1;
         if (g_current_map_index == 3 && g_tutorial_probe_context.state == 7 && g_tutorial_probe_context.timer > 0x3B2)
             emit = 0;
@@ -66,7 +57,7 @@ void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
             alpha = (unsigned int)FloatToInt((pulse * 0.5f + 0.5f) * 13.0f) + 23U;
             alpha <<= 24;
             hero_queue_glow_point(&position, alpha | 0xC0U, 0.04f, 0.07f);
-        } else object->color = 0x80505050U;
+        } else object->glow_color = 0x80505050U;
     } else if (!(g_current_map_index == 3 && g_tutorial_probe_context.state == 7 && g_tutorial_probe_context.timer > 0x3B2)) {
         moby_transform_joint_to_world((char *)object, 1, (char *)&position);
         g_hero.glow_phase = FastAddRotations(g_hero.glow_phase, 0.08028516f);
@@ -75,7 +66,7 @@ void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
         alpha <<= 24;
         hero_queue_glow_point(&position, alpha | 0xC0U, 0.04f, 0.07f);
     }
-    kind = object->kind;
+    kind = object->oclass;
     record = &g_pulsing_glow_record_default;
     if (kind == 0x27D) record = &g_pulsing_glow_record_alt;
     if (g_cheats[CHEAT_BIG_HEAD_CLANK] != 0) {

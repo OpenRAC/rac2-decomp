@@ -31,11 +31,6 @@ extern void Ffc961fca_FUN_00283098(char *dst, char *src, char *tail);
 
 extern void Ffc961fca_FUN_00283738(char *dst, char *src, char *tail);
 
-typedef struct {
-    char pad0[0x20];
-    unsigned char state;
-} Level16VendorMoby;
-
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
@@ -133,7 +128,7 @@ finish:
 }
 
 extern char *g_turret_target_moby __attribute__((sda));
-extern float g_tick_time_scale[] __attribute__((sda));
+extern float g_draw_frame_time_ratio[] __attribute__((sda));
 extern void moby_carry_with_surface(Moby *, char *);
 extern void moby_set_state(unsigned char *, unsigned char, int);
 extern void DeleteMoby(void *);
@@ -146,7 +141,7 @@ void moby_fade_out_update(Moby *moby)
     switch (moby->state) {
     case 0:
         if (cam_moby_update(moby) != 0 ||
-            (g_tick_time_scale[0] > 0.949999988079071044921875f && math_random_int_below(10) == 0)) {
+            (g_draw_frame_time_ratio[0] > 0.949999988079071044921875f && math_random_int_below(10) == 0)) {
             moby_set_state(moby, 1, -1);
             moby->flags |= 0x2800;
         }
@@ -434,7 +429,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
 }
 
 /* Returns 1 when the object is in state 6. */
-int moby_is_state_six(Level16VendorMoby *moby) {
+int moby_is_state_six(Moby *moby) {
     return moby->state == 6;
 }
 
@@ -576,7 +571,7 @@ void UpdateEffectSlots(void *owner)
 /* Fills a draw packet with its default corner positions, colors and settings. */
 void gfx_init_draw_packet_defaults(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -599,7 +594,7 @@ void gfx_init_draw_packet_defaults(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -1.0f;
     packet->corners[3][3] = 1.0f;
 }

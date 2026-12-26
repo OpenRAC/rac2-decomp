@@ -6,7 +6,7 @@
 #include "structs/vector.h"
 #include "game/render.h"
 #include "vector_math.h"
-typedef struct { Vec4 vertex[4]; int color[4]; float uv[8]; u64 primitive, texture, mode, flags; } SurfacePacket;
+#include "structs/world_quad.h"
 extern float g_ribbon_core_scroll_u __attribute__((sda)), g_ribbon_core_scroll_speed __attribute__((sda));
 extern int g_ribbon_l00_draw_param_a __attribute__((sda)), g_ribbon_l00_draw_param_b __attribute__((sda));
 extern float g_ribbon_width_scale __attribute__((sda)), g_ribbon_draw_param_c __attribute__((sda)), g_ribbon_draw_param_d __attribute__((sda));
@@ -20,7 +20,7 @@ extern void DrawLightningArcSparks2(void *), DrawBeamOriginCameraFacingQuads(voi
 /* Draws the beam effect: two glowing ribbons, the lightning sparks, the beam origin quads and a ring of scrolling surface quads around the beam. */
 void DrawBeamRingAndRailEffects(void *object)
 {
-    SurfacePacket packet;
+    WorldQuad packet;
     Vec4 edge, side, normal, eye;
     int row, i;
     float tex_u, tex_v, tex_w;
@@ -32,12 +32,12 @@ void DrawBeamRingAndRailEffects(void *object)
     DrawBeamOriginCameraFacingQuads(object);
     {
         int color = g_ribbon_edge_color;
-        packet.texture = GetEffectTextureDescriptor(g_ribbon_texture_id);
+        packet.tex0 = GetEffectTextureDescriptor(g_ribbon_texture_id);
         tex_u = g_ribbon_scroll_u;
-        packet.mode = 0xFF9000000260ULL;
-        packet.flags = 0x8000000048ULL;
-        packet.primitive = 0;
-        packet.color[3] = color; packet.color[2] = color; packet.color[1] = color; packet.color[0] = color;
+        packet.tex1 = 0xFF9000000260ULL;
+        packet.alpha = 0x8000000048ULL;
+        packet.clamp = GS_CLAMP_REPEAT;
+        packet.colors[3] = color; packet.colors[2] = color; packet.colors[1] = color; packet.colors[0] = color;
     }
     g_ribbon_scroll_u -= g_ribbon_scroll_u_speed;
     if (g_ribbon_scroll_u <= -8.0f) g_ribbon_scroll_u += 8.0f;
@@ -51,36 +51,36 @@ void DrawBeamRingAndRailEffects(void *object)
             int nextRow = row + 1;
             tex_v = g_ribbon_scroll_v; tex_w = g_ribbon_scroll_w;
             for (i = 0; i < 20; i++) {
-                qcopy_nc(packet.vertex, &g_lightning_ribbon_surface_a[row][i]);
-                qcopy_nc(&packet.vertex[1], &g_lightning_ribbon_surface_a[row][(i + 1) % 20]);
-                qcopy_nc(point2 = &packet.vertex[2], &g_lightning_ribbon_surface_b[row][i]);
-                qcopy_nc(&packet.vertex[3], &g_lightning_ribbon_surface_b[row][(i + 1) % 20]);
-                FastVecSub(&edge, packet.vertex, &packet.vertex[1]);
-                FastVecSub(&side, point2, &packet.vertex[1]);
+                qcopy_nc(packet.corners, &g_lightning_ribbon_surface_a[row][i]);
+                qcopy_nc(packet.corners[1], &g_lightning_ribbon_surface_a[row][(i + 1) % 20]);
+                qcopy_nc(point2 = packet.corners[2], &g_lightning_ribbon_surface_b[row][i]);
+                qcopy_nc(packet.corners[3], &g_lightning_ribbon_surface_b[row][(i + 1) % 20]);
+                FastVecSub(&edge, packet.corners, packet.corners[1]);
+                FastVecSub(&side, point2, packet.corners[1]);
                 FastVecCross(&normal, &side, &edge);
-                FastVecSub(&eye, &packet.vertex[1], g_camera_l00_position);
+                FastVecSub(&eye, packet.corners[1], g_camera_l00_position);
                 if (FastVecDot(&normal, &eye) >= 0) {
                     tex_v += g_ribbon_scroll_v_offset; tex_w += g_ribbon_scroll_v_offset;
                 } else {
-                    if (row == 11) { packet.color[1] = g_ribbon_edge_color & 0xFFFFFF; packet.color[0] = g_ribbon_edge_color & 0xFFFFFF; }
-                    packet.uv[5] = tex_v;
-                    packet.uv[1] = tex_v;
-                    packet.uv[3] = tex_v + g_ribbon_scroll_v_offset;
-                    packet.uv[4] = tex_u - g_ribbon_scroll_u_offset;
-                    packet.uv[0] = tex_u;
-                    packet.uv[2] = tex_u;
-                    packet.uv[7] = tex_v + g_ribbon_scroll_v_offset;
-                    packet.uv[6] = tex_u - g_ribbon_scroll_u_offset;
+                    if (row == 11) { packet.colors[1] = g_ribbon_edge_color & 0xFFFFFF; packet.colors[0] = g_ribbon_edge_color & 0xFFFFFF; }
+                    packet.uv[2][1] = tex_v;
+                    packet.uv[0][1] = tex_v;
+                    packet.uv[1][1] = tex_v + g_ribbon_scroll_v_offset;
+                    packet.uv[2][0] = tex_u - g_ribbon_scroll_u_offset;
+                    packet.uv[0][0] = tex_u;
+                    packet.uv[1][0] = tex_u;
+                    packet.uv[3][1] = tex_v + g_ribbon_scroll_v_offset;
+                    packet.uv[3][0] = tex_u - g_ribbon_scroll_u_offset;
                     tex_v = tex_v + g_ribbon_scroll_v_offset;
                     draw_world_quad(&packet, 0, 0);
-                    packet.uv[0] = tex_u;
-                    packet.uv[1] = tex_w;
-                    packet.uv[2] = tex_u;
-                    packet.uv[3] = tex_w + g_ribbon_scroll_v_offset;
-                    packet.uv[5] = tex_w;
-                    packet.uv[4] = tex_u - g_ribbon_scroll_u_offset;
-                    packet.uv[6] = tex_u - g_ribbon_scroll_u_offset;
-                    packet.uv[7] = tex_w + g_ribbon_scroll_v_offset;
+                    packet.uv[0][0] = tex_u;
+                    packet.uv[0][1] = tex_w;
+                    packet.uv[1][0] = tex_u;
+                    packet.uv[1][1] = tex_w + g_ribbon_scroll_v_offset;
+                    packet.uv[2][1] = tex_w;
+                    packet.uv[2][0] = tex_u - g_ribbon_scroll_u_offset;
+                    packet.uv[3][0] = tex_u - g_ribbon_scroll_u_offset;
+                    packet.uv[3][1] = tex_w + g_ribbon_scroll_v_offset;
                     tex_w = tex_w + g_ribbon_scroll_v_offset;
                     draw_world_quad(&packet, 0, 0);
                 }

@@ -41,14 +41,14 @@ void shot_update_hit_check(Moby *moby, void *origin) {
     DamoselShotVars *payload = moby->pvars;
     L23Vec dir;
     HitInfo hit;
-    u8 *hitMoby;
+    Moby *hitMoby;
 
     if (CollLine(origin, moby->position, 0, moby, 0) == 0) {
         return;
     }
     hitMoby = g_last_ray_hit.moby;
     if (hitMoby != 0) {
-        if (*(s16 *)(hitMoby + 0xAA) == 0x7E5 /* moby class 2021 */) {
+        if (hitMoby->oclass == 0x7E5 /* moby class 2021 */) {
             return;
         }
         vec_scale_to_length(dir.v, (float *)payload, 1.0f);

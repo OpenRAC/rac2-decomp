@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/text.h"
@@ -40,7 +41,7 @@ extern int sceGsSyncV(int);
 extern void gfx_remove_dma_handlers(void);
 
 /* ShowSplashImage_pal, the PAL copy of ShowSplashImage: the same C with three more calls before the
-   image draw (SetBackgroundColor, gfx_append_draw_list_header, gfx_append_draw_list_buffer_tag) and gfx_append_splash_packet_pal() before the
+   image draw (SetBackgroundColor, gfx_append_draw_list_header, clear_large_picture) and gfx_append_splash_packet_pal() before the
    second FlushCache(0). Draws the loaded splash image over 65 frames, fading its alpha from
    128 to 0. */
 void ShowSplashImage_pal(int image_src)
@@ -51,20 +52,20 @@ void ShowSplashImage_pal(int image_src)
     fast_decompress_pal(image_src, ((SplashState *)g_loader_memory)->data);
     FlushCache(0);
     for (count = 0x80; count >= 0; count -= 2) {
-        gfx_reset_packet_buffer();
+        VU1_initChain();
         SetBackgroundColor(0, 0, 0);
         gfx_append_draw_list_header();
-        gfx_append_draw_list_buffer_tag(0);
+        clear_large_picture(0);
         data = ((SplashState *)g_loader_memory)->data;
         tex_upload_blocks_return_setup(data + 4, g_vram_display_address[0], data[0], data[1]);
-        gfx_write_clear_color_packets();
+        ResetGsRegisters();
         gfx_set_clear_color_packet(0, 0, 0, count);
         PutDrawBufferSmall();
         gfx_queue_second_strip_packet();
         gfx_append_splash_packet_pal();
         FlushCache(0);
-        SubmitBufferedDmaChain();
-        gfx_wait_for_dma_status_bits(1);
+        VU1_sendChain();
+        VU1_syncChain(CHAIN_END);
         gfx_wait_paths_idle(0, 0);
         sceGsSyncV(0);
     }
@@ -79,20 +80,20 @@ void gfx_draw_splash_screen_frame_pal(int image_src)
     int *data;
     fast_decompress_pal(image_src, *(void **)(state + 0x14));
     FlushCache(0);
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     gfx_install_dma_handlers();
     SetBackgroundColor(0, 0, 0);
     gfx_append_draw_list_header();
-    gfx_append_draw_list_buffer_tag(0);
+    clear_large_picture(0);
     data = *(int **)(state + 0x14);
     tex_upload_blocks_return_setup(data + 4, g_vram_display_address[0], data[0], data[1]);
-    gfx_write_clear_color_packets();
+    ResetGsRegisters();
     PutDrawBufferSmall();
     gfx_queue_second_strip_packet();
     gfx_append_splash_packet_pal();
     FlushCache(0);
-    SubmitBufferedDmaChain();
-    gfx_wait_for_dma_status_bits(1);
+    VU1_sendChain();
+    VU1_syncChain(CHAIN_END);
     gfx_wait_paths_idle(0, 0);
     sceGsSyncV(0);
     gfx_remove_dma_handlers();

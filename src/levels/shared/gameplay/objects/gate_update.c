@@ -7,7 +7,6 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-typedef struct { char pad[0x10]; int collision; } GateClass;
 typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
 extern short *g_turn_state_table[];
 extern Moby *g_moby_array_base;
@@ -47,7 +46,7 @@ void gate_l00_update(Moby *gate)
                 do {
                     Moby *member=moby_base+(*group_entry&0x7fff);
                     member->flags&=0xffbc;
-                    member->collision=((GateClass *)member->pclass)->collision;
+                    member->collision=((MobyClass *)member->pclass)->collision;
                 } while(*group_entry++>=0);
             }
         } else if(IsPointInCuboid(g_hero.motion.pos,context->close_volume)) gate->state=5;
@@ -116,7 +115,7 @@ closing:
         if(gate->next_seq!=3)anim_start_blended(gate,3,0,0);
     }
     if(gate->state==4 && (gate->anim_flags&2)) {
-        gate->state=5;gate->collision=((GateClass *)gate->pclass)->collision;
+        gate->state=5;gate->collision=((MobyClass *)gate->pclass)->collision;
         if(gate->next_seq!=0)anim_start_blended(gate,0,0,0);
     }
 }

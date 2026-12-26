@@ -15,7 +15,7 @@
 #define g_hero_l18_anim_index_table           D_L18_001A7DE0
 #define g_hero_l18_action_data_table          D_L18_001A7E00
 #define g_hero_l18_decider_flag               D_L18_001A8A48
-#define g_game_l18_mode_state                 D_L18_001A8F00
+#define g_game_l18_mode                       D_L18_001A8F00
 #define g_explosion_effect_desc               D_L18_001A8F20
 #define g_hero_l18_input_block_flag           D_L18_001A8FB4
 #define g_hero_l18_busy_flag                  D_L18_001A8FF0
@@ -387,15 +387,15 @@
 #define g_ground_query_position               D_L18_001BFC20
 #define g_normalize_scratch_vec               D_L18_001BFC40
 #define g_nearby_hit_targets                  D_L18_001C3C80
-#define g_hero_contact_table                  D_L18_001C3E80
+#define g_impact_l18_queue                    D_L18_001C3E80
 #define g_color_effect_freed_flag             D_L18_001C9D40
 #define g_condition_target_lists              D_L18_001FB320
 #define g_active_target_mobys                 D_L18_001FB6E0
 #define g_path_l18_table                      D_L18_001FE480
 #define g_particle_template_table             D_L18_001FF414
 #define g_orbiting_effect_type_table          D_L18_001FF4D4
-#define g_trigger_flag_tables                 D_L18_0021DB40
-#define g_trigger_l18_flags                   D_L18_0021E7B0
+#define g_level_l18_state                     D_L18_0021DB40
+#define g_level_l18_checkpoint                D_L18_0021E7B0
 #define g_tether_l18_ray_starts               D_L18_0023A330
 #define g_tether_l18_ray_deltas               D_L18_0023A340
 #define g_tether_l18_points                   D_L18_0023A350

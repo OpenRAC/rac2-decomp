@@ -55,7 +55,6 @@ extern int g_shop_prev_buttons __attribute__((sda));
 extern int g_item_ammo_counts[];
 extern void shop_close_sub_menu_us2(void);
 
-typedef struct { char pad[0x1C4]; int buttons; } Input_93;
 /* Handles the shop menu buttons: scroll up and down, buy or select, and leave. */
 void UpdateShopMenuInput_us2(void)
 {
@@ -64,8 +63,8 @@ void UpdateShopMenuInput_us2(void)
     WeaponRow *record;
     if (state->buy_step) return;
     {
-        Input_93 *input = (Input_93 *)&g_pad_state;
-        if ((input->buttons & 0x2000) ||
+        PadState *input = (PadState *)&g_pad_state;
+        if ((input->pressed_unmasked & 0x2000) ||
                 (g_shop_right_hold_timer >= 16 && g_shop_right_hold_timer % 10 == 1)) {
             if (state->row_scroll < 57) {
                 int moved = 0;
@@ -91,9 +90,9 @@ void UpdateShopMenuInput_us2(void)
         }
     }
     {
-        Input_93 *input = (Input_93 *)&g_pad_state;
+        PadState *input = (PadState *)&g_pad_state;
         VendorState *state;
-        if ((input->buttons & 0x8000) ||
+        if ((input->pressed_unmasked & 0x8000) ||
                 (g_shop_left_hold_timer >= 16 && g_shop_left_hold_timer % 10 == 1)) {
             state = &g_vendor_menu_state;
             if (state->row_scroll >= -56) {
@@ -120,10 +119,10 @@ void UpdateShopMenuInput_us2(void)
         }
     }
     {
-        Input_93 *input = (Input_93 *)&g_pad_state;
+        PadState *input = (PadState *)&g_pad_state;
         VendorState *state;
-        if (((input->buttons & 0x40) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode != 3) ||
-            ((input->buttons & 0x40) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode == 3 &&
+        if (((input->pressed_unmasked & 0x40) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode != 3) ||
+            ((input->pressed_unmasked & 0x40) && !(g_shop_prev_buttons & 0x40) && g_vendor_menu_state.mode == 3 &&
              g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].price != 0)) {
                 state = &g_vendor_menu_state;
                 if (state->mode == 0) {

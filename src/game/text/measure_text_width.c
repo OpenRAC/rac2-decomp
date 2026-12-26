@@ -1,3 +1,4 @@
+#include "structs/gs_packet.h"
 #include "include_asm.h"
 #include "names.h"
 
@@ -175,11 +176,11 @@ void gfx_setup_screen_copy_draw_state(int width, int height, int use_saved, floa
     gfx_build_screen_sprite_packet(width, height, address, 0);
     gfx_configure_projection(1 << width, 1 << height, scale, 0.0f, 524288.0f, 255.0f, 0.0f);
     if (use_saved) {
-        VU1_addGSregister(0x47, 0UL);
+        VU1_addGSregister(GS_REG_TEST, 0UL);
     } else {
-        VU1_addGSregister(0x47, 0x30000UL);
+        VU1_addGSregister(GS_REG_TEST, GS_DEPTH_ALWAYS);
     }
-    VU1_addGSregister(0x42, 0x8000000044UL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
 }
 
 extern void gfx_append_draw_list_header(void);
@@ -267,7 +268,7 @@ void gfx_init_quad_packet_state(QuadPacket *q, int fontId, int entryIndex, int t
 /* calls the measured callee with constants 0x47 and 0x513f1 */
 /* Writes one fixed value to a graphics register. */
 void gfx_set_gs_register_constant(void) {
- VU1_addGSregister(0x47,0x513f1UL);
+ VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(63) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
 }
 
 /* Does nothing. */
@@ -551,10 +552,10 @@ void gfx_query_display_buffer(void)
 void gfx_append_draw_list_header(void)
 {
     if (D_L02_001B3D08_1 != 0) {
-        *(int *)D_L02_001B3D08_1 = 0x30000009;
+        *(int *)D_L02_001B3D08_1 = DMA_REF(9);
         *(int *)((char *)D_L02_001B3D08_1 + 4) = (g_fs_aa_buffer_table + 48) & 0x0FFFFFFF;
         *(int *)((char *)D_L02_001B3D08_1 + 8) = 0;
-        *(int *)((char *)D_L02_001B3D08_1 + 0xC) = 0x50000009;
+        *(int *)((char *)D_L02_001B3D08_1 + 0xC) = VIF_DIRECT(9);
         D_L02_001B3D08_1 = (int *)((char *)D_L02_001B3D08_1 + 0x10);
     } else {
         g_gfx_draw_list_init((void *)(g_fs_aa_buffer_table + 48));
@@ -563,18 +564,18 @@ void gfx_append_draw_list_header(void)
 
 /* shared native body of family cfd2e0cd2b82a1b7 (default profile) */
 /* Adds a header to the draw list that points at one of two buffers. */
-void gfx_append_draw_list_buffer_tag(int useAlt)
+void clear_large_picture(int useAlt)
 {
     int *list = (int *)D_L02_001B3D08_2;
 
     if (list == 0)
         return;
-    list[0] = 0x30000015;
+    list[0] = DMA_REF(21);
     if (useAlt == 0)
         D_L02_001B3D08_2[1] = (int)g_dma_packet_source;
     else
         D_L02_001B3D08_2[1] = (int)g_dma_packet_copy;
     D_L02_001B3D08_2[2] = 0;
-    D_L02_001B3D08_2[3] = 0x50000015;
+    D_L02_001B3D08_2[3] = VIF_DIRECT(21);
     D_L02_001B3D08_4 = D_L02_001B3D08_2 + 4;
 }

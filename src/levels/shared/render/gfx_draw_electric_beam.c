@@ -2,6 +2,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 /* gfx_draw_electric_beam: electric beam draw (RAC1 draw_electric_beam shape).
  * Spill slots follow gcse's PRE hash-bucket order, S = (insns at gcse / 2) | 1;
  * retail's order needs S = 181. The set-once constant locals and copies of d
@@ -9,16 +10,6 @@
  * unchanged (cprop folds them); j is declared before n for the PRE numbering.
  */
 #include "structs/moby.h"
-
-typedef struct Pkt {
-    float corner[4][4];
-    unsigned int color[4];
-    float uv[4][2];
-    long zero;
-    long tex;
-    long state;
-    long flags;
-} Pkt;
 
 typedef struct {
     int idx;
@@ -41,7 +32,7 @@ extern float g_electric_beam_uv_table[4][2] SDATA(D_L13_001B1660);
 /* Draws the electric beam as a few glowing strips running through its points. */
 void gfx_draw_electric_beam(Moby *moby) {
     Beam *beam = moby->pvars;
-    Pkt quads[3];
+    WorldQuad quads[3];
     float world_mtx[16] __attribute__((aligned(16)));
     float to_local_mtx[16] __attribute__((aligned(16)));
     float camera_local[4] __attribute__((aligned(16)));
@@ -70,10 +61,10 @@ void gfx_draw_electric_beam(Moby *moby) {
     flags |= (long)g_electric_beam_tex_flags_c << 4;
     flags |= (long)g_electric_beam_tex_flags_d << 6;
     flags |= 0x8000L << 24;
-    quads[0].state = quads[1].state = quads[2].state = 0xFF9000000260L;
-    quads[0].tex = quads[1].tex = quads[2].tex = tex;
-    quads[0].zero = quads[1].zero = quads[2].zero = 0;
-    quads[0].flags = quads[1].flags = quads[2].flags = flags;
+    quads[0].tex1 = quads[1].tex1 = quads[2].tex1 = 0xFF9000000260L;
+    quads[0].tex0 = quads[1].tex0 = quads[2].tex0 = tex;
+    quads[0].clamp = quads[1].clamp = quads[2].clamp = GS_CLAMP_REPEAT;
+    quads[0].alpha = quads[1].alpha = quads[2].alpha = flags;
     for (corner = 0; corner < corners; corner++) {
         float tex_v = g_electric_beam_uv_table[corner][1];
         int color;
@@ -81,9 +72,9 @@ void gfx_draw_electric_beam(Moby *moby) {
         quads[1].uv[corner][1] = tex_v;
         quads[0].uv[corner][1] = tex_v;
         color = color_source->color;
-        quads[2].color[corner] = color;
-        quads[1].color[corner] = color;
-        quads[0].color[corner] = color;
+        quads[2].colors[corner] = color;
+        quads[1].colors[corner] = color;
+        quads[0].colors[corner] = color;
     }
     vec_clear_128(side);
     {
@@ -111,17 +102,17 @@ void gfx_draw_electric_beam(Moby *moby) {
             }
             for (k = 0; k < 4; k++) {
                 if (k < kh) {
-                    qcopy(quads[0].corner[k], near->pts[i]);
+                    qcopy(quads[0].corners[k], near->pts[i]);
                     if (k & odd)
-                        FastVecAdd(quads[0].corner[k], quads[0].corner[k], prev_side);
+                        FastVecAdd(quads[0].corners[k], quads[0].corners[k], prev_side);
                     else
-                        FastVecSub(quads[0].corner[k], quads[0].corner[k], prev_side);
+                        FastVecSub(quads[0].corners[k], quads[0].corners[k], prev_side);
                 } else {
-                    qcopy(quads[0].corner[k], far->pts[i + 1]);
+                    qcopy(quads[0].corners[k], far->pts[i + 1]);
                     if (k & odd2)
-                        FastVecAdd(quads[0].corner[k], quads[0].corner[k], side);
+                        FastVecAdd(quads[0].corners[k], quads[0].corners[k], side);
                     else
-                        FastVecSub(quads[0].corner[k], quads[0].corner[k], side);
+                        FastVecSub(quads[0].corners[k], quads[0].corners[k], side);
                 }
                 quads[0].uv[k][0] = g_electric_beam_uv_table[k][0] + IntToFloat(i - i / 4 * 4) * 0.25f;
             }
@@ -163,17 +154,17 @@ void gfx_draw_electric_beam(Moby *moby) {
                     qcopy(prev_side, side);
                 for (k = 0; k < 4; k++) {
                     if (k < kh2) {
-                        qcopy(quads[0].corner[k], near2->seg[n][j]);
+                        qcopy(quads[0].corners[k], near2->seg[n][j]);
                         if (k & odd3)
-                            FastVecAdd(quads[0].corner[k], quads[0].corner[k], prev_side);
+                            FastVecAdd(quads[0].corners[k], quads[0].corners[k], prev_side);
                         else
-                            FastVecSub(quads[0].corner[k], quads[0].corner[k], prev_side);
+                            FastVecSub(quads[0].corners[k], quads[0].corners[k], prev_side);
                     } else {
-                        qcopy(quads[0].corner[k], beam->seg[n + 1][j]);
+                        qcopy(quads[0].corners[k], beam->seg[n + 1][j]);
                         if (k & odd4)
-                            FastVecAdd(quads[0].corner[k], quads[0].corner[k], side);
+                            FastVecAdd(quads[0].corners[k], quads[0].corners[k], side);
                         else
-                            FastVecSub(quads[0].corner[k], quads[0].corner[k], side);
+                            FastVecSub(quads[0].corners[k], quads[0].corners[k], side);
                     }
                     quads[0].uv[k][0] = g_electric_beam_uv_table[k][0] + IntToFloat(n - n / 4 * 4) * 0.25f;
                 }

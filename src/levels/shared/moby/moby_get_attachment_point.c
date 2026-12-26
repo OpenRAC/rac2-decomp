@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/world_quad.h"
+#include "enums/game_mode.h"
 #include "structs/particle.h"
 #include "pvars/collectible_pickup.h"
 #include "pvars/object_group.h"
@@ -9,6 +11,7 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/camera.h"
+#include "structs/throw_target.h"
 
 extern struct Particle *part_spawn_cloud(struct Moby *position, void *velocity, int life, int alpha, int rgb,
     int spin_speed, float size, float size_step, float velocity_scale, float up_speed, float carry);
@@ -20,21 +23,9 @@ char *kilonoid_spawn(char *a, char *b);
 char *SpawnCB2Moby(char *a, char *b);
 int AllocateSoundVoice(char *a, int b, int c, char *d, int e);
 
-typedef struct AnalysisOwner {
-    unsigned char prefix_00[0x68];
-    void *context_68;
-} AnalysisOwner;
-
-typedef struct AnalysisConditionalContext {
-    unsigned char prefix_00[0x10];
-    float vector_10[4];
-    unsigned int field_20;
-    unsigned int active_24;
-} AnalysisConditionalContext;
-
 extern int g_synthenoid_slots[] __attribute__((sda));
 
-extern void part_draw_spinning_billboard_pair(float scale, AnalysisConditionalContext *context,
+extern void part_draw_spinning_billboard_pair(float scale, ThrowTarget *target,
                                     float *vector, int mode);
 
 extern void STUB_printf(void *, ...);
@@ -54,8 +45,6 @@ extern int g_collectible_bonus_table[][3];
 extern char g_str_collectible_debug[];
 
 extern char g_camera_l00_position[];
-
-/* Measured partial layouts; original type and game roles are unknown. */
 
 /* scales a float field by 1/1024, passes a caller word and two 16/48-byte scratch buffers to a four-argument helper, then forwards the second buffer with the scaled float to one helper and two sub-objects of the same parameter to three more helpers */
 /* Finds where a point on a moving part of an object is in the world. */
@@ -93,7 +82,7 @@ void sweeping_scale_update(Moby *moby)
     }
     if (moby->state != 1)
         return;
-    if (g_game_l00_mode == 2)
+    if (g_game_l00_mode == GAME_MODE_CUTSCENE)
         return;
 
     posY = moby->position[1];
@@ -117,26 +106,26 @@ void sweeping_scale_update(Moby *moby)
 
 /* shared native body of family 5a97ab89858c */
 /* Sets a flat picture packet to its starting values. */
-void gfx_init_quad_packet(char *quadPacket)
+void gfx_init_quad_packet(WorldQuad *quadPacket)
 {
-    *(long long *)(quadPacket + 112) = 0;
-    *(float *)(quadPacket + 8) = -1.0f;
-    *(float *)(quadPacket + 0x18) = 1.0f;
-    *(float *)(quadPacket + 0x28) = -1.0f;
-    *(float *)(quadPacket + 0x38) = 1.0f;
-    *(float *)(quadPacket + 4) = -1.0f;
-    *(float *)(quadPacket + 0x24) = 1.0f;
-    *(float *)(quadPacket + 0x34) = 1.0f;
-    *(int *)(quadPacket + 0) = 0;
-    *(int *)(quadPacket + 0x10) = 0;
-    *(int *)(quadPacket + 0x20) = 0;
-    *(int *)(quadPacket + 0x30) = 0;
-    *(float *)(quadPacket + 0xC) = 1.0f;
-    *(float *)(quadPacket + 0x1C) = 1.0f;
-    *(float *)(quadPacket + 0x2C) = 1.0f;
-    *(long long *)(quadPacket + 128) = 0x0000FF9000000260LL;
-    *(float *)(quadPacket + 0x14) = -1.0f;
-    *(float *)(quadPacket + 0x3C) = 1.0f;
+    quadPacket->clamp = 0;
+    quadPacket->corners[0][2] = -1.0f;
+    quadPacket->corners[1][2] = 1.0f;
+    quadPacket->corners[2][2] = -1.0f;
+    quadPacket->corners[3][2] = 1.0f;
+    quadPacket->corners[0][1] = -1.0f;
+    quadPacket->corners[2][1] = 1.0f;
+    quadPacket->corners[3][1] = 1.0f;
+    quadPacket->corners[0][0] = 0.0f;
+    quadPacket->corners[1][0] = 0.0f;
+    quadPacket->corners[2][0] = 0.0f;
+    quadPacket->corners[3][0] = 0.0f;
+    quadPacket->corners[0][3] = 1.0f;
+    quadPacket->corners[1][3] = 1.0f;
+    quadPacket->corners[2][3] = 1.0f;
+    quadPacket->tex1 = 0x0000FF9000000260LL;
+    quadPacket->corners[1][1] = -1.0f;
+    quadPacket->corners[3][3] = 1.0f;
 }
 
 extern CameraSystem g_camera_l00_state;
@@ -191,13 +180,12 @@ void gfx_draw_aimed_glow_sprite(char *unused, char *position, int color, float a
     draw_world_quad((char *)work, (char *)work + 0x90, 0);
 }
 
-/* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
 /* Draws the effect for the Miniturret Glove when its flag is on. */
-void miniturret_glove_draw(AnalysisOwner *owner)
+void miniturret_glove_draw(Moby *owner)
 {
-    AnalysisConditionalContext *context = owner->context_68;
-    if (context->active_24 != 0) {
-        part_draw_spinning_billboard_pair(1.0f, context, context->vector_10, 0);
+    ThrowTarget *target = owner->pvars;
+    if (target->will_hit) {
+        part_draw_spinning_billboard_pair(1.0f, target, target->normal, 0);
     }
 }
 

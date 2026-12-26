@@ -121,7 +121,7 @@ void request_set_setting_b(int value) {
 extern int g_requested_game_mode __attribute__((sda));
 
 /* Tells whether the current request slot is the given one. */
-int request_is_current_slot(int value) {
+int game_mode_is_requested(int value) {
     return g_requested_game_mode == value;
 }
 

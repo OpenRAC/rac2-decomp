@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/draw.h"
+#include "structs/gs_packet.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -8,7 +10,7 @@
  * Adapted from RAC1 draw.c, font_queue_vu_state (GPL-3.0). Build the VU1 setup packet; the DMA
  * tag's qword count is patched in at the end. The casted cursor stores are what make each one
  * reload the cursor, and the packet stores stay ordered ahead of its final read. */
-extern int g_gfx_pass_mode;
+extern int g_loaded_vu1_program;
 extern unsigned short g_font_vu_state_size __attribute__((section(".data")));
 extern char g_font_vu_program[], g_camera_eye_state[], g_view_params[];
 extern int *g_dma_packet_cursor;
@@ -27,11 +29,11 @@ void font_queue_vu_state(void) {
     camera_eye = g_camera_eye_state;
     FastVecScale(&matrix[12], camera_eye, -1024.0f);
     matrix[15] = 1.0f;
-    if (g_gfx_pass_mode != 8) {
+    if (g_loaded_vu1_program != VU_PROGRAM_TEXT) {
         VU1_addDataRef(g_font_vu_program, g_font_vu_state_size);
-        g_gfx_pass_mode = 8;
+        g_loaded_vu1_program = VU_PROGRAM_TEXT;
     }
-    *(int *)((char *)g_dma_packet_cursor + 0) = 0x10000000;
+    *(int *)((char *)g_dma_packet_cursor + 0) = DMA_CNT(0);
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0x11000000;
     *(int *)((char *)g_dma_packet_cursor + 0xC) = 0x01000404;
@@ -39,7 +41,7 @@ void font_queue_vu_state(void) {
     *(int *)(packet + 0x10) = 0;
     *(int *)(packet + 0x14) = 0;
     *(int *)(packet + 0x18) = 0;
-    *(int *)(packet + 0x1C) = 0x6C0C43A4;
+    *(int *)(packet + 0x1C) = VIF_UNPACK_V4_32(12, 0x3a4);
     write_ptr = (int *)(packet + 0x20);
     multiply_matrix(write_ptr, camera_eye - 0x100, matrix);
     *(float *)(write_ptr + 0xE) += g_font_vu_offset;

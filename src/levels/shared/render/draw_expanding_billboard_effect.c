@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -43,7 +44,7 @@ void DrawExpandingBillboardEffect(Moby *moby)
             int color=(intensity<<24)|(intensity<<16);
             color |= intensity << 8;
             color |= intensity;
-            VU1_addGSregister(0x42,0x48);
+            VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
             gfx_draw_colored_rectangle(0,g_screen_adjust_offsets.height,0,g_screen_adjust_offsets.width,color);
         }
         if (vars->unk_04 && vars->unk_38) {

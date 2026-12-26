@@ -103,9 +103,9 @@ void lightning_l00_beam_update(Moby *moby)
             char *hit;
             if (++tries >= 7) break;
             collision = &g_collision_result;
-            if (g_collision_result.moby != 0 && (*(short *)(g_collision_result.moby + 0xAA) == MOBY_CLASS_SHEEP || *(short *)(g_collision_result.moby + 0xAA) == MOBY_CLASS_DARK_SHEEP)) {
+            if (g_collision_result.moby != 0 && (((Moby *)g_collision_result.moby)->oclass == MOBY_CLASS_SHEEP || ((Moby *)g_collision_result.moby)->oclass == MOBY_CLASS_DARK_SHEEP)) {
                 disabled[disabled_count++] = g_collision_result.moby;
-                *(int *)(g_collision_result.moby + 0x98) = 0;
+                ((Moby *)g_collision_result.moby)->collision = 0;
                 if (disabled_count < 128) {
                     qcopy(scratch, &g_collision_result.point);
                     continue;
@@ -122,7 +122,7 @@ void lightning_l00_beam_update(Moby *moby)
             break;
         }
         for (index = 0; index < disabled_count; index++) {
-            *(int *)(disabled[index] + 0x98) = *(int *)(*(char **)(disabled[index] + 0x24) + 0x10);
+            *(int *)(disabled[index] + 0x98) = ((Moby *)disabled[index])->pclass->collision;
         }
     } else {
         FastVecSub(scratch, vars, vars->owner->position);

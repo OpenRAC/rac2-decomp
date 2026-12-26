@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -229,12 +230,12 @@ void update_hero_held_items_and_orientation(void)
                 matrix_mul_vec3(basis + 0x30, basis + 0x30, basis);
             }
         } else {
-            unsigned char *moby = poseOwner->moby;
+            Moby *moby = poseOwner->moby;
             Vec4 *basis = poseOwner->basis;
             float *offset = poseOwner->facing.f;
-            basis[0].q = *(VecQuad *)(moby + 0xC0);
-            basis[1].q = *(VecQuad *)(moby + 0xD0);
-            basis[2].q = *(VecQuad *)(moby + 0xE0);
+            basis[0].q = *(VecQuad *)moby->rot_rows[0];
+            basis[1].q = *(VecQuad *)moby->rot_rows[1];
+            basis[2].q = *(VecQuad *)moby->rot_rows[2];
             vec_clear_128(offset);
             poseOwner->facing.f[0] = 1.0f;
             matrix_mul_vec3(offset, offset, basis);

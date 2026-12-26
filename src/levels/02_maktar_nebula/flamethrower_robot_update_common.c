@@ -17,7 +17,7 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/camera.h"
-#include "globals/cell_flags.h"
+#include "structs/checkpoint.h"
 
 extern char g_mob_list[];
 extern void boss_draw_joint_glow_facing_cam(void *, int);
@@ -722,7 +722,7 @@ void stage_controller_update(Moby *moby) {
     }
 }
 
-extern CellFlags g_cell_flags;
+extern CheckpointState g_level_l02_checkpoint;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 /* sda in this -G0 unit keeps the address of the ring table one `la`, retail's adjacent `lui`/`addiu`
@@ -747,7 +747,7 @@ void breakable_l02_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         id = (u16)moby->uid;
-        if (g_cell_flags.spent[(s16)id] == 0) {
+        if (g_level_l02_checkpoint.mobys.gone[(s16)id] == 0) {
             count = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
             if (id & 1)
                 count = (count >> 4) & 7;

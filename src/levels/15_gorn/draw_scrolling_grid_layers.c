@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "game/render.h"
 #include "vector_math.h"
 /* DrawScrollingGridLayers: draws the 100-quad grid in up to four height layers, the
@@ -19,10 +20,9 @@ typedef struct DrawScrollingGridLayersVars {
     /* 0x04 */ f32 unk_04;
 } DrawScrollingGridLayersVars;
 
-typedef struct { float x,y,z,w; } GornVec __attribute__((aligned(16)));
-typedef struct { GornVec vertex[4]; unsigned int color[4]; float uv[4][2]; long long tag[4]; GornVec matrix[4]; } GornPacket;
+typedef struct { Vec4A vertex[4]; unsigned int color[4]; float uv[4][2]; long long tag[4]; Vec4A matrix[4]; } GornPacket;
 typedef struct { short position,uv,color; } GornCorner;
-extern GornVec g_backdrop_vertex_table[];
+extern Vec4A g_backdrop_vertex_table[];
 extern GornCorner g_backdrop_corner_table[][4];
 extern float g_backdrop_uv_table[][2];
 extern unsigned int g_backdrop_color_table[];
@@ -67,7 +67,7 @@ void DrawScrollingGridLayers(Moby *object,int preview)
     }
     for(i=0;i<121;i++) g_backdrop_vertex_table[i].z=800.0f;
     for(i=0;i<100;i++) {
-        unsigned int *colors=packet.color; float *v=&packet.uv[0][1]; float *u=&packet.uv[0][0]; GornVec *vertex=packet.vertex;
+        unsigned int *colors=packet.color; float *v=&packet.uv[0][1]; float *u=&packet.uv[0][0]; Vec4A *vertex=packet.vertex;
         for(corner=0;corner<4;corner++) {
             position_index=g_backdrop_corner_table[i][corner].position; uv_index=g_backdrop_corner_table[i][corner].uv; color_index=g_backdrop_corner_table[i][corner].color;
             FastVecScale(vertex,&g_backdrop_vertex_table[position_index],1.0f);
@@ -80,7 +80,7 @@ void DrawScrollingGridLayers(Moby *object,int preview)
     }
     for(i=0;i<121;i++) g_backdrop_vertex_table[i].z=1200.0f;
     for(i=0;i<100;i++) {
-        unsigned int *colors=packet.color; float *v=&packet.uv[0][1]; float *u=&packet.uv[0][0]; GornVec *vertex=packet.vertex;
+        unsigned int *colors=packet.color; float *v=&packet.uv[0][1]; float *u=&packet.uv[0][0]; Vec4A *vertex=packet.vertex;
         for(corner=0;corner<4;corner++) {
             position_index=g_backdrop_corner_table[i][corner].position; uv_index=g_backdrop_corner_table[i][corner].uv; color_index=g_backdrop_corner_table[i][corner].color;
             FastVecScale(vertex,&g_backdrop_vertex_table[position_index],1.0f);
@@ -95,7 +95,7 @@ void DrawScrollingGridLayers(Moby *object,int preview)
         for(i=0;i<121;i++) g_backdrop_vertex_table[i].z=405.0f;
         for(i=0;i<100;i++) {
             for(corner=0;corner<4;corner++) {
-                GornVec *positions;
+                Vec4A *positions;
                 position_index=g_backdrop_corner_table[i][corner].position; uv_index=g_backdrop_corner_table[i][corner].uv; color_index=g_backdrop_corner_table[i][corner].color;
                 positions=g_backdrop_vertex_table;
                 FastVecScale(&packet.vertex[corner],positions+position_index,1.0f);

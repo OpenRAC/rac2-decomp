@@ -71,11 +71,11 @@ void pulsing_light_group_update(Moby *obj) {
         }
     case 2:
         for (i = 0; i < vars->has_started; i++) {
-            u8 *target = g_moby_list_start[0] + (((int *)vars)[12 + i] << 8);
-            if (target[0x31]) {
+            Moby *target = g_moby_list_start[0] + (((int *)vars)[12 + i] << 8);
+            if (target->in_view) {
                 period = vars->period;
                 phase = IntToFloat(g_frame_l12_counter % period) * 6.2831855f / IntToFloat(period) - 3.1415927f;
-                *(int *)(target + 0x78) = PulseColor(vars->color_a, vars->color_b, phase);
+                target->glow_color = PulseColor(vars->color_a, vars->color_b, phase);
             }
         }
         break;

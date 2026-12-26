@@ -59,9 +59,9 @@ int aim_update_at_target(Moby *moby, int register_overlay) {
         if (count > 0) {
             for (i = 0; i < count; i++) {
                 if (g_impact_l09_moby_table[i] != 0) {
-                    if (*(short *)(g_impact_l09_moby_table[i] + 0xAA) == MOBY_CLASS_DECOY ||
-                        *(short *)(g_impact_l09_moby_table[i] + 0xAA) == 0x76C /* moby class 1900 */ ||
-                        *(short *)(g_impact_l09_moby_table[i] + 0xAA) == MOBY_CLASS_DARK_SHEEP) {
+                    if (((Moby *)g_impact_l09_moby_table[i])->oclass == MOBY_CLASS_DECOY ||
+                        ((Moby *)g_impact_l09_moby_table[i])->oclass == 0x76C /* moby class 1900 */ ||
+                        ((Moby *)g_impact_l09_moby_table[i])->oclass == MOBY_CLASS_DARK_SHEEP) {
                         hit = g_impact_l09_moby_table[i];
                         vars->target = hit;
                         vars->target_class = hit->oclass;

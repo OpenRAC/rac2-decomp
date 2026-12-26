@@ -492,7 +492,7 @@ void turret_spawn_beam_hits(Moby *self) {
     float diff[4];
     float perp[4];
     Record rec;
-    char *obj;
+    Moby *obj;
     int saved;
     char *selfPos;
     float *offset;
@@ -504,8 +504,8 @@ void turret_spawn_beam_hits(Moby *self) {
     if (state->body_part != 0) {
         obj = (char *)((state->body << 8) + g_moby_l02_pool);
         one = 1.0f;
-        saved = *(int *)(obj + 0x98);
-        *(int *)(obj + 0x98) = 0;
+        saved = (int)obj->collision;
+        *(int *)((char *)obj + 0x98) = 0;
         offset = diff;
         selfPos = self->position;
         for (i = 0; i < 4; i++) {

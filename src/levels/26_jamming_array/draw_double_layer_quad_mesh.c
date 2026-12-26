@@ -3,8 +3,8 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
-typedef struct { Vec4 vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } DrawPacket;
 extern int g_effect_packet_state_values[5] __attribute__((sda));
 extern int g_effect_l26_texture_id __attribute__((sda));
 extern unsigned int g_effect_entry_table[2] __attribute__((sda));
@@ -20,32 +20,32 @@ extern short g_face_vertex_indices[][12];
    phase values (+0x0/+0x4 for the blend, +0x8/+0xC for the scroll). The state words are cleared and
    then accumulated field by field; `face` is scoped to the loop block. */
 void DrawDoubleLayerQuadMesh(Moby *object) {
-    DrawPacket packet;
+    WorldQuad packet;
     float *private = object->pvars;
     float blend;
     int j;
-    packet.state[1] = GetEffectTextureDescriptor(g_effect_l26_texture_id);
-    packet.state[2] = 0;
-    packet.state[2] |= 0xFF9000000260ULL;
-    packet.state[0] = 0;
-    packet.state[0] |= (unsigned long long)(long long)g_effect_packet_flags;
-    packet.state[0] |= (unsigned long long)(long long)g_effect_packet_shift_values[0] << 2;
-    packet.state[0] |= (unsigned long long)(long long)g_effect_packet_shift_values[1] << 4;
-    packet.state[0] |= (unsigned long long)(long long)g_effect_packet_shift_values[2] << 14;
-    packet.state[0] |= (unsigned long long)(long long)g_effect_packet_shift_values[3] << 24;
-    packet.state[0] |= (unsigned long long)(long long)g_effect_packet_shift_values[4] << 34;
-    packet.state[3] = 0;
-    packet.state[3] |= (unsigned long long)(long long)g_effect_packet_state_values[0];
-    packet.state[3] |= (unsigned long long)(long long)g_effect_packet_state_values[1] << 2;
-    packet.state[3] |= (unsigned long long)(long long)g_effect_packet_state_values[2] << 4;
-    packet.state[3] |= (unsigned long long)(long long)g_effect_packet_state_values[3] << 6;
-    packet.state[3] |= (unsigned long long)(long long)g_effect_packet_state_values[4] << 32;
+    packet.tex0 = GetEffectTextureDescriptor(g_effect_l26_texture_id);
+    packet.tex1 = 0;
+    packet.tex1 |= 0xFF9000000260ULL;
+    packet.clamp = GS_CLAMP_REPEAT;
+    packet.clamp |= (unsigned long long)(long long)g_effect_packet_flags;
+    packet.clamp |= (unsigned long long)(long long)g_effect_packet_shift_values[0] << 2;
+    packet.clamp |= (unsigned long long)(long long)g_effect_packet_shift_values[1] << 4;
+    packet.clamp |= (unsigned long long)(long long)g_effect_packet_shift_values[2] << 14;
+    packet.clamp |= (unsigned long long)(long long)g_effect_packet_shift_values[3] << 24;
+    packet.clamp |= (unsigned long long)(long long)g_effect_packet_shift_values[4] << 34;
+    packet.alpha = 0;
+    packet.alpha |= (unsigned long long)(long long)g_effect_packet_state_values[0];
+    packet.alpha |= (unsigned long long)(long long)g_effect_packet_state_values[1] << 2;
+    packet.alpha |= (unsigned long long)(long long)g_effect_packet_state_values[2] << 4;
+    packet.alpha |= (unsigned long long)(long long)g_effect_packet_state_values[3] << 6;
+    packet.alpha |= (unsigned long long)(long long)g_effect_packet_state_values[4] << 32;
     {
         int face;
 
         for (face = 0; face < 64; face++) {
             for (j = 0; j < 4; j++) {
-                qcopy(&packet.vertex[j], &g_face_vertices[g_face_vertex_indices[face][j * 3]]);
+                qcopy(packet.corners[j], &g_face_vertices[g_face_vertex_indices[face][j * 3]]);
                 packet.uv[j][1] = g_effect_quad_uvs_v[j * 2];
             }
             for (j = 0; j < 4; j++) {
@@ -55,7 +55,7 @@ void DrawDoubleLayerQuadMesh(Moby *object) {
                 packet.uv[j][0] = g_effect_quad_uvs[j][0] + private[2];
                 blend = FastSin(private[0] * 3.1415927f);
                 entry = &g_effect_entry_table[index];
-                packet.color[j] = FastTweenColor(*entry & 0xFFFFFF, *entry, blend);
+                packet.colors[j] = FastTweenColor(*entry & 0xFFFFFF, *entry, blend);
             }
             draw_world_quad(&packet, 0, 0);
             for (j = 0; j < 4; j++) {
@@ -65,7 +65,7 @@ void DrawDoubleLayerQuadMesh(Moby *object) {
                 packet.uv[j][0] = g_effect_quad_uvs[j][0] + private[3];
                 blend = FastSin(private[1] * 3.1415927f);
                 entry = &g_effect_entry_table[index];
-                packet.color[j] = FastTweenColor(*entry & 0xFFFFFF, *entry, blend);
+                packet.colors[j] = FastTweenColor(*entry & 0xFFFFFF, *entry, blend);
             }
             draw_world_quad(&packet, 0, 0);
         }

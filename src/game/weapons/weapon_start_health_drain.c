@@ -76,8 +76,8 @@ int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
                     *health-=g_health_drain_table[mode][weapon_id].cost;
                     {
                     int colored=0;
-                    if(*(unsigned short *)(slot->object+0x34)&0x20) {
-                        char *tint=*(char **)((u8 *)*(char **)((u8 *)slot->object + 0x68) + 0x10);
+                    if(((Moby *)slot->object)->flags&0x20) {
+                        char *tint=*(char **)((u8 *)((Moby *)slot->object)->pvars + 0x10);
                         if(tint && *(short *)((u8 *)tint + 0)) {red=*(unsigned char *)((u8 *)tint + 4);green=*(unsigned char *)((u8 *)tint + 5);blue=*(unsigned char *)((u8 *)tint + 6);colored=1;}
                     }
                     if(!colored) get_moby_color(slot->object,&red,&green,&blue);
@@ -95,7 +95,7 @@ int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
                         damage.has_push=1;
                         damage.kind=5;
                         damage.strength=1;
-                        damage.source_class=*(unsigned short *)(slot->object+0xaa);
+                        damage.source_class=(unsigned short)((Moby *)slot->object)->oclass;
                         QueueMobyImpact(slot->object,&damage);
                         slot->object=0;
                     }

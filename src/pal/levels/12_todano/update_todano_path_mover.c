@@ -1,22 +1,24 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/moby.h"
-#include "globals/path_waypoint_entry.h"
+#include "structs/cuboid.h"
+
+extern CheckpointState g_level_l12_checkpoint;
 
 #include "pvars/todano_path_mover.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 
 extern u8 g_moby_nibble_table[];
-extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern s32 g_current_map_index;
 extern s32 g_debris_sound_handle MACRO_ADDR;
 extern s32 g_debris_sound_owner MACRO_ADDR;
 extern s32 g_frame_l12_counter;
-extern PathWaypointEntry *g_path_waypoint_table MACRO_ADDR;
+extern Cuboid *g_path_waypoint_table MACRO_ADDR;
 extern s32 g_frame_l12_counter_gp SDATA(D_L12_001B29C8);
 extern s32 g_pulse_color_a0_gp SDATA(D_L12_001B1E00);
 extern s32 g_pulse_color_b0_gp SDATA(D_L12_001B1E08);
@@ -24,7 +26,6 @@ extern s32 g_pulse_color_c0_gp SDATA(D_L12_001B1E10);
 extern s32 g_pulse_color_a0, g_pulse_color_a1, g_pulse_color_b0, g_pulse_color_b1, g_pulse_color_c0, g_pulse_color_c1;
 extern void pushable_moby_update_pal(void *, void *, f32, f32, f32, s32);
 extern void math_approach_target_with_braking(f32, f32, f32, f32, void *);
-typedef struct { u8 pad[0x78]; u32 color; } ColorActor;
 
 /* Moves a platform along its path towards a node, pulses its colour, and carries the hero with it (PAL: 50 Hz timings). */
 void UpdateTodanoPathMover_pal(Moby *self) {
@@ -32,7 +33,7 @@ void UpdateTodanoPathMover_pal(Moby *self) {
     TodanoPathMoverVars *vars = self->pvars;
     u16 flag = (u16)self->uid;
     s32 packed;
-    if (g_object_flags.flags[(s16)flag] ||
+    if (g_level_l12_checkpoint.mobys.gone[(s16)flag] ||
         ((packed = g_moby_nibble_table[((s16)flag >> 1) + (g_current_map_index << 10)]),
          (flag & 1) ? ((packed >> 4) & 7) : (packed & 7))) {
         DeleteMoby(self);
@@ -77,21 +78,21 @@ void UpdateTodanoPathMover_pal(Moby *self) {
         f32 period = IntToFloat(50);
         phase *= 6.28318548f;
         phase /= period;
-        ((ColorActor *)self)->color = PulseColor(g_pulse_color_a0_gp, g_pulse_color_a1, phase - 3.14159274f);
+        ((Moby *)self)->glow_color = PulseColor(g_pulse_color_a0_gp, g_pulse_color_a1, phase - 3.14159274f);
     }
     if (self->in_view && self->state == 3) {
         f32 phase = IntToFloat(g_frame_l12_counter % 50);
         f32 period = IntToFloat(50);
         phase *= 6.28318548f;
         phase /= period;
-        ((ColorActor *)self)->color = PulseColor(g_pulse_color_b0_gp, g_pulse_color_b1, phase - 3.14159274f);
+        ((Moby *)self)->glow_color = PulseColor(g_pulse_color_b0_gp, g_pulse_color_b1, phase - 3.14159274f);
     }
     if (self->in_view && self->state == 4) {
         f32 phase = IntToFloat(g_frame_l12_counter % 50);
         f32 period = IntToFloat(50);
         phase *= 6.28318548f;
         phase /= period;
-        ((ColorActor *)self)->color = PulseColor(g_pulse_color_c0_gp, g_pulse_color_c1, phase - 3.14159274f);
+        ((Moby *)self)->glow_color = PulseColor(g_pulse_color_c0_gp, g_pulse_color_c1, phase - 3.14159274f);
         {
         VoicePoolRow *sound = VOICE_ROW(g_debris_sound_handle);
         if ((s32)sound->voice.moby != g_debris_sound_owner || !sound->voice.state) {

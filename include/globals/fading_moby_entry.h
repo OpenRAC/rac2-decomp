@@ -2,7 +2,7 @@
 #define GLOBALS_FADING_MOBY_ENTRY_H
 #include "common.h"
 
-/* One entry of g_fading_moby_list: table of fade entries (was gFadingMobyList). */
+/* One entry of g_fading_moby_list: table of fade entries. */
 typedef struct FadingMobyEntry {
     /* 0x000 */ char *object;
     /* 0x004 */ u8 rgb[4];

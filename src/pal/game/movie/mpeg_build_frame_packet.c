@@ -1,3 +1,4 @@
+#include "structs/gs_packet.h"
 #include "include_asm.h"
 #include "names.h"
 typedef unsigned long long u64;
@@ -19,7 +20,7 @@ void mpeg_build_frame_packet_pal(void *packet, int texture_addr, int height, int
     u64 tag_00, tag_10, tag_18, tag_28, tag_38, tag_40;
     u32 buffer_offset, buffer_addr;
 
-    *(u64 *)(cursor + 0x00) = 0x10000003;
+    *(u64 *)(cursor + 0x00) = DMA_CNT(3);
     *(u64 *)(cursor + 0x08) = 0;
     *(u64 *)(cursor + 0x10) = 0x1000000000000002ULL;
     *(u64 *)(cursor + 0x18) = 0xE;
@@ -31,7 +32,7 @@ void mpeg_build_frame_packet_pal(void *packet, int texture_addr, int height, int
     cursor += 0x40;
     for (row = 0; row < rows; row++) {
         for (col = 0; col < cols; col++) {
-            tag_00 = 0x10000004;
+            tag_00 = DMA_CNT(4);
             tag_10 = 0x1000000000000002ULL;
             tag_18 = 0xE;
             tag_28 = 0x51;
@@ -47,7 +48,7 @@ void mpeg_build_frame_packet_pal(void *packet, int texture_addr, int height, int
             *(u64 *)(cursor + 0x38) = tag_38;
             *(u64 *)(cursor + 0x40) = tag_40;
             *(u64 *)(cursor + 0x48) = 0;
-            *(u32 *)(cursor + 0x50) = 0x30000040;
+            *(u32 *)(cursor + 0x50) = DMA_REF(64);
             *(u32 *)(cursor + 0x54) = texture_addr & 0x0FFFFFFF;
             *(u64 *)(cursor + 0x58) = 0;
             texture_addr += 0x400;

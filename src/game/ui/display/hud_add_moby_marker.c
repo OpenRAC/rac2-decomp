@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 
 typedef struct {
     u8 pos[16];
@@ -26,7 +27,7 @@ extern DebugMarks g_hud_reticle_marks;
 void hud_add_moby_marker(void *moby, f32 scale, u32 color, void *pos, s32 type, f32 size, s32 arg, f32 angle, s32 unused) {
     DebugMark *mark;
 
-    if (g_current_game_mode != 2 && g_hud_reticle_marks.count < 6) {
+    if (g_current_game_mode != GAME_MODE_CUTSCENE && g_hud_reticle_marks.count < 6) {
         mark = &g_hud_reticle_marks.e[g_hud_reticle_marks.count];
         mark->moby = moby;
         mark->scale = scale;

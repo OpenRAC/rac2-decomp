@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "game/audio.h"
@@ -97,7 +98,7 @@ void spider_bot_update_us2(Moby *spider_bot)
         /* fall through */
     case 1: {
         player = &g_hero;
-        if (player->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == 2 || player->state.current == HERO_STATE_STAND_STILL || player->state.current == HERO_STATE_AT_TARGET_POSE || player->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
+        if (player->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == GAME_MODE_CUTSCENE || player->state.current == HERO_STATE_STAND_STILL || player->state.current == HERO_STATE_AT_TARGET_POSE || player->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
             player->state.current == HERO_STATE_LEDGE_HANG_ENTRY || player->state.current == HERO_STATE_LEDGE_HANG || player->state.current == HERO_STATE_BOUNCE_JUMP || player->state.current == HERO_STATE_GRIND) {
             ref_US2_L00_003DEAF8_00();
             spider_bot->state = 7;
@@ -133,7 +134,7 @@ void spider_bot_update_us2(Moby *spider_bot)
     case 2: {
         spider_bot->state = 3;
         PlayMobySound(2, 0, spider_bot);
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
             ref_US2_L00_003DEAF8_00();
             spider_bot->state = 9;
             vars->spider_bot_state = 0;
@@ -154,7 +155,7 @@ void spider_bot_update_us2(Moby *spider_bot)
             spider_bot->state = 9;
             vars->spider_bot_state = 10;
         }
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
             ref_US2_L00_003DEAF8_00();
             spider_bot->state = 9;
             vars->spider_bot_state = 0;
@@ -217,7 +218,7 @@ void spider_bot_update_us2(Moby *spider_bot)
             PlayMobySound(1, 0, spider_bot);
             spider_bot->state = 6;
             spider_bot->flags |= 0x41;
-            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
+            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
                 ref_US2_L00_003DEAF8_00();
                 vars->spider_bot_state = 0;
             } else vars->spider_bot_state = g_thrown_object_timer_init;

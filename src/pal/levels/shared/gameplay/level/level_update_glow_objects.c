@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -20,7 +21,7 @@ void level_update_glow_objects_pal(char *arg0)
     Moby *node;
     unsigned short v;
 
-    if (g_game_l00_mode != 2 && g_game_l00_mode != 6)
+    if (g_game_l00_mode != GAME_MODE_CUTSCENE && g_game_l00_mode != GAME_MODE_SPACE)
         return;
 
     if (g_hero.items[2].moby == 0)

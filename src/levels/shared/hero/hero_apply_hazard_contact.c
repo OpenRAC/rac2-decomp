@@ -10,9 +10,8 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/camera.h"
-#include "globals/player_contact_entry.h"
 
-extern PlayerContactEntry g_player_contact_table[];
+extern Impact g_impact_l01_queue[];
 extern s32 g_hero_l01_control_mode __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
@@ -22,7 +21,7 @@ extern void func_002BEB90(unsigned long, unsigned long);
 /* Handles the hero being touched by a hazard. It checks the hero can be hurt and, if asked, pushes the hero away and starts the hurt reaction. Returns 1 when the hit counts. */
 s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
     VecQuad push_vec;
-    PlayerContactEntry *contact_entry;
+    Impact *contact_entry;
     Moby *hero_moby;
     Moby *other_moby;
     s32 from_above;
@@ -44,36 +43,36 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
     if (hero_moby->hit_slot == 0xFF) {
         return 0;
     }
-    contact_entry = &g_player_contact_table[hero_moby->hit_slot];
-    if (contact_entry->unk_038 != hero_moby) {
+    contact_entry = &g_impact_l01_queue[hero_moby->hit_slot];
+    if (contact_entry->target != hero_moby) {
         return 0;
     }
-    if ((contact_entry->unk_024 & 9) == 0) {
+    if ((contact_entry->flags & 9) == 0) {
         return 0;
     }
-    if (contact_entry->f2_c != 0.0f) {
+    if (contact_entry->damage != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && g_hero.vehicle_mode == HERO_AS_RATCHET) {
-        contact_entry->f2_c = fade_reduce_value(contact_entry->f2_c);
-        if (contact_entry->f2_c == 0.0f) {
+        contact_entry->damage = fade_reduce_value(contact_entry->damage);
+        if (contact_entry->damage == 0.0f) {
             return 0;
         }
     }
-    g_hero.damage_source_moby = contact_entry->unk_020;
+    g_hero.damage_source_moby = contact_entry->source;
     if (apply_impulse == 0) {
         return 1;
     }
     from_above = 0;
     hero_clear_tracked_slots();
-    if (contact_entry->unk_030 & 1) {
-        qcopy(&push_vec, &contact_entry->unk_010);
-        if (contact_entry->f1_c == HIT_PUSH_MARK) {
+    if (contact_entry->has_push & 1) {
+        qcopy(&push_vec, contact_entry->push);
+        if (contact_entry->push[3] == HIT_PUSH_MARK) {
             from_above = 1;
         }
-    } else if (contact_entry->unk_020 != 0) {
-        FastVecSub(&push_vec, g_hero.motion.pos, contact_entry->unk_020 + 0x10);
+    } else if (contact_entry->source != 0) {
+        FastVecSub(&push_vec, g_hero.motion.pos, contact_entry->source->position);
     } else {
         hero_build_relative_point(&push_vec, 0, -1.0f, 0.0f, 0.0f);
     }
@@ -85,7 +84,7 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
-            && !(contact_entry->unk_024 & 8)) {
+            && !(contact_entry->flags & 8)) {
             Impact *hit_info = moby_get_hit(g_hero.moby, 1, 0);
 
             if (hit_info != 0) {
@@ -101,7 +100,7 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
             hero_play_sound(0x14, 0);
             return 0;
         }
-        if (contact_entry->unk_024 & 8) {
+        if (contact_entry->flags & 8) {
             func_002BEB90(0x8C, 1);
         } else {
             func_002BEB90(0x16, 1);
@@ -110,7 +109,7 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
             qzero(&push_vec);
         } else {
             hero_flatten_push_vector(&push_vec, from_above, g_hero.on_magnet_ground ? 0.0f : 0.055000003f, 0.028333336f);
-            if (from_above != 0 && contact_entry->unk_028 == 4) {
+            if (from_above != 0 && contact_entry->kind == 4) {
                 cam_scale_view_space_height(&push_vec, &push_vec, 2.0f);
             }
         }

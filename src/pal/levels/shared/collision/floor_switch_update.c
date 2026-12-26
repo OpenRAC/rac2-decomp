@@ -1,9 +1,11 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
-#include "globals/dobbo_flags.h"
+
+extern CheckpointState g_level_l09_checkpoint;
 
 /* floor_l09_switch_update_pal, the PAL copy of floor_l09_switch_update: the same C, where 0.10472f becomes 0.12566373f. */
 
@@ -11,7 +13,6 @@ extern int g_current_map_index __attribute__((sda));
 /* Flag bytes indexed by level * 16 + owner; 3-bit counters indexed by level * 1024, two per byte. */
 extern u8 g_moby_group_flags[];
 extern u8 g_moby_nibble_table[];
-extern DobboFlags g_dobbo_flags;
 extern char *g_floor_l09_switch_player;
 extern char *g_floor_l09_switch_player_2;
 
@@ -48,7 +49,7 @@ void floor_l09_switch_update_pal(Moby *trigger)
                 int id;
                 if (!trigger_state->enabled) return;
                 id = (u16)trigger->uid;
-                if (!g_dobbo_flags.spent[(short)id]) {
+                if (!g_level_l09_checkpoint.mobys.gone[(short)id]) {
                     int count = g_moby_nibble_table[((short)id >> 1) + (level << 10)];
                     if (id & 1) {
                         if (((count >> 4) & 7) != 0) goto activate;

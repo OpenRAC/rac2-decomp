@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/vector.h"
 
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct { float start, end, reserved0, reserved1; } AnimationRange;
+
 extern float g_hero_anim_range_table[][4] MACRO_ADDR;
-extern AnimationRange animation_ranges[2] SDATA(D_L00_001A7DA8);
+extern Vec4f animation_ranges[2] SDATA(D_L00_001A7DA8);
 extern int g_hero_anim_offset_table[2][2] SDATA(D_L00_001A7DC8);
 extern void set_hero_animation_pal(int, int, float);
 
@@ -36,14 +37,14 @@ void hero_update_anim_scale_pal(void)
         float start;
         int before_range;
         old = g_hero.state.step;
-        start = animation_ranges[old].start * 0.020000001f;
+        start = animation_ranges[old].x * 0.020000001f;
         before_range = time < start;
         if (before_range || g_hero_anim_range_table[old][0] * 0.020000001f < time) {
             if (before_range) {
                 if (time < start) {
                     do {
                         --g_hero.state.step;
-                    } while (time < animation_ranges[g_hero.state.step].start * 0.020000001f);
+                    } while (time < animation_ranges[g_hero.state.step].x * 0.020000001f);
                 }
             } else {
                 while (g_hero_anim_range_table[g_hero.state.step][0] * 0.020000001f < time) (g_hero.state.step)++;

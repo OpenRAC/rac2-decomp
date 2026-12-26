@@ -1,10 +1,13 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/collision.h"
+
+extern CheckpointState g_level_l12_checkpoint;
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -25,7 +28,6 @@ typedef struct {
     float width, length;
     int sound;
 } BeamState;
-extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 g_moby_nibble_table[];
 extern u8 g_line_end_point[];
 extern BeamVolume *g_path_waypoint_table MACRO_ADDR;
@@ -54,7 +56,7 @@ void sweeping_beam_update_pal(Moby *self)
         u16 id = (u16)self->uid;
         int i;
 
-        if (g_object_flags.flags[(s16)id])
+        if (g_level_l12_checkpoint.mobys.gone[(s16)id])
             goto Destroy;
         {
             int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];

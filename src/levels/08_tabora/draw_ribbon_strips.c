@@ -51,7 +51,7 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
     color0 = (alpha0 << 24) | 0x7F407F;
     quad.alpha = 0x8000000048ULL;
     quad.tex1 = 0xFF9000000260ULL;
-    quad.clamp = 0;
+    quad.clamp = GS_CLAMP_REPEAT;
     quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = color0;
     glow.tex0 = GetEffectTextureDescriptor(texture1);
     width = 0.6f;

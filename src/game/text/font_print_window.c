@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/render.h"
 
 extern void text_draw_line(int, int y, u64 color, void *text, int character_limit, u64 texture, void *metrics);
@@ -31,8 +32,8 @@ void FontPrintWindow(unsigned short *window, u64 color, u8 *string, int max_char
     int wrap_width, full_width, line, i, break_pos, width, color_index, first_line_count, last_line_width, is_balanced;
     int k, y, advance;
 
-    if (g_current_game_mode != 1)
-        gfx_set_scissor_clamped(win->x_min, win->x_max - 1, win->y_min, win->y_max - 1);
+    if (g_current_game_mode != GAME_MODE_MOVIE)
+        VU1_setScissor(win->x_min, win->x_max - 1, win->y_min, win->y_max - 1);
     g_text_flag_enabled = 1;
     if ((win->flags ^ 1) & 1) {
         wrap_width = win->x_max - win->x_anchor;
@@ -143,6 +144,6 @@ void FontPrintWindow(unsigned short *window, u64 color, u8 *string, int max_char
         }
     }
     g_text_flag_enabled = 0;
-    if (g_current_game_mode != 1)
-        gfx_set_scissor_clamped(0, g_screen_width - 1, 0, g_screen_height - 1);
+    if (g_current_game_mode != GAME_MODE_MOVIE)
+        VU1_setScissor(0, g_screen_width - 1, 0, g_screen_height - 1);
 }

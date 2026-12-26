@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
@@ -38,18 +39,18 @@ void render_environment_mapped_object(void *object)
  short (*quads)[8] = g_env_object_quads;
  quad.packet[1] = GetEffectTextureDescriptor(21);
  quad.packet[0] = 0;
- color = g_current_game_mode == 2 ? 0x28a5a281 : 0x3ca5a281;
+ color = g_current_game_mode == GAME_MODE_CUTSCENE ? 0x28a5a281 : 0x3ca5a281;
  active = 0;
  quad.packet[2] = 0xff9000000260ULL;
  quad.packet[3] = 0x8000000044ULL;
  quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = color;
  moby_transform_joint_point(object, 0, matrix);
  transform = matrix;
- if (g_current_game_mode == 0 || g_current_game_mode == 2) {
+ if (g_current_game_mode == GAME_MODE_PLAY || g_current_game_mode == GAME_MODE_CUTSCENE) {
   if (math_fabs(g_active_camera[0x50] - object_bytes->position[0]) < 16.0f &&
       math_fabs(g_active_camera[0x51] - object_bytes->position[1]) < 16.0f) active = 1;
  } else active = 1;
- if (g_current_game_mode == 6 && g_transition_mode == 2) active = 0;
+ if (g_current_game_mode == GAME_MODE_SPACE && g_transition_mode == 2) active = 0;
  if (active || g_env_map_state == 1) {
   g_env_map_active = 1;
   fast_dec_word_timer(&g_env_map_fade_timer);

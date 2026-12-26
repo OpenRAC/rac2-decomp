@@ -19,42 +19,7 @@
 #include "structs/impact.h"
 #include "globals/player_stats.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarActorPrepareVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-} MaktarActorPrepareVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarActorReviveVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x3A];
-    /* 0x60 */ s16 unk_60;
-    /* 0x62 */ s16 unk_62;
-    /* 0x64 */ u8 unk_64;
-    /* 0x65 */ u8 unk_65;
-    /* 0x66 */ u8 unk_66;
-    /* 0x67 */ u8 pad_67[0x13];
-    /* 0x7A */ u8 unk_7A;
-    /* 0x7B */ u8 pad_7B[0x1D];
-    /* 0x98 */ u16 unk_98;
-    /* 0x9A */ u8 pad_9A[0x450];
-    /* 0x4EA */ u16 unk_4EA;
-    /* 0x4EC */ u8 pad_4EC[0x4];
-    /* 0x4F0 */ u16 unk_4F0;
-} MaktarActorReviveVars;
-
 extern char *g_moby_l02_pool __attribute__((sda));
-
-/* An entity record (0x100 bytes, in the table at g_moby_l02_pool). Both flag updates below go
-   through this struct: a struct member store neither orders the next load of the table's base
-   after it nor makes the compiler reload that base, which is how retail's loads are placed. */
-typedef struct {
-    char pad0[0x34];
-    unsigned short flags;
-} Entity;
 
 /* The record of the table that the actor's state names at +0x244. */
 
@@ -80,8 +45,8 @@ void brawler_switch_off_actor(Moby *arg0) {
     MobyAnimAdvance(arg0);
     arg0->in_view = 0;
     arg0->collision = 0;
-    ((Entity *)arg0)->flags = (((Entity *)arg0)->flags & 0xEFFF) | 3;
-    ((Entity *)(g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100))->flags |= 1;
+    ((Moby *)arg0)->flags = (((Moby *)arg0)->flags & 0xEFFF) | 3;
+    ((Moby *)(g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100))->flags |= 1;
     *(unsigned char *)((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100) + 0x31) = 0;
     *(int *)((g_moby_l02_pool + ((BrawlerLegsVars *)arg0->pvars)->body * 0x100) + 0x98) = 0;
     if ((char *)((BrawlerLegsVars *)arg0->pvars)->top != 0)
@@ -301,11 +266,11 @@ done:
 
 /* Re-arms the actor's sub-object and clears the low bits of its flags. */
 void actor_prepare_first_frame(Moby *actor) {
-    MaktarActorPrepareVars *vars = actor->pvars;
+    SlotVars *vars = actor->pvars;
 
     if (actor->state != 0)
         return;
-    vars->unk_5C |= 4;
+    vars->mode_5C |= 4;
     moby_set_state(actor, 1, -1);
     actor->collision = 0;
     actor->flags =
@@ -612,16 +577,16 @@ done:
 
 /* Sets the actor up: re-registers its sub-objects and arms its effects. */
 void actor_revive(Moby *actor, int value) {
-    MaktarActorReviveVars *state = actor->pvars;
+    CombatActorVars *state = actor->pvars;
     int i;
 
-    state->unk_20 = (float)state->unk_24;
-    state->unk_98 = 0;
+    state->info.health = (float)state->info.max_health;
+    state->reaction.flags = 0;
     moby_set_controller_speed_limits((u8 *)actor, 0.004444444552063942f, 0.13333334028720856f,
                   0.0011635529808700085f, 0.10471977293491364f);
     moby_set_state(actor, 3, 0);
     actor->collision = actor->pclass->collision;
-    state->unk_7A = 0;
+    state->reaction.phase = 0;
     actor->in_view = 1;
     actor->unk_7F = 0;
     actor->flags = (actor->flags | 0x1000) & 0xFFB8;
@@ -632,21 +597,21 @@ void actor_revive(Moby *actor, int value) {
             if (*slot != 0) {
                 *(u16 *)(*slot + 0x34) &= 0xFFFE;
                 *(u8 *)(*slot + 0x31) = 1;
-                *(int *)(*slot + 0x98) = *(int *)(*(int *)(*slot + 0x24) + 0x10);
+                *(int *)(*slot + 0x98) = ((Moby *)*slot)->pclass->collision;
             }
             slot++;
         }
     }
     {
-        short flag = state->unk_60;
+        short flag = state->reaction.fade.timer;
 
-        state->unk_4F0 = value;
+        state->state_frames = value;
         state->unk_4EA = 0;
         if (flag != 0) {
-            state->unk_60 = 0;
-            set_moby_color(actor, state->unk_64, state->unk_65,
-                          state->unk_66);
-            state->unk_62 = 1;
+            state->reaction.fade.timer = 0;
+            set_moby_color(actor, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
+                          state->reaction.fade.normal[2]);
+            state->reaction.fade.goes_back = 1;
         }
     }
 }

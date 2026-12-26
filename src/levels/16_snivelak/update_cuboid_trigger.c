@@ -12,7 +12,7 @@ extern char *g_moby_instance_table;
 void UpdateCuboidTrigger(Moby *obj) {
     CuboidTriggerVars *vars = obj->pvars;
     int i;
-    char *linked_moby;
+    Moby *linked_moby;
 
     switch (obj->state) {
     case 0:
@@ -26,7 +26,7 @@ void UpdateCuboidTrigger(Moby *obj) {
         break;
     case 1:
         linked_moby = g_moby_instance_table + (vars->linked_moby << 8);
-        if (linked_moby == 0 || *(u8 *)(linked_moby + 0x20) == 0xFE || *(u8 *)(linked_moby + 0x20) == 0xFD) {
+        if (linked_moby == 0 || linked_moby->state == 0xFE || linked_moby->state == 0xFD) {
             if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
                 for (i = 0; i < 8; i++) {
                     if (((int *)vars)[4 + i] != -1) {

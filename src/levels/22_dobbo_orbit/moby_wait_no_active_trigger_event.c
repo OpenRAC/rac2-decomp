@@ -24,11 +24,11 @@ void moby_wait_no_active_trigger_event(Moby *moby)
         s32 other = g_trigger_event_list_head;
 
         while (other != 0) {
-            if (*(s16 *)(other + 0xAA) == 0xD3D /* moby class 3389 */) {
-                if (*(u8 *)(other + 0x20) != 3)
+            if (((Moby *)other)->oclass == 0xD3D /* moby class 3389 */) {
+                if (((Moby *)other)->state != 3)
                     active_found = 1;
             }
-            other = *(s32 *)(other + 0x28);
+            other = (s32)((Moby *)other)->next;
         }
         if (active_found != 0)
             break;

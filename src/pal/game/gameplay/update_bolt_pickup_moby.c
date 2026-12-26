@@ -1,6 +1,8 @@
+#include "names.h"
 /* UpdateBoltPickupMoby_pal, the PAL copy of UpdateBoltPickupMoby: the same C, where the per-frame constants are
    rescaled for 50 Hz and the two hop lengths go through the float form of the 5/6 scale. */
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "vector_math.h"
@@ -11,6 +13,9 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "globals/player_bolts.h"
+
+extern CheckpointState g_level_checkpoint;
+extern CheckpointState g_level_state;
 
 typedef struct PickupMoby PickupMoby;
 typedef struct {
@@ -44,8 +49,7 @@ extern CollisionHit g_collision_hit;
 extern char g_render_command_flags[] __attribute__((sda));
 extern char g_moby_group_flags[];
 /* Only the prefix is fixed here; collection entries continue after it. */
-typedef struct { u8 prefix[0x464]; u8 collected[0]; } BoltCollectionTable;
-extern BoltCollectionTable g_bolt_collection_table, g_bolt_collection_checkpoint;
+
 extern PlayerBolts g_player_bolts __attribute__((sda));
 typedef struct { PickupMoby *start, *end, *active; void *aux; } BoltMobyPool;
 extern BoltMobyPool g_moby_pool_end __attribute__((sda));
@@ -288,7 +292,7 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
             CollectBolts_pal(pickup);
             PlayMobySound(0,32,pickup);
             if(pickup<g_moby_pool_end.start){
-                g_bolt_collection_table.collected[pickup->mission]=pickup->uid+2;
+                g_level_state.mobys.gone[pickup->mission]=pickup->uid+2;
                 {
                     int uid = pickup->uid;
                     if (uid != 255) {
@@ -301,7 +305,7 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
                                 goto delete_pickup;
                         }
                     }
-                    g_bolt_collection_checkpoint.collected[pickup->mission] = uid + 2;
+                    g_level_checkpoint.mobys.gone[pickup->mission] = uid + 2;
                 }
             }
         delete_pickup:

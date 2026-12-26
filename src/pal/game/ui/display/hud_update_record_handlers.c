@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 
 typedef struct Task {
     u8 pad00[0x18];
@@ -31,7 +32,7 @@ void hud_update_record_handlers_pal(void) {
         }
         task++;
     }
-    if ((g_hud_record_active_a[0] != 0 || g_hud_record_fade[0] != 0) && g_current_game_mode[0] == 0) {
+    if ((g_hud_record_active_a[0] != 0 || g_hud_record_fade[0] != 0) && g_current_game_mode[0] == GAME_MODE_PLAY) {
         if (g_hud_record_active_a[0] != 0) {
             g_hud_record_fade[0] += 0x12;
             if (g_hud_record_fade[0] > 0x80) {

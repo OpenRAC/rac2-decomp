@@ -1,10 +1,13 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/collectible_todano.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/ui.h"
+
+extern CheckpointState g_level_l12_checkpoint;
 
 extern void gfx_draw_sparkle_trail_to_hero(void *);
 extern float g_collectible_angle_offset __attribute__((sda));
@@ -17,13 +20,6 @@ extern u8 g_collectible_angle_state_a[] MACRO_ADDR;
 extern u8 g_collectible_angle_state_b[] MACRO_ADDR;
 extern u8 g_moby_nibble_table[];
 extern u8 *g_moby_list_start MACRO_ADDR;
-
-typedef struct {
-    u8 pad[0x464];
-    u8 flags[0];
-} TodanoObjectFlags;
-
-extern TodanoObjectFlags g_object_flags;
 
 /* Each object has a three-bit counter in one half of a packed byte. */
 #define OBJECT_COUNTERS(o) \
@@ -48,7 +44,7 @@ void collectible_update_todano(Moby *object) {
     CollectibleTodanoVars *state = object->pvars;
     u16 flag_index;
     s32 counter_bits;
-    TodanoObjectFlags *flag_table;
+    CheckpointState *flag_table;
 
     if (object->state) return;
     ((TodanoRotation *)object)->rx = g_collectible_tilt_x * 0.0174532942f;
@@ -56,8 +52,8 @@ void collectible_update_todano(Moby *object) {
     ((TodanoRotation *)object)->rz = g_todano_spin_degrees * 0.0174532942f;
     moby_bob(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * 0.00029088825f, 0.0f);
     flag_index = (u16)object->uid;
-    flag_table = &g_object_flags;
-    if (flag_table->flags[(s16)flag_index]) goto kill;
+    flag_table = &g_level_l12_checkpoint;
+    if (flag_table->mobys.gone[(s16)flag_index]) goto kill;
     counter_bits = (u8)g_moby_nibble_table[((s16)flag_index >> 1) + (g_current_map_index << 10)];
     if (flag_index & 1) {
         if ((counter_bits >> 4) & 7) goto kill;

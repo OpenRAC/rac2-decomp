@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -50,7 +51,7 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
     *(s32 *)&hero->moby = (s32)hero->own_moby;
     moby_trail_end(&hero->trail);
     moby_trail_end(&hero->wrench_trail);
-    *(s32 *)((s32)hero->moby + 0x9C) = -1;
+    ((Moby *)hero->moby)->ray_collision = -1;
     if (mode != 4 || hero->vehicle_mode != mode)
         hero_set_objects_flag_bit();
     hero_clear_tracked_slots();
@@ -70,7 +71,7 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
     hero = &g_hero;
     hero->capsule_top = hero->capsule_top_target;
     hero->capsule_bottom = hero->capsule_bottom_target;
-    *(u16 *)((s32)hero->moby + 0x34) |= 6;
+    ((Moby *)hero->moby)->flags |= 6;
     hero->anim_speed = 1.0f;
     hero->anim_frame_rate = 1.0f;
     hero_clear_queued_anim();

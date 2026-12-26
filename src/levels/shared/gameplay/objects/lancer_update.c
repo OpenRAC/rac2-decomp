@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/usage_stat.h"
 #include "structs/point_light.h"
 #include "vector_math.h"
@@ -12,7 +13,7 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/particles.h"
-#include "globals/lancer_held_rumble_waves.h"
+#include "structs/rumble.h"
 /* lancer_update: the turret's acquisition and firing controller (27 levels). It keeps the
  * locked target, picks a new one through moby_get_or_find_target, fires either weapon variant (0x5D2
  * or the other one), deals damage to everything in range and drives the muzzle light.
@@ -35,7 +36,7 @@ typedef float Vector[4] __attribute__((aligned(16)));
 extern UsageStat g_progress_statistics[];
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
-extern LancerHeldRumbleWaves g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
+extern RumbleWave g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
 extern int g_game_l00_mode;
 extern float g_lancer_horizontal_arc;
 extern float g_lancer_range;
@@ -70,7 +71,7 @@ void lancer_update(Moby *moby)
     float previousRange, horizontal, vertical;
     int specialMode = g_hero.items[0].state == HERO_ITEM_RELEASED;
 
-    if (g_game_l00_mode == 8)
+    if (g_game_l00_mode == GAME_MODE_WEAPON_UPGRADE)
         return;
     if (moby->state == 0) {
         moby->state = 2;

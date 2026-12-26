@@ -1,8 +1,9 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/render.h"
 
 extern short g_transition_mode;
-extern int g_render_layer_flags __attribute__((sda));
+extern int g_draw_enable_mask __attribute__((sda));
 extern void gfx_render_frame_all_layers(void);
 extern void transition_render_scene(void);
 
@@ -15,7 +16,7 @@ void transition_draw_background_us2(void)
         gfx_render_frame_all_layers();
         break;
     case 1:
-        g_render_layer_flags = 127;
+        g_draw_enable_mask = DRAW_GAME_SCENE;
         RenderFrame();
         break;
     case 2:

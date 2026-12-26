@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/gameplay.h"
 /* gfx_append_vectors_to_packet: variadic, built with -mastra-quad-saves and -frac2-narrow-saves-below.
    register_precision keeps $ra's save at 64 bits; the narrower save takes the lower slot.
@@ -17,7 +18,7 @@ void gfx_append_vectors_to_packet(int count, ...) {
         g_vif_packet_cursor.cur[2] = 0;
         g_vif_packet_cursor.cur[3] = (count + 1) | 0x50000000;
         g_vif_packet_cursor.cur[4] = count + 0x8000;
-        g_vif_packet_cursor.cur[5] = 0x10000000;
+        g_vif_packet_cursor.cur[5] = DMA_CNT(0);
         g_vif_packet_cursor.cur[6] = 14;
         g_vif_packet_cursor.cur[7] = 0;
         g_vif_packet_cursor_address = (u32 *)(g_vif_packet_cursor.cur + 8);

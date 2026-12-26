@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/ship_item.h"
 #include "game/gameplay.h"
 #include "game/text.h"
@@ -103,7 +104,7 @@ s32 DrawHrugisMissionHud(void) {
     Block gradient_first, gradient_second, gradient_third;
     s32 time_part0, time_part1, time_part2, score, idx, newidx, color, textX;
     void *object;
-    HudBlinkVars *data = *(HudBlinkVars **)(g_hud_blink_moby + 0x68);
+    HudBlinkVars *data = ((Moby *)g_hud_blink_moby)->pvars;
     f32 x, y, ratio, bar_right, base, end, fill, tweenColor;
     void *sprite0, *sprite2;
 

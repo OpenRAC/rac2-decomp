@@ -1,14 +1,15 @@
 /* gfx_draw_spinning_star_quads_pal, the PAL copy of gfx_draw_spinning_star_quads: the same C. */
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
 /* gfx_draw_spinning_star_quads_pal is a unit of its own: it reads its globals through $gp (-G8) and needs
  * -frac2-hazard-labels (see config/cflags.txt). */
-
 
 /* the state object word, read through an absolute access */
 extern u8 *D_L23_001B1484_2;
@@ -64,13 +65,6 @@ extern float g_star_offset_g __attribute__((sda));
 extern float g_star_offset_h __attribute__((sda));
 
 /* the quad record handed to the draw helper */
-typedef struct {
-    VecQuad pos[4];
-    u32 col[4];
-    float uv[4][2];
-    s64 tail[4];
-} L23Quad;
-
 /* the spin state at object + 0x68 */
 typedef struct {
     float turn;
@@ -89,13 +83,12 @@ extern VecQuad g_star_quad_vertices[];
 
 extern float g_star_quad_uvs[][2];
 
-
 /* updates the spin state at +0x68 and draws 72 quads of four corners each (corner positions from
    one table, uv from another; the colour and two GS words sit in the packet), the packet's matrix
    being the object's rotation rows turned about the spin angle */
 void gfx_draw_spinning_star_quads_pal(Moby *moby) {
     L23Spin *vars;
-    L23Quad pkt;
+    WorldQuad pkt;
     VecQuad matrix[4];
     VecQuad axis[1];
     VecQuad rot_matrix[3];
@@ -124,12 +117,12 @@ void gfx_draw_spinning_star_quads_pal(Moby *moby) {
         alpha_reg |= (s64)g_alpha_blend_c << 4;
         alpha_reg |= (s64)g_alpha_blend_d << 6;
         alpha_reg |= (s64)vars->alpha << 32;
-        pkt.tail[3] = alpha_reg;
+        pkt.alpha = alpha_reg;
         texture = GetEffectTextureDescriptor(g_star_effect_texture);
-        pkt.tail[2] = 0xFF9000000260LL;
-        pkt.tail[1] = texture;
-        pkt.tail[0] = 0;
-        VU1_addGSregister(0x47, 0x53001);
+        pkt.tex1 = 0xFF9000000260LL;
+        pkt.tex0 = texture;
+        pkt.clamp = GS_CLAMP_REPEAT;
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
         boss = D_L23_001B1484_2;
         qcopy_nc(matrix, boss + 0xC0);
         qcopy_nc(&matrix[1], boss + 0xD0);
@@ -142,23 +135,23 @@ void gfx_draw_spinning_star_quads_pal(Moby *moby) {
         multiply_matrix3x3(matrix, matrix, rot_matrix);
         if (g_boss_fight_timer == 0) {
             color = (vars->alpha << 24) + (g_trail_color_start & 0xFFFFFF);
-            pkt.col[3] = color;
-            pkt.col[2] = color;
-            pkt.col[1] = color;
-            pkt.col[0] = color;
+            pkt.colors[3] = color;
+            pkt.colors[2] = color;
+            pkt.colors[1] = color;
+            pkt.colors[0] = color;
         } else {
             color = (vars->alpha << 24) + (g_trail_color_end & 0xFFFFFF);
-            pkt.col[3] = color;
-            pkt.col[2] = color;
-            pkt.col[1] = color;
-            pkt.col[0] = color;
+            pkt.colors[3] = color;
+            pkt.colors[2] = color;
+            pkt.colors[1] = color;
+            pkt.colors[0] = color;
         }
         for (i = 0, uv_x_start = pkt.uv[0], uv_y_start = &pkt.uv[0][1]; i < 0x48; i++) {
             L23Corner (*corner_table)[4] = g_star_quad_corners;
             L23Corner *corner = corner_table[i];
             float *uv_y = uv_y_start;
             float *uv_x = uv_x_start;
-            VecQuad *pos = pkt.pos;
+            VecQuad *pos = pkt.corners;
 
             for (k = 3; k >= 0; k--) {
                 s32 uv_index = corner->b;

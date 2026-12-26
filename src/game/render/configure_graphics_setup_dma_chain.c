@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 
 extern int g_shadow_splice_enabled[] __attribute__((sda));
 extern int g_shadow_splice_tag[] __attribute__((sda));
@@ -15,7 +16,7 @@ void ConfigureGraphicsSetupDmaChain(void)
     unsigned int *saved;
     int next;
     if (!g_shadow_splice_enabled[0]) {
-        ((unsigned int *)g_shadow_splice_tag[0])[0] = 0x10000000;
+        ((unsigned int *)g_shadow_splice_tag[0])[0] = DMA_CNT(0);
         ((unsigned int *)g_shadow_splice_tag[0])[1] = 0;
         ((unsigned int *)g_shadow_splice_tag[0])[2] = 0;
         ((unsigned int *)g_shadow_splice_tag[0])[3] = 0;

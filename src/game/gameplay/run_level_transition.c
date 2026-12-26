@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/draw.h"
+#include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/render.h"
@@ -46,7 +48,7 @@ void RunLevelTransition(void)
 {
     int i,ready,done,kind,current;
     FastMemSet(g_visibility_bitmap,-1,0x80);
-    g_current_game_mode[0]=6;
+    g_current_game_mode[0]=GAME_MODE_SPACE;
     ((TransitionState *)g_hero_moby_default)->phase=0;
     ((TransitionState *)g_hero_moby_default)->scene=0;
     if(g_small_data_value[0]==22 || g_current_map_index[0]==22) ((TransitionState *)g_hero_moby_default)->scene=1;
@@ -142,8 +144,8 @@ void RunLevelTransition(void)
     }
     part_init_effect_table(g_effect_record_table_2);
     do {
-        SubmitBufferedDmaChain();
-        gfx_swap_packet_buffer();
+        VU1_sendChain();
+        VU1_swapChain();
         PutDrawBufferSmall();
         gfx_queue_second_strip_packet();
         gfx_append_draw_list_header();
@@ -152,7 +154,7 @@ void RunLevelTransition(void)
         transition_draw_background();
         mc_update_state();
         map_update_state_machine();
-        gfx_wait_for_dma_status_bits(1);
+        VU1_syncChain(CHAIN_END);
         sceGsSyncV(0);
         g_frame_counter_3[0]=g_frame_counter_3[0]+1;
         if(!g_transition_pending_sound && !ready)ready=ServiceLevelArchiveLoad();

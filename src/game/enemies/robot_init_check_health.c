@@ -192,7 +192,7 @@ void robot_update_timers_limbs(Moby *object)
 /* Fills in a blank square picture packet with default corners, texture coordinates and colours. */
 void gfx_init_quad_packet_defaults(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -214,7 +214,7 @@ void gfx_init_quad_packet_defaults(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -2.0f;
     packet->corners[3][1] = 2.0f;
     packet->corners[3][3] = 1.0f;
@@ -389,7 +389,7 @@ void enemy_destroy_child_cleanup_b(Moby *object)
 /* Fills in a blank square picture packet with default corners, texture coordinates and colours. */
 void gfx_init_quad_packet_defaults_b(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -411,7 +411,7 @@ void gfx_init_quad_packet_defaults_b(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -2.0f;
     packet->corners[3][1] = 2.0f;
     packet->corners[3][3] = 1.0f;

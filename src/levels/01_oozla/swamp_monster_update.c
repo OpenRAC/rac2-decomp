@@ -136,9 +136,9 @@ void swamp_monster_update(Moby *moby) {
     Moby *target_moby;
     u8 *arena_row;
     u8 *new_held_moby;
-    u8 *held_moby_ptr;
+    Moby *held_moby_ptr;
     u8 *unused_ptr2;
-    u8 *linked_moby;
+    Moby *linked_moby;
 
     vars = ((u8 *)((UView *)(moby))->p[0x1A]);
     swamp_monster_update_hit_reaction();
@@ -634,7 +634,7 @@ block_149:
             SetHeroMoveState(0x6F, 1);
             throw_velocity = ((u8 *)vars->target);
             held_moby_ptr = ((u8 *)vars->grab_camera);
-            *(f32 *)(held_moby_ptr + 0x18) = (f32) (*(f32 *)(held_moby_ptr + 0x18) - 0.5f);
+            held_moby_ptr->position[2] = (f32) (held_moby_ptr->position[2] - 0.5f);
             FastVecSub(throw_velocity, moby_position, g_hero.motion.pos);
             vars->target[2] = (f32) (vars->target[2] + 1.0f);
             FastVecScale(throw_velocity, throw_velocity, 0.85f);
@@ -660,8 +660,8 @@ block_149:
             held_link_id2 = vars->held_link_id;
             if (held_link_id2 != -1) {
                 linked_moby = (u8 *)((held_link_id2 << 8) + (s32)D_L01_001B255C_sda);
-                if (*(u8 *)(linked_moby + 0xBC) != 0) {
-                    *(u8 *)(linked_moby + 0xBC) = 0U;
+                if (linked_moby->command != 0) {
+                    linked_moby->command = 0U;
                     UpdateCameraPoseTrigger(g_moby_l01_table + (vars->held_link_id << 8));
                 }
             }

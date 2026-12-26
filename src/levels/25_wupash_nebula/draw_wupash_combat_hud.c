@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/ship_item.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -70,7 +71,7 @@ int DrawWupashCombatHud(void)
 {
     char text[128];
     int health_colors[2], ammo_colors[2];
-    char *state=*(char **)(g_mission_moby+0x68);
+    char *state=((Moby *)g_mission_moby)->pvars;
     ShipItem *row;
     float icon_x,icon_y,fill_ratio,fill;
     int selection=1, color, result;

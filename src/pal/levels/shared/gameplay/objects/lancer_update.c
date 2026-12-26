@@ -5,6 +5,7 @@
  * Built with -g like its template.
  */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/usage_stat.h"
 #include "structs/point_light.h"
 #include "pvars/lancer.h"
@@ -25,13 +26,13 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/render.h"
-#include "globals/lancer_held_rumble_waves.h"
+#include "structs/rumble.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 
 extern UsageStat g_progress_statistics[];
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
-extern LancerHeldRumbleWaves g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
+extern RumbleWave g_lancer_shot_rumble_waves[], g_lancer_held_rumble_waves[];
 extern int g_game_l00_mode;
 extern float g_lancer_horizontal_arc;
 extern float g_lancer_range;
@@ -71,7 +72,7 @@ void lancer_update_pal(Moby *moby)
     float previousRange, horizontal, vertical;
     int specialMode = g_hero.items[0].state == HERO_ITEM_RELEASED;
 
-    if (g_game_l00_mode == 8)
+    if (g_game_l00_mode == GAME_MODE_WEAPON_UPGRADE)
         return;
     if (moby->state == 0) {
         moby->state = 2;

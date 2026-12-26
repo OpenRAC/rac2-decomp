@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/impact.h"
 #include "pvars/collision_triggered_spawner.h"
 #include "structs/moby.h"
@@ -11,11 +12,8 @@
 #include "game/gameplay.h"
 #include "game/camera.h"
 
-typedef struct {
-    u8 header[0x464];
-    u8 entries[0];
-} TriggerTable;
-extern TriggerTable g_trigger_l03_flags;
+extern CheckpointState g_level_l03_checkpoint;
+
 extern u8 g_moby_nibble_table[];
 extern char g_effect_descriptor_default[] __attribute__((sda));
 extern float g_target_approach_speed __attribute__((sda));
@@ -52,7 +50,7 @@ void UpdateCollisionTriggeredSpawner(Moby *obj)
         dialogue = vars->dialogue;
         if (dialogue >= 0) {
             u16 id = (u16)obj->uid;
-            if (!g_trigger_l03_flags.entries[(s16)id]) {
+            if (!g_level_l03_checkpoint.mobys.gone[(s16)id]) {
                 int count = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
                 if (!((id & 1) ? ((count >> 4) & 7) : (count & 7)))
                     msg_box_show_short_text_id(dialogue + 0x2F52, 0xB4);

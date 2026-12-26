@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 /* text_draw_scaled_us2, the USA v2.00 copy of FontPrintScaled: the same C, with the VU1_addGSregister call text_draw_line also makes. */
@@ -23,7 +24,7 @@ void text_draw_scaled_us2(float x, float y, u64 color, u8 *text, s32 character_l
     if (g_text_flag_enabled == 0) {
         g_text_color_table[0] = color;
     }
-    VU1_addGSregister(0x47, 0x33001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_ALWAYS);
     character_count = 0;
     height = scale * 16.0f;
     if (character_limit == 0 || *text == 0) {

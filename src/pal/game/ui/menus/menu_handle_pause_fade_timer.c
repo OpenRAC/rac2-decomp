@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/save.h"
 #include "game/gameplay.h"
 
@@ -21,17 +22,17 @@ void menu_handle_pause_fade_timer_pal(void)
     if (g_sequence_active_flag != 0)
         return;
     if (g_menu_system.close_request == MENU_CLOSE_TRAVEL) {
-        request_end_slot(0, g_selected_map_index);
+        game_mode_end(0, g_selected_map_index);
     } else if (g_menu_system.close_request == MENU_CLOSE_MOVIE) {
-        request_begin_slot(1, 1, 0, g_menu_system.action_value, 0);
+        game_mode_begin(GAME_MODE_MOVIE, GAME_MODE_COMES_BACK, 0, g_menu_system.action_value, 0);
     } else if (g_menu_system.close_request == MENU_CLOSE_MOVIE_IN_LANGUAGE) {
-        request_begin_slot(1, 1, 0, g_menu_system.action_value, 0);
+        game_mode_begin(GAME_MODE_MOVIE, GAME_MODE_COMES_BACK, 0, g_menu_system.action_value, 0);
     } else if (g_menu_system.close_request == MENU_CLOSE_MOVIE_LANGUAGE_0) {
-        request_begin_slot(1, 1, 0, g_menu_system.action_value, 0);
+        game_mode_begin(GAME_MODE_MOVIE, GAME_MODE_COMES_BACK, 0, g_menu_system.action_value, 0);
     } else if (g_menu_system.close_request == MENU_CLOSE_SCENE) {
-        request_begin_slot(2, 1, g_menu_system.action_value, 0, 0);
+        game_mode_begin(GAME_MODE_CUTSCENE, GAME_MODE_COMES_BACK, g_menu_system.action_value, 0, 0);
     } else {
-        request_end_slot(0, 0);
+        game_mode_end(0, 0);
     }
     if (g_menu_system.equipped[0] != 0 &&
         g_menu_system.equipped_before[0] != g_menu_system.equipped[0]) {

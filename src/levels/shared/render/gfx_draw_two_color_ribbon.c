@@ -23,11 +23,11 @@ void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int cou
     core_quad.tex0 = GetEffectTextureDescriptor(43);
     core_quad.tex1 = texture_state;
     core_quad.alpha = ((unsigned long long)(unsigned int)intensity << 32) | 0x68;
-    core_quad.clamp = 0;
+    core_quad.clamp = GS_CLAMP_REPEAT;
     core_quad.colors[0] = core_quad.colors[1] = 0x7F0072FF;
     halo_quad.tex0 = GetEffectTextureDescriptor(43);
     halo_quad.tex1 = texture_state;
-    halo_quad.clamp = 0;
+    halo_quad.clamp = GS_CLAMP_REPEAT;
     halo_quad.alpha = ((unsigned long long)(unsigned int)(intensity / 3) << 32) | 0x68;
     halo_quad.colors[0] = halo_quad.colors[1] = halo_color;
     *(VecQuad *)core_edge = 0;
@@ -114,11 +114,11 @@ void DrawTaperedTwoLayerRibbon(int unused, int intensity, Vec4f *points, int cou
     core_quad.tex0 = GetEffectTextureDescriptor(43);
     core_quad.tex1 = texture_state;
     core_quad.alpha = ((unsigned long long)(unsigned int)intensity << 32) | 0x68;
-    core_quad.clamp = 0;
+    core_quad.clamp = GS_CLAMP_REPEAT;
     core_quad.colors[0] = core_quad.colors[1] = 0x7F0072FF;
     halo_quad.tex0 = GetEffectTextureDescriptor(43);
     halo_quad.tex1 = texture_state;
-    halo_quad.clamp = 0;
+    halo_quad.clamp = GS_CLAMP_REPEAT;
     halo_quad.alpha = ((unsigned long long)(unsigned int)(intensity / 3) << 32) | 0x68;
     halo_quad.colors[0] = halo_quad.colors[1] = halo_color;
     *(VecQuad *)core_edge = 0;

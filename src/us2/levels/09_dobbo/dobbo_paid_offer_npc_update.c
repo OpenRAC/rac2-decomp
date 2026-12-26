@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/game_mode.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -8,6 +10,8 @@
 #include "game/save.h"
 #include "globals/scene_played_bits.h"
 
+extern MobyStates g_level_l09_state_mobys;
+
 #include "structs/hero.h"
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_dobbo_setting_flag_a[];
@@ -16,7 +20,7 @@ extern ScenePlayedBits g_scene_played_bits;
 extern u8 g_moby_group_flags[];
 extern int g_pad_held_flags;
 extern char g_str_dobbo_setting_a[], g_str_dobbo_setting_b[], g_str_dobbo_setting_c[], g_str_dobbo_setting_d[], g_str_dobbo_setting_e[], g_str_dobbo_setting_f[], g_str_dobbo_setting_g[], g_str_dobbo_setting_h[];
-extern char g_request_l09_queue[], g_dobbo_record_template[];
+extern char g_request_l09_queue[];
 extern int g_player_bolts SDATA(D_001A79F8);
 extern int g_current_map_index SDATA(D_001A79F0);
 extern char *g_dobbo_point_table SDATA(D_L09_001B294C);
@@ -26,7 +30,7 @@ extern int g_dobbo_prices[];
 extern int g_dobbo_currency_limit_low, g_dobbo_currency_limit_high;
 extern void STUB_printf(char *, ...);
 extern void snd_play_indexed_us2(int);
-extern void record_add_or_update_entry(char *, int, char *, int, char *);
+extern void save_moby_bytes(char *, int, char *, int, char *);
 
 /* Per-frame update of the Dobbo character who sells an item for bolts: it waits for the hero, makes the offer, takes the bolts and saves the game. (USA v2.00) */
 void dobbo_paid_offer_npc_update_us2(Moby *obj)
@@ -89,7 +93,7 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
         break;
     case 2:
         g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode[0] == 2) {
+        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
@@ -125,7 +129,7 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
         break;
     case 5:
         obj->update_dist = 0x40;
-        if (g_game_l09_mode[0] == 2) {
+        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
@@ -204,7 +208,7 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
         break;
     case 8:
         g_dobbo_setting_flags[2] = 1;
-        if (g_game_l09_mode[0] == 2) {
+        if (g_game_l09_mode[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
@@ -216,7 +220,7 @@ void dobbo_paid_offer_npc_update_us2(Moby *obj)
         moby_mark_flag_and_append_to_list(10);
         snd_play_indexed_us2(10);
         moby_set_state(obj, 9, -1);
-        record_add_or_update_entry(&obj->state, 1, obj, 1, g_dobbo_record_template);
+        save_moby_bytes(&obj->state, 1, obj, 1, &g_level_l09_state_mobys);
         if ((obj->mission) != 0xff) {
             if (!(g_moby_group_flags[(obj->mission) + (g_current_map_index << 4)] & 0x80))
                 moby_mark_table_entry_flagged((obj->mission));

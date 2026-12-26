@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
@@ -108,7 +109,7 @@ void RenderRadialRingAndQuad_pal(Moby *object)
         *(int *)(render+0x48)=color;
         *(int *)(render+0x44)=color;
         *(int *)(render+0x40)=color;
-        VU1_addGSregister(66, 72);
+        VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
         gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9],0,g_screen_adjust_offsets[0xA8],*(unsigned int *)(render+0x40));
     }
 }

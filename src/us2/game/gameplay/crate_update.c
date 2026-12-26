@@ -11,10 +11,6 @@
 #include "pvars/crate_drop_loot.h"
 typedef Moby CrateMoby;
 typedef struct {
-    char pad00[0x10];
-    int collision;               
-} CrateClass;
-typedef struct {
     char pad00[0x24];
     int flags;                   
     char pad28[4];
@@ -24,29 +20,6 @@ typedef struct {
     char pad00[0x1E];
     unsigned short flags;        
 } CrateColl;
-typedef struct {
-    char pad00[0x20];
-    CrateColl coll;              
-    char pad40[0x90 - 0x40];
-    float f90[4];                
-    Moby *above;            
-    Moby *below;            
-    int fA8;                     
-    int flags;                   
-    char padB0[4];
-    int frame;                   
-    long long savedColor;        
-    char padC0[6];
-    short fC6;                   
-    unsigned char respawns;      
-    unsigned char respawnTimer;  
-    unsigned char burstFrame;    
-    char padCB;
-    int fCC;                     
-    char padD0[0xFC - 0xD0];
-    void *linked;                
-    int f100;                    
-} CrateVars;
 typedef struct {
     float position[4];           
     Moby *moby;             
@@ -215,13 +188,13 @@ void CrateUpdate_us2(Moby *moby)
         if (moby->group == 255) {
             moby_set_state(moby, 1, -1);
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-            moby->collision = ((CrateClass *)moby->pclass)->collision;
+            moby->collision = ((MobyClass *)moby->pclass)->collision;
             break;
         }
         GetFirstMobyInGroup(&found, moby->group, 0, 0);
         while (found != 0) {
             if (moby != found && !(vec_distance_xy(moby->position, found->position) > 0.1f) && found->state == 1) {
-                CrateVars *other = found->pvars;
+                CrateDropLootVars *other = found->pvars;
 
                 if (other->above == 0) {
                     qcopy(moby->position, found->position);
@@ -232,7 +205,7 @@ void CrateUpdate_us2(Moby *moby)
                     moby->state = 1;
                     moby->in_view = 1;
                     moby->flags &= 0xFFFE;
-                    moby->collision = ((CrateClass *)moby->pclass)->collision;
+                    moby->collision = ((MobyClass *)moby->pclass)->collision;
                     moby->flags |= 0x1000;
                     break;
                 }
@@ -246,7 +219,7 @@ void CrateUpdate_us2(Moby *moby)
             vars->below = 0;
             moby->in_view = 1;
             moby->flags &= 0xFFFE;
-            moby->collision = ((CrateClass *)moby->pclass)->collision;
+            moby->collision = ((MobyClass *)moby->pclass)->collision;
         }
         goto done;
     case 5:

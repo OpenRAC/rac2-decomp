@@ -11,19 +11,6 @@
 #include "structs/moby.h"
 #include "structs/flight_motion.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct BlitzCannonVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 inner_color;
-    /* 0x18 */ s32 outer_color;
-    /* 0x1C */ s32 alpha;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 width;
-    /* 0x28 */ f32 extend;
-    /* 0x2C */ u8 pad_2C[0x4];
-    /* 0x30 */ s32 outer_alpha;
-} BlitzCannonVars;
-
 extern short g_lightning_strip_timers[4];
 extern short g_lightning_strip_states[4];
 extern char g_lightning_l10_strip_points[];
@@ -133,12 +120,12 @@ extern void DrawHrugisRibbon(void *, int, int, int, float, float, float, int, in
 /* Ticks the level's spawn counter down to zero, else spends the record through the effect
    constructor at 0x0039DA48 with the record's own vectors. */
 void lightning_build_strip_from_records(Moby *moby) {
-    BlitzCannonVars *vars = moby->pvars;
+    LightningStripCallCtorVars *vars = moby->pvars;
 
     if (fast_dec_word_timer((char *)vars + 0x10) == 0) {
-        DrawHrugisRibbon(g_lightning_l10_strip_points, vars->alpha, vars->outer_alpha, 8,
-                          vars->width, vars->extend,
-                          vars->unk_20, vars->inner_color, vars->outer_color);
+        DrawHrugisRibbon(g_lightning_l10_strip_points, vars->third, vars->texture, 8,
+                          vars->height, vars->fade,
+                          vars->width, vars->unk_14, vars->unk_18);
     } else {
         g_lightning_strip_counter = g_lightning_strip_counter - 1;
         if (g_lightning_strip_counter < 0)

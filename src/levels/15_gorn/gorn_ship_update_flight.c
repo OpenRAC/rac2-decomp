@@ -91,7 +91,7 @@ void gorn_ship_update_flight(Moby *object, int flag) {
     point[3] = object->bsphere[3] * 0.0009765599970705807f;
     if (fast_bsphere_check(point, 100.0f) != -1 &&
         CollLine(object->position, owner->target + 0x10, 0, object, 0) &&
-        g_line_hit_result[0] && *(short *)(g_line_hit_result[0] + 0xAA) == *(short *)(owner->target + 0xAA))
+        g_line_hit_result[0] && *(short *)(g_line_hit_result[0] + 0xAA) == ((Moby *)owner->target)->oclass)
         gorn_path_mover_fire_shots(object);
     if (fast_bsphere_check(point, 192.0f) != -1 && (unsigned char)(s8)object->state != 2)
         part_l15_spawn_exhaust(object);

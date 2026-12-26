@@ -1,9 +1,12 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/camera.h"
+
+extern CheckpointState g_level_l20_checkpoint;
 
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -13,7 +16,6 @@ extern void hero_exit_vehicle_mode_pal(void *);
 extern void group_lower_save_heights(void *);
 extern char *g_group_l20_member_table;
 extern u8 g_moby_nibble_table[] NOT_SDA;
-extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags_2;
 extern s32 g_current_map_index[] __attribute__((sda));
 typedef struct {
     s32 group, timer;
@@ -36,7 +38,7 @@ void scripted_pickup_update_pal(Moby *self) {
             break;
         }
         uid = (u16)self->uid;
-        if (g_collected_l20_flags_2.collected[(s16)uid]) {
+        if (g_level_l20_checkpoint.mobys.gone[(s16)uid]) {
             self->state = 3;
             break;
         }

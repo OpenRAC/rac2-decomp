@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/ui.h"
@@ -12,15 +13,8 @@
 #include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
-typedef struct {
-    char pad0[0x1A0];
-    union {
-        unsigned long long held;
-        unsigned int words[2];
-    } buttons;                       
-} Input;
 extern ScenePlaybackState g_scene_playback_state;
-#define INPUT ((Input *)g_pad_state)
+#define INPUT ((PadState *)g_pad_state)
 extern SceneMusicState g_scene_music_state;
 extern Moby *g_transition_effect_list;
 extern PlayerStats g_player_stats MACRO_ADDR;
@@ -52,7 +46,7 @@ int cutscene_update_scripted_actors_pal(void)
     if (g_scene_playback_state.done)
         return 0;
     if (g_scene_playback_state.frame + 1 >= g_scene_playback_state.end) {
-        g_requested_game_mode = 0;
+        g_requested_game_mode = GAME_MODE_PLAY;
         g_scene_playback_state.done = 1;
         return 0;
     }
@@ -79,7 +73,7 @@ int cutscene_update_scripted_actors_pal(void)
 
     if (skip || done) {
         g_scene_playback_state.done = 1;
-        g_requested_game_mode = 0;
+        g_requested_game_mode = GAME_MODE_PLAY;
     } else {
         int ticks = g_is_pal_video ? 80 : 96;
         if (g_scene_playback_state.tick >= ticks) {

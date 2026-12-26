@@ -16,25 +16,19 @@ typedef struct DrawLayeredBeamQuadsVars {
     /* 0x50 */ f32 unk_50;
 } DrawLayeredBeamQuadsVars;
 
-
-typedef struct {
-    float x, y, z, w;
-} BeamVector __attribute__((aligned(16)));
-
-
 extern char g_camera_l09_position[];
 
 /* Draws three textured strips between the two stored endpoints, facing the camera. */
 void DrawLayeredBeamQuads(Moby *object)
 {
     WorldQuad beam, glow, core;
-    BeamVector matrix[4];
-    BeamVector beamWidth, glowWidth, coreWidth;
+    Vec4A matrix[4];
+    Vec4A beamWidth, glowWidth, coreWidth;
     DrawLayeredBeamQuadsVars *state = object->pvars;
 
     beam.tex0 = GetEffectTextureDescriptor(16);
     beam.tex1 = 0x0000FF9000000260ULL;
-    beam.clamp = 0;
+    beam.clamp = GS_CLAMP_REPEAT;
     beam.alpha = 0x8000000040ULL | ((unsigned long long)(rand() % 2 + 1) << 2);
     beam.colors[1] = 0x7F081840;
     beam.colors[0] = 0x7F081840;
@@ -48,12 +42,12 @@ void DrawLayeredBeamQuads(Moby *object)
     glow.colors[0] = 0x1F030B1F;
     glow.colors[3] = 0x1F030B1F;
     glow.colors[2] = 0x1F030B1F;
-    glow.clamp = 0;
+    glow.clamp = GS_CLAMP_REPEAT;
 
     core.tex0 = GetEffectTextureDescriptor(16);
     core.tex1 = 0x0000FF9000000260ULL;
     core.alpha = 0x8000000048ULL;
-    core.clamp = 0;
+    core.clamp = GS_CLAMP_REPEAT;
     core.colors[1] = 0x7F7F7F7F;
     core.colors[0] = 0x7F7F7F7F;
     core.colors[3] = 0x7F7F7F7F;
@@ -108,32 +102,32 @@ void DrawLayeredBeamQuads(Moby *object)
     FastVecCross((char *)&matrix[1], (char *)matrix, (char *)&matrix[2]);
 
     qcopy(&matrix[3], state->unk_10);
-    qcopy((BeamVector *)beam.corners[0], &beamWidth);
-    qcopy((BeamVector *)glow.corners[0], &glowWidth);
-    qcopy((BeamVector *)core.corners[0], &coreWidth);
-    FastVecScale((char *)(BeamVector *)beam.corners[1], (char *)(BeamVector *)beam.corners[0], -1.0f);
-    FastVecScale((char *)(BeamVector *)glow.corners[1], (char *)(BeamVector *)glow.corners[0], -1.0f);
-    FastVecScale((char *)(BeamVector *)core.corners[1], (char *)(BeamVector *)core.corners[0], -1.0f);
-    transform_vector((BeamVector *)beam.corners[0], (BeamVector *)beam.corners[0], matrix);
-    transform_vector((BeamVector *)beam.corners[1], (BeamVector *)beam.corners[1], matrix);
-    transform_vector((BeamVector *)glow.corners[0], (BeamVector *)glow.corners[0], matrix);
-    transform_vector((BeamVector *)glow.corners[1], (BeamVector *)glow.corners[1], matrix);
-    transform_vector((BeamVector *)core.corners[0], (BeamVector *)core.corners[0], matrix);
-    transform_vector((BeamVector *)core.corners[1], (BeamVector *)core.corners[1], matrix);
+    qcopy((Vec4A *)beam.corners[0], &beamWidth);
+    qcopy((Vec4A *)glow.corners[0], &glowWidth);
+    qcopy((Vec4A *)core.corners[0], &coreWidth);
+    FastVecScale((char *)(Vec4A *)beam.corners[1], (char *)(Vec4A *)beam.corners[0], -1.0f);
+    FastVecScale((char *)(Vec4A *)glow.corners[1], (char *)(Vec4A *)glow.corners[0], -1.0f);
+    FastVecScale((char *)(Vec4A *)core.corners[1], (char *)(Vec4A *)core.corners[0], -1.0f);
+    transform_vector((Vec4A *)beam.corners[0], (Vec4A *)beam.corners[0], matrix);
+    transform_vector((Vec4A *)beam.corners[1], (Vec4A *)beam.corners[1], matrix);
+    transform_vector((Vec4A *)glow.corners[0], (Vec4A *)glow.corners[0], matrix);
+    transform_vector((Vec4A *)glow.corners[1], (Vec4A *)glow.corners[1], matrix);
+    transform_vector((Vec4A *)core.corners[0], (Vec4A *)core.corners[0], matrix);
+    transform_vector((Vec4A *)core.corners[1], (Vec4A *)core.corners[1], matrix);
 
     qcopy(&matrix[3], state->unk_20);
-    qcopy((BeamVector *)beam.corners[2], &beamWidth);
-    qcopy((BeamVector *)glow.corners[2], &glowWidth);
-    qcopy((BeamVector *)core.corners[2], &coreWidth);
-    FastVecScale((char *)(BeamVector *)beam.corners[3], (char *)(BeamVector *)beam.corners[2], -1.0f);
-    FastVecScale((char *)(BeamVector *)glow.corners[3], (char *)(BeamVector *)glow.corners[2], -1.0f);
-    FastVecScale((char *)(BeamVector *)core.corners[3], (char *)(BeamVector *)core.corners[2], -1.0f);
-    transform_vector((BeamVector *)beam.corners[2], (BeamVector *)beam.corners[2], matrix);
-    transform_vector((BeamVector *)beam.corners[3], (BeamVector *)beam.corners[3], matrix);
-    transform_vector((BeamVector *)glow.corners[2], (BeamVector *)glow.corners[2], matrix);
-    transform_vector((BeamVector *)glow.corners[3], (BeamVector *)glow.corners[3], matrix);
-    transform_vector((BeamVector *)core.corners[2], (BeamVector *)core.corners[2], matrix);
-    transform_vector((BeamVector *)core.corners[3], (BeamVector *)core.corners[3], matrix);
+    qcopy((Vec4A *)beam.corners[2], &beamWidth);
+    qcopy((Vec4A *)glow.corners[2], &glowWidth);
+    qcopy((Vec4A *)core.corners[2], &coreWidth);
+    FastVecScale((char *)(Vec4A *)beam.corners[3], (char *)(Vec4A *)beam.corners[2], -1.0f);
+    FastVecScale((char *)(Vec4A *)glow.corners[3], (char *)(Vec4A *)glow.corners[2], -1.0f);
+    FastVecScale((char *)(Vec4A *)core.corners[3], (char *)(Vec4A *)core.corners[2], -1.0f);
+    transform_vector((Vec4A *)beam.corners[2], (Vec4A *)beam.corners[2], matrix);
+    transform_vector((Vec4A *)beam.corners[3], (Vec4A *)beam.corners[3], matrix);
+    transform_vector((Vec4A *)glow.corners[2], (Vec4A *)glow.corners[2], matrix);
+    transform_vector((Vec4A *)glow.corners[3], (Vec4A *)glow.corners[3], matrix);
+    transform_vector((Vec4A *)core.corners[2], (Vec4A *)core.corners[2], matrix);
+    transform_vector((Vec4A *)core.corners[3], (Vec4A *)core.corners[3], matrix);
 
     draw_world_quad((char *)&beam, 0, 0);
     draw_world_quad((char *)&glow, 0, 0);

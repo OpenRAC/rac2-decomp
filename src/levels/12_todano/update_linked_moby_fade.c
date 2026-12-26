@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/linked3840.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -7,6 +8,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 
+extern CheckpointState g_level_l12_checkpoint;
 
 extern s32 flag_is_third_pending_set(void);
 extern void set_moby_color(void *, s32, s32, s32);
@@ -16,12 +18,6 @@ extern void offset_moby_class_point_pairs(void *, s32, s32);
 extern char g_moby_nibble_table[];
 extern u8 g_level_event_flag_b[];
 
-typedef struct {
-    u8 pad[0x464];
-    u8 flags[0];
-} TodanoObjectFlags;
-
-extern TodanoObjectFlags g_object_flags;
 extern s32 g_current_map_index MACRO_ADDR;
 extern u8 *g_moby_list_start __attribute__((sda));
 extern f32 g_guard_state_decrement __attribute__((sda));
@@ -46,12 +42,12 @@ void UpdateLinkedMobyFade(Moby *object) {
     s32 delta;
     u16 index;
     s32 bits;
-    TodanoObjectFlags *record;
+    CheckpointState *record;
 
     if (flag_is_third_pending_set()) goto kill;
     index = (u16)object->uid;
-    record = &g_object_flags;
-    if (record->flags[(s16)index]) goto kill;
+    record = &g_level_l12_checkpoint;
+    if (record->mobys.gone[(s16)index]) goto kill;
     bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];
     if (index & 1) {
         if ((bits >> 4) & 7) goto kill;

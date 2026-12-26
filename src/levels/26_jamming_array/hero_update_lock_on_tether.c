@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/tether.h"
 #include "pvars/lock_on_tether.h"
 #include "structs/collision.h"
 #include "structs/weapon_row.h"
@@ -34,10 +35,8 @@ extern VecQuad g_tether_l26_anchor_vec;
 extern float g_tether_l26_prev_heights[];
 extern Vec4 g_tether_l26_node_offsets[];
 extern float g_tether_l26_height_offsets[];
-typedef struct { VecQuad v[5]; } Node5;
-typedef struct { VecQuad hdr; VecQuad p[4]; } Hdr5;
-extern Hdr5 g_tether_l26_segment_headers[];
-extern Node5 g_tether_l26_nodes[];
+extern TetherBoltBefore g_tether_l26_segment_headers[];
+extern TetherBolt g_tether_l26_nodes[];
 
 extern float g_tether_l26_max_reach __attribute__((sda));
 extern float g_tether_l26_second_angle_limit __attribute__((sda));
@@ -483,27 +482,27 @@ void hero_l26_update_lock_on_tether(Moby *self)
             FastVecScale(temp_vec, rope_dir, spark_size);
             math_apply_axis_rotation_to_quat(temp_vec, temp_vec, g_hero.basis[1], angle1);
             math_apply_axis_rotation_to_quat(temp_vec, temp_vec, g_hero.basis[2], angle0);
-            qcopy(g_tether_l26_nodes[k].v, hb.q);
+            qcopy(g_tether_l26_nodes[k].points, hb.q);
             spark_sign = 1.0f;
-            FastVecAdd(&g_tether_l26_nodes[k].v[1], hb.q, temp_vec);
+            FastVecAdd(&g_tether_l26_nodes[k].points[1], hb.q, temp_vec);
             for (new_point = 2; new_point < 5; new_point++) {
-                FastVecSub(hb.q + 4, &g_tether_l26_segment_headers[k].p[new_point - 1], g_hero_l26_origin);
+                FastVecSub(hb.q + 4, &g_tether_l26_segment_headers[k].points[new_point - 1], g_hero_l26_origin);
                 spark_factor = math_random_float_range(0.17453295f, 0.9599312f) * spark_sign;
                 spark_sign = -spark_sign;
                 math_apply_axis_rotation_to_quat(temp_vec, temp_vec, hb.q + 4, spark_factor);
-                FastVecAdd(g_tether_l26_nodes[k].v + new_point, &g_tether_l26_segment_headers[k].p[new_point - 1], temp_vec);
+                FastVecAdd(g_tether_l26_nodes[k].points + new_point, &g_tether_l26_segment_headers[k].points[new_point - 1], temp_vec);
             }
         } else {
             for (old_point = 1; old_point < 5; old_point++) {
                 jitter_vec = jitter[old_point];
-                FastVecSub(jitter_vec, g_tether_l26_nodes[k].v + old_point, &g_tether_l26_segment_headers[k].p[old_point - 1]);
+                FastVecSub(jitter_vec, g_tether_l26_nodes[k].points + old_point, &g_tether_l26_segment_headers[k].points[old_point - 1]);
                 jitter_vec[0] = jitter_vec[0] + math_random_signed_float_range(0.0f, 0.1f);
                 jitter_vec[1] = jitter_vec[1] + math_random_signed_float_range(0.0f, 0.1f);
                 jitter_vec[2] = jitter_vec[2] + math_random_signed_float_range(0.0f, 0.1f);
             }
-            qcopy(g_tether_l26_nodes[k].v, hb.q);
+            qcopy(g_tether_l26_nodes[k].points, hb.q);
             for (old_point = 1; old_point < 5; old_point++)
-                FastVecAdd(g_tether_l26_nodes[k].v + old_point, &g_tether_l26_segment_headers[k].p[old_point - 1], jitter[old_point]);
+                FastVecAdd(g_tether_l26_nodes[k].points + old_point, &g_tether_l26_segment_headers[k].points[old_point - 1], jitter[old_point]);
             {
                 int x = g_lock_l26_on_tether_x_offsets[k];
                 int y = g_lock_l26_on_tether_respawn_timers[k];

@@ -1,5 +1,5 @@
 /* functional: medium. Near-miss draft, not byte-compared in the latest sweep: paths the captured calls never take are unproven. */
-/* from src/game/ui/menus/menu_resident_panels.c: 32-byte near miss; the candidate is 36 bytes and
+/* from src/game/ui/menus/menu_clear_level_choice.c: 32-byte near miss; the candidate is 36 bytes and
    two instructions differ.  Retail materialises the register block in $at
    (lui $at,0x1000 ; ori $at,$at,0xD400) and keeps the constant 0x100 in $v0
    (ori $v0,$zero,0x100) until the last store, which sits in the jr $ra delay

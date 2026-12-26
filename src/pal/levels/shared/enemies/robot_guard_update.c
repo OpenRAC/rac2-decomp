@@ -1,9 +1,12 @@
+#include "names.h"
 /* robot_guard_update_pal, the PAL copy of robot_guard_update (levels 12 and 17): the same C at 50 Hz.
  * Timers scale by ((x) * 5 + 2) / 6, per-frame rates by 6/5, and the speed values read from data go through
  * the float form of the same scale, written out where it happens.
  * The kill counter is read through two views of g_robot_kill_counter, as in the template.
  */
 #include "common.h"
+#include "structs/checkpoint.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
 #include "vector_math.h"
@@ -13,10 +16,8 @@
 #include "game/collision.h"
 #include "game/math.h"
 
-typedef struct { float x, y, z, w; } L12Vector __attribute__((aligned(16)));
+extern CheckpointState g_level_l12_checkpoint;
 
-
-extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern int g_robot_kill_counter_gp SDATA(D_L12_001A79F0);
 extern u8 g_robot_guard_entry_flags[];
 extern int g_hero_l12_control_mode[3] __attribute__((sda));
@@ -63,10 +64,10 @@ extern u8 *blast_projectile_spawn_pal(void *, void *, void *, int, float);
 /* Updates the robot guard enemy that walks a path (levels 12 and 17): it checks whether it is already destroyed, aims, shoots at the hero, takes hits and dies. */
 void robot_guard_update_pal(Moby *obj) {
     RobotGuardVars *state = obj->pvars;
-    L12Vector pos;
+    Vec4A pos;
     u8 matrix[64] __attribute__((aligned(16)));
-    L12Vector velocity;
-    L12Vector target;
+    Vec4A velocity;
+    Vec4A target;
     float distance;
     float angle;
     float limit;
@@ -76,7 +77,7 @@ void robot_guard_update_pal(Moby *obj) {
     if (state->saves_death) {
         u16 id = (u16)obj->uid;
         int value;
-        if (g_object_flags.flags[(s16)id])
+        if (g_level_l12_checkpoint.mobys.gone[(s16)id])
             goto destroy;
         value = g_robot_guard_entry_flags[((s16)id >> 1) + (g_robot_kill_counter_gp << 10)];
         if (id & 1)

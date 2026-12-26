@@ -1,11 +1,14 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/animation.h"
-#include "globals/moby_spawn_state_flags_b.h"
+
+extern CheckpointState g_level_l08_state;
+extern CheckpointState g_level_l08_checkpoint;
 /* tabora_chase_enemy_update_us2, the USA v2.00 copy of UpdateTaboraChaseEnemyAI: the same C, where case 11 passes
    B(state,0x40C)==2?0x1000:0 instead of 0 as the second argument of the call, and that callee is
    this release's own SetDeathBits_us2 (v1.01 SetDeathBits, 1856 -> 1880 bytes). */
@@ -26,7 +29,6 @@ extern u8 *g_path_list_table[];
 extern void part_spawn_sparks_around(void *),part_spawn_yellow_spark_burst(void *,void *);
 extern void SetDeathBits_us2(void *,int,int);
 extern u8 g_str_effect_name[] MACRO_ADDR;
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
 extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern u8 g_moby_group_flags[],g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
@@ -314,10 +316,10 @@ void tabora_chase_enemy_update_us2(Moby *object)
         part_spawn_sparks_around(object);part_spawn_yellow_spark_burst(object,g_str_effect_name);
         SpawnExplosionEffects(object,g_str_effect_name,0,0,0,4,0,0,2,1,9,1,-1,0,0,0,-1,1,0x810001);
         SetDeathBits_us2(object,*(u8 *)((u8 *)state + 0x40C)==2?0x1000:0,3);
-        g_moby_spawn_state_flags_a.flags[object->uid]=object->mission+2;
+        g_level_l08_state.mobys.gone[object->uid]=object->mission+2;
         index=object->mission;
         if(index==0xFF || (idx=index, !(g_moby_state_flags[idx]&0x80) && (g_moby_group_flags[idx+(g_current_map_index<<4)]&0x80)))
-            g_moby_spawn_state_flags_b.flags[object->uid]=object->mission+2;
+            g_level_l08_checkpoint.mobys.gone[object->uid]=object->mission+2;
         if((u16)object->uid&1) {
             u8 *flag=g_moby_nibble_table+((object->uid>>1)+(g_current_map_index<<10));
             if(((*flag>>4)&7)!=7)*flag+=0x10;

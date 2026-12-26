@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/particle.h"
 #include "pvars/hoverbomb_gun.h"
 #include "pvars/moving_effect.h"
@@ -40,25 +41,13 @@ extern CameraSystem g_camera_l00_state;
 
 /* The 128-bit unit four of these bodies copy whole. */
 
-/* Measured partial layouts; original type and game roles are unknown. */
-typedef struct AnalysisOwner {
-    unsigned char prefix_00[0x68];
-    void *context_68;
-} AnalysisOwner;
-
-extern void target_lock_on_update(AnalysisOwner *owner, void *context);
+extern void target_lock_on_update(Moby *owner, void *context);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
 
 extern char g_hero_l00_velocity[];
-
-/* Measured partial layouts; original type and game roles are unknown. */
-typedef struct ActiveEffectOwner {
-    unsigned char prefix_00[0x68];
-    void *context_68;
-} ActiveEffectOwner;
 
 typedef struct AnalysisConditionalContext {
     unsigned char prefix_00[0x10];
@@ -74,9 +63,9 @@ extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, i
 
 /* Pass the owner and its pointer at offset 0x68 to the explicitly bound helper; original game role is unknown. */
 /* Updates the Hypnomatic moby by passing it and its private data to a helper. */
-void hypnomatic_update(AnalysisOwner *owner)
+void hypnomatic_update(Moby *owner)
 {
-    target_lock_on_update(owner, owner->context_68);
+    target_lock_on_update(owner, owner->pvars);
 }
 
 /* Calls the measured callee with the object it was given. OpenRAC: the decompilation's
@@ -167,7 +156,7 @@ void spark_draw_projectile(Moby *moby)
     SparkDrawVars *ctx;
 
     ctx = moby->pvars;
-    VU1_addGSregister(0x47, 0x00053001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 
     gfx_draw_billboard_quad(moby->position, 0x2C,
                   (math_random_int_range(0x80, 0xC8) << 24) | 0x72FF, 1,
@@ -189,7 +178,7 @@ void spark_draw_projectile(Moby *moby)
                   0.0f, math_random_angle());
     effect_draw_slot_sprites(moby);
     spark_process_owned_records(moby);
-    VU1_addGSregister(0x47, 0x0005360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }
 
 extern int g_spark_slot_records[];
@@ -265,7 +254,7 @@ void spark_spawn_orbiting_record(Moby *self, Moby *target, int count)
 /* Sets a sprite record to its starting values: unit-sized corners and a cleared state. */
 void sprite_reset_record(WorldQuad *record)
 {
-    record->clamp = 0;
+    record->clamp = GS_CLAMP_REPEAT;
     record->uv[0][0] = 0.0f;
     record->uv[0][1] = 0.0f;
     record->uv[1][0] = 1.0f;
@@ -288,7 +277,7 @@ void sprite_reset_record(WorldQuad *record)
     record->corners[0][3] = 1.0f;
     record->corners[1][3] = 1.0f;
     record->corners[2][3] = 1.0f;
-    record->tex1 = TEX1_SMOOTH;
+    record->tex1 = GS_TEX1_SMOOTH;
     record->corners[1][1] = -1.0f;
     record->corners[3][3] = 1.0f;
 }
@@ -509,7 +498,7 @@ float moby_aim_at_target(Moby *moby, char *state, char *start_block, char *extra
 /* Sets a bigger sprite record to its starting values: corners twice the size and a cleared state. */
 void sprite_reset_large_record(WorldQuad *record)
 {
-    record->clamp = 0;
+    record->clamp = GS_CLAMP_REPEAT;
     record->uv[0][0] = 0.0f;
     record->uv[0][1] = 0.0f;
     record->uv[1][0] = 1.0f;
@@ -531,7 +520,7 @@ void sprite_reset_large_record(WorldQuad *record)
     record->corners[0][3] = 1.0f;
     record->corners[1][3] = 1.0f;
     record->corners[2][3] = 1.0f;
-    record->tex1 = TEX1_SMOOTH;
+    record->tex1 = GS_TEX1_SMOOTH;
     record->corners[1][1] = -2.0f;
     record->corners[3][1] = 2.0f;
     record->corners[3][3] = 1.0f;
@@ -654,9 +643,9 @@ void tracked_state_update(unsigned char *moby) {
 
 /* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
 /* Calls a helper for this moby only when its active flag is set. */
-void moby_apply_active_effect(ActiveEffectOwner *owner)
+void moby_apply_active_effect(Moby *owner)
 {
-    AnalysisConditionalContext *context = owner->context_68;
+    AnalysisConditionalContext *context = owner->pvars;
     if (context->active_24 != 0) {
         part_draw_spinning_billboard_pair(1.0f, context, context->vector_10, 0);
     }

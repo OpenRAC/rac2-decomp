@@ -2,6 +2,7 @@
 /* Family F7: one body per level (L02, L05, L06, L10, L11, L12, L13, L15, L18, L22, L23), the
    same opcodes in each. Built with -malign-loops=2 (config/cflags.txt): see the print below. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/item_trigger.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -19,7 +20,7 @@ extern unsigned int g_scene_played_bits[];
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
-extern int g_hero_l22_mode_state;
+extern int g_game_l22_mode;
 extern char g_str_l22_item_give_trigger_debug[];
 extern int g_frame_l22_counter;
 extern char *g_trigger_l22_link_table;
@@ -57,7 +58,7 @@ void item_l22_give_trigger_update(Moby *trigger)
             break;
         if (g_hero.health.hp <= 0)
             break;
-        if (g_hero_l22_mode_state != 0)
+        if (g_game_l22_mode != GAME_MODE_PLAY)
             break;
         if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
             break;

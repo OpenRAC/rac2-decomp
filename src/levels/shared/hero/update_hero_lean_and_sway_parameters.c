@@ -2,12 +2,7 @@
 #include "enums/cheat.h"
 #include "structs/hero.h"
 #include "vector_math.h"
-
-/* Prefix views; the owning storage keeps its unknown extent. */
-typedef struct LeanMoby {
-    char pad[0x2C];
-    float scale;
-} LeanMoby;
+#include "structs/moby.h"
 
 extern unsigned char g_cheats[] __attribute__((sda));
 
@@ -20,7 +15,7 @@ extern float g_hero_l00_float_param[];
 /* Updates mode-2 lean and sway using the hero turn and item moby scale. */
 void UpdateHeroLeanAndSwayParameters(void)
 {
-    LeanMoby *live;
+    Moby *live;
     Hero *st = &g_hero;
     float x;
     float y;

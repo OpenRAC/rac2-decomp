@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -20,7 +21,7 @@ extern void mothership_project_point_onto_surface(char *, float);
 
 /* Picks a random path point that is far enough from the hero and stores it as a spawn position. */
 int boss_pick_random_spawn_point(char *outPos, int onlyAllowed, float heightOffset) {
-    char *state = *(char **)(g_mothership_boss_moby + 0x68);
+    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
     char *slots = state + 0x230;
     float best = 45.0f;
     int found;

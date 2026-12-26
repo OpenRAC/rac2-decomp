@@ -14,12 +14,11 @@
 #include "game/camera.h"
 #include "game/collision.h"
 #include "globals/nuke_aim_query_config.h"
-#include "globals/mini_nuke_rumble_waves.h"
+#include "structs/rumble.h"
 
-typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; unsigned char *ptr[0x980]; } HeroView;
-#define PAD ((HeroView *)g_pad_state)
+#define PAD ((PadState *)g_pad_state)
 extern NukeAimQueryConfig g_nuke_l00_aim_query_config;
-extern MiniNukeRumbleWaves g_mini_nuke_rumble_waves[];
+extern RumbleWave g_mini_nuke_rumble_waves[];
 extern unsigned char g_gravity_bomb_weapon_index[];
 extern float g_nuke_l00_launch_speed __attribute__((sda));
 extern float g_nuke_launch_angle __attribute__((sda));

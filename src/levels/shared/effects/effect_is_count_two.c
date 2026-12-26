@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/hoverbomb_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -79,7 +80,7 @@ void trail_effect_update_draw(Moby *moby)
 {
     char *vars;
 
-    if (g_game_l04_mode != 0)
+    if (g_game_l04_mode != GAME_MODE_PLAY)
         return;
     vars = moby->pvars;
     if (weapon_can_use_held(fade_get_value()) == 0)

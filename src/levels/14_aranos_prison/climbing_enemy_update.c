@@ -91,12 +91,12 @@ void climbing_enemy_update(Moby *self)
         if ((g_frame_tick_counter & 15) == (((int)self >> 8) & 15)) {
             if (vars->linked_moby == -1)
                 break;
-            if (vars->hero_is_above && g_hero.motion.pos[2] + 2.0f < self->position[2] &&
+            if (vars->is_at_top && g_hero.motion.pos[2] + 2.0f < self->position[2] &&
                 vec_distance_xy(self->position, ((g_hero.motion.pos))) < 16.0f) {
                 moby_set_state(self, 2, -1);
                 break;
             }
-            if (!vars->hero_is_above && self->position[2] < g_hero.motion.pos[2] - 2.0f &&
+            if (!vars->is_at_top && self->position[2] < g_hero.motion.pos[2] - 2.0f &&
                 vec_distance_xy(self->position, ((g_hero.motion.pos))) < 8.0f)
                 moby_set_state(self, 3, -1);
         } else {
@@ -123,7 +123,7 @@ void climbing_enemy_update(Moby *self)
         }
         if (moby_l01_turn_toward_target(self, g_moby_l14_pool + vars->linked_moby * 256 + 0x10) & 128) {
             moby_l14_set_state_value(g_moby_l14_pool + vars->linked_moby * 256, 1);
-            vars->hero_is_above = 0;
+            vars->is_at_top = 0;
             moby_set_state(self, 1, -1);
         }
         break;
@@ -134,7 +134,7 @@ void climbing_enemy_update(Moby *self)
             moby_l14_set_state_value(g_moby_l14_pool + vars->linked_moby * 256, 0);
         }
         if (moby_l01_turn_toward_target(self, vars->goal) & 128) {
-            vars->hero_is_above = 1;
+            vars->is_at_top = 1;
             moby_set_state(self, 1, -1);
         }
         break;
@@ -153,7 +153,7 @@ void climbing_enemy_update(Moby *self)
             moby_transform_joint_to_world(self, 6, scratch.pos);
             result = coll_sweep_from_object(self, scratch.pos, 0.57f, 1, 2.0f, 2.0f, 0, 1, 0);
             for (i = 0; i < result; i++)
-                if (*(short *)(g_climbing_enemy_moby_list[i] + 0xAA) == MOBY_CLASS_GADGEBOT)
+                if (((Moby *)g_climbing_enemy_moby_list[i])->oclass == MOBY_CLASS_GADGEBOT)
                     vars->has_attacked = 0;
         }
         break;

@@ -17,12 +17,6 @@
 #include "game/particles.h"
 #include "globals/path_entry_entry.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct EndakoRobotVars {
-    /* 0x00 */ u8 pad_00[0x338];
-    /* 0x338 */ u32 unk_338;
-} EndakoRobotVars;
-
 extern u8 g_sound_l03_slot_table[];
 
 /* The entity's per-frame sub-states; several are still INCLUDE_ASM markers
@@ -314,8 +308,8 @@ void robot_update_timers(Moby *entity) {
 
 /* Switches the entity to state 6 and stores a value in its private data. */
 void robot_set_speed_state(Moby *entity, u32 value) {
-    EndakoRobotVars *state = entity->pvars;
+    LaserBotVars *state = entity->pvars;
 
     moby_set_state(entity, 6, 2);
-    state->unk_338 = value;
+    state->gun = value;
 }

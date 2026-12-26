@@ -15,12 +15,6 @@
 #include "game/audio.h"
 #include "game/collision.h"
 
-/* hk22_update_us2, the USA v2.00 copy of hk22_update: the same C, where each of the three
- * shots passes a fifth argument to effect_spawn_owned_moby_us2: 5, then 5 or 10, then 5 or 15 with a target. */
-
-typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; VecQuad q[0x260]; } HeroView;
-
-
 extern float g_hk22_speed_scale __attribute__((sda));
 extern float g_weapon_effect_scale[];
 extern int hero_l00_set_move_state_us2(int, int);

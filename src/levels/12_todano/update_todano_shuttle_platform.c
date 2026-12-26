@@ -7,11 +7,11 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/moby.h"
-#include "globals/path_waypoint_entry.h"
+#include "structs/cuboid.h"
 
 extern u8 *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
-extern PathWaypointEntry *g_path_waypoint_table;
-extern PathWaypointEntry *g_path_waypoint_table_gp SDATA(D_L12_001B2F8C);
+extern Cuboid *g_path_waypoint_table;
+extern Cuboid *g_path_waypoint_table_gp SDATA(D_L12_001B2F8C);
 extern s32 g_frame_l12_counter;
 extern s32 g_frame_l12_counter_gp SDATA(D_L12_001B29C8);
 extern f32 g_speed_gate_braking SDATA(D_L12_001B1DE8);

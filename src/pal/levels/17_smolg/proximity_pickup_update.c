@@ -1,6 +1,9 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "globals/entity_base_gp.h"
+
+extern CheckpointState g_level_l17_checkpoint;
 
 /* proximity_pickup_update_pal, the PAL copy of UpdateProximityPickup: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_pal; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal. */
 #include "structs/moby.h"
@@ -25,8 +28,7 @@ extern u8 *D_L17_001B2C1C_base[] __asm__("D_L17_001B2C1C") __attribute__((sda));
    taken when free or when its holder is in state 0xFE/0xFD, then in mode 1 handed to the
    nearest candidate; returns 1 once this object holds it in mode 2. grulch_release_slot
    releases it. */
-typedef struct { unsigned char pad[0x464]; unsigned char flags[0]; } PickupFlags;
-extern PickupFlags g_level_l17_save_state;
+
 extern unsigned char g_moby_nibble_table[], g_grulch_reachable_flag, g_game_flag_table[];
 extern int g_current_map_index SDATA(D_001A79F0);
 extern EntityBaseGp *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
@@ -49,7 +51,7 @@ void proximity_pickup_update_pal(Moby *moby)
     float pos[4] __attribute__((aligned(16)));
     if (moby->state == 0) {
         id=(u16)moby->uid;
-        if(g_level_l17_save_state.flags[(short)id]!=0) goto remove_self;
+        if(g_level_l17_checkpoint.mobys.gone[(short)id]!=0) goto remove_self;
         {
             bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
             if(id&1) bits=(bits>>4)&7; else bits=bits&7;

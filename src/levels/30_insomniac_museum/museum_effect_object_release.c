@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/particle.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/pad.h"
@@ -269,7 +270,7 @@ void museum_draw_countdown_effect(Moby *moby) {
     MuseumVars *vars = moby->pvars;
     if (vars->fade_end - *(short *)vars < 2 && vars->is_fading) {
         if (vars->has_glow) {
-            VU1_addGSregister(0x42, 0x48);
+            VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
             gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (unsigned long)(int)0x80808080);
         }
     }

@@ -55,8 +55,8 @@ void UpdateHeroAimAndTransitions(void)
             hit = 0;
             FastVecAdd(direction, direction, g_cam_follow_matrix - 0x230);
             if (CollLine(g_cam_follow_matrix - 0x230, direction, 1, ((int)hero->moby), 0)) {
-                char *probeObject = g_collision_result.moby;
-                if (probeObject && *(short *)(*(char **)(probeObject + 0x24) + 0x46) == 5) {
+                Moby *probeObject = g_collision_result.moby;
+                if (probeObject && probeObject->pclass->type == 5) {
                     distance = fast_vec_dist(g_cam_follow_matrix - 0x230, g_collision_result.point.f);
                     hit = 1;
                 }

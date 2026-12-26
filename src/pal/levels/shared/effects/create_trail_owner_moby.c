@@ -5,6 +5,7 @@
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/moby.h"
 
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -29,19 +30,6 @@ typedef struct {
     short entries[4];
     int words[4];
 } OwnerState;
-typedef struct {
-    char pad00[0x10];
-    VecQuad position;
-    unsigned char status;
-    char pad21[0x30 - 0x21];
-    unsigned char group;
-    char pad31[3];
-    unsigned short flags;
-    char pad36[0x68 - 0x36];
-    OwnerState *state;
-    char pad6C[0xC0 - 0x6C];
-    float forward[4], side[4], up[4], angles[4];
-} Owner3A;
 
 /* Creates the single object of this kind (0x1192 when mode is set, 0xA5C otherwise) unless one
    exists or the gate refuses, builds its basis from its angles, stores the scaled basis
@@ -49,7 +37,7 @@ typedef struct {
    the object's state block. Returns the object, or 0 when nothing was created. */
 unsigned char *CreateTrailOwnerMoby_pal(int mode)
 {
-    Owner3A *owner;
+    Moby *owner;
     OwnerState *state;
     float *up;
     float *side;
@@ -68,17 +56,17 @@ unsigned char *CreateTrailOwnerMoby_pal(int mode)
         return 0;
     }
 
-    owner = (Owner3A *)CreateMoby(mode ? 0x1192 : 0xA5C);
+    owner = (Moby *)CreateMoby(mode ? 0x1192 : 0xA5C);
     if (owner != 0) {
-        state = owner->state;
+        state = owner->pvars;
         g_trail_owner = (char *)owner;
         owner->flags |= 0x41;
-        owner->group = 0xFF;
-        owner->status = 1;
-        euler_rotation_basis(owner->forward, owner->angles);
-        up = owner->up;
-        position = &owner->position;
-        side = owner->side;
+        owner->update_dist = 0xFF;
+        owner->state = 1;
+        euler_rotation_basis(owner->rot_rows[0], owner->rot);
+        up = owner->rot_rows[2];
+        position = owner->position;
+        side = owner->rot_rows[1];
 
         {
             int n;
@@ -86,13 +74,13 @@ unsigned char *CreateTrailOwnerMoby_pal(int mode)
             for (n = 3; n >= 0; n--)
                 g_trail_point_counts[n] = 0;
         }
-        vec_scale_to_length(g_effect_trail_histories, owner->forward, g_trail_effect_length);
+        vec_scale_to_length(g_effect_trail_histories, owner->rot_rows[0], g_trail_effect_length);
         qcopy(&g_trail_up_vectors, up);
         vec_scale_to_length(g_effect_trail_histories + 0x140, side, g_trail_effect_length);
-        qcopy(&g_trail_forward_vectors, owner->forward);
+        qcopy(&g_trail_forward_vectors, owner->rot_rows[0]);
         vec_scale_to_length(g_effect_trail_histories + 0x280, up, g_trail_effect_length);
         qcopy(&g_trail_side_vectors, side);
-        FastVecAdd(g_effect_trail_histories + 0x3C0, owner->forward, up);
+        FastVecAdd(g_effect_trail_histories + 0x3C0, owner->rot_rows[0], up);
         entries = state->entries;
         vec_scale_to_length(g_effect_trail_histories + 0x3C0, g_effect_trail_histories + 0x3C0, g_trail_effect_length);
         words = state->words;

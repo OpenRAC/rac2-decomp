@@ -9,29 +9,20 @@
 #include "pvars/clank_scene.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct EndakoObjectRestoreVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ u8 pad_20[0xC];
-    /* 0x2C */ s32 unk_2C;
-} EndakoObjectRestoreVars;
-
 extern void part_start_record_effect_by_index_pal(s32 a0, s32 a1);
 
 /* Restores the linked object after the scene: puts the hero state back, shows the object again
    and clears its timer. */
 void object_restore_linked_after_scene_pal(Moby *moby)
 {
-    EndakoObjectRestoreVars *vars = moby->pvars;
+    ClankSceneVars *vars = moby->pvars;
 
-    part_start_record_effect_by_index_pal(vars->unk_18, vars->unk_1C);
+    part_start_record_effect_by_index_pal(vars->first_target, vars->second_target);
     MemcardSave(0, -1);
-    *(u16 *)(vars->unk_2C + 0x34) |= 0x41;
-    *(u16 *)(vars->unk_2C + 0x34) &= ~0x1000;
-    *(s32 *)(vars->unk_2C + 0x98) = 0;
-    *(u16 *)(vars->unk_2C + 0x96) = 0;
+    *(u16 *)(vars->spawned + 0x34) |= 0x41;
+    *(u16 *)(vars->spawned + 0x34) &= ~0x1000;
+    *(s32 *)(vars->spawned + 0x98) = 0;
+    *(u16 *)(vars->spawned + 0x96) = 0;
 }
 
 extern u8 *g_moby_record_base[] __attribute__((sda));

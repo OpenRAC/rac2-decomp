@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/damosel_lava_gun.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -116,5 +117,5 @@ void lava_l00_gun_update(Moby *moby)
     if (vars->stream_speed!=0) { lava_gun_update_blobs(moby); lava_gun_update_ring_entries(moby); }
     else { vars->ring_count=0; vars->ring_tail=0; vars->ring_head=0; vars->ring_frames=0; }
     part_l00_update_effect_slots_2(moby);
-    if (g_game_l00_mode!=2 && ((unsigned char *)moby)[0x31]) ref_L00_00419C98_01(ref_L00_00419C98_00,moby);
+    if (g_game_l00_mode!=GAME_MODE_CUTSCENE && ((unsigned char *)moby)[0x31]) ref_L00_00419C98_01(ref_L00_00419C98_00,moby);
 }

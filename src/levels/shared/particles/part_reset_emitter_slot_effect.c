@@ -97,7 +97,7 @@ void part_reset_emitter_slot_effect(Moby *moby)
 /* Gives a quad its default corners, a square of 2 by 2 around its middle, and its clamp and filter settings. */
 void gfx_init_beam_packet(WorldQuad *quad)
 {
-    quad->clamp = 0;
+    quad->clamp = GS_CLAMP_REPEAT;
     quad->corners[0][2] = -1.0f;
     quad->corners[1][2] = 1.0f;
     quad->corners[2][2] = -1.0f;
@@ -112,7 +112,7 @@ void gfx_init_beam_packet(WorldQuad *quad)
     quad->corners[0][3] = 1.0f;
     quad->corners[1][3] = 1.0f;
     quad->corners[2][3] = 1.0f;
-    quad->tex1 = TEX1_SMOOTH;
+    quad->tex1 = GS_TEX1_SMOOTH;
     quad->corners[1][1] = -1.0f;
     quad->corners[3][3] = 1.0f;
 }

@@ -121,7 +121,7 @@ void feltzin_target_spawner_init(Moby *moby) {
 /* Fills a block with default values: corner coordinates of -1 and 1, zeroed fields. */
 void corner_block_init_default(WorldQuad *p)
 {
-    p->clamp = 0;
+    p->clamp = GS_CLAMP_REPEAT;
     p->corners[0][2] = -1.0f;
     p->corners[1][2] = 1.0f;
     p->corners[2][2] = -1.0f;
@@ -136,7 +136,7 @@ void corner_block_init_default(WorldQuad *p)
     p->corners[0][3] = 1.0f;
     p->corners[1][3] = 1.0f;
     p->corners[2][3] = 1.0f;
-    p->tex1 = TEX1_SMOOTH;
+    p->tex1 = GS_TEX1_SMOOTH;
     p->corners[1][1] = -1.0f;
     p->corners[3][3] = 1.0f;
 }

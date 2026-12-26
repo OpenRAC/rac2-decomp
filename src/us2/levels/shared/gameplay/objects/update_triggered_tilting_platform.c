@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-#include "globals/trigger_active_table.h"
+
+extern CheckpointState g_level_l19_checkpoint;
 
 extern void mat_transform_offset_two_matrices(void *source, void *result, void *origin, void *rotation_a,
     void *rotation_b);
@@ -16,8 +18,7 @@ extern u8 *g_linked_object_table;
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern u8 g_moby_group_flags[], g_moby_nibble_table[];
-extern TriggerActiveTable g_trigger_active_table;
-#define D_L19_0021EE94 g_trigger_active_table.entries
+#define D_L19_0021EE94 D_L19_0021EA30.mobys.gone
 extern int g_hero_l19_attached_flag NOT_SDA;
 extern float g_platform_sound_gain __attribute__((sda));
 extern float g_platform_vec_a_x __attribute__((sda));

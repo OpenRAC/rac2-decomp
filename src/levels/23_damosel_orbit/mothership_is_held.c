@@ -37,13 +37,11 @@ extern int g_energy_barrier_timer;
 
 extern int g_mothership_slot_count;
 
-
 extern int g_charged_l23_blast_timer __attribute__((sda));
 
 extern int g_charged_blast_timer_max __attribute__((sda));
 
 extern float g_boss_timer_value __attribute__((sda));
-
 
 extern void mothership_release_effect_handles(char *);
 
@@ -52,9 +50,8 @@ extern void snd_stop_both_looping(void);
 /* Reports whether a word of the object reached through the pointer global is set. */
 /* Says whether the boss has its "held" flag set. */
 int mothership_is_held(void) {
-    return *(int *)(*(char **)(g_mothership_boss_moby + 0x68) + 0x604) != 0;
+    return *(int *)(((Moby *)g_mothership_boss_moby)->pvars + 0x604) != 0;
 }
-
 
 extern float g_joint_turn_speed_a __attribute__((sda));
 
@@ -63,7 +60,7 @@ extern float g_joint_turn_speed_b __attribute__((sda));
 /* Relatches the two measured pairs at +0x580 and +0x584 from the two float arguments. */
 /* Turns two boss joints a little each frame, starting their effects first if needed. */
 void mothership_turn_joints(char *moby, float deltaA, float deltaB) {
-    char *vars = *(char **)(g_mothership_boss_moby + 0x68);
+    char *vars = ((Moby *)g_mothership_boss_moby)->pvars;
 
     if (*(unsigned char *)(vars + 0x4F1) == 0)
         AttachManipulator(moby, 0x28, vars + 0x4F0);
@@ -75,12 +72,11 @@ void mothership_turn_joints(char *moby, float deltaA, float deltaB) {
     *(float *)(vars + 0x584) = fast_subtract_rotations(*(float *)(vars + 0x584), deltaB * g_joint_turn_speed_b * 0.00029088825f);
 }
 
-
 extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 /* Builds the measured vector when the state's first word names the argument, and lays out the call. */
 /* Spawns hit sparks on the thing that was hit (more if it is the hero) and plays a sound unless it is a shield. */
-void part_l23_spawn_hit_sparks(char *hitMoby) {
+void part_l23_spawn_hit_sparks(Moby *hitMoby) {
     union {
         VecQuad q;
         float f[4];
@@ -92,13 +88,13 @@ void part_l23_spawn_hit_sparks(char *hitMoby) {
         hitOffset.f[0] = 1.3f;
         hitOffset.f[2] = 4.5f;
         hitOffset.f[3] = 1.0f;
-        matrix_mul_vec3((char *)&hitOffset, (char *)&hitOffset, hitMoby + 0xC0);
+        matrix_mul_vec3((char *)&hitOffset, (char *)&hitOffset, hitMoby->rot_rows[0]);
         FastVecAdd((char *)&hitOffset, (char *)&hitOffset, heroBase->motion.pos);
         SpawnExplosion((char *)&hitOffset, 3.0f, 0, 10, 10, 10, 25, 30, 0, 0, 1, 0, 0, 20.0f);
     } else {
-        SpawnExplosion(hitMoby + 0x10, 1.5f, 0, 25, 20, 20, 15, 25, 1, 0, 0, 0, 0, 20.0f);
+        SpawnExplosion(hitMoby->position, 1.5f, 0, 25, 20, 20, 15, 25, 1, 0, 0, 0, 0, 20.0f);
     }
-    if (*(short *)(hitMoby + 0xAA) != 0x118F /* moby class 4495 */)
+    if (hitMoby->oclass != 0x118F /* moby class 4495 */)
         PlayMobySound(3, 0, g_mothership_boss_moby);
 }
 
@@ -113,7 +109,7 @@ int mothership_is_blast_timer_running(void) {
 /* One for the two measured state bytes, zero otherwise. */
 /* Says whether the boss is in one of its two attack states. */
 int mothership_is_attack_state(void) {
-    unsigned char mobyState = *(unsigned char *)(g_mothership_boss_moby + 0x20);
+    unsigned char mobyState = ((Moby *)g_mothership_boss_moby)->state;
 
     if (mobyState == 0x10 || mobyState == 0xC)
         return 1;
@@ -133,7 +129,7 @@ void mothership_mark_held(Moby *moby) {
 /* Clears the measured slot of the four state pointers and of the argument state. */
 /* Turns off the extra object flags on all the boss parts so they stop reacting. */
 void mothership_disable_part_flags(Moby *moby) {
-    char *state = *(char **)(g_mothership_boss_moby + 0x68);
+    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
     int *slot;
     int i;
 
@@ -161,7 +157,6 @@ extern float g_mothership_beam_param_b __attribute__((sda));
 extern float g_mothership_beam_param_c __attribute__((sda));
 
 extern float g_mothership_beam_effect_size __attribute__((sda));
-
 
 extern void mothership_project_point_onto_surface(char *, float);
 
@@ -211,21 +206,21 @@ void mothership_set_timer_value(float value) { g_boss_timer_value = value; }
 /* Copies the measured word of every live slot into the object the argument names. */
 /* Gives all the boss parts their normal object flags back. */
 void mothership_restore_part_flags(Moby *moby) {
-    char *state = *(char **)(g_mothership_boss_moby + 0x68);
-    char *slot;
+    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
+    Moby *slot;
     char **p;
     int i;
 
     slot = *(char **)(state + 0x610);
     if (slot != 0)
-        *(int *)(slot + 0x98) = *(int *)(*(char **)(slot + 0x24) + 0x10);
+        *(int *)((char *)slot + 0x98) = slot->pclass->collision;
     slot = *(char **)(state + 0x614);
     if (slot != 0)
-        *(int *)(slot + 0x98) = *(int *)(*(char **)(slot + 0x24) + 0x10);
+        *(int *)((char *)slot + 0x98) = slot->pclass->collision;
     p = (char **)(state + 0x358);
     for (i = 4; i >= 0; i--) {
         if (*p != 0)
-            *(int *)(*p + 0x98) = *(int *)(*(char **)(*p + 0x24) + 0x10);
+            *(int *)(*p + 0x98) = ((Moby *)*p)->pclass->collision;
         p++;
     }
     moby->collision = moby->pclass->collision;
@@ -237,7 +232,7 @@ void mothership_free_effect_handles(void) {
     char *state;
 
     mothership_release_effect_handles(g_mothership_boss_moby);
-    state = *(char **)(g_mothership_boss_moby + 0x68);
+    state = ((Moby *)g_mothership_boss_moby)->pvars;
     if (*(char **)(state + 0x620) != 0) {
         DeleteMoby((int)*(char **)(state + 0x620));
         *(char **)(state + 0x620) = 0;
@@ -278,14 +273,13 @@ extern int g_boss_part_age_counter __attribute__((sda));
 
 extern unsigned char g_game_flag_table[];
 
-
 /* Releases the five slot objects and the level object, then raises three flags. The flags are
  * written through a pointer set after the calls, as retail's `lui`/`addiu` base with the 0x88 and
  * 0xA1 displacements; written as g_game_flag_table[0xA1] and [0x88], the high half is hoisted into a
  * saved register (160 bytes). */
 /* Removes the boss parts and boss object, then marks the fight as finished. */
 void mothership_destroy_parts(void) {
-    char **p = (char **)(*(char **)(g_mothership_boss_moby + 0x68) + 0x358);
+    char **p = (char **)(((Moby *)g_mothership_boss_moby)->pvars + 0x358);
     unsigned char *flags;
     int i;
 
@@ -322,7 +316,6 @@ typedef struct Vars {
 /* A scalar: declared as an array, its address is scheduled differently in the two calls. */
 extern int g_boss_effect_position;
 
-
 /* Attaches the level object, the indexed slot or the held object, with the argument's two
  * words. The two early returns give retail's arm layout: [no held object][slot][held]. */
 /* Attaches a hit effect to the boss, one of its parts, or the held object. */
@@ -358,7 +351,6 @@ extern float g_ease_time_scale __attribute__((sda));
 /* Returns the new value in $f0. Declared void, the call leaves $f0 free and the measure
  * reloaded right after it takes $f0 where retail has $f1. */
 
-
 /* Springs the first measure toward its target at the three scaled global rates, and latches
  * it once it is within a tenth of the target. */
 /* Eases a boss value toward its target, and stops once it is close enough. */
@@ -375,7 +367,6 @@ void mothership_ease_value_to_target(Moby *moby) {
         vars->speed_change = 0;
     }
 }
-
 
 extern int g_mothership_barrier_voice __attribute__((sda));
 
@@ -438,7 +429,6 @@ extern unsigned char *g_hero_moby __attribute__((nosda));
 
 extern int g_effect_pools[3][60];
 
-
 extern int part_spawn_effect_in_free_slot(char *, void *, int, int);
 
 /* Draws a row (0, 1 or 2, the last one only when the byte at +0x43 is not 6) and hands the
@@ -483,12 +473,6 @@ typedef struct {
     float level;
 } C0E8State;
 
-typedef struct {
-    char pad0[0x10];
-    VecQuad pos;
-    unsigned char state;
-} C0E8Moby;
-
 extern int g_charged_blast_saved_value __attribute__((sda));
 
 extern float g_boss_blast_range __attribute__((sda));
@@ -509,12 +493,11 @@ extern float g_boss_hit_point[4] __attribute__((sda));
 
 extern int g_charged_l23_blast_timer_2;
 
-
 extern void *slot_effect_create(void *, void *, int, int, int, int, int, int, float, int, int, int, int, int);
 
 /* Runs the boss's charged blast: waits for the hero to charge, fires the blast, and pushes the hero back if close. */
-void mothership_update_charged_blast(C0E8Moby *boss) {
-    C0E8State *state = *(C0E8State **)(g_mothership_boss_moby + 0x68);
+void mothership_update_charged_blast(Moby *boss) {
+    C0E8State *state = ((Moby *)g_mothership_boss_moby)->pvars;
     float impulse[4] __attribute__((aligned(16)));
     VecQuad spawnPos;
 
@@ -573,9 +556,9 @@ void mothership_update_charged_blast(C0E8Moby *boss) {
             Hero *hero = &g_hero;
 
             if (hero->grounded_frames != 0 && state->range < 10.0f && state->level > state->limit) {
-                FastVecSub(impulse, (&hero->motion), (float *)&boss->pos);
+                FastVecSub(impulse, (&hero->motion), (float *)boss->position);
                 vec_scale_to_length(impulse, impulse, 3.0f);
-                spawnPos = boss->pos;
+                spawnPos = *(VecQuad *)boss->position;
                 impulse[3] = HIT_PUSH_MARK;
                 cam_play_effect_on_target((void *)state->handle, 0x10007, 0x46, &spawnPos, impulse, 0);
                 g_charged_l23_blast_timer_2 = g_charged_blast_saved_value;
@@ -585,7 +568,7 @@ void mothership_update_charged_blast(C0E8Moby *boss) {
     } else if (g_charged_l23_blast_timer > 0) {
         fast_dec_word_timer(&g_charged_l23_blast_timer);
         if (g_charged_l23_blast_timer == 0) {
-            state->handle = slot_effect_create(&boss->pos, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
+            state->handle = slot_effect_create(boss->position, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
             g_charged_l23_blast_timer = -g_charged_blast_cooldown_frames;
             PlayMobySound(7, 0, (char *)boss);
             PlayMobySound(12, 0, (char *)boss);
@@ -593,9 +576,9 @@ void mothership_update_charged_blast(C0E8Moby *boss) {
                 Hero *hero = &g_hero;
 
                 if (hero->invulnerable_frames == 0) {
-                    FastVecSub(impulse, (&hero->motion), (float *)&boss->pos);
+                    FastVecSub(impulse, (&hero->motion), (float *)boss->position);
                     vec_scale_to_length(impulse, impulse, g_blast_impulse_length);
-                    spawnPos = boss->pos;
+                    spawnPos = *(VecQuad *)boss->position;
                     impulse[3] = HIT_PUSH_MARK;
                     cam_play_effect_on_target(boss, 0x10007, 0x46, &spawnPos, impulse, 0);
                     SpawnExplosion((char *)g_boss_hit_point, 3.0f, 1, 5, 0x46, 3, 15, 20, 1, 0, 1, 0, 0, 20.0f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "enums/cheat.h"
 #include "pvars/two_item_trader_npc.h"
 #include "structs/moby.h"
@@ -14,7 +15,7 @@
 /* UpdateTwoItemTraderNpc_pal, the PAL copy of UpdateTwoItemTraderNpc: the same C, where the text ids move to 0x132E-0x1334,
    the timers scale to 50 Hz, the two final speeds scale by 1.44, and the price is taken after the movie (states 3
    and 6) instead of at the purchase (states 2 and 5). */
-extern int g_hero_l19_mode[] __attribute__((sda));
+extern int g_game_l19_mode[] __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
 
 extern int text_sum_subtitle_lengths(void);
@@ -99,11 +100,11 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
         break;
     case 3:
         g_glow_state_flags[1] = 1;
-        if (g_hero_l19_mode[0] == 2) {
+        if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }
-        if (vars->linked_moby != -1 && g_hero_l19_mode[0] == 2) {
+        if (vars->linked_moby != -1 && g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
             linked_moby = g_moby_l19_array;
             *(u16 *)((u8 *)(linked_moby + vars->linked_moby * 0x100) + 0x34) |= 1;
             (linked_moby + vars->linked_moby * 0x100)[0x31] = 0;
@@ -149,7 +150,7 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
         break;
     case 6:
         g_glow_state_flags[1] = 1;
-        if (g_hero_l19_mode[0] == 2) {
+        if (g_game_l19_mode[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }

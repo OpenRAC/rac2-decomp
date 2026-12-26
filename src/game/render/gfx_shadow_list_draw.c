@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 
 typedef struct {
@@ -29,10 +30,10 @@ void gfx_shadow_list_draw(RenderDFBB0 *data) {
     float a[4], b[4];
     gfx_shadow_buffer_init_strips_draw();
     current = next;
-    *(int *)g_dma_packet_cursor = 0x30000007;
+    *(int *)g_dma_packet_cursor = DMA_REF(7);
     *(int *)(g_dma_packet_cursor + 4) = (int)g_gfx_shadow_packet;
     *(int *)(g_dma_packet_cursor + 8) = 0x13000000;
-    *(int *)(g_dma_packet_cursor + 0xC) = 0x50000007;
+    *(int *)(g_dma_packet_cursor + 0xC) = VIF_DIRECT(7);
     g_dma_packet_cursor = g_dma_packet_cursor + 16;
     while (current->count) {
         next = next + 1;
@@ -54,9 +55,9 @@ void gfx_shadow_list_draw(RenderDFBB0 *data) {
         }
         current = next;
     }
-    VU1_addGSregister(0x4C, (g_vram_display_address[0] >> 13) | 0x80000);
-    VU1_addGSregister(0x42, 0x2000000064L);
+    VU1_addGSregister(GS_REG_FRAME, (g_vram_display_address[0] >> 13) | 0x80000);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX_FIXED | GS_BLEND_FIXED(32));
     gfx_shadow_buffer_color_fill_draw(0);
-    VU1_addGSregister(0x47, 0x5360B);
-    VU1_addGSregister(0x42, 0x8000000044L);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
 }

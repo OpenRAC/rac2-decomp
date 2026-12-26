@@ -9,13 +9,6 @@
 
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 
-
-typedef struct {
-    u8 unk_0000[0x1220];
-    /* 0x1220 */ s32 word; /* the first word of a slot's record of 0x50 bytes */
-} HeroSlotView;
-
-
 extern s16 g_effect_object_id MACRO_ADDR;
 extern s32 g_menu_choice_table[] MACRO_ADDR;
 
@@ -59,7 +52,7 @@ Moby *part_spawn_mode_effect_object(Moby *old_moby)
         if (seq < 0) {
             slot = weapon->slot;
             g_menu_choice_table[slot] = 0;
-            ((HeroSlotView *)((char *)&g_hero + slot * 0x50))->word = 0;
+            ((Hero *)((char *)&g_hero + slot * 0x50))->items[0].moby = 0;
             ((s32 *)g_hero.selected_item)[slot] = 0;
         }
     }

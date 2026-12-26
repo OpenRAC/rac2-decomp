@@ -23,7 +23,7 @@ extern int g_dma_packet_cursor;
 extern int ref_L00_002FC1D8_00 __attribute__((sda));
 
 /* Seeds the viewport from the resident pair, clears the index and rebuilds. */
-void gfx_reset_packet_buffer(void)
+void VU1_initChain(void)
 {
     char *base = g_loader_memory;
     int value = *(int *)(base + 0xC);

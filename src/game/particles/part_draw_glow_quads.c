@@ -1,5 +1,6 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 
@@ -12,9 +13,6 @@ typedef struct {
     f32 v[4];
 } Corner;
 
-typedef struct {
-    f32 u, v;
-} TexCoord;
 
 #define EQUIPMENT_GLOW_VARIANT 4 /* a bit number of g_equipment_bits: which of the two lists is used (assumed) */
 #define GLOW_COLOR 0x2058B0 /* orange */
@@ -42,9 +40,9 @@ void part_draw_glow_quads(Moby *moby)
     spots = g_glow_quad_tables[variant];
     count = g_glow_quad_counts[variant];
     quad.tex0 = GetEffectTextureDescriptor(5);
-    quad.tex1 = TEX1_SMOOTH;
-    quad.alpha = ALPHA_ADDS;
-    quad.clamp = 0;
+    quad.tex1 = GS_TEX1_SMOOTH;
+    quad.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);
+    quad.clamp = GS_CLAMP_REPEAT;
     {
         /* KEPT: byte pointers, because retail counts u and v up on their own. */
         const u8 *v_source = (const u8 *)uv_absolute;

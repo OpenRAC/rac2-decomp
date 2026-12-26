@@ -20,7 +20,6 @@ extern void moby_trail_update(int, int);
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
-typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; VecQuad q[0x260]; } HeroView;
 #include "structs/record_2c.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
@@ -493,7 +492,7 @@ void hero_update_state_handler_us2(void) {
                 (*(VecQuad*)vec_0) = 0;
                 vec_0[0] = 1.0f;
                 matrix_mul_vec3((s32) g_hero.motion.move_dir, (s32)((VecQuad*)vec_0), (s32)&g_camera_l16_yaw[0x218]);
-                g_hero.motion.move_yaw = ((HeroView *)g_camera_l16_yaw)->f[0];
+                g_hero.motion.move_yaw = *(f32 *)g_camera_l16_yaw;
                 hero_steer_heading(0, 1.0f, 0.0f, 2.9088826f);
                 if ((g_hero.item_hands != 0) && (g_hero.state_timer == 0x78)) {
                     if (g_progress_statistics[18].count < 0xFFFF) {

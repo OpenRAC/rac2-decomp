@@ -110,6 +110,6 @@ char *gadget_find_lock_on_target(Moby *moby,Vec4 *origin,float *yaw,float *pitch
             if(visible) { *pitch=-elevation; best=distance; if(delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==vars->unk_10) return selected; }
         }
     }
-    for(i=0;i<disabled_count;++i) { char *m=frame.disabled[i]; *(int *)(m+0x98)=*(int *)(*(char **)(m+0x24)+0x10); }
+    for(i=0;i<disabled_count;++i) { Moby *m=frame.disabled[i]; m->collision=m->pclass->collision; }
     return selected;
 }

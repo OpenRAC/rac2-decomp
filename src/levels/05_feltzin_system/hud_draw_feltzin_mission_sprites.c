@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/math.h"
@@ -85,7 +86,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* Draws the mission HUD sprites, including a fading timed icon with a counter. */
 void hud_draw_feltzin_mission_sprites(s32 first, s32 timed, s32 third, s32 fourth)
 {
-    HudTimerVars *vars = *(HudTimerVars **)(g_feltzin_controller_moby + 0x68);
+    HudTimerVars *vars = ((Moby *)g_feltzin_controller_moby)->pvars;
     f32 fade;
     void *sprite;
     char text[128];

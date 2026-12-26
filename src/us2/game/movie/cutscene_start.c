@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "game/render.h"
@@ -78,7 +79,7 @@ void cutscene_start_us2(int n)
     g_scene_playback_state.destination = g_loader_memory.end + v;
     subtitle_clear_state();
     g_screen_fade = 1.0f;
-    g_current_game_mode = 2;
+    g_current_game_mode = GAME_MODE_CUTSCENE;
     g_screen_flash_alpha = 0;
     g_mode_fade_scale = 0;
     if ((int)g_hero.moby) {
@@ -199,7 +200,7 @@ void cutscene_end_us2(void)
         cutscene_run_dialogue_node(moby, data, 1);
     }
     music_set_active_track_value(30);
-    if (g_cutscene_end_callback && !g_movie_state_flags[0] && g_requested_game_mode != 2 && g_requested_game_mode != 1) {
+    if (g_cutscene_end_callback && !g_movie_state_flags[0] && g_requested_game_mode != GAME_MODE_CUTSCENE && g_requested_game_mode != GAME_MODE_MOVIE) {
         g_cutscene_end_callback(g_cutscene_end_callback_arg);
         g_cutscene_end_callback = 0;
         g_cutscene_end_callback_arg = 0;

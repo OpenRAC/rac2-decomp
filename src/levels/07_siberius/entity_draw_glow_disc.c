@@ -4,7 +4,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusEntityDrawVars {
@@ -13,12 +13,6 @@ typedef struct SiberiusEntityDrawVars {
     /* 0x1C */ f32 color_a;
 } SiberiusEntityDrawVars;
 
-typedef struct DrawPacket5070 {
-    VecQuad position[4];
-    u32 rgba[4];
-    float uv[4][2];
-    u64 state[4];
-} DrawPacket5070;
 extern int g_glow_disc_color_pair[] __attribute__((sda));
 extern int g_glow_disc_color_pair_gp[] SDATA(D_L07_001B0A80);
 extern float g_glow_disc_quad_uvs[][2] SDATA(D_L07_001B0A60);
@@ -26,11 +20,11 @@ extern float g_glow_disc_quad_points[][4];
 extern int PulseColor(float, int, int);
 extern int FastTweenColor(int, int, float);
 /* Build two packets and submit them. The frame has room for a third: retail reserves 0x1B0 bytes,
-   exactly 3 * sizeof(DrawPacket5070), contiguous from $sp + 0, and uses only the first two. */
+   exactly 3 * sizeof(WorldQuad), contiguous from $sp + 0, and uses only the first two. */
 /* Draws a glowing disc at the object's position, with colours that change with its state. */
 void entity_draw_glow_disc(Moby *actor)
 {
-    DrawPacket5070 packets[3];
+    WorldQuad packets[3];
     float rotation[12] __attribute__((aligned(16)));
     float world[16] __attribute__((aligned(16)));
     float angle[4] __attribute__((aligned(16)));

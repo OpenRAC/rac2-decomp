@@ -1,6 +1,6 @@
 """The opt-in switches for func_003478F0: transformer drift and EE output controls.
 
-The positive control is a matched unit the switch is known to change (src/game/gameplay/item_grid_menu_draw.c); it is
+The positive control is a matched unit the switch is known to change (src/game/ui/menus/weapon_screen_draw.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-pseudo-base', '-frac2-gcse-hash-171', '-frac2-sched-elapsed-latency']
-UNIT = ROOT / "src/game/gameplay/item_grid_menu_draw.c"
+UNIT = ROOT / "src/game/ui/menus/weapon_screen_draw.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections -fno-rerun-loop-opt")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

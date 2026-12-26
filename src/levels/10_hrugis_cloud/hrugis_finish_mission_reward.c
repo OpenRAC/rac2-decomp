@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/hrugis_finish_mission_reward.h"
 #include "structs/moby.h"
 #include "game/math.h"
@@ -38,7 +39,7 @@ extern void hrugis_reset_mission_state(u8 *);
    when g_extras_unlocked_flag is set) to g_player_bolts and counts the run. Then, once
    fast_dec_word_timer(s + 0x40) reports done, pad bit 0x40 (g_pad_held_flags) grades the runs 1..3
    into g_selected_mission_index and calls hrugis_reset_mission_state, and bit 0x10 calls
-   request_begin_slot(3, 1, 4, 0, 0). One variable, tmp, holds the state and later the 0x40
+   game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 4, 0, 0). One variable, tmp, holds the state and later the 0x40
    test: retail allocates it that way (the test in $v1, the pad word kept in $v0). */
 void hrugis_finish_mission_reward(Moby *obj, s32 kind) {
     HrugisFinishMissionRewardVars *s = obj->pvars;
@@ -95,7 +96,7 @@ void hrugis_finish_mission_reward(Moby *obj, s32 kind) {
                 g_selected_mission_index = 1;
             hrugis_reset_mission_state(obj);
         } else if (g_pad_held_flags & 0x10)
-            request_begin_slot(3, 1, 4, 0, 0);
+            game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 4, 0, 0);
     } else
         s->timer_40 = 0x278D0;
 }

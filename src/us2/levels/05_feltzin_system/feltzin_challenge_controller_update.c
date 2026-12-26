@@ -1,7 +1,9 @@
+#include "names.h"
 /* feltzin_challenge_controller_update_us2, the USA v2.00 copy of feltzin_challenge_controller_update: the same C, without the loop that
    skipped unusable g_ship_items_l05 entries. g_feltzin_active_slot_index now starts at 1, and g_feltzin_needs_reset is set
    after the other flags. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/hero.h"
@@ -29,7 +31,7 @@ extern float g_feltzin_record_float_a[] __attribute__((sda)), g_feltzin_record_f
 extern int g_feltzin_record_word[] __attribute__((sda)), g_feltzin_countdown[] __attribute__((sda));
 extern int g_feltzin_reset_callback[] __attribute__((sda)), g_feltzin_shutdown_callback[] __attribute__((sda));
 extern int g_feltzin_challenge_param_a[] __attribute__((sda)), g_feltzin_challenge_param_b[] __attribute__((sda)), g_feltzin_challenge_param_c[] __attribute__((sda));
-extern int g_game_mode_a[] __attribute__((sda));
+extern int g_game_l05_mode[] __attribute__((sda));
 extern int g_feltzin_mission_data MACRO_ADDR;
 extern float g_screen_l05_scale[] __attribute__((sda));
 extern char *g_feltzin_target_mobys[] __attribute__((sda));
@@ -144,7 +146,7 @@ void feltzin_challenge_controller_update_us2(Moby *moby)
             g_feltzin_init_flag_a = on;
             g_feltzin_frame_counter = 0;
         }
-        if (g_feltzin_frame_counter++ < 5 || g_game_mode_a[0] == 2) break;
+        if (g_feltzin_frame_counter++ < 5 || g_game_l05_mode[0] == GAME_MODE_CUTSCENE) break;
         hero_l00_set_move_state_us2(HERO_STATE_RIDE,0);
         if (g_feltzin_needs_reset) {
             hero_set_state_value_c(1);

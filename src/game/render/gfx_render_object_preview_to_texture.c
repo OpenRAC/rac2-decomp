@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "game/render.h"
 #include "game/math.h"
@@ -6,19 +7,12 @@
 #include "game/ui.h"
 #include "globals/scene_playback_state.h"
 #include "globals/view_params.h"
+#include "structs/world_quad.h"
+#include "structs/moby.h"
 
 extern void gfx_setup_offscreen_target(int, int, float);
 extern void gfx_call_sync_helper(void);
-/* Snapshot the view, render the selected object into a texture, then draw
-   its four-corner world-space quad after restoring the view. */
-typedef struct {
-    Vec4f vertices[4];
-    unsigned int colors[4];
-    float uv[4][2];
-    unsigned long state[4];
-} CaptureQuad;
-typedef struct { char pad[0x34]; unsigned short flags; } CaptureMoby;
-typedef struct { Vec4f position; float angles[4]; Vec4f vertices[4]; float width, height; CaptureMoby *moby; } CaptureObject;
+typedef struct { Vec4f position; float angles[4]; Vec4f vertices[4]; float width, height; Moby *moby; } CaptureObject;
 extern ScenePlaybackState g_scene_playback_state;
 typedef struct {
     char reserved0[0x140];
@@ -43,9 +37,9 @@ void gfx_render_object_preview_to_texture(void)
 {
     CaptureObject *object = g_scene_playback_state.capture;
     Vec4f saved_matrix[4], saved_position, matrix[4];
-    CaptureQuad quad;
+    WorldQuad quad;
     if (object) {
-        CaptureMoby *moby = object->moby;
+        Moby *moby = object->moby;
         Vec4f *position = &object->position;
         char *view_matrix;
         char *view_position;
@@ -71,7 +65,7 @@ void gfx_render_object_preview_to_texture(void)
         pad_vib_routine_e(matrix, matrix, object->angles[2]);
         FastMemCopy(view_matrix, matrix, 0x40);
         qcopy(view_position, position);
-        gfx_build_view_matrices();
+        update_camera_view_matrices();
         gfx_pack_render_command_fields(moby, 0x404040, 0xE, 0, 0);
         qcopy(g_preview_camera_matrix, &g_preview_quad_a);
         qcopy(g_preview_camera_matrix + 0x20, &g_preview_quad_b);
@@ -82,19 +76,19 @@ void gfx_render_object_preview_to_texture(void)
         UpdateViewContext();
         FastMemCopy(view_matrix, saved_matrix, 0x40);
         qcopy(view_position, &saved_position);
-        gfx_build_view_matrices();
-        VU1_addGSregister(0x42, 0x8000000044UL); VU1_addGSregister(8, 5);
+        update_camera_view_matrices();
+        VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128)); VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_EDGE);
         gfx_append_vu1_preset_a(); mem_restore_scratch_area(); tex_run_upload_and_setup();
-        quad.state[1] = g_quad_texture[0];
-        quad.state[2] = 0xFF9000000260UL;
-        quad.state[0] = 5;
-        quad.state[3] = 0x8000000044UL;
+        quad.tex0 = g_quad_texture[0];
+        quad.tex1 = 0xFF9000000260UL;
+        quad.clamp = GS_CLAMP_EDGE;
+        quad.alpha = 0x8000000044UL;
         for (i = 0; i < 4; i++) {
             quad.colors[i] = 0x80808080;
             quad.uv[i][0] = object->width * g_preview_quad_u[i] + 0.5f;
             quad.uv[i][1] = object->height * g_preview_quad_v[i] + 0.5f;
-            qcopy(&quad.vertices[i], &object->vertices[i]);
+            qcopy(quad.corners[i], &object->vertices[i]);
         }
         draw_world_quad(&quad, 0, 0);
-    } else tex_upload_main_textures();
+    } else DrawMobys();
 }

@@ -3,6 +3,7 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/world_quad.h"
 /* gfx_draw_scrolling_ribbon: builds GS packet words for a quad strip, then for five
  * passes (a switch over i, which owns the unit's five-entry jump table) sets a
  * base point, colour and v offset, and walks t from step to 1 emitting quads
@@ -30,7 +31,6 @@ typedef struct OozlaGfxDrawVars {
 } OozlaGfxDrawVars;
 
 typedef float Vec[4] __attribute__((aligned(16)));
-typedef struct { Vec p[4]; int color[4]; float uv[4][2]; long gs[4]; } Quad;
 extern float g_ribbon_length __attribute__((sda));
 extern float g_ribbon_l01_segment_count __attribute__((sda));
 extern float g_ribbon_width __attribute__((sda));
@@ -62,7 +62,7 @@ extern float g_ribbon_scroll_rate __attribute__((sda));
 /* Draws a scrolling, fading ribbon of quads along the platform path. */
 void gfx_draw_scrolling_ribbon(Moby *moby)
 {
-    Quad quad;
+    WorldQuad quad;
     Vec origin,step_along,cursor_pos,half_side,edge_offset;
     float whole_scroll;
     OozlaGfxDrawVars *pvars = moby->pvars;
@@ -70,17 +70,17 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
     long alpha_blend;
     int color;
     int pass;
-    quad.gs[1] = GetEffectTextureDescriptor(pvars->unk_B4+0x3F);
+    quad.tex0 = GetEffectTextureDescriptor(pvars->unk_B4+0x3F);
     segment_length = g_ribbon_length / g_ribbon_l01_segment_count;
     scroll = (g_ribbon_scroll_rate * (1.0f/60.0f)) / segment_length;
     start_offset = -(g_ribbon_length*0.5f);
-    quad.gs[2] = 0xFF9000000260ULL;
+    quad.tex1 = 0xFF9000000260ULL;
     alpha_blend = (long)g_ribbon_l01_blend_a | ((long)g_ribbon_l01_blend_b << 2);
     alpha_blend |= (long)g_ribbon_l01_blend_c << 4;
     alpha_blend |= (long)g_ribbon_l01_blend_d << 6;
     alpha_blend |= (long)g_ribbon_blend_fix << 32;
-    quad.gs[3] = alpha_blend;
-    quad.gs[0] = 0;
+    quad.alpha = alpha_blend;
+    quad.clamp = GS_CLAMP_REPEAT;
     pvars->unk_B8 -= scroll;
     vec_scale_to_length(origin,moby->rot_rows,start_offset);
     FastVecAdd(origin,origin,pvars->unk_60);
@@ -95,20 +95,20 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
             origin[2]+=g_ribbon_height_offset;
             qcopy(cursor_pos,origin);
             color=gfx_pack_color_floats(g_ribbon_color_a_red,g_ribbon_color_a_green,g_ribbon_color_a_blue,0.0f);
-            quad.color[2]=quad.color[3]=color;
+            quad.colors[2]=quad.colors[3]=color;
             texture_v=SplitFloatFraction(&whole_scroll,pvars->unk_B8);
             break;
         case 1:
             qcopy(cursor_pos,origin);
             color=gfx_pack_color_floats(g_ribbon_color_b_red,g_ribbon_color_b_green,g_ribbon_color_b_blue,0.0f);
-            quad.color[2]=quad.color[3]=color;
+            quad.colors[2]=quad.colors[3]=color;
             texture_v=SplitFloatFraction(&whole_scroll,pvars->unk_B8+0.5f);
             break;
         case 2:
             origin[2]+=g_ribbon_height_offset;
             qcopy(cursor_pos,origin);
             color=gfx_pack_color_floats(g_ribbon_color_c_red,g_ribbon_color_c_green,g_ribbon_color_c_blue,0.0f);
-            quad.color[2]=quad.color[3]=color;
+            quad.colors[2]=quad.colors[3]=color;
             vec_scale_to_length(half_side,half_side,g_ribbon_width*(g_ribbon_side_width_scale*0.5f));
             segment_length*=g_ribbon_texture_repeat;
             progress_step*=g_ribbon_texture_repeat;
@@ -118,16 +118,16 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
         case 3:
             texture_v=SplitFloatFraction(&whole_scroll,(g_ribbon_scroll_speed_b * pvars->unk_B8)/g_ribbon_texture_repeat);
             color=gfx_pack_color_floats(g_ribbon_color_d_red,g_ribbon_color_d_green,g_ribbon_color_d_blue,0.0f);
-            quad.color[2]=quad.color[3]=color;
+            quad.colors[2]=quad.colors[3]=color;
             FastVecAdd(cursor_pos,origin,edge_offset);
             break;
         case 4:
             FastVecSub(cursor_pos,origin,edge_offset);
             break;
         }
-        FastVecSub(quad.p[2],cursor_pos,half_side);
+        FastVecSub(quad.corners[2],cursor_pos,half_side);
         progress=progress_step;
-        FastVecAdd(quad.p[3],cursor_pos,half_side);
+        FastVecAdd(quad.corners[3],cursor_pos,half_side);
         FastVecAdd(cursor_pos,cursor_pos,step_along);
         quad.uv[2][0]=quad.uv[0][0]=0.0f;
         quad.uv[3][0]=quad.uv[1][0]=1.0f;
@@ -136,14 +136,14 @@ void gfx_draw_scrolling_ribbon(Moby *moby)
         while(progress<1.0f) {
             int rgb = 0xFFFFFF;
             fade=math_ease_out_quad(FastSin(progress*3.14159274f))*128.0f;
-            quad.color[0]=quad.color[1]=quad.color[2];
+            quad.colors[0]=quad.colors[1]=quad.colors[2];
             color=FloatToInt((g_ribbon_alpha_scale*fade)* pvars->unk_AC);
-            quad.color[2]=quad.color[3]=(quad.color[0]&rgb)|(color<<24);
-            qcopy(quad.p[0],quad.p[2]);
-            qcopy(quad.p[1],quad.p[3]);
-            FastVecSub(quad.p[2],cursor_pos,half_side);
+            quad.colors[2]=quad.colors[3]=(quad.colors[0]&rgb)|(color<<24);
+            qcopy(quad.corners[0],quad.corners[2]);
+            qcopy(quad.corners[1],quad.corners[3]);
+            FastVecSub(quad.corners[2],cursor_pos,half_side);
             progress+=progress_step;
-            FastVecAdd(quad.p[3],cursor_pos,half_side);
+            FastVecAdd(quad.corners[3],cursor_pos,half_side);
             FastVecAdd(cursor_pos,cursor_pos,step_along);
             draw_world_quad(&quad,0,1);
         }

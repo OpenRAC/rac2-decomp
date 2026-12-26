@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -15,7 +16,7 @@
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
-typedef struct { float u, v; } UV;
+
 typedef struct {
     int strip_start_color;
     int strip_end_color;
@@ -42,12 +43,12 @@ extern float g_water_sheet_z MACRO_ADDR;
 extern CameraSystem g_camera_l09_state;
 extern Vec3f g_water_sheet_positions[];
 extern int g_water_sheet_colors[];
-extern UV g_water_sheet_uvs[];
+extern TexCoord g_water_sheet_uvs[];
 extern Vec3f g_water_sheet_fade_positions[];
 extern int g_water_sheet_fade_colors[];
-extern UV g_water_sheet_fade_uvs[];
+extern TexCoord g_water_sheet_fade_uvs[];
 extern float g_water_sheet_uv_scales[2] __attribute__((sda));
-extern UV g_water_layer_uv_offsets[] MACRO_ADDR;
+extern TexCoord g_water_layer_uv_offsets[] MACRO_ADDR;
 
 /* Draws the fading edge strip and two scrolling water grid layers. */
 void water_sheet_draw(Moby *moby) {
@@ -75,12 +76,12 @@ void water_sheet_draw(Moby *moby) {
         ((Fog *)g_fog_state)->f228 = 255.0f;
         ((Fog *)g_fog_state)->f22C = 249.9f;
     }
-    VU1_addGSregister(0x42, 0x3200000044LL);
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x14, 0xFF9000000260LL);
-    if (vars->f38) VU1_addGSregister(0x47, 0x5310B);
-    else VU1_addGSregister(0x47, 0x513F1);
-    VU1_addGSregister(6, GetEffectTextureDescriptor(0x16));
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(50));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    if (vars->f38) VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(16) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
+    else VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(63) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
+    VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(0x16));
     font_queue_vu_state();
     forward_axis.x = 1.0f;
     forward_axis.y = 0.0f;
@@ -143,11 +144,11 @@ void water_sheet_draw(Moby *moby) {
     quad.tex0 = GetEffectTextureDescriptor(0x16);
     quad.tex1 = 0xFF9000000260LL;
     quad.alpha = 0x8000000044LL;
-    quad.clamp = 0;
-    VU1_addGSregister(0x42, 0x8000000048LL);
-    VU1_addGSregister(8, 0);
-    VU1_addGSregister(0x14, 0xFF9000000260LL);
-    VU1_addGSregister(0x47, 0x513F1);
+    quad.clamp = GS_CLAMP_REPEAT;
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(63) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     inner_color = vars->grid_inner_color;
     outer_color = vars->grid_outer_color;
     t = 1.0f;
@@ -156,7 +157,7 @@ void water_sheet_draw(Moby *moby) {
         outer_color = FastTweenColor(0, outer_color, t);
         for (layer = 0; layer < 2; layer++) {
             int id = layer + 0x3F;
-            VU1_addGSregister(6, GetEffectTextureDescriptor(vars->texture_offset + id));
+            VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(vars->texture_offset + id));
             for (y = vars->tile_size * -2.0f; y < vars->tile_size * 2.0f; y += vars->tile_size) {
                 vertex_count = 0;
                 for (x = vars->tile_size * -2.0f; x < vars->tile_size * 2.0f; x += vars->tile_size) {
@@ -209,5 +210,5 @@ void water_sheet_draw(Moby *moby) {
     }
     ((Fog *)g_fog_state)->f228 = saved_fog_228;
     ((Fog *)g_fog_state)->f22C = saved_fog_22c;
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }

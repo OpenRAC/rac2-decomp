@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -43,14 +44,13 @@ extern int g_current_map_index;
 extern void DrawLayeredDoorQuads(void *moby);
 
 /* The four measured state floats occupy one 16-byte parameter block. */
-typedef struct { float upper, lower, phase, rate; } DoorState;
 
 /* Retail accesses: byte +0x31, halfwords +0x32/+0x34, byte +0xb0. */
 
 /* Updates a door: sets up the drawing data at the start, opens it when triggered, moves it up and down, and registers it for drawing. */
 void door_update_vertical(Moby *moby)
 {
-    DoorState *data = moby->pvars;
+    Vec4f *data = moby->pvars;
     float rate;
     float half;
     float phase;
@@ -70,8 +70,8 @@ void door_update_vertical(Moby *moby)
             FastMemSet(g_moby_pointer_table, 0, 128);
             g_flare_quad_count = 0;
         }
-        data->rate *= 0.0002908882452175021f;
-        data->phase = 0;
+        data->w *= 0.0002908882452175021f;
+        data->z = 0;
         texture = GetEffectTextureDescriptor(g_flare_l08_texture_id);
         alpha = (unsigned long)((long)((unsigned long)(
                     (long)((unsigned long)g_flare_tex_bits_a |
@@ -113,7 +113,7 @@ void door_update_vertical(Moby *moby)
         ((Moby *)moby)->in_view = 0;
         ((Moby *)moby)->flags |= 1;
         if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) {
-            data->phase = 3.1415927410125732f;
+            data->z = 3.1415927410125732f;
             moby->behavior = 3;
         } else {
             moby->behavior = 1;
@@ -127,25 +127,25 @@ void door_update_vertical(Moby *moby)
         }
         break;
     case 2:
-        phase = data->phase;
+        phase = data->z;
         if (phase >= 3.1415927410125732f || phase < -3.0f) {
-            data->phase = 3.1415927410125732f;
+            data->z = 3.1415927410125732f;
             moby->behavior = 3;
         }
         break;
     }
-    rate = data->rate;
-    if (moby->behavior != 2 || data->phase >= 3.1415927410125732f || data->phase < -3.0f)
-        data->rate = 0;
-    half = (data->upper - data->lower) * 0.5f;
-    phase = FastCos(fast_subtract_rotations(data->phase, 3.1415927410125732f));
-    moby->position[2] = data->lower + (phase * half + half);
+    rate = data->w;
+    if (moby->behavior != 2 || data->z >= 3.1415927410125732f || data->z < -3.0f)
+        data->w = 0;
+    half = (data->x - data->y) * 0.5f;
+    phase = FastCos(fast_subtract_rotations(data->z, 3.1415927410125732f));
+    moby->position[2] = data->y + (phase * half + half);
     if (g_hero[0x22b4] == 4 ||
         (*(int *)(g_hero + 0x229c) != 20 && *(int *)(g_hero + 0x229c) != 25 &&
          *(int *)(g_hero + 0x2294) != 0x39 && *(int *)(g_hero + 0x2294) != 0x78 &&
          *(int *)(g_hero + 0x2294) != 0x79))
-        data->phase = FastAddRotations(data->phase, data->rate);
-    data->rate = rate;
+        data->z = FastAddRotations(data->z, data->w);
+    data->w = rate;
     if (g_frame_l08_counter != g_flare_last_frame) {
         phase = FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * g_flare_wave_speed));
         g_flare_z_offset = g_flare_wave_amplitude * phase;

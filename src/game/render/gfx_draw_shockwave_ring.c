@@ -56,7 +56,7 @@ void gfx_draw_shockwave_ring(Moby *object)
     gs_bits |= (long long)g_shockwave_ring_bits_mid_c << 6;
     gs_bits |= (long long)g_shockwave_ring_bits_high << 32;
     packet.alpha = gs_bits;
-    packet.clamp = 0;
+    packet.clamp = GS_CLAMP_REPEAT;
     FastVecSub(matrix, &g_camera_eye_state, object->position);
     vec_scale_to_length(matrix, matrix, 1.0f);
     FastVecCross(&matrix[1], matrix, &up);

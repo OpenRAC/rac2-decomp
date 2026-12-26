@@ -1,5 +1,7 @@
+#include "names.h"
 /* UpdateObjectPreviewSequence_us2, the USA v2.00 copy of UpdateObjectPreviewSequence: the same C, where rename help_show_message_for_id becomes help_show_message_for_id_us2. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -150,7 +152,7 @@ void UpdateObjectPreviewSequence_us2(void)
         break;
     case 7:
         if (g_object_preview_state.frames++ >= g_preview_frame_count)
-            request_begin_slot(0, 2, 0, 0, 0);
+            game_mode_begin(GAME_MODE_PLAY, GAME_MODE_STAYS, 0, 0, 0);
         else
             gfx_register_final_draw_callback(shop_draw_preview_fade_overlay, 0);
         break;

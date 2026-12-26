@@ -20,8 +20,6 @@
 #include "structs/hero.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
-typedef struct { float u, v; } UVPair;
-
 
 typedef struct {
     int done;
@@ -40,8 +38,7 @@ typedef struct {
     BlastState *state;
 } Blast;
 
-
-extern UVPair g_blast_uv_angles[];
+extern TexCoord g_blast_uv_angles[];
 extern char g_coll_hit_position[], g_camera_eye_state[];
 extern PointLight g_dynamic_lights[];
 extern int g_nearby_mobys[];

@@ -47,10 +47,10 @@ void beam_shot_update(Moby *object)
         if(CollLine(&query.start,object->position,0,object,0)) {
             int same=0;
             if(g_collision_l11_result.moby && (void *)state->owner)
-                if(*(s16 *)(g_collision_l11_result.moby+0xAA)==state->owner->oclass) same=1;
+                if(((Moby *)g_collision_l11_result.moby)->oclass==state->owner->oclass) same=1;
             if(!same) {
             if(!g_collision_l11_result.moby) part_spray_smoke_and_sparks(&g_collision_l11_result.point,1,0);
-            else if(*(int *)(g_collision_l11_result.moby+0x98)) part_spray_smoke_and_sparks(&g_collision_l11_result.point,1,1);
+            else if((int)((Moby *)g_collision_l11_result.moby)->collision) part_spray_smoke_and_sparks(&g_collision_l11_result.point,1,1);
             part_init_effect_record((char *)&impact,(int)object,0x810001,state->speed);
             impact.kind=2;impact.strength=1;
             impact.source_class=state->owner->oclass;

@@ -4,7 +4,6 @@
 #include "game/math.h"
 #include "game/render.h"
 
-
 #include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,12 +18,6 @@ extern void blast_call_helper_no_args(void);
 extern char g_beam_owned_records[];
 extern char *g_feltzin_target_mobys __attribute__((sda));
 extern void beam_fire_burst_pal(char *object);
-typedef struct {
-    char pad0[0x104];
-    int x104, x108, pad10C, mode, pad114, pad118;
-    int has_target;
-    char *target;
-} Target05;
 extern void tail_trail_spawn_burst_pal(char *object);
 extern void feltzin_enemy_init_position_fast_pal(char *obj);
 

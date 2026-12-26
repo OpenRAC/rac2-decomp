@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
@@ -22,7 +23,7 @@ extern unsigned char g_hero_event_flags[] __attribute__((sda));
  * src/overlays/shared/hero_vehicle_and_collision.c. */
 /* Counts up the hero's frame timers every frame, tracks how long the hero has been standing still, and sets how far the hero can reach for objects. */
 void hero_update_timers_and_reach(void) {
-    unsigned char *nearby_moby, *moby_pos, *hero;
+    Moby *nearby_moby, *moby_pos, *hero;
     float sum[4], delta[4];
     int i, count, history_index, first_index, second_index;
     if (!g_hero.tilt_disabled) hero_ease_lean_to_upright();
@@ -102,10 +103,10 @@ void hero_update_timers_and_reach(void) {
     }
     if (g_hero.charge_hit_timer) {
         for (i = 0;(nearby_moby = g_nearby_l22_moby_list[i]) != 0;i++) {
-            if (moby_is_in_special_class_range(nearby_moby) || (nearby_moby && *(unsigned char **)(nearby_moby + 0x24) && *(short *)(*(unsigned char **)(nearby_moby + 0x24) + 0x46) == 22)) {
+            if (moby_is_in_special_class_range(nearby_moby) || (nearby_moby && nearby_moby->pclass && nearby_moby->pclass->type == 22)) {
                 if ((g_frame_l22_counter&7) == (((int)nearby_moby>>8)&7) || !math_random_int_below(4)) {
                     hero = &g_hero.motion;
-                    moby_pos = nearby_moby+0x10;
+                    moby_pos = nearby_moby->position;
                     if (fast_vec_dist(hero, moby_pos)<15.37f) {
                         FastVecSub(sum, moby_pos, hero);
                         vec_scale_to_length(sum, sum, 1.7f);
@@ -170,9 +171,9 @@ history_done:
     }
     else qcopy(g_hero.motion.near_ground_point, g_hero.motion.body_center);
     {
-        unsigned char *heldMoby = g_hero.lock_moby;
+        Moby *heldMoby = g_hero.lock_moby;
         if (heldMoby) {
-            if (!(*(unsigned short *)(heldMoby + 0x34)&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
+            if (!(heldMoby->flags&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
             if (g_hero.lock_moby && g_hero.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero.lock_moby = 0;
         }
     }

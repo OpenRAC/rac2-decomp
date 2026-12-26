@@ -120,11 +120,6 @@ typedef struct {
     u8 *f358;
 } L03_5EE8Vars;
 
-typedef struct {
-    u8 pad0[0x10];
-    s32 f10;
-} L03_5EE8Class;
-
 /* Finds a safe spot for the object this one is holding and puts it down there. If the spot is blocked, it keeps holding the object. */
 void moby_place_held_object(Moby *moby) {
     f32 pos[4] __attribute__((aligned(16)));
@@ -139,7 +134,7 @@ void moby_place_held_object(Moby *moby) {
         qcopy(vars->f340, pos);
         moby_set_flag_bit(vars->f358, 0);
         vars->f358 = 0;
-        moby->collision = ((L03_5EE8Class *)moby->pclass)->f10;
+        moby->collision = ((MobyClass *)moby->pclass)->collision;
         moby_set_state((u8 *)moby, 0x11, 4);
         if (moby->next_seq != 0) {
             anim_start_blended(moby, 0, 0, 0x14);

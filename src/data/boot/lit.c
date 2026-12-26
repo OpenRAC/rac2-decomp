@@ -257,7 +257,7 @@ s32 g_sound_fade_mode DATA_SECTION(D_001A8B80) = 0;
 
 s32 g_frontend_done_flag DATA_SECTION(D_001A8B84) = 0;
 
-s32 g_request_slot_flags[2] DATA_SECTION(D_001A8B88) = {0};
+s32 D_001A8B88[2] DATA_SECTION(D_001A8B88) = {0};
 
 s32 g_current_game_mode DATA_SECTION(D_001A8BB0) = 0;
 
@@ -771,13 +771,13 @@ ControllerParamVector g_controller_param_vec_f DATA_SECTION(D_001AA0B0) = {
 
 s32 g_requested_setting_b DATA_SECTION(D_001AA0F4) = 0;
 
-s32 g_pending_mode_arg_a DATA_SECTION(D_001AA0F8) = 0;
+s32 D_001AA0F8 DATA_SECTION(D_001AA0F8) = 0;
 
-s32 g_pending_mode_arg_b DATA_SECTION(D_001AA0FC) = 0;
+s32 D_001AA0FC DATA_SECTION(D_001AA0FC) = 0;
 
-s32 g_mode_stack_depth DATA_SECTION(D_001AA100) = 0;
+s32 D_001AA100 DATA_SECTION(D_001AA100) = 0;
 
-s32 g_pending_mode_done_flag DATA_SECTION(D_001AA104) = 0;
+s32 D_001AA104 DATA_SECTION(D_001AA104) = 0;
 
 f32 g_controller_velocity_limit DATA_SECTION(D_001AA108) = {
 #include "data_inc/D_001AA108.inc"

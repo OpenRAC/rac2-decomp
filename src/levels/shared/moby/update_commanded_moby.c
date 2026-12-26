@@ -50,35 +50,6 @@ typedef struct {
     float initial_height;
 } TargetState;
 
-typedef struct {
-    u8 padding_0[0x10];
-    float position[4];
-    u8 state, group;
-    u8 padding_22[2];
-    u8 *data;
-    u8 padding_28[4];
-    float scale;
-    u8 padding_30;
-    u8 active;
-    u16 field_32, flags;
-    u8 padding_36[0xD];
-    u8 animation;
-    u8 padding_44[0x24];
-    TargetState *vars;
-    u8 padding_6C[3];
-    u8 event;
-    u8 padding_70[0xC];
-    u16 field_7C;
-    u8 flags_7E;
-    u8 padding_7F[0x16];
-    u8 mode;
-    u8 padding_96[0x12];
-    u8 flags_A8;
-    u8 padding_A9;
-    s16 type;
-    u8 padding_AC[0x14];
-    Vec4 forward;
-} TargetMoby;
 extern u32 g_frame_counter __attribute__((sda));
 extern int g_current_map_index;
 extern TargetCounters g_target_counters __attribute__((sda));
@@ -112,34 +83,33 @@ extern void moby_place_held_object(void *);
 void UpdateCommandedMoby(Moby *object)
 {
     Vec4 point, first, second;
-    TargetMoby *mob = (TargetMoby *)object;
-    TargetState *vars = mob->vars;
+    TargetState *vars = object->pvars;
     u8 *state = (u8 *)vars;
     Moby *target;
     int type, i;
     float distance;
     int permitted;
-    if (mob->state == 0) {
-        if (math_random_int_below(2)) mob->flags |= 0x8000;
-        else mob->flags &= 0x7FFF;
-        mob->flags_7E |= 1;
-        mob->position[2] = coll_probe_ground_height_below((u8 *)mob->position, 0, 0.5f);
-        vars->initial_height = mob->position[2];
-        type = mob->type;
+    if (object->state == 0) {
+        if (math_random_int_below(2)) object->flags |= 0x8000;
+        else object->flags &= 0x7FFF;
+        object->unk_7E |= 1;
+        object->position[2] = coll_probe_ground_height_below((u8 *)object->position, 0, 0.5f);
+        vars->initial_height = object->position[2];
+        type = object->oclass;
         if (type == MOBY_CLASS_GADGEBOT) {
             vars->child = CreateMoby(0x972);
             if (vars->child) {
                 moby_init_child_from_parent(vars->child, object);
-                *(u16 *)(vars->child + 0x32) = 0x30;
+                ((Moby *)vars->child)->draw_dist = 0x30;
             }
         } else {
             vars->child = CreateMoby(0xD75);
             if (vars->child) {
                 moby_init_child_from_parent(vars->child, object);
-                *(u16 *)(vars->child + 0x7C) = g_bot_child_value;
-                *(u16 *)(vars->child + 0x32) = 0x30;
-                if (mob->type == 0x93C) {
-                    *(float *)(vars->child + 0x2C) = *(float *)(*(u8 **)(vars->child + 0x24) + 0x24) * 1.2f;
+                ((Moby *)vars->child)->parts_left = g_bot_child_value;
+                ((Moby *)vars->child)->draw_dist = 0x30;
+                if (object->oclass == 0x93C) {
+                    ((Moby *)vars->child)->scale = ((Moby *)vars->child)->pclass->scale * 1.2f;
                 }
             }
         }
@@ -148,24 +118,24 @@ void UpdateCommandedMoby(Moby *object)
         vars->movement_enabled = 1;
         vars->movement_speed = g_bot_move_speed;
         vars->collision_height = 0.3f;
-        switch (mob->type) {
+        switch (object->oclass) {
         case 0x93C:
             vars->collision_radius = 0.42f;
-            mob->position[2] += 0.089f;
+            object->position[2] += 0.089f;
             break;
         case MOBY_CLASS_BRIDGEBOT:
             vars->collision_radius = 0.39f;
-            mob->position[2] += 0.089f;
-            vec_scale_to_length(&point, &mob->forward, -0.2f);
-            FastVecAdd(mob->position, &point, mob->position);
+            object->position[2] += 0.089f;
+            vec_scale_to_length(&point, object->rot_rows[0], -0.2f);
+            FastVecAdd(object->position, &point, object->position);
             break;
         case 0xA59:
             vars->collision_radius = 0.42f;
-            mob->position[2] += 0.089f;
+            object->position[2] += 0.089f;
             break;
         default:
             vars->collision_radius = 0.15f;
-            mob->position[2] += 0.089f;
+            object->position[2] += 0.089f;
             break;
         }
         vars->movement_limit = 0.5f;
@@ -176,9 +146,9 @@ void UpdateCommandedMoby(Moby *object)
         vars->path_data = state + 0x2C0;
         vars->turn_step = 0.0055555557f;
         moby_set_state(object, 1, 0);
-        if (mob->animation)
+        if (object->next_seq)
             anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 0);
-        if (mob->type == MOBY_CLASS_BRIDGEBOT) {
+        if (object->oclass == MOBY_CLASS_BRIDGEBOT) {
             for (i = 0; i < 8; i++) {
                 u16 *ids;
                 if (vars->groups[i] == -1) continue;
@@ -192,25 +162,25 @@ void UpdateCommandedMoby(Moby *object)
                         route_set_node_enabled_flag(vars->area_id, member->position, 0);
                 }
             }
-        } else if (mob->type == 0xA59 && mob->animation != 6) {
+        } else if (object->oclass == 0xA59 && object->next_seq != 6) {
             anim_start_blended(object, 6, 0, 0);
         }
     }
-    if (mob->active && fast_vec_dist(mob->position, g_camera_pose_buffer) < 24.0f) {
+    if (object->in_view && fast_vec_dist(object->position, g_camera_pose_buffer) < 24.0f) {
         moby_update_ground_check(object);
-        mob->event = 0x16;
+        object->shadow_range = 0x16;
     }
-    if (mob->state > 1 && mob->mode != 4) moby_add_id_to_frame_list((int)object);
+    if (object->state > 1 && object->behavior != 4) moby_add_id_to_frame_list((int)object);
     if (moby_get_hit(object, 1, 0) ||
-        (mob->position[2] < vars->initial_height - 10.0f &&
-         mob->position[2] - 10.0f < vars->floor_height)) {
+        (object->position[2] < vars->initial_height - 10.0f &&
+         object->position[2] - 10.0f < vars->floor_height)) {
         if (subtract_integer_with_clamp(g_bot_last_frame - g_frame_l03_counter) > g_bot_frame_threshold) {
             point.q = 0;
             point.f[2] = 0.5f;
             g_bot_last_frame = g_frame_l03_counter;
-            FastVecAdd(&point, &point, mob->position);
-            SpawnExplosion(mob->position, 0.25f, 0, 5, 5, 5, 10, 20, 0, 1, 0, 0, 0, 20.0f);
-            if (mob->type == MOBY_CLASS_GADGEBOT)
+            FastVecAdd(&point, &point, object->position);
+            SpawnExplosion(object->position, 0.25f, 0, 5, 5, 5, 10, 20, 0, 1, 0, 0, 0, 20.0f);
+            if (object->oclass == MOBY_CLASS_GADGEBOT)
                 part_spawn_masked_debris((char *)object, 15, (float *)(state + 0x1B0), 3.0f, 6.0f, 3.0f, 6.0f, 255);
             moby_set_state(object, 4, 1);
             qzero(state + 0x1B0);
@@ -218,10 +188,10 @@ void UpdateCommandedMoby(Moby *object)
             ChooseVisibleGroupTarget(object, first.f, second.f);
             moby_fuse_linked_objects(object, &first, &second, 0, 0);
         }
-        mob->flags_A8 = 255;
+        object->hit_slot = 255;
     }
-    if (mob->mode == 4) g_target_counters.active++;
-    if (g_subtitle_history[39].count < 65535 && mob->type == MOBY_CLASS_BRIDGEBOT && mob->state != 1 && moby_find_entity_nearby(object)) {
+    if (object->behavior == 4) g_target_counters.active++;
+    if (g_subtitle_history[39].count < 65535 && object->oclass == MOBY_CLASS_BRIDGEBOT && object->state != 1 && moby_find_entity_nearby(object)) {
         if (g_subtitle_history[39].count != 0) {
             if (g_frame_counter - g_subtitle_history[39].last_time > 1080 || g_subtitle_history[39].last_time == 0)
                 subtitle_request_voice_line(0x9D0, 0x27);
@@ -232,7 +202,7 @@ void UpdateCommandedMoby(Moby *object)
             g_subtitle_history[39].level_mask = (g_subtitle_history[39].level_mask | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
-    if (g_subtitle_history[128].count < 65535 && mob->type == 0x93C && mob->state != 1 && moby_find_nearest_entity_b(object)) {
+    if (g_subtitle_history[128].count < 65535 && object->oclass == 0x93C && object->state != 1 && moby_find_nearest_entity_b(object)) {
         if (g_subtitle_history[128].count != 0) {
             if (g_frame_counter - g_subtitle_history[128].last_time > 1080 || g_subtitle_history[128].last_time == 0)
                 subtitle_request_voice_line(0xA29, 0x80);
@@ -243,7 +213,7 @@ void UpdateCommandedMoby(Moby *object)
             g_subtitle_history[128].level_mask = (g_subtitle_history[128].level_mask | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
-    if (g_subtitle_history[97].count < 65535 && mob->type == 0xA59 && mob->state != 1 && moby_find_nearest_pickup_target(object)) {
+    if (g_subtitle_history[97].count < 65535 && object->oclass == 0xA59 && object->state != 1 && moby_find_nearest_pickup_target(object)) {
         if (g_subtitle_history[97].count != 0) {
             if (g_frame_counter - g_subtitle_history[97].last_time > 1080 || g_subtitle_history[97].last_time == 0)
                 subtitle_request_voice_line(0xA0A, 0x61);
@@ -254,131 +224,131 @@ void UpdateCommandedMoby(Moby *object)
             g_subtitle_history[97].level_mask = (g_subtitle_history[97].level_mask | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
-    if (mob->state != 1 && vec_distance_xy(mob->position, g_hero.motion.pos) < 16.0f) {
+    if (object->state != 1 && vec_distance_xy(object->position, g_hero.motion.pos) < 16.0f) {
         g_target_counters.near_player++;
-        switch (mob->type) {
+        switch (object->oclass) {
         case MOBY_CLASS_BRIDGEBOT: g_target_counters.near_940++; break;
         case 0x93C: g_target_counters.near_93_c++; break;
         case 0xA59: g_target_counters.near_a59++; break;
         }
     }
     permitted = 1;
-    if (g_hero.antenna_flash_request == 0 || mob->state == 1 || mob->state == 13 || mob->mode == 7)
+    if (g_hero.antenna_flash_request == 0 || object->state == 1 || object->state == 13 || object->behavior == 7)
         permitted = 0;
     else if (vars->command_cooldown) permitted = 0;
-    else if (mob->mode == 4 && g_hero.antenna_flash_request != 6) permitted = 0;
-    else if (mob->mode == 5 && g_hero.antenna_flash_request != 5) permitted = 0;
+    else if (object->behavior == 4 && g_hero.antenna_flash_request != 6) permitted = 0;
+    else if (object->behavior == 5 && g_hero.antenna_flash_request != 5) permitted = 0;
     if (!permitted) return;
     switch (g_hero.antenna_flash_request) {
     case 1:
-        if (mob->mode == 1) return;
-        distance = vec_distance_xy(mob->position, g_hero.motion.pos);
+        if (object->behavior == 1) return;
+        distance = vec_distance_xy(object->position, g_hero.motion.pos);
         if (distance > g_bot_chase_distance) {
             moby_set_state(object, 3, 1);
-            if (mob->animation == 2) return;
+            if (object->next_seq == 2) return;
             anim_start_blended(object, 2, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x50) + 0x10))), 10);
         } else {
             moby_set_state(object, 4, 1);
-            if (mob->animation == 0) return;
+            if (object->next_seq == 0) return;
             anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 10);
         }
         break;
     case 3:
-        if (mob->mode == 2 || mob->type != MOBY_CLASS_GADGEBOT) return;
+        if (object->behavior == 2 || object->oclass != MOBY_CLASS_GADGEBOT) return;
         vars->target = moby_find_nearest_tilt_target(object);
         if (vars->target) {
             moby_set_state(object, 9, 2);
-            if (mob->animation != 3)
+            if (object->next_seq != 3)
                 anim_start_blended(object, 3, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x54) + 0x10))), 10);
         } else {
             moby_set_state(object, 11, 2);
-            if (mob->animation != 0)
+            if (object->next_seq != 0)
                 anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 10);
         }
         break;
     case 2:
-        if (mob->mode != 0) {
+        if (object->behavior != 0) {
             moby_set_state(object, 2, 0);
-            if (mob->animation) anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 10);
+            if (object->next_seq) anim_start_blended(object, 0, math_random_int_below((*(u8 *)(object->pclass->seqs[0] + 0x10))), 10);
             vars->tilt_timer = math_random_int_range(60, 120);
             vars->tilt_pitch = 0;
             vars->tilt_yaw = 0;
         }
         break;
     case 4:
-        if (mob->type != MOBY_CLASS_GADGEBOT) return;
+        if (object->oclass != MOBY_CLASS_GADGEBOT) return;
         vars->command_cooldown = 30;
-        if (mob->mode != 3) {
+        if (object->behavior != 3) {
             vars->target = moby_find_nearest_entity_a(object);
             if (!vars->target) return;
             moby_compute_point_ahead_unit(vars->target, &point);
-            if (route_check_points(vars->area_id, mob->position, &point)) {
+            if (route_check_points(vars->area_id, object->position, &point)) {
                 qcopy(state + 0x340, &point);
                 moby_set_state(object, 12, 3);
-                if (mob->animation != 2) anim_start_blended(object, 2, 0, 10);
+                if (object->next_seq != 2) anim_start_blended(object, 2, 0, 10);
             } else vars->target = 0;
-        } else if (mob->state != 13) {
+        } else if (object->state != 13) {
             moby_set_state(object, 4, 1);
-            if (mob->animation != 0) anim_start_blended(object, 0, 0, 10);
+            if (object->next_seq != 0) anim_start_blended(object, 0, 0, 10);
         }
         break;
     case 6:
-        if (mob->type != MOBY_CLASS_BRIDGEBOT) return;
+        if (object->oclass != MOBY_CLASS_BRIDGEBOT) return;
         vars->command_cooldown = 30;
-        if (mob->mode != 4) {
+        if (object->behavior != 4) {
             vars->target = moby_find_entity_nearby(object);
             if (!vars->target) return;
             moby_set_state(object, 14, 4);
-            if (mob->animation != 2) anim_start_blended(object, 2, 0, 10);
+            if (object->next_seq != 2) anim_start_blended(object, 2, 0, 10);
             moby_compute_opposite_points(vars->target, &point, &first);
-            if (route_check_points(vars->area_id, mob->position, &point))
+            if (route_check_points(vars->area_id, object->position, &point))
                 qcopy(state + 0x340, &point);
             else qcopy(state + 0x340, &first);
-        } else if (mob->state == 14) {
+        } else if (object->state == 14) {
             moby_set_state(object, 4, 1);
-            if (mob->animation) anim_start_blended(object, 0, 0, 20);
-        } else if (mob->state == 16 && !group_is_state_word_matching(object)) moby_place_held_object(object);
+            if (object->next_seq) anim_start_blended(object, 0, 0, 20);
+        } else if (object->state == 16 && !group_is_state_word_matching(object)) moby_place_held_object(object);
         break;
     case 5:
-        if (mob->type != 0x93C) return;
-        if (mob->mode != 5) {
+        if (object->oclass != 0x93C) return;
+        if (object->behavior != 5) {
             vars->target = moby_find_nearest_entity_b(object);
             if (!vars->target) return;
             moby_set_state(object, 18, 5);
-            if (mob->animation != 2) anim_start_blended(object, 2, 0, 10);
+            if (object->next_seq != 2) anim_start_blended(object, 2, 0, 10);
             vars->command_cooldown = 30;
-            mat_compute_side_step_offset(vars->target, mob->position, state + 0x340);
+            mat_compute_side_step_offset(vars->target, object->position, state + 0x340);
             return;
         }
-        if (mob->state != 19) {
+        if (object->state != 19) {
             moby_set_flag_bit(vars->target, 0);
             vars->target = 0; vars->command_cooldown = 30;
             moby_set_state(object, 4, 1);
-            if (mob->animation) anim_start_blended(object, 0, 0, 20);
+            if (object->next_seq) anim_start_blended(object, 0, 0, 20);
         }
         break;
     case 7:
-        if (mob->type != 0xA59) return;
-        if (mob->mode != 6) {
+        if (object->oclass != 0xA59) return;
+        if (object->behavior != 6) {
             vars->target = moby_find_nearest_pickup_target(object);
             if (!vars->target) return;
             moby_set_state(object, 20, 6);
-            if (mob->animation != 2) anim_start_blended(object, 2, 0, 10);
+            if (object->next_seq != 2) anim_start_blended(object, 2, 0, 10);
             target = vars->target; vars->command_cooldown = 30;
             switch (target->oclass) {
             case 0xB10: moby_compute_point_ahead(target, state + 0x340); break;
             case 0xF4D: moby_compute_point_ahead_scaled(target, state + 0x340); break;
             }
-        } else if (mob->state != 21) {
+        } else if (object->state != 21) {
             moby_set_flag_bit(vars->target, 0);
             vars->target = 0; vars->command_cooldown = 30;
             moby_set_state(object, 4, 1);
-            if (mob->animation) anim_start_blended(object, 0, 0, 20);
+            if (object->next_seq) anim_start_blended(object, 0, 0, 20);
         }
         break;
     case 8:
-        if (mob->type == MOBY_CLASS_GADGEBOT) {
-            if (mob->mode != 1) moby_set_state(object, 4, 1);
+        if (object->oclass == MOBY_CLASS_GADGEBOT) {
+            if (object->behavior != 1) moby_set_state(object, 4, 1);
         } else moby_set_state(object, 6, 1);
         break;
     }

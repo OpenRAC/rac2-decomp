@@ -62,9 +62,9 @@ int shooter_update_ranged_attack(Moby *object)
     case 0xED4 /* moby class 3796 */:
     case MOBY_CLASS_RECEIVER_BOT:
         if (object->command != 1) {
-            u8 *target = state->unk_230;
-            moby_step_at_own_position_factor(object, fast_arc_tan(*(float *)(target + 0x10) - object->position[0],
-                                             *(float *)(target + 0x14) - object->position[1]));
+            Moby *target = state->unk_230;
+            moby_step_at_own_position_factor(object, fast_arc_tan(target->position[0] - object->position[0],
+                                             target->position[1] - object->position[1]));
         }
         switch (object->seq) {
         case 10:

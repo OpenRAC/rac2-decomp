@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 
 
@@ -15,6 +16,6 @@ void gfx_init_effect_draw_state(void)
     g_sky_heights_active = (int)g_sky_heights_source;
     gfx_update_all_view_transforms();
     gfx_link_packet_chain();
-    VU1_addGSregister(0x47, 0x5360B);
-    VU1_addGSregister(0x4E, 0x01000000 | (g_vram_zbuffer_address >> 13));
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
+    VU1_addGSregister(GS_REG_ZBUF, GS_ZBUF_24(g_vram_zbuffer_address));
 }

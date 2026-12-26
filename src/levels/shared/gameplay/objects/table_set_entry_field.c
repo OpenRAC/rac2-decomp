@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "pvars/collectable_pickup.h"
 #include "pvars/taxi.h"
 #include "structs/moby.h"
@@ -7,6 +8,7 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/math.h"
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw5Vars {
@@ -32,15 +34,12 @@ extern u8 g_progress_flag __attribute__((sda));
 extern int g_game_l06_frame_counter __attribute__((sda));
 extern void hud_show_pickup_notice(void);
 
-typedef struct { float point[4][4]; u32 color[4]; float uv[8]; unsigned long tag[4]; } L06Quad;
-
 /* Looks up a table entry from an id and stores a value in it. */
 void table_set_entry_field(s32 id, s32 value) {
     s32 entryIndex = level_find_key_in_pair_table(id);
     if (entryIndex != -1)
         g_table_entries[entryIndex].fieldC = value;
 }
-
 
 /* Finds the point in a list whose distance from a given point is closest to a wanted distance. Returns its index. */
 s32 vec_find_point_nearest_wanted_distance(char *point, char *pointList, float wantedDistance) {
@@ -62,7 +61,7 @@ s32 vec_find_point_nearest_wanted_distance(char *point, char *pointList, float w
 extern void ref_L06_0039A2F0_00(void *, s32, s32);
 
 /* Looks for a matching record in a small list and updates it, or adds a new record at the end of the list. */
-void record_add_or_update_entry(s32 valueA, s32 valueB, Moby *owner, s32 mode, s32 *list)
+void save_moby_bytes(s32 valueA, s32 valueB, Moby *owner, s32 mode, s32 *list)
 {
     char *newEntry;
     s32 count;
@@ -198,34 +197,34 @@ void path_update_attached_point_table(Moby *moby)
 /* Draws a flat textured square twice, the second one slightly in front, as the look of the swaying effect moby. */
 void gfx_draw_double_layer_quad(Moby *moby)
 {
-    L06Quad q;
+    WorldQuad q;
     GfxDraw5Vars *vars = moby->pvars;
     if (((u8 *)vars)[0x4D]) {
-        q.uv[0] = 0; q.uv[1] = 0; q.uv[2] = 0; q.uv[3] = 1;
-        q.uv[4] = 1; q.uv[5] = 0; q.uv[6] = 1; q.uv[7] = 1;
+        q.uv[0][0] = 0; q.uv[0][1] = 0; q.uv[1][0] = 0; q.uv[1][1] = 1;
+        q.uv[2][0] = 1; q.uv[2][1] = 0; q.uv[3][0] = 1; q.uv[3][1] = 1;
     } else {
-        q.uv[0] = 0; q.uv[1] = 0; q.uv[2] = 1; q.uv[3] = 0;
-        q.uv[4] = 0; q.uv[5] = 1; q.uv[6] = 1; q.uv[7] = 1;
+        q.uv[0][0] = 0; q.uv[0][1] = 0; q.uv[1][0] = 1; q.uv[1][1] = 0;
+        q.uv[2][0] = 0; q.uv[2][1] = 1; q.uv[3][0] = 1; q.uv[3][1] = 1;
     }
     vars->unk_58 &= 0xFFFFFF;
     vars->unk_58 += (u8)(s8)moby->alpha << 24;
-    q.color[0] = q.color[1] = q.color[2] = q.color[3] = vars->unk_58;
-    q.tag[0] = 0;
-    VU1_addGSregister(0x42, 0x8000000048UL);
-    VU1_addGSregister(0x14, 0xFF9000000260UL);
-    VU1_addGSregister(0x47, 0x50000);
+    q.colors[0] = q.colors[1] = q.colors[2] = q.colors[3] = vars->unk_58;
+    q.clamp = GS_CLAMP_REPEAT;
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
+    VU1_addGSregister(GS_REG_TEST, GS_DEPTH_CLOSER);
     gfx_init_quad_packet_state(&q, ((u8 *)vars)[0x4E], 0, 0x80);
-    moby_compute_local_point(moby, q.point[0], 0, vars->unk_50, -vars->unk_54);
-    moby_compute_local_point(moby, q.point[1], 0, vars->unk_50, vars->unk_54);
-    moby_compute_local_point(moby, q.point[2], 0, -vars->unk_50, -vars->unk_54);
-    moby_compute_local_point(moby, q.point[3], 0, -vars->unk_50, vars->unk_54);
+    moby_compute_local_point(moby, q.corners[0], 0, vars->unk_50, -vars->unk_54);
+    moby_compute_local_point(moby, q.corners[1], 0, vars->unk_50, vars->unk_54);
+    moby_compute_local_point(moby, q.corners[2], 0, -vars->unk_50, -vars->unk_54);
+    moby_compute_local_point(moby, q.corners[3], 0, -vars->unk_50, vars->unk_54);
     draw_world_quad(&q, 0, 0);
     gfx_init_quad_packet_state(&q, ((u8 *)vars)[0x4F], 0, 0x80);
-    VU1_addGSregister(0x47, 0x50000);
-    moby_compute_local_point(moby, q.point[0], -0.001f, vars->unk_50, -vars->unk_54);
-    moby_compute_local_point(moby, q.point[1], -0.001f, vars->unk_50, vars->unk_54);
-    moby_compute_local_point(moby, q.point[2], -0.001f, -vars->unk_50, -vars->unk_54);
-    moby_compute_local_point(moby, q.point[3], -0.001f, -vars->unk_50, vars->unk_54);
+    VU1_addGSregister(GS_REG_TEST, GS_DEPTH_CLOSER);
+    moby_compute_local_point(moby, q.corners[0], -0.001f, vars->unk_50, -vars->unk_54);
+    moby_compute_local_point(moby, q.corners[1], -0.001f, vars->unk_50, vars->unk_54);
+    moby_compute_local_point(moby, q.corners[2], -0.001f, -vars->unk_50, -vars->unk_54);
+    moby_compute_local_point(moby, q.corners[3], -0.001f, -vars->unk_50, vars->unk_54);
     draw_world_quad(&q, 0, 0);
 }
 

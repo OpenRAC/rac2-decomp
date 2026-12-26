@@ -8,6 +8,7 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct VaporizerBolt2Vars {
@@ -16,7 +17,6 @@ typedef struct VaporizerBolt2Vars {
 } VaporizerBolt2Vars;
 
 typedef union { VecQuad q; struct { float x, y, z, w; } f; } Vector;
-typedef struct { Vector vertices[4]; unsigned int colors[4]; float uv[8]; long zero, texture, state, flags; } Packet;
 extern int g_vaporizer_spark_alpha __attribute__((sda));
 extern float g_vaporizer_spark_blend_scale __attribute__((sda));
 extern int g_vaporizer_spark_color_end __attribute__((sda));
@@ -29,7 +29,7 @@ extern Vector g_billboard_corner_table[4];
    turned to face the camera. */
 void vaporizer_bolt_draw_sparks(Moby *object)
 {
-    Packet packet;
+    WorldQuad packet;
     Vector up, matrix[4], point, rotated;
     VaporizerBolt2Vars *context = object->pvars;
     char *base, *table;
@@ -48,15 +48,15 @@ void vaporizer_bolt_draw_sparks(Moby *object)
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
         alpha *= 0.5f;
     gfx_init_quad_packet_state(&packet, 0x36, 0, 0x80);
-    packet.uv[0] = 0.0f;
-    packet.uv[1] = 0.0f;
-    packet.uv[2] = 0.0f;
-    packet.uv[3] = 1.0f;
-    packet.uv[4] = 1.0f;
-    packet.uv[5] = 0.0f;
-    packet.uv[6] = 1.0f;
-    packet.uv[7] = 1.0f;
-    zero = packet.uv[0];
+    packet.uv[0][0] = 0.0f;
+    packet.uv[0][1] = 0.0f;
+    packet.uv[1][0] = 0.0f;
+    packet.uv[1][1] = 1.0f;
+    packet.uv[2][0] = 1.0f;
+    packet.uv[2][1] = 0.0f;
+    packet.uv[3][0] = 1.0f;
+    packet.uv[3][1] = 1.0f;
+    zero = packet.uv[0][0];
     for (i = 0; i < 120; i++) {
         particle = (Particle *)(i * 0x40 + (int)base);
         if ((*(short *)((char *)particle + 0x12)) != 0) {
@@ -100,7 +100,7 @@ void vaporizer_bolt_draw_sparks(Moby *object)
                 rotated.f.z = point.f.y * rotationSin + point.f.z * rotationCos;
                 rotated.f.x = point.f.x;
                 rotated.f.w = 1.0f;
-                transform_vector(&packet.vertices[j], &rotated, matrix);
+                transform_vector(packet.corners[j], &rotated, matrix);
             }
             draw_world_quad(&packet, 0, 0);
         }

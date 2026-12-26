@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RacerDraw2Vars {
@@ -16,7 +17,6 @@ typedef struct RacerDraw2Vars {
     /* 0x3C */ f32 unk_3C;
 } RacerDraw2Vars;
 
-typedef struct { Vec4 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } Packet73E8;
 extern char g_default_quad[] __attribute__((sda));
 extern char g_camera_l04_position[];
 extern void part_compute_ribbon_point_offset(void *, void *, void *);
@@ -30,7 +30,7 @@ extern void part_compute_ribbon_point_offset(void *, void *, void *);
    edge) shares its base, so the right-edge store joins the points' induction variable. */
 void racer_draw_trail_pal(Moby *obj)
 {
-    Packet73E8 pkt;
+    WorldQuad pkt;
     float cam[12];
     Vec4 head;
     Vec4 pts[30];
@@ -81,33 +81,33 @@ void racer_draw_trail_pal(Moby *obj)
         side[i + 30].q = (VecQuad)d.q;
         add_vectors(&d, l, &pts[i]);
     }
-    pkt.texture = GetEffectTextureDescriptor(0x16);
-    pkt.mode = 0xFF9000000260ULL;
-    pkt.flags = 0x8000000048ULL;
-    pkt.primitive = 0;
-    pkt.uv[0] = 0.5f;
-    pkt.uv[2] = 0.7f;
-    pkt.uv[4] = 0.5f;
-    pkt.uv[6] = 0.7f;
+    pkt.tex0 = GetEffectTextureDescriptor(0x16);
+    pkt.tex1 = 0xFF9000000260ULL;
+    pkt.alpha = 0x8000000048ULL;
+    pkt.clamp = GS_CLAMP_REPEAT;
+    pkt.uv[0][0] = 0.5f;
+    pkt.uv[1][0] = 0.7f;
+    pkt.uv[2][0] = 0.5f;
+    pkt.uv[3][0] = 0.7f;
     for (k = 0; k < n - 2; k++) {
-        pkt.uv[1] = IntToFloat(k) / IntToFloat(n);
-        pkt.uv[3] = IntToFloat(k) / IntToFloat(n);
-        pkt.uv[5] = IntToFloat(k + 1) / IntToFloat(n);
-        pkt.uv[7] = IntToFloat(k + 1) / IntToFloat(n);
+        pkt.uv[0][1] = IntToFloat(k) / IntToFloat(n);
+        pkt.uv[1][1] = IntToFloat(k) / IntToFloat(n);
+        pkt.uv[2][1] = IntToFloat(k + 1) / IntToFloat(n);
+        pkt.uv[3][1] = IntToFloat(k + 1) / IntToFloat(n);
         c = ((n - k) * 0x60 / n) << 24 | 0x30FF;
-        pkt.color[3] = 0x8080;
-        pkt.color[1] = 0x8080;
-        pkt.color[2] = c;
-        pkt.color[0] = c;
-        pkt.vertex[0].q = (VecQuad)(pts + k)->q;
-        pkt.vertex[1].q = (VecQuad)(side + k)->q;
-        pkt.vertex[2].q = (VecQuad)(&pts[k + 1])->q;
-        pkt.vertex[3].q = (VecQuad)(&side[k + 1])->q;
+        pkt.colors[3] = 0x8080;
+        pkt.colors[1] = 0x8080;
+        pkt.colors[2] = c;
+        pkt.colors[0] = c;
+        *(VecQuad *)pkt.corners[0] = (VecQuad)(pts + k)->q;
+        *(VecQuad *)pkt.corners[1] = (VecQuad)(side + k)->q;
+        *(VecQuad *)pkt.corners[2] = (VecQuad)(&pts[k + 1])->q;
+        *(VecQuad *)pkt.corners[3] = (VecQuad)(&side[k + 1])->q;
         draw_world_quad(&pkt, cam, 0);
-        pkt.vertex[0].q = (VecQuad)(pts + k)->q;
-        pkt.vertex[1].q = (VecQuad)(side + k + 30)->q;
-        pkt.vertex[2].q = (VecQuad)(&pts[k + 1])->q;
-        pkt.vertex[3].q = (VecQuad)(&side[k + 31])->q;
+        *(VecQuad *)pkt.corners[0] = (VecQuad)(pts + k)->q;
+        *(VecQuad *)pkt.corners[1] = (VecQuad)(side + k + 30)->q;
+        *(VecQuad *)pkt.corners[2] = (VecQuad)(&pts[k + 1])->q;
+        *(VecQuad *)pkt.corners[3] = (VecQuad)(&side[k + 31])->q;
         draw_world_quad(&pkt, cam, 0);
     }
 }

@@ -16,34 +16,16 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
-
-
-typedef struct {
-    unsigned char pad0[0x10];
-    Vec4 pos;
-    unsigned char pad20[0x11];
-    unsigned char f31;
-} MobyView;
+#include "structs/world_quad.h"
 
 typedef struct {
-    MobyView *moby;
+    Moby *moby;
     unsigned char pad4[0x1C];
     Vec4 pos;
     Vec4 dir;
     float f40;
     float f44;
 } Ctl;
-
-typedef struct {
-    Vec4 m[4];
-    int col[4];
-    float uv[8];
-    long long q70;
-    long long q78;
-    long long q80;
-    long long q88;
-} Packet;
-
 
 extern int g_target_lock_disabled __attribute__((sda));
 extern float g_tether_beam_length __attribute__((sda));
@@ -84,9 +66,9 @@ extern int g_frame_l00_counter MACRO_ADDR;
 
 extern float math_complement_power(float, int);
 
-void target_tether_draw_beam_pal(MobyView *moby)
+void target_tether_draw_beam_pal(Moby *moby)
 {
-    Packet packet;
+    WorldQuad packet;
     Vec4 b;
     Vec4 a;
     Vec4 c;
@@ -118,7 +100,7 @@ void target_tether_draw_beam_pal(MobyView *moby)
     if (control == 0) {
         return;
     }
-    packet.q78 = GetEffectTextureDescriptor(g_tether_texture);
+    packet.tex0 = GetEffectTextureDescriptor(g_tether_texture);
     {
         /* Two ALPHA register values: alpha1 swaps the A and B fields of alpha0. The order of
            these steps, and building each value in a local of its own, decides sched1's order
@@ -139,29 +121,29 @@ void target_tether_draw_beam_pal(MobyView *moby)
         swappedFull |= (long long)g_tether_prim_field_e << 32;
         alpha1 = swappedFull;
     }
-    packet.col[3] = g_tether_vertex_color;
-    packet.col[2] = g_tether_vertex_color;
-    packet.col[1] = g_tether_vertex_color;
+    packet.colors[3] = g_tether_vertex_color;
+    packet.colors[2] = g_tether_vertex_color;
+    packet.colors[1] = g_tether_vertex_color;
     on = (g_pad_state.held & g_hero.items[0].button_mask) != 0;
-    packet.col[0] = g_tether_vertex_color;
-    packet.q88 = alpha0;
-    packet.uv[0] = g_tether_uv_offset;
-    packet.uv[4] = g_tether_uv_offset;
-    packet.q80 = 0xFF9000000260LL;
-    packet.uv[2] = inv;
-    packet.uv[6] = inv;
-    packet.uv[1] = g_tether_uv_offset;
-    packet.q70 = 4;
-    packet.uv[3] = g_tether_uv_offset;
-    packet.uv[5] = inv;
-    packet.uv[7] = inv;
+    packet.colors[0] = g_tether_vertex_color;
+    packet.alpha = alpha0;
+    packet.uv[0][0] = g_tether_uv_offset;
+    packet.uv[2][0] = g_tether_uv_offset;
+    packet.tex1 = 0xFF9000000260LL;
+    packet.uv[1][0] = inv;
+    packet.uv[3][0] = inv;
+    packet.uv[0][1] = g_tether_uv_offset;
+    packet.clamp = 4;
+    packet.uv[1][1] = g_tether_uv_offset;
+    packet.uv[2][1] = inv;
+    packet.uv[3][1] = inv;
 
     dist = g_tether_beam_length;
     if (g_hero.grounded_frames == 0 || g_hero.air_frames != 0 || g_target_lock_disabled != 0 || g_hero.move_lock_timer != 0) {
         on = 0;
     }
-    if (control->moby != 0 && control->moby->f31 != 0) {
-        dist = vec_distance_xy(&moby->pos, &control->moby->pos);
+    if (control->moby != 0 && control->moby->in_view != 0) {
+        dist = vec_distance_xy(moby->position, control->moby->position);
     }
     if (control->f44 < dist - g_tether_grow_speed * 0.020000001f && on != 0) {
         control->f44 = control->f44 + g_tether_grow_speed * 0.020000001f;
@@ -248,18 +230,18 @@ void target_tether_draw_beam_pal(MobyView *moby)
                 col = red | (green << 8);
                 col = col | (blue << 16);
                 col = col | (alpha << 24);
-                packet.col[3] = col;
-                packet.col[2] = col;
-                packet.col[1] = col;
-                packet.col[0] = col;
+                packet.colors[3] = col;
+                packet.colors[2] = col;
+                packet.colors[1] = col;
+                packet.colors[0] = col;
             } else {
                 col = red | (green << 8);
                 col = col | (blue << 16);
                 col = col | (alpha << 24);
-                packet.col[3] = col;
-                packet.col[2] = col;
-                packet.col[1] = col;
-                packet.col[0] = col;
+                packet.colors[3] = col;
+                packet.colors[2] = col;
+                packet.colors[1] = col;
+                packet.colors[0] = col;
             }
             flag ^= 1;
 
@@ -267,33 +249,33 @@ void target_tether_draw_beam_pal(MobyView *moby)
             vec_scale_to_length(&vy, &a, w);
             vec_scale_to_length(&vz, &c, w);
             FastVecSub(&p, &control->pos, &vx);
-            packet.m[3].q = (VecQuad)p.q;
-            FastVecAdd(&p, &packet.m[3], &vz);
-            packet.m[1].q = (VecQuad)p.q;
-            FastVecSub(&p, &packet.m[1], &vy);
-            packet.m[0].q = (VecQuad)p.q;
-            FastVecSub(&p, &packet.m[3], &vy);
-            packet.m[2].q = (VecQuad)p.q;
+            *(VecQuad *)packet.corners[3] = (VecQuad)p.q;
+            FastVecAdd(&p, packet.corners[3], &vz);
+            *(VecQuad *)packet.corners[1] = (VecQuad)p.q;
+            FastVecSub(&p, packet.corners[1], &vy);
+            *(VecQuad *)packet.corners[0] = (VecQuad)p.q;
+            FastVecSub(&p, packet.corners[3], &vy);
+            *(VecQuad *)packet.corners[2] = (VecQuad)p.q;
             draw_world_quad(&packet, 0, 1);
-            FastVecAdd(&p, &packet.m[1], &vy);
-            packet.m[0].q = (VecQuad)p.q;
-            FastVecAdd(&p, &packet.m[3], &vy);
-            packet.m[2].q = (VecQuad)p.q;
+            FastVecAdd(&p, packet.corners[1], &vy);
+            *(VecQuad *)packet.corners[0] = (VecQuad)p.q;
+            FastVecAdd(&p, packet.corners[3], &vy);
+            *(VecQuad *)packet.corners[2] = (VecQuad)p.q;
             draw_world_quad(&packet, 0, 1);
-            FastVecSub(&p, &packet.m[3], &vz);
-            packet.m[1].q = (VecQuad)p.q;
-            FastVecSub(&p, &packet.m[2], &vz);
-            packet.m[0].q = (VecQuad)p.q;
+            FastVecSub(&p, packet.corners[3], &vz);
+            *(VecQuad *)packet.corners[1] = (VecQuad)p.q;
+            FastVecSub(&p, packet.corners[2], &vz);
+            *(VecQuad *)packet.corners[0] = (VecQuad)p.q;
             draw_world_quad(&packet, 0, 1);
-            FastVecSub(&p, &packet.m[1], &vy);
-            packet.m[0].q = (VecQuad)p.q;
-            FastVecSub(&p, &packet.m[3], &vy);
-            packet.m[2].q = (VecQuad)p.q;
+            FastVecSub(&p, packet.corners[1], &vy);
+            *(VecQuad *)packet.corners[0] = (VecQuad)p.q;
+            FastVecSub(&p, packet.corners[3], &vy);
+            *(VecQuad *)packet.corners[2] = (VecQuad)p.q;
             draw_world_quad(&packet, 0, 1);
             if (flag) {
-                packet.q88 = alpha1;
+                packet.alpha = alpha1;
             } else {
-                packet.q88 = alpha0;
+                packet.alpha = alpha0;
             }
         }
     }

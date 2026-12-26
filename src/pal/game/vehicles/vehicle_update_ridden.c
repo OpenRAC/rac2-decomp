@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/move_query.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -117,7 +118,7 @@ void vehicle_update_ridden_pal(Moby *obj)
     case 1:
         hero = &g_hero;
         action = hero->state.current;
-        if (action == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == 2 || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
+        if (action == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             ref_L00_003FFBA0_00();
             STATE(((char *)obj)) = 7;
@@ -151,7 +152,7 @@ void vehicle_update_ridden_pal(Moby *obj)
     case 2:
         STATE(((char *)obj)) = 3;
         PlayMobySound(2, 0, obj);
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
             ref_L00_003FFBA0_00();
             STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
@@ -171,7 +172,7 @@ void vehicle_update_ridden_pal(Moby *obj)
             STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 8;
         }
-        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
+        if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
             ref_L00_003FFBA0_00();
             STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
@@ -223,7 +224,7 @@ void vehicle_update_ridden_pal(Moby *obj)
             part_spawn_blast_effect_moby_pal(obj, ((Moby *)obj)->position, &scratch.rotation, obj->position[2]);
             STATE(((char *)obj)) = 6;
             obj->flags |= 0x41;
-            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
+            if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == GAME_MODE_CUTSCENE) {
                 ref_L00_003FFBA0_00();
                 *(int *)((u8 *)vars + 0x60) = 0;
             } else

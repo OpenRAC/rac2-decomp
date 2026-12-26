@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/crawler.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -9,7 +10,9 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "game/animation.h"
-#include "globals/moby_spawn_state_flags_b.h"
+
+extern CheckpointState g_level_l08_state;
+extern CheckpointState g_level_l08_checkpoint;
 extern void crawler_update_hits_aim(void *), herd_animal_init(void *), crawler_choose_goal(void *), crawler_tick_timers(void *), crawler_spawn_spit_effect(void *);
 extern int rand(void);
 extern int moby_l08_is_linked_running(int),moby_l08_is_linked_gone_2(int),moby_l08_is_linked_gone(int),moby_l08_is_linked_running_or_gone(int);
@@ -23,7 +26,6 @@ extern CollisionHit g_collision_l08_result;
 extern u8 *g_path_list_table[];
 extern void part_spawn_sparks_around(void *),part_spawn_yellow_spark_burst(void *,void *);
 extern u8 g_str_effect_name[] MACRO_ADDR;
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a, g_moby_spawn_state_flags_b;
 extern u8 g_moby_state_flags[] MACRO_ADDR;
 extern u8 g_moby_group_flags[],g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
@@ -91,14 +93,14 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         }
         break;
     case 4: {
-        u8 *collisionMoby;
+        Moby *collisionMoby;
         Moby *ground=(Moby *)object;
         qcopy_nc(old,object->position);FastVecAdd(object->position,object->position,state->reaction.velocity);
         state->reaction.velocity[2]-=0.0027222223579883575f;object->position[2]+=1.5f;
         if(CollLine(old,object->position,0,object,0)) {
-            u8 *hitMoby=(u8 *)g_collision_l08_result.moby;
+            Moby *hitMoby=(u8 *)g_collision_l08_result.moby;
             if(hitMoby) {
-                if(*(s16 *)((u8 *)hitMoby + 0xAA)==0x945 /* moby class 2373 */ || *(s16 *)((u8 *)hitMoby + 0xAA)==MOBY_CLASS_SPITTING_DUNE_CRAWLER) goto no_ray_response;
+                if(hitMoby->oclass==0x945 /* moby class 2373 */ || hitMoby->oclass==MOBY_CLASS_SPITTING_DUNE_CRAWLER) goto no_ray_response;
             }
             FastVecSub(delta,old,g_collision_l08_result.point.f);
             vec_scale_to_length(delta,delta,1.5f);FastVecAdd(object->position,object->position,delta);
@@ -107,7 +109,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         if(coll_test_point(object->position,0,object,1.5f)) {
             collisionMoby=(u8 *)g_collision_l08_result.moby;
             if(collisionMoby) {
-                if(*(s16 *)((u8 *)collisionMoby + 0xAA)==0x945 /* moby class 2373 */ || *(s16 *)((u8 *)collisionMoby + 0xAA)==MOBY_CLASS_SPITTING_DUNE_CRAWLER) goto no_overlap_response;
+                if(collisionMoby->oclass==0x945 /* moby class 2373 */ || collisionMoby->oclass==MOBY_CLASS_SPITTING_DUNE_CRAWLER) goto no_overlap_response;
             } else {
                 if(object->position[2]<=state->ground_z+1.5f+0.1f && state->reaction.velocity[2]<0) {
                     ground->flags|=0x1000;
@@ -311,10 +313,10 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         part_spawn_sparks_around(object);part_spawn_yellow_spark_burst(object,g_str_effect_name);
         SpawnExplosionEffects(object,g_str_effect_name,0,0,0,4,0,0,2,1,9,1,-1,0,0,0,-1,1,0x810001);
         SetDeathBits(object,0,3);
-        g_moby_spawn_state_flags_a.flags[object->uid]=object->mission+2;
+        g_level_l08_state.mobys.gone[object->uid]=object->mission+2;
         index=object->mission;
         if(index==0xFF || (idx=index, !(g_moby_state_flags[idx]&0x80) && (g_moby_group_flags[idx+(g_current_map_index<<4)]&0x80)))
-            g_moby_spawn_state_flags_b.flags[object->uid]=object->mission+2;
+            g_level_l08_checkpoint.mobys.gone[object->uid]=object->mission+2;
         if((u16)object->uid&1) {
             u8 *flag=g_moby_nibble_table+((object->uid>>1)+(g_current_map_index<<10));
             if(((*flag>>4)&7)!=7)*flag+=0x10;

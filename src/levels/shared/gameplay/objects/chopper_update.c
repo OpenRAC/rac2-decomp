@@ -9,7 +9,6 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 typedef struct { int first,second,third; } AllocationOffsets;
-typedef struct { void *data; int first,second; float cooldown; int timer; void *target,*previous; short acquire,release; } WeaponContext;
 extern unsigned int g_pad_pressed_flags;
 extern unsigned char g_chopper_weapon_index;
 extern void weapon_update_target_lock(void *), weapon_release_shot_slots(void);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -57,7 +58,7 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
     break;
     case 2:
     g_cutscene_flags[1] = 1;
-    if (g_game_l04_mode == 2) {
+    if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
         moby->in_view = 0;
         moby->flags |= MOBY_HIDDEN;
     }
@@ -83,7 +84,7 @@ void UpdateBarlowConversationNpc_us2(Moby *moby) {
     break;
     case 4:
     g_cutscene_flags[1] = 1;
-    if (g_game_l04_mode == 2) {
+    if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
         moby->in_view = 0;
         moby->flags |= MOBY_HIDDEN;
     }

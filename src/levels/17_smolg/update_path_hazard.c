@@ -20,25 +20,6 @@ typedef struct {
     float end[4];               /* 0x20 */
 } HazardPath;
 
-/* The instance data of the path-linked hazard. */
-typedef struct {
-    int path;                   /* 0x00: index into the path table, or -1 */
-    int next;                   /* 0x04: uid-table index of the next link in the chain, or -1 */
-    float chainSpan;            /* 0x08 */
-    float chainTime;            /* 0x0C */
-    float x10;                  /* 0x10 */
-    int x14;                    /* 0x14 */
-    int x18;                    /* 0x18 */
-    Moby *parent;               /* 0x1C */
-    float x20;                  /* 0x20 */
-    float x24;                  /* 0x24 */
-    float x28;                  /* 0x28 */
-    int sound;                  /* 0x2C */
-    int timer;                  /* 0x30 */
-    int isLinked;               /* 0x34 */
-} HazardVars;
-
-
 extern HazardPath *g_path_l17_table[];
 extern Moby *g_moby_l17_pool;
 extern Moby *D_L17_001B2C1C_1[] __attribute__((sda));
@@ -109,7 +90,7 @@ void UpdatePathHazard(Moby *moby)
             } else {
                 int count = 0;
                 do {
-                    index = ((HazardVars *)g_moby_l17_pool[index].pvars)->next;
+                    index = ((PathHazardVars *)g_moby_l17_pool[index].pvars)->next;
                     count++;
                 } while (index != -1);
                 vars->chain_span = IntToFloat(count);
@@ -123,7 +104,7 @@ void UpdatePathHazard(Moby *moby)
         vars->pitch_velocity = 0;
         vars->yaw_velocity = 0;
         if (vars->next != -1) {
-            ((HazardVars *)D_L17_001B2C1C_1[0][vars->next].pvars)->parent = moby;
+            ((PathHazardVars *)D_L17_001B2C1C_1[0][vars->next].pvars)->link = moby;
             vars->is_linked = 1;
             moby_set_state(moby, 3, -1);
         } else {
@@ -175,7 +156,7 @@ void UpdatePathHazard(Moby *moby)
             b = math_random_float_range(20.0f, 30.0f);
             created = cam_moby_create(moby, 2, 0x8AD, 2, pos, rot, g_effect_color_params, 255, a, b);
             if (created)
-                ((HazardVars *)created->pvars)->sound = 0;
+                ((PathHazardVars *)created->pvars)->sound = 0;
             part_spawn_scaled_bolts(moby, 1, 0.0f);
             DeleteMoby(moby);
         } else {

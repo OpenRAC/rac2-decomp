@@ -46,7 +46,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
     char tmp[16];
     float vec[4];
     float mtx[16];
-    unsigned char *st = *(unsigned char **)(g_mothership_boss_moby + 0x68);
+    unsigned char *st = ((Moby *)g_mothership_boss_moby)->pvars;
     Impact *hit;
     float total;
     int i;
@@ -74,7 +74,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
                     for (i = 0; i < 4; i++) {
                         float angle;
                         float speed;
-                        char *child;
+                        Moby *child;
 
                         angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * 0.017453294f,
                                               g_camera_l23_state.rot[2]);
@@ -86,7 +86,7 @@ void UpdateShieldHitsAndStrength(Moby *moby) {
                         child = cam_moby_create(moby, 1, moby->oclass, i, moby->position,
                                               moby->rot, vec, 90.0f, 15.0f, 0xFF);
                         if (child != 0)
-                            *(void **)(child + 0x64) = (void *)moby_fade_out_update;
+                            child->update = (void *)moby_fade_out_update;
                     }
                     moby->parts_left = 0;
                 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -39,7 +40,7 @@ void gfx_update_sky_shell_heights(void) {
     axis.q = 0;
     axis.f[0] = 1.0f;
     g_sky_shell_heights = g_sky_shell_scaled_heights;
-    if (g_current_game_mode == 2) {
+    if (g_current_game_mode == GAME_MODE_CUTSCENE) {
         axis.f[0] = 0.0f;
         axis.f[1] = -1.0f;
     }

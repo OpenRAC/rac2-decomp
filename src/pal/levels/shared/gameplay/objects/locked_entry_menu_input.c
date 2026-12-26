@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/save.h"
 
@@ -10,8 +11,7 @@ extern int g_feltzin_needs_reset __attribute__((sda));
 extern int g_feltzin_selected_entry __attribute__((sda));
 extern int g_feltzin_challenge_data __attribute__((sda));
 extern int D_L05_001B1350_4[] MACRO_ADDR;
-typedef struct { char pad_000[0x1A0]; union { unsigned long long held; unsigned int word[2]; } pad; } PadView;
-#define PAD ((PadView *)g_pad_state)
+#define PAD ((PadState *)g_pad_state)
 extern void ref_L05_0041ED18_00(void);
 extern void level_store_value_pair_pal(int, void *);
 
@@ -39,7 +39,7 @@ int LockedEntryMenuInput_pal(void)
             g_feltzin_selected_entry = 0;
     }
     if (g_pad_state.pressed & PAD_TRIANGLE)
-        request_begin_slot(3, 1, 4, 0, 0);
+        game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 4, 0, 0);
     if (g_pad_state.pressed & PAD_CROSS) {
         switch (g_feltzin_selected_entry) {
         case 1:

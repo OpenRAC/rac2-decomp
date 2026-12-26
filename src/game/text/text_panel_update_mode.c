@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/text.h"
@@ -56,16 +57,14 @@ void *mission_screen_construct(UiMissionScreen *screen)
     return screen;
 }
 
-typedef struct { float x, y; } Float2;
-
 /* The retail callee hands a value back in v0; the declaration says so because v0
    then stays the call's return register and is not handed to the tail's reloads. */
 
 /* The three position pairs live in the program's own data, so they have no address
    of their own: each program reads them from its own bytes. */
-extern Float2 g_mission_screen_first_text_offset;
-extern Float2 g_mission_screen_second_text_offset;
-extern Float2 g_mission_screen_third_text_offset;
+extern Vec2f g_mission_screen_first_text_offset;
+extern Vec2f g_mission_screen_second_text_offset;
+extern Vec2f g_mission_screen_third_text_offset;
 
 extern int g_game_time __attribute__((sda));
 extern int g_selected_map_index;
@@ -79,13 +78,13 @@ extern UsageStat g_progress_statistics[];
    bit of the level that was reached. */
 int mission_screen_place_parts(UiMissionScreen *screen)
 {
-    Float2 picture0_offset = {0.0f, 0.0f};
-    Float2 picture2_offset = {0.0f, 0.0f};
-    Float2 picture3_offset = {0.0f, 0.0f};
-    Float2 picture1_offset = {0.0f, 0.0f};
-    Float2 text0_offset = g_mission_screen_first_text_offset;
-    Float2 text1_offset = g_mission_screen_second_text_offset;
-    Float2 text2_offset = g_mission_screen_third_text_offset;
+    Vec2f picture0_offset = {0.0f, 0.0f};
+    Vec2f picture2_offset = {0.0f, 0.0f};
+    Vec2f picture3_offset = {0.0f, 0.0f};
+    Vec2f picture1_offset = {0.0f, 0.0f};
+    Vec2f text0_offset = g_mission_screen_first_text_offset;
+    Vec2f text1_offset = g_mission_screen_second_text_offset;
+    Vec2f text2_offset = g_mission_screen_third_text_offset;
 
     widget_set_position(screen->sprites, picture0_offset.x + (screen->position)[0], picture0_offset.y + (screen->position)[1], 0.0f, 0.0f);
     widget_set_position(&screen->sprites[1], picture1_offset.x + (screen->position)[0], picture1_offset.y + (screen->position)[1], 0.0f, 0.0f);

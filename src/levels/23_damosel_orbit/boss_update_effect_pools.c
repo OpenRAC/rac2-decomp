@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -28,7 +29,7 @@ extern void part_spawn_random_row_effect(void *, int);
 void boss_update_effect_pools(char *object) {
     VecQuad loc[2];
     VecQuad *offset;
-    char *state = *(char **)(g_mothership_boss_moby + 0x68);
+    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
     int group = 0;
     int remaining;
     int next;

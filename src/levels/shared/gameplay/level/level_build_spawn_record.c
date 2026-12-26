@@ -4,20 +4,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-
-
-/* the object the level's spawner allocates: a sixteen-byte block, a flag byte,
-   a pointer to the second object and the caller's own pointer */
-typedef struct {
-    u8  pad00[0x10];
-    VecQuad field10;
-    u8  pad20[0x10];
-    u8  field30;
-    u8  pad31[0x68 - 0x31];
-    u32 field68;
-    u8  pad6C[0xB8 - 0x6C];
-    u32 fieldB8;
-} L04Object;
+#include "structs/moby.h"
 
 /* the second object: four sixteen-byte blocks and the words that follow them */
 typedef struct {
@@ -50,13 +37,12 @@ typedef struct {
     VecQuad fieldF0;
 } L04Level;
 
-
 /* Builds the level's spawn record: the caller's blocks are copied into the
    level's object and into the one the spawner allocated, and the colour and
    the scale are computed from what the engine's helpers return. */
 void *level_build_spawn_record(void *levelObj, void *block0, void *block1, void *block2, void *block3, void *block5,
                        s32 divisor, void *userPtr, u32 userValue) {
-    L04Object *newObject = (L04Object *)(u32)CreateMoby(0xE44);
+    Moby *newObject = (Moby *)(u32)CreateMoby(0xE44);
     L04Level *lv = (L04Level *)levelObj;
     L04Target *targetBlock;
     u32 red, green, blue;
@@ -66,10 +52,10 @@ void *level_build_spawn_record(void *levelObj, void *block0, void *block1, void 
         lv->field10 = *(VecQuad *)block2;
         lv->fieldF0 = *(VecQuad *)block5;
         euler_rotation_basis((f32 *)((u8 *)lv + 0xC0), (f32 *)((u8 *)lv + 0xF0));
-        newObject->fieldB8 = (u32)levelObj;
-        newObject->field30 = 0xFF;
-        newObject->field10 = lv->field10;
-        targetBlock = (L04Target *)(u32)newObject->field68;
+        newObject->parent = (u32)levelObj;
+        newObject->update_dist = 0xFF;
+        *(VecQuad *)newObject->position = lv->field10;
+        targetBlock = (L04Target *)(u32)newObject->pvars;
         targetBlock->field48 = (u32)levelObj;
         targetBlock->field50 = lv->field34;
         targetBlock->field00 = *(VecQuad *)block0;

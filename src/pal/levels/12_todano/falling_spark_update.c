@@ -147,7 +147,6 @@ void falling_l12_spark_update_pal(Moby *moby) {
     }
 }
 
-
 extern unsigned char g_bouncing_weapon_index;
 extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
@@ -230,17 +229,11 @@ void thrown_l12_shard_update_pal(Moby *moby) {
     }
 }
 
-
 /* todano_crate_update_pal: per-frame update of a crate, after RAC1's crate_update
  * (OpenRAC/rac1-decomp, src/overlays/shared/morphoray_chicken_and_drones.c, GPL-3.0).
  * States: 0 initialize, 1 process hits, 2 class-change cooldown, 3 broken, 4 reactivation delay,
  * 5 detonation countdown, 6 wait to respawn. */
 typedef Moby CrateMoby;
-
-typedef struct {
-    char pad00[0x10];
-    int collision;              /* 0x10 */
-} CrateClass;
 
 /* The hit message moby_get_hit returns. */
 typedef struct {
@@ -280,7 +273,6 @@ typedef struct {
     int f100;                   /* 0x100 */
 } CrateVars;
 
-
 typedef struct {
     float position[4];          /* 0x00 */
     Moby *moby;            /* 0x10 */
@@ -293,7 +285,6 @@ typedef struct {
 
 extern int g_game_time MACRO_ADDR;   /* the frame counter */
 extern char g_nearby_mobys[];
-
 
 extern void UpdateCrateStackMotion_pal(Moby *);
 extern void GroundAttachedUpdate(Moby *);
@@ -451,7 +442,7 @@ void todano_crate_update_pal(Moby *moby)
         if (moby->group == 255) {
             moby_set_state(moby, 1, -1);
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-            moby->collision = ((CrateClass *)moby->pclass)->collision;
+            moby->collision = ((MobyClass *)moby->pclass)->collision;
             break;
         }
         GetFirstMobyInGroup(&found, moby->group, 0, 0);
@@ -468,7 +459,7 @@ void todano_crate_update_pal(Moby *moby)
                     moby->state = 1;
                     moby->in_view = 1;
                     moby->flags &= 0xFFFE;
-                    moby->collision = ((CrateClass *)moby->pclass)->collision;
+                    moby->collision = ((MobyClass *)moby->pclass)->collision;
                     moby->flags |= 0x1000;
                     break;
                 }
@@ -482,7 +473,7 @@ void todano_crate_update_pal(Moby *moby)
             vars->below = 0;
             moby->in_view = 1;
             moby->flags &= 0xFFFE;
-            moby->collision = ((CrateClass *)moby->pclass)->collision;
+            moby->collision = ((MobyClass *)moby->pclass)->collision;
         }
         goto done;
     case 5:

@@ -58,7 +58,7 @@ int enemy_update_common_pal(Moby *moby)
         ((ClimbingEnemyVars *)vars)->move.weave_max_frames = ((s32)(g_enemy_u16_params[0]) * 5 + 2) / 6;
         ((ClimbingEnemyVars *)vars)->info.morph = 1;
         qcopy(((ClimbingEnemyVars *)vars)->goal, moby->position);
-        ((ClimbingEnemyVars *)vars)->hero_is_above = 1;
+        ((ClimbingEnemyVars *)vars)->is_at_top = 1;
         ((ClimbingEnemyVars *)vars)->range = 4.0f;
         enemy_spawn_child_parts(moby, &((ClimbingEnemyVars *)vars)->body_parts, 0, 2);
         ((ClimbingEnemyVars *)vars)->info.health = 3.0f;

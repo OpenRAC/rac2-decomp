@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -34,7 +36,7 @@ void shop_reset_menu_camera(void)
     g_vendor_menu_state.bolts_hud = -1;
     g_vendor_menu_state.ammo_hud = -1;
     hud_tick_countdown();
-    g_current_game_mode = 0;
+    g_current_game_mode = GAME_MODE_PLAY;
     stub_empty_8(0, 1);
     g_hero.hide_hero = 0;
     stub_empty_4();
@@ -44,7 +46,7 @@ void shop_reset_menu_camera(void)
         FastVecAdd(&world_position, &world_position, g_vendor_menu_state.moby + 0x10);
         angles[0] = 0;
         angles[1] = 0;
-        angles[2] = FastAddRotations(*(float *)(g_vendor_menu_state.moby + 0xF8), 3.1415927f);
+        angles[2] = FastAddRotations(((Moby *)g_vendor_menu_state.moby)->rot[2], 3.1415927f);
         stub_empty_14((char *)&world_position, angles, 0, 0);
         cam_set_mode_state(2);
     }

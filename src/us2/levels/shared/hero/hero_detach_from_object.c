@@ -12,7 +12,7 @@ extern s32 hero_l18_set_move_state_us2(s32, s32);
 extern u8 g_hero[];
 extern u8 g_hero[];
 extern u8 g_anim_entry_table_a[], g_anim_entry_table_b[];
-extern s32 g_game_l18_mode_state[] __attribute__((sda));
+extern s32 g_game_l18_mode[] __attribute__((sda));
 extern void level_store_value_pair_us2(s32, s32);
 
 /* Gives control back to the hero and restores the saved position and camera state (USA v2.00 copy). */
@@ -64,7 +64,7 @@ void hero_detach_from_object_us2(s32 keep)
     value = anim_copy_entry_data((char *)current, (current->next_seq), (current->next_frame), (s32)g_anim_entry_table_b);
     *(s32 *)(*(u8 **)(g_hero + 0x2290) + 0x5C) = value;
     if (*(s32 *)(g_hero + 0x2294) == 0x61) {
-        switch (g_game_l18_mode_state[0]) {
+        switch (g_game_l18_mode[0]) {
         case 2:
         case 6:
             goto done;

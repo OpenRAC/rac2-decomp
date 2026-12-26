@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -21,12 +22,6 @@
 
 #define scene (&g_scene_playback_state)
 #define state (&g_hero_moby_default)
-typedef struct {
-    char pad00[0xC];
-    unsigned char count;
-    char pad0D[0x3B];
-    int slots[1];
-} PlaybackClass;
 typedef struct {
     Moby *object;
     char pad04[4];
@@ -168,8 +163,8 @@ int UpdatePlaybackScene(void)
                 for (cleanupIndex=0;cleanupIndex<scene->count;cleanupIndex++) {
                     Moby *object=scene->objects[cleanupIndex];
                     if (object) {
-                        ((PlaybackClass *)object->pclass)->count--;
-                        ((PlaybackClass *)object->pclass)->slots[((PlaybackClass *)object->pclass)->count]=0;
+                        ((MobyClass *)object->pclass)->seq_count--;
+                        ((MobyClass *)object->pclass)->seqs[((MobyClass *)object->pclass)->seq_count]=0;
                         DeleteMoby(object);
                     }
                     if (state->extra) DeleteMoby(state->extra);
@@ -183,12 +178,12 @@ int UpdatePlaybackScene(void)
             {
                 char *scan_moby;
                 for (scan_moby=g_moby_pool_end[0];*(unsigned char *)((u8 *)scan_moby + 0x20)!=255;scan_moby+=0x100) {
-                    if (!(*(unsigned char *)((u8 *)scan_moby + 0x20)&0x80) && (*(short *)((u8 *)scan_moby + 0xAA)==0x4A /* moby class 74 */ || *(short *)((u8 *)scan_moby + 0xAA)==MOBY_CLASS_DECOY)) *(unsigned short *)((u8 *)scan_moby + 0x34)&=0xFF7F;
+                    if (!(*(unsigned char *)((u8 *)scan_moby + 0x20)&0x80) && (((Moby *)scan_moby)->oclass==0x4A /* moby class 74 */ || ((Moby *)scan_moby)->oclass==MOBY_CLASS_DECOY)) ((Moby *)scan_moby)->flags&=0xFF7F;
                 }
             }
             if (state->mode==0) {
-                if (!request_begin_slot(3,1,4,0,0)) g_mode_change_flag=1;
-            } else request_end_slot(0,0);
+                if (!game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK,4,0,0)) g_mode_change_flag=1;
+            } else game_mode_end(0,0);
         } else {
             {
                 int chunkLength=g_is_pal_video ? 80 : 96;
@@ -503,7 +498,7 @@ int UpdatePlaybackScene(void)
         game_update_idle_frame_counters();
         break;
     case 2:
-        g_current_game_mode=6;
+        g_current_game_mode=GAME_MODE_SPACE;
         result=transition_update_scene();
         break;
     }

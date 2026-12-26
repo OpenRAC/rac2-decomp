@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
@@ -108,7 +109,7 @@ extern void part_spawn_scatter_pal(s32, s32, s32, f32);
 extern s32 g_pad_held_flags __attribute__((nosda));
 extern s8 g_space_ship_flag __attribute__((nosda));
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
-extern s32 g_hero_l22_mode_state MACRO_ADDR;
+extern s32 g_game_l22_mode MACRO_ADDR;
 extern s32 g_trigger_event_flag MACRO_ADDR;
 extern void * g_space_ship_target_moby __attribute__((sda));
 extern s32 g_space_ship_init_flag __attribute__((sda));
@@ -305,7 +306,7 @@ void space_ship_update_pal(Moby *moby) {
 
     if (g_space_ship_init_flag == 0) {
         g_pad_held_flags = 0;
-        if ((g_space_ship_target_moby == NULL) && (g_hero_l22_mode_state != 2) && ((moby->state) == 0)) {
+        if ((g_space_ship_target_moby == NULL) && (g_game_l22_mode != GAME_MODE_CUTSCENE) && ((moby->state) == 0)) {
             for (ptr26 = g_trigger_event_list_head; ptr26 != NULL; ptr26 = (*(void **)((s8 *)(ptr26) + 0x28))) {
                 if ((*(s16 *)((s8 *)(ptr26) + 0xAA)) == 0xF6E) {
                     g_space_ship_target_moby = ptr26;

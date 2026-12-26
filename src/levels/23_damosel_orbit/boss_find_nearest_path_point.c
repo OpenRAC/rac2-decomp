@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -15,7 +16,7 @@ extern int mothership_is_value_not_in_slots(int);
 
 /* copies the entry nearest to arg1 among the objects the measured slots name into arg0 */
 void boss_find_nearest_path_point(char *outPoint, char *nearPos, int onlyAllowed) {
-    char *state = *(char **)(g_mothership_boss_moby + 0x68);
+    char *state = ((Moby *)g_mothership_boss_moby)->pvars;
     char *slots = state + 0x230;
     float best = 30000.0f;
     int i;

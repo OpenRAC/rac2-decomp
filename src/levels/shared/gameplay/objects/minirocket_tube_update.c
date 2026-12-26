@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
@@ -153,7 +154,7 @@ void minirocket_tube_update(Moby *moby)
     else
         g_hero.weapon_cooldown = 0x28;
 
-    if (g_game_l00_mode != 2 && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 && moby->seq < 2 &&
+    if (g_game_l00_mode != GAME_MODE_CUTSCENE && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 && moby->seq < 2 &&
         (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23 && ready) {
         if (moby->next_seq == 0)
             anim_start_blended(moby, 1, 0, 4);

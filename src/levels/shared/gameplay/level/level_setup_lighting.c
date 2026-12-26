@@ -1,7 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
-#include "globals/menu_source_entry_data.h"
-#include "globals/menu_entry_entry_data.h"
+#include "structs/menu_item.h"
 
 /* the level's table of two floats */
 typedef struct {
@@ -74,9 +73,9 @@ void level_setup_lighting(void *first, void *second, void *third) {
 }
 
 extern int g_menu_entry_ids[];
-extern MenuSourceEntryData g_menu_l04_source_entries[];
+extern LevelMenuText g_menu_l04_source_entries[];
 extern char g_menu_l04_entry_callback[];
-extern MenuEntryEntryData g_menu_l04_entry_list[];
+extern MenuPageItem g_menu_l04_entry_list[];
 /* Reloaded at each search step in retail. */
 extern int * volatile g_menu_volatile_ptr __attribute__((sda));
 extern struct { char pad[0x230]; int selected; } g_menu_l04_state;

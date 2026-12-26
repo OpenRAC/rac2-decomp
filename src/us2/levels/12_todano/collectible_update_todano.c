@@ -1,7 +1,10 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/ui.h"
+
+extern CheckpointState g_level_l12_checkpoint;
 
 #include "pvars/collectible_todano.h"
 #include "structs/moby.h"
@@ -18,11 +21,7 @@ extern u8 g_collectible_angle_state_a[] MACRO_ADDR;
 extern u8 g_collectible_angle_state_b[] MACRO_ADDR;
 extern u8 g_moby_nibble_table[];
 extern u8 *g_moby_list_start MACRO_ADDR;
-typedef struct {
-    u8 pad[0x464];
-    u8 flags[0];
-} TodanoObjectFlags;
-extern TodanoObjectFlags g_object_flags;
+
 #define OBJECT_COUNTERS(o) \
     ((u8 *)g_moby_nibble_table)[((s16)*(u16 *)((o) + 0xB2) >> 1) + (g_current_map_index << 10)]
 #define INCREMENT_OBJECT_COUNTER(o) { \
@@ -40,7 +39,7 @@ void collectible_update_todano_us2(Moby *object) {
     CollectibleTodanoVars *state = object->pvars;
     u16 index;
     s32 bits;
-    TodanoObjectFlags *record;
+    CheckpointState *record;
 
     if (object->state) return;
     object->rot[0] = g_collectible_tilt_x * 0.0174532942f;
@@ -48,8 +47,8 @@ void collectible_update_todano_us2(Moby *object) {
     object->rot[2] = g_todano_spin_degrees * 0.0174532942f;
     moby_bob(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * 0.00029088825f, 0.0f);
     index = (u16)object->uid;
-    record = &g_object_flags;
-    if (record->flags[(s16)index]) goto kill;
+    record = &g_level_l12_checkpoint;
+    if (record->mobys.gone[(s16)index]) goto kill;
     bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];
     if (index & 1) {
         if ((bits >> 4) & 7) goto kill;

@@ -366,7 +366,7 @@ void part_spawn_joint_trails(u8 *moby, f32 *origin, f32 size_arg) {
     f32 velocity[4] __attribute__((aligned(16)));
     f32 size = size_arg;
 
-    if (g_space_ship_owner_moby[0] != 0 && *(f32 *)(*(u8 **)(g_space_ship_owner_moby[0] + 0x68) + 0x20) <= 0.0f) {
+    if (g_space_ship_owner_moby[0] != 0 && *(f32 *)(((Moby *)g_space_ship_owner_moby[0])->pvars + 0x20) <= 0.0f) {
         return;
     }
     moby_transform_joint_to_world(moby, 2, joint_pos);

@@ -6,11 +6,10 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 
-typedef struct { float u, v; } UV;
 typedef struct {
     VecQuad pos[4];
     int color[4];
-    UV uv[4];
+    TexCoord uv[4];
     u64 tag;
     u64 tex;
     u64 regs;

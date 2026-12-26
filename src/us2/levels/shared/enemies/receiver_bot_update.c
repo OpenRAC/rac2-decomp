@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -9,6 +10,9 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/hero.h"
+
+extern CheckpointState g_level_l18_state;
+extern CheckpointState g_level_l18_checkpoint;
 
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -39,8 +43,6 @@ extern s32 g_door_trigger_flags[] __attribute__((sda));
 extern u8 g_map_flags_table[] MACRO_ADDR;
 extern s32 g_moby_l18_table MACRO_ADDR;
 extern QuadBlock g_camera_l18_position[];
-extern u8 g_trigger_flag_tables[][0x464];
-extern u8 g_trigger_l18_flags[][0x464];
 extern u8 g_receiver_flag_buffer[];
 extern s32 subtitle_request_voice_line_us2(s32, s32);
 extern void level_store_value_pair_us2(s32, void *);
@@ -411,9 +413,9 @@ void receiver_bot_update_us2(Moby *moby) {
             if ((*q & 7) != 7)
                 *q += 1;
         }
-        g_trigger_flag_tables[1][((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
+        g_level_l18_state.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
         if (((View *)moby)->b[0xB0] == 0xFF || (!(g_map_flags_table[((View *)moby)->b[0xB0]] & 0x80) && (g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80)))
-            g_trigger_l18_flags[1][((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
+            g_level_l18_checkpoint.mobys.gone[((View *)moby)->h[0xB2 / 2]] = ((View *)moby)->b[0xB0] + 2;
         c = v->spawn_kind;
         if (c != 0 && c != 0xFE
             && (((View *)moby)->b[0xB0] == 0xFF || !(g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80))) {

@@ -34,7 +34,7 @@
 #include "globals/region_group_entry.h"
 #include "globals/level_load_context.h"
 #include "globals/level_text_entry.h"
-#include "globals/controller_level_state.h"
+#include "structs/checkpoint.h"
 
 #define ALIGN64_00618(p) ((char *)(((int)(p) + 0x3F) & 0xFFFFFFC0u))
 #define SECTION_00618(off) (hdr + ((int *)hdr)[(off) / 4])
@@ -222,7 +222,7 @@ extern short g_moby_index_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_group_flags[];
 extern unsigned char g_moby_nibble_table[];
-extern ControllerLevelState g_controller_level_state;
+extern CheckpointState g_level_l00_checkpoint;
 extern unsigned char g_class_l00_flags_table[] MACRO_ADDR;
 extern int g_turn_state_table[];
 extern int g_moby_l00_group_count MACRO_ADDR;
@@ -253,7 +253,7 @@ extern char *g_level_blob_ptr MACRO_ADDR;
 extern void moby_clear_object_slots(void);
 extern void SetFrameTimingMode(int);
 extern void STUB_printf(const char *, ...);
-extern void shrub_process_render_data(void *);
+extern void LightShrubs(void *);
 extern void resolve_lookup_record(void *);
 extern void level_store_value_in_table_slot(void *, int);
 extern void counter_clear_group(void);
@@ -363,14 +363,14 @@ char *LoadLevelData(int reload)
         p += 0x20;
     }
     g_level_reloc_word = *(int *)p;
-    gfx_update_fog();
+    UpdateFog();
     g_light_far_param = 983040.0f;
     g_light_falloff_param = 500.0f;
     g_light_scale_second = 0x3C0;
     g_light_scale_first = 0x3C0;
     g_light_distance_param = 0x1F4000;
     SetBackgroundColor(g_hud_float_params.i23_c, g_hud_float_params.unk_240, g_hud_float_params.unk_244);
-    gfx_start_dma_channel0_and_wait(g_gfx_dma_chain_buffer);
+    VU0_loadMicroProgram(g_gfx_dma_chain_buffer);
     FastMemZero16(g_light_table, 0x100);
     FastMemZero16(g_effect_slot_records, 0x180);
     FastMemZero16(g_level_block_buffer, 0x400);
@@ -695,7 +695,7 @@ char *LoadLevelData(int reload)
         for (i = 0; i < g_shrub_count; i++)
             *q++ = i;
         *q = 0xFFFF;
-        shrub_process_render_data((void *)0x70000000);
+        LightShrubs((void *)0x70000000);
     }
     {
         int i;
@@ -888,7 +888,7 @@ char *LoadLevelData(int reload)
                 }
             }
             if (!skip && flags) {
-                if (g_controller_level_state.by_uid[uid]) {
+                if (g_level_l00_checkpoint.mobys.gone[uid]) {
                     skip = 1;
                 } else if (flags & 3) {
                     if (g_class_l00_flags_table[cls] & 0x80) {

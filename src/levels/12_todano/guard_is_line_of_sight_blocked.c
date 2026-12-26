@@ -40,7 +40,7 @@ s32 guard_is_line_of_sight_blocked(Moby *moby, s32 checkHitKind, s32 useAnchor, 
         probe[0] = *(VecQuad *)(g_hit_l12_result + 8);
         if (coll_test_point(probe, 1, moby, 0.5f) != 0) {
             Moby *h = *(Moby **)g_hit_l12_result;
-            if (h == 0 || h->pclass == 0 || *(s16 *)((char *)h->pclass + 0x46) != 5)
+            if (h == 0 || h->pclass == 0 || h->pclass->type != 5)
                 blocked = 1;
         }
     }

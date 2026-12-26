@@ -4,12 +4,7 @@
 #include "structs/pad.h"
 #include "game/hero.h"
 
-/* the hero and the pad words, through byte views */
-typedef union { u8 b[0x400]; } Pad;
-
-
 #define HERO(o, t) (*(t *)&hero->b[(o)])
-
 
 /* the ledge probe, a different routine in level 11 */
 extern s32 ref_L00_002ADD30_00(void *, void *, void *, void *, void *, void *, void *, s32, s32);

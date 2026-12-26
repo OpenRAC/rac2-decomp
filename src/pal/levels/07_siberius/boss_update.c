@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -18,7 +19,7 @@ extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern f32 g_boss_l07_turn_rate_2;
 extern s32 g_boss_active_flag;
 extern s32 g_boss_frame_offset;
-extern s32 g_game_l07_mode_state;
+extern s32 g_game_l07_mode;
 extern void UpdatePhasedDamageState_pal(u8 *);
 extern void boss_setup_screen_effect_pal(u8 *);
 extern void boss_start_move_tier(u8 *,s32,s32);
@@ -193,9 +194,9 @@ start_path:
         }
         break;
     case 14:
-        if (((moby->flags^1)&1) && g_game_l07_mode_state==2) boss_reset_with_children(moby);
+        if (((moby->flags^1)&1) && g_game_l07_mode==GAME_MODE_CUTSCENE) boss_reset_with_children(moby);
         coll_sweep_from_object(moby,g_shooter_mount_table[0][vars->mount_index].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
-        if (!game_is_either_mode_two() && g_game_l07_mode_state!=2 && g_game_l07_mode_state!=1 && g_hero.state.control_mode!=HERO_MODE_DYING) {
+        if (!game_is_either_mode_two() && g_game_l07_mode!=GAME_MODE_CUTSCENE && g_game_l07_mode!=GAME_MODE_MOVIE && g_hero.state.control_mode!=HERO_MODE_DYING) {
             moby_mark_flag_and_append_to_list(8);
             data_set_small_value_and_refresh(8,1);
         }

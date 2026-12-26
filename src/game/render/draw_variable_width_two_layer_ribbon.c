@@ -2,19 +2,11 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
-typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
 
 /* One GS quad: four corners, vertex colors, texture coordinates and the GIF registers. */
-typedef struct {
-    float vertices[4][4];
-    unsigned int colors[4];
-    float uv[4][2];
-    u64 registers[4];
-} __attribute__((aligned(16))) BeamQuad;
-
-
 extern void gfx_extrapolate_ribbon_point(Vec4f *, int);
 extern void gfx_init_small_quad_packet(char *);
 extern float g_camera_eye_state[4];
@@ -22,27 +14,27 @@ extern float g_camera_eye_state[4];
 /* Draw a two-layer (outer and textured inner) ribbon along sampled beam points. */
 void DrawVariableWidthTwoLayerRibbon(void *owner, unsigned int opacity, float points[][4], int count)
 {
-    BeamQuad outer, inner __attribute__((aligned(16)));
+    WorldQuad outer, inner __attribute__((aligned(16)));
     Vector frame[4];
-    BeamVector outerWidth, innerWidth;
+    Vec4 outerWidth, innerWidth;
     float *initial = points[1];
     int index;
     unsigned int innerColor = 0x80FF0000;
 
-    outer.registers[1] = GetEffectTextureDescriptor(43);
-    outer.registers[3] = ((u64)opacity << 32) | 0x68;
-    outer.registers[2] = 0xFF9000000260ULL;
-    outer.registers[0] = 0;
+    outer.tex0 = GetEffectTextureDescriptor(43);
+    outer.alpha = ((u64)opacity << 32) | 0x68;
+    outer.tex1 = 0xFF9000000260ULL;
+    outer.clamp = GS_CLAMP_REPEAT;
     outer.colors[1] = 0x7FAFAFAF;
     outer.colors[0] = 0x7FAFAFAF;
 
-    inner.registers[1] = GetEffectTextureDescriptor(43);
-    inner.registers[2] = 0xFF9000000260ULL;
-    inner.registers[0] = 0;
-    inner.registers[3] = ((u64)((int)opacity / 3) << 32) | 0x68;
+    inner.tex0 = GetEffectTextureDescriptor(43);
+    inner.tex1 = 0xFF9000000260ULL;
+    inner.clamp = GS_CLAMP_REPEAT;
+    inner.alpha = ((u64)((int)opacity / 3) << 32) | 0x68;
 
-    outerWidth.bits = 0;
-    innerWidth.bits = 0;
+    outerWidth.q = 0;
+    innerWidth.q = 0;
     inner.colors[1] = innerColor;
     inner.colors[0] = innerColor;
     outerWidth.f[3] = 1.0f;
@@ -80,22 +72,22 @@ void DrawVariableWidthTwoLayerRibbon(void *owner, unsigned int opacity, float po
     FastVecCross((char *)frame[1], (char *)frame[0], (char *)frame[2]);
     qcopy(frame[3], points[0]);
 
-    qcopy(outer.vertices[0], &outerWidth);
-    FastVecScale(outer.vertices[1], outer.vertices[0], -1.0f);
-    transform_vector(outer.vertices[0], outer.vertices[0], frame);
-    transform_vector(outer.vertices[1], outer.vertices[1], frame);
+    qcopy(outer.corners[0], &outerWidth);
+    FastVecScale(outer.corners[1], outer.corners[0], -1.0f);
+    transform_vector(outer.corners[0], outer.corners[0], frame);
+    transform_vector(outer.corners[1], outer.corners[1], frame);
 
-    qcopy(inner.vertices[0], &innerWidth);
-    FastVecScale(inner.vertices[1], inner.vertices[0], -1.0f);
-    transform_vector(inner.vertices[0], inner.vertices[0], frame);
-    transform_vector(inner.vertices[1], inner.vertices[1], frame);
+    qcopy(inner.corners[0], &innerWidth);
+    FastVecScale(inner.corners[1], inner.corners[0], -1.0f);
+    transform_vector(inner.corners[0], inner.corners[0], frame);
+    transform_vector(inner.corners[1], inner.corners[1], frame);
 
     for (index = 1; index < count - 1; index++) {
 
-        qcopy(outer.vertices[2], &outerWidth);
-        FastVecScale(outer.vertices[3], outer.vertices[2], -1.0f);
-        qcopy(inner.vertices[2], &innerWidth);
-        FastVecScale(inner.vertices[3], inner.vertices[2], -1.0f);
+        qcopy(outer.corners[2], &outerWidth);
+        FastVecScale(outer.corners[3], outer.corners[2], -1.0f);
+        qcopy(inner.corners[2], &innerWidth);
+        FastVecScale(inner.corners[3], inner.corners[2], -1.0f);
 
         FastVecSub(frame[0], points[index + 1], points[index]);
         vec_scale_to_length(frame[0], frame[0], 1.0f);
@@ -105,10 +97,10 @@ void DrawVariableWidthTwoLayerRibbon(void *owner, unsigned int opacity, float po
         FastVecCross((char *)frame[1], (char *)frame[0], (char *)frame[2]);
         qcopy(frame[3], points[index]);
 
-        transform_vector(outer.vertices[2], outer.vertices[2], frame);
-        transform_vector(outer.vertices[3], outer.vertices[3], frame);
-        transform_vector(inner.vertices[2], inner.vertices[2], frame);
-        transform_vector(inner.vertices[3], inner.vertices[3], frame);
+        transform_vector(outer.corners[2], outer.corners[2], frame);
+        transform_vector(outer.corners[3], outer.corners[3], frame);
+        transform_vector(inner.corners[2], inner.corners[2], frame);
+        transform_vector(inner.corners[3], inner.corners[3], frame);
 
         outer.colors[2] = outer.colors[3] = 0x7FAFAFAF;
         inner.colors[2] = inner.colors[3] = innerColor;
@@ -129,9 +121,9 @@ void DrawVariableWidthTwoLayerRibbon(void *owner, unsigned int opacity, float po
             inner.uv[3][0] = endU;
         }
 
-        qcopy(outer.vertices[0], outer.vertices[2]);
-        qcopy(outer.vertices[1], outer.vertices[3]);
-        qcopy(inner.vertices[0], inner.vertices[2]);
-        qcopy(inner.vertices[1], inner.vertices[3]);
+        qcopy(outer.corners[0], outer.corners[2]);
+        qcopy(outer.corners[1], outer.corners[3]);
+        qcopy(inner.corners[0], inner.corners[2]);
+        qcopy(inner.corners[1], inner.corners[3]);
     }
 }

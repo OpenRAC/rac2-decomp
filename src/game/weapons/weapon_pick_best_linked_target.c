@@ -9,7 +9,7 @@
  * Built with -G8 (the file name says so). g_weapon_target_candidates, g_weapon_target_records and g_game_time are plain externs
  * of at most 8 bytes: bare symbols for cc1 (`lui $r,%hi ; lw $r,%lo($r)` in ordinary flow), which
  * gas turns into one-instruction $gp accesses wherever the load sits in a branch delay slot, as
- * retail's do. See request_end_slot (request_end_slot.c).
+ * retail's do. See game_mode_end (game_mode_end.c).
  */
 typedef struct {
     char pad_00[0x0A];

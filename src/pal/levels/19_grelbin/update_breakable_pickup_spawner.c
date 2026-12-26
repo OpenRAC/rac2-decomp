@@ -1,11 +1,13 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/math.h"
-#include "globals/trigger_active_table.h"
+
+extern CheckpointState g_level_l19_checkpoint;
 /* UpdateBreakablePickupSpawner_pal, the PAL copy of UpdateBreakablePickupSpawner: the same C, where EmitGrelbinGlowSprites
    becomes EmitGrelbinGlowSprites_pal; moby_update_aim_target_strength becomes moby_update_aim_target_strength_pal; gfx_start_color_fade becomes
    gfx_start_color_fade_pal; gfx_update_color_fade becomes gfx_update_color_fade_pal; 1.0f / 6.0f becomes 0.20000002f;
@@ -14,7 +16,6 @@
 #include "pvars/homing_collectible.h"
 #include "structs/moby.h"
 extern unsigned char g_moby_nibble_table[];
-extern TriggerActiveTable g_trigger_active_table;
 extern int g_current_map_index SDATA(D_001A79F0);
 extern int g_moby_default_word __attribute__((sda));
 extern char g_hit_matrix_buf[];
@@ -35,7 +36,7 @@ void UpdateBreakablePickupSpawner_pal(Moby *moby)
  if (moby->mission!=255) {
   unsigned short id=(unsigned short)moby->uid;
   int saved_count;
-  if (g_trigger_active_table.entries[(short)id] || (saved_count=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id&1) ? ((saved_count>>4)&7) : (saved_count&7))) {DeleteMoby(moby);return;}
+  if (g_level_l19_checkpoint.mobys.gone[(short)id] || (saved_count=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id&1) ? ((saved_count>>4)&7) : (saved_count&7))) {DeleteMoby(moby);return;}
  }
  if (!moby_is_in_selected_zone(moby->position)) return;
  vars=moby->pvars;

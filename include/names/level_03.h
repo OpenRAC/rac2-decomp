@@ -19,7 +19,7 @@
 #define g_hero_l03_animation_index_table    D_L03_001A7DE0
 #define g_hero_l03_state_data_table         D_L03_001A7E00
 #define g_hero_l03_decide_flag              D_L03_001A8A48
-#define g_hero_l03_mode                     D_L03_001A8F00
+#define g_game_l03_mode                     D_L03_001A8F00
 #define g_effect_descriptor_default         D_L03_001A8F20
 #define g_hit_spark_timer                   D_L03_001A8FB0
 #define g_hero_allowed_mode                 D_L03_001A8FB4
@@ -454,7 +454,7 @@
 #define g_collision_hit_height              D_L03_001BFDE8
 #define g_collision_direction               D_L03_001BFE00
 #define g_nearby_l03_moby_list              D_L03_001C3E40
-#define g_contact_l03_push_table            D_L03_001C4040
+#define g_impact_l03_queue                  D_L03_001C4040
 #define g_moby_frame_id_list                D_L03_001C63A8
 #define g_joint_world_matrices              D_L03_001C64A0
 #define g_choice_menu_state                 D_L03_001CA020
@@ -473,8 +473,8 @@
 #define g_menu_block_fields_a               D_L03_001FF8C0
 #define g_menu_block_fields_b               D_L03_001FFAC0
 #define g_menu_choice_entries               D_L03_0021DB70
-#define g_trigger_table_state               D_L03_0021DDC0
-#define g_trigger_l03_flags                 D_L03_0021EA30
+#define g_level_l03_state                   D_L03_0021DDC0
+#define g_level_l03_checkpoint              D_L03_0021EA30
 #define g_gfx_l03_buffer_slot_table         D_L03_00226150
 #define g_known_id_list                     D_L03_002325D0
 #define g_random_vector_table               D_L03_00237F40

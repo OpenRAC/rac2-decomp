@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/draw.h"
+#include "structs/gs_packet.h"
 #include "structs/memcard.h"
 #include "structs/moby.h"
 #include "game/render.h"
@@ -16,7 +18,7 @@ extern SceneMenu g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state;
 extern char *g_transition_effect_list MACRO_ADDR;
 extern int g_frame_counter_3 MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
-extern int g_gfx_pass_mode __attribute__((sda));
+extern int g_loaded_vu1_program __attribute__((sda));
 extern float g_screen_fade MACRO_ADDR;
 extern int g_screen_height;
 extern void cam_build_view_transforms(void);
@@ -34,26 +36,26 @@ void transition_render_scene(void) {
     float saved;
     Moby *object;
     int alpha;
-    gfx_append_draw_list_buffer_tag(0);
-    gfx_build_view_matrices();
-    moby_update_watched_objects();
-    gfx_write_clear_color_packets();
+    clear_large_picture(0);
+    update_camera_view_matrices();
+    update_moby_blend_slots();
+    ResetGsRegisters();
     saved = g_view_params.fov;
-    g_gfx_pass_mode = -1;
+    g_loaded_vu1_program = VU_PROGRAM_NONE;
     if (saved<0.62f) g_view_params.fov = 0.62f;
     UpdateViewContext();
-    gfx_build_view_matrices();
+    update_camera_view_matrices();
     cam_build_view_transforms();
     g_view_params.fov = saved;
     UpdateViewContext();
-    gfx_build_view_matrices();
+    update_camera_view_matrices();
     if (g_hero_moby_default.variant==4) {
         SetupGifPaging(1);
         gfx_draw_overlay_quads();
         DoGifPaging();
     }
-    tex_upload_main_textures();
-    append_dma_tag(0x2080000);
+    DrawMobys();
+    append_dma_tag(CHAIN_PART_DONE(CHAIN_MOBYS));
     SetupGifPaging(1);
     if (g_hero_moby_default.variant==4 && g_scene_playback_state.frame>60) {
         alpha = (g_scene_playback_state.frame-60)*2;
@@ -73,7 +75,7 @@ void transition_render_scene(void) {
     if (g_transition_effect_list && ((unsigned short)(*(short *)(g_transition_effect_list + 0xAA)-0x128C /* moby class 4748 */)<2 || *(short *)(g_transition_effect_list + 0xAA)==0x1342 /* moby class 4930 */)) ship_spawn_thruster_particles(g_transition_effect_list);
     if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME || g_transition_force_flag) {
         float y, angle;
-        VU1_addGSregister(0x47, 0x3004B);
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_ALWAYS);
         DrawTexturedQuad(0x2C, g_screen_height-0x60, 64, 64, 0, 0, 64, 64, 0x80808080ULL, GetEffectTextureDescriptor(3));
         y = (float)((g_screen_height-0x40)<<4);
         angle = (g_frame_counter_3%55)*-0.11423972994f;
@@ -86,6 +88,6 @@ void transition_render_scene(void) {
         if (g_screen_fade>1.0f) g_screen_fade = 1.0f;
         gfx_set_clear_color_packet(0, 0, 0, FloatToInt(g_screen_fade*128.0f));
     }
-    gfx_wait_for_dma_status_bits(16);
+    VU1_syncChain(CHAIN_MOBYS);
     PatchMobyGifs();
 }

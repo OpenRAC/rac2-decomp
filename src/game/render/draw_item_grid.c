@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/menu.h"
 #include "enums/item_id.h"
 #include "game/ui.h"
@@ -19,7 +20,6 @@ extern int g_help_entry_state[];
 extern int g_grid_labels[4], g_grid_offset[2];
 
 typedef struct { int value[4]; } GridLabels;
-typedef struct { int x, y; } GridOffset;
 
 typedef struct {
     unsigned short icon;
@@ -138,7 +138,7 @@ void DrawItemGrid(Grid *grid)
                     if (WEAPON(grid->cells[index].item)->icon == 0xEA7E) {
                         *(int *)widget_get_colors(grid->sprite) = disabledColor;
                     } else {
-                        GridOffset offset = *(GridOffset *)g_grid_offset;
+                        Vec2i offset = *(Vec2i *)g_grid_offset;
                         unsigned int a, b, color;
                         bar_set_max(grid->meter, WEAPON(grid->cells[index].item)->max_experience);
                         bar_set_value(grid->meter, g_help_entry_state[grid->cells[index].item] >> 5);

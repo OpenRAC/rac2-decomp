@@ -2,7 +2,7 @@
 #define GLOBALS_RADIAL_MENU_PAGES_H
 #include "common.h"
 
-/* One entry of g_radial_menu_pages: slot tables indexed by page (was gRadialMenuPages). */
+/* One entry of g_radial_menu_pages: slot tables indexed by page. */
 typedef struct RadialMenuPages {
     /* 0x000 */ s32 icon;
     /* 0x004 */ s32 frame;

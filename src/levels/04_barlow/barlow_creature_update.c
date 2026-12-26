@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/barlow_creature.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -68,7 +69,7 @@ void barlow_creature_update(Moby *moby) {
 
     pvars = moby->pvars;
     if (g_barlow_state_flags[0] == 1) {
-        if (g_game_l04_mode == 2) {
+        if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
             moby->collision = 0;
             moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         } else {

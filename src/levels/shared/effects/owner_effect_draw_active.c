@@ -12,6 +12,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "structs/camera.h"
+#include "structs/throw_target.h"
 
 typedef struct {
     char pad_00[0x60];
@@ -31,18 +32,6 @@ extern int g_pickup_sound_last_frame[] __attribute__((sda));
 
 #define RAC2_T_VEC16_FC936841D
 
-typedef struct AnalysisOwner {
-    unsigned char prefix_00[0x68];
-    void *context_68;
-} AnalysisOwner;
-
-typedef struct AnalysisConditionalContext {
-    unsigned char prefix_00[0x10];
-    float vector_10[4];
-    unsigned int field_20;
-    unsigned int active_24;
-} AnalysisConditionalContext;
-
 typedef struct ClearedRecord {
     unsigned char prefix_00[0x48];
     unsigned int field_48;
@@ -55,20 +44,15 @@ extern ClearedRecord g_spark_record_table[];
 
 extern void ref_L00_003CC030_00(char *);
 
-/* Measured partial layouts; original type and game roles are unknown. */
-
 #ifndef RAC2_T_VEC16_FC936841D
 #endif
 
-/* Measured partial layout; original type and game role are unknown. */
-
-/* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
-/* Draws the owner's effect while it is active. */
-void owner_effect_draw_active(AnalysisOwner *owner)
+/* Draws the marker where the shot of this weapon will land. */
+void owner_effect_draw_active(Moby *owner)
 {
-    AnalysisConditionalContext *context = owner->context_68;
-    if (context->active_24 != 0) {
-        part_draw_spinning_billboard_pair(1.0f, context, context->vector_10, 0);
+    ThrowTarget *target = owner->pvars;
+    if (target->will_hit) {
+        part_draw_spinning_billboard_pair(1.0f, target, target->normal, 0);
     }
 }
 
@@ -84,7 +68,7 @@ void part_clear_spark_records(void)
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void gfx_reset_render_state(WorldQuad *record)
 {
-    record->clamp = 0;
+    record->clamp = GS_CLAMP_REPEAT;
     record->uv[0][0] = 0.0f;
     record->uv[0][1] = 0.0f;
     record->uv[1][0] = 1.0f;
@@ -107,7 +91,7 @@ void gfx_reset_render_state(WorldQuad *record)
     record->corners[0][3] = 1.0f;
     record->corners[1][3] = 1.0f;
     record->corners[2][3] = 1.0f;
-    record->tex1 = TEX1_SMOOTH;
+    record->tex1 = GS_TEX1_SMOOTH;
     record->corners[1][1] = -1.0f;
     record->corners[3][3] = 1.0f;
 }

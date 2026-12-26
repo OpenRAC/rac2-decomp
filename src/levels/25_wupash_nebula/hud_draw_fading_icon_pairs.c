@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/math.h"
@@ -78,7 +79,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* Draws the HUD icon pairs for this level. The middle pair fades in and out while its timer runs and shows a count. */
 void hud_draw_fading_icon_pairs(s32 first, s32 second, s32 third, s32 fourth)
 {
-    u8 *state = *(u8 **)(g_mission_moby + 0x68);
+    u8 *state = ((Moby *)g_mission_moby)->pvars;
     f32 fade;
     void *sprite;
     char text[128];

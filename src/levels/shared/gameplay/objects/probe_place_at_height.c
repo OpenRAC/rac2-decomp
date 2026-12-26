@@ -7,28 +7,10 @@
 #include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct AtHeightVars {
-    /* 0x00 */ u8 pad_00[0x158];
-    /* 0x158 */ f32 unk_158;
-    /* 0x15C */ f32 unk_15C;
-} AtHeightVars;
-
-/* The private data of the object, as far as this file uses it. */
 typedef struct PartEmit2Vars {
     /* 0x00 */ u8 pad_00[0x158];
     /* 0x158 */ f32 unk_158;
 } PartEmit2Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RibbonVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x80];
-    /* 0xA0 */ f32 control[4];
-    /* 0xB0 */ f32 unk_B0[4];
-    /* 0xC0 */ u8 pad_C0[0x98];
-    /* 0x158 */ f32 unk_158;
-} RibbonVars;
 
 /* Small-data controls this level reads through $gp in ordinary flow. */
 extern s32 g_enemy_timer_threshold __attribute__((sda));
@@ -49,18 +31,17 @@ extern f32 g_probe_height_min __attribute__((sda));
 
 extern f32 g_probe_height_base __attribute__((sda));
 
-
 /* Renews the state's 0x39A banner: resamples the 0x390 countdown, refreshes the two
    clearings and bumps the object's own 0x96 counter before the shared follow-up. */
 /* Asks the shared vertex probe for the object's 0x78 mask and places the resulting
    height with the state's own 0x158 rise. */
 void probe_place_at_height(Moby *obj) {
-    AtHeightVars *state = obj->pvars;
-    if (g_probe_threshold < state->unk_15C) {
+    BannerVars *state = obj->pvars;
+    if (g_probe_threshold < state->rise) {
         s32 probe = math_lerp_int_fraction(obj->glow_color & 0xFFFFFF, obj->glow_color,
-                                  state->unk_15C);
+                                  state->rise);
         gfx_l00_draw_billboard_quad(obj->position, probe,
-                          g_probe_height_min + g_probe_height_range * state->unk_158,
+                          g_probe_height_min + g_probe_height_range * state->progress,
                           g_probe_height_base);
     }
 }
@@ -77,7 +58,6 @@ extern f32 g_fade_burst_intensity_end[] __attribute__((sda));
 extern s32 g_fade_burst_particle_scale __attribute__((sda));
 
 extern f32 g_fade_burst_flare_size __attribute__((sda));
-
 
 extern void gfx_draw_lens_flare_quad(void *, void *, s32, s32, f32, f32, f32);
 
@@ -118,7 +98,7 @@ extern void part_draw_billboard_sprite(void *, int, float, int, float, int, int)
    point buffer is sized by the level's count control. */
 void ribbon_draw_with_bursts(Moby *object)
 {
-    RibbonVars *state = object->pvars;
+    BannerVars *state = object->pvars;
     int count = g_ribbon_l18_point_count;
     typedef struct { float values[4]; } Point __attribute__((aligned(16)));
     Point points[count];
@@ -127,28 +107,27 @@ void ribbon_draw_with_bursts(Moby *object)
     float first, second, large, small;
 
     life = math_random_int_range(48, 128);
-    first = (1.0f - state->unk_158) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
-    second = (1.0f - state->unk_158) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
+    first = (1.0f - state->progress) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
+    second = (1.0f - state->progress) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
     part_build_jittered_curve(points, count, state, step);
     ribbon_draw_along_points(points, count, life, g_ribbon_l18_color_a, g_ribbon_l18_color_b, first, second);
     life = math_random_int_range(48, 128);
-    first = (1.0f - state->unk_158) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
-    second = (1.0f - state->unk_158) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
-    part_build_jittered_curve(points, count, state->control, step);
+    first = (1.0f - state->progress) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
+    second = (1.0f - state->progress) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
+    part_build_jittered_curve(points, count, state->unk_0A0, step);
     ribbon_draw_along_points(points, count, life, g_ribbon_l18_color_a, g_ribbon_l18_color_b, first, second);
-    small = g_ribbon_small_flare_size * (1.0f - state->unk_158);
+    small = g_ribbon_small_flare_size * (1.0f - state->progress);
     large = small * 0.5f;
     part_draw_billboard_sprite(state, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
     small *= 0.7f;
     part_draw_billboard_sprite(state, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
-    part_draw_billboard_sprite(state->unk_10, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
-    part_draw_billboard_sprite(state->unk_10, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
-    part_draw_billboard_sprite(state->control, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
-    part_draw_billboard_sprite(state->control, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
-    part_draw_billboard_sprite(state->unk_B0, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
-    part_draw_billboard_sprite(state->unk_B0, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
+    part_draw_billboard_sprite(state->points, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
+    part_draw_billboard_sprite(state->points, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
+    part_draw_billboard_sprite(state->unk_0A0, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
+    part_draw_billboard_sprite(state->unk_0A0, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
+    part_draw_billboard_sprite(state->unk_0B0, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
+    part_draw_billboard_sprite(state->unk_0B0, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
 }
-
 
 /* Copies one 16-byte quadword from src to dst with a single 128-bit load and store. */
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -63,7 +64,7 @@ void render_water_grids(WaterGrid *water_grid, s32 count) {
     u64 *data;
 
     BuildWaterRenderSetupPacket();
-    VU1_addGSregister(0x47,0x53001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     VU1_addGSregister(0x48,0x53001);
     i = 0;
     if (count > 0) do {
@@ -154,10 +155,10 @@ void render_water_grids(WaterGrid *water_grid, s32 count) {
         interpolated_alpha = alpha + (v-alpha)*blend;
         lower = 1.0f-twice;
         upper = twice-1.0f;
-        g_water_dma_packet_ptr.words[0] = 0x10000005;
+        g_water_dma_packet_ptr.words[0] = DMA_CNT(5);
         g_water_dma_packet_ptr.words[1] = 0;
         g_water_dma_packet_ptr.words[2] = 0x11000000;
-        g_water_dma_packet_ptr.words[3] = 0x50000005;
+        g_water_dma_packet_ptr.words[3] = VIF_DIRECT(5);
         reverse = water_grid->reverse;
         g_water_dma_packet_ptr.bytes += 16;
         if (reverse) {
@@ -203,11 +204,11 @@ next_entity:
         i++;
         water_grid++;
     } while (i < count);
-    g_water_dma_packet_ptr.words[0] = 0x10000000;
+    g_water_dma_packet_ptr.words[0] = DMA_CNT(0);
     g_water_dma_packet_ptr.words[1] = 0;
     g_water_dma_packet_ptr.words[2] = 0x13000000;
     g_water_dma_packet_ptr.words[3] = 0;
     g_water_dma_packet_ptr.bytes += 16;
-    VU1_addGSregister(0x47,0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     VU1_addGSregister(0x48,0x5360B);
 }

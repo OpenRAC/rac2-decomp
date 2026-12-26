@@ -267,7 +267,7 @@ s32 entity_prepare_shot(Moby *moby) {
 extern EndakoState g_endako_state;
 
 /* The level's mode word, reached through $gp. */
-extern s32 g_hero_l03_mode __attribute__((sda));
+extern s32 g_game_l03_mode __attribute__((sda));
 
 extern void set_moby_color(u8 *a0, s32 a1, s32 a2, s32 a3);
 
@@ -283,7 +283,7 @@ void scripted_light_update(Moby *moby) {
         moby->state = 1;
         return;
     case 1: {
-        s32 mode = g_hero_l03_mode;
+        s32 mode = g_game_l03_mode;
 
         if (mode == 2) {
             if (g_endako_state.mode == 5) {

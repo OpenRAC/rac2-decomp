@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/vector.h"
 
 /* libgraph StoreImage packet construction, adapted from the public RAC1
@@ -46,7 +47,7 @@ int sceGsSetDefStoreImage(SdStoreImage *packet, short sbp, short sbw, short spsm
     *(unsigned long *)&packet->finish = 0;
     packet->vifcode[1] = 0x06008000;
     packet->vifcode[2] = 0x13000000;
-    packet->vifcode[3] = 0x50000006;
+    packet->vifcode[3] = VIF_DIRECT(6);
     *(VecQuad *)&packet->giftag = (VecQuad)0;
     packet->giftag.NLOOP = 5;
     packet->giftag.EOP = 1;

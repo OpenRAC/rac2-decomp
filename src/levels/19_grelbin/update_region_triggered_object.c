@@ -1,21 +1,18 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
 #include "game/math.h"
 
+extern CheckpointState g_level_l19_checkpoint;
 
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 
-
 extern unsigned char g_moby_nibble_table[];
 
 /* The state table has an unknown trailing extent. */
-extern struct {
-    unsigned char pad[0x464];
-    unsigned char state[0];
-} g_trigger_active_table;
 
 /* Waits for the player to come near, then marks the object as used in the level's saved data and moves to its finished state. */
 void UpdateRegionTriggeredObject(Moby *moby)
@@ -61,7 +58,7 @@ void UpdateRegionTriggeredObject(Moby *moby)
         {
             int uid = (u16)moby->uid;
 
-            if (g_trigger_active_table.state[(short)uid] == 0) {
+            if (g_level_l19_checkpoint.mobys.gone[(short)uid] == 0) {
                 int saved_count = g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index[0] << 10)];
 
                 if (!((uid & 1) ? ((saved_count >> 4) & 7) : (saved_count & 7)))

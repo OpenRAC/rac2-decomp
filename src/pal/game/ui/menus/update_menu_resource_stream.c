@@ -1,9 +1,11 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "globals/is_pal_video.h"
 #include "globals/stream_list_entry.h"
 #include "globals/language_offsets.h"
+#include "structs/memcard.h"
 
 typedef struct {
     u8 pad00[8];
@@ -43,20 +45,6 @@ typedef struct {
     u8 pad018[0x14C];
     int age;
 } MenuSystem;
-typedef struct {
-    int resource;
-    u8 pad04[0x18];
-} SaveSlot;
-typedef struct {
-    u8 pad000[8];
-    int type;
-    u8 pad00C[0x24];
-    SaveSlot slots[5];
-    u8 pad0BC[0xA0];
-    int state;
-    int pad160;
-    int pending_state;
-} MemoryCardState;
 typedef struct {
     int sector;
     int count;
@@ -132,7 +120,7 @@ int UpdateMenuResourceStream_pal(MenuStream *stream)
     int index;
     LanguageOffsets offsets;
 
-    if (request_is_current_slot(6)) {
+    if (game_mode_is_requested(GAME_MODE_SPACE)) {
         snd_pump_music_and_disc_read_pal(1);
         return 0;
     }
@@ -155,13 +143,13 @@ int UpdateMenuResourceStream_pal(MenuStream *stream)
             index = 0;
         if (index >= 5)
             index = 4;
-        if (card->state < 3 && card->pending_state < 0 && menus->age >= 11) {
+        if (card->state < 3 && card->job < 0 && menus->age >= 11) {
             if (stream->state == -1)
                 stream->state = 0;
-            index = card->slots[index].resource;
+            index = card->card[0].slots[index].level;
             if (index == -1)
                 stream->state = index;
-            if (card->type != 2)
+            if (card->card[0].type != 2)
                 stream->state = -1;
         } else {
             stream->state = -1;

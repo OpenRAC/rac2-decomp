@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "vector_math.h"
+#include "structs/moby.h"
 /* vehicle_update_steering_pal, the PAL copy of vehicle_update_steering: the same C, where the smoothing
  * rates are scaled by 1.44 and the limits by 1.2 for 50 Hz, and the angle constants change. */
 #include "pvars/vehicle_handle.h"
@@ -34,12 +35,10 @@ extern float g_vehicle_turn_step_scale __attribute__((sda));
 extern float g_vehicle_tick_turn_scale __attribute__((sda));
 extern float g_vehicle_bank_approach_rate __attribute__((sda));
 
-typedef struct { unsigned char pad[0x20]; unsigned char mode; } SteeringObject;
-
 /* Smooth the steering and orientation targets from the combined controls.
  * mode is 64-bit: its (zero_extend:DI (mem:QI)) differs from the (zero_extend:SI) of the first
  * test, so gcse keeps the second read of the field that retail has. */
-void vehicle_update_steering_pal(SteeringObject *object,VehicleHandleVars *state,float input_scale)
+void vehicle_update_steering_pal(Moby *object,VehicleHandleVars *state,float input_scale)
 {
     u64 mode;
 
@@ -49,7 +48,7 @@ void vehicle_update_steering_pal(SteeringObject *object,VehicleHandleVars *state
     float bound,value,step;
     float magnitude;
     Hero *hero;
-    if (object->mode==8) {
+    if (object->state==8) {
         limit=g_vehicle_steer_limit_c;
         if (state->boost_frames==0) bias=-2.0f;
     }
@@ -67,7 +66,7 @@ void vehicle_update_steering_pal(SteeringObject *object,VehicleHandleVars *state
         gain=g_vehicle_steer_gain_b;
         limit=g_vehicle_steer_limit_b;
     }
-    mode=object->mode;
+    mode=object->state;
     if (mode != 7 && mode >= 6) {
         if (g_vehicle_steering_flag) {
             if (mode!=8) {

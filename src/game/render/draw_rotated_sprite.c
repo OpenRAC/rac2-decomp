@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -61,7 +62,7 @@ void DrawRotatedSprite(s32 tex_width, s32 tex_height, s64 texture_word, f32 cent
     FastVecSub(points + 0x60, points + 0x20, points);
     FastVecAdd(points + 0x60, points + 0x60, points + 0x10);
 
-    (*(s32 *)((s8 *)(g_dma_packet_cursor) + (0))) = 0x10000007;
+    (*(s32 *)((s8 *)(g_dma_packet_cursor) + (0))) = DMA_CNT(7);
     giftag = ((s64)0xB400 << 48) | 0x8001;
     u_max = tex_width << 4;
     (*(s32 *)((s8 *)(g_dma_packet_cursor) + (4))) = 0;
@@ -71,7 +72,7 @@ void DrawRotatedSprite(s32 tex_width, s32 tex_height, s64 texture_word, f32 cent
     v_max = tex_height << 20;
     uv_far = v_max + u_max;
     (*(s32 *)((s8 *)(g_dma_packet_cursor) + (8))) = 0;
-    (*(s32 *)((s8 *)(g_dma_packet_cursor) + (0xC))) = 0x50000007;
+    (*(s32 *)((s8 *)(g_dma_packet_cursor) + (0xC))) = VIF_DIRECT(7);
     old_cursor = g_dma_packet_cursor;
     packet = old_cursor + 0x10;
     g_dma_packet_cursor = packet;

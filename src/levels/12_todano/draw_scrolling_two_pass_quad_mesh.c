@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/render.h"
-
+#include "structs/world_quad.h"
 
 extern int g_quad_l12_packet_texture_id __attribute__((sda));
 extern int g_quad_packet_value_a __attribute__((sda));
@@ -31,51 +31,43 @@ typedef struct {
 extern L12Corner g_barrier_corner_table[][4];
 
 /* The 144-byte packet gfx_init_quad_packet_state starts and draw_world_quad submits. */
-typedef struct {
-    VecQuad v[4];
-    int i[4];
-    float f[4][2];
-    u64 registers[4];
-} L12Buf;
-
-
 /* Draws the water-like mesh twice with scrolling texture. */
 void DrawScrollingTwoPassQuadMesh(Moby *object)
 {
     float *data = object->pvars;
-    L12Buf buf;
+    WorldQuad buf;
     int i;
     int j;
 
     gfx_init_quad_packet_state(&buf, g_quad_l12_packet_texture_id, 2, 0x80);
-    buf.i[3] = g_quad_packet_value_a;
-    buf.i[2] = g_quad_packet_value_a;
-    buf.i[1] = g_quad_packet_value_a;
-    buf.i[0] = g_quad_packet_value_a;
+    buf.colors[3] = g_quad_packet_value_a;
+    buf.colors[2] = g_quad_packet_value_a;
+    buf.colors[1] = g_quad_packet_value_a;
+    buf.colors[0] = g_quad_packet_value_a;
     for (i = 0; i < 0xDF; i++) {
         for (j = 0; j < 4; j++) {
             short vertex = g_barrier_corner_table[i][j].vertex;
             short uv = g_barrier_corner_table[i][j].uv;
 
-            qcopy(&buf.v[j], g_barrier_vertex_table[vertex]);
-            buf.f[j][0] = g_barrier_l12_uv_table_2[uv][0] + data[4];
-            buf.f[j][1] = g_barrier_l12_uv_table_2[uv][1];
+            qcopy(buf.corners[j], g_barrier_vertex_table[vertex]);
+            buf.uv[j][0] = g_barrier_l12_uv_table_2[uv][0] + data[4];
+            buf.uv[j][1] = g_barrier_l12_uv_table_2[uv][1];
         }
         draw_world_quad(&buf, 0, 0);
     }
     gfx_init_quad_packet_state(&buf, g_quad_l12_packet_texture_id + 1, 0, 0x80);
-    buf.i[3] = g_quad_packet_value_b;
-    buf.i[2] = g_quad_packet_value_b;
-    buf.i[1] = g_quad_packet_value_b;
-    buf.i[0] = g_quad_packet_value_b;
+    buf.colors[3] = g_quad_packet_value_b;
+    buf.colors[2] = g_quad_packet_value_b;
+    buf.colors[1] = g_quad_packet_value_b;
+    buf.colors[0] = g_quad_packet_value_b;
     for (i = 0; i < 0xDF; i++) {
         for (j = 0; j < 4; j++) {
             short vertex = g_barrier_corner_table[i][j].vertex;
             short uv = g_barrier_corner_table[i][j].uv;
 
-            qcopy(&buf.v[j], g_barrier_vertex_table[vertex]);
-            buf.f[j][0] = g_barrier_l12_uv_table_2[uv][0] + data[4];
-            buf.f[j][1] = g_barrier_l12_uv_table_2[uv][1];
+            qcopy(buf.corners[j], g_barrier_vertex_table[vertex]);
+            buf.uv[j][0] = g_barrier_l12_uv_table_2[uv][0] + data[4];
+            buf.uv[j][1] = g_barrier_l12_uv_table_2[uv][1];
         }
         draw_world_quad(&buf, 0, 0);
     }

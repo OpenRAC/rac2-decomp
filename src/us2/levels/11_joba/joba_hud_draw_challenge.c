@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/font_window.h"
 #include "vector_math.h"
 #include "game/text.h"
@@ -353,8 +354,8 @@ void joba_hud_draw_challenge_us2(Moby *moby)
         DRAWBUF(text_draw_window_large, &box_f);
         DRAW(text_draw_window_small, &box_e, ((char *)GetLocalizedString(0x2DF6)));
     }
-    VU1_addGSregister(0x47, 0x5360B);
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     ((HudRenderState *)g_hud_l11_render_state)->text_scale = save;
     UpdateViewContext();
 }

@@ -84,7 +84,6 @@ void hero_refresh_speed_from_timer_pal(void)
 
 extern char g_hero_l01_state_block[];
 extern char g_hero_l01_state_block[];
-typedef struct { char prefix[0x2290]; void *moby; } ProbeHero;
 extern CollisionHit g_collision_l01_hit;
 extern char g_hero_l01_velocity[];
 extern int g_collision_hit_count;
@@ -129,14 +128,14 @@ void ClipHeroVelocityAgainstWall_pal(int force)
     {
         char *hero = g_hero_l01_state_block;
 
-        if (CollLine(low_origin, far_endpoint, 2, ((ProbeHero *)hero)->moby, 0) && g_collision_hit_count > 0)
+        if (CollLine(low_origin, far_endpoint, 2, ((Hero *)hero)->moby, 0) && g_collision_hit_count > 0)
             material = GetCollHitMaterial();
     }
     slope = 0;
     {
         char *hero = g_hero_l01_state_block;
 
-        if (CollLine(origin, endpoint, 2, ((ProbeHero *)hero)->moby, 0) && g_collision_l01_hit.surface > 0)
+        if (CollLine(origin, endpoint, 2, ((Hero *)hero)->moby, 0) && g_collision_l01_hit.surface > 0)
             slope = cam_get_view_space_angle(g_collision_l01_hit.normal.f);
     }
     if (slope >= 0.8726647f || material == 8 || material == 12) {

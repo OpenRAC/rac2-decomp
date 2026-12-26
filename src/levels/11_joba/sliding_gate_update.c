@@ -11,7 +11,6 @@
 extern float g_l11_gate_local_offset[4] __attribute__((sda));
 extern void joba_place_child_mobys(char *);
 
-typedef struct { char pad[0x48]; float f48; } Obj48;
 extern int g_l11_gate_open_timer_init __attribute__((sda));
 extern float g_l11_gate_slide_distance __attribute__((sda));
 extern int g_l11_gate_slide_frame_count __attribute__((sda));
@@ -35,7 +34,7 @@ void sliding_l11_gate_update(Moby *self) {
         *(s32 *)&state->child_18 = 0;
         moby_set_state(self, 2, -1);
         if (self->next_seq != 0) anim_start_blended(self, 0, 0, 0);
-        ((Obj48 *)self)->f48 = 0.0f;
+        ((Moby *)self)->anim_speed = 0.0f;
         vec_scale_to_length(updated, self->rot_rows[1], g_l11_gate_slide_distance);
         FastVecAdd(self->position, self->position, updated);
         qcopy(state, self->position);
@@ -75,7 +74,7 @@ void sliding_l11_gate_update(Moby *self) {
         }
         if (self->anim_flags & MOBY_ANIM_ENDED) {
             qcopy(self->position, state);
-            ((Obj48 *)self)->f48 = 0.0f;
+            ((Moby *)self)->anim_speed = 0.0f;
             moby_set_state(self, 2, -1);
         }
         break;
@@ -86,26 +85,26 @@ void sliding_l11_gate_update(Moby *self) {
             FastVecAdd(self->position, self->position, updated);
         }
         if (self->anim_flags & MOBY_ANIM_ENDED) {
-            ((Obj48 *)self)->f48 = 0.0f;
+            ((Moby *)self)->anim_speed = 0.0f;
             moby_set_state(self, 4, -1);
         }
         break;
     case 4:
         moby_set_state(self, 5, -1);
-        ((Obj48 *)self)->f48 = 1.0f;
+        ((Moby *)self)->anim_speed = 1.0f;
         if (self->next_seq != 1) anim_start_blended(self, 1, 0, 0);
         joba_place_child_mobys(self);
         break;
     case 5:
         if (self->anim_flags & MOBY_ANIM_ENDED) {
             state->timer_20 = g_l11_gate_open_timer_init;
-            ((Obj48 *)self)->f48 = 0.0f;
+            ((Moby *)self)->anim_speed = 0.0f;
             moby_set_state(self, 6, -1);
         }
         break;
     case 6:
         if (!state->timer_20) {
-        ((Obj48 *)self)->f48 = 1.0f;
+        ((Moby *)self)->anim_speed = 1.0f;
         if (self->next_seq != 2) anim_start_blended(self, 2, 0, 0);
         moby_set_state(self, 7, -1);
         } else {
@@ -119,7 +118,7 @@ void sliding_l11_gate_update(Moby *self) {
         }
         break;
     }
-    if ((void *)state->child_1C && ((Obj48 *)self)->f48 != 0.0f) {
+    if ((void *)state->child_1C && ((Moby *)self)->anim_speed != 0.0f) {
         moby_transform_joint_to_world(self, 0, (char *)updated);
         matrix_mul_vec3(position, g_l11_gate_local_offset, self->rot_rows);
         FastVecAdd(updated, position, updated);

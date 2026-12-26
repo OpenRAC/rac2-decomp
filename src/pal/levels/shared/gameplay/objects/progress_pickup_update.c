@@ -6,14 +6,14 @@
 #include "game/math.h"
 #include "game/hero.h"
 #include "game/gameplay.h"
-#include "globals/cell_flags.h"
+#include "structs/checkpoint.h"
 /* progress_pickup_update_pal, the PAL copy of progress_pickup_update: the same C at 50 Hz (timers, rates and fades rescaled, the particle life
    scaled by 5/6), with text ids 4893 and 4894. Built with -g: retail pads the division after the call with the line-label nop pair.
    Multi-stage switch: hero target clear keeps the candidate pointer a named local, read after its index. */
 #include "structs/music.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
-extern CellFlags g_cell_flags;
+extern CheckpointState g_level_l02_checkpoint;
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int currentLevel_gp SDATA(D_001A79F0);
@@ -59,7 +59,7 @@ void progress_pickup_update_pal(Moby *obj)
     case 0:
         vars->unk_38=0; vars->unk_3c=0; vars->count=0;
         index=(unsigned short)obj->uid;
-        if(g_cell_flags.spent[(short)index] ||
+        if(g_level_l02_checkpoint.mobys.gone[(short)index] ||
            ((initialPacked=g_moby_nibble_table[((short)index>>1)+(g_current_map_index[0]<<10)]),
             (index&1) ? ((initialPacked>>4)&7) : (initialPacked&7))) {
             moby_set_flag_bit((g_moby_l02_pool[0]+vars->first),1);

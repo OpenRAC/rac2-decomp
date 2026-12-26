@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/mob_list.h"
 #include "structs/collision.h"
 #include "pvars/beam_link_emitter.h"
@@ -20,7 +21,7 @@
 #include "game/collision.h"
 #include "game/ui.h"
 #include "game/audio.h"
-#include "globals/dobbo_limits.h"
+#include "structs/level_floors.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboDebrisVars {
@@ -395,7 +396,7 @@ void counter_tick_release_sounds(Moby *moby) {
     fast_dec_byte_timer((unsigned short *)((unsigned char *)vars + 0x90));
 }
 
-extern DobboLimits g_dobbo_limits;
+extern LevelFloors g_level_l09_floors;
 extern void dobbo_handle_damage(unsigned char *);
 Moby;
 extern Moby *SpawnBeamLink(void *, void *, Moby *, Moby *,
@@ -417,15 +418,15 @@ void UpdateBeamLinkEmitter(Moby *object)
     Vec4 point, direction;
     int i;
 
-    if (g_dobbo_limits.mode) {
-        if (object->position[2] < g_dobbo_limits.low && g_dobbo_limits.side == 1)
+    if (g_level_l09_floors.cuts) {
+        if (object->position[2] < g_level_l09_floors.height && g_level_l09_floors.floor == 1)
             return;
-        if (g_dobbo_limits.low < object->position[2] && g_dobbo_limits.side == 0)
+        if (g_level_l09_floors.height < object->position[2] && g_level_l09_floors.floor == 0)
             return;
-        if (g_dobbo_limits.mode == 2) {
-            if (g_dobbo_limits.high < object->position[2] && g_dobbo_limits.side == 1)
+        if (g_level_l09_floors.cuts == 2) {
+            if (g_level_l09_floors.second_height < object->position[2] && g_level_l09_floors.floor == 1)
                 return;
-            if (object->position[2] < g_dobbo_limits.high && g_dobbo_limits.side == 2)
+            if (object->position[2] < g_level_l09_floors.second_height && g_level_l09_floors.floor == 2)
                 return;
         }
     }
@@ -546,11 +547,6 @@ typedef struct {
     int hit_timer;
 } DobboLinkState;
 
-typedef struct {
-    char pad00[0x24];
-    float scale;
-} DobboMobyClass;
-
 /* Fields shared by the beam link and its owner. */
 
 /* Spawns a beam-link moby (class 0xD09) at the given position with a random rotation, the
@@ -570,7 +566,7 @@ Moby *SpawnBeamLink(void *position, void *direction, Moby *owner, Moby *partner,
         moby->rot[2] = math_random_angle();
         moby->rot[1] = math_random_angle();
         moby->rot[0] = math_random_angle();
-        moby->scale = ((DobboMobyClass *)moby->pclass)->scale;
+        moby->scale = ((MobyClass *)moby->pclass)->scale;
         state->owner = owner;
         moby->flags |= 0x2200;
         qcopy(moby->position, position);
@@ -708,11 +704,6 @@ int UpdateBeamLinkRecord(unsigned char *object, void *src)
     return 0;
 }
 
-typedef struct {
-    int x;
-    int y;
-} DobboLinkScreen;
-
 /* Draws every active beam link whose bounding sphere is visible: a large and a small textured
    quad per link, with a per-link scroll offset that advances while level_is_resident_flag_clear() is true. */
 void DrawBeamLinks(Moby *moby)
@@ -720,9 +711,9 @@ void DrawBeamLinks(Moby *moby)
     Vec4 sphere, midpoint;
     int i, fade, x, y, big, small;
     char *small_tex;
-    DobboLinkScreen *screen = moby->pvars;
+    Vec2i *screen = moby->pvars;
 
-    VU1_addGSregister(0x47, 0x51001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     for (i = 0; i < 16; i++) {
         if (!g_sound_slot_ptrs[i][0] || !g_sound_slot_ptrs[i][1] || g_beam_slot_state_2[i] < 2)
             continue;

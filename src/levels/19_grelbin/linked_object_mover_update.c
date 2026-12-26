@@ -48,7 +48,7 @@ void linked_object_mover_update(Moby *moby)
     case 2:
         linked_moby = g_moby_l19_array + (vars->linked_moby << 8);
         linked_vars = 0;
-        if (linked_moby) linked_vars = *(u8 **)(linked_moby + 0x68);
+        if (linked_moby) linked_vars = ((Moby *)linked_moby)->pvars;
         if (flag_set_first_pending(moby)) {
             vars->is_flag_changed = 0;
             if (vars->start_moby < 0 || vars->end_moby < 0 || vars->linked_moby < 0) {

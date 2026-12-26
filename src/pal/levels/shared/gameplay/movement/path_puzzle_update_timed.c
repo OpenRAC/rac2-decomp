@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -25,7 +26,7 @@ typedef struct PathPuzzleUpdateTimedVars {
     /* 0x7C */ s32 sound;
 } PathPuzzleUpdateTimedVars;
 
-extern int g_hero_l03_mode, g_current_map_index, g_frame_counter;
+extern int g_game_l03_mode, g_current_map_index, g_frame_counter;
 extern int g_pad_held_flags __attribute__((nosda));
 extern u8 g_subtitle_history[], g_sound_state[];
 extern u16 g_infiltrator_ball_id[];
@@ -61,7 +62,7 @@ void path_puzzle_update_timed_pal(Moby *moby) {
     float ratio;
     u8 *time_record;
 
-    if (g_hero_l03_mode != 7) {
+    if (g_game_l03_mode != GAME_MODE_PUZZLE) {
         if (moby->state)
             moby_set_state(moby, 0, -1);
         return;
@@ -168,7 +169,7 @@ void path_puzzle_update_timed_pal(Moby *moby) {
         if (moby->state == 5)
             moby_set_flag_on(g_scene_switch_moby);
     exit:
-        request_end_slot(0, 0);
+        game_mode_end(0, 0);
         DeleteMoby(moby);
         return;
     }

@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/hero.h"
+#include "structs/moby.h"
 
 /* tilting_platform_update has a unit of its own: it needs -G8 for its $gp tuning values and -g,
    which gives the nop pairs retail has before each division, and its jump table is this
@@ -33,20 +34,9 @@ typedef struct {
     float a0, a4, a8, ac;
     int b0, b4, b8;
 } UpdateState;
-typedef struct {
-    u8 pad00[0x10];
-    Vec4 position;
-    u8 mode;
-    u8 pad21[0x13];
-    u16 flags34;
-    u8 pad36[0x32];
-    UpdateState *state;
-    u8 pad6c[0x84];
-    Vec4 rotation;
-} UpdateObject;
 /* Moves a tilting platform: it waits for a trigger, wobbles, tips over along an arc, then
    swings back up to where it started (moby class 2359). */
-void tilting_platform_update(UpdateObject *moby)
+void tilting_platform_update(Moby *moby)
 {
     float old_position[4] __attribute__((aligned(16)));
     float displacement[4] __attribute__((aligned(16)));
@@ -56,18 +46,18 @@ void tilting_platform_update(UpdateObject *moby)
     float wave_degrees_per_second;
     float degrees_to_radians_per_frame = 0.000290888245f;
     wave_degrees_per_second=360.0f/g_tilt_platform_period;
-    *(VecQuad *)old_position=(VecQuad)moby->position.q;
-    *(VecQuad *)old_rotation=(VecQuad)moby->rotation.q;
-    pvars=moby->state;
+    *(VecQuad *)old_position=(VecQuad)*(VecQuad *)moby->position;
+    *(VecQuad *)old_rotation=(VecQuad)*(VecQuad *)moby->rot;
+    pvars=moby->pvars;
     pvars->flags8c|=1;
     pvars->flags3e|=8;
-    moby->flags34|=0x20;
+    moby->flags|=0x20;
     moby_bob(moby,&pvars->a0,&pvars->a4,g_tilt_platform_amplitude,wave_degrees_per_second*degrees_to_radians_per_frame,-1.0f);
     moby_wobble(moby,&pvars->a8,&pvars->ac,g_tilt_platform_sway_amp,(360.0f/g_tilt_platform_sway_period)*degrees_to_radians_per_frame,(360.0f/g_tilt_platform_tilt_period)*degrees_to_radians_per_frame);
-    switch(moby->mode) {
+    switch(moby->state) {
     case 0:
         pvars->origin.q=*(VecQuad *)old_position;
-        moby->mode=1;
+        moby->state=1;
         break;
     case 1:
         if(hero_is_current_selected_id(moby)) {
@@ -83,17 +73,17 @@ void tilting_platform_update(UpdateObject *moby)
         if(pvars->b0==60)PlayMobySound(0,0,moby);
         if(fast_dec_word_timer(&pvars->b0)) {
             pvars->b4=FloatToInt(g_tilt_platform_tilt_seconds*60.0f);
-            moby->mode=3;
+            moby->state=3;
         } else {
             saved_rotation[0]=FastSin(math_wrap_angle_to_pi(IntToFloat(pvars->b0)*0.75f))*0.017453294f;
             saved_rotation[1]=FastCos(math_wrap_angle_to_pi(IntToFloat(pvars->b0)*0.89f))*0.017453294f;
             if((float)pvars->b4>g_tilt_platform_hold_seconds*60.0f-30.0f) {
                 progress=IntToFloat(pvars->b0)/(g_tilt_platform_hold_seconds*60.0f-30.0f);
-                moby->rotation.f[0]=moby->rotation.f[0]*progress+saved_rotation[0]*(1.0f-progress);
-                moby->rotation.f[1]=moby->rotation.f[1]*progress+saved_rotation[1]*(1.0f-progress);
+                moby->rot[0]=moby->rot[0]*progress+saved_rotation[0]*(1.0f-progress);
+                moby->rot[1]=moby->rot[1]*progress+saved_rotation[1]*(1.0f-progress);
             } else {
-                moby->rotation.f[1]=saved_rotation[1];
-                moby->rotation.f[0]=saved_rotation[0];
+                moby->rot[1]=saved_rotation[1];
+                moby->rot[0]=saved_rotation[0];
             }
         }
         break;
@@ -102,28 +92,28 @@ void tilting_platform_update(UpdateObject *moby)
         float progress,radius,b,offset_x,offset_y;
         progress=IntToFloat(pvars->b4)/(g_tilt_platform_tilt_seconds*60.0f);
         radius=(1.0f-progress)*g_tilt_platform_scale_a;
-        moby->rotation.f[1]=0;
-        moby->rotation.f[0]=(1.0f-progress)*1.57079649f;
-        offset_x=FastCos(FastAddRotations(1.57079649f,moby->rotation.f[2]));
-        b=FastSin(moby->rotation.f[0]);
+        moby->rot[1]=0;
+        moby->rot[0]=(1.0f-progress)*1.57079649f;
+        offset_x=FastCos(FastAddRotations(1.57079649f,moby->rot[2]));
+        b=FastSin(moby->rot[0]);
         offset_x*=radius*b;
-        moby->position.f[0]=offset_x;
-        offset_y=FastSin(FastAddRotations(1.57079649f,moby->rotation.f[2]));
-        b=FastSin(moby->rotation.f[0]);
+        moby->position[0]=offset_x;
+        offset_y=FastSin(FastAddRotations(1.57079649f,moby->rot[2]));
+        b=FastSin(moby->rot[0]);
         offset_y*=radius*b;
-        moby->position.f[1]=offset_y;
-        moby->position.f[2]=0;
-        moby->position.f[0]+=pvars->origin.f[0];
+        moby->position[1]=offset_y;
+        moby->position[2]=0;
+        moby->position[0]+=pvars->origin.f[0];
         offset_y+=pvars->origin.f[1];
-        moby->position.f[1]=offset_y;
-        radius*=FastCos(moby->rotation.f[0]);
-        moby->position.f[2]=pvars->origin.f[2]-radius;
-        moby->position.f[2]-=FastCos(progress*1.57079649f)*g_tilt_platform_drop_height;
+        moby->position[1]=offset_y;
+        radius*=FastCos(moby->rot[0]);
+        moby->position[2]=pvars->origin.f[2]-radius;
+        moby->position[2]-=FastCos(progress*1.57079649f)*g_tilt_platform_drop_height;
         pvars->flags8c&=~1;
         pvars->flags3e&=~8;
-        moby->flags34&=~0x20;
+        moby->flags&=~0x20;
         if(fast_dec_word_timer(&pvars->b4)) {
-            moby->mode=4;
+            moby->state=4;
             pvars->b8=FloatToInt(g_tilt_platform_return_seconds*60.0f);
         }
         break;
@@ -131,43 +121,43 @@ void tilting_platform_update(UpdateObject *moby)
     case 4: {
         float progress,radius,b,c,offset_x,offset_y;
         progress=IntToFloat(pvars->b8)/(g_tilt_platform_return_seconds*60.0f);
-        *(VecQuad *)saved_rotation=(VecQuad)moby->rotation.q;
+        *(VecQuad *)saved_rotation=(VecQuad)*(VecQuad *)moby->rot;
         c=1.0f-progress;
         radius=(1.0f-c)*g_tilt_platform_scale_a;
-        moby->rotation.f[0]=FastNormalizeAngle((saved_rotation[0]*c+c*4.71238947f)+1.57079649f);
-        moby->rotation.f[1]=saved_rotation[1]*c;
-        offset_x=FastCos(FastAddRotations(1.57079649f,moby->rotation.f[2]));
-        b=FastSin(moby->rotation.f[0]);
+        moby->rot[0]=FastNormalizeAngle((saved_rotation[0]*c+c*4.71238947f)+1.57079649f);
+        moby->rot[1]=saved_rotation[1]*c;
+        offset_x=FastCos(FastAddRotations(1.57079649f,moby->rot[2]));
+        b=FastSin(moby->rot[0]);
         offset_x*=radius*b;
-        moby->position.f[0]=offset_x;
-        offset_y=FastSin(FastAddRotations(1.57079649f,moby->rotation.f[2]));
-        b=FastSin(moby->rotation.f[0]);
+        moby->position[0]=offset_x;
+        offset_y=FastSin(FastAddRotations(1.57079649f,moby->rot[2]));
+        b=FastSin(moby->rot[0]);
         offset_y*=radius*b;
-        moby->position.f[1]=offset_y;
-        moby->position.f[2]=0;
-        moby->position.f[0]+=pvars->origin.f[0];
+        moby->position[1]=offset_y;
+        moby->position[2]=0;
+        moby->position[0]+=pvars->origin.f[0];
         offset_y+=pvars->origin.f[1];
-        moby->position.f[1]=offset_y;
-        radius*=FastCos(moby->rotation.f[0]);
-        moby->position.f[2]=pvars->origin.f[2]-radius;
-        moby->position.f[2]-=FastCos(c*1.57079649f)*g_tilt_platform_drop_height;
+        moby->position[1]=offset_y;
+        radius*=FastCos(moby->rot[0]);
+        moby->position[2]=pvars->origin.f[2]-radius;
+        moby->position[2]-=FastCos(c*1.57079649f)*g_tilt_platform_drop_height;
         pvars->flags8c&=~1;
         pvars->flags3e&=~8;
-        moby->flags34&=~0x20;
+        moby->flags&=~0x20;
         if(fast_dec_word_timer(&pvars->b8)) {
-            moby->mode=1;
+            moby->state=1;
             {
                 VecQuad home = (VecQuad)pvars->origin.q;
-                moby->rotation.q=*(VecQuad *)saved_rotation;
-                moby->position.q=home;
+                *(VecQuad *)moby->rot=*(VecQuad *)saved_rotation;
+                *(VecQuad *)moby->position=home;
             }
         }
         break;
     }
     }
     /* Only while it is still level does the platform carry its riders along. */
-    if(moby->mode<3) {
-        FastVecSub(displacement,&moby->position,old_position);
-        moby_ride_from_poses((u8 *)pvars+0x50,displacement,old_rotation,&moby->rotation);
+    if(moby->state<3) {
+        FastVecSub(displacement,moby->position,old_position);
+        moby_ride_from_poses((u8 *)pvars+0x50,displacement,old_rotation,moby->rot);
     }
 }

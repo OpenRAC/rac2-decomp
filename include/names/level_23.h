@@ -549,7 +549,7 @@
 #define g_tether_l23_hit_result                D_L23_001C0A98
 #define g_coll_line_hit_point_2                D_L23_001C0AA0
 #define g_hit_l23_moby_list                    D_L23_001C4B00
-#define g_contact_l23_push_table               D_L23_001C4D00
+#define g_impact_l23_queue                     D_L23_001C4D00
 #define g_light_effect_table                   D_L23_001C87C0
 #define g_boss_part_zero_quad                  D_L23_001C87D0
 #define g_menu_l23_state                       D_L23_001CAC20

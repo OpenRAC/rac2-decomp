@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/math.h"
@@ -9,11 +10,11 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/camera.h"
-#include "globals/level_save_state_backup.h"
+
+extern CheckpointState g_level_l01_checkpoint;
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 extern void moby_increment_saved_switch_counter(char *), moby_hide_with_linked_parts(char *);
-extern LevelSaveStateBackup g_level_save_state_backup;
 extern unsigned char g_moby_group_flags[];
 extern u8 g_player_stats[] __attribute__((sda));
 extern int CarryLevelIndex SDATA(D_001A79F0);
@@ -44,7 +45,7 @@ void teleporter_l01_update(Moby *moby)
  char **p;
  float v[4];
  unsigned short flags = (u16)moby->uid;
- if (g_level_save_state_backup.locked[(short)flags]) goto completed;
+ if (g_level_l01_checkpoint.mobys.gone[(short)flags]) goto completed;
  {
   int saved_bits = (u8)g_moby_nibble_table[((short)flags>>1)+(g_current_map_index<<10)];
   if (flags&1) { if ((saved_bits>>4)&7) goto completed; }

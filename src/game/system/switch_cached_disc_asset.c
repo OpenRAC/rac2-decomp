@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "structs/voice.h"
 #include "game/render.h"
 #include "structs/disc_table.h"
@@ -37,7 +38,7 @@ void SwitchCachedDiscAsset(int id)
             if(g_load_slots.slots[slot]==index)break;
         }
     }
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     if(slot==3) {
         STUB_printf(g_str_load_id_message,id);
         slot=0;

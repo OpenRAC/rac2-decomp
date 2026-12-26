@@ -61,7 +61,7 @@ void cloud_body_update(Moby *object)
         (state->shadow)[0x30] = 0xFF;
         *(u16 *)((state->shadow) + 0x32) = 0x1FF;
         *(f32 *)((state->shadow) + 0x2C) =
-            *(f32 *)(*(u8 **)((state->shadow) + 0x24) + 0x24) * 4.0f;
+            ((Moby *)state->shadow)->pclass->scale * 4.0f;
         if (state->unk_00 != 0) {
             object->position[2] += 6.0f;
             object->rot[0] = 3.1415927f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/ui_us2.h"
 #include "game/ui.h"
 #include "game/text.h"
@@ -29,9 +30,7 @@ char *popup_construct_us2(UiPopup *object)
     return object;
 }
 
-
 void popup_set_flag_on_us2(UiPopup *a0) {s32 v=1;a0->flag=v;}
-
 
 void popup_set_box_value_us2(UiPopup *owner, int value)
 {
@@ -40,7 +39,6 @@ void popup_set_box_value_us2(UiPopup *owner, int value)
 
 /* Measured target: byte-identical across all 27 levels. */
 void popup_set_row_us2(UiPopup *a0, s32 a1) { a0->row = a1; }
-
 
 /* Calls a one-argument helper three times with three fixed small integers, passes the three results and a pointer plus 8 to a four-argument helper, calls a two-argument helper with the same address and 0.0f, then clears the word at offset 764. */
 void popup_init_texts_hidden_us2(UiPopup *p)
@@ -74,7 +72,6 @@ void popup_init_texts_shown_us2(UiPopup *self)
     self->unk_2FC = 1;
 }
 
-
 extern int g_menu_prompt_flag_a __attribute__((sda));
 extern int g_menu_prompt_flag_b __attribute__((sda));
 extern void prompt_bar_set_extras_enabled_us2(int *p, int flag);
@@ -90,7 +87,6 @@ void popup_draw_us2(UiPopup *obj)
     prompt_bar_draw_us2(&obj->prompts);
     sprite_draw(&obj->highlight);
 }
-
 
 extern char *func_L00_0042BAD0_1(char *object);
 extern char *func_L00_0042C290_1(char *object);
@@ -117,22 +113,18 @@ char *list_screen_construct_us2(UiListScreen *object)
 /* list_screen_layout_us2, the USA v2.00 copy of list_screen_layout: the same C, where the widgets moved
    and the scale is read from its global at each call instead of a local copy. */
 
-typedef struct {
-    float x, y;
-} Point2;
-
-extern Point2 g_list_screen_title_pos, g_list_screen_list_pos, g_list_screen_prev_pos, g_list_screen_next_pos;
-extern Point2 g_list_screen_scale __attribute__((sda));
+extern Vec2f g_list_screen_title_pos, g_list_screen_list_pos, g_list_screen_prev_pos, g_list_screen_next_pos;
+extern Vec2f g_list_screen_scale __attribute__((sda));
 /* Two views of one object: retail reads .x through $gp and .y through its absolute macro form. */
-extern Point2 D_001ADD00_gp __asm__("D_001ADD00__gp") __attribute__((section(".sdata")));
+extern Vec2f D_001ADD00_gp __asm__("D_001ADD00__gp") __attribute__((section(".sdata")));
 extern char g_map_overlay_state[];
 extern int g_menu_text_id_table[];
 extern char g_circle_menu_icon_data[];
 
 int list_screen_layout_us2(UiListScreen *obj, int unused)
 {
-    Point2 z0, z1, z2, z3;
-    Point2 title, list, prev, next;
+    Vec2f z0, z1, z2, z3;
+    Vec2f title, list, prev, next;
     char *base;
     int index;
 

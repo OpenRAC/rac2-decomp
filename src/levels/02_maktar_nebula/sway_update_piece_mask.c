@@ -13,25 +13,13 @@
 #include "game/collision.h"
 #include "game/camera.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarNebulaArenaTakeVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ s32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ s32 unk_58;
-    /* 0x5C */ s32 unk_5C;
-} MaktarNebulaArenaTakeVars;
-
 extern char *g_actor_entry_table __attribute__((sda));
-
 
 extern int D_L02_002A5520[];
 
 extern int D_L02_002A5560[];
 
-
 extern char g_stage_draw_callback[];
-
 
 extern void moby_attach_child_first_free_slot(char *, char *);
 
@@ -63,11 +51,9 @@ extern char g_camera_l02_state[];
 
 extern char *g_matrix_l02_record_table __attribute__((sda));
 
-
 extern char g_hero_position[];
 
 extern int D_L02_002A5600[];
-
 
 extern int D_0017A80;
 
@@ -580,30 +566,30 @@ s32 arena_get_state_word(Moby *actor) {
 /* Takes one off the stored count for this enemy class (+0x50 to +0x5C of the arena's pvars).
    Returns 1 if there was one left; chainblades and brawlers have no count and always give 0. */
 s32 arena_take_enemy_quota(Moby *actor, s32 classId) {
-    MaktarNebulaArenaTakeVars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
 
     switch (classId) {
     case 0x9CA /* moby class 2506 */:
-        if (state->unk_50 > 0) {
-            state->unk_50 -= 1;
+        if (state->enemies_alive > 0) {
+            state->enemies_alive -= 1;
             return 1;
         }
         break;
     case 0xB22 /* moby class 2850 */:
-        if (state->unk_54 > 0) {
-            state->unk_54 -= 1;
+        if (state->enemies_alive_2 > 0) {
+            state->enemies_alive_2 -= 1;
             return 1;
         }
         break;
     case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER:
-        if (state->unk_58 > 0) {
-            state->unk_58 -= 1;
+        if (state->killed_count > 0) {
+            state->killed_count -= 1;
             return 1;
         }
         break;
     case MOBY_CLASS_PX6_BLADEBALL:
-        if (state->unk_5C > 0) {
-            state->unk_5C -= 1;
+        if (state->killed_count_2 > 0) {
+            state->killed_count_2 -= 1;
             return 1;
         }
         break;
@@ -859,7 +845,6 @@ s32 arena_is_entity_far_from_hero(char *entity) {
     }
     return result;
 }
-
 
 /* Runs moby_finish_release_child on every entity of the object's two groups (state words 0xC8 and
    0xC4); an empty group, or a group word of 0xFF, ends the function. */

@@ -415,7 +415,7 @@
 #define g_particle_l30_texture_table         D_L30_001FF940
 #define g_particle_sprite_table              D_L30_001FFAB0
 #define g_museum_menu_rows                   D_L30_0021DEF0
-#define g_museum_completion                  D_L30_0021EDB0
+#define g_level_l30_checkpoint               D_L30_0021EDB0
 #define g_museum_water_heights               D_L30_00233A60
 #define g_museum_water_grid_points           D_L30_00235560
 #define g_museum_water_refract_uv            D_L30_00236760

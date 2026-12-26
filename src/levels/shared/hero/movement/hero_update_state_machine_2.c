@@ -24,7 +24,6 @@
 extern int moby_is_in_special_class_range(struct Moby *moby);
 extern void moby_trail_start(void *target, struct MobyTrail *object);
 extern void moby_trail_update(int, int);
-typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; VecQuad q[0x260]; } HeroView;
 #include "structs/record_2c.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
@@ -514,7 +513,7 @@ void hero_l13_update_state_machine(void) {
                 (*(VecQuad*)v0) = 0;
                 v0[0] = 1.0f;
                 matrix_mul_vec3((s32) g_hero.motion.move_dir, (s32)((VecQuad*)v0), (s32)&g_camera_l20_yaw[0x218]);
-                g_hero.motion.move_yaw = ((HeroView *)g_camera_l20_yaw)->f[0];
+                g_hero.motion.move_yaw = *(f32 *)g_camera_l20_yaw;
                 hero_steer_heading(0, 1.0f, 0.0f, 2.9088826f);
                 if ((g_hero.item_hands != 0) && (g_hero.state_timer == 0x78)) {
                     if (g_progress_statistics[18].count < 0xFFFF) {

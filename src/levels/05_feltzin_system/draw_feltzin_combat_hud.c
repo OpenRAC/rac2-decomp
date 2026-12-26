@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/ship_item.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -96,7 +97,7 @@ s32 DrawFeltzinCombatHud(void) {
     u32 health_colors[2], ammo_colors[2];
     Block gradient_a, gradient_b, icon_gradient;
     s32 minutes, seconds, hundredths, weapon_slot, new_slot_index, color, label_x;
-    HudBlinkVars *data = *(HudBlinkVars **)(g_feltzin_controller_moby + 0x68);
+    HudBlinkVars *data = ((Moby *)g_feltzin_controller_moby)->pvars;
     f32 x, y, ratio, bar_end, bar_start, bar_span, fill, tween_color;
     void *sprite0, *sprite2;
 

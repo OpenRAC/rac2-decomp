@@ -16,22 +16,6 @@ typedef struct {
     float length;                
     float end[4];                
 } HazardPath;
-typedef struct {
-    int path;                    
-    int next;                    
-    float chain_span;             
-    float chain_time;             
-    float x10;                   
-    int x14;                     
-    int x18;                     
-    Moby *parent;                
-    float x20;                   
-    float x24;                   
-    float x28;                   
-    int sound;                   
-    int timer;                   
-    int is_linked;                
-} HazardVars;
 extern HazardPath *g_path_l17_table[];
 extern Moby *g_moby_l17_pool;
 extern Moby *D_L17_001B2C1C_1[] __attribute__((sda));
@@ -103,7 +87,7 @@ void UpdatePathHazard_pal(Moby *moby)
             } else {
                 int count = 0;
                 do {
-                    index = ((HazardVars *)g_moby_l17_pool[index].pvars)->next;
+                    index = ((PathHazardVars *)g_moby_l17_pool[index].pvars)->next;
                     count++;
                 } while (index != -1);
                 vars->chain_span = IntToFloat(count);
@@ -117,7 +101,7 @@ void UpdatePathHazard_pal(Moby *moby)
         vars->pitch_velocity = 0;
         vars->yaw_velocity = 0;
         if (vars->next != -1) {
-            ((HazardVars *)D_L17_001B2C1C_1[0][vars->next].pvars)->parent = moby;
+            ((PathHazardVars *)D_L17_001B2C1C_1[0][vars->next].pvars)->link = moby;
             vars->is_linked = 1;
             moby_set_state(moby, 3, -1);
         } else {
@@ -169,7 +153,7 @@ void UpdatePathHazard_pal(Moby *moby)
             b = math_random_float_range(20.0f, 30.0f);
             created = cam_moby_create_pal(moby, 2, 0x8AD, 2, pos, rot, g_effect_color_params, 255, a, b);
             if (created)
-                ((HazardVars *)created->pvars)->sound = 0;
+                ((PathHazardVars *)created->pvars)->sound = 0;
             part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
             DeleteMoby(moby);
         } else {

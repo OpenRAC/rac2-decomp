@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "structs/memcard.h"
@@ -67,7 +68,7 @@ int save_slot_menu_update_pal(SaveMenu *menu)
                 g_memcard_state.save_requests = 0;
                 menu_set_confirm_pending();
             }
-            if (request_begin_slot(4, 1, 1, (int)g_menu_system.current, 0) == 0)
+            if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0) == 0)
                 return 0;
         } else {
             g_memcard_state.save_requests = 1;
@@ -90,7 +91,7 @@ int save_slot_menu_update_pal(SaveMenu *menu)
         menu_send_request_pal(4, g_menu_panel_active ? g_page_title_save : g_page_save);
     else if (g_save_menu_screen != 16 && g_save_menu_screen != 1) {
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
-            request_begin_slot(4, 1, 1, (int)g_menu_system.current, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0);
         else {
             int value = g_menu_system.current->back;
             int status;

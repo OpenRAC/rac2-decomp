@@ -4,23 +4,18 @@
 #include "game/render.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "structs/world_quad.h"
 
 /* -g is the file's reason to exist: its line labels give the second division below the two nops
    retail has in front of it, so the first division must stay on one line with its multiply. */
 
-typedef struct {
-    float pos[4][4];
-    unsigned int color[4];
-    float uv[4][2];
-    unsigned long tag[4];
-} WavyLinkStrip;
 extern char g_wavy_link_strip_view_position[];
 
 /* Draws a wavy textured strip from the moby at data + 0x14 to this one, a quad per 0.2 units,
    with its width perpendicular to the view from ref_0030F408_00. */
 void gfx_draw_wavy_link_strip(Moby *m)
 {
-    WavyLinkStrip strip;
+    WorldQuad strip;
     float start[4] __attribute__((aligned(16)));
     float current[4] __attribute__((aligned(16)));
     float origin[4] __attribute__((aligned(16)));
@@ -36,11 +31,11 @@ void gfx_draw_wavy_link_strip(Moby *m)
     if (!m) return;
     data = m->pvars;
     if (!data) return;
-    strip.tag[1] = GetEffectTextureDescriptor(15);
-    strip.color[0] = strip.color[1] = strip.color[2] = strip.color[3] = 0x80808080;
-    strip.tag[2] = 0xFF9000000260UL;
-    strip.tag[0] = 5;
-    strip.tag[3] = 0xFF00000044UL;
+    strip.tex0 = GetEffectTextureDescriptor(15);
+    strip.colors[0] = strip.colors[1] = strip.colors[2] = strip.colors[3] = 0x80808080;
+    strip.tex1 = 0xFF9000000260UL;
+    strip.clamp = GS_CLAMP_EDGE;
+    strip.alpha = 0xFF00000044UL;
     strip.uv[0][0] = 0; strip.uv[0][1] = 0;
     strip.uv[1][0] = 1; strip.uv[1][1] = 0;
     strip.uv[2][0] = 0; strip.uv[2][1] = 1;
@@ -55,10 +50,10 @@ void gfx_draw_wavy_link_strip(Moby *m)
     wave[2] -= 0.1f;
     FastVecCross(side, direction, wave);
     FastVecCross(up, direction, side);
-    qcopy(strip.pos[0], start);
-    qcopy(strip.pos[2], start);
-    strip.pos[0][2] -= thickness;
-    strip.pos[2][2] += thickness;
+    qcopy(strip.corners[0], start);
+    qcopy(strip.corners[2], start);
+    strip.corners[0][2] -= thickness;
+    strip.corners[2][2] += thickness;
     factor = FastCos(FastNormalizeAngle(*(float *)(data + 0x18)));
     while (progress < distance) {
         step = 0.2f;
@@ -73,19 +68,19 @@ void gfx_draw_wavy_link_strip(Moby *m)
         thickness *= *(float *)(data + 0x20);
         vec_scale_to_length(direction, direction, step);
         FastVecAdd(current, current, direction);
-        qcopy(strip.pos[1], current);
-        qcopy(strip.pos[3], current);
+        qcopy(strip.corners[1], current);
+        qcopy(strip.corners[3], current);
         FastVecSub(view, g_wavy_link_strip_view_position, current);
         FastVecCross(width, view, direction);
         vec_scale_to_length(width, width, 0.05f);
-        FastVecAdd(strip.pos[1], strip.pos[1], width);
-        FastVecSub(strip.pos[3], strip.pos[3], width);
+        FastVecAdd(strip.corners[1], strip.corners[1], width);
+        FastVecSub(strip.corners[3], strip.corners[3], width);
         vec_scale_to_length(wave, side, thickness);
-        FastVecAdd(strip.pos[1], strip.pos[1], wave);
-        FastVecAdd(strip.pos[3], strip.pos[3], wave);
+        FastVecAdd(strip.corners[1], strip.corners[1], wave);
+        FastVecAdd(strip.corners[3], strip.corners[3], wave);
         draw_world_quad(&strip, 0, 1);
         qcopy(start, current);
-        qcopy(strip.pos[0], strip.pos[1]);
-        qcopy(strip.pos[2], strip.pos[3]);
+        qcopy(strip.corners[0], strip.corners[1]);
+        qcopy(strip.corners[2], strip.corners[3]);
     }
 }

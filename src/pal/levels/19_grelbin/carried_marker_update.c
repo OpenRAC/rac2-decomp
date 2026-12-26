@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -76,7 +77,7 @@ void carried_marker_update_pal(Moby *moby) {
     }
 }
 
-extern int g_hero_l19_mode __attribute__((sda));
+extern int g_game_l19_mode __attribute__((sda));
 extern u8 g_warp_trigger_flags[] __attribute__((sda));
 extern int g_glow_state_flags[4] __attribute__((sda));
 extern char *g_linked_object_table[] __attribute__((sda));
@@ -117,7 +118,7 @@ void warp_trigger_update_pal(Moby *moby)
         break;
     case 2:
         g_glow_state_flags[1] = 1;
-        if (g_hero_l19_mode == 2) {
+        if (g_game_l19_mode == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
             moby->flags |= 1;
         }

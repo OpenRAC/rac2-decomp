@@ -16,15 +16,6 @@
 #include "game/render.h"
 #include "structs/camera.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaEffectSpawnVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ u8 pad_30[0x30];
-    /* 0x60 */ f32 unk_60;
-} JobaEffectSpawnVars;
-
 /* Small-data unit: the bodies whose state lives at $gp-relative offsets. */
 
 extern void part_draw_billboard_sprite(char *a0, void *a1, void *a2, int a3, int t0, float f12,
@@ -197,17 +188,17 @@ void joba_effect_spawn_quad(Moby *moby)
     float matrix[16];
     float quat[4];
     float point[4];
-    JobaEffectSpawnVars *vars = moby->pvars;
+    JobaBeamShotVars *vars = moby->pvars;
     float scale;
     int parity;
     int alpha_shift;
 
     gfx_init_square_packet(pkt);
-    lerp_vector(point, vars->unk_10, vars->unk_20, math_random_float_range(0.0f, 1.0f));
+    lerp_vector(point, vars->beam_start, vars->beam_end, math_random_float_range(0.0f, 1.0f));
 
-    point[0] += math_random_float_range(-0.1f, 0.1f) * vars->unk_60;
-    point[1] += math_random_float_range(-0.1f, 0.1f) * vars->unk_60;
-    point[2] += math_random_float_range(-0.1f, 0.1f) * vars->unk_60;
+    point[0] += math_random_float_range(-0.1f, 0.1f) * vars->progress;
+    point[1] += math_random_float_range(-0.1f, 0.1f) * vars->progress;
+    point[2] += math_random_float_range(-0.1f, 0.1f) * vars->progress;
 
     *(long long *)(pkt + 120) = GetEffectTextureDescriptor((char *)0xB);
     *(long long *)(pkt + 128) = 0x0000FF9000000260LL;
@@ -233,7 +224,7 @@ void joba_effect_spawn_quad(Moby *moby)
     matrix[14] = point[2];
     matrix[15] = 1.0f;
 
-    scale = math_random_float_range(0.05f, 0.15f) * vars->unk_60;
+    scale = math_random_float_range(0.05f, 0.15f) * vars->progress;
     FastVecScale(pkt, pkt, scale);
     FastVecScale(pkt + 16, pkt + 16, scale);
     FastVecScale(pkt + 32, pkt + 32, scale);

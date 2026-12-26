@@ -172,9 +172,9 @@ void ranged_l15_enemy_update(Moby *moby) {
         if (!((RangedEnemyVars *)state)->timer_378 && moby->state_time > 15) {
             moby_transform_joint_to_world(((RangedEnemyVars *)state)->attached_moby, 0, (char *)&work.aim.muzzle);
             contact = CollLine(&work.aim.muzzle, (Vec4 *)g_hero.motion.near_ground_point, 16, moby, 0);
-            if (contact && g_hit_l15_result.moby && *(short *)(g_hit_l15_result.moby + 0xAA) == 0xC1B) { { moby_set_state((u8 *)moby, 13, -1); break; } break; }
+            if (contact && g_hit_l15_result.moby && ((Moby *)g_hit_l15_result.moby)->oclass == 0xC1B) { { moby_set_state((u8 *)moby, 13, -1); break; } break; }
             if (contact && (col = &g_hit_l15_result)->moby != g_hero.moby && !((RangedEnemyVars *)state)->timer_386) {
-                if (!col->moby || (!moby_is_in_special_class_range(col->moby) && (!*(char **)(col->moby + 0x24) || *(short *)(*(char **)(col->moby + 0x24) + 0x46) != 22))) break;
+                if (!col->moby || (!moby_is_in_special_class_range(col->moby) && (!((Moby *)col->moby)->pclass || ((Moby *)col->moby)->pclass->type != 22))) break;
             }
             { moby_set_state((u8 *)moby, 11, -1); break; }
         } else {

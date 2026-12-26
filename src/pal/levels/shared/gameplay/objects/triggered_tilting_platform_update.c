@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-#include "globals/trigger_active_table.h"
+
+extern CheckpointState g_level_l19_checkpoint;
 
 extern void mat_transform_offset_two_matrices(void *source, void *result, void *origin, void *rotation_a,
     void *rotation_b);
@@ -17,7 +19,6 @@ extern u8 *g_linked_object_table;
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern u8 g_moby_group_flags[], g_moby_nibble_table[];
-extern TriggerActiveTable g_trigger_active_table;
 extern int g_hero_l19_attached_flag NOT_SDA;
 extern float g_platform_sound_gain __attribute__((sda));
 extern float g_platform_vec_a_x __attribute__((sda));
@@ -98,11 +99,11 @@ void triggered_tilting_platform_update_pal(PlatformActor *actor)
         if (state->notify && actor->gate_id_byte != 0xff &&
                 (g_moby_group_flags[actor->gate_id_byte + g_current_map_index_gp * 16] & 0x80))
             goto active;
-        if (g_trigger_active_table.entries[state->trigger])
+        if (g_level_l19_checkpoint.mobys.gone[state->trigger])
             goto active;
         if (!state->gate) goto inactive_actor;
         id = actor->packed_gate;
-        if (g_trigger_active_table.entries[(short)id]) goto active;
+        if (g_level_l19_checkpoint.mobys.gone[(short)id]) goto active;
         index = g_moby_nibble_table[((int)(id << 16) >> 17) + g_current_map_index[0] * 0x400];
         if (id & 1) {
             if ((index >> 4) & 7) goto active;

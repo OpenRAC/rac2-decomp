@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 /* moby_restore_object_list_flags (116 bytes; levels 08, 19): clears the low two flag bits of the
    current object and, when there is one, of every object in the null-terminated list,
    and copies each one's class word into it. */
@@ -13,10 +14,10 @@ void moby_restore_object_list_flags(void)
 
     if (g_object_list_head != 0) {
         *(u16 *)(g_object_list_head + 0x34) &= 0xFFFC;
-        *(s32 *)(g_object_list_head + 0x98) = *(s32 *)(*(s32 *)(g_object_list_head + 0x24) + 0x10);
+        *(s32 *)(g_object_list_head + 0x98) = ((Moby *)g_object_list_head)->pclass->collision;
         for (i = 0; g_disabled_object_list[i] != 0; i++) {
             *(u16 *)(g_disabled_object_list[i] + 0x34) &= 0xFFFC;
-            *(s32 *)(g_disabled_object_list[i] + 0x98) = *(s32 *)(*(s32 *)(g_disabled_object_list[i] + 0x24) + 0x10);
+            *(s32 *)(g_disabled_object_list[i] + 0x98) = ((Moby *)g_disabled_object_list[i])->pclass->collision;
         }
     }
 }

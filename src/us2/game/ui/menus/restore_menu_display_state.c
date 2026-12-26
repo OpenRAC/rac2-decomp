@@ -49,9 +49,9 @@ void RestoreMenuDisplayState_us2(void)
     mem_copy_aligned((char *)dst + 0x230, (char *)pause_state + 0x200, 0x30);
     *(float *)g_fov_tangent = pause_state->field_0F8;
     UpdateViewContext();
-    gfx_build_view_matrices();
+    update_camera_view_matrices();
     select_moby_context(0);
-    gfx_update_fog();
+    UpdateFog();
     mode = pause_state->field_01C;
     pause_state->field_11C = 0;
     pause_state->field_114 = 0;

@@ -1,14 +1,13 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "vector_math.h"
 
 extern char *g_path_table[];
-typedef struct {
-    float x, y, z, active;
-} PathPoint;
+
 typedef struct {
     int count;
     char pad04[12];
-    PathPoint points[1];
+    Vec4f points[1];
 } Path;
 
 /* Pushes a point away from the walls of a path so it stays at least radius away. Returns 1 if the point was moved. */
@@ -21,7 +20,7 @@ int path_push_point_away(int index, float *point, float *out, float radius)
     for (i = 0; i < *(int *)g_path_table[index] - 1; i++) {
         offset = i * 16 + 16;
         next = i * 16 + 32;
-        if (((Path *)g_path_table[index])->points[i].active == 0) continue;
+        if (((Path *)g_path_table[index])->points[i].w == 0) continue;
         FastVecSub(delta, position, (float *)(g_path_table[index] + offset));
         delta[2] = 0;
         FastVecSub(edge, (float *)(g_path_table[index] + next), (float *)(g_path_table[index] + offset));

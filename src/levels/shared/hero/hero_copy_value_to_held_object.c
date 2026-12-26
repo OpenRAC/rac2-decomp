@@ -506,7 +506,7 @@ void part_l03_init_effect_record(unsigned char *effect, int param_a, int param_b
     *(int *)((char *)record + 0x64) = 0;
     record->uv[3][0] = 1.0f;
     record->uv[3][1] = 1.0f;
-    record->clamp = 5;
+    record->clamp = GS_CLAMP_EDGE;
 }
 
 extern void vec_average_list(void *, void *, int);

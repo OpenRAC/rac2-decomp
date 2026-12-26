@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "structs.h"
 #include "game/gameplay.h"
@@ -42,7 +43,7 @@ void sceIpuInit(void) {
     IPU_IN_FIFO = r1_D_00133150[4];
     IPU_IN_FIFO = r1_D_00133150[4];
     IPU_IN_FIFO = r1_D_00133150[4];
-    IPU_CMD = 0x50000000;
+    IPU_CMD = VIF_DIRECT(0);
     while ((int)IPU_CTRL < 0) {
     }
     IPU_CMD = 0x58000000;

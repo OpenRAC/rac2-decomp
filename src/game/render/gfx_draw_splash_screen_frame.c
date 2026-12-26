@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
@@ -82,19 +83,19 @@ extern char Fdb046c5d_D_001BAFC0[];
 extern char g_loader_memory[];
 extern int g_vram_display_address[] __attribute__((sda));
 extern int fast_decompress(int, void *);
-extern void gfx_reset_packet_buffer(void);
+extern void VU1_initChain(void);
 extern long long tex_upload_blocks_return_setup(void *, int, int, int);
-extern void gfx_write_clear_color_packets(void);
+extern void ResetGsRegisters(void);
 extern void PutDrawBufferSmall(void);
 extern void gfx_queue_second_strip_packet(void);
-extern void SubmitBufferedDmaChain(void);
-extern void gfx_wait_for_dma_status_bits(int);
+extern void VU1_sendChain(void);
+extern void VU1_syncChain(int);
 extern int gfx_wait_paths_idle(int, int);
 extern int sceGsSyncV(int);
 
 extern void gfx_install_dma_handlers(void);
 extern void gfx_append_draw_list_header(void);
-extern void gfx_append_draw_list_buffer_tag(int);
+extern void clear_large_picture(int);
 extern void gfx_remove_dma_handlers(void);
 
 /* Draws one loading or splash screen frame by decompressing the image and sending it to the screen. */
@@ -104,19 +105,19 @@ void gfx_draw_splash_screen_frame(int arg)
     int *data;
     fast_decompress(arg, *(void **)(state + 0x14));
     FlushCache(0);
-    gfx_reset_packet_buffer();
+    VU1_initChain();
     gfx_install_dma_handlers();
     SetBackgroundColor(0, 0, 0);
     gfx_append_draw_list_header();
-    gfx_append_draw_list_buffer_tag(0);
+    clear_large_picture(0);
     data = *(int **)(state + 0x14);
     tex_upload_blocks_return_setup(data + 4, g_vram_display_address[0], data[0], data[1]);
-    gfx_write_clear_color_packets();
+    ResetGsRegisters();
     PutDrawBufferSmall();
     gfx_queue_second_strip_packet();
     FlushCache(0);
-    SubmitBufferedDmaChain();
-    gfx_wait_for_dma_status_bits(1);
+    VU1_sendChain();
+    VU1_syncChain(CHAIN_END);
     gfx_wait_paths_idle(0, 0);
     sceGsSyncV(0);
     gfx_remove_dma_handlers();

@@ -18,29 +18,6 @@
 
 extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaEnemyInitVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x8];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 pad_2F[0x21];
-    /* 0x50 */ s16 unk_50;
-    /* 0x52 */ s16 unk_52;
-    /* 0x54 */ u8 unk_54;
-    /* 0x55 */ u8 unk_55;
-    /* 0x56 */ u8 unk_56;
-    /* 0x57 */ u8 pad_57[0x13];
-    /* 0x6A */ u8 unk_6A;
-    /* 0x6B */ u8 pad_6B[0x1D];
-    /* 0x88 */ s16 unk_88;
-    /* 0x8A */ u8 pad_8A[0x1F8];
-    /* 0x282 */ s16 unk_282;
-    /* 0x284 */ s16 mode;
-    /* 0x286 */ s16 active;
-} JobaEnemyInitVars;
-
 extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
 /* A path stores its point count in a 16-byte header, followed by vectors. */
@@ -106,7 +83,6 @@ typedef struct RotorObject {
 extern RotorPath *g_path_l11_table[];
 
 extern int g_moby_l11_table __attribute__((sda));
-
 
 /* Spawns a class 0xD1B moby: its position is the first vector of its own state, which then
    takes the vectors at a (at +0x00) and b (at +0x20) and the float f (at +0x3C). */
@@ -187,7 +163,6 @@ void part_l11_spawn_impact_burst(float *pos, int count) {
         if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
-
 
 /* Stops the object's sound if its slot still belongs to it, then forgets the slot. */
 static inline void stop_owned_sound(SlidingPartVars *state, char *moby)
@@ -328,18 +303,17 @@ done:
     state->is_dying = 0;
 }
 
-
 /* Sets up an enemy when it appears: clears its lock, picks its look (active or resting) and starts its animation. */
 void enemy_init_state(Moby *object, int mode, int active) {
-    JobaEnemyInitVars *state = object->pvars;
+    JobaEnemy3Vars *state = object->pvars;
     unsigned short flags;
     MobyClass *definition;
     int cache;
 
-    state->unk_282 = 0;
-    state->unk_88 = 0;
-    state->unk_20 = state->unk_24;
-    state->active = active;
+    state->is_dying = 0;
+    state->reaction.flags = 0;
+    state->info.health = state->info.max_health;
+    state->was_hit = active;
     moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f,
                   0.006981317885220051f, 0.20943954586982727f);
     flags = object->flags;
@@ -348,7 +322,7 @@ void enemy_init_state(Moby *object, int mode, int active) {
     object->flags = (flags | 0x1000) & 0xFFB9;
     object->collision = cache;
     object->unk_7F = 0;
-    if (state->active != 0) {
+    if (state->was_hit != 0) {
         moby_set_state(object, 7, 3);
         object->flags |= 0x100;
         anim_start_blended(object, 1, 0, 0);
@@ -359,21 +333,20 @@ void enemy_init_state(Moby *object, int mode, int active) {
         object->in_view = 1;
         object->flags &= 0xFEFE;
     }
-    state->unk_2E = 1;
-    state->mode = mode;
-    state->unk_6A = 0;
-    if (state->unk_50 != 0) {
-        state->unk_50 = 0;
-        set_moby_color(object, state->unk_54,
-                      state->unk_55, state->unk_56);
-        state->unk_52 = 1;
+    state->info.morph = 1;
+    state->state_frames = mode;
+    state->reaction.phase = 0;
+    if (state->reaction.fade.timer != 0) {
+        state->reaction.fade.timer = 0;
+        set_moby_color(object, state->reaction.fade.normal[0],
+                      state->reaction.fade.normal[1], state->reaction.fade.normal[2]);
+        state->reaction.fade.goes_back = 1;
     }
 }
 
 extern void arena_add_waiting_fighter(unsigned char *object, int class_id);
 
 extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
-
 
 /* Retires the measured stage-46 record: clears the guard, drops the effect and re-tags the object. */
 /* Puts the enemy back to rest: drops its target, plays a small puff and sound if it was visible, and resets its flags. */
@@ -460,7 +433,6 @@ void chain_creature_set_linked_anim(Moby *moby, int animation, int mode, int ble
         anim_start_blended((char *)record, animation, mode, blend);
 }
 
-
 /* A 16-byte aligned vector, copied as one quadword. */
 
 /* Advances the thirteen chain points one Verlet step: each moves by its damped displacement
@@ -497,7 +469,6 @@ void IntegrateVerletChain(void *object)
     }
 }
 
-
 /* Lays the thirteen chain points out from the object's position: the step starts as the
    reversed first basis axis, each segment takes its length from the twelve floats at 0x2F0,
    and each old point takes the new point's value. */
@@ -528,7 +499,6 @@ void LayOutVerletChain(void *object)
         old = nextOld;
     }
 }
-
 
 extern f32 math_approach_target_with_direction_mode(char *a, float d, char *b, float e, float f, float g, int c);
 
@@ -911,7 +881,6 @@ void drone_kill_with_effects(Moby *obj)
     if (state->part_260.attached)
         moby_detach_manipulator(obj, &state->part_260);
 }
-
 
 /* Places out at src plus dist along the heading from src to out's old position, the heading
    and the distance each jittered at random; z comes from src. */

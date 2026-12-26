@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/usage_stat.h"
 #include "structs/world_quad.h"
 #include "pvars/ambient_sound_surface.h"
@@ -158,7 +159,7 @@ void help_prompt_update(Moby *obj)
                 st->active = 0;
         } else {
             if (st->moby) {
-                *(unsigned short *)(st->moby + 0x34) |= 1;
+                ((Moby *)st->moby)->flags |= 1;
                 st->moby[0x31] = 0;
             }
             st->active = 0;
@@ -188,7 +189,7 @@ void help_prompt_update(Moby *obj)
                 menu_seek_chain_entry(10, 2);
             gfx_run_screen_update_steps(2);
             if (st->moby) {
-                *(unsigned short *)(st->moby + 0x34) |= 1;
+                ((Moby *)st->moby)->flags |= 1;
                 st->moby[0x31] = 0;
             }
             st->active = 0;
@@ -619,7 +620,7 @@ void snd_queue_level_jingle(Moby *self)
 
     vars = self->pvars;
     fade_color = ((int)((1.0f - vars->unk_68) * 128.0f)) << 24;
-    VU1_addGSregister(0x42, 9);
+    VU1_addGSregister(GS_REG_ALPHA, 9);
     gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], fade_color);
 }
 
@@ -884,7 +885,7 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
     float (*corner)[4], (*matrix_row)[4];
 
     gfx_init_quad_packet_state(&quad, texture, mode, 128);
-    quad.clamp = 5;
+    quad.clamp = GS_CLAMP_EDGE;
     quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = color;
     quad.uv[0][0] = 0; quad.uv[0][1] = 0;
     quad.uv[1][0] = 0; quad.uv[1][1] = 1;
@@ -924,9 +925,9 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
         matrix_row++;
         transform_vector(*corner, *corner, forward);
     }
-    VU1_addGSregister(0x47, 0x53001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     draw_world_quad(&quad, 0, 0);
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }
 
 /* Distinct no-op entries: the first is called directly, the second by the moby table. */

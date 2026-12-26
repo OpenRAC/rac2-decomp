@@ -733,7 +733,7 @@ void feltzin_enemy_init_position_fast(Moby *obj)
 /* Fills a record with a default square of four corner points and clears the rest of it. */
 void quad_record_init_default(WorldQuad *record)
 {
-    record->clamp = 0;
+    record->clamp = GS_CLAMP_REPEAT;
     record->corners[0][2] = -1.0f;
     record->corners[1][2] = 1.0f;
     record->corners[2][2] = -1.0f;
@@ -748,7 +748,7 @@ void quad_record_init_default(WorldQuad *record)
     record->corners[0][3] = 1.0f;
     record->corners[1][3] = 1.0f;
     record->corners[2][3] = 1.0f;
-    record->tex1 = TEX1_SMOOTH;
+    record->tex1 = GS_TEX1_SMOOTH;
     record->corners[1][1] = -1.0f;
     record->corners[3][3] = 1.0f;
 }

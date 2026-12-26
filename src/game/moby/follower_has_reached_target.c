@@ -201,7 +201,7 @@ void gfx_run_level_render_step(void)
 }
 
 /* apply nonzero signed halfword overrides to selected object rows; observed count0F, rows1C, stride50 and key33 */
-void gfx_apply_object_row_overrides(void)
+void PatchTieGifs(void)
 {
     int *selected = g_selected_object_rows;
     while (*selected >= 0) {

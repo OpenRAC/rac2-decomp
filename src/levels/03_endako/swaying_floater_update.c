@@ -82,13 +82,13 @@ void swaying_floater_update(Moby *obj)
             }
         }
         if (vec_distance_squared_xy(obj->position, g_hero.motion.pos) < 200.0f) {
-            char *hero = ((char *)&g_hero + 0x80) - 0x80;
-            angle = FastAddRotations(fast_arc_tan(*(float *)(hero + 0x80) - obj->position[0],
-                                            *(float *)(hero + 0x84) - obj->position[1]),
+            Hero *hero = ((char *)&g_hero + 0x80) - 0x80;
+            angle = FastAddRotations(fast_arc_tan(hero->motion.pos[0] - obj->position[0],
+                                            hero->motion.pos[1] - obj->position[1]),
                               1.5707964f);
             math_approach_target_with_direction_mode(&obj->rot[2], angle, vars->pad_34, vars->accel, vars->accel, vars->max_speed, 0);
             angle = fast_arc_tan(vec_distance_xy(g_hero.motion.pos, obj->position),
-                              obj->position[2] - *(float *)(hero + 0x88)) * 0.63661975f;
+                              obj->position[2] - hero->motion.pos[2]) * 0.63661975f;
             if (angle > 1.0f)
                 angle = 1.0f;
             else if (angle < 0.0f)

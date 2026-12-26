@@ -7,35 +7,6 @@
 #include "game/math.h"
 #include "structs/camera.h"
 
-typedef struct PlayerDriveView {
-    unsigned char pad0[0x20]; float basis[16];
-    unsigned char pad60[0xF0 - 0x60]; VecQuad velocity;
-    unsigned char pad100[0x160 - 0x100]; VecQuad pendingResult;
-    float distance, planarDistance;
-    unsigned char pad178[0x190 - 0x178]; VecQuad direction; float heading;
-    unsigned char pad1A4[0x1B0 - 0x1A4]; float speed, targetSpeed; int frame;
-    unsigned char pad1BC[0x348 - 0x1BC]; short request, contact;
-    unsigned char pad34C[0x454 - 0x34C]; float recoverySpeed;
-    unsigned char pad458[0x470 - 0x458]; VecQuad localDirection, targetDirection;
-    float pad490, acceleration;
-    unsigned char pad498[6]; unsigned char allowAction;
-    unsigned char pad49F[0x4AE - 0x49F]; short actionFrame;
-    unsigned char pad4B0[12]; float lateralSpeed, inputHeading, targetHeading;
-    unsigned char pad4C8[12]; int transition; float inputSpeed, strafeSpeed;
-    unsigned char pad4E0[16]; VecQuad jumpDirection;
-    unsigned char pad500[0x20]; float recoveryRate; short special;
-    unsigned char pad526[7]; unsigned char useCurrentSpeed;
-    unsigned char pad52E[0xA60 - 0x52E]; VecQuad pending;
-    unsigned char padA70[0x14]; float pendingDamping;
-    unsigned char padA88[0xC38 - 0xA88]; float plane;
-    unsigned char padC3C[0x1440 - 0xC3C]; VecQuad savedDirection;
-    unsigned char pad1450[4]; short overrideDirection;
-    unsigned char pad1456[2]; float savedHeading;
-    unsigned char pad145C[0x2294 - 0x145C]; int state;
-    unsigned char pad2298[4]; int mode;
-    unsigned char pad22A0[0x22C3 - 0x22A0]; unsigned char axisMode;
-    unsigned char pad22C4[0x24B8 - 0x22C4]; float animationSpeed;
-} PlayerDriveView;
 extern int g_hero_input_lock MACRO_ADDR;
 extern float g_hero_l01_speed_threshold MACRO_ADDR;
 extern CameraSystem g_camera_l01_state;
@@ -77,7 +48,7 @@ void UpdateHeroVelocityForState(void)
         local.f[0] = g_hero.ledge_jump_speed;
         local.f[1] = 0.0f;
         local.f[2] = FastVecDot((VecQuad *)g_hero.motion.velocity, &g_hero.rot_matrix[8]);
-        matrix_mul_vec3((VecQuad *)g_hero.motion.velocity, &local, ((PlayerDriveView *)&g_hero));
+        matrix_mul_vec3((VecQuad *)g_hero.motion.velocity, &local, ((Hero *)&g_hero));
     } else if (state == 11) {
         g_hero.motion.move_yaw = g_hero.takeoff_yaw;
         qcopy((VecQuad *)g_hero.motion.move_dir, (VecQuad *)g_hero.takeoff_forward);

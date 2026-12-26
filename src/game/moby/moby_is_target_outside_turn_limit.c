@@ -2,28 +2,24 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/moby.h"
 
 typedef struct {
     u8 pad00[0x30];
     u8 *target;
 } Vars;
 
-typedef struct {
-    u8 pad00[0x68];
-    Vars *vars;
-} MobyView;
-
 extern VecQuad g_default_effect_vector MACRO_ADDR;
 
 extern void ref_L00_003BFC98_00(void *, void *, int);
 
 /* Checks whether the target is turned away from where the object faces by more than the given number of degrees. Returns 1 if there is no target. */
-int moby_is_target_outside_turn_limit(MobyView *self, float limit) {
+int moby_is_target_outside_turn_limit(Moby *self, float limit) {
     float up[4] __attribute__((aligned(16)));
     float dir[4] __attribute__((aligned(16)));
     float fwd[4] __attribute__((aligned(16)));
     float proj[4] __attribute__((aligned(16)));
-    Vars *vars = self->vars;
+    Vars *vars = self->pvars;
 
     if (vars->target == 0) {
         return 1;

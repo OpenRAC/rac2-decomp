@@ -15,9 +15,6 @@ typedef struct GfxDraw20Vars {
 /* Level counterpart of gfx_draw_distortion_ring; the vector clear takes one register,
    as in the matched boot unit. */
 
-typedef struct { float x, y, z, w; } RenderVec __attribute__((aligned(16)));
-
-
 extern char g_camera_l00_position[];
 extern int g_ball_gs_flag_a __attribute__((sda));
 extern int g_ball_gs_flag_b __attribute__((sda));
@@ -28,14 +25,14 @@ extern int g_ball_texture_id __attribute__((sda));
 extern unsigned int g_ball_color __attribute__((sda));
 extern float g_wobbling_ball_duration __attribute__((sda));
 extern short g_wobbling_ball_face_indices[][4][2];
-extern RenderVec g_wobbling_ball_vertices[];
+extern Vec4A g_wobbling_ball_vertices[];
 extern float g_wobbling_ball_angles[][2];
 
 /* Draws a wobbling 3D ball made of 48 textured faces around the object, facing the camera. The wobble shrinks as the object grows. */
 void gfx_draw_wobbling_ball(Moby *object)
 {
     WorldQuad packet;
-    RenderVec matrix[4];
+    Vec4A matrix[4];
     Vec4 up;
     GfxDraw20Vars *vars;
     int face, corner, index, vtx;
@@ -54,7 +51,7 @@ void gfx_draw_wobbling_ball(Moby *object)
     flags |= (long long)g_ball_gs_flag_d << 6;
     flags |= (long long)g_ball_gs_flag_e << 32;
     packet.alpha = flags;
-    packet.clamp = 0;
+    packet.clamp = GS_CLAMP_REPEAT;
     FastVecSub(matrix, g_camera_l00_position, object->position);
     vec_scale_to_length(matrix, matrix, 1.0f);
     FastVecCross(&matrix[1], matrix, &up);
@@ -75,9 +72,9 @@ void gfx_draw_wobbling_ball(Moby *object)
         for (corner = 0; corner < 4; corner++) {
             vtx = g_wobbling_ball_face_indices[face][corner][0];
             index = g_wobbling_ball_face_indices[face][corner][1];
-            FastVecScale((RenderVec *)packet.corners[corner], &g_wobbling_ball_vertices[vtx], vars->unk_24 * 2.0f);
-            transform_vector((RenderVec *)packet.corners[corner], (RenderVec *)packet.corners[corner], matrix);
-            gfx_world_to_screen_unit((RenderVec *)packet.corners[corner], packet.uv[corner], &packet.uv[corner][1]);
+            FastVecScale((Vec4A *)packet.corners[corner], &g_wobbling_ball_vertices[vtx], vars->unk_24 * 2.0f);
+            transform_vector((Vec4A *)packet.corners[corner], (Vec4A *)packet.corners[corner], matrix);
+            gfx_world_to_screen_unit((Vec4A *)packet.corners[corner], packet.uv[corner], &packet.uv[corner][1]);
             cosValue = FastCos(g_wobbling_ball_angles[index][0]);
             delta = cosValue * math_ease_out_quad((1.0f - vars->unk_24 / g_wobbling_ball_duration) * 0.0125f);
             *texU += delta;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
 
@@ -52,10 +53,10 @@ void gfx_draw_screen_wipe(Moby *actor) {
         color &= 0xFFFFFF;
         color |= (s32)(ratio * scale) << 24;
     }
-    VU1_addGSregister(0x42, 0x8000000049LL);
+    VU1_addGSregister(GS_REG_ALPHA, 0x8000000049LL);
     for (i = 0; i < g_screen_wipe_band_count; i++)
         AppendScreenRectPacket(0, 0, g_screen_adjust_offsets[0xA8], g_screen_adjust_offsets[0xA9], color, 0);
-    VU1_addGSregister(0x42, 0x8000000044LL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     screen = g_screen_adjust_offsets;
     AppendScreenRectPacket(0, 0, screen[0xA8], (s16)state->unk_124, g_screen_wipe_fill_color, 0);
     spriteId = GetEffectTextureDescriptor(0x10);
@@ -66,7 +67,7 @@ void gfx_draw_screen_wipe(Moby *actor) {
         color &= 0xFFFFFF;
         color |= (s32)(ratio * scale) << 24;
     }
-    VU1_addGSregister(0x42, 0x8000000048LL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
     wipeHeight = (s16)state->unk_124;
     bandHeight = screen[0xA9] - wipeHeight;
     if (g_screen_wipe_max_band_height < bandHeight)

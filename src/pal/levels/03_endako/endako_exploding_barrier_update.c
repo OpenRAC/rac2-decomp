@@ -1,10 +1,13 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "structs/vector.h"
 #include "structs/usage_stat.h"
+
+extern CheckpointState g_level_l03_checkpoint;
 /* endako_exploding_barrier_update_pal, the PAL copy of endako_exploding_barrier_update: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename ScatterObjectPieces becomes ScatterObjectPieces_pal. */
 #include "pvars/exploding_barrier.h"
 #include "structs/moby.h"
@@ -17,8 +20,7 @@ extern void fading_effect_update(void);
 extern void ScatterObjectPieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, void *);
 typedef struct { u8 pad[0x120]; int entries[10]; int count; int active; } EntryGroup;
 extern u8 g_barrel_entry_groups[];
-typedef struct { u8 header[0x464]; u8 entries[0]; } TriggerTable;
-extern TriggerTable g_trigger_l03_flags;
+
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 extern UsageStat g_subtitle_history[];
@@ -59,7 +61,7 @@ void endako_exploding_barrier_update_pal(Moby *moby)
             ((EntryGroup *)(g_barrel_entry_groups + group * 0x150))->active = 0;
         }
         index = moby->uid;
-        if (g_trigger_l03_flags.entries[index]) {
+        if (g_level_l03_checkpoint.mobys.gone[index]) {
             DeleteMoby(moby);
         } else {
             bits = g_moby_nibble_table[(index >> 1) + (g_current_map_index << 10)];

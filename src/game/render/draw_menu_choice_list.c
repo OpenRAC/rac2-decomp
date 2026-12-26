@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/text.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -10,7 +11,7 @@ typedef struct { char pad[0x20]; int width, height; char pad28[12]; OptionB7 *it
 int DrawMenuChoiceList(MenuB7 *m) {
     OptionB7 *p, *it;
     int n, i, step, y, color;
-    VU1_addGSregister(0x47,0x2004B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_OFF);
     SetupGifPaging(0);
     n = 0;
     for (p = m->items; p->text; p++)

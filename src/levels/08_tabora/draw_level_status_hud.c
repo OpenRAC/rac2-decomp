@@ -157,11 +157,11 @@ int DrawLevelStatusHud(void)
     struct Palette { unsigned int a,b; } palette;
     char text[64];
     int hero = (int)((u8 *)&g_hero);
-    Moby *hero_moby = *(unsigned char **)(hero + 0x1830);
+    Moby *hero_moby = ((Hero *)hero)->ship_moby;
     unsigned char *vars = hero_moby->pvars;
     int mask = -1;
 
-    if (*(float *)(hero + 0x183C) < *(float *)(hero + 0x1840) * 0.25f)
+    if (((Hero *)hero)->ship_hp < ((Hero *)hero)->ship_hp_max * 0.25f)
         if ((g_frame_l08_counter / 90) & 1) mask = 0xFF0F0FFF;
     {
         unsigned long test, alpha;
@@ -203,7 +203,7 @@ int DrawLevelStatusHud(void)
         x = (float)(g_screen_width / 2);
         y = label_y(str, g_hud_bar_label_y, g_hud_l08_scale, half, 1);
         sprite((char *)str, mask & 0x55F0C070, x, g_screen_height / 2 + y, unit_scale, unit_scale, frame);
-        delta = *(float *)(hero + 0x183C) - ((HudState *)vars)->level;
+        delta = ((Hero *)hero)->ship_hp - ((HudState *)vars)->level;
         delta *= 0.2f;
         {
             float magnitude = math_fabs(delta);
@@ -212,7 +212,7 @@ int DrawLevelStatusHud(void)
         bar_color_low = g_hud_bar_color_a;
         bar_color_high = g_hud_bar_color_b;
         ((HudState *)vars)->level += delta;
-        ratio = ((HudState *)vars)->level / *(float *)(hero + 0x1840);
+        ratio = ((HudState *)vars)->level / ((Hero *)hero)->ship_hp_max;
         palette.a = bar_color_low;
         palette.b = bar_color_high;
         *(struct Palette *)colors = palette;

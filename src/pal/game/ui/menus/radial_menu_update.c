@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 #include "game/ui.h"
@@ -8,9 +9,8 @@
 #include "game/audio.h"
 #include "structs/pad.h"
 
-typedef struct { float x, y; } Pair;
 typedef struct { int value; } MenuColor;
-extern Pair g_radial_menu_pos_first[], g_radial_menu_pos_second[], g_radial_menu_pos_third[], g_radial_menu_pos_fourth[], g_radial_menu_pos_fifth[], g_radial_menu_cursor_pos[];
+extern Vec2f g_radial_menu_pos_first[], g_radial_menu_pos_second[], g_radial_menu_pos_third[], g_radial_menu_pos_fourth[], g_radial_menu_pos_fifth[], g_radial_menu_cursor_pos[];
 typedef struct { int value; char pad[20]; int id; } Item;
 typedef struct { Item *items; } Items;
 extern Items *g_radial_menu_pages;
@@ -25,7 +25,7 @@ extern unsigned int math_ping_pong_blend_values_pal(unsigned int, unsigned int, 
 /* Updates the eight item rows, their colors and the current menu selection. */
 int radial_menu_update_pal(UiQuickSelectScreen *self, int buttons)
 {
-    Pair main_offset, third_offset, fourth_offset, second_offset, pos_first, pos_second, pos_third, pos_fourth, pos_fifth, cursor_pos;
+    Vec2f main_offset, third_offset, fourth_offset, second_offset, pos_first, pos_second, pos_third, pos_fourth, pos_fifth, cursor_pos;
     MenuColor first_color, second_color, text_color;
     int i;
     char *child;
@@ -38,19 +38,19 @@ int radial_menu_update_pal(UiQuickSelectScreen *self, int buttons)
     pos_third = g_radial_menu_pos_third[0];
     pos_fourth = g_radial_menu_pos_fourth[0];
     pos_fifth = g_radial_menu_pos_fifth[0];
-    widget_set_position((char *)self + 0x0, main_offset.x + ((Pair *)self->position)->x, main_offset.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->inner, second_offset.x + ((Pair *)self->position)->x, second_offset.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->frame, third_offset.x + ((Pair *)self->position)->x, third_offset.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->border, fourth_offset.x + ((Pair *)self->position)->x, fourth_offset.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->title, pos_first.x + ((Pair *)self->position)->x, pos_first.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->left_hint, pos_third.x + ((Pair *)self->position)->x, pos_third.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->right_hint, pos_second.x + ((Pair *)self->position)->x, pos_second.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->first_arrow, pos_fourth.x + ((Pair *)self->position)->x, pos_fourth.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->second_arrow, pos_fifth.x + ((Pair *)self->position)->x, pos_fifth.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position((char *)self + 0x0, main_offset.x + ((Vec2f *)self->position)->x, main_offset.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->inner, second_offset.x + ((Vec2f *)self->position)->x, second_offset.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->frame, third_offset.x + ((Vec2f *)self->position)->x, third_offset.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->border, fourth_offset.x + ((Vec2f *)self->position)->x, fourth_offset.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->title, pos_first.x + ((Vec2f *)self->position)->x, pos_first.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->left_hint, pos_third.x + ((Vec2f *)self->position)->x, pos_third.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->right_hint, pos_second.x + ((Vec2f *)self->position)->x, pos_second.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->first_arrow, pos_fourth.x + ((Vec2f *)self->position)->x, pos_fourth.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->second_arrow, pos_fifth.x + ((Vec2f *)self->position)->x, pos_fifth.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     cursor_pos=g_radial_menu_cursor_pos[0];
-    widget_set_position(&self->ring_back, cursor_pos.x + ((Pair *)self->position)->x, cursor_pos.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->ring_frame, cursor_pos.x + ((Pair *)self->position)->x, cursor_pos.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
-    widget_set_position(&self->ring_cursor, cursor_pos.x + ((Pair *)self->position)->x, cursor_pos.y + ((Pair *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->ring_back, cursor_pos.x + ((Vec2f *)self->position)->x, cursor_pos.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->ring_frame, cursor_pos.x + ((Vec2f *)self->position)->x, cursor_pos.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->ring_cursor, cursor_pos.x + ((Vec2f *)self->position)->x, cursor_pos.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
     if (g_radial_menu_pages) {
         int resource_offset;
         i=0;

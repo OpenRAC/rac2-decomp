@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/gs_packet.h"
+#include "enums/game_mode.h"
 
 extern unsigned int g_hud_countdown_timer __attribute__((sda));
 
@@ -41,7 +43,7 @@ void hud_update_record_handlers(void) {
         }
         record++;
     }
-    if ((g_hud_record_active_a[0] != 0 || g_hud_record_fade[0] != 0) && g_current_game_mode[0] == 0) {
+    if ((g_hud_record_active_a[0] != 0 || g_hud_record_fade[0] != 0) && g_current_game_mode[0] == GAME_MODE_PLAY) {
         if (g_hud_record_active_a[0] != 0) {
             g_hud_record_fade[0] += 0x10;
             if (g_hud_record_fade[0] > 0x80) {
@@ -108,10 +110,10 @@ void hud_draw_sprite(int texture, int x, int y, int width, int height, int alpha
     char *packet;
     int texture_word;
 
-    *(int *)g_dma_five_quadword_cursor = 0x10000005;
+    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
     *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
     *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = 0x50000005;
+    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
     old_cursor = g_dma_five_quadword_cursor;
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;
@@ -137,10 +139,10 @@ void hud_draw_sprite_sized_texture(int texture, int x, int y, int width, int hei
     char *packet;
     int texture_word;
 
-    *(int *)g_dma_five_quadword_cursor = 0x10000005;
+    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
     *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
     *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = 0x50000005;
+    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
     old_cursor = g_dma_five_quadword_cursor;
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;
@@ -170,10 +172,10 @@ void hud_draw_sprite_subpixel_no_color(int texture, int x, int y, int width, int
     char *packet;
     int texture_word;
 
-    *(int *)g_dma_five_quadword_cursor = 0x10000005;
+    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
     *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
     *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = 0x50000005;
+    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
     old_cursor = g_dma_five_quadword_cursor;
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;
@@ -203,10 +205,10 @@ void DrawHudSpriteSubpixel(int texture, int x, int y, int width, int height, int
     int texture_word;
     long long rgba;
 
-    *(int *)g_dma_five_quadword_cursor = 0x10000005;
+    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
     *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
     *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = 0x50000005;
+    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
     old_cursor = g_dma_five_quadword_cursor;
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;
@@ -240,10 +242,10 @@ void hud_draw_sprite_region(long long texture_word, int x, int y, int u_width_lo
     int alpha = a9;
 
     a9 = 1 << (v_height_log2 + 4);
-    *(int *)g_dma_five_quadword_cursor = 0x10000005;
+    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
     *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
     *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = 0x50000005;
+    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
     old_cursor = g_dma_five_quadword_cursor;
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;
@@ -279,10 +281,10 @@ void hud_draw_quad_uv(int texture, int x0, int y0, int x1, int y1, int u0, int v
     char *packet;
     int texture_word;
 
-    *(int *)g_dma_five_quadword_cursor = 0x10000005;
+    *(int *)g_dma_five_quadword_cursor = DMA_CNT(5);
     *(int *)((char *)g_dma_five_quadword_cursor + 4) = 0;
     *(int *)((char *)g_dma_five_quadword_cursor + 8) = 0;
-    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = 0x50000005;
+    *(int *)((char *)g_dma_five_quadword_cursor + 0xC) = VIF_DIRECT(5);
     old_cursor = g_dma_five_quadword_cursor;
     g_dma_five_quadword_cursor = old_cursor + 4;
     packet = (char *)g_dma_five_quadword_cursor;

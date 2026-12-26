@@ -49,7 +49,7 @@ void ReinitializeActorAndChild(Moby *actor, int use_alt_state) {
     refresh_moby_spatial_bounds_from_basis(CHILD);
     ((Moby *)CHILD)->flags &= 0xFFFE;
     *(unsigned char *)(CHILD + 0x31) = 1;
-    *(int *)(CHILD + 0x98) = *(int *)(*(char **)(CHILD + 0x24) + 0x10);
+    *(int *)(CHILD + 0x98) = ((Moby *)CHILD)->pclass->collision;
     if (state->part_170.attached == 0) {
         FastMemSet(&state->part_170, 0, 0x40);
         AttachManipulator(CHILD, 2, &state->part_170);

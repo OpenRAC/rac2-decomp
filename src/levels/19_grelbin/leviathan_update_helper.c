@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/moby.h"
@@ -7,9 +8,9 @@
 #include "vector_math.h"
 #include "game/animation.h"
 #include "game/collision.h"
-#include "globals/trigger_active_table.h"
+
+extern CheckpointState g_level_l19_checkpoint;
 extern int g_current_map_index __attribute__((sda));
-extern TriggerActiveTable g_trigger_active_table;
 extern Moby *g_moby_l19_array __attribute__((sda));
 extern u8 g_hit_matrix_buf[];
 extern u8 g_moby_nibble_table[];
@@ -128,7 +129,7 @@ int leviathan_update_helper(Moby *moby)
     {
         u16 id=moby->uid;
         int value;
-        if (g_trigger_active_table.entries[(s16)id]) goto replace;
+        if (g_level_l19_checkpoint.mobys.gone[(s16)id]) goto replace;
         value=g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
         if ((id&1) ? ((value>>4)&7) : (value&7)) {
         replace:

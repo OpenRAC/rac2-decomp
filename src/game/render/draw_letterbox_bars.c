@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 
 /* Adapted from rac1-decomp src/game/draw.c (GPL-3.0). */
 extern int g_screen_offset_x[] __attribute__((sda));
@@ -29,10 +30,10 @@ void DrawLetterboxBars(void) {
         return;
     }
     h <<= 4;
-    g_dma_packet_cursor_union.words[0] = 0x10000007;
+    g_dma_packet_cursor_union.words[0] = DMA_CNT(7);
     g_dma_packet_cursor_union.words[1] = 0;
     g_dma_packet_cursor_union.words[2] = 0;
-    g_dma_packet_cursor_union.words[3] = 0x50000007;
+    g_dma_packet_cursor_union.words[3] = VIF_DIRECT(7);
     {
         int *base = g_dma_packet_cursor_union.words;
         g_dma_packet_cursor_union.words = base + 4;

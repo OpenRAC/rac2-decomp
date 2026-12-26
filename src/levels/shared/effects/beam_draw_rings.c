@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
 /* beam_draw_rings (1,524 bytes, 27 level places): draws a beam of quad rings in strips. Twin of
  * vaporizer_bolt_draw_beam_rings. Own unit: -O2 -G8 -ffunction-sections -frac2-gcse-hash-fp-117 -frac2-giv-pair-init -frac2-cse2-skip-temp-sum
@@ -17,7 +18,6 @@ typedef struct BeamDraw2Vars {
 } BeamDraw2Vars;
 
 typedef float BeamVector[4] __attribute__((aligned(16)));
-typedef struct { BeamVector point[4]; u32 color[4]; float uv[4][2]; long a,b,c,d; } BeamQuad;
 typedef struct { BeamVector origin[3], basis[2]; short enabled, timer; float phase, phase2, rate; } BeamRing;
 extern float g_beam_ring_temp_scale __attribute__((sda));
 extern float g_beam_ring_side_u_offset __attribute__((sda));
@@ -42,12 +42,11 @@ extern BeamVector g_camera_l00_position;
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
 
-
 /* Draws up to three glowing rings and the side strips that join them, fading out over time. */
 void beam_draw_rings(Moby *object)
 {
     int ring;
-    BeamQuad quad;
+    WorldQuad quad;
     BeamVector matrix[4];
     BeamVector vertices[3][20];
     BeamVector temp, side;
@@ -68,7 +67,7 @@ void beam_draw_rings(Moby *object)
         alpha = FloatToInt(fade * (float)g_beam_ring_alpha_max_a) << 24;
         col = g_beam_ring_color_a;
         primary = alpha | col;
-        quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = primary;
+        quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = primary;
         for (row = 0; row < 3; row++) {
             qcopy(matrix[3], rings[ring].origin[row]);
             for (j = 0; j < 20; j++) {
@@ -81,13 +80,13 @@ void beam_draw_rings(Moby *object)
         for (j = 1; j < 3; j++) {
             u = 0;
             for (row = 0; row < 20; row++) {
-                qcopy(quad.point[0], vertices[j][row]);
-                qcopy(quad.point[1], vertices[j][(row + 1) % 20]);
-                qcopy(quad.point[2], vertices[j - 1][row]);
-                qcopy(quad.point[3], vertices[j - 1][(row + 1) % 20]);
+                qcopy(quad.corners[0], vertices[j][row]);
+                qcopy(quad.corners[1], vertices[j][(row + 1) % 20]);
+                qcopy(quad.corners[2], vertices[j - 1][row]);
+                qcopy(quad.corners[3], vertices[j - 1][(row + 1) % 20]);
                 next = u + g_beam_ring_u_step;
                 side_u = phase + g_beam_ring_side_u_offset;
-                quad.color[3] = quad.color[2] = col;
+                quad.colors[3] = quad.colors[2] = col;
                 quad.uv[0][0] = phase;
                 quad.uv[0][1] = u;
                 quad.uv[1][0] = phase;
@@ -111,7 +110,7 @@ void beam_draw_rings(Moby *object)
         quad.uv[2][1] = 0;
         quad.uv[3][1] = 1;
         primary = alpha | col;
-        quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = primary;
+        quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = primary;
         quad.uv[3][0] = 0.5f;
         quad.uv[2][0] = 0.5f;
         col = g_beam_ring_color_c;
@@ -119,11 +118,11 @@ void beam_draw_rings(Moby *object)
         FastVecCross(matrix[1], matrix[0], temp);
         vec_scale_to_length(side, matrix[1], g_beam_ring_side_length_a);
         for (j = 0; j < 2; j++) {
-            FastVecAdd(quad.point[0], rings[ring].origin[j + 1], side);
-            FastVecSub(quad.point[1], rings[ring].origin[j + 1], side);
-            FastVecAdd(quad.point[2], rings[ring].origin[j], side);
-            FastVecSub(quad.point[3], rings[ring].origin[j], side);
-            quad.color[3] = quad.color[2] = col;
+            FastVecAdd(quad.corners[0], rings[ring].origin[j + 1], side);
+            FastVecSub(quad.corners[1], rings[ring].origin[j + 1], side);
+            FastVecAdd(quad.corners[2], rings[ring].origin[j], side);
+            FastVecSub(quad.corners[3], rings[ring].origin[j], side);
+            quad.colors[3] = quad.colors[2] = col;
             draw_world_quad(&quad, 0, 0);
             col = primary;
             quad.uv[0][0] = quad.uv[1][0] = quad.uv[2][0];
@@ -135,7 +134,7 @@ void beam_draw_rings(Moby *object)
         primary = alpha | col;
         quad.uv[2][0] = 1;
         quad.uv[3][0] = 1;
-        quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = primary;
+        quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3] = primary;
         quad.uv[0][0] = 0;
         quad.uv[0][1] = 0;
         quad.uv[1][0] = 0;
@@ -147,11 +146,11 @@ void beam_draw_rings(Moby *object)
         col = g_beam_ring_color_e;
         vec_scale_to_length(side, matrix[1], g_beam_ring_side_length_b);
         for (j = 0; j < 2; j++) {
-            FastVecAdd(quad.point[0], rings[ring].origin[j + 1], side);
-            FastVecSub(quad.point[1], rings[ring].origin[j + 1], side);
-            FastVecAdd(quad.point[2], rings[ring].origin[j], side);
-            FastVecSub(quad.point[3], rings[ring].origin[j], side);
-            quad.color[3] = quad.color[2] = col;
+            FastVecAdd(quad.corners[0], rings[ring].origin[j + 1], side);
+            FastVecSub(quad.corners[1], rings[ring].origin[j + 1], side);
+            FastVecAdd(quad.corners[2], rings[ring].origin[j], side);
+            FastVecSub(quad.corners[3], rings[ring].origin[j], side);
+            quad.colors[3] = quad.colors[2] = col;
             draw_world_quad(&quad, 0, 0);
             col = primary;
             quad.uv[0][0] = quad.uv[1][0] = quad.uv[2][0];

@@ -1,5 +1,6 @@
 /* Two particles, and parts of the pause menu: its actions, the input of its pages and its closing. */
 #include "common.h"
+#include "structs/draw.h"
 #include "structs/menu.h"
 #include "structs/hero.h"
 #include "structs/particle.h"
@@ -179,8 +180,8 @@ void menu_close_and_save_choices(void)
     if (g_menu_system.update_count < 10) {
         return;
     }
-    gfx_wait_for_dma_status_bits(1);
-    gfx_reset_packet_buffer();
+    VU1_syncChain(CHAIN_END);
+    VU1_initChain();
     if (g_menu_system.current) {
         for (i = 0; i < MENU_PANELS; i++) {
             MenuScreen *screen = g_menu_system.current->screens[i];
@@ -215,6 +216,6 @@ void menu_close_and_save_choices(void)
     g_menu_system.page_frames = 0;
     g_menu_system.timer = 2;
     g_collision_hit->flags &= 0x7FFFFFFF;
-    SubmitBufferedDmaChain();
-    gfx_wait_for_dma_status_bits(1);
+    VU1_sendChain();
+    VU1_syncChain(CHAIN_END);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/vector.h"
 #include "structs/ui_us2.h"
 #include "game/ui.h"
 #include "game/render.h"
@@ -11,12 +12,11 @@
    The border offsets are per-program records (ref_ names); 0x1D0 is a float field.
    Retail reaches the offset table's x column through $gp and its y column as an absolute address,
    so the table has two names, as in other mixed GP/absolute accesses (docs/build/compiler-notes.md). */
-typedef struct { float x, y; } BorderOffset;
-typedef struct { int x, y; } TextOffset;
-extern BorderOffset g_text_panel_corner_offset;
-extern BorderOffset g_text_panel_edge_offset;
-extern TextOffset g_text_panel_text_offsets[] __attribute__((sda));
-extern TextOffset g_text_panel_text_offsets_gp[] SDATA(ref_00338AD8_02);
+
+extern Vec2f g_text_panel_corner_offset;
+extern Vec2f g_text_panel_edge_offset;
+extern Vec2i g_text_panel_text_offsets[] __attribute__((sda));
+extern Vec2i g_text_panel_text_offsets_gp[] SDATA(ref_00338AD8_02);
 extern float text_panel_get_scale_us2(void *, int);
 extern void text_draw_small_scaled_us2(float, float, long, signed char *, int, float);
 
@@ -24,8 +24,8 @@ extern void text_draw_small_scaled_us2(float, float, long, signed char *, int, f
 void text_panel_draw_us2(UiTextBox *object)
 {
     unsigned int colors[4];
-    BorderOffset corner;
-    BorderOffset edge;
+    Vec2f corner;
+    Vec2f edge;
     float x, y;
     int i = 0, text_x, text_y;
     UiSprite *top = &object->corner;

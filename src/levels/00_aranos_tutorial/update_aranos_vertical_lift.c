@@ -14,7 +14,6 @@
  * pulses until the hero triggers it; UpdateAranosVerticalLift is alone in this -G8 unit. */
 
 typedef unsigned int Quad __attribute__((mode(TI)));
-typedef struct { char head[0x10]; Vec4 position; char tail[0xD0]; Vec4 rotation; } LiftMoby;
 typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; char *owner; } LiftSound;
 extern unsigned char g_sound_state[];
 typedef struct { char pad[0x140]; Vec4 from, to; char gap[0x30]; char *camera; } LiftCamera;
@@ -62,21 +61,21 @@ typedef struct {
     I(ctx->child, 0x98) = I(P(ctx->child, 0x24), 0x10)
 
 /* Moves the lift between its two heights and updates its child object and looping sound. */
-void UpdateAranosVerticalLift(LiftMoby *moby) {
+void UpdateAranosVerticalLift(Moby *moby) {
     char *obj = (char *)moby;
     struct { Vec4 old, rotation, delta, camera; } frame;
-    LiftContext *ctx = *(LiftContext **)(obj + 0x68);
+    LiftContext *ctx = ((Moby *)obj)->pvars;
 
     int value, handle;
     unsigned int brightness;
-    qcopy(&frame.old, &moby->position);
-    qcopy(&frame.rotation, &moby->rotation);
+    qcopy(&frame.old, moby->position);
+    qcopy(&frame.rotation, moby->rot);
     switch ((unsigned char)obj[0x20]) {
     case 0: {
         Moby *created;
-        *(unsigned short *)(obj + 0x34) |= 0x800;
+        ((Moby *)obj)->flags |= 0x800;
         ctx->flags |= 1;
-        qcopy(&ctx->home, &moby->position);
+        qcopy(&ctx->home, moby->position);
         ctx->velocity = 0.0f;
         obj[0x20] = 1;
         if (!ctx->initialDirection) {
@@ -97,11 +96,11 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
             return;
         }
         created->update_dist = obj[0x30];
-        *(short *)(ctx->child + 0x32) = *(short *)(obj + 0x32);
+        ((Moby *)ctx->child)->draw_dist = ((Moby *)obj)->draw_dist;
         ctx->child[0x31] = 1;
         {
             char *child = ctx->child;
-            qcopy(&((LiftMoby *)child)->position, &moby->position);
+            qcopy(((Moby *)child)->position, moby->position);
             F(child, 0x18) += 0.25f;
         }
         refresh_moby_spatial_bounds(ctx->child);
@@ -158,13 +157,13 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
         }
         break;
     case 2:
-        qcopy(&frame.delta, &moby->position);
+        qcopy(&frame.delta, moby->position);
         frame.delta.f[2] = ctx->target;
-        if (fast_vec_dist(&moby->position, &frame.delta) > 0.14f) {
+        if (fast_vec_dist(moby->position, &frame.delta) > 0.14f) {
             math_step_value_toward_target(obj + 0x18, &ctx->velocity, frame.delta.f[2], 0.0019444445f, 0.0016666667f,
                           0.10000001f);
             ++ctx->counter;
-        } else if (vec_distance_xy(&moby->position, (Vec4 *)g_hero.motion.pos) > 1.2f) {
+        } else if (vec_distance_xy(moby->position, (Vec4 *)g_hero.motion.pos) > 1.2f) {
             RELEASE();
             ctx->direction = 0;
             STOP_SOUND();
@@ -192,7 +191,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
                 F(obj, 0x18) -= 0.08f;
                 ++ctx->counter;
             }
-        } else if (vec_distance_xy(&moby->position, (Vec4 *)g_hero.motion.pos) > 1.0f) {
+        } else if (vec_distance_xy(moby->position, (Vec4 *)g_hero.motion.pos) > 1.0f) {
             PlayMobySound(1, 0, obj);
             RELEASE();
             ctx->direction = 1;
@@ -205,11 +204,11 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
         }
         break;
     }
-    FastVecSub(&frame.delta, &moby->position, &frame.old);
+    FastVecSub(&frame.delta, moby->position, &frame.old);
     moby_ride_from_poses(ctx->transform, &frame.delta, &frame.rotation, obj + 0xF0);
     {
         char *child = ctx->child;
-        qcopy(child + 0x10, &moby->position);
+        qcopy(child + 0x10, moby->position);
         F(child, 0x18) += 0.25f;
     }
     if (*(short *)(g_camera_l00_state.camera + 0x86) == 5) {

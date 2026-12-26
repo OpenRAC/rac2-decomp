@@ -15,11 +15,6 @@
  * 5 detonation countdown, 6 wait to respawn. */
 typedef Moby CrateMoby;
 
-typedef struct {
-    char pad00[0x10];
-    int collision;              /* 0x10 */
-} CrateClass;
-
 /* The hit message moby_get_hit returns. */
 typedef struct {
     char pad00[0x24];
@@ -33,32 +28,6 @@ typedef struct {
     unsigned short flags;       /* 0x1E */
 } CrateColl;
 
-/* A crate's instance data. */
-typedef struct {
-    char pad00[0x20];
-    CrateColl coll;             /* 0x20 */
-    char pad40[0x90 - 0x40];
-    float f90[4];               /* 0x90 */
-    Moby *above;           /* 0xA0: the crate stacked on this one */
-    Moby *below;           /* 0xA4: the crate this one stands on */
-    int fA8;                    /* 0xA8 */
-    int flags;                  /* 0xAC: 0xC runs the stack motion, clear bit 0 attaches to the ground */
-    char padB0[4];
-    int frame;                  /* 0xB4: g_game_time when last updated */
-    long long savedColor;       /* 0xB8 */
-    char padC0[6];
-    short fC6;                  /* 0xC6 */
-    unsigned char respawns;     /* 0xC8 */
-    unsigned char respawnTimer; /* 0xC9: 255 for never */
-    unsigned char burstFrame;   /* 0xCA */
-    char padCB;
-    int fCC;                    /* 0xCC */
-    char padD0[0xFC - 0xD0];
-    void *linked;               /* 0xFC */
-    int f100;                   /* 0x100 */
-} CrateVars;
-
-
 typedef struct {
     float position[4];          /* 0x00 */
     Moby *moby;            /* 0x10 */
@@ -71,7 +40,6 @@ typedef struct {
 
 extern int g_game_time MACRO_ADDR;   /* the frame counter */
 extern char g_nearby_mobys[];
-
 
 extern void UpdateCrateStackMotion(Moby *);
 extern void GroundAttachedUpdate(Moby *);
@@ -230,13 +198,13 @@ void CrateUpdate(Moby *moby)
         if (moby->group == 255) {
             moby_set_state(moby, 1, -1);
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
-            moby->collision = ((CrateClass *)moby->pclass)->collision;
+            moby->collision = ((MobyClass *)moby->pclass)->collision;
             break;
         }
         GetFirstMobyInGroup(&found, moby->group, 0, 0);
         while (found != 0) {
             if (moby != found && !(vec_distance_xy(moby->position, found->position) > 0.1f) && found->state == 1) {
-                CrateVars *other = found->pvars;
+                CrateDropLootVars *other = found->pvars;
 
                 if (other->above == 0) {
                     qcopy(moby->position, found->position);
@@ -247,7 +215,7 @@ void CrateUpdate(Moby *moby)
                     moby->state = 1;
                     moby->in_view = 1;
                     moby->flags &= 0xFFFE;
-                    moby->collision = ((CrateClass *)moby->pclass)->collision;
+                    moby->collision = ((MobyClass *)moby->pclass)->collision;
                     moby->flags |= 0x1000;
                     break;
                 }
@@ -261,7 +229,7 @@ void CrateUpdate(Moby *moby)
             vars->below = 0;
             moby->in_view = 1;
             moby->flags &= 0xFFFE;
-            moby->collision = ((CrateClass *)moby->pclass)->collision;
+            moby->collision = ((MobyClass *)moby->pclass)->collision;
         }
         goto done;
     case 5:

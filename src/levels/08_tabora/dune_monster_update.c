@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "pvars/desert_dune_monster.h"
 #include "vector_math.h"
@@ -7,15 +8,15 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "structs/camera.h"
-#include "globals/moby_spawn_state_flags_b.h"
+
+extern CheckpointState g_level_l08_state;
+extern CheckpointState g_level_l08_checkpoint;
 
 extern int g_moby_array __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_nibble_table[];
 extern char g_hero_position_vec[];
 extern CameraSystem g_camera_l08_state;
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_a;
-extern MobySpawnStateFlagsB g_moby_spawn_state_flags_b;
 extern void hover_init_defaults(char *);
 extern void creature_update_hit_reaction(char *);
 extern int SelectNearestListedMoby(char *, char *, float, float, int, int, int, int);
@@ -402,8 +403,8 @@ patrol_heading:
                 8.0f, 4.0f, 9.0f, 2.0f, -1, 30.0f, 1, 2, -1, 0, 0x810001);
         group_remove_member(actor);
         SetDeathBits(actor, 0, 3);
-        g_moby_spawn_state_flags_a.flags[(actor->uid)] = 0;
-        g_moby_spawn_state_flags_b.flags[(actor->uid)] = 0;
+        g_level_l08_state.mobys.gone[(actor->uid)] = 0;
+        g_level_l08_checkpoint.mobys.gone[(actor->uid)] = 0;
         id = ((u16)actor->uid);
         bits = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
         {

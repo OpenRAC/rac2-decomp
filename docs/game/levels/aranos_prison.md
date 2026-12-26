@@ -22,6 +22,50 @@ The code is in [`src/levels/14_aranos_prison/`](../../../src/levels/14_aranos_pr
 | Megacorp Chickenbot | 4395 | 23 |
 | MSR II - Flamethrower v3.0 | 2484 | 26 |
 
+## MSR I - Chainsaw Model (4396)
+
+`climbing_enemy_update`. It stands on a lift and follows the hero between two floors.
+
+| Behaviour | What it wants |
+|---|---|
+| 0 | is calm |
+| 1 | attacks |
+| 2 | was hit |
+
+| State | What it does | Goes on when |
+|---|---|---|
+| 7, 8 | waits until the hero is in its wake area, then gets up | the animation is over: 1 |
+| 1 | stands and plays random idle animations | the hero is on the other floor: 2 or 3; he is to the side: 4 |
+| 2 | is on top: walks to the lift and goes down | it is there: 1 |
+| 3 | is at the bottom: walks to `goal` and goes up | it is there: 1 |
+| 4 | turns to the hero | it faces him: 1 |
+| 5 | swings its chainsaw, one hit each time | it no longer sees the target: 1 |
+
+## Megacorp Chickenbot (4395)
+
+`guard_l14_update`.
+
+| Behaviour | What it wants |
+|---|---|
+| 0 | is calm |
+| 1 | was hit and looks for the hero until `call_delay` is over |
+| 2 | attacks |
+| 3 | was hit just now |
+
+| State | What it does | Goes on when |
+|---|---|---|
+| 1 | stands idle for `idle_frames` | the time is over: 2 |
+| 2 | walks to a point of its path or around its home | it is there, or after 3 seconds: 1 |
+| 3 | is alarmed and picks 5, 6 or 7 at random | the hero is close: 4 |
+| 4 | goes back to its home | it is there: 6 or 7 |
+| 5 | walks like 2, but alarmed | it is there: 3 |
+| 6, 7 | looks around | the animation is over: 3 |
+| 8 | sees the hero and calls out | the animation is over: 9 |
+| 9 | runs at the target | it is 1.25 metres away: 10 |
+| 10 | attacks | the target is further away: 9 |
+| 14 | falls | it is on the ground: 8 or 2 |
+| 12 | explodes | |
+
 ## Objects of this level
 
 | Class | Update | What it is | Placed |

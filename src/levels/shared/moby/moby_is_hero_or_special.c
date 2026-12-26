@@ -12,7 +12,6 @@
 #include "game/hero.h"
 #include "game/render.h"
 
-
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartSpawnVars {
     /* 0x00 */ u8 pad_00[0x10];
@@ -21,14 +20,6 @@ typedef struct PartSpawnVars {
     /* 0x30 */ u8 pad_30[0x20];
     /* 0x50 */ f32 unk_50;
 } PartSpawnVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SharedCounterVars {
-    /* 0x00 */ u8 pad_00[0x2EB];
-    /* 0x2EB */ u8 unk_2EB;
-    /* 0x2EC */ u8 pad_2EC[0x18];
-    /* 0x304 */ void *counter;
-} SharedCounterVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Projectile2Vars {
@@ -44,26 +35,6 @@ typedef struct Projectile2Vars {
     /* 0x54 */ u8 pad_54[0x8];
     /* 0x5C */ f32 angle;
 } Projectile2Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyDestroyVars {
-    /* 0x00 */ u8 pad_00[0x2F8];
-    /* 0x2F8 */ s32 unk_2F8;
-} MobyDestroyVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PathIsVars {
-    /* 0x00 */ u8 pad_00[0x134];
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ u8 pad_138[0x92];
-    /* 0x1CA */ s16 unk_1CA;
-} PathIsVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EnemyApplyVars {
-    /* 0x00 */ u8 pad_00[0x308];
-    /* 0x308 */ s32 unk_308;
-} EnemyApplyVars;
 
 typedef struct {
     char b0[16];
@@ -91,15 +62,11 @@ extern char *g_moby_record_table __attribute__((sda));
 
 extern int moby_get_kind_slot(u8 *object);
 
-
 extern int vec_find_point_nearest_wanted_distance(char *object, char *entry, float base);
-
 
 extern int AdvancePointAlongPolyline(char *object, unsigned int entry, void *out, int current, int direction, float step);
 
-
 extern char g_projectile_draw_callback[];
-
 
 extern char D_L09_001BF98C0[];
 
@@ -112,7 +79,6 @@ extern float func_00316AC0(float lo, float hi);
 extern void func_002EA4D0(char *dst, char *src, char *extra, float f);
 
 extern int func_002E2828(int id);
-
 
 extern int func_00316A68(int lo, int hi);
 
@@ -136,21 +102,17 @@ extern int func_L09_0033E8B0_1(char *object, int index, void *out, int a, int b,
 
 extern int path_move_moby_turn_speed(char *object, void *buf, float f);
 
-
 extern void SetDeathBits(char *a, int b, int c);
 
 extern void DeleteMoby(void *entry);
 
 extern char *SpawnExplosion(void *p, float f1, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int s1, int s2, int s3, int s4, float f2);
 
-
 extern void moby_update_ground_check(void *object);
 
 extern char g_camera_l09_position[];
 
-
 extern void DeleteMoby(void *entry);
-
 
 extern int func_L09_0033E690_1(char *object, int index, float value);
 
@@ -432,10 +394,10 @@ void trooper_torso_update(Moby *object)
 /* Gives back the shared counter this object was holding, if it had taken one. */
 void shared_counter_release(Moby *object)
 {
-    SharedCounterVars *vars = object->pvars;
+    TrooperVars *vars = object->pvars;
 
     if (object->group != 0xFF && vars->unk_2EB != 0) {
-        fast_dec_word_timer(vars->counter);
+        fast_dec_word_timer(vars->shooters);
     }
     vars->unk_2EB = 0;
 }
@@ -443,14 +405,14 @@ void shared_counter_release(Moby *object)
 /* Takes one use of the shared counter if the object does not hold it yet. */
 void shared_counter_acquire(Moby *object)
 {
-    SharedCounterVars *vars = object->pvars;
+    TrooperVars *vars = object->pvars;
     char *counter;
 
     if (object->group == 0xFF)
         return;
     if (vars->unk_2EB != 0)
         return;
-    counter = vars->counter;
+    counter = vars->shooters;
     (*(int *)counter)++;
     vars->unk_2EB = 1;
 }
@@ -525,13 +487,13 @@ void moby_copy_color(char *object, char *target)
 /* Destroys the objects linked to this one and clears the links. */
 void moby_destroy_linked(Moby *object)
 {
-    MobyDestroyVars *descriptor = object->pvars;
+    TrooperVars *descriptor = object->pvars;
     char *slots;
     int i;
 
-    if (descriptor->unk_2F8 != 0) {
-        DeleteMoby((void *)descriptor->unk_2F8);
-        descriptor->unk_2F8 = 0;
+    if (descriptor->torso != 0) {
+        DeleteMoby((void *)descriptor->torso);
+        descriptor->torso = 0;
     }
     slots = (char *)descriptor + 0x2F0;
     for (i = 0; i < 2; ++i) {
@@ -544,14 +506,14 @@ void moby_destroy_linked(Moby *object)
 
 /* reports whether the index still names a reachable entry, or whether the frame moved close enough */
 int path_is_entry_reachable(Moby *object, int index) {
-    PathIsVars *frame = object->pvars;
+    TrooperVars *frame = object->pvars;
     int entry = path_check_entry_for_moby(object, index);
 
     if (entry == 0 && index != -1) {
-        int off = (frame->unk_1CA << 4) + 0x10;
+        int off = (frame->move.path_goal << 4) + 0x10;
 
         if (vec_distance_xy(object->position, g_path_l09_table[index] + off) <
-            frame->unk_134)
+            frame->move.arrive_distance)
             entry = 1;
     }
     return entry;
@@ -580,7 +542,7 @@ void trooper_flag_legs_in_group(char *unused, int index)
 /* Passes two stored values of the object to a shared helper, one after the other. */
 void enemy_apply_stored_values_helper(Moby *object)
 {
-    EnemyApplyVars *vars = object->pvars;
+    TrooperVars *vars = object->pvars;
 
     ref_L09_003F8858_00(object, object->group);
     ref_L09_003F8858_00(object, vars->unk_308);

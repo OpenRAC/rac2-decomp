@@ -1,4 +1,4 @@
-/* from src/levels/shared/math/vec_subtract_vec4.c: not written this wave. Retail 12 bytes, 12 place(s), first word at L02:0032f008.
+/* from src/levels/shared/math/math_random_curved_scale.c: not written this wave. Retail 12 bytes, 12 place(s), first word at L02:0032f008.
  * Rule: starts with addiu $sp,$sp,+0xc0 (catalogue entry early).
  * No C attempt was made (wave-5 tour-2 discard rule).
  * Retail opens with:

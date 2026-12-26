@@ -12,12 +12,6 @@ typedef struct {
     f32 f68;
 } State;
 
-typedef struct {
-    u8 pad0[0x24];
-    f32 f24;
-} Class;
-
-
 extern void part_spawn_sparkle_trail_above_ground(Moby *a0);
 extern float g_collectible_height_scale __attribute__((sda));
 extern float g_bob_base_height __attribute__((sda));
@@ -31,7 +25,7 @@ void bobbing_l01_moby_update(Moby *moby)
     State *vars = moby->pvars;
     float bob_sine;
 
-    moby->scale = ((Class *)moby->pclass)->f24 * g_collectible_height_scale;
+    moby->scale = ((MobyClass *)moby->pclass)->scale * g_collectible_height_scale;
 
     if (moby->state == 1) {
         bob_sine = FastSin(moby->rot[3]);

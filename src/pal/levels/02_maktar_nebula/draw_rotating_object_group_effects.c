@@ -7,7 +7,7 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-typedef struct { float vertex[4][4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } Packet __attribute__((aligned(16)));
+#include "structs/world_quad.h"
 extern int g_frame_l02_counter;
 extern char *g_moby_l02_pool;
 extern unsigned short *g_entity_group_lists[];
@@ -34,7 +34,7 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
     unsigned int visible[32];
     float tilt[12] __attribute__((aligned(16)));
     float probe[4] __attribute__((aligned(16)));
-    Packet packet[2];
+    WorldQuad packet[2];
     float angles[4] __attribute__((aligned(16))), point[4] __attribute__((aligned(16)));
     float doubled[12] __attribute__((aligned(16))), identity[16] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16))), offset[4] __attribute__((aligned(16)));
@@ -71,14 +71,14 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
     }
     FillQuadPacket(packet, g_quad_packet_texture_ids_gp, g_quad_packet_colors_gp, g_quad_packet_uv_pairs, g_quad_packet_extents_gp, 1);
     FillQuadPacket(packet + 1, g_quad_packet_texture_ids[1], g_quad_packet_colors[2], g_quad_packet_uv_pairs, g_quad_packet_extents_alt_gp, 1);
-    packet[0].color[1] = packet[0].color[3] = g_quad_packet_colors[1];
-    packet[1].color[1] = packet[1].color[3] = g_quad_packet_colors[3];
+    packet[0].colors[1] = packet[0].colors[3] = g_quad_packet_colors[1];
+    packet[1].colors[1] = packet[1].colors[3] = g_quad_packet_colors[3];
     vec_clear_128(angles);
     angles[0] = 0.3926991f;
     euler_rotation_basis(tilt, angles);
     for (i = 0; i < 2; i++) {
-        matrix_mul_vec3(packet[i].vertex[2], packet[i].vertex[2], tilt);
-        matrix_mul_vec3(packet[i].vertex[3], packet[i].vertex[3], tilt);
+        matrix_mul_vec3(packet[i].corners[2], packet[i].corners[2], tilt);
+        matrix_mul_vec3(packet[i].corners[3], packet[i].corners[3], tilt);
     }
     multiply_matrix3x3(doubled, tilt, tilt);
     for (pass = 0; pass < 16; pass = next_pass) {
@@ -86,18 +86,18 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
         next_pass = pass + 1;
         for (layer = 0; layer < 1; layer = next_layer) {
             next_layer = layer + 1;
-            matrix_mul_vec3(packet[layer].vertex[pair], packet[layer].vertex[pair], doubled);
-            matrix_mul_vec3(packet[layer].vertex[pair + 1], packet[layer].vertex[pair + 1], doubled);
+            matrix_mul_vec3(packet[layer].corners[pair], packet[layer].corners[pair], doubled);
+            matrix_mul_vec3(packet[layer].corners[pair + 1], packet[layer].corners[pair + 1], doubled);
             for (draw = 0; draw < count; draw++) {
                 if (visible[draw]) draw_world_quad(packet + layer, matrices[draw], 1);
             }
         }
     }
-    packet[0].state[1] = GetEffectTextureDescriptor(g_quad_l02_packet_texture_id);
+    packet[0].tex0 = GetEffectTextureDescriptor(g_quad_l02_packet_texture_id);
     for (uv_index = 0; uv_index < 4; uv_index++) {
         packet[0].uv[uv_index][0] = g_quad_packet_uv_table_gp[uv_index][0];
         packet[0].uv[uv_index][1] = g_quad_packet_uv_table[uv_index][1];
-        packet[0].color[uv_index] = g_quad_packet_color_pair[uv_index & 1];
+        packet[0].colors[uv_index] = g_quad_packet_color_pair[uv_index & 1];
     }
     set_identity_matrix(identity);
     {
@@ -113,7 +113,7 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
         geometry = (float *)g_quad_packet_extents_gp;
         {
             float *geometry_ptr = geometry;
-            float (*vertex_ptr)[4] = packet[0].vertex;
+            float (*vertex_ptr)[4] = packet[0].corners;
             float (*lower_end)[4], (*all_end)[4];
             do {
                 float extent = geometry_ptr[2];
@@ -137,7 +137,7 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
             if (vertex < 2) extent += g_quad_packet_extent_step;
             else extent -= g_quad_packet_extent_step;
             vec_scale_to_length(offset, normal, extent * -2.0f);
-            FastVecAdd(packet[0].vertex[vertex], packet[0].vertex[vertex], offset);
+            FastVecAdd(packet[0].corners[vertex], packet[0].corners[vertex], offset);
         }
         draw_world_quad(packet, identity, 0);
         *(VecQuad *)offset = 0;

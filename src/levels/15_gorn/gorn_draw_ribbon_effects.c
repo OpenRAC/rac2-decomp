@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/particle.h"
 #include "pvars/gorn_group.h"
 #include "pvars/gorn_path_mover.h"
@@ -55,7 +56,7 @@ extern char g_part_channel_points[];
 void gorn_draw_ribbon_effects(Moby *moby) {
     char *vars = moby->pvars;
 
-    VU1_addGSregister(0x42, 0x48);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
     gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], 0x40404040);
     if (fast_dec_word_timer(vars + 0x50) == 0) {
         char *ribbon_data = g_part_channel_points;
@@ -221,15 +222,15 @@ extern unsigned char *g_particle_l15_byte_ptr;
 extern unsigned char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* Spawns one drifting smoke particle near a joint of the object. */
-void gorn_part_spawn_smoke(char *object, int joint, int unused, float radius) {
+void gorn_part_spawn_smoke(Moby *object, int joint, int unused, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
     Particle *particle;
     unsigned char *data;
 
     moby_transform_joint_to_world(object, joint, initial);
-    heading = fast_arc_tan(g_camera_l15_state.pos[0] - *(float *)(object + 0x10),
-                            g_camera_l15_state.pos[1] - *(float *)(object + 0x14));
+    heading = fast_arc_tan(g_camera_l15_state.pos[0] - object->position[0],
+                            g_camera_l15_state.pos[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);
@@ -255,7 +256,6 @@ void gorn_part_spawn_smoke(char *object, int joint, int unused, float radius) {
 /* Sets up the Gorn ship the first time: its health, joint positions and the table of part positions. */
 void gorn_ship_init(Moby *moby)
 {
-    Moby *moby_fields = (GornOwnerFields *)moby;
     GornShipVars *state = moby->pvars;
     FlightMotion *motion_data;
     char *joint14_offset = &state->joint14_matrix[12];
@@ -292,18 +292,18 @@ void gorn_ship_init(Moby *moby)
     FastVecSub(joint14_offset, joint14_offset, position);
     FastVecSub(joint15_offset, joint15_offset, position);
     FastVecSub(joint15_offset, joint15_offset, joint14_offset);
-    FastVecScale(joint14_offset, joint14_offset, 1.0f / moby_fields->scale);
-    FastVecScale(joint15_offset, joint15_offset, 1.0f / moby_fields->scale);
+    FastVecScale(joint14_offset, joint14_offset, 1.0f / moby->scale);
+    FastVecScale(joint15_offset, joint15_offset, 1.0f / moby->scale);
     FastVecSub(joint16_offset, joint16_offset, position);
     FastVecSub(joint17_offset, joint17_offset, position);
     FastVecSub(joint17_offset, joint17_offset, joint16_offset);
-    FastVecScale(joint16_offset, joint16_offset, 1.0f / moby_fields->scale);
-    FastVecScale(joint17_offset, joint17_offset, 1.0f / moby_fields->scale);
+    FastVecScale(joint16_offset, joint16_offset, 1.0f / moby->scale);
+    FastVecScale(joint17_offset, joint17_offset, 1.0f / moby->scale);
     FastVecSub(joint18_offset, joint18_offset, position);
     FastVecSub(joint19_offset, joint19_offset, position);
     FastVecSub(joint19_offset, joint19_offset, joint18_offset);
-    FastVecScale(joint18_offset, joint18_offset, 1.0f / moby_fields->scale);
-    FastVecScale(joint19_offset, joint19_offset, 1.0f / moby_fields->scale);
+    FastVecScale(joint18_offset, joint18_offset, 1.0f / moby->scale);
+    FastVecScale(joint19_offset, joint19_offset, 1.0f / moby->scale);
     AttachManipulator((unsigned char *)moby, 12, (unsigned char *)(&state->joint12_part));
     AttachManipulator((unsigned char *)moby, 13, (unsigned char *)(&state->joint13_part));
     AttachManipulator((unsigned char *)moby, 14, (unsigned char *)(&state->joint14_part));

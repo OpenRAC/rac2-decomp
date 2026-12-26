@@ -2,7 +2,7 @@
 #define GLOBALS_PLAYER_BOLTS_H
 #include "common.h"
 
-/* The record of g_player_bolts: spent as ten bolts (was gPlayerBolts). */
+/* The record of g_player_bolts: spent as ten bolts. */
 typedef struct PlayerBolts {
     /* 0x000 */ s32 bolts;
     /* 0x004 */ s32 counter;

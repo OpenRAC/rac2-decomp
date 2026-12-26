@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/collectable.h"
 #include "pvars/yeedil_enemy.h"
 #include "structs/moby.h"
@@ -11,6 +12,8 @@
 #include "game/particles.h"
 #include "game/render.h"
 
+extern CheckpointState g_level_l20_state;
+extern CheckpointState g_level_l20_checkpoint;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilMobySet2Vars {
@@ -123,7 +126,6 @@ extern char *g_group_l20_member_table;
 
 extern char *g_linked_moby_table __attribute__((sda));
 
-
 /* Wakes every object of a group that is waiting in state 1 and starts it moving, and can store a new amount for it. */
 void group_activate_waiting_members(int group, float amount) {
     char *idList = g_group_l20_id_lists[group];
@@ -232,11 +234,8 @@ void electric_orb_update(Moby *moby) {
    checkpoint's when the mission byte is 0xFF, or its group bit is clear in D_L20_001B2DE0
    and set in the level's D_0019B2E8 row. */
 
-
 extern u8 g_moby_group_flags[] __attribute__((nosda));
 extern u8 g_collectable_group_flags[] __attribute__((nosda));
-extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags;
-extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags_2;
 extern s32 g_current_map_index __attribute__((sda));
 
 /* Once its conditions are met, marks this collectable as picked up in the level save tables and then removes it or moves it to its next state. */
@@ -269,14 +268,14 @@ void collectable_update(Moby *moby) {
     if (nextState == 0xFF) {
         u8 group;
 
-        g_collected_l20_flags.collected[moby->uid] = moby->mission + 2;
+        g_level_l20_state.mobys.gone[moby->uid] = moby->mission + 2;
         if (moby->mission == MISSION_NONE) {
             goto record;
         }
         group = moby->mission;
         if (!(g_collectable_group_flags[group] & 0x80) && (g_moby_group_flags[group + (g_current_map_index << 4)] & 0x80)) {
         record:
-            g_collected_l20_flags_2.collected[moby->uid] = moby->mission + 2;
+            g_level_l20_checkpoint.mobys.gone[moby->uid] = moby->mission + 2;
         }
         DeleteMoby(moby);
         return;

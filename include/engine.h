@@ -20,25 +20,9 @@ typedef enum GeometryKind {
 } GeometryKind;
 
 /*
- * Game Modes and Movie Playback states.
+ * Movie Playback states (the game modes are in enums/game_mode.h).
  * Recovered from mode.cpp and loaders.cpp in prototype builds.
  */
-typedef enum GameMode {
-    GAME_MODE_NONE            = 0,
-    GAME_MODE_DEBUG           = 1,
-    GAME_MODE_NORMAL          = 2,
-    GAME_MODE_MOVIE           = 3,
-    GAME_MODE_SCENE           = 4,
-    GAME_MODE_PAUSE           = 5,
-    GAME_MODE_FREEZE          = 6,
-    GAME_MODE_VENDOR          = 7,
-    GAME_MODE_SPACE           = 8,
-    GAME_MODE_PUZZLE          = 9,
-    GAME_MODE_HOVERBIKE_PAUSE = 10,
-    GAME_MODE_WEAPON_UPGRADE  = 11,
-    GAME_MODE_CREDITS         = 12
-} GameMode;
-
 typedef enum MovieType {
     MOVIE_INFOBOT = 0,
     MOVIE_HELP    = 1,

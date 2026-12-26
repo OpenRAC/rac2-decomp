@@ -1,8 +1,12 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
+#include "structs/moby.h"
+
+extern CheckpointState g_level_l17_checkpoint;
 
 #include "structs/voice.h"
 #include "structs/hero.h"
@@ -29,26 +33,6 @@ typedef struct {
     float start_height;
 } PlatformVars;
 typedef struct {
-    u8 pad0[0x10];
-    Vec4 position;
-    u8 state;
-    u8 pad21[0x30 - 0x21];
-    u8 opacity, field31;
-    short timer;
-    u16 flags;
-    u8 pad36[0x68 - 0x36];
-    PlatformVars *vars;
-    u8 pad6C[0x98 - 0x6C];
-    int animation;
-    u8 pad9C[0xB0 - 0x9C];
-    u8 group, fieldB1;
-    u16 uid;
-    u8 padB4[0xBC - 0xB4];
-    u8 choice;
-    u8 padBD[0xF0 - 0xBD];
-    Vec4 rotation;
-} PlatformMoby;
-typedef struct {
     int count;
     u8 pad04[0xC];
     Vec4 points[2];
@@ -59,8 +43,7 @@ extern float g_platform_stop_angle_rate __attribute__((sda));
 extern float g_platform_turn_rate __attribute__((sda));
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[], g_moby_group_flags[];
-typedef struct { u8 pad[0x464]; u8 collected[0]; } L17SaveState;
-extern L17SaveState g_level_l17_save_state;
+
 extern int g_pad_held_flags NOT_SDA;
 extern u8 g_platform_l17_sound_flag_2[];
 extern int ride_platform_is_carrying(void *);
@@ -90,8 +73,8 @@ static __inline__ void stop_sound(u8 *object, PlatformVars *data)
 void UpdateRidePlatform_us2(u8 *object)
 {
     Vec4 old_position, old_rotation, delta;
-    PlatformMoby *moby = (PlatformMoby *)object;
-    PlatformVars *data = moby->vars;
+    Moby *moby = (Moby *)object;
+    PlatformVars *data = moby->pvars;
 
     u16 id;
     PlatformPathRow *exit_row;
@@ -110,30 +93,30 @@ void UpdateRidePlatform_us2(u8 *object)
             effect_create_timed(&g_path_l17_table[data->exit_paths[0]]->points[i],
                               object, 4, 0x80FF0000, 0x7F, 2, 0xFF, 0.333f);
     }
-    qcopy(&old_position, &moby->position);
-    qcopy(&old_rotation, &moby->rotation);
+    qcopy(&old_position, moby->position);
+    qcopy(&old_rotation, moby->rot);
     switch (moby->state) {
     case 0:
         if (data->entry_paths[0] != -1) {
             PlatformPath *path = g_path_l17_table[data->entry_paths[0]];
-            qcopy(&moby->position, path->points);
-            moby->rotation.f[2] = fast_arc_tan(path->points[1].f[0] - moby->position.f[0],
-                                           path->points[1].f[1] - moby->position.f[1]);
+            qcopy(moby->position, path->points);
+            moby->rot[2] = fast_arc_tan(path->points[1].f[0] - moby->position[0],
+                                           path->points[1].f[1] - moby->position[1]);
         } else if (data->middle_paths[0] != -1) {
             PlatformPath *path = g_path_l17_table[data->middle_paths[0]];
-            qcopy(&moby->position, path->points);
-            moby->rotation.f[2] = fast_arc_tan(path->points[1].f[0] - moby->position.f[0],
-                                           path->points[1].f[1] - moby->position.f[1]);
+            qcopy(moby->position, path->points);
+            moby->rot[2] = fast_arc_tan(path->points[1].f[0] - moby->position[0],
+                                           path->points[1].f[1] - moby->position[1]);
         }
-        moby->timer = 0;
-        moby->opacity = 0xFF;
+        moby->draw_dist = 0;
+        moby->update_dist = 0xFF;
         data->selection = -1;
         data->sound = -1;
         moby->state = 1;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
-        moby->animation = 0;
+        moby->collision = 0;
         id = moby->uid;
-        if (g_level_l17_save_state.collected[(s16)id]) goto destroy;
+        if (g_level_l17_checkpoint.mobys.gone[(s16)id]) goto destroy;
         {
             int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
             if ((id & 1) ? ((packed >> 4) & 7) : (packed & 7)) {
@@ -145,7 +128,7 @@ void UpdateRidePlatform_us2(u8 *object)
         break;
     case 1: {
         int i;
-        if (data->enabled && (g_moby_group_flags[moby->group + (g_current_map_index << 4)] & 0x80)) {
+        if (data->enabled && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
             for (i = 0; i < 5; i++) {
                 if (data->triggers[i] != -1 || data->selection == i)
                     ride_platform_select_entry(object);
@@ -154,18 +137,18 @@ void UpdateRidePlatform_us2(u8 *object)
         break;
     }
     case 2:
-        if (data->entry_paths[moby->choice] == -1 ||
-            ride_platform_move_along_path(object, data->entry_paths[moby->choice], &data->sound)) {
+        if (data->entry_paths[moby->command] == -1 ||
+            ride_platform_move_along_path(object, data->entry_paths[moby->command], &data->sound)) {
             moby->state = 3;
             data->field114 = -1;
-            data->start_height = moby->position.f[2];
+            data->start_height = moby->position[2];
         }
         break;
     case 3:
-        math_approach_target_with_direction_mode(&moby->rotation.f[1], 0.0f, &data->pitch_speed,
+        math_approach_target_with_direction_mode(&moby->rot[1], 0.0f, &data->pitch_speed,
                      g_platform_stop_angle_rate * 4.848137450608192e-06f,
                      g_platform_stop_angle_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
-        math_approach_target_with_direction_mode(&moby->rotation, 0.0f, &data->yaw_speed,
+        math_approach_target_with_direction_mode(moby->rot, 0.0f, &data->yaw_speed,
                      g_platform_turn_rate * 4.848137450608192e-06f,
                      g_platform_turn_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
         if (g_hero.ground_moby == object && g_hero.air_frames == 0) {
@@ -186,30 +169,30 @@ void UpdateRidePlatform_us2(u8 *object)
             g_hero.jump_lock_timer = 4;
             g_hero.carried_timer = 4;
         }
-        if (ride_platform_move_along_path(object, data->middle_paths[moby->choice], &data->sound))
+        if (ride_platform_move_along_path(object, data->middle_paths[moby->command], &data->sound))
             moby->state = 6;
         else platform_attach_path_to_transform(object);
         break;
     case 6:
-        math_approach_target_with_direction_mode(&moby->rotation.f[1], 0.0f, &data->pitch_speed,
+        math_approach_target_with_direction_mode(&moby->rot[1], 0.0f, &data->pitch_speed,
                      g_platform_stop_angle_rate * 4.848137450608192e-06f,
                      g_platform_stop_angle_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
-        math_approach_target_with_direction_mode(&moby->rotation, 0.0f, &data->yaw_speed,
+        math_approach_target_with_direction_mode(moby->rot, 0.0f, &data->yaw_speed,
                      g_platform_turn_rate * 4.848137450608192e-06f,
                      g_platform_turn_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
         exit_row = (PlatformPathRow *)data->exit_paths;
-        if (exit_row->paths[moby->choice] != -1 &&
-            fast_vec_dist(&moby->position, (g_hero.motion.pos)) > 15.0f) {
+        if (exit_row->paths[moby->command] != -1 &&
+            fast_vec_dist(moby->position, (g_hero.motion.pos)) > 15.0f) {
             moby->state = 7;
             data->point = 1;
-        } else if (exit_row->paths[moby->choice] == -1 && g_hero.ground_moby != (char *)object)
+        } else if (exit_row->paths[moby->command] == -1 && g_hero.ground_moby != (char *)object)
             moby->state = 1;
         goto updateSound;
     case 8:
-        math_approach_target_with_direction_mode(&moby->rotation.f[1], 0.0f, &data->pitch_speed,
+        math_approach_target_with_direction_mode(&moby->rot[1], 0.0f, &data->pitch_speed,
                      g_platform_stop_angle_rate * 4.848137450608192e-06f,
                      g_platform_stop_angle_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
-        math_approach_target_with_direction_mode(&moby->rotation, 0.0f, &data->yaw_speed,
+        math_approach_target_with_direction_mode(moby->rot, 0.0f, &data->yaw_speed,
                      g_platform_turn_rate * 4.848137450608192e-06f,
                      g_platform_turn_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
         if (g_hero.ground_moby == object && g_hero.air_frames == 0) {
@@ -217,7 +200,7 @@ void UpdateRidePlatform_us2(u8 *object)
             if (g_pad_held_flags & 0x10) {
                 data->progress = 0;
                 moby->state = 9;
-                data->point = g_path_l17_table[data->middle_paths[moby->choice]]->count - 2;
+                data->point = g_path_l17_table[data->middle_paths[moby->command]]->count - 2;
             }
         }
 updateSound:
@@ -233,18 +216,18 @@ updateSound:
             g_hero.jump_lock_timer = 4;
             g_hero.carried_timer = 4;
         }
-        if (platform_move_along_path_with_sound(object, data->middle_paths[moby->choice], &data->sound))
+        if (platform_move_along_path_with_sound(object, data->middle_paths[moby->command], &data->sound))
             moby->state = 6;
         break;
     case 7:
-        if (ride_platform_move_along_path(object, data->exit_paths[moby->choice], &data->sound)) {
-            moby->timer = 0;
+        if (ride_platform_move_along_path(object, data->exit_paths[moby->command], &data->sound)) {
+            moby->draw_dist = 0;
             moby->state = 1;
-            moby->animation = 0;
+            moby->collision = 0;
         }
         break;
     }
     platform_update_bob_sway(object);
-    FastVecSub(&delta, &moby->position, &old_position);
-    moby_ride_from_poses(data->motion, &delta, &old_rotation, &moby->rotation);
+    FastVecSub(&delta, moby->position, &old_position);
+    moby_ride_from_poses(data->motion, &delta, &old_rotation, moby->rot);
 }

@@ -1,13 +1,8 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
-
-typedef struct {
-    float position[4][4];
-    unsigned int color[4];
-    float uv[4][2];
-    unsigned long flags, texture, blend, alpha;
-} GridQuad;
+#include "structs/world_quad.h"
 
 extern int g_museum_water_front_buffer __attribute__((sda));
 extern float g_museum_water_height_raise __attribute__((sda));
@@ -27,7 +22,7 @@ extern void UpdateMuseumWaterGridOptics(void *);
    raised by g_museum_water_height_raise and blended by the packed GS ALPHA value, with those in g_museum_water_reflect_uv. */
 void DrawMuseumWaterGrid(Moby *obj)
 {
-    GridQuad q;
+    WorldQuad q;
     unsigned int rgb;
     unsigned long tex0, tex1, alpha, alpha01, alpha012, alpha0123;
     int row, col;
@@ -38,36 +33,36 @@ void DrawMuseumWaterGrid(Moby *obj)
     alpha012 = alpha01 | ((unsigned long)g_museum_water_alpha_third << 4);
     alpha0123 = alpha012 | ((unsigned long)g_museum_water_alpha_fourth << 6);
     alpha = alpha0123 | ((unsigned long)g_museum_water_alpha_high_word << 32);
-    q.blend = 0xFF9000000260UL;
-    q.flags = 0;
+    q.tex1 = 0xFF9000000260UL;
+    q.clamp = GS_CLAMP_REPEAT;
     UpdateMuseumWaterGridOptics(obj->position);
-    VU1_addGSregister(0x47, 0x53001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     q.alpha = 0x80000000A8UL;
-    q.texture = tex1;
+    q.tex0 = tex1;
     row = 0;
     rgb = 0x808080;
     for (; row < 23; row++) {
         for (col = 0; col < 23; col++) {
-            q.color[0] = (g_museum_water_brightness[row][col] << 24) | rgb;
-            q.position[0][0] = g_museum_water_grid_points[row][col][0] + obj->position[0];
-            q.position[0][1] = g_museum_water_grid_points[row][col][1] + obj->position[1];
-            q.position[0][2] = g_museum_water_heights[g_museum_water_front_buffer][row][col] + obj->position[2];
-            q.position[0][3] = 1.0f;
-            q.color[1] = (g_museum_water_brightness[row + 1][col] << 24) | rgb;
-            q.position[1][0] = g_museum_water_grid_points[row + 1][col][0] + obj->position[0];
-            q.position[1][1] = g_museum_water_grid_points[row + 1][col][1] + obj->position[1];
-            q.position[1][2] = g_museum_water_heights[g_museum_water_front_buffer][row + 1][col] + obj->position[2];
-            q.position[1][3] = 1.0f;
-            q.color[2] = (g_museum_water_brightness[row][col + 1] << 24) | rgb;
-            q.position[2][0] = g_museum_water_grid_points[row][col + 1][0] + obj->position[0];
-            q.position[2][1] = g_museum_water_grid_points[row][col + 1][1] + obj->position[1];
-            q.position[2][2] = g_museum_water_heights[g_museum_water_front_buffer][row][col + 1] + obj->position[2];
-            q.position[2][3] = 1.0f;
-            q.color[3] = (g_museum_water_brightness[row + 1][col + 1] << 24) | rgb;
-            q.position[3][0] = g_museum_water_grid_points[row + 1][col + 1][0] + obj->position[0];
-            q.position[3][1] = g_museum_water_grid_points[row + 1][col + 1][1] + obj->position[1];
-            q.position[3][2] = g_museum_water_heights[g_museum_water_front_buffer][row + 1][col + 1] + obj->position[2];
-            q.position[3][3] = 1.0f;
+            q.colors[0] = (g_museum_water_brightness[row][col] << 24) | rgb;
+            q.corners[0][0] = g_museum_water_grid_points[row][col][0] + obj->position[0];
+            q.corners[0][1] = g_museum_water_grid_points[row][col][1] + obj->position[1];
+            q.corners[0][2] = g_museum_water_heights[g_museum_water_front_buffer][row][col] + obj->position[2];
+            q.corners[0][3] = 1.0f;
+            q.colors[1] = (g_museum_water_brightness[row + 1][col] << 24) | rgb;
+            q.corners[1][0] = g_museum_water_grid_points[row + 1][col][0] + obj->position[0];
+            q.corners[1][1] = g_museum_water_grid_points[row + 1][col][1] + obj->position[1];
+            q.corners[1][2] = g_museum_water_heights[g_museum_water_front_buffer][row + 1][col] + obj->position[2];
+            q.corners[1][3] = 1.0f;
+            q.colors[2] = (g_museum_water_brightness[row][col + 1] << 24) | rgb;
+            q.corners[2][0] = g_museum_water_grid_points[row][col + 1][0] + obj->position[0];
+            q.corners[2][1] = g_museum_water_grid_points[row][col + 1][1] + obj->position[1];
+            q.corners[2][2] = g_museum_water_heights[g_museum_water_front_buffer][row][col + 1] + obj->position[2];
+            q.corners[2][3] = 1.0f;
+            q.colors[3] = (g_museum_water_brightness[row + 1][col + 1] << 24) | rgb;
+            q.corners[3][0] = g_museum_water_grid_points[row + 1][col + 1][0] + obj->position[0];
+            q.corners[3][1] = g_museum_water_grid_points[row + 1][col + 1][1] + obj->position[1];
+            q.corners[3][2] = g_museum_water_heights[g_museum_water_front_buffer][row + 1][col + 1] + obj->position[2];
+            q.corners[3][3] = 1.0f;
             q.uv[0][0] = g_museum_water_refract_uv[row][col][0];
             q.uv[0][1] = g_museum_water_refract_uv[row][col][1];
             q.uv[1][0] = g_museum_water_refract_uv[row + 1][col][0];
@@ -79,31 +74,31 @@ void DrawMuseumWaterGrid(Moby *obj)
             draw_world_quad(&q, 0, 0);
         }
     }
-    VU1_addGSregister(0x47, 0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     q.alpha = alpha;
-    q.texture = tex0;
+    q.tex0 = tex0;
     for (row = 0; row < 23; row++) {
         for (col = 0; col < 23; col++) {
-            q.color[0] = (g_museum_water_brightness[row][col] << 24) | rgb;
-            q.position[0][0] = g_museum_water_grid_points[row][col][0] + obj->position[0];
-            q.position[0][1] = g_museum_water_grid_points[row][col][1] + obj->position[1];
-            q.position[0][2] = g_museum_water_heights[g_museum_water_front_buffer][row][col] + obj->position[2] + g_museum_water_height_raise;
-            q.position[0][3] = 1.0f;
-            q.color[1] = (g_museum_water_brightness[row + 1][col] << 24) | rgb;
-            q.position[1][0] = g_museum_water_grid_points[row + 1][col][0] + obj->position[0];
-            q.position[1][1] = g_museum_water_grid_points[row + 1][col][1] + obj->position[1];
-            q.position[1][2] = g_museum_water_heights[g_museum_water_front_buffer][row + 1][col] + obj->position[2] + g_museum_water_height_raise;
-            q.position[1][3] = 1.0f;
-            q.color[2] = (g_museum_water_brightness[row][col + 1] << 24) | rgb;
-            q.position[2][0] = g_museum_water_grid_points[row][col + 1][0] + obj->position[0];
-            q.position[2][1] = g_museum_water_grid_points[row][col + 1][1] + obj->position[1];
-            q.position[2][2] = g_museum_water_heights[g_museum_water_front_buffer][row][col + 1] + obj->position[2] + g_museum_water_height_raise;
-            q.position[2][3] = 1.0f;
-            q.color[3] = (g_museum_water_brightness[row + 1][col + 1] << 24) | rgb;
-            q.position[3][0] = g_museum_water_grid_points[row + 1][col + 1][0] + obj->position[0];
-            q.position[3][1] = g_museum_water_grid_points[row + 1][col + 1][1] + obj->position[1];
-            q.position[3][2] = g_museum_water_heights[g_museum_water_front_buffer][row + 1][col + 1] + obj->position[2] + g_museum_water_height_raise;
-            q.position[3][3] = 1.0f;
+            q.colors[0] = (g_museum_water_brightness[row][col] << 24) | rgb;
+            q.corners[0][0] = g_museum_water_grid_points[row][col][0] + obj->position[0];
+            q.corners[0][1] = g_museum_water_grid_points[row][col][1] + obj->position[1];
+            q.corners[0][2] = g_museum_water_heights[g_museum_water_front_buffer][row][col] + obj->position[2] + g_museum_water_height_raise;
+            q.corners[0][3] = 1.0f;
+            q.colors[1] = (g_museum_water_brightness[row + 1][col] << 24) | rgb;
+            q.corners[1][0] = g_museum_water_grid_points[row + 1][col][0] + obj->position[0];
+            q.corners[1][1] = g_museum_water_grid_points[row + 1][col][1] + obj->position[1];
+            q.corners[1][2] = g_museum_water_heights[g_museum_water_front_buffer][row + 1][col] + obj->position[2] + g_museum_water_height_raise;
+            q.corners[1][3] = 1.0f;
+            q.colors[2] = (g_museum_water_brightness[row][col + 1] << 24) | rgb;
+            q.corners[2][0] = g_museum_water_grid_points[row][col + 1][0] + obj->position[0];
+            q.corners[2][1] = g_museum_water_grid_points[row][col + 1][1] + obj->position[1];
+            q.corners[2][2] = g_museum_water_heights[g_museum_water_front_buffer][row][col + 1] + obj->position[2] + g_museum_water_height_raise;
+            q.corners[2][3] = 1.0f;
+            q.colors[3] = (g_museum_water_brightness[row + 1][col + 1] << 24) | rgb;
+            q.corners[3][0] = g_museum_water_grid_points[row + 1][col + 1][0] + obj->position[0];
+            q.corners[3][1] = g_museum_water_grid_points[row + 1][col + 1][1] + obj->position[1];
+            q.corners[3][2] = g_museum_water_heights[g_museum_water_front_buffer][row + 1][col + 1] + obj->position[2] + g_museum_water_height_raise;
+            q.corners[3][3] = 1.0f;
             q.uv[0][0] = g_museum_water_reflect_uv[row][col][0];
             q.uv[0][1] = g_museum_water_reflect_uv[row][col][1];
             q.uv[1][0] = g_museum_water_reflect_uv[row + 1][col][0];

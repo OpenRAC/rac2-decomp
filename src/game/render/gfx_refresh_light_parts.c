@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -6,7 +7,7 @@
 #include "globals/loader_archives.h"
 #include "structs/disc_table.h"
 
-extern void gfx_wait_for_dma_status_bits(int);
+extern void VU1_syncChain(int);
 extern int gfx_wait_paths_idle(int, int);
 extern int load_is_class_cached(int value);
 extern void load_select_segment_update_world(int index);
@@ -157,7 +158,7 @@ void gfx_flush_light_part_indices(int index)
     }
 }
 
-/* Texture ranges: the particle renderer (part_draw_all) hands this table to
+/* Texture ranges: the particle renderer (PartProc) hands this table to
    the toSPR DMA channel; C only ever writes it. */
 typedef struct { int a, b; } TextureRange;
 extern volatile TextureRange g_texture_ranges[];
@@ -241,7 +242,7 @@ void tex_load_pack_to_vram(int pack)
     unsigned long long f;
     unsigned long long a;
 
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     buffer = LOAD_BUFFER;
     snd_pump_music_and_disc_read(1);
 
@@ -335,7 +336,7 @@ void LoadDiscTableTexture(int index)
 
     state = &g_hero_moby_default;
     state->index = index;
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     base = (char *)g_packet_buffer_table[1 - g_packet_buffer_index[0]];
     snd_pump_music_and_disc_read(1);
     clut = base + 0x20;

@@ -2,7 +2,7 @@
 #define GLOBALS_HUD_ELEMENTS_H
 #include "common.h"
 
-/* One entry of g_hud_elements: 13 element records (was gHudElements). */
+/* One entry of g_hud_elements: 13 element records. */
 typedef struct HudElements {
     /* 0x000 */ s32 unk_000;
     /* 0x004 */ s32 unk_004;

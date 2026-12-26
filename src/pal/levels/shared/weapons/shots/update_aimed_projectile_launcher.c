@@ -6,11 +6,8 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/hero.h"
+#include "structs/throw_target.h"
 
-typedef struct AnalysisOwner {
-    unsigned char prefix_00[0x68];
-    void *context_68;
-} AnalysisOwner;
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, void *);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
 extern void cancel_hero_item_animation_pal(void), start_equipped_item_animation_pal(void);
@@ -19,7 +16,7 @@ extern QuerySettings g_fin_query_settings;
 extern char *SelectBestTargetInCone(void *, void *, int *, void *, int, int, float, float, float, float, float, int, void *);
 extern char *part_l00_spawn_spinning_debris_pal(char *, char *);
 extern void ref_L00_00397E60_00(void *, void *);
-extern void bomb_glove_draw_projectile_pal(AnalysisOwner *);
+extern void bomb_glove_draw_projectile_pal(Moby *);
 
 /* Selects an aim target before advancing the projectile launcher state. */
 void UpdateAimedProjectileLauncher_pal(Moby *actor)
@@ -70,21 +67,14 @@ void UpdateAimedProjectileLauncher_pal(Moby *actor)
     ref_L00_00397E60_00(bomb_glove_draw_projectile_pal, actor);
 }
 
-typedef struct AnalysisConditionalContext {
-    unsigned char prefix_00[0x10];
-    float vector_10[4];
-    unsigned int field_20;
-    unsigned int active_24;
-} AnalysisConditionalContext;
-extern void part_draw_spinning_billboard_pair_pal(float scale, AnalysisConditionalContext *context,
+extern void part_draw_spinning_billboard_pair_pal(float scale, ThrowTarget *target,
                                     float *vector, int mode);
-extern void bomb_glove_draw_projectile(AnalysisOwner *);
+extern void bomb_glove_draw_projectile(Moby *);
 
-/* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
-void bomb_glove_draw_projectile_pal(AnalysisOwner *owner)
+void bomb_glove_draw_projectile_pal(Moby *owner)
 {
-    AnalysisConditionalContext *context = owner->context_68;
-    if (context->active_24 != 0) {
-        part_draw_spinning_billboard_pair_pal(1.0f, context, context->vector_10, 0);
+    ThrowTarget *target = owner->pvars;
+    if (target->will_hit) {
+        part_draw_spinning_billboard_pair_pal(1.0f, target, target->normal, 0);
     }
 }

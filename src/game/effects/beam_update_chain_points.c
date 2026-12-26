@@ -1,10 +1,12 @@
 /* beam_update_chain_points: beam chain update, the small cousin of the F4 family's chain loop. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/moby.h"
 typedef struct {
     Vec4 start, end;
     void *target;
@@ -14,7 +16,6 @@ typedef struct {
 } BeamState;
 typedef struct { char pad[0x10]; Vec4 pos; } Thing;
 typedef struct { char pad[0x10]; float height; } ThingInfo;
-typedef struct { char pad[0x68]; BeamState *vars; } Actor;
 
 extern int g_current_map_index;
 extern int g_game_l00_mode;
@@ -34,7 +35,7 @@ extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, i
 extern unsigned int beam_get_glow_color(void);
 
 /* Moves the twenty points of the beam chain so they trail from the start toward the locked target. The chain waves about and sheds spark particles. */
-void beam_update_chain_points(Actor *actor)
+void beam_update_chain_points(Moby *actor)
 {
     Vec4 goal, dir, side, step, last, delta, tip;
     float angle;
@@ -51,15 +52,15 @@ void beam_update_chain_points(Actor *actor)
     int i;
     float sway;
     void *hero_target;
-    BeamState *beam = actor->vars;
+    BeamState *beam = actor->pvars;
     float zero;
     Vec4 *last_ptr;
     ThingInfo *info;
     float segments_left;
 
-    if (g_current_map_index == 1 && g_game_l00_mode == 2)
+    if (g_current_map_index == 1 && g_game_l00_mode == GAME_MODE_CUTSCENE)
         beam = g_beam_state_primary;
-    if (g_current_map_index == 0x14 && g_game_l00_mode == 2)
+    if (g_current_map_index == 0x14 && g_game_l00_mode == GAME_MODE_CUTSCENE)
         beam = g_beam_state_secondary;
     len = g_chain_beam_length_scale * 0.05f;
     g_chain_wave_phase = FastAddRotations(g_chain_wave_phase, g_chain_wave_phase_speed);
@@ -75,7 +76,7 @@ void beam_update_chain_points(Actor *actor)
     target = beam->target;
     if (target != 0) {
         info = 0;
-        if (g_game_l00_mode != 2)
+        if (g_game_l00_mode != GAME_MODE_CUTSCENE)
             info = moby_get_target_info(target);
         qcopy(&goal, &((Thing *)beam->target)->pos);
         if (info != 0)

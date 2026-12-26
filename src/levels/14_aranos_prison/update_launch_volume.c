@@ -3,7 +3,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
-#include "globals/platform_projection_entry.h"
+#include "structs/cuboid.h"
 /* Project group members and the player through a launch volume.
  * The flight-time stages share source lines to preserve the measured -g division padding.
  */
@@ -15,7 +15,7 @@ extern void entity_start_launch_to_target(char *e, void *v, float a, float b, fl
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool MACRO_ADDR;
 extern int g_group_link_limit __attribute__((sda));
-extern PlatformProjectionEntry *g_platform_projection_table MACRO_ADDR;
+extern Cuboid *g_platform_projection_table MACRO_ADDR;
 
 /* Only the observed table/group fields are described. */
 typedef struct OwnerPrefix { char reserved00[0x60]; int tableIndex, groupIndex; } OwnerPrefix;
@@ -55,7 +55,7 @@ void UpdateLaunchVolume(Moby *self) {
                 if (inside) {
                     transform_vector(projected, local_offset, &g_platform_projection_table[state->table_index]);
                     entity_start_launch_to_target((char *)member, projected,
-                                      g_platform_projection_table[state->table_index].height +
+                                      g_platform_projection_table[state->table_index].position[2] +
                                           math_random_float_range(1.0f, 2.0f),
                                       0.0055555557f, 0.0055555557f);
                 }
@@ -73,7 +73,7 @@ void UpdateLaunchVolume(Moby *self) {
         if (inside) {
             transform_vector(projected, local_offset, &g_platform_projection_table[state->table_index]);
             hero_now = &g_hero;
-            top_height = g_platform_projection_table[state->table_index].height + 1.5f;
+            top_height = g_platform_projection_table[state->table_index].position[2] + 1.5f;
             rise_height = top_height - hero_now->motion.pos[2];
             rise_height *= 2.0f; duration = square_root(rise_height / 0.0055555557f);
             fall_height = (top_height - projected[2]) * 2.0f; duration += square_root(fall_height / 0.0055555557f);

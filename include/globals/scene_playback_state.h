@@ -2,7 +2,7 @@
 #define GLOBALS_SCENE_PLAYBACK_STATE_H
 #include "common.h"
 
-/* The record of g_scene_playback_state: scene frame/tick/objects block (was gScenePlaybackState). */
+/* The record of g_scene_playback_state: scene frame/tick/objects block. */
 typedef struct ScenePlaybackState {
     /* 0x000 */ u8 pad_000[0x10];
     /* 0x010 */ f32 pos[4];

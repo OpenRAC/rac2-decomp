@@ -22,10 +22,6 @@ extern char *part_spawn_flying_chunk_b_pal(int, void *, void *);
 extern char *part_spawn_flying_chunk_a_pal(int, void *, void *);
 extern int gfx_blend_colors_by_cycle(int, int, int, int);
 extern void moby_update_attached_effect_by_state_pal(char *);
-typedef struct TargetClass {
-    char pad0[0x46];
-    s16 type;
-} TargetClass;
 typedef struct TargetVars {
     char pad0[0x14];
     u8 reverse;
@@ -72,7 +68,7 @@ void item_gauge_beam_update_pal(Moby *moby)
     coll_trace_projectile_to_impact_pal(pos, dir, vars->endpoint, vars->normal, moby, &vars->hit, 0, 0.0044f);
     hit = vars->hit;
     if (hit != 0) {
-        if (((TargetClass *)hit->pclass)->type == 18) {
+        if (((MobyClass *)hit->pclass)->type == 18) {
             TargetVars *target = hit->pvars;
             target->maximum = 25;
             if (vars->hit->group != 255) {

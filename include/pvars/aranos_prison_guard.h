@@ -13,31 +13,28 @@ typedef struct AranosPrisonGuardVars {
     /* 0x050 */ HitReaction reaction;
     /* 0x100 */ MoveController move;
     /* 0x1F0 */ AimTarget aim;
-    /* 0x210 */ s32 unk_210;
-    /* 0x214 */ s32 unk_214;
+    /* 0x210 */ s32 entry; /* its row in g_guard_entry_tables */
+    /* 0x214 */ s32 starts_inside; /* it waits without collision in state 13 */
     /* 0x218 */ s32 path;
     /* 0x21C */ u8 pad_21C[0x4];
     /* 0x220 */ f32 joint_position[4];
     /* 0x230 */ u8 pad_230[0xB0];
-    /* 0x2E0 */ f32 unk_2E0[4];
-    /* 0x2F0 */ f32 unk_2F0;
-    /* 0x2F4 */ f32 unk_2F4;
-    /* 0x2F8 */ s32 unk_2F8;
-    /* 0x2FC */ u8 pad_2FC[0x4];
-    /* 0x300 */ s8 area300[16];
-    /* 0x310 */ s16 unk_310;
-    /* 0x312 */ s16 unk_312;
-    /* 0x314 */ s16 unk_314;
-    /* 0x316 */ s16 unk_316;
+    /* 0x2E0 */ f32 home[4];
+    /* 0x2F0 */ f32 step_target[4]; /* the point near home it walks to */
+    /* 0x300 */ f32 up[4];
+    /* 0x310 */ s16 call_delay;
+    /* 0x312 */ s16 idle_frames;
+    /* 0x314 */ s16 sees_target;
+    /* 0x316 */ s16 was_hit;
     /* 0x318 */ u8 pad_318[0x4];
-    /* 0x31C */ f32 unk_31C;
-    /* 0x320 */ f32 unk_320;
+    /* 0x31C */ f32 side_angle; /* it goes around the target, so that a group comes from all sides */
+    /* 0x320 */ f32 attack_angle;
     /* 0x324 */ f32 scale;
     /* 0x328 */ f32 angle;
     /* 0x32C */ f32 blend;
     /* 0x330 */ s32 stamp;
-    /* 0x334 */ f32 unk_334;
-    /* 0x338 */ s16 unk_338;
+    /* 0x334 */ f32 chase_range; /* a new random one for each chase */
+    /* 0x338 */ s16 walks_on_ship; /* gravity is not straight down, assumed */
     /* 0x33A */ s16 timer;
     /* 0x33C */ u8 pad_33C[0x4];
 } AranosPrisonGuardVars;

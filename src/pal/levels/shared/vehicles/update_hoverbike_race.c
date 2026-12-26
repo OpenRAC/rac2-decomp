@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "vector_math.h"
@@ -32,7 +33,7 @@ extern int g_race_state_flags MACRO_ADDR;
 /* The race flag words; [5] is the flag UpdateRacerRouteChoice sets. */
 extern int D_L04_001A8ED0_flags[] __asm__("D_L04_001A8ED0") MACRO_ADDR;
 extern int g_game_l04_mode MACRO_ADDR;
-extern int g_game_mode_alt MACRO_ADDR;
+extern int g_requested_l04_game_mode MACRO_ADDR;
 extern int g_current_lap MACRO_ADDR;
 extern int g_race_time_ticks MACRO_ADDR;
 extern void *g_race_callback_a MACRO_ADDR;
@@ -131,13 +132,13 @@ void update_hoverbike_race_pal(Moby *self)
         moby_update_ground_check(self);
         self->shadow_range = 22;
     }
-    if ((g_game_mode_alt == 2 || g_game_l04_mode == 2) && g_race_mode_started_flag == 0 && g_current_map_index != 11) {
+    if ((g_requested_l04_game_mode == GAME_MODE_CUTSCENE || g_game_l04_mode == GAME_MODE_CUTSCENE) && g_race_mode_started_flag == 0 && g_current_map_index != 11) {
         H(self, 0x34) = (H(self, 0x34) | 0x41) & ~0x1000;
         I(self, 0x98) = 0;
         g_race_mode_started_flag = 1;
         return;
     }
-    if (g_game_mode_alt != 2 && g_game_l04_mode != 2 && g_race_mode_started_flag != 0) {
+    if (g_requested_l04_game_mode != GAME_MODE_CUTSCENE && g_game_l04_mode != GAME_MODE_CUTSCENE && g_race_mode_started_flag != 0) {
         H(self, 0x34) = (H(self, 0x34) & ~0x41) | 0x1000;
         I(self, 0x98) = I(P(self, 0x24), 0x10);
         g_race_mode_started_flag = 0;
@@ -252,7 +253,7 @@ void update_hoverbike_race_pal(Moby *self)
             }
             if (I((char *)&g_hero, 0x229C) == 0x1F || I((char *)&g_hero, 0x2294) == 0x1D
                 || I((char *)&g_hero, 0x2294) == 0x1C || I((char *)&g_hero, 0x2294) == 1
-                || g_game_l04_mode == 2 || g_game_mode_alt == 2) {
+                || g_game_l04_mode == GAME_MODE_CUTSCENE || g_requested_l04_game_mode == GAME_MODE_CUTSCENE) {
                 return;
             }
             if (g_race_voice_pending == 0 && snd_is_voice_playing_for_owner(self, I(s, 0x330)) == 0) {

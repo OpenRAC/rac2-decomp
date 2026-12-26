@@ -9,5 +9,5 @@ void menu_exit_overlay_us2(void)
 {
     pad_clear_port_state();
     g_hero.move_lock_timer = 10;
-    request_end_slot(0, 0);
+    game_mode_end(0, 0);
 }

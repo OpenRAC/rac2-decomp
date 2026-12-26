@@ -1,5 +1,6 @@
 /* item_reward_trigger_update, in a unit of its own because it needs -G8 and owns its switch's jump table. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/item_trigger.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -55,7 +56,7 @@ void item_reward_trigger_update(Moby *moby)
             break;
         if (g_hero.health.hp <= 0)
             break;
-        if (g_current_game_mode != 0)
+        if (g_current_game_mode != GAME_MODE_PLAY)
             break;
         if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
             break;

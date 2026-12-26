@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/draw.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -72,10 +74,10 @@ void menu_draw_pause_panels(int mode)
     int pass, i, j, x, y, w, h, lw, lh, result;
     int left, top, right, bottom, tw, th;
     float delta;
-    gfx_append_draw_list_buffer_tag(0);
+    clear_large_picture(0);
     gfx_upload_image_to_gs_packets(state->background, g_vram_display_address, g_screen_height << 11);
     if (!mode) {
-    gfx_write_clear_color_packets();
+    ResetGsRegisters();
     gfx_set_clear_color_packet(0,0,0,0x38);
     if (g_menu_system.state == 4 && state->page_frames) {
     if (g_pause_debug_flag_a) {
@@ -94,7 +96,7 @@ void menu_draw_pause_panels(int mode)
             ;
         }
     }
-    VU1_addGSregister(0x47,0x5360B);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     if (g_menu_system.redraws) {
         DrawMobysSetup(); mem_fill_scratch_area(); mem_save_scratch_area();
     }
@@ -137,8 +139,8 @@ void menu_draw_pause_panels(int mode)
                 result=panels[i]->draw(panels[i]);
                 gfx_run_screen_effect_setup();
             } else result=panels[i]->draw(panels[i]);
-            VU1_addGSregister(0x42,0x8000000064L);
-            VU1_addGSregister(0x47,0x43);
+            VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX_FIXED | GS_BLEND_FIXED(128));
+            VU1_addGSregister(GS_REG_TEST, 0x43);
             if (result&1) continue;
             tw=1<<lw; th=1<<lh; left=0; right=tw; top=0; bottom=th;
             if (result&2) { right=w; bottom=h; }
@@ -159,11 +161,11 @@ void menu_draw_pause_panels(int mode)
                 DrawTexturedQuad(x,y,w,h,left,top,right-left,bottom-top,0x80808080L,g_quad_texture);
         }
         if (g_pause_second_pass_flag && !pass && g_menu_system.redraws) {
-            mem_restore_scratch_area(); tex_run_upload_and_setup(); gfx_wait_for_dma_status_bits(16); PatchMobyGifs();
+            mem_restore_scratch_area(); tex_run_upload_and_setup(); VU1_syncChain(CHAIN_MOBYS); PatchMobyGifs();
             g_menu_system.redraws=0; g_menu_system.unk_16C=0;
         }
     }
-    gfx_write_clear_color_packets();
+    ResetGsRegisters();
     if (g_menu_system.fade != g_menu_system.fade_target) {
         delta=g_menu_system.fade_target-g_menu_system.fade;
         if (delta>g_menu_system.fade_step) delta=g_menu_system.fade_step;
@@ -172,8 +174,8 @@ void menu_draw_pause_panels(int mode)
     }
     if (g_menu_system.fade != 0.0f)
         gfx_set_clear_color_packet(0,0,0,FloatToInt(g_menu_system.fade*128.0f));
-    VU1_addGSregister(0x42,0x8000000044L);
-    VU1_addGSregister(0x47,0x5360B);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     }
     }
 }

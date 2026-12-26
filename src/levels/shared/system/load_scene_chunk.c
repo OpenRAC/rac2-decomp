@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/draw.h"
+#include "enums/game_mode.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/render.h"
@@ -30,7 +32,7 @@ void load_scene_chunk(int index, int argument)
     gfx_configure_screen_effect(0, 0, 0, 0, 0);
     snd_clear_all_voices();
     snd_wait_for_music_idle();
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     root[0] = index;
     block = (int *)g_scene_block_table[0];
     g_render_list_tail = g_scene_block_table[g_scene_block_index];
@@ -71,6 +73,6 @@ void load_scene_chunk(int index, int argument)
     ReloadSoundBank(index);
     level_update_object_visibility(index);
     snd_start_music_stream_no_loop(argument, 1, 1024);
-    if (request_is_current_slot(2))
+    if (game_mode_is_requested(GAME_MODE_CUTSCENE))
         music_Pause(0);
 }

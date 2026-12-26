@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/text.h"
 #include "game/audio.h"
@@ -577,7 +578,7 @@ s32 hud_draw_race_ruler_pal(void)
         DrawNativeQuads(obj, (float)*(s32 *)(p + 0x49C), (float)label_y(obj, (float)*(s32 *)(p + 0x4A0), g_race_hud_layout_scale, 0.5f, 1), 0x8000A6E4, 0.0f, m);
         GetAnimationPathPoint(psy, psy2, *(s32 *)(p + 0x314), *(s32 *)(p + 0x318), pa, pb, p);
         AppendScreenRectPacket(sy, HC((float)sy2), sy + 4, HC((float)(sy2 + 4)), 0x8000A6E4, 0);
-        VU1_addGSregister(0x47, 0x5360B);
+        VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
         if (h->state != 3) {
             fe = *(float *)(p + 0x28C) * 0.008726647f;
             { float q = FastSin(fe) / FastCos(fe); u8 *cam = g_water_camera; *(float *)(cam + 0xB0) = q; }

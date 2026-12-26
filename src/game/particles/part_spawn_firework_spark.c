@@ -7,7 +7,7 @@
 
 
 extern float g_frame_time_scale;
-extern float g_tick_time_scale __attribute__((sda));
+extern float g_draw_frame_time_ratio __attribute__((sda));
 extern u8 *g_firework_spark_textures[];
 
 /* Spawns a firework shell, or a spark of one, that flies off in a random direction around a velocity. It returns 0
@@ -23,13 +23,13 @@ Particle *part_spawn_firework_spark(void *position, void *velocity, int color, i
     if (life == 0) {
         return 0;
     }
-    if (((g_frame_time_scale > 0.85f) || (g_tick_time_scale > 0.85f)) && !math_random_int_below(3)) {
+    if (((g_frame_time_scale > 0.85f) || (g_draw_frame_time_ratio > 0.85f)) && !math_random_int_below(3)) {
         return 0;
     }
-    if (((g_frame_time_scale > 0.9f) || (g_tick_time_scale > 0.9f)) && !math_random_int_below(2)) {
+    if (((g_frame_time_scale > 0.9f) || (g_draw_frame_time_ratio > 0.9f)) && !math_random_int_below(2)) {
         return 0;
     }
-    if (((g_frame_time_scale > 1.0f) || (g_tick_time_scale > 1.0f)) && !math_random_int_below(1)) {
+    if (((g_frame_time_scale > 1.0f) || (g_draw_frame_time_ratio > 1.0f)) && !math_random_int_below(1)) {
         return 0;
     }
     particle = part_alloc(PARTICLE_FIREWORK);

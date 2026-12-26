@@ -22,14 +22,6 @@
 #include "structs/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct ThreePartVars {
-    /* 0x00 */ u8 pad_00[0x270];
-    /* 0x270 */ void *unk_270;
-    /* 0x274 */ void *unk_274;
-    /* 0x278 */ void *unk_278;
-} ThreePartVars;
-
-/* The private data of the object, as far as this file uses it. */
 typedef struct PartSpawn4Vars {
     /* 0x00 */ u8 pad_00[0x18];
     /* 0x18 */ f32 size;
@@ -591,7 +583,7 @@ extern void gfx_draw_facing_glow_two_textures(char *, char *, float, int, int);
 /* Draws the glow effects of the hovering enemy and its three parts. */
 void three_part_turret_draw_effects(Moby *self)
 {
-    ThreePartVars *data = self->pvars;
+    ThreePartTurretVars *data = self->pvars;
     unsigned char mode = (s8)self->state;
 
     if (mode == 4 || mode == 5 || (unsigned char)(s8)self->behavior == 2 || mode == 10)
@@ -601,15 +593,15 @@ void three_part_turret_draw_effects(Moby *self)
     gfx_draw_facing_glow_flare(self, (char *)data + 0x380, 0x00800000, 0x10000000, 0x30000000, 0.125f);
     gfx_draw_facing_glow_flare(self, (char *)data + 0x390, 0x00800000, 0x10000000, 0x30000000, 0.125f);
 
-    gfx_draw_facing_glow_two_textures(self, ((char *)data->unk_270) + 0x10, 0.075f, 0x204080, 0x204080);
-    gfx_draw_facing_glow_two_textures(self, ((char *)data->unk_274) + 0x10, 0.075f, 0x204080, 0x204080);
-    gfx_draw_facing_glow_two_textures(self, ((char *)data->unk_278) + 0x10, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, ((char *)data->target_270) + 0x10, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, ((char *)data->target_274) + 0x10, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, ((char *)data->target_278) + 0x10, 0.075f, 0x204080, 0x204080);
 }
 
 /* Resets a draw packet to a large square (size 2) with white colour. */
 void gfx_init_large_quad_packet(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -631,7 +623,7 @@ void gfx_init_large_quad_packet(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -2.0f;
     packet->corners[3][1] = 2.0f;
     packet->corners[3][3] = 1.0f;
@@ -798,7 +790,7 @@ void spark_update_targeted(Moby *owner)
 /* Resets a draw packet to a small square (size 1) with white colour. */
 void gfx_init_small_quad_packet(WorldQuad *packet)
 {
-    packet->clamp = 0;
+    packet->clamp = GS_CLAMP_REPEAT;
     packet->uv[0][0] = 0.0f;
     packet->uv[0][1] = 0.0f;
     packet->uv[1][0] = 1.0f;
@@ -821,7 +813,7 @@ void gfx_init_small_quad_packet(WorldQuad *packet)
     packet->corners[0][3] = 1.0f;
     packet->corners[1][3] = 1.0f;
     packet->corners[2][3] = 1.0f;
-    packet->tex1 = TEX1_SMOOTH;
+    packet->tex1 = GS_TEX1_SMOOTH;
     packet->corners[1][1] = -1.0f;
     packet->corners[3][3] = 1.0f;
 }

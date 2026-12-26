@@ -323,12 +323,6 @@ typedef struct ActorVars {
     int f214;
 } ActorVars;
 
-typedef struct Actor {
-    char pad0[0x68];
-    ActorVars *vars;
-    char pad6C[0x94];
-} Actor;
-
 typedef struct Object {
     char pad0[0x70];
     State *state;
@@ -390,7 +384,7 @@ void cam_init_state(Object *object)
     rate = g_cam_chase_goal_rate * 0.016666668f;
     entry = table[object->f84].entry;
     entry->f58 = 0;
-    vars = ((Actor *)(actors + (entry->index << 8)))->vars;
+    vars = ((Moby *)(actors + (entry->index << 8)))->pvars;
     vars->rate = rate;
     vars->f214 = -1;
     object->f7E = 0;

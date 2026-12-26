@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -161,7 +162,7 @@ void OpenVendorMenu(Moby *moby)
     g_vendor_menu_state.ship_look = g_equipment_bits;
     g_vendor_menu_state.old_held_item = *(short *)g_load_entry_index;
     subtitle_clear_state();
-    g_current_game_mode = 5;
+    g_current_game_mode = GAME_MODE_VENDOR;
     g_screen_fade = 0.0f;
     g_screen_flash_alpha = 0;
     stub_empty_8(97, 1);
@@ -172,7 +173,7 @@ void OpenVendorMenu(Moby *moby)
         if (g_display_mode_flag) matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_b, g_vendor_menu_state.moby + 0xC0);
         else matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_a, g_vendor_menu_state.moby + 0xC0);
         FastVecAdd(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_pos, g_vendor_menu_state.moby + 0x10);
-        g_vendor_menu_state.camera_rot.f[2] = FastAddRotations(*(float *)(g_vendor_menu_state.moby + 0xF8), 3.1415927f);
+        g_vendor_menu_state.camera_rot.f[2] = FastAddRotations(((Moby *)g_vendor_menu_state.moby)->rot[2], 3.1415927f);
         SetCamera5Pose(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_rot.f, 1, 0, 0);
         qcopy(temp_vec, g_vendor_menu_state.camera_pos);
         if (g_vendor_menu_state.mode == 2) temp_vec[1] += 5.0f;

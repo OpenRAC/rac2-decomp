@@ -13,10 +13,6 @@ typedef struct {
     u8 pad00[8];
     char *kinds[2];
 } Vars;
-typedef struct {
-    u8 pad00[0x68];
-    Vars *vars;
-} MobyView;
 extern f32 g_random_burst_pitch_deg __attribute__((sda));
 extern f32 g_random_burst_pitch_spread __attribute__((sda));
 extern f32 g_random_burst_x_base __attribute__((sda));
@@ -34,8 +30,8 @@ extern char g_burst_origin_position[] __attribute__((sda));
 extern char *part_create_orbiting_effect(char *p0, float f0, float f1, float f2, float f3, float f4, s16 p1, char *p2, s32 p3, char *p4);
 
 /* Throws out a random burst of orbiting effects from a fixed spot, each with a random direction, size and lifetime. (PAL version) */
-void part_l18_spawn_random_burst_pal(MobyView *self) {
-    Vars *vars = self->vars;
+void part_l18_spawn_random_burst_pal(Moby *self) {
+    Vars *vars = self->pvars;
     s32 i;
     s32 k;
     f32 x;

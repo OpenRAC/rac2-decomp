@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/music.h"
@@ -148,14 +149,14 @@ extern void iFlushCache(int);
 void BuildFrameDmaChain(void *chain, int unusedMode)
 {
     g_dma_packet_cursor = (unsigned int)chain;
-    *(unsigned int *)(g_dma_packet_cursor + 0x00) = 0x30000009;
+    *(unsigned int *)(g_dma_packet_cursor + 0x00) = DMA_REF(9);
     *(unsigned int *)(g_dma_packet_cursor + 0x04) = (unsigned int)(g_fs_aa_buffer_table + 0xC0) & 0x0FFFFFFF;
     *(unsigned int *)(g_dma_packet_cursor + 0x08) = 0;
-    *(unsigned int *)(g_dma_packet_cursor + 0x0C) = 0x50000009;
-    *(unsigned int *)(g_dma_packet_cursor + 0x10) = 0x30000025;
+    *(unsigned int *)(g_dma_packet_cursor + 0x0C) = VIF_DIRECT(9);
+    *(unsigned int *)(g_dma_packet_cursor + 0x10) = DMA_REF(37);
     *(unsigned int *)(g_dma_packet_cursor + 0x14) = (unsigned int)g_dma_screen_packet;
     *(unsigned int *)(g_dma_packet_cursor + 0x18) = 0;
-    *(unsigned int *)(g_dma_packet_cursor + 0x1C) = 0x50000025;
+    *(unsigned int *)(g_dma_packet_cursor + 0x1C) = VIF_DIRECT(37);
     g_dma_packet_cursor += 0x20;
     g_scene_playback_state[13]++;
     if (*(int *)g_loader_movie)

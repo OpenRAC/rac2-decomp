@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "structs/vector.h"
@@ -33,8 +34,8 @@ void InitializeBoltPointChain(Moby *moby) {
     Vec4 *vars = moby->pvars;
     int i;
     Vec4 *points;
-    if (g_current_map_index == 1 && g_current_game_mode == 2) vars = g_beam_level_params_first;
-    if (g_current_map_index == 20 && g_current_game_mode == 2) vars = g_beam_level_params_second;
+    if (g_current_map_index == 1 && g_current_game_mode == GAME_MODE_CUTSCENE) vars = g_beam_level_params_first;
+    if (g_current_map_index == 20 && g_current_game_mode == GAME_MODE_CUTSCENE) vars = g_beam_level_params_second;
     if (g_beam_reset_flag) {
         g_lock_on_state_word = g_beam_copy_value;
         g_beam_reset_flag = 0;

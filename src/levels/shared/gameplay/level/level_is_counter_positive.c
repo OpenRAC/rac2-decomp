@@ -39,8 +39,8 @@ void level_set_global_setting_value(int value)
 }
 
 extern int g_game_l00_mode;
-extern int g_input_reset_value;
-extern int g_input_lock_state;
+extern int g_previous_l00_game_mode;
+extern int g_requested_l00_game_mode;
 extern int g_pad_reset_flag_a __attribute__((sda));
 extern int g_pad_reset_flag_b __attribute__((sda));
 
@@ -51,8 +51,8 @@ extern int g_pad_reset_flag_b __attribute__((sda));
 void pad_reset_input_state(int value)
 {
     g_game_l00_mode = value;
-    g_input_lock_state = -2;
-    g_input_reset_value = value;
+    g_requested_l00_game_mode = -2;
+    g_previous_l00_game_mode = value;
     g_pad_reset_flag_a = 0;
     g_pad_reset_flag_b = 0;
 }

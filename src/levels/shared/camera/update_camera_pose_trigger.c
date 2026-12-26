@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -7,7 +8,8 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/animation.h"
-#include "globals/level_save_state_backup.h"
+
+extern CheckpointState g_level_l01_checkpoint;
 
 /* UpdateCameraPoseTrigger has a unit of its own because it calls cutscene_scale_big_heads
    with the moby, which that function's (void) definition in hero_update_subsystems.c
@@ -34,7 +36,6 @@ typedef struct {
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern LevelSaveStateBackup g_level_save_state_backup;
 extern int ref_L01_00394240_00 MACRO_ADDR;
 extern int g_camera_lock_flag[] __attribute__((sda));
 extern struct {
@@ -65,7 +66,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
         }
         break;
     case 1:
-        if (g_level_save_state_backup.locked[(s16)moby->saveIndex]) goto saved_state;
+        if (g_level_l01_checkpoint.mobys.gone[(s16)moby->saveIndex]) goto saved_state;
         save_nibble = g_moby_nibble_table[((s16)moby->saveIndex >> 1) + (g_current_map_index[0] << 10)];
         if (moby->saveIndex & 1) {
             if ((save_nibble >> 4) & 7) goto saved_state;

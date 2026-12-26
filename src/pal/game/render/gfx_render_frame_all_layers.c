@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/render.h"
 
-extern int g_render_layer_flags __attribute__((sda));
+extern int g_draw_enable_mask __attribute__((sda));
 
 void gfx_render_frame_all_layers_pal(void) {
-    extern int g_render_layer_flags __attribute__((sda));
-    gfx_append_draw_list_buffer_tag(0);
-    g_render_layer_flags = 0x7F;
+    extern int g_draw_enable_mask __attribute__((sda));
+    clear_large_picture(0);
+    g_draw_enable_mask = DRAW_GAME_SCENE;
     RenderFrame();
 }
 
@@ -18,8 +19,8 @@ extern void menu_draw_message_panel(void);
 void gfx_render_frame_extra_layers_pal(void)
 {
     if (menu_get_second_value() == 1) {
-        gfx_append_draw_list_buffer_tag(0);
-        g_render_layer_flags = 0x100FF;
+        clear_large_picture(0);
+        g_draw_enable_mask = DRAW_EMPTY_HOOK | DRAW_HUD | DRAW_GAME_SCENE;
         RenderFrame();
     } else if (menu_get_second_value() == 0) {
         menu_draw_pause_panels(1);

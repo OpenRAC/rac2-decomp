@@ -6,8 +6,8 @@
 #include "game/moby.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "structs/world_quad.h"
 
-typedef struct QuadPacket { VecQuad vertices[4]; int colors[4]; float uv[4][2]; long state70, state78, state80, state88; } QuadPacket;
 extern int g_beam_l03_quad_texture_a SDATA(D_L03_001B1108);
 extern int g_beam_l03_quad_texture_b __attribute__((sda));
 extern int g_beam_quad_mode_a SDATA(D_L03_001B1138);
@@ -24,7 +24,7 @@ extern float g_beam_quad_alpha_divisor SDATA(D_L03_001B11D0);
 void gfx_draw_beam_quad_packets(char *object)
 {
     float euler[4], rotation[3][4], squared[3][4], matrix[4][4];
-    QuadPacket packets[4];
+    WorldQuad packets[4];
     int i, j;
     float alpha;
     moby_transform_joint_point(object, 7, (char *)matrix);
@@ -57,8 +57,8 @@ void gfx_draw_beam_quad_packets(char *object)
     {
         int k;
         for (k = 0; k < 2; ++k) {
-            matrix_mul_vec3(&packets[k].vertices[2], &packets[k].vertices[2], rotation);
-            matrix_mul_vec3(&packets[k].vertices[3], &packets[k].vertices[3], rotation);
+            matrix_mul_vec3(packets[k].corners[2], packets[k].corners[2], rotation);
+            matrix_mul_vec3(packets[k].corners[3], packets[k].corners[3], rotation);
         }
     }
     multiply_matrix3x3(squared, rotation, rotation);
@@ -67,8 +67,8 @@ void gfx_draw_beam_quad_packets(char *object)
         int edge = (i & 1) ? 2 : 0;
         for (j = 0; j < 4; ++j) {
             int color;
-            matrix_mul_vec3(&packets[j].vertices[edge], &packets[j].vertices[edge], squared);
-            matrix_mul_vec3(&packets[j].vertices[edge+1], &packets[j].vertices[edge+1], squared);
+            matrix_mul_vec3(packets[j].corners[edge], packets[j].corners[edge], squared);
+            matrix_mul_vec3(packets[j].corners[edge+1], packets[j].corners[edge+1], squared);
             color = packets[j].colors[edge];
             packets[j].colors[edge] = FastTweenColor(color, color & 0xffffff, alpha);
             color = packets[j].colors[edge+1];

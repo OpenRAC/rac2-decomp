@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/gs_packet.h"
+#include "structs/vector.h"
 #include "structs/impact.h"
 #include "pvars/lift_scene.h"
 #include "pvars/aranos_prison_pulsing_tint.h"
@@ -32,7 +34,6 @@ extern int g_searchlight_glow_color_a __attribute__((sda));
 extern int g_searchlight_glow_color_b;
 extern int g_vram_zbuffer_address;
 
-
 /* Draws a screen-wide additive color wash, blended between two glow colors by the beam level in
    the moby's pvars. */
 void searchlight_draw_glow(Moby *self)
@@ -42,19 +43,13 @@ void searchlight_draw_glow(Moby *self)
 
     vars = self->pvars;
     color = FastTweenColor(g_searchlight_glow_color_a, g_searchlight_glow_color_b, *(float *)vars);
-    VU1_addGSregister(0x42, 0x8000000044UL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     AppendScreenRectPacket(0, 0, 600, 500, color, 0);
-    VU1_addGSregister(0x4E, 0x1000000UL | (g_vram_zbuffer_address >> 13));
+    VU1_addGSregister(GS_REG_ZBUF, 0x1000000UL | (g_vram_zbuffer_address >> 13));
 }
 
 extern float g_searchlight_effect_x __attribute__((sda));
 extern float g_searchlight_effect_y __attribute__((sda));
-
-
-typedef struct {
-    float x;
-    float y;
-} EffectPair;
 
 /* While the hero is inside one of the four cuboids listed in the pvars, holds a camera override
    slot and writes the two effect settings into it; otherwise releases the slot. */
@@ -69,8 +64,8 @@ void part_update_slot_triggered_record(Moby *self)
             if (vars->searchlight == 0) {
                 vars->searchlight = cam_alloc_override_slot(5);
             }
-            (((EffectPair *)vars->searchlight))->x = g_searchlight_effect_x;
-            (((EffectPair *)vars->searchlight))->y = g_searchlight_effect_y;
+            (((Vec2f *)vars->searchlight))->x = g_searchlight_effect_x;
+            (((Vec2f *)vars->searchlight))->y = g_searchlight_effect_y;
             return;
         }
     }
@@ -242,7 +237,6 @@ void gfx_draw_ribbon_pair(Moby *object) {
 }
 
 extern int g_moby_l14_pool __attribute__((sda));
-
 
 /* Pulses the moby's tint, gray while idle and amber once triggered. When the hero is on it in
    state 0 (probably standing on it), it sets a flag on the linked moby, if any, and switches to

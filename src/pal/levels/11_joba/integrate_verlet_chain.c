@@ -6,6 +6,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
+#include "structs/moby.h"
 typedef struct RotorPath {
     int count;
     char pad04[12];
@@ -47,24 +48,9 @@ typedef struct RotorAxis {
     int w;
 } RotorAxis;
 
-typedef struct RotorObject {
-    /* 0x00 */ char pad00[0x10];
-    /* 0x10 */ float pos[4];
-    /* 0x20 */ u8 mode;
-    /* 0x21 */ char pad21[0x13];
-    /* 0x34 */ u16 flags;
-    /* 0x36 */ char pad36[0x32];
-    /* 0x68 */ RotorState *state;
-    /* 0x6C */ char pad6C[0x4C];
-    /* 0xB8 */ int fB8;
-    /* 0xBC */ char padBC[4];
-    /* 0xC0 */ RotorAxis basis[3];
-} RotorObject;
-
 extern void func_3739C0(int);
 
 extern int g_moby_l11_table __attribute__((sda));
-
 
 static inline void stop_owned_sound(SlidingPartVars *state, char *p)
 {
@@ -79,14 +65,13 @@ static inline void stop_owned_sound(SlidingPartVars *state, char *p)
     state->sound = -1;
 }
 
-
 /* Advances the thirteen chain points one Verlet step: each moves by its damped displacement
    from its old position plus a small downward pull, and the old position takes the point's
    previous value. The damping blends 0.97 to 0.98 with the count at 0x378. */
 void IntegrateVerletChain_pal(void *object)
 {
-    RotorObject *obj = object;
-    RotorState *state = obj->state;
+    Moby *obj = object;
+    RotorState *state = obj->pvars;
     float (*pos)[4];
     float (*old)[4];
     Vec4 saved;
@@ -115,4 +100,4 @@ void IntegrateVerletChain_pal(void *object)
 }
 
 #define STORED_RECORD(index) \
-    ((RotorObject *)(((index) << 8) + g_moby_l11_table))
+    ((Moby *)(((index) << 8) + g_moby_l11_table))

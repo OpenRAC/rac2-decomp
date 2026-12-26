@@ -33,8 +33,8 @@ void sheep_shot_resolve_hit(Moby *arg, void *p) {
         return;
     }
     if (g_collision_result.moby != 0 && g_collision_result.moby != g_collision_hero_owner &&
-        (*(short *)(*(char **)(g_collision_result.moby + 0x24) + 0x46) == 5 ||
-         (*(u16 *)(g_collision_result.moby + 0x34) & 0x4000) != 0)) {
+        (((Moby *)g_collision_result.moby)->pclass->type == 5 ||
+         (((Moby *)g_collision_result.moby)->flags & 0x4000) != 0)) {
         vec_scale_to_length(vec, st, 1.0f);
         e = (WeaponRow *)&g_weapon_l00_table[g_selected_weapon_index].is_weapon;
         scale = 1.0f;

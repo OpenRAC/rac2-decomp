@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/draw.h"
 #include "game/render.h"
 #include "structs/disc_table.h"
 
@@ -21,7 +22,7 @@ void load_disc_table_entry_for_draw_pal(s32 n) {
     DiscTable *table;
     s32 handle;
     g_hero_moby_default.f18 = n;
-    gfx_wait_for_dma_status_bits(1);
+    VU1_syncChain(CHAIN_END);
     table = &g_disc_table;
     handle = g_disc_table_handles[0];
     load_read_disc_with_pause_pal(handle, table->hud_looks[n].sector + table->scene_base, table->hud_looks[n].size);

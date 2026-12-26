@@ -10,12 +10,12 @@
 #include "game/hero.h"
 #include "game/render.h"
 #include "game/ui.h"
+#include "structs/moby.h"
 
 extern void DeleteMoby(void *object);
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 extern void moby_forward_position_call(struct Moby *object, void *output, int mode);
 extern void *moby_get_target_info(struct Moby *moby);
-
 
 typedef int Quadword __attribute__((mode(TI)));
 
@@ -24,17 +24,12 @@ typedef union Quad {
     Vec4A v;
 } Quad;
 
-typedef struct Class {
-    u8 pad0[0x46];
-    s16 kind;                       /* 0x46 */
-} Class;
-
 typedef struct MobyView {
     u8 pad0[0x10];
     Vec4A pos;              /* 0x10 */
     u8 state;                       /* 0x20 */
     u8 pad21[3];
-    Class *cls;            /* 0x24 */
+    MobyClass *cls;            /* 0x24 */
     u8 pad28[8];
     union {
         u64 all;
@@ -188,7 +183,7 @@ void UpdateTargetSeekingProjectile(MobyView *self)
                  * keeps retail's entry branch to the test. */
                 for (i = 0;; i++) {
                     MobyView *m;
-                    Class *cls;
+                    MobyClass *cls;
                     u16 *mode;
                     s16 *kind;
                     MobyView **found;
@@ -199,7 +194,7 @@ void UpdateTargetSeekingProjectile(MobyView *self)
                     mode = &m->flags.h.mode;
                     if ((*mode & 0x1000) && m->oclass != 0xA7E /* moby class 2686 */ && m != g_hero.moby) {
                         cls = m->cls;
-                        kind = &cls->kind;
+                        kind = &cls->type;
                         if (*kind == 5) {
                             found = &vars->target;
                             *found = m;
@@ -275,7 +270,6 @@ void UpdateTargetSeekingProjectile(MobyView *self)
         if (vars->target != 0) {
             float *health = ((float *)moby_get_target_info(vars->target));
             int n;
-
 
             moby_forward_position_call(vars->target, &info, 1);
             if (health != 0 && g_hero_locked_flag == 0) {

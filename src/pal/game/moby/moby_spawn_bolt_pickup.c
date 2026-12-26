@@ -1,4 +1,5 @@
 #include "names.h"
+#include "structs/moby.h"
 /* moby_spawn_bolt_pickup_pal, the PAL copy of moby_spawn_bolt_pickup: the same C, where rename pickup_start_fly_to_target becomes pickup_start_fly_to_target_pal. */
 #include "common.h"
 #include "structs/hero.h"
@@ -34,12 +35,11 @@ typedef struct BoltVars {
     u8 pad5c[0xC];
     float startZ;
 } BoltVars;
-typedef struct BoltClass { u8 pad00[0x24]; float scale; } BoltClass;
 typedef struct BoltSpawnObject {
     u8 pad00[0x10];
     Vec4 position;
     u8 state, pad21[3];
-    BoltClass *objectClass;
+    MobyClass *objectClass;
     u8 pad28[4];
     float scale;
     u8 updateDistance, visible;

@@ -382,7 +382,7 @@ void blast_draw_pieces(BlastRecord *record)
 /* Sets up a quad: two units wide and high, standing up, with the whole texture on it. */
 void blast_reset_record(WorldQuad *quad)
 {
-    quad->clamp = 0;
+    quad->clamp = GS_CLAMP_REPEAT;
     quad->uv[0][0] = 0.0f;
     quad->uv[0][1] = 0.0f;
     quad->uv[1][0] = 1.0f;
@@ -405,7 +405,7 @@ void blast_reset_record(WorldQuad *quad)
     quad->corners[0][3] = 1.0f;
     quad->corners[1][3] = 1.0f;
     quad->corners[2][3] = 1.0f;
-    quad->tex1 = TEX1_SMOOTH;
+    quad->tex1 = GS_TEX1_SMOOTH;
     quad->corners[1][1] = -1.0f;
     quad->corners[3][3] = 1.0f;
 }
@@ -526,7 +526,7 @@ void part_spawn_random_effect(int unused, int position, int color, int max_alpha
    other way round than in blast_reset_record. */
 void blast_reset_record_large(WorldQuad *quad)
 {
-    quad->clamp = 0;
+    quad->clamp = GS_CLAMP_REPEAT;
     quad->uv[0][0] = 0.0f;
     quad->uv[1][0] = 0.0f;
     quad->uv[2][0] = 1.0f;
@@ -548,7 +548,7 @@ void blast_reset_record_large(WorldQuad *quad)
     quad->corners[0][3] = 1.0f;
     quad->corners[1][3] = 1.0f;
     quad->corners[2][3] = 1.0f;
-    quad->tex1 = TEX1_SMOOTH;
+    quad->tex1 = GS_TEX1_SMOOTH;
     quad->corners[1][1] = -2.0f;
     quad->corners[3][1] = 2.0f;
     quad->corners[3][3] = 1.0f;

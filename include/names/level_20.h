@@ -280,7 +280,7 @@
 #define g_spark_position                   D_L20_001C0420
 #define g_debris_hit_info                  D_L20_001C0430
 #define g_special_moby_table               D_L20_001C4480
-#define g_hazard_l20_contact_table         D_L20_001C4680
+#define g_impact_l20_queue                 D_L20_001C4680
 #define g_yeedil_camera_prefix             D_L20_001C6AE0
 #define g_level_mode                       D_L20_001CA540
 #define g_menu_l20_state                   D_L20_001CA5A0
@@ -294,8 +294,8 @@
 #define g_particle_color_ptr_b             D_L20_001FFC14
 #define g_cutscene_table                   D_L20_001FFE40
 #define g_menu_l20_entry_list_2            D_L20_0021E0F0
-#define g_collected_l20_flags              D_L20_0021E340
-#define g_collected_l20_flags_2            D_L20_0021EFB0
+#define g_level_l20_state                  D_L20_0021E340
+#define g_level_l20_checkpoint             D_L20_0021EFB0
 #define g_yeedil_boss_words                D_L20_0021FC18
 #define g_orb_arm_vectors                  D_L20_00234880
 #define g_electric_orb_basis_vectors       D_L20_00235500

@@ -3,15 +3,10 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
+#include "structs/world_quad.h"
 
 typedef struct {
-    VecQuad position[4];
-    u32 color[4];
-    float uv[4][2];
-    unsigned long primitive, texture, mode, registers;
-} EffectPacket;
-typedef struct {
-    EffectPacket packet;
+    WorldQuad packet;
     float a[4];
     float b[4];
     float c[4];
@@ -30,18 +25,18 @@ void gfx_draw_beam_quad_between_points_2(Moby *obj)
     char *p0;
     char *p1;
 
-    quad.packet.texture = GetEffectTextureDescriptor(14);
+    quad.packet.tex0 = GetEffectTextureDescriptor(14);
     p1 = vars + 0x310;
     p0 = vars + 0x300;
     quad.axis = 0;
-    quad.packet.mode = 0x0000ff9000000260UL;
-    quad.packet.registers = 0x0000008000000048UL;
-    quad.packet.primitive = 0;
-    quad.packet.color[1] = 0x1F7F7F7F;
-    quad.packet.color[0] = 0x1F7F7F7F;
-    quad.packet.color[3] = 0x1F7F7F7F;
+    quad.packet.tex1 = 0x0000ff9000000260UL;
+    quad.packet.alpha = 0x0000008000000048UL;
+    quad.packet.clamp = GS_CLAMP_REPEAT;
+    quad.packet.colors[1] = 0x1F7F7F7F;
+    quad.packet.colors[0] = 0x1F7F7F7F;
+    quad.packet.colors[3] = 0x1F7F7F7F;
     ((float *)&quad.axis)[3] = 1.0f;
-    quad.packet.color[2] = 0x1F7F7F7F;
+    quad.packet.colors[2] = 0x1F7F7F7F;
     ((float *)&quad.axis)[2] = 0.05000000074505806f;
     ref_00325430_00(&quad.packet);
     quad.packet.uv[0][0] = 0;
@@ -59,14 +54,14 @@ void gfx_draw_beam_quad_between_points_2(Moby *obj)
     vec_scale_to_length(quad.c, quad.c, 1.0f);
     FastVecCross(quad.b, quad.a, quad.c);
     quad.dead = *(VecQuad *)p0;
-    quad.packet.position[0] = quad.axis;
-    FastVecScale(&quad.packet.position[1], quad.packet.position, -1.0f);
-    transform_vector(quad.packet.position, quad.packet.position, quad.a);
-    transform_vector(&quad.packet.position[1], &quad.packet.position[1], quad.a);
+    *(VecQuad *)quad.packet.corners[0] = quad.axis;
+    FastVecScale(quad.packet.corners[1], quad.packet.corners, -1.0f);
+    transform_vector(quad.packet.corners, quad.packet.corners, quad.a);
+    transform_vector(quad.packet.corners[1], quad.packet.corners[1], quad.a);
     quad.dead = *(VecQuad *)p1;
-    quad.packet.position[2] = quad.axis;
-    FastVecScale(&quad.packet.position[3], &quad.packet.position[2], -1.0f);
-    transform_vector(&quad.packet.position[2], &quad.packet.position[2], quad.a);
-    transform_vector(&quad.packet.position[3], &quad.packet.position[3], quad.a);
+    *(VecQuad *)quad.packet.corners[2] = quad.axis;
+    FastVecScale(quad.packet.corners[3], quad.packet.corners[2], -1.0f);
+    transform_vector(quad.packet.corners[2], quad.packet.corners[2], quad.a);
+    transform_vector(quad.packet.corners[3], quad.packet.corners[3], quad.a);
     draw_world_quad(&quad.packet, 0, 0);
 }

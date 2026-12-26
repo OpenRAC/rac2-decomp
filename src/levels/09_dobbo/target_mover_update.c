@@ -1,9 +1,11 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
-#include "globals/dobbo_flags.h"
+
+extern CheckpointState g_level_l09_checkpoint;
 
 /* target_mover_update of mob_list_update_flags.c, in a unit of its own: its MACRO_ADDR declarations of
    g_current_map_index and the record bases are not the ones the rest of that file uses. Retail reads each
@@ -11,7 +13,6 @@
    reorg puts the load in a branch delay slot; a single MACRO_ADDR declaration gives exactly that
    mix (docs/build/compiler-notes.md, small data). */
 
-extern DobboFlags g_dobbo_flags;
 /* One 1 KB table per planet, a 3-bit count in each nibble; the low bit of the number picks it. */
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
@@ -66,7 +67,7 @@ void target_mover_update(Moby *moby) {
         qcopy_nc(vars->rot, moby->rot);
         id = (u16)moby->uid;
         /* The byte is read once, ahead of the odd/even test, and each arm tests its own nibble. */
-        if (g_dobbo_flags.spent[(s16)id]
+        if (g_level_l09_checkpoint.mobys.gone[(s16)id]
             || (bits = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)],
                 (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
             qcopy_nc(moby->position, g_dobbo_point_table[vars->point].pos);

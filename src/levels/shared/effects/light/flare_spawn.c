@@ -9,11 +9,7 @@
 #include "game/moby.h"
 #include "game/collision.h"
 
-
-typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
-typedef struct { float vertices[4][4]; unsigned int colors[4]; float uv[4][2]; u64 registers[4]; } __attribute__((aligned(16))) BeamQuad;
-
 extern void SpawnBurstEffects(char *, char *);
 extern char g_camera_l00_state[];
 typedef struct SpawnState {
@@ -24,7 +20,6 @@ typedef struct SpawnState {
     float outer, inner, fade, size;
     int flags, control, kind, red, green, blue, enabled, extra;
 } SpawnState;
-
 
 #ifndef RAC2_T_NODE16_F23626AD8
 #define RAC2_T_NODE16_F23626AD8
@@ -80,7 +75,6 @@ typedef struct ObjectView {
 
 extern void set_moby_color(Node24 *a, unsigned char b, unsigned char c, unsigned char d);
 
-
 extern void lightning_arcs_update_owned(char *a0);
 
 extern char g_tracked_target_records[];
@@ -88,7 +82,6 @@ extern char g_tracked_target_records[];
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
 #endif
-
 
 /* Creates a glowing flare effect facing the camera at a position, with the given size and colour. It also gives the camera a small shake when the flare is close. */
 char *flare_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
@@ -158,7 +151,6 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
     return object;
 }
 
-
 /* Tests the handle cached in the object and, while the handle reports itself already released, drops the next sub-handle, otherwise runs the object's destroy helper. */
 /* Per-frame update for the flare effect (moby class 3949): waits for its handle to be released, then removes the object. */
 void flare_update(Moby *object)
@@ -170,7 +162,6 @@ void flare_update(Moby *object)
     else
         DeleteMoby(object);
 }
-
 
 /* Reads the halfword at +0x1A of the object's node and grades it: 4 at or above 90, 3 above 60,
    2 above 30, else 1. The two lower bounds stay in variables, which is what keeps them in
@@ -220,7 +211,6 @@ void target_apply_slot_color(ObjectView *slot)
     record->b6 = value;
 }
 
-
 /* Walks the thirty records of the level's block and, for every record whose +0x18 pointer is
    set, folds it into a sixteen-byte buffer: the record's own transform, then the scale of its
    +0x0C word, then its first three words added to the buffer. The block's address differs
@@ -249,7 +239,6 @@ void tracked_target_offsets_update(char *moby)
     }
     lightning_arcs_update_owned(owner);
 }
-
 
 extern char g_tumbling_piece_records[];
 extern void part_emit_spark_particle_pairs(void *, int, int);
@@ -332,11 +321,10 @@ void tumbling_pieces_update(Moby *moby)
     }
 }
 
-
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */
 void effect_reset_record(WorldQuad *record)
 {
-    record->clamp = 0;
+    record->clamp = GS_CLAMP_REPEAT;
     record->uv[0][0] = 0.0f;
     record->uv[0][1] = 0.0f;
     record->uv[1][0] = 1.0f;
@@ -359,7 +347,7 @@ void effect_reset_record(WorldQuad *record)
     record->corners[0][3] = 1.0f;
     record->corners[1][3] = 1.0f;
     record->corners[2][3] = 1.0f;
-    record->tex1 = TEX1_SMOOTH;
+    record->tex1 = GS_TEX1_SMOOTH;
     record->corners[1][1] = -1.0f;
     record->corners[3][3] = 1.0f;
 }

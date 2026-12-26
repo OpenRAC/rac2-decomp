@@ -6,6 +6,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/hero.h"
+#include "structs/throw_target.h"
 
 /* miniturret_l00_glove_update_pal, the PAL copy of miniturret_l00_glove_update: the same C, where 0.25f becomes 0.3f,
    0.00305556f becomes 0.0044f, and the 50 Hz counts 40, 20 and 10 become 33, 17 and 8. */
@@ -65,24 +66,13 @@ void miniturret_l00_glove_update_pal(Moby *self)
     ref_L00_003EAA58_00(miniturret_glove_draw_pal, self);
 }
 
-typedef struct AnalysisOwner {
-    unsigned char prefix_00[0x68];
-    void *context_68;
-} AnalysisOwner;
-typedef struct AnalysisConditionalContext {
-    unsigned char prefix_00[0x10];
-    float vector_10[4];
-    unsigned int field_20;
-    unsigned int active_24;
-} AnalysisConditionalContext;
-extern void part_draw_spinning_billboard_pair_pal(float scale, AnalysisConditionalContext *context,
+extern void part_draw_spinning_billboard_pair_pal(float scale, ThrowTarget *target,
                                     float *vector, int mode);
 
-/* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
-void miniturret_glove_draw_pal(AnalysisOwner *owner)
+void miniturret_glove_draw_pal(Moby *owner)
 {
-    AnalysisConditionalContext *context = owner->context_68;
-    if (context->active_24 != 0) {
-        part_draw_spinning_billboard_pair_pal(1.0f, context, context->vector_10, 0);
+    ThrowTarget *target = owner->pvars;
+    if (target->will_hit) {
+        part_draw_spinning_billboard_pair_pal(1.0f, target, target->normal, 0);
     }
 }

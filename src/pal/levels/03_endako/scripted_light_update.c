@@ -11,7 +11,7 @@ extern u8 *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int
                          float f3, int v, int t);
 extern u8 *g_entity_id_lists[];
 extern EndakoState g_endako_state;
-extern s32 g_hero_l03_mode __attribute__((sda));
+extern s32 g_game_l03_mode __attribute__((sda));
 
 /* Flashes a scripted light on the target moby during the boss cutscene timeline (PAL). */
 void scripted_light_update_pal(Moby *moby) {
@@ -25,7 +25,7 @@ void scripted_light_update_pal(Moby *moby) {
         moby->state = 1;
         return;
     case 1: {
-        s32 hero_mode = g_hero_l03_mode;
+        s32 hero_mode = g_game_l03_mode;
 
         if (hero_mode == 2) {
             if (g_endako_state.mode == 5) {

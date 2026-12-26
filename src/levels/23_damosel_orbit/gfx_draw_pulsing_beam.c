@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 /* Update the oscillating effect parameter and submit a complete 144-byte quad packet.
@@ -101,7 +102,7 @@ void gfx_draw_pulsing_beam(Moby *moby) {
     *(int *)(packet + 0x48) = color;
     *(int *)(packet + 0x44) = color;
     *(int *)(packet + 0x40) = color;
-    VU1_addGSregister(0x47, 0x53001);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(0) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     gif_bits = g_beam_gif_bits_base;
     gif_bits |= (long long)g_beam_gif_bits_a << 2;
     gif_bits |= (long long)g_beam_gif_bits_b << 4;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/yeedil_particle_emitter.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -121,7 +122,7 @@ void cutscene_start_scene(void)
     *(int *)(base + 0x40) = (int)other;
     *(int *)(base + 0x41) = 0xB;
     g_cutscene_l20_started_flag = 1;
-    request_begin_slot(3, 1, 0xB, 0, 0);
+    game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 0xB, 0, 0);
 }
 
 /* Creates the glowing effect object (moby class 4802) on an owner at a given spot and hands back the new object. */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "pvars/collectible_spot.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -7,7 +8,8 @@
 #include "game/gameplay.h"
 #include "game/audio.h"
 #include "vector_math.h"
-#include "globals/level_flags.h"
+
+extern CheckpointState g_level_l11_checkpoint;
 
 /* collectible_spot_update_pal, the PAL copy of collectible_spot_update: the same C, where hero_reset_position_and_direction
    becomes hero_reset_position_and_direction_pal. */
@@ -15,7 +17,6 @@
 extern u8 g_focus_lock_flag;
 extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
-extern LevelFlags g_level_flags;
 extern u8 *g_moby_l11_table __attribute__((sda));
 extern void hero_reset_position_and_direction_pal(float *, float *, int, int);
 
@@ -31,7 +32,7 @@ void collectible_spot_update_pal(Moby *moby) {
         if (g_focus_lock_flag) {
             u16 id = (u16)moby->uid;
             int bits;
-            if (g_level_flags.flags[(short)id] == 0) {
+            if (g_level_l11_checkpoint.mobys.gone[(short)id] == 0) {
                 bits = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400];
                 if ((u16)moby->uid & 1) bits = (bits >> 4) & 7;
                 else bits &= 7;
@@ -66,7 +67,7 @@ void collectible_spot_update_pal(Moby *moby) {
     if (!flag_is_third_pending_set(moby)) {
         u16 id = (u16)moby->uid;
         int bits;
-        if (!g_level_flags.flags[(short)id]) {
+        if (!g_level_l11_checkpoint.mobys.gone[(short)id]) {
             bits = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400];
             if (!(((u16)moby->uid & 1)
                 ? ((bits >> 4) & 7) != 0

@@ -3,16 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
-
-typedef struct {
-    VecQuad corner[4];
-    u32 rgba[4];
-    float uv[4][2];
-    s64 d70;
-    s64 d78;
-    s64 d80;
-    s64 d88;
-} L23Quad;
+#include "structs/world_quad.h"
 
 /* the beam's own variables (the object's +0x68 block) */
 typedef struct {
@@ -68,11 +59,11 @@ extern float g_beam_length_far __attribute__((sda));
 extern float g_beam_length_extra NOT_SDA;
 extern float g_camera_l23_position[];
 
-extern void effect_init_transform_record(L23Quad *);
+extern void effect_init_transform_record(WorldQuad *);
 
 /* Draws a fading glowing beam with scrolling texture and a bright spot at its end. */
 void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, Moby *obj) {
-    L23Quad q;
+    WorldQuad q;
     float vrel[4];
     float vaxis[4];
     float vtip[4];
@@ -106,16 +97,16 @@ void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unu
     effect_init_transform_record(&q);
     pos = obj->position;
     gfx_init_quad_packet_state(&q, g_fading_beam_quad_texture_a, 1, 0x80);
-    q.rgba[1] = (u32)g_fading_beam_fade_alpha << 24;
-    q.rgba[1] |= (u32)g_fading_beam_rgba_a_blue << 16;
-    q.rgba[1] |= (u32)g_fading_beam_rgba_a_green << 8;
-    q.rgba[1] |= g_fading_beam_rgba_a_red;
-    q.rgba[3] = (u32)g_fading_beam_fade_alpha_outer << 24;
-    q.rgba[3] |= (u32)g_fading_beam_rgba_b_blue << 16;
-    q.rgba[3] |= (u32)g_fading_beam_rgba_b_green << 8;
-    q.rgba[3] |= g_fading_beam_rgba_b_red;
-    q.rgba[0] = q.rgba[1];
-    q.rgba[2] = q.rgba[3];
+    q.colors[1] = (u32)g_fading_beam_fade_alpha << 24;
+    q.colors[1] |= (u32)g_fading_beam_rgba_a_blue << 16;
+    q.colors[1] |= (u32)g_fading_beam_rgba_a_green << 8;
+    q.colors[1] |= g_fading_beam_rgba_a_red;
+    q.colors[3] = (u32)g_fading_beam_fade_alpha_outer << 24;
+    q.colors[3] |= (u32)g_fading_beam_rgba_b_blue << 16;
+    q.colors[3] |= (u32)g_fading_beam_rgba_b_green << 8;
+    q.colors[3] |= g_fading_beam_rgba_b_red;
+    q.colors[0] = q.colors[1];
+    q.colors[2] = q.colors[3];
     q.uv[0][0] = 0.0f;
     q.uv[0][1] = 0.0f;
     q.uv[1][0] = 0.0f;
@@ -146,20 +137,20 @@ void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unu
     vec_scale_to_length(side, side, g_fading_beam_side_length_d);
     vec_scale_to_length(base, vars->dir, g_beam_length_extra);
     FastVecAdd(base, (float *)pos, base);
-    FastVecAdd((float *)q.corner, base, side);
-    FastVecSub(((float *)&q.corner[1]), base, side);
-    FastVecAdd(((float *)&q.corner[2]), tip, side);
-    FastVecSub(((float *)&q.corner[3]), tip, side);
+    FastVecAdd((float *)q.corners, base, side);
+    FastVecSub((q.corners[1]), base, side);
+    FastVecAdd((q.corners[2]), tip, side);
+    FastVecSub((q.corners[3]), tip, side);
     draw_world_quad(&q, 0, 0);
 
-    q.rgba[0] = q.rgba[2];
-    q.rgba[1] = q.rgba[3];
-    q.rgba[3] = 0x801010;
-    q.rgba[2] = 0x801010;
-    qcopy(q.corner,&q.corner[2]);
-    qcopy(&q.corner[1],&q.corner[3]);
-    FastVecAdd(((float *)&q.corner[2]), ((float *)&q.corner[2]), axis);
-    FastVecAdd(((float *)&q.corner[3]), ((float *)&q.corner[3]), axis);
+    q.colors[0] = q.colors[2];
+    q.colors[1] = q.colors[3];
+    q.colors[3] = 0x801010;
+    q.colors[2] = 0x801010;
+    qcopy(q.corners,q.corners[2]);
+    qcopy(q.corners[1],q.corners[3]);
+    FastVecAdd((q.corners[2]), (q.corners[2]), axis);
+    FastVecAdd((q.corners[3]), (q.corners[3]), axis);
     draw_world_quad(&q, 0, 0);
 
     vec_scale_to_length(axis, vars->dir, -g_fading_beam_axis_length_b);
@@ -184,87 +175,87 @@ void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unu
     }
     vars->spin = FastAddRotations(vars->spin, g_fading_beam_spin_degrees * 0.017453294f);
     gfx_init_quad_packet_state(&q, g_fading_beam_quad_texture_b, 1, 0x80);
-    q.d70 = 5;
+    q.clamp = GS_CLAMP_EDGE;
 
-    q.rgba[1] = (u32)g_fading_beam_alpha_a << 24;
-    q.rgba[1] |= (u32)g_fading_beam_rgba_c_blue << 16;
-    q.rgba[1] |= (u32)g_fading_beam_rgba_c_green << 8;
-    q.rgba[1] |= g_fading_beam_rgba_c_red;
-    q.rgba[3] = (u32)g_fading_beam_rgba_d_blue << 16;
-    q.rgba[3] |= (u32)g_fading_beam_rgba_d_green << 8;
-    q.rgba[3] |= g_fading_beam_rgba_d_red;
-    q.rgba[0] = q.rgba[1];
-    q.rgba[2] = q.rgba[3];
+    q.colors[1] = (u32)g_fading_beam_alpha_a << 24;
+    q.colors[1] |= (u32)g_fading_beam_rgba_c_blue << 16;
+    q.colors[1] |= (u32)g_fading_beam_rgba_c_green << 8;
+    q.colors[1] |= g_fading_beam_rgba_c_red;
+    q.colors[3] = (u32)g_fading_beam_rgba_d_blue << 16;
+    q.colors[3] |= (u32)g_fading_beam_rgba_d_green << 8;
+    q.colors[3] |= g_fading_beam_rgba_d_red;
+    q.colors[0] = q.colors[1];
+    q.colors[2] = q.colors[3];
     vec_scale_to_length(side, side, g_fading_beam_side_length_a);
     vec_scale_to_length(base, vars->dir, g_beam_length_extra);
     FastVecAdd(base, (float *)pos, base);
-    FastVecAdd((float *)q.corner, base, side);
-    FastVecSub(((float *)&q.corner[1]), base, side);
+    FastVecAdd((float *)q.corners, base, side);
+    FastVecSub((q.corners[1]), base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
-    FastVecAdd(((float *)&q.corner[2]), tip, side);
-    FastVecSub(((float *)&q.corner[3]), tip, side);
+    FastVecAdd((q.corners[2]), tip, side);
+    FastVecSub((q.corners[3]), tip, side);
     draw_world_quad(&q, 0, 0);
 
-    q.rgba[1] = (u32)g_fading_beam_alpha_a << 24;
-    q.rgba[1] |= (u32)g_fading_beam_rgba_c_blue << 16;
-    q.rgba[1] |= (u32)g_fading_beam_rgba_c_green << 8;
-    q.rgba[1] |= g_fading_beam_rgba_c_red;
-    q.rgba[3] = (u32)g_fading_beam_rgba_d_blue << 16;
-    q.rgba[3] |= (u32)g_fading_beam_rgba_d_green << 8;
-    q.rgba[3] |= g_fading_beam_rgba_d_red;
-    q.rgba[0] = q.rgba[1];
-    q.rgba[2] = q.rgba[3];
+    q.colors[1] = (u32)g_fading_beam_alpha_a << 24;
+    q.colors[1] |= (u32)g_fading_beam_rgba_c_blue << 16;
+    q.colors[1] |= (u32)g_fading_beam_rgba_c_green << 8;
+    q.colors[1] |= g_fading_beam_rgba_c_red;
+    q.colors[3] = (u32)g_fading_beam_rgba_d_blue << 16;
+    q.colors[3] |= (u32)g_fading_beam_rgba_d_green << 8;
+    q.colors[3] |= g_fading_beam_rgba_d_red;
+    q.colors[0] = q.colors[1];
+    q.colors[2] = q.colors[3];
     vec_scale_to_length(side, side, g_fading_beam_side_length_b);
     vec_scale_to_length(base, vars->dir, g_beam_length_near);
     FastVecAdd(base, (float *)pos, base);
-    FastVecAdd((float *)q.corner, base, side);
-    FastVecSub(((float *)&q.corner[1]), base, side);
+    FastVecAdd((float *)q.corners, base, side);
+    FastVecSub((q.corners[1]), base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
-    FastVecAdd(((float *)&q.corner[2]), tip, side);
-    FastVecSub(((float *)&q.corner[3]), tip, side);
+    FastVecAdd((q.corners[2]), tip, side);
+    FastVecSub((q.corners[3]), tip, side);
     draw_world_quad(&q, 0, 0);
 
-    q.rgba[1] = (u32)g_fading_beam_alpha_c << 24;
-    q.rgba[1] |= (u32)g_fading_beam_rgba_c_blue << 16;
-    q.rgba[1] |= (u32)g_fading_beam_rgba_c_green << 8;
-    q.rgba[1] |= g_fading_beam_rgba_c_red;
-    q.rgba[3] = (u32)g_fading_beam_rgba_d_blue << 16;
-    q.rgba[3] |= (u32)g_fading_beam_rgba_d_green << 8;
-    q.rgba[3] |= g_fading_beam_rgba_d_red;
-    q.rgba[0] = q.rgba[1];
-    q.rgba[2] = q.rgba[3];
+    q.colors[1] = (u32)g_fading_beam_alpha_c << 24;
+    q.colors[1] |= (u32)g_fading_beam_rgba_c_blue << 16;
+    q.colors[1] |= (u32)g_fading_beam_rgba_c_green << 8;
+    q.colors[1] |= g_fading_beam_rgba_c_red;
+    q.colors[3] = (u32)g_fading_beam_rgba_d_blue << 16;
+    q.colors[3] |= (u32)g_fading_beam_rgba_d_green << 8;
+    q.colors[3] |= g_fading_beam_rgba_d_red;
+    q.colors[0] = q.colors[1];
+    q.colors[2] = q.colors[3];
     vec_scale_to_length(side, side, g_fading_beam_side_length_c);
     vec_scale_to_length(base, vars->dir, g_beam_length_near);
     FastVecAdd(base, (float *)pos, base);
-    FastVecAdd((float *)q.corner, base, side);
-    FastVecSub(((float *)&q.corner[1]), base, side);
+    FastVecAdd((float *)q.corners, base, side);
+    FastVecSub((q.corners[1]), base, side);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
-    FastVecAdd(((float *)&q.corner[2]), tip, side);
-    FastVecSub(((float *)&q.corner[3]), tip, side);
+    FastVecAdd((q.corners[2]), tip, side);
+    FastVecSub((q.corners[3]), tip, side);
     draw_world_quad(&q, 0, 0);
 
-    q.rgba[1] = (u32)g_fading_beam_alpha_b << 24;
-    q.rgba[1] |= (u32)g_beam_l23_color_b << 16;
-    q.rgba[1] |= (u32)g_beam_color_g << 8;
-    q.rgba[1] |= g_beam_color_r;
-    q.rgba[3] = (u32)g_fading_beam_rgba_d_blue << 16;
-    q.rgba[3] |= (u32)g_fading_beam_rgba_d_green << 8;
-    q.rgba[3] |= g_fading_beam_rgba_d_red;
-    q.rgba[0] = q.rgba[1];
-    q.rgba[2] = q.rgba[3];
+    q.colors[1] = (u32)g_fading_beam_alpha_b << 24;
+    q.colors[1] |= (u32)g_beam_l23_color_b << 16;
+    q.colors[1] |= (u32)g_beam_color_g << 8;
+    q.colors[1] |= g_beam_color_r;
+    q.colors[3] = (u32)g_fading_beam_rgba_d_blue << 16;
+    q.colors[3] |= (u32)g_fading_beam_rgba_d_green << 8;
+    q.colors[3] |= g_fading_beam_rgba_d_red;
+    q.colors[0] = q.colors[1];
+    q.colors[2] = q.colors[3];
     vec_scale_to_length(side, side, g_fading_beam_side_length_a);
     vec_scale_to_length(base, vars->dir, g_beam_length_far);
     FastVecAdd(base, (float *)pos, base);
-    FastVecAdd((float *)q.corner, base, side);
-    FastVecSub(((float *)&q.corner[1]), base, side);
+    FastVecAdd((float *)q.corners, base, side);
+    FastVecSub((q.corners[1]), base, side);
     vec_scale_to_length(axis, vars->dir, -0.6f);
     FastVecAdd(tip, base, axis);
     FastVecAdd(tip, tip, axis);
-    FastVecAdd(((float *)&q.corner[2]), tip, side);
-    FastVecSub(((float *)&q.corner[3]), tip, side);
+    FastVecAdd((q.corners[2]), tip, side);
+    FastVecSub((q.corners[3]), tip, side);
     draw_world_quad(&q, 0, 0);
 
     gfx_draw_billboard_quad(pos, g_fading_beam_glow_texture, g_fading_beam_glow_color, 1, g_fading_beam_glow_size, 0.08f, math_random_angle());

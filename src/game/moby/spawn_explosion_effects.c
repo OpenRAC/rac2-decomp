@@ -16,7 +16,7 @@ extern char *moby_spawn_template_effect(void *, void *, int, int);
 
 typedef struct { float vector[4], random[4]; } ExplosionVectors;
 extern BurstColorsA g_burst_colors_a, g_burst_colors_b;
-extern float g_frame_time_scale[] __attribute__((sda)), g_tick_time_scale[] __attribute__((sda));
+extern float g_frame_time_scale[] __attribute__((sda)), g_draw_frame_time_ratio[] __attribute__((sda));
 extern char g_camera_eye_state[];
 extern CameraSystem g_active_camera;
 extern BlastEffectA g_blast_effect_a, g_blast_effect_b;
@@ -35,7 +35,7 @@ void SpawnExplosionEffects(Moby *owner, void *direction, float *position,
     float drift[4];
     float delta[4];
     float distance;
-    float load = g_tick_time_scale[0] + g_frame_time_scale[0];
+    float load = g_draw_frame_time_ratio[0] + g_frame_time_scale[0];
     *(VecQuad *)drift = 0;
     drift[2] = scale * 0.13333334028720856f;
     if (quality == -1 && load > 1.7000000476837158f) quality = 1;

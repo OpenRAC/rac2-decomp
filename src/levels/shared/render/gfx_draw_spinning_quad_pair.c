@@ -4,41 +4,37 @@
  * The renderer reads a complete 0x90-byte packet, so its vertices, colors,
  * UVs and four 64-bit states belong to one fully initialized C object. */
 #include "common.h"
+#include "enums/game_mode.h"
+#include "structs/vector.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
+#include "structs/world_quad.h"
 
-typedef struct { float x, y, z, w; } RotorVector __attribute__((aligned(16)));
-typedef struct { RotorVector rows[4]; } RotorMatrix;
-typedef struct {
-    RotorVector vertices[4];
-    unsigned int colors[4];
-    float uv[4][2];
-    unsigned long zero, texture, textureState, flags;
-} RotorQuad __attribute__((aligned(16)));
+typedef struct { Vec4A rows[4]; } RotorMatrix;
 typedef struct {
     char reserved00[0x10];
-    RotorVector position, direction;
+    Vec4A position, direction;
 } RotorStatePrefix;
 extern int g_game_l00_mode MACRO_ADDR;
 extern int g_frame_l00_counter MACRO_ADDR;
 /* Four measured Euler lanes; both externally owned views remain unbounded.
  * Retail writes X and passes the full vector through GP, Y/Z/W absolutely. */
-extern RotorVector g_spinning_quad_rotors[] MACRO_ADDR;
-extern RotorVector g_spinning_quad_rotors_gp[] SDATA(D_L00_001AF7C0) __attribute__((sda));
+extern Vec4A g_spinning_quad_rotors[] MACRO_ADDR;
+extern Vec4A g_spinning_quad_rotors_gp[] SDATA(D_L00_001AF7C0) __attribute__((sda));
 
 /* Draws two flat spinning pictures at the object, one for each side. */
 void gfx_draw_spinning_quad_pair(Moby *object)
 {
-    RotorQuad quad;
+    WorldQuad quad;
     RotorMatrix model, phaseMatrix;
-    RotorVector angles;
+    Vec4A angles;
     RotorStatePrefix *state = object->pvars;
     int i;
     float one, minus;
-    if (g_game_l00_mode == 2)
+    if (g_game_l00_mode == GAME_MODE_CUTSCENE)
         return;
     minus = -1.0f;
     one = 1.0f;
@@ -68,18 +64,18 @@ void gfx_draw_spinning_quad_pair(Moby *object)
         quad.colors[2] = 0x80808080U;
         quad.colors[3] = 0x80808080U;
         texture = GetEffectTextureDescriptor(side ? 18 : 17);
-        quad.textureState = 0xFF9000000260UL;
-        quad.texture = texture;
-        quad.flags = 0x8000000048UL;
-        quad.zero = 0;
-        quad.vertices[0].x = minus; quad.vertices[0].y = 0.0f;
-        quad.vertices[0].z = one; quad.vertices[0].w = one;
-        quad.vertices[1].x = one; quad.vertices[1].y = 0.0f;
-        quad.vertices[1].z = one; quad.vertices[1].w = one;
-        quad.vertices[2].x = minus; quad.vertices[2].y = 0.0f;
-        quad.vertices[2].z = minus; quad.vertices[2].w = one;
-        quad.vertices[3].x = one; quad.vertices[3].y = 0.0f;
-        quad.vertices[3].z = minus; quad.vertices[3].w = one;
+        quad.tex1 = 0xFF9000000260UL;
+        quad.tex0 = texture;
+        quad.alpha = 0x8000000048UL;
+        quad.clamp = GS_CLAMP_REPEAT;
+        quad.corners[0][0] = minus; quad.corners[0][1] = 0.0f;
+        quad.corners[0][2] = one; quad.corners[0][3] = one;
+        quad.corners[1][0] = one; quad.corners[1][1] = 0.0f;
+        quad.corners[1][2] = one; quad.corners[1][3] = one;
+        quad.corners[2][0] = minus; quad.corners[2][1] = 0.0f;
+        quad.corners[2][2] = minus; quad.corners[2][3] = one;
+        quad.corners[3][0] = one; quad.corners[3][1] = 0.0f;
+        quad.corners[3][2] = minus; quad.corners[3][3] = one;
         quad.uv[0][0] = 0.0f; quad.uv[0][1] = one;
         quad.uv[1][0] = one; quad.uv[1][1] = one;
         quad.uv[2][0] = 0.0f; quad.uv[2][1] = 0.0f;

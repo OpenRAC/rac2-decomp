@@ -2,7 +2,7 @@
 #define GLOBALS_RACER_TRAIL_ENTRY_H
 #include "common.h"
 
-/* One entry of g_racer_trail_pool: 140 trail records (was gRacerTrailPool). */
+/* One entry of g_racer_trail_pool: 140 trail records. */
 typedef struct RacerTrailEntry {
     /* 0x000 */ f32 points[8][4];
     /* 0x080 */ f32 velocities[8][4];

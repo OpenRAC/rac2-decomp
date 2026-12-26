@@ -28,12 +28,6 @@ typedef struct EndakoObjectStoreVars {
 } EndakoObjectStoreVars;
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct BreakOnVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-} BreakOnVars;
-
-/* The private data of the object, as far as this file uses it. */
 typedef struct EndakoObjectRestoreVars {
     /* 0x00 */ u8 pad_00[0x18];
     /* 0x18 */ s32 unk_18;
@@ -147,11 +141,11 @@ void attached_effect_update(Moby *moby)
 /* Waits until the object is hit or triggered, then runs its break routine and releases it. */
 void break_on_hit_update(Moby *moby)
 {
-    BreakOnVars *vars = moby->pvars;
+    AttachedEffectVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
-        vars->unk_5C |= 8;
+        vars->unk_05C |= 8;
         moby_set_state(moby, 1, -1);
         break;
     case 1: {
@@ -160,7 +154,7 @@ void break_on_hit_update(Moby *moby)
 
         if (flag_is_third_pending_set(moby) != 0
             || (hit != 0 && (hit_moby = *(s32 *)(hit + 0x20)) != 0
-                && *(s16 *)(hit_moby + 0xAA) == 0xB1B /* moby class 2843 */)) {
+                && ((Moby *)hit_moby)->oclass == 0xB1B /* moby class 2843 */)) {
             part_emit_debris_burst(moby);
             PlayMobySound(0, 0, moby);
             DeleteMoby(moby);

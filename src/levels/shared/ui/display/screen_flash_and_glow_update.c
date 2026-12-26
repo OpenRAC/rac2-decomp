@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
 #include "globals/screen_adjust_offsets.h"
@@ -24,7 +25,7 @@ void screen_flash_and_glow_update(Moby *moby) {
     ScreenFlashVars *vars = moby->pvars;
     if (vars->unk_02 - *(short *)vars < 2 && vars->unk_04) {
         if (vars->unk_1C) {
-            VU1_addGSregister(0x42, 0x48);
+            VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
             gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (unsigned long)(int)0x80808080);
         }
     }

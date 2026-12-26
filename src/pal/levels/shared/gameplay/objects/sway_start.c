@@ -74,7 +74,7 @@ void sway_start_pal(Moby *obj) {
 /* Switches the object on (+0xCC set) when its position (+0xE0) comes within a threshold of the
    point gravity_get_up_direction derives from g_camera_l22_position (FastVecDot measures it), and off when it
    moves beyond it; the threshold is interpolated between two words by the index at +0x14
-   (divided by 14), the pair of words depending on g_hero_l22_mode_state == 4. Only a change does
+   (divided by 14), the pair of words depending on g_game_l22_mode == 4. Only a change does
    anything more: switching off clears bit 2 of byte +0x1E of every record of the id list at
    +0x10 and bit 0 of byte +0x16 of every record of the list at +0x16; switching on sets those
    bits (a list index below zero means no list). */

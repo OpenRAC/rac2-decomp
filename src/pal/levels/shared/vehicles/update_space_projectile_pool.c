@@ -1,7 +1,9 @@
+#include "names.h"
 /* UpdateSpaceProjectilePool_pal, the PAL copy of UpdateSpaceProjectilePool: the same C, where 30 becomes 25;
    hero_apply_damage becomes hero_apply_damage_pal; EmitParticlePairBurst becomes
    emit_particle_pair_burst_pal. */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -19,7 +21,7 @@ extern ProjectileEntry g_projectile_table[];
 extern int g_feltzin_challenge_state[];
 extern void *g_level_object_list[];
 extern void (*g_level_object_callbacks[])(void *);
-extern int g_game_mode_a;
+extern int g_game_l05_mode;
 extern int g_marker_sound_handle __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern CameraSystem g_camera_l05_state;
@@ -39,7 +41,7 @@ void UpdateSpaceProjectilePool_pal(void *unused)
     ProjectileEntry *record; float *pos;
     int i,j;
     (void)unused;
-    if (g_game_mode_a == 2) return;
+    if (g_game_l05_mode == GAME_MODE_CUTSCENE) return;
     for (i=0;i<level_get_saved_value();i++) {
         if (g_level_object_callbacks[i]) g_level_object_callbacks[i](g_level_object_list[i]);
     }

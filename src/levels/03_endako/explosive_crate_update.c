@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -13,9 +14,10 @@
 #include "structs/camera.h"
 #include "globals/linked_effect_entry.h"
 
+extern CheckpointState g_level_l03_checkpoint;
+
 extern s32 g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_nibble_table[];
-extern struct { char pad[0x464]; u8 flags[1]; } g_trigger_l03_flags;
 extern LinkedEffectEntry *g_linked_effect_records MACRO_ADDR;
 extern s32 g_frame_l03_counter MACRO_ADDR;
 extern char g_camera_pose_buffer[];
@@ -51,7 +53,7 @@ void explosive_crate_update(Moby *moby)
         vars->flags|=1;
         if (actor->oclass==0xB85 /* moby class 2949 */) {
             id=(u16)actor->uid;
-            if (g_trigger_l03_flags.flags[(s16)id] ||
+            if (g_level_l03_checkpoint.mobys.gone[(s16)id] ||
                 ((g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)] >> ((id&1)?4:0))&7)) {
                 qcopy((char *)actor->position,g_linked_effect_records[vars->index].position);
             }

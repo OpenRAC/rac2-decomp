@@ -17,14 +17,13 @@ typedef struct DrawQuadFacesVars {
     /* 0x14 */ f32 unk_14;
 } DrawQuadFacesVars;
 
-typedef struct { float u, v; } UVPair;
 typedef struct { short vertex, uv; } FaceCorner;
 typedef struct { FaceCorner corner[4]; } QuadFace;
 
 typedef struct {
     Vec4 vertex[4];
     unsigned int color[4];
-    UVPair uv[4];
+    TexCoord uv[4];
     long long tag[4];
     Vec4 matrix[4];
 } RenderPacket;
@@ -39,8 +38,8 @@ extern int g_quad_packet_tag_bits_high __attribute__((sda));
 extern unsigned int g_quad_packet_color __attribute__((sda));
 extern QuadFace g_distortion_quad_faces[];
 extern Vec4 g_distortion_quad_vertices[];
-extern UVPair g_blast_uv_angles[];
-extern UVPair D_00235D00_1[];
+extern TexCoord g_blast_uv_angles[];
+extern TexCoord D_00235D00_1[];
 
 static inline void ClampUnit(float *value)
 {
@@ -67,7 +66,7 @@ void DrawQuadFaces_pal(Moby *object)
     int corner = 0;
     FaceCorner *quad = 0;
     QuadFace *faces = 0;
-    UVPair *phase;
+    TexCoord *phase;
 
     state = object->pvars;
     packet.tag[1] = g_screen_fade_texture_desc;

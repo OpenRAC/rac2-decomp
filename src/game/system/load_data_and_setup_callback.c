@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/music.h"
 #include "structs/hero.h"
@@ -109,7 +111,7 @@ void cutscene_start(int cutscene_id)
     g_scene_playback_state.destination = g_loader_memory.end + mem_top;
     subtitle_clear_state();
     g_screen_fade = 1.0f;
-    g_current_game_mode = 2;
+    g_current_game_mode = GAME_MODE_CUTSCENE;
     g_screen_flash_alpha = 0;
     g_mode_fade_scale = 0;
     if ((int)g_hero.moby) {
@@ -118,9 +120,9 @@ void cutscene_start(int cutscene_id)
         stub_empty_3();
     }
     if (g_dialogue_talk_state.moby)
-        *(unsigned short *)(g_dialogue_talk_state.moby + 0x34) |= 1;
+        ((Moby *)g_dialogue_talk_state.moby)->flags |= 1;
     if ((char *)g_menu_system.scene_moby)
-        *(unsigned short *)((char *)g_menu_system.scene_moby + 0x34) |= 1;
+        ((Moby *)g_menu_system.scene_moby)->flags |= 1;
     g_cutscene_active_flag = 1;
     g_cutscene_letterbox_progress = 52;
     if (g_music_state.read_state) {
@@ -133,8 +135,8 @@ void cutscene_start(int cutscene_id)
     load_relocate_world_object_parts();
     gfx_empty_stub();
     for (moby = g_moby_pool_end; (unsigned char)moby[0x20] != 255; moby += 0x100) {
-        if (!((unsigned char)moby[0x20] & 0x80) && *(short *)(moby + 0xAA) == MOBY_CLASS_DECOY)
-            *(unsigned short *)(moby + 0x34) |= 0x80;
+        if (!((unsigned char)moby[0x20] & 0x80) && ((Moby *)moby)->oclass == MOBY_CLASS_DECOY)
+            ((Moby *)moby)->flags |= 0x80;
     }
     g_music_state.queued_secondary_track = g_scene_playback_state.selected;
     g_music_state.queued_volume = 0;
@@ -186,8 +188,8 @@ void cutscene_end(void)
         }
     }
     for (moby = g_moby_pool_end; (unsigned char)moby[0x20] != 255; moby += 0x100) {
-        if (!((unsigned char)moby[0x20] & 0x80) && *(short *)(moby + 0xAA) == MOBY_CLASS_DECOY)
-            *(unsigned short *)(moby + 0x34) &= 0xFF7F;
+        if (!((unsigned char)moby[0x20] & 0x80) && ((Moby *)moby)->oclass == MOBY_CLASS_DECOY)
+            ((Moby *)moby)->flags &= 0xFF7F;
     }
     hero = &g_hero;
     if ((int)hero->moby) {
@@ -208,9 +210,9 @@ void cutscene_end(void)
         }
     }
     if (g_dialogue_talk_state.moby)
-        *(unsigned short *)(g_dialogue_talk_state.moby + 0x34) &= 0xFFFE;
+        ((Moby *)g_dialogue_talk_state.moby)->flags &= 0xFFFE;
     if ((char *)g_menu_system.scene_moby) {
-        *(unsigned short *)((char *)g_menu_system.scene_moby + 0x34) &= 0xFFFE;
+        ((Moby *)g_menu_system.scene_moby)->flags &= 0xFFFE;
         g_menu_system.scene_moby = 0;
     }
     if (g_dialogue_talk_state.moby) {
@@ -221,7 +223,7 @@ void cutscene_end(void)
         cutscene_run_dialogue_node(moby, data, 1);
     }
     music_set_active_track_value(30);
-    if (g_cutscene_end_callback && !g_movie_state_flags[0] && g_requested_game_mode != 2 && g_requested_game_mode != 1) {
+    if (g_cutscene_end_callback && !g_movie_state_flags[0] && g_requested_game_mode != GAME_MODE_CUTSCENE && g_requested_game_mode != GAME_MODE_MOVIE) {
         g_cutscene_end_callback(g_cutscene_end_callback_arg);
         g_cutscene_end_callback = 0;
         g_cutscene_end_callback_arg = 0;

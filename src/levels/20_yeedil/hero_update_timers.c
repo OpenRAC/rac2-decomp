@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
@@ -25,7 +26,7 @@ extern unsigned char g_hero_event_flags[] __attribute__((sda));
  * src/overlays/shared/hero_vehicle_and_collision.c. */
 /* Counts up the hero frame timers each frame, ticks down cooldowns and updates the hero reach distance. */
 void hero_l20_update_timers(void) {
-    unsigned char *m, *pos, *hero;
+    Moby *m, *pos, *hero;
     float sum[4], delta[4];
     int i, count, history_index, first_index, second_index;
     if (!g_hero.tilt_disabled) hero_ease_lean_to_upright();
@@ -110,10 +111,10 @@ void hero_l20_update_timers(void) {
     }
     if (g_hero.charge_hit_timer) {
         for (i = 0;(m = g_moby_target_lists[i]) != 0;i++) {
-            if (moby_is_in_special_class_range(m) || (m && *(unsigned char **)(m + 0x24) && *(short *)(*(unsigned char **)(m + 0x24) + 0x46) == 22)) {
+            if (moby_is_in_special_class_range(m) || (m && m->pclass && m->pclass->type == 22)) {
                 if ((g_frame_l20_counter&7) == (((int)m>>8)&7) || !math_random_int_below(4)) {
                     hero = &g_hero.motion;
-                    pos = m+0x10;
+                    pos = m->position;
                     if (fast_vec_dist(hero, pos)<15.37f) {
                         FastVecSub(sum, pos, hero);
                         vec_scale_to_length(sum, sum, 1.7f);
@@ -184,9 +185,9 @@ history_done:
     }
     else qcopy(g_hero.motion.near_ground_point, g_hero.motion.body_center);
     {
-        unsigned char *heldMoby = g_hero.lock_moby;
+        Moby *heldMoby = g_hero.lock_moby;
         if (heldMoby) {
-            if (!(*(unsigned short *)(heldMoby + 0x34)&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
+            if (!(heldMoby->flags&0x1000) || heldMoby == g_hero.ground_moby) g_hero.lock_moby = 0;
             if (g_hero.lock_moby && g_hero.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero.lock_moby = 0;
         }
     }

@@ -9,14 +9,7 @@
 #include "game/particles.h"
 #include "game/math.h"
 
-
-typedef struct {
-    char pad[0xAA];
-    short key;
-} ObjectView;
-
-extern void level_list_add_key(ObjectView *);
-
+extern void level_list_add_key(Moby *);
 
 extern char *SpawnExplosion(void *, f32, int, int, int, int, int, int, int, int, int, int, int, f32);
 
@@ -37,7 +30,7 @@ void decaying_enemy_update(char *a0)
     state = self->state;
     switch (state) {
     case 0:
-        level_list_add_key((ObjectView *)self);
+        level_list_add_key((Moby *)self);
         self->state = 1;
     case 1:
         gfx_update_color_fade(self, &ctl->reaction.fade.timer);

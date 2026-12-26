@@ -51,13 +51,12 @@ void breakable_object_update_burst(Moby *moby_arg)
         return;
     case 3:
         if (flag_set_first_pending(moby) != 0) {
-            Moby *retiring = (Moby *)moby;
-            unsigned int flags = retiring->flags;
+            unsigned int flags = moby->flags;
             int count;
-            retiring->in_view = 0;
-            retiring->collision = 0;
+            moby->in_view = 0;
+            moby->collision = 0;
             count = active_abs;
-            retiring->flags = flags | 1;
+            moby->flags = flags | 1;
             vars->burst_delay = 0x78;
             active_abs = count + 1;
         }

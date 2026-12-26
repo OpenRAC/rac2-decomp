@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "globals/screen_adjust_offsets.h"
 
 extern ScreenAdjustOffsets g_screen_adjust_offsets;
@@ -61,7 +62,7 @@ void gfx_shadow_buffer_color_fill_draw(long color)
     {
         int *end = (int *)((char *)g_dma_packet_cursor + (strip_count * 16 + 0x50));
         g_dma_packet_cursor = end;
-        *end = 0x10000000;
+        *end = DMA_CNT(0);
     }
     *(int *)((char *)g_dma_packet_cursor + 4) = 0;
     *(int *)((char *)g_dma_packet_cursor + 8) = 0x13000000;

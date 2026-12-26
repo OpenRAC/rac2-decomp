@@ -108,6 +108,6 @@ char *hero_l14_find_aim_target_in_cone(Moby *obj,Vec4 *origin,float *yaw,float *
             if(visible) { *pitch=-elevation; best=distance; if(yaw_delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==vars->unk_10) return selected; }
         }
     }
-    for(i=0;i<disabled_count;++i) { char *m=frame.disabled[i]; *(int *)(m+0x98)=*(int *)(*(char **)(m+0x24)+0x10); }
+    for(i=0;i<disabled_count;++i) { Moby *m=frame.disabled[i]; m->collision=m->pclass->collision; }
     return selected;
 }

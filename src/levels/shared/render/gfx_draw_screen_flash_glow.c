@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/collision.h"
 #include "globals/screen_adjust_offsets.h"
+#include "structs/world_quad.h"
 
-typedef struct { Vec4f vertices[4]; unsigned int colors[4]; float uv[8]; long zero, texture, state, flags; } Packet;
 typedef struct {
     short current, end, active, unused06;
     float first, second, opacity;
@@ -26,7 +27,7 @@ static inline float lerp(float from, float to, float t)
 /* Draws a white flash over the screen near the end of its timer, plus a glowing sprite that fades with the effect. */
 void gfx_draw_screen_flash_glow(Moby *object)
 {
-    Packet packet;
+    WorldQuad packet;
     Vec4f up, difference, unit, center, horizontal, vertical, corner;
     Context *context = object->pvars;
     float amount, opacity, width;
@@ -34,7 +35,7 @@ void gfx_draw_screen_flash_glow(Moby *object)
     unsigned int color;
 
     if (context->end - context->current < 2 && context->active != 0 && context->flash != 0) {
-        VU1_addGSregister(0x42, 0x48);
+        VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
         gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, 0xFFFFFFFF80808080UL);
     }
     if (context->effect != 0) {
@@ -58,14 +59,14 @@ void gfx_draw_screen_flash_glow(Moby *object)
         packet.colors[2] = color;
         packet.colors[1] = color;
         packet.colors[0] = color;
-        packet.uv[0] = 0.0f;
-        packet.uv[1] = 0.0f;
-        packet.uv[2] = 0.0f;
-        packet.uv[3] = 1.0f;
-        packet.uv[4] = 1.0f;
-        packet.uv[5] = 0.0f;
-        packet.uv[6] = 1.0f;
-        packet.uv[7] = 1.0f;
+        packet.uv[0][0] = 0.0f;
+        packet.uv[0][1] = 0.0f;
+        packet.uv[1][0] = 0.0f;
+        packet.uv[1][1] = 1.0f;
+        packet.uv[2][0] = 1.0f;
+        packet.uv[2][1] = 0.0f;
+        packet.uv[3][0] = 1.0f;
+        packet.uv[3][1] = 1.0f;
         FastVecSub(&difference, object->position, &g_camera_l00_position);
         vec_scale_to_length(&unit, &difference, 0.1f);
         FastVecAdd(&center, &g_camera_l00_position, &unit);
@@ -74,11 +75,11 @@ void gfx_draw_screen_flash_glow(Moby *object)
         FastVecCross(&vertical, &horizontal, &difference);
         vec_scale_to_length(&vertical, &vertical, width);
         FastVecAdd(&corner, &center, &vertical);
-        FastVecAdd(packet.vertices, &corner, &horizontal);
-        FastVecSub(&packet.vertices[1], &corner, &horizontal);
+        FastVecAdd(packet.corners, &corner, &horizontal);
+        FastVecSub(packet.corners[1], &corner, &horizontal);
         FastVecSub(&corner, &center, &vertical);
-        FastVecAdd(&packet.vertices[2], &corner, &horizontal);
-        FastVecSub(&packet.vertices[3], &corner, &horizontal);
+        FastVecAdd(packet.corners[2], &corner, &horizontal);
+        FastVecSub(packet.corners[3], &corner, &horizontal);
         draw_world_quad(&packet, 0, 0);
     }
 }

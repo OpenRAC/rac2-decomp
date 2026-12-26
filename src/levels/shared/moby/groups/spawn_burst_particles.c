@@ -4,6 +4,7 @@
 #include "game/particles.h"
 #include "structs/camera.h"
 #include "globals/part_tex_by_type.h"
+#include "structs/moby.h"
 
 extern char g_default_vector[] MACRO_ADDR;
 extern char g_camera_l00_state[];
@@ -18,22 +19,14 @@ typedef struct {
     float outer, inner, fade, scale;
     int flags, control, brightCount, largeCount, smallCount, smokeCount, enabled, shockwave;
 } EffectBurstState;
-typedef struct {
-    char pad00[0x10];
-    Vec4 position;
-    char pad20[0x48];
-    EffectBurstState *state;
-    char pad6C[0x54];
-    Vec4 forward;
-} EffectBurstObject;
 
 /* Spawns a burst's particles: fixed sprites at the object, the three counted groups from the state record,
    an optional shockwave and the counted smoke group. */
 void SpawnBurstParticles(char *object, char *unused)
 {
     Vec4 position, velocity;
-    EffectBurstObject *self = (EffectBurstObject *)object;
-    EffectBurstState *state = self->state;
+    Moby *self = (Moby *)object;
+    EffectBurstState *state = self->pvars;
     float heading;
     int i, sign;
     {
@@ -41,8 +34,8 @@ void SpawnBurstParticles(char *object, char *unused)
         for (i = 0; i < 1; i++) {
             char *particle;
             float size, speed;
-            FastVecScale(&position, &self->forward, 0.5f);
-            qcopy(&velocity, &self->position);
+            FastVecScale(&position, self->rot_rows[0], 0.5f);
+            qcopy(&velocity, self->position);
             FastVecAdd(&velocity, &velocity, &position);
             size = g_particle_effect_size_scale * state->scale * 210000.0f;
             speed = g_particle_effect_speed_scale * state->scale * 210000.0f;
@@ -66,13 +59,13 @@ void SpawnBurstParticles(char *object, char *unused)
         char *particle;
         float size, speed, angle, dir;
         int turn, life;
-        angle = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position.f[0],
-                               ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position.f[1]);
+        angle = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position[0],
+                               ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position[1]);
         turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
-        position.f[0] = self->position.f[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.f[1] = self->position.f[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.f[2] = self->position.f[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[0] = self->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[1] = self->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[2] = self->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
         size = math_random_float_range(0.6f, 1.0f) * state->scale;
         speed = 2.0f * (math_random_float_range(9.0f, 12.0f) * state->scale);
         dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
@@ -88,13 +81,13 @@ void SpawnBurstParticles(char *object, char *unused)
     for (i = 0; i < state->largeCount; i++) {
         float size, speed, angle, dir;
         int turn, life;
-        angle = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position.f[0],
-                               ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position.f[1]);
+        angle = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position[0],
+                               ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position[1]);
         turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
-        position.f[0] = self->position.f[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.f[1] = self->position.f[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.f[2] = self->position.f[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[0] = self->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[1] = self->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[2] = self->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
         size = math_random_float_range(0.75f, 1.5f) * state->scale;
         speed = 2.0f * (math_random_float_range(9.0f, 12.0f) * state->scale);
         dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
@@ -108,13 +101,13 @@ void SpawnBurstParticles(char *object, char *unused)
     for (i = 0; i < state->smallCount; i++) {
         float size, speed, angle, dir;
         int turn, life;
-        angle = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position.f[0],
-                               ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position.f[1]);
+        angle = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position[0],
+                               ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position[1]);
         turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         life = math_random_int_range(30, 50);
-        position.f[0] = self->position.f[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.f[1] = self->position.f[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
-        position.f[2] = self->position.f[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[0] = self->position[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[1] = self->position[1] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
+        position.f[2] = self->position[2] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
         size = math_random_float_range(0.6f, 1.0f) * state->scale;
         speed = math_random_float_range(9.0f, 12.0f) * state->scale;
         dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
@@ -129,19 +122,19 @@ void SpawnBurstParticles(char *object, char *unused)
         velocity.q = 0;
         velocity.f[2] = state->scale * 0.13333334028720856f;
         position.q = velocity.q;
-        part_spawn_shockwave_ring(object, &self->position, &position, 16, 0, 0, 255, 40, state->scale * 3.5f);
+        part_spawn_shockwave_ring(object, self->position, &position, 16, 0, 0, 255, 40, state->scale * 3.5f);
     }
-    heading = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position.f[0],
-                           ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position.f[1]);
+    heading = fast_arc_tan(((CameraSystem *)g_camera_l00_state)->pos[0] - self->position[0],
+                           ((CameraSystem *)g_camera_l00_state)->pos[1] - self->position[1]);
     sign = 1;
     for (i = 0; i < state->smokeCount; i++) {
         char *particle;
         float size, spread, angle;
 
         sign = -sign;
-        position.f[0] = self->position.f[0] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
-        position.f[1] = self->position.f[1] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
-        position.f[2] = self->position.f[2] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
+        position.f[0] = self->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
+        position.f[1] = self->position[1] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
+        position.f[2] = self->position[2] + math_random_signed_float_range(0.0f, 1.0f) * state->scale;
         size = math_random_float_range(0.01666666753590107f, 0.03333333507180214f) * state->scale;
         spread = math_random_signed_float_range(0.0f, 1.396263599395752f);
         angle = math_random_signed_float_range(0.0f, 1.5707964897155762f);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -18,10 +19,10 @@ extern unsigned char g_packet_chain_end_marker __attribute__((sda));
 /* Starts a new graphics packet chain and remembers where it begins. */
 void gfx_begin_packet_chain(void)
 {
-    g_dma_packet_cursor[0] = 0x30000003;
+    g_dma_packet_cursor[0] = DMA_REF(3);
     g_dma_packet_cursor[1] = (unsigned int)&g_packet_chain_end_marker;
     g_dma_packet_cursor[2] = 0;
-    g_dma_packet_cursor[3] = 0x50000003;
+    g_dma_packet_cursor[3] = VIF_DIRECT(3);
     F00300910_D_001B22A8 = (void *)(g_dma_packet_cursor + 4);
 }
 

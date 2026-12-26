@@ -20,7 +20,7 @@ void backdrop_draw_fade_layers(Moby *moby)
     GornLayer layer_v, layer_u, low_layer_v, low_layer_u;
     Vec4 center, up, side, corner;
     BackdropVars *pvars = moby->pvars;
-    char *tracked_moby = g_moby_base + (*(int *)pvars << 8);
+    Moby *tracked_moby = g_moby_base + (*(int *)pvars << 8);
     int alpha, fade;
     unsigned int color;
     gfx_init_quad_packet_state(&layer_v, 0x48, 0, 0x80);
@@ -63,7 +63,7 @@ void backdrop_draw_fade_layers(Moby *moby)
     layer_v.uv[2] = 0; layer_v.uv[3] = pvars->scroll_v + 1;
     layer_v.uv[4] = 1; layer_v.uv[5] = pvars->scroll_v;
     layer_v.uv[6] = 1; layer_v.uv[7] = pvars->scroll_v + 1;
-    alpha = FloatToInt(650.0f - *(float *)(tracked_moby + 0x18));
+    alpha = FloatToInt(650.0f - tracked_moby->position[2]);
     if (alpha > 90) alpha = 90;
     layer_v.color[0] = layer_v.color[1] = layer_v.color[2] = layer_v.color[3] = ((unsigned int)(128 - alpha) << 24) | 0x808080;
     draw_world_quad(&layer_v, 0, 0);
@@ -77,7 +77,7 @@ void backdrop_draw_fade_layers(Moby *moby)
     color = ((unsigned int)(90 - alpha) << 24) | 0x808080;
     layer_u.color[0] = layer_u.color[1] = layer_u.color[2] = layer_u.color[3] = color;
     draw_world_quad(&layer_u, 0, 0);
-    if (*(float *)(tracked_moby + 0x18) < 465.0f && g_backdrop_fade_layers_enabled) {
+    if (tracked_moby->position[2] < 465.0f && g_backdrop_fade_layers_enabled) {
     gfx_init_quad_packet_state(&low_layer_v, 0x48, 0, 0x80);
     pvars->low_scroll_v -= 0.0025f;
     if (pvars->low_scroll_v <= -8.0f) pvars->low_scroll_v += 8.0f;
@@ -85,7 +85,7 @@ void backdrop_draw_fade_layers(Moby *moby)
     low_layer_v.uv[2] = 0; low_layer_v.uv[3] = pvars->low_scroll_v + 1;
     low_layer_v.uv[4] = 1; low_layer_v.uv[5] = pvars->low_scroll_v;
     low_layer_v.uv[6] = 1; low_layer_v.uv[7] = pvars->low_scroll_v + 1;
-    fade = FloatToInt(*(float *)(tracked_moby + 0x18) - 422.0f);
+    fade = FloatToInt(tracked_moby->position[2] - 422.0f);
     if (fade > 42) fade = 42;
     alpha = 64 - fade * 3;
     if (alpha > 128) alpha = 128; else if (alpha < 0) alpha = 0;

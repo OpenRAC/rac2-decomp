@@ -4,6 +4,7 @@
  * light. It needs its own unit for -frac2-zero-ti-por and -frac2-hazard-labels.
  */
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/collision.h"
 #include "structs/point_light.h"
 #include "structs/moby.h"
@@ -135,7 +136,7 @@ void update_lock_on_weapon_l03_pal(Moby *moby)
         } while (i < count);
     }
     target = 0;
-    if (g_game_l00_mode == 0 && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 &&
+    if (g_game_l00_mode == GAME_MODE_PLAY && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 &&
         (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 0x13 && ready != 0) {
         if ((s32)g_hero.lock_target != 0)
             *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;

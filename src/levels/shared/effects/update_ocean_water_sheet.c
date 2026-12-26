@@ -11,8 +11,6 @@
  * (homing_missile_and_water_sheet.c) is its counterpart. Its draw callback is
  * func_L06_00402570 (L06_00402570.c), which reads the same layer tables. */
 
-typedef struct { float u, v; } OceanUV;
-
 typedef struct {
     int drawMode;          /* 0x00: its sign selects the draw list */
     char pad04[0x10];
@@ -27,14 +25,6 @@ typedef struct {
     float amplitude;       /* 0x3C */
 } OceanVars;
 
-
-typedef struct {
-    char pad000[0x140];
-    Vec4 pos;       /* 0x140 */
-    float f150, f154;
-    float angle;           /* 0x158 */
-} OceanCamera;
-
 extern void DrawOceanWaterSheet(void *);
 
 extern CameraSystem g_camera_l06_state;
@@ -48,13 +38,13 @@ extern float g_water_surface_height __attribute__((sda));
 extern float g_water_l06_base_height __attribute__((sda));
 extern Vec4 g_water_basis_matrix[];
 extern Vec4 g_water_axes_matrix[3] __attribute__((sda));
-extern OceanUV g_water_layer_offsets[] __attribute__((sda));
+extern TexCoord g_water_layer_offsets[] __attribute__((sda));
 extern Vec4 g_water_prev_camera_pos SDATA(D_L06_001B3260);
 extern float g_ocean_layer_scales[] SDATA(D_L06_001B0060);
 /* Layer scroll speeds: retail reads the u column through $gp and the v column
  * (0x001B0074) through an absolute address, so the table has both views. */
-extern OceanUV g_ocean_uv_speeds[] __attribute__((sda));
-extern OceanUV g_ocean_uv_speeds_gp[] SDATA(D_L06_001B0070);
+extern TexCoord g_ocean_uv_speeds[] __attribute__((sda));
+extern TexCoord g_ocean_uv_speeds_gp[] SDATA(D_L06_001B0070);
 
 /* Per-frame update of a water sheet moby: sets up its layer offsets on the first call, tells the
    hero state whether the sheet's water applies to him, scrolls the two texture layers with
@@ -83,7 +73,7 @@ void UpdateOceanWaterSheet(Moby *moby)
             g_water_layer_offsets[i].u = 0.0f;
             g_water_layer_offsets[i].v = 0.0f;
         }
-        qcopy(&g_water_prev_camera_pos, (OceanCamera *)&g_camera_l06_state.pos);
+        qcopy(&g_water_prev_camera_pos, (CameraSystem *)&g_camera_l06_state.pos);
         g_water_l06_base_height = vars->level;
         return;
     }
@@ -107,8 +97,8 @@ void UpdateOceanWaterSheet(Moby *moby)
             scroll_range = 32.0f;
     }
     g_hero.dive_lockout = 2;
-    FastVecSub(&camera_motion, (OceanCamera *)&g_camera_l06_state.pos, &g_water_prev_camera_pos);
-    qcopy(&g_water_prev_camera_pos, (OceanCamera *)&g_camera_l06_state.pos);
+    FastVecSub(&camera_motion, (CameraSystem *)&g_camera_l06_state.pos, &g_water_prev_camera_pos);
+    qcopy(&g_water_prev_camera_pos, (CameraSystem *)&g_camera_l06_state.pos);
     if (!(g_camera_l06_state.pos[2] > vars->limit))
         return;
     for (i = 0; i < 2; i++) {

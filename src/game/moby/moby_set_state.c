@@ -7,7 +7,6 @@
 #include "structs/hit_info.h"
 #include "game/gameplay.h"
 
-
 /* The campaign: call-bearing bodies reproduced by the reconstructed toolchain
    (2.9-ee + refined gas) -- sd saves in 8-byte slots,
    no sibcall, the s32 return prototype determines v0 versus v1, and || chains
@@ -41,7 +40,6 @@ extern float F27f9be8e_FUN_00282C48(float t);
 
 extern float F27f9be8e_FUN_00283B98(float x, float y);
 
-
 /* The 16-byte store is written through a volatile quad pointer. Without the
    qualifier the compiler moves the quad store into the return's delay slot,
    which the retail build does not do; the qualifier is what keeps the store
@@ -53,7 +51,6 @@ extern float F27f9be8e_FUN_00283B98(float x, float y);
    retail (`lq $v0,0($a3); sq $v0,0($a0)`). */
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
-
 
 #ifndef RAC2_T_V4_F5621621C
 #define RAC2_T_V4_F5621621C
@@ -101,9 +98,6 @@ extern float Ff454dd77_FUN_00282C48(float a);
 
 #ifndef RAC2_T_OBJ_FF454DD77
 #define RAC2_T_OBJ_FF454DD77
-typedef struct {
-    float f0;
-} ObjectView;
 #endif
 
 extern void F8cb0f4c0_FUN_002AA198(float *, float);
@@ -114,13 +108,11 @@ extern float F8cb0f4c0_FUN_00282C48(float);
 #define RAC2_T_V4_FC6BD459E
 #endif
 
-
 extern float FastVecLength(float *local);
 
 extern void func_002AA198_2(void *a2, float r, float f1, float f2, float f3);
 
 extern void vec_scale_to_length(float *local, float *local2, float v);
-
 
 /* Switches a moby to a new state, remembers the previous state and resets its state timer. */
 void moby_set_state(Moby *moby,s32 newState,s32 subState) {
@@ -137,7 +129,6 @@ f32 math_square(f32 value) { return value * value; }
 f32 math_ease_out_quad(f32 t) {
  return 1.0f-(1.0f-t)*(1.0f-t);
 }
-
 
 /* Returns a random whole number from 0 up to but not including the limit. */
 s32 math_random_int_below(s32 limit) {
@@ -253,7 +244,6 @@ f32 math_cosine_blend (f32 start, f32 end, f32 t)
   return start + (end - start) * weight;
 }
 
-
 /* Turns the moby's heading toward target_angle with a damped spring whose speed is kept in
    *velocity. The drive saturates once the error reaches pi/20, max_speed of 0 means no speed
    limit, and the speed never exceeds the remaining angle. Returns the new heading. */
@@ -308,7 +298,6 @@ float moby_turn_toward_position(family_27f9_object *object, float *target, float
     return MobySpringTurn(object, value, angle, speed, damping, limit);
 }
 
-
 extern unsigned short *g_moby_group_lists[];
 extern char *g_moby_pool_start __attribute__((sda));
 
@@ -360,7 +349,6 @@ void moby_set_byte_on_group(int group, int value) {
     }
 }
 
-
 extern unsigned char *g_moby_group_current MACRO_ADDR;
 extern unsigned short *g_moby_group_cursor MACRO_ADDR;
 extern short g_moby_group_index MACRO_ADDR;
@@ -404,7 +392,6 @@ found:
     return 0;
 }
 
-
 /* Subtracts from the top byte of a packed number, stopping at 0, and says whether it reached 0. */
 int color_decrease_alpha(int *packed, int amount) {
     int word = *packed;
@@ -414,14 +401,12 @@ int color_decrease_alpha(int *packed, int amount) {
     return count == 0;
 }
 
-
 extern float coll_probe_ground_height_below(void *, int, float);
 
 /* Looks up the ground height under an object. */
 float coll_get_ground_height_under_object(void *object) {
     return coll_probe_ground_height_below(object, 32, 0.5f);
 }
-
 
 /* Checks a point against a convex shape and returns the number of the first edge it lies outside, or 0 if inside. */
 s32 coll_find_outside_edge_index(const f32 *point,const Vec4f *poly,s32 count) {
@@ -451,7 +436,6 @@ int point_in_path_xy(float *point, float *verts, int count) {
     return inside;
 }
 
-
 /* Fills in an effect record with two numbers and a scale, then resets it. */
 void part_init_effect_record(HitInfo *record, int valueA, int valueB, float scale) { extern void vec_clear_128(void *); *(int *)((char *)record + 0x10) = valueA; record->flags = valueB; record->damage = scale; record->has_push = 0; vec_clear_128(record); }
 
@@ -464,7 +448,6 @@ void make_hit_descriptor(char *record, int valueA, int valueB, float scale, Quad
     *(volatile VecQuad *)record = *(VecQuad *)source;
 }
 
-
 extern int coll_sweep_from_object(void *, float *, float, int, float, float, int, int, int);
 
 /* Reads the position of a bone on an object and uses it to run a hit test. */
@@ -474,7 +457,6 @@ int coll_test_hit_at_bone(float x, float y, float z, void *object, int bone, int
     moby_transform_joint_to_world(object, bone, vector);
     return coll_sweep_from_object(object, vector, x, mode, y, z, first, second, third);
 }
-
 
 extern void vec_clear_128(void *);
 extern s32 g_collision_hit[];
@@ -515,11 +497,10 @@ void QueueMobyImpact(Moby *moby, HitInfo *request)
     g_collision_hit[5] = (idx + 1) & 0x3F;
 }
 
-
 extern int g_surface_box_count __attribute__((sda));
 extern int g_height_plane_active __attribute__((sda));
-typedef struct { float x, y, height, radius; } HeightPlane;
-extern HeightPlane g_height_plane __attribute__((sda));
+
+extern Vec4f g_height_plane __attribute__((sda));
 extern int SampleSurfaceHeightMap(float *, float, float, float);
 extern float math_fabs(float);
 extern float vec_distance_xy(void *, void *);
@@ -533,11 +514,11 @@ float coll_get_ground_height_at_position(float *position, void *direction)
         if (SampleSurfaceHeightMap(&result, position[0], position[1], position[2]) != 0)
             return result;
     }
-    if (g_height_plane_active != 0 && math_fabs(position[2] - g_height_plane.height) < 0.5f &&
-        vec_distance_xy(position, &g_height_plane) < g_height_plane.radius) {
+    if (g_height_plane_active != 0 && math_fabs(position[2] - g_height_plane.z) < 0.5f &&
+        vec_distance_xy(position, &g_height_plane) < g_height_plane.w) {
         if (direction != 0)
             set_vector_unit_z(direction);
-        return g_height_plane.height;
+        return g_height_plane.z;
     }
     if (direction != 0)
         set_vector_unit_z(direction);
@@ -620,7 +601,6 @@ extern int FastTweenColor(int, int, float);
 int color_tween(int first, int second, float amount) {
     return FastTweenColor(first, second, amount);
 }
-
 
 typedef struct RecordView {
     char pad0[4];
@@ -736,7 +716,6 @@ void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets,
     }
 }
 
-
 /* Blends linearly between two numbers. */
 f32 math_lerp_float(f32 start, f32 end, f32 t) { return start + (end - start) * t; }
 
@@ -749,25 +728,25 @@ float math_move_angle_toward_target(float angle, float target, float factor)
 
 /* Advances the speed of a damped spring by one step, given the remaining distance to the goal.
    The speed is kept within max_speed (if positive) and never exceeds that distance. */
-void math_update_spring_velocity(ObjectView *velocity, float error, float acceleration, float damping, float max_speed)
+void math_update_spring_velocity(float *velocity, float error, float acceleration, float damping, float max_speed)
 {
-    if (Ff454dd77_FUN_00282C48(error) < velocity->f0)
-        velocity->f0 = Ff454dd77_FUN_00282C48(error);
-    else if (velocity->f0 < -Ff454dd77_FUN_00282C48(error))
-        velocity->f0 = -Ff454dd77_FUN_00282C48(error);
+    if (Ff454dd77_FUN_00282C48(error) < *velocity)
+        *velocity = Ff454dd77_FUN_00282C48(error);
+    else if (*velocity < -Ff454dd77_FUN_00282C48(error))
+        *velocity = -Ff454dd77_FUN_00282C48(error);
 
-    velocity->f0 = velocity->f0 + (acceleration * error - damping * velocity->f0);
+    *velocity = *velocity + (acceleration * error - damping * *velocity);
     if (0.0f < max_speed) {
-        if (max_speed < velocity->f0)
-            velocity->f0 = max_speed;
-        else if (velocity->f0 < -max_speed)
-            velocity->f0 = -max_speed;
+        if (max_speed < *velocity)
+            *velocity = max_speed;
+        else if (*velocity < -max_speed)
+            *velocity = -max_speed;
     }
 
-    if (Ff454dd77_FUN_00282C48(error) < velocity->f0)
-        velocity->f0 = Ff454dd77_FUN_00282C48(error);
-    else if (velocity->f0 < -Ff454dd77_FUN_00282C48(error))
-        velocity->f0 = -Ff454dd77_FUN_00282C48(error);
+    if (Ff454dd77_FUN_00282C48(error) < *velocity)
+        *velocity = Ff454dd77_FUN_00282C48(error);
+    else if (*velocity < -Ff454dd77_FUN_00282C48(error))
+        *velocity = -Ff454dd77_FUN_00282C48(error);
 }
 
 /* Moves a number toward a target by at most one step and returns the remaining distance. */
@@ -792,7 +771,6 @@ f32 math_step_int_toward_target(s32 *number, s32 target, s32 maxStep)
     *number = value;
     return (f32)subtract_integer_with_clamp(target - value);
 }
-
 
 /* Moves *value toward the goal with a damped spring whose speed is in *velocity. Once within 1%
    of max_speed of the goal it snaps there, zeroes the speed and returns 0; otherwise it returns

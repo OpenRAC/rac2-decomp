@@ -1,9 +1,9 @@
 /* Level 00: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-s32 g_debug_state DATA_SECTION(D_L00_001A7C80) = 0;
+s32 D_L00_001A7C80 DATA_SECTION(D_L00_001A7C80) = 0;
 
-s32 g_debug_tick_counter DATA_SECTION(D_L00_001A7C84) = 0;
+s32 D_L00_001A7C84 DATA_SECTION(D_L00_001A7C84) = 0;
 
 char g_str_l00_debug_message[] DATA_SECTION(D_L00_001A7C88) = {
 #include "data_inc/D_L00_001A7C88.inc"

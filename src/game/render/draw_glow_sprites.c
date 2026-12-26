@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
@@ -23,7 +24,7 @@ void DrawGlowSprites(void) {
     int dx,dy;
     int *base;
     unsigned long *packet;
-    VU1_addGSregister(0x42,0x8000000048UL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD | GS_BLEND_FIXED(128));
     for(i=0;i<16;i++) {
         table=g_glow_table;
         g=&table[i];
@@ -46,7 +47,7 @@ void DrawGlowSprites(void) {
         radius=radius*16.0f*(24.0f-distance);
         dx=FloatToInt(radius*FastSin(g->angle));
         dy=FloatToInt(radius*FastCos(g->angle));
-        g_dma_packet_cursor[0][0]=0x10000009; g_dma_packet_cursor[0][1]=0; g_dma_packet_cursor[0][2]=0; g_dma_packet_cursor[0][3]=0x50000009;
+        g_dma_packet_cursor[0][0]=DMA_CNT(9); g_dma_packet_cursor[0][1]=0; g_dma_packet_cursor[0][2]=0; g_dma_packet_cursor[0][3]=VIF_DIRECT(9);
         base=g_dma_packet_cursor[0];
         g_dma_packet_cursor[0]=base+4;
         qcopy(base+4,g_glow_packet_template);
@@ -70,5 +71,5 @@ void DrawGlowSprites(void) {
         packet[15]=0;
         g_dma_packet_cursor[0]+=32;
     }
-    VU1_addGSregister(0x42,0x8000000044UL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
 }

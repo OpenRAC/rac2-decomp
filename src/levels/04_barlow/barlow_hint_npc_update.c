@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/barlow_hint_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -56,7 +57,7 @@ void barlow_hint_npc_update(Moby *object) {
         }
         break;
     case 2:
-        if (g_game_l04_mode == 2) {
+        if (g_game_l04_mode == GAME_MODE_CUTSCENE) {
             object->in_view = 0;
             object->flags |= MOBY_HIDDEN;
         }
@@ -77,7 +78,7 @@ void barlow_hint_npc_update(Moby *object) {
             message = GetLocalizedString(0x1137);
             settings_store_four(message, 0, GetLocalizedString(0x3296), 1);
             menu_set_size_limits(0x40, 0);
-            request_begin_slot(4, 1, 10, 0, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 10, 0, 0);
             moby_set_state(object, 4, -1);
         }
         break;

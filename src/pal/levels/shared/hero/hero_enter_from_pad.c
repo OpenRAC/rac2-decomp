@@ -53,18 +53,6 @@ void hero_enter_from_pad_pal(Moby *moby) {
     vars->glint_delay = 50;
 }
 
-typedef struct {
-    u8 pad0[0x18];
-    f32 f18;
-    u8 pad1[0x60 - 0x1C];
-    f32 f60;
-    f32 f64;
-    f32 f68;
-} State;
-typedef struct {
-    u8 pad0[0x24];
-    f32 f24;
-} Class;
 extern void part_spawn_sparkle_trail_above_ground_pal(Moby *a0);
 extern float g_collectible_height_scale __attribute__((sda));
 extern float g_bob_base_height __attribute__((sda));
@@ -76,17 +64,17 @@ extern void gold_bolt_glow_rings_update_pal(Moby *);
 /* Updates a gold bolt: sets its height, bobs and spins it while idle, draws its glow rings and sometimes spawns a sparkle (PAL). */
 void gold_bolt_update_pal(Moby *moby)
 {
-    State *vars = moby->pvars;
+    PlatinumBoltVars *vars = moby->pvars;
     float bob;
 
-    moby->scale = ((Class *)moby->pclass)->f24 * g_collectible_height_scale;
+    moby->scale = ((MobyClass *)moby->pclass)->scale * g_collectible_height_scale;
 
     if (moby->state == 1) {
         bob = FastSin(moby->rot[3]);
-        moby->position[2] = vars->f18 + g_bob_base_height + g_bob_l01_amplitude * bob;
-        moby->rot[0] = FastAddRotations(moby->rot[0], vars->f68);
-        moby->rot[1] = FastAddRotations(moby->rot[1], vars->f64);
-        moby->rot[2] = FastAddRotations(moby->rot[2], vars->f60);
+        moby->position[2] = vars->base_position[2] + g_bob_base_height + g_bob_l01_amplitude * bob;
+        moby->rot[0] = FastAddRotations(moby->rot[0], vars->spin_z);
+        moby->rot[1] = FastAddRotations(moby->rot[1], vars->spin_y);
+        moby->rot[2] = FastAddRotations(moby->rot[2], vars->spin_x);
         moby->rot[3] = FastAddRotations(moby->rot[3], 0.0003490659f * g_bolt_bob_spin_speed);
     }
 

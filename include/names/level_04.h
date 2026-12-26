@@ -23,7 +23,7 @@
 #define g_race_state_flags                      D_L04_001A8ED0
 #define g_race_l04_state_flag_c                 D_L04_001A8EE4
 #define g_game_l04_mode                         D_L04_001A8F00
-#define g_game_mode_alt                         D_L04_001A8F08
+#define g_requested_l04_game_mode               D_L04_001A8F08
 #define g_effect_default_params                 D_L04_001A8F20
 #define g_hero_l04_input_block                  D_L04_001A8FB4
 #define g_current_lap                           D_L04_001A8FE4
@@ -432,8 +432,8 @@
 #define g_part_tex_l04_random_effect_table      D_L04_001FF320
 #define g_part_tex_l04_spinning_table           D_L04_001FF390
 #define g_menu_l04_entry_list                   D_L04_0021D7B0
-#define g_slot_flag_view_a                      D_L04_0021DA00
-#define g_slot_flag_view_b                      D_L04_0021E670
+#define g_level_l04_state                       D_L04_0021DA00
+#define g_level_l04_checkpoint                  D_L04_0021E670
 #define g_shrub_l04_class_table                 D_L04_0021F2E0
 #define g_shrub_patch_table                     D_L04_00220860
 #define g_shrub_index_list                      D_L04_00220D60

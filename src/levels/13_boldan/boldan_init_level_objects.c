@@ -27,10 +27,8 @@ extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_moby_slot_table __attribute__((sda));
 extern u8 *D_L13_001B291C_2;
 
-
 extern MobList ref_L13_00306F38_00;
 extern int g_current_map_index __attribute__((sda));
-typedef struct { unsigned char pad[0x7C]; short f7C; } ObjectView;
 
 /* Walks the level's list of mobs like level_update_moby_list_effects; when the game state is 0xD and the
    list's word at +0x30 is 0 or 1 it sets the 0x7C halfword of two of the list's objects. */
@@ -52,12 +50,12 @@ void boldan_init_level_objects(void) {
     if (g_current_map_index == 0xD) {
         switch (ref_L13_00306F38_00.mode) {
         case 0:
-            (*(ObjectView **)((char *)&ref_L13_00306F38_00 + 0x1A0))->f7C = 7;
-            (*(ObjectView **)((char *)&ref_L13_00306F38_00 + 0x1A4))->f7C = 7;
+            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A0))->parts_left = 7;
+            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A4))->parts_left = 7;
             break;
         case 1:
-            (*(ObjectView **)((char *)&ref_L13_00306F38_00 + 0x19C))->f7C = 7;
-            (*(ObjectView **)((char *)&ref_L13_00306F38_00 + 0x1A0))->f7C = 7;
+            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x19C))->parts_left = 7;
+            (*(Moby **)((char *)&ref_L13_00306F38_00 + 0x1A0))->parts_left = 7;
             break;
         }
     }
@@ -388,7 +386,6 @@ void boldan_set_progress_flags_from_triggers(Moby *moby) {
 
 /* moby_init_flag_once: the catalogue entry starts 8 bytes before the body (a stray
    "addiu $sp,$sp,0x190 ; nop" tail). Not a function start — left as retail asm. */
-
 
 /* Waits for another object to reach its active state, then lifts this object up to its top height. */
 void rising_l13_platform_update(Moby *moby) {

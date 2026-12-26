@@ -1,12 +1,14 @@
 #include "common.h"
+#include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "vector_math.h"
-#include "globals/trigger_active_table.h"
-#include "globals/linked_object_entry.h"
+#include "structs/cuboid.h"
+
+extern CheckpointState g_level_l19_checkpoint;
 /* triggered_move_to_target_update_pal, the PAL copy of triggered_move_to_target_update: the same C, where 1.0f/12.0f becomes
  * 0.10000001f, the duration F(state,0x84) is scaled to 50 Hz, and three callees take their
  * func_PAL_ names. */
@@ -20,8 +22,7 @@
 typedef union { int i; float f; } Word;
 extern int g_current_map_index;
 extern u8 g_moby_group_flags[];
-extern TriggerActiveTable g_trigger_active_table;
-extern LinkedObjectEntry *g_linked_object_table MACRO_ADDR;
+extern Cuboid *g_linked_object_table MACRO_ADDR;
 extern u8 *g_moby_l19_array;
 extern int g_hero_l19_attached_flag NOT_SDA;
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);
@@ -49,7 +50,7 @@ void triggered_move_to_target_update_pal(Moby *obj)
         state->ride.flags|=1;
         *(VecQuad *)state->start_position = *(VecQuad *)obj->position;
         *(VecQuad *)state->start_rotation = *(VecQuad *)obj->rot;
-        if (g_trigger_active_table.entries[state->linked_moby] ||
+        if (g_level_l19_checkpoint.mobys.gone[state->linked_moby] ||
             (B((u8 *)obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B((u8 *)obj,0xB0)+g_current_map_index*16]&128)) ||
             (state->cuboid!=-1 && coll_point_inside_region(g_hero.motion.pos,state->cuboid))) {
             qcopy_nc(obj->position,g_linked_object_table[state->target_index].position);

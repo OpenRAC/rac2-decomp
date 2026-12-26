@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/menu.h"
 #include "structs/weapon_row.h"
 #include "game/render.h"
@@ -29,8 +30,8 @@ int DrawMenuItemGrid(char *object)
     int texture;
     unsigned long colour, pulse;
     WeaponRow *entry;
-    VU1_addGSregister(66, 0x8000000044ULL);
-    VU1_addGSregister(71, 11);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(0));
     SetupGifPaging(0);
     width = g_grid_cell_width;
     height = g_grid_cell_height;

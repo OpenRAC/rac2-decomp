@@ -60,7 +60,7 @@ void DrawAmmoSelectList(void)
     unsigned int color, colors[4];
     char *text;
     double distance;
-    gfx_set_scissor_clamped(g_ammo_scissor_x,g_ammo_scissor_y,(int)((float)g_ammo_scissor_width * g_pal_aspect_scale[0]+0.5f),screen_y(g_ammo_scissor_height));
+    VU1_setScissor(g_ammo_scissor_x,g_ammo_scissor_y,(int)((float)g_ammo_scissor_width * g_pal_aspect_scale[0]+0.5f),screen_y(g_ammo_scissor_height));
     if (g_vendor_menu_state.row_scroll < 0) g_vendor_menu_state.row_scroll += 4;
     else if (g_vendor_menu_state.row_scroll > 0) g_vendor_menu_state.row_scroll -= 4;
     i = -5;

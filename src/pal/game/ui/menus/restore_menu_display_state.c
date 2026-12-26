@@ -51,9 +51,9 @@ void restore_menu_display_state_pal(void)
     mem_copy_aligned((char *)dst + 0x230, menu->field_200, 0x30);
     *(float *)g_fov_tangent = menu->field_0F8;
     UpdateViewContext();
-    gfx_build_view_matrices();
+    update_camera_view_matrices();
     select_moby_context(0);
-    gfx_update_fog();
+    UpdateFog();
     mode = menu->field_01C;
     menu->field_11C = 0;
     menu->field_114 = 0;

@@ -1,6 +1,6 @@
 """The opt-in -frac2-sched-keep-live-length and -frac2-combine-keep-dead-sets: transformer drift and EE output controls.
 
-The positive control is a matched unit the switches are known to change (src/game/render/render_configured_text_label.c); it is
+The positive control is a matched unit the switches are known to change (src/game/render/menu_label_draw.c); it is
 compiled in place, never copied. The disabled form must give the default bytes.
 """
 import importlib.util
@@ -18,7 +18,7 @@ transformer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transformer)
 
 OPTIONS = ['-frac2-sched-keep-live-length', '-frac2-combine-keep-dead-sets']
-UNIT = ROOT / "src/game/render/render_configured_text_label.c"
+UNIT = ROOT / "src/game/render/menu_label_draw.c"
 FLAGS = shlex.split("-O2 -G8 -ffunction-sections -frac2-flow2-trap-mem -frac2-la-multi-death-locals -frac2-sched-temp-store-after-args")
 PROFILES = {"default": [], "enabled": OPTIONS,
             "disabled": OPTIONS + ["-fno-" + o[2:] for o in OPTIONS]}

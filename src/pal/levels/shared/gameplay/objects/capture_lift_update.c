@@ -4,7 +4,7 @@
 #include "game/gameplay.h"
 #include "game/animation.h"
 #include "vector_math.h"
-#include "globals/cell_flags.h"
+#include "structs/checkpoint.h"
 
 /* capture_lift_update_pal, the PAL copy of capture_lift_update: the same C, where the anim_start_blended
    argument 7 becomes 6 and a child taken by moby_is_state_six also has its flag bytes and its nibble
@@ -12,8 +12,8 @@
 
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;
 
-extern CellFlags g_level_active_flags;
-extern CellFlags g_cell_flags;
+extern CheckpointState g_level_l02_state;
+extern CheckpointState g_level_l02_checkpoint;
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 
@@ -24,8 +24,8 @@ void capture_lift_update_pal(Moby *object)
     if (state->child && moby_is_state_six(state->child)) {
         unsigned short id;
         u8 *bits;
-        g_level_active_flags.spent[*(short *)(state->child+0xB2)]=0;
-        g_cell_flags.spent[*(short *)(state->child+0xB2)]=0;
+        g_level_l02_state.mobys.gone[*(short *)(state->child+0xB2)]=0;
+        g_level_l02_checkpoint.mobys.gone[*(short *)(state->child+0xB2)]=0;
         id=*(unsigned short *)(state->child+0xB2);
         bits=&g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
         {

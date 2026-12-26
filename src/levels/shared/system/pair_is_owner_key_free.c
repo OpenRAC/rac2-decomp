@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "game/math.h"
 
 extern int D_L05_00231E40_1[][4];
@@ -58,7 +59,7 @@ char *pair_choose_owner_for_key(char *key, char **candidates, int count, int *ou
 
     *outFreePick = 1;
     for (i = 0; i < count; i++) {
-        if (kind > 0 && *(short *)(*(int *)(candidates[i] + 0x24) + 0x46) != kind)
+        if (kind > 0 && ((Moby *)candidates[i])->pclass->type != kind)
             continue;
         if (pair_is_owner_key_free((int)key, (int)candidates[i]) == 1)
             return (int)candidates[i];

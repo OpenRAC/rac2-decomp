@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/render.h"
-
+#include "structs/moby.h"
 
 extern char g_camera_l01_position[];
 
@@ -33,17 +33,11 @@ typedef struct {
     Tail tail;
 } ObjectView;
 
-typedef struct {
-    char pad[0x32];
-    unsigned short group;
-} Parent;
-
 extern int g_level_group_index __attribute__((sda));
 
 extern int g_ship_trail_index;
 
 extern char g_ship_trail_state[];
-
 
 /* Builds the four-slice trail mesh for the ship's current colour. */
 void ship_build_trail_mesh(char *trail_source) {
@@ -80,7 +74,7 @@ void ship_build_trail_mesh(char *trail_source) {
 ASM_FUNC("asm/levels", oozla_run_asm_routine);
 
 /* Spawns a small effect object tied to a parent object and places it at the parent or at one of its joints. */
-void *CreateAttachedType57Effect(Parent *parent, void *owner, int joint_index, float size)
+void *CreateAttachedType57Effect(Moby *parent, void *owner, int joint_index, float size)
 {
     ObjectView *obj;
     char buf0[16];
@@ -106,7 +100,7 @@ void *CreateAttachedType57Effect(Parent *parent, void *owner, int joint_index, f
         obj->f08 = (char)rand();
         obj->f04 = (int)owner;
         random_value = FloatToInt(4.0f);
-        group_bits = ((short)parent->group >> 5) * 16;
+        group_bits = ((short)parent->draw_dist >> 5) * 16;
         obj->f03 = 0x48;
         obj->f01 = 0;
         *(float *)((char *)obj + 0xC) = size;

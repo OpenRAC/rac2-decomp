@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -9,7 +10,7 @@
 #include "pvars/interpolated_particle_emitter.h"
 #include "structs/moby.h"
 
-extern int g_hero_l03_mode;
+extern int g_game_l03_mode;
 extern char g_effect_descriptor_default[] __attribute__((sda)), g_collision_start_point[], g_sound_state[];
 extern float g_vars_drift_rate_a __attribute__((sda)), g_vars_drift_rate_b __attribute__((sda));
 
@@ -25,7 +26,7 @@ void UpdateInterpolatedParticleEmitter_pal(Moby *moby) {
     char *position, *sound_slot;
     float angle, speed;
 
-    if (g_hero_l03_mode == 2) {
+    if (g_game_l03_mode == GAME_MODE_CUTSCENE) {
         DeleteMoby(moby);
         return;
     }

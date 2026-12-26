@@ -11,7 +11,6 @@
 #include "game/particles.h"
 #include "game/render.h"
 
-
 /* The private data of the object, as far as this file uses it. */
 typedef struct OozlaPartSpawn2Vars {
     /* 0x00 */ u8 pad_00[0x224];
@@ -21,13 +20,11 @@ typedef struct OozlaPartSpawn2Vars {
 extern char *g_path_l01_table[];
 extern char g_coll_line_hit_point[];
 
-
 typedef struct Buffer {
     float x;
     float y;
     int z;
 } Buffer;
-
 
 typedef struct OwnedData {
     char pad0[0x250];
@@ -46,22 +43,15 @@ typedef struct FireflyGlowLightVars {
     int f204;
 } FireflyGlowLightVars;
 
-typedef struct FireflyGlowLightMoby {
-    char pad0[0x68];
-    FireflyGlowLightVars *f68;
-} FireflyGlowLightMoby;
-
-
 extern void moby_choose_wander_destination(void *);
-
 
 extern void anim_start_blended();
 
 /* Picks a random spot near the moby's home position as its next move target. */
 void moby_pick_random_home_target(char *moby)
 {
-    char *moby_ptr = moby;
-    MutantFireflyVars *vars = *(char **)(moby_ptr + 0x68);
+    Moby *moby_ptr = moby;
+    MutantFireflyVars *vars = moby_ptr->pvars;
     char *target_pos = vars->goal;
     Buffer offset;
 
@@ -78,7 +68,6 @@ void moby_pick_random_home_target(char *moby)
     }
     moby_choose_wander_destination(moby_ptr);
 }
-
 
 /* part_spawn_water_splash_particles */
 /* Spawns five small splash particles near the water surface under the moby. */
@@ -105,13 +94,11 @@ void part_spawn_water_splash_particles(Moby *moby)
     }
 }
 
-
 typedef struct {
     char pad0[0x280];
     int f280;
     int f284;
 } State;
-
 
 /* Switches on the linked trigger groups of the moby and flags it as triggered. */
 void moby_trigger_linked_groups(Moby *moby)
@@ -191,9 +178,9 @@ void moby_choose_wander_destination(void *object)
 /* moby_free_glow_light */
 
 /* Turns off the moby's glow light and clears its light slot. */
-void moby_free_glow_light(FireflyGlowLightMoby *moby)
+void moby_free_glow_light(Moby *moby)
 {
-    FireflyGlowLightVars *vars = moby->f68;
+    FireflyGlowLightVars *vars = moby->pvars;
 
     if (vars->f202 != -1) {
         vars->f204 = 0;
@@ -202,42 +189,28 @@ void moby_free_glow_light(FireflyGlowLightMoby *moby)
     }
 }
 
-
-typedef struct FireflyVars {
-    char pad0[0x114];
-    int f114;
-    char pad118[0x230 - 0x118];
-    int timer230;
-    char pad234[0x238 - 0x234];
-    int timer238;
-    int timer23C;
-    char pad240[0x290 - 0x240];
-    int f290;
-} FireflyVars;
-
-
 /* Counts down the moby's timers and fades its colour towards the glow colour or back to dark. */
 void firefly_update_timers_and_color(Moby *moby)
 {
-    FireflyVars *vars = moby->pvars;
+    MutantFireflyVars *vars = moby->pvars;
     int red, green, blue;
     unsigned int target;
     int color;
 
     if (moby->command != 0) {
         moby->command = 0;
-        if (vars->timer238 < 200) {
-            vars->timer238 = math_random_int_range(300, 360);
+        if (vars->unk_238 < 200) {
+            vars->unk_238 = math_random_int_range(300, 360);
         }
     }
-    if (vars->f114 != 1) {
-        fast_dec_word_timer(&vars->timer238);
+    if (vars->aim.found != 1) {
+        fast_dec_word_timer(&vars->unk_238);
     }
     if (moby->state_time <= 0xFFFD) {
         moby->state_time = moby->state_time + 1;
     }
-    fast_dec_word_timer(&vars->timer230);
-    fast_dec_word_timer(&vars->timer23C);
+    fast_dec_word_timer(&vars->wing_delay);
+    fast_dec_word_timer(&vars->call_delay);
     /* Pack the current colour as 0x80BBGGRR, then blend it towards the target. */
     get_moby_color(moby, &red, &green, &blue);
     {
@@ -245,7 +218,7 @@ void firefly_update_timers_and_color(Moby *moby)
         unsigned int alpha_blue_green = (blue << 16) | alpha_green;
         color = alpha_blue_green | red;
     }
-    if (vars->f290 != 0 && moby->state < 9) {
+    if (vars->spark_effect != 0 && moby->state < 9) {
         target = 0x8040E0F0;
         color = FastTweenColor(color, target, 0.05f);
     } else {

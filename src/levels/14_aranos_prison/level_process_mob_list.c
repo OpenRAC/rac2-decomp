@@ -982,7 +982,7 @@ void scrolling_l14_texture_update(Moby *moby) {
 /* Resets the record: the four axis pairs, the flags and the packed word. */
 void coll_reset_box_record(WorldQuad *record)
 {
-    record->clamp = 0;
+    record->clamp = GS_CLAMP_REPEAT;
     record->uv[0][0] = 0.0f;
     record->uv[0][1] = 0.0f;
     record->uv[1][0] = 1.0f;
@@ -1002,7 +1002,7 @@ void coll_reset_box_record(WorldQuad *record)
     record->corners[0][3] = 1.0f;
     record->corners[1][3] = 1.0f;
     record->corners[2][3] = 1.0f;
-    record->tex1 = TEX1_SMOOTH;
+    record->tex1 = GS_TEX1_SMOOTH;
     record->corners[2][2] = -4.0f;
     record->corners[3][2] = 4.0f;
     record->corners[1][1] = -2.0f;

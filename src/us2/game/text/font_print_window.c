@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/render.h"
 #include "game/text.h"
 
@@ -31,8 +32,8 @@ void FontPrintWindow_us2(unsigned short *window_arg, u64 color, u8 *text_arg, in
     int wrap_width, balanced, wrap_width_saved, line, i, break_pos, width, color_index, first_pass_lines, last_width;
     int row, y, advance;
 
-    if (g_current_game_mode != 1 && !(win->flags & 0x10))
-        gfx_set_scissor_clamped(win->x_min, win->x_max - 1, win->y_min, win->y_max - 1);
+    if (g_current_game_mode != GAME_MODE_MOVIE && !(win->flags & 0x10))
+        VU1_setScissor(win->x_min, win->x_max - 1, win->y_min, win->y_max - 1);
     g_text_flag_enabled = 1;
     if ((win->flags ^ 1) & 1) {
         wrap_width = win->x_max - win->x_anchor;
@@ -150,6 +151,6 @@ void FontPrintWindow_us2(unsigned short *window_arg, u64 color, u8 *text_arg, in
         }
     }
     g_text_flag_enabled = 0;
-    if (g_current_game_mode != 1 && !(win->flags & 0x10))
-        gfx_set_scissor_clamped(0, g_screen_width - 1, 0, g_screen_height - 1);
+    if (g_current_game_mode != GAME_MODE_MOVIE && !(win->flags & 0x10))
+        VU1_setScissor(0, g_screen_width - 1, 0, g_screen_height - 1);
 }

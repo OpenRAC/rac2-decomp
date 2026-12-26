@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/moby.h"
 #include "game/save.h"
 #include "globals/menu_flag_target.h"
@@ -104,7 +105,7 @@ void menu_update_pause_pal(void)
     else g_menu_system.card_idle_frames = 0;
     process_unlock_code_input_pal();
     if ((g_save_menu_flags & 1) && g_menu_system.state == 4 && g_load_progress_counter >= 8) {
-        if (!request_begin_slot(4, 1, 1, (int)g_menu_system.current, 0)) return;
+        if (!game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0)) return;
     }
     switch (g_menu_system.state) {
     case 1: menu_enter_pause_mode_two(); break;

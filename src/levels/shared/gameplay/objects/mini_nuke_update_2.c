@@ -18,8 +18,7 @@
 /* mini_l04_nuke_update: the level-04 copy of mini_l00_nuke_update (aim-assist target query),
  * over level 04's tuning block and tables. Same -g unit reasons as the twin. */
 typedef struct { unsigned int words[5]; } AimQueryConfig;
-typedef union { unsigned char b[0x2600]; short h[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; unsigned char *ptr[0x980]; } HeroView;
-#define PAD ((HeroView *)g_pad_state)
+#define PAD ((PadState *)g_pad_state)
 typedef struct RumbleWave {
     unsigned char b0,b1,b2,b3;
     unsigned short s4,s6,s8,s10,s12;

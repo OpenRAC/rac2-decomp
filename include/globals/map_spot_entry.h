@@ -2,7 +2,7 @@
 #define GLOBALS_MAP_SPOT_ENTRY_H
 #include "common.h"
 
-/* One entry of g_map_spot_table: 21 map spot rows (was gMapSpotTable). */
+/* One entry of g_map_spot_table: 21 map spot rows. */
 typedef struct MapSpotEntry {
     /* 0x000 */ s32 first;
     /* 0x004 */ s32 second;

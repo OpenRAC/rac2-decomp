@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -21,7 +22,7 @@ extern u8 g_hero_l18_reset_position[] SDATA(D_L18_001B0500);
 extern u8 g_hero_l18_reset_direction[] SDATA(D_L18_001B0510);
 extern s32 g_frame_l18_counter[] __attribute__((sda));
 extern s32 g_door_trigger_flags[] __attribute__((sda));
-extern s32 g_game_l18_mode_state[] __attribute__((sda));
+extern s32 g_game_l18_mode[] __attribute__((sda));
 extern s32 g_two_step_trigger_step[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
@@ -132,7 +133,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
         } else if (g_reset_sequence_stage == 2) {
             if (game_is_either_mode_two()) {
                 g_door_trigger_flags[1] = 1;
-                if (g_game_l18_mode_state[0] == 2) {
+                if (g_game_l18_mode[0] == GAME_MODE_CUTSCENE) {
                     object->in_view = 0;
                     (object->flags) |= 1;
                 }

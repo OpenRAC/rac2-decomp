@@ -10,7 +10,6 @@
 #include "game/audio.h"
 #include "game/render.h"
 
-
 /* Small-data sibling of spawn_projectile.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
 
@@ -20,9 +19,7 @@ extern unsigned char g_trail_slot_head __attribute__((sda));
 
 extern unsigned char g_trail_slot_tail __attribute__((sda));
 
-
 extern float g_moby_offset_x __attribute__((sda));
-
 
 /* Builds the local vector {scale, 0, 0, 1}, transforms its copy, then adds the object position. */
 void moby_transform_offset_to_world(Moby *moby, char *out)
@@ -47,7 +44,6 @@ void trail_reset_slots(void)
     FastMemZero16(g_effect_path_node_table, 0x1C00);
 }
 
-
 typedef struct {
     VecQuad pos;
     VecQuad a;
@@ -67,13 +63,6 @@ typedef struct {
     short id;
 } TrailSource;
 
-typedef struct {
-    char pad0[0x10];
-    VecQuad pos;
-    char pad20[0x48];
-    TrailSource *source;
-} TrailActor;
-
 extern float g_trail_time_step __attribute__((sda));
 extern float g_trail_u_scroll_step __attribute__((sda));
 extern float g_trail_rotation_rate __attribute__((sda));
@@ -82,9 +71,9 @@ extern int *level_get_slot_header(int, int);
 extern int ref_L00_003A9000_00(void *);
 
 /* Moves one trail slot along with its owner and keeps its two spin timers wrapping. */
-int trail_update_slot(TrailActor *self)
+int trail_update_slot(Moby *self)
 {
-    TrailSource *source = self->source;
+    TrailSource *source = self->pvars;
     char *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, source->id);
     char *data = base + *level_get_slot_header(MOBY_CLASS_PULSE_RIFLE, source->id);
     TrailSlot *slots = (TrailSlot *)data;
@@ -96,7 +85,7 @@ int trail_update_slot(TrailActor *self)
         slots[source->index].flag = 0;
         return 0;
     }
-    qcopy_nc(&slots[source->index].b, &self->pos);
+    qcopy_nc(&slots[source->index].b, self->position);
     slots[source->index].t += g_trail_time_step;
     if (slots[source->index].t >= 4.0f)
         slots[source->index].t -= 4.0f;

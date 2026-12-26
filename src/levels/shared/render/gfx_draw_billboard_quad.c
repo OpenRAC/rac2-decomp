@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/world_quad.h"
 #include "structs/vector.h"
 
 
@@ -16,7 +17,7 @@ extern float g_billboard_quad_table[16] SDATA(D_001AA310);
 /* Draws a single camera-facing quad of the given color near a position. */
 void gfx_l00_draw_billboard_quad(char *source, int color, float alpha, float distance)
 {
-    char work[0x90];
+    WorldQuad work;
     float up[4];
     char basis[0x30];
     char position[16];
@@ -28,18 +29,18 @@ void gfx_l00_draw_billboard_quad(char *source, int color, float alpha, float dis
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
     up[3] = 1.0f;
-    *(long long *)(work + 0x78) = GetEffectTextureDescriptor(0xB);
-    *(long long *)(work + 0x88) = 0x0000008000000048LL;
-    *(long long *)(work + 0x80) = 0x0000FF9000000260LL;
-    *(long long *)(work + 0x70) = 5;
-    *(int *)(work + 0x50) = 0;
-    *(int *)(work + 0x54) = 0;
-    *(int *)(work + 0x58) = 0;
-    *(float *)(work + 0x5C) = 1.0f;
-    *(float *)(work + 0x60) = 1.0f;
-    *(int *)(work + 0x64) = 0;
-    *(float *)(work + 0x68) = 1.0f;
-    *(float *)(work + 0x6C) = 1.0f;
+    work.tex0 = GetEffectTextureDescriptor(0xB);
+    work.alpha = 0x0000008000000048LL;
+    work.tex1 = 0x0000FF9000000260LL;
+    work.clamp = 5;
+    work.uv[0][0] = 0.0f;
+    work.uv[0][1] = 0.0f;
+    work.uv[1][0] = 0.0f;
+    work.uv[1][1] = 1.0f;
+    work.uv[2][0] = 1.0f;
+    work.uv[2][1] = 0.0f;
+    work.uv[3][0] = 1.0f;
+    work.uv[3][1] = 1.0f;
     qcopy(position, source);
     FastVecSub(basis, g_camera_position_vec, position);
     vec_scale_to_length(basis, basis, 1.0f);
@@ -48,17 +49,17 @@ void gfx_l00_draw_billboard_quad(char *source, int color, float alpha, float dis
     FastVecCross(basis + 0x20, basis + 0x10, basis);
     FastVecScale(scaled, basis, distance);
     FastVecAdd(position, position, scaled);
-    *(int *)(work + 0x4C) = color;
-    *(int *)(work + 0x48) = color;
-    *(int *)(work + 0x44) = color;
-    *(int *)(work + 0x40) = color;
+    work.colors[3] = color;
+    work.colors[2] = color;
+    work.colors[1] = color;
+    work.colors[0] = color;
     table = (char *)g_billboard_quad_table;
-    p = work;
+    p = &work;
     for (i = 3; i >= 0; i--) {
         FastVecScale(p, table, alpha);
         table += 0x10;
         transform_vector(p, p, basis);
         p += 0x10;
     }
-    draw_world_quad(work, 0, 0);
+    draw_world_quad(&work, 0, 0);
 }

@@ -35,6 +35,23 @@ The code is in [`src/levels/08_tabora/`](../../../src/levels/08_tabora) (58 file
 | 4, step 4 | goes back to its home | it is there: 3 |
 | 3 | goes under the sand | it is 1.4 metres deep: 1 |
 
+## Spitting Dune Crawler (2502)
+
+`UpdateTaboraChaseEnemyAI`. For this enemy `behavior` is the step inside the state.
+
+| State | What it does | Goes on when |
+|---|---|---|
+| 0, 1 | is hidden and waits for its trigger; `attack_kind` says which one | the trigger fires: 2 or, after a random wait, 3 |
+| 3 | waits that random time | the time is over: 2 |
+| 2, 4, 5 | comes out with dust | the animation is over: 6 |
+| 6 | stands (step 0) or walks to random points (step 1), step 2 brings it back to its start | it finds a target: 7, or straight to 8 after an alarm |
+| 7 | walks around near the target | the goal is less than 12 metres away: 8; the target is lost: 6 |
+| 8, step 0 | runs at the target | it is less than 4.2 metres away and in front: step 1 |
+| 8, step 1 to 3 | gets ready, spits, recovers | the animation is over: 7 |
+| 9 | was hit | no health left: 11 |
+| 10 | is in the air | it lands: 7 |
+| 11 | bursts and is counted in the save | |
+
 ## Objects of this level
 
 | Class | Update | What it is | Placed |

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "pvars/placement_object.h"
@@ -12,7 +13,7 @@
 extern int *g_placement_object_current __attribute__((sda));
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode;
-extern int g_input_lock_state;
+extern int g_requested_l00_game_mode;
 extern int g_hero_action_blocked_flag;
 extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, int b, float c, float d, float e, float f);
 extern int coll_trace_projectile_to_impact_pal(void *a, void *b, void *c, void *d, void *e, void *f, void *g, float h);
@@ -46,7 +47,7 @@ void placement_object_update_pal(Moby *obj)
     }
     ctx->has_hit = coll_trace_projectile_to_impact_pal(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0044f);
     blocked = weapon_get_group(surface);
-    if (g_game_l00_mode != 0 || g_input_lock_state != -2)
+    if (g_game_l00_mode != GAME_MODE_PLAY || g_requested_l00_game_mode != -2)
         ctx->is_shown = 1;
     if (g_hero_action_blocked_flag != 0 && ctx->hero_distance < 462.43f)
         ctx->is_shown = 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
 #include "game/text.h"
@@ -24,7 +25,7 @@ void museum_tweak_menu_draw(Moby *moby) {
     char text[256];
     int i = 0, count = 0;
     int *vars = moby->pvars;
-    VU1_addGSregister(0x42, 0x8000000044ULL);
+    VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     AppendScreenRectPacket(g_museum_menu_box_left, g_museum_menu_box_top, g_museum_menu_box_right, g_museum_menu_box_top + g_museum_menu_line_height * (vars[1] < 17 ? vars[1] : 16), g_museum_menu_box_color, 0);
     text_draw_coloured(2, 8, g_museum_menu_title_color, g_str_museum_menu_title, -1);
     for (; i < 32 - vars[2] && count < vars[1] && count < 16; i++) {

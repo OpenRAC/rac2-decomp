@@ -9,6 +9,7 @@
 #include "globals/level_update_object.h"
 #include "globals/sound_state_params.h"
 #include "structs/vendor.h"
+#include "structs/weapon_row.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PickupUpdateInteractiveVars {
@@ -19,7 +20,6 @@ typedef struct PickupUpdateInteractiveVars {
 /* Measured purchase-panel layout and pricing records. */
 /* Layouts measured from the selected-item panel. */
 typedef struct { unsigned int word[4]; } PanelColors;
-typedef struct { int price; int pad[3]; unsigned char *name; int pad2[2]; } ShopItem;
 extern PanelColors g_menu_panel_colors;
 extern VendorState g_level_vendor_state;
 typedef struct {

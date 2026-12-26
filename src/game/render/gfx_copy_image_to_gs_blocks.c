@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/collision.h"
@@ -95,10 +96,10 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
     int data_offset = 0;
 
     while (remaining > 0) {
-        *(int *)((char *)D_L02_001B3D08_3 + 0) = 0x10000006;
+        *(int *)((char *)D_L02_001B3D08_3 + 0) = DMA_CNT(6);
         *(int *)((char *)D_L02_001B3D08_3 + 4) = 0;
         *(int *)((char *)D_L02_001B3D08_3 + 8) = 0;
-        *(int *)((char *)D_L02_001B3D08_3 + 0xC) = 0x50000006;
+        *(int *)((char *)D_L02_001B3D08_3 + 0xC) = VIF_DIRECT(6);
         {
             int *next = (int *)((char *)D_L02_001B3D08_3 + 0x10);
             D_L02_001B3D08_5 = next;
@@ -111,10 +112,10 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
             int off = data + data_offset;
             data_offset += 12288;
             D_L02_001B3D08_5 = (int *)((char *)p + 0x60);
-            *(int *)((char *)p + 0x60) = 0x30000300;
+            *(int *)((char *)p + 0x60) = DMA_REF(768);
             *(int *)((char *)D_L02_001B3D08_3 + 4) = off;
             *(int *)((char *)D_L02_001B3D08_3 + 8) = 0;
-            *(int *)((char *)D_L02_001B3D08_3 + 0xC) = 0x50000300;
+            *(int *)((char *)D_L02_001B3D08_3 + 0xC) = VIF_DIRECT(768);
             D_L02_001B3D08_5 = (int *)((char *)D_L02_001B3D08_3 + 0x10);
         }
     }
@@ -150,10 +151,10 @@ long long tex_upload_blocks_return_setup(int data, int destination, int width, i
             int *next;
             int *cursor;
             int source;
-            *(int *)((char *)D_L02_001B3D08_5 + 0) = 0x10000006;
+            *(int *)((char *)D_L02_001B3D08_5 + 0) = DMA_CNT(6);
             *(int *)((char *)D_L02_001B3D08_5 + 4) = 0;
             *(int *)((char *)D_L02_001B3D08_5 + 8) = 0;
-            *(int *)((char *)D_L02_001B3D08_5 + 0xC) = 0x50000006;
+            *(int *)((char *)D_L02_001B3D08_5 + 0xC) = VIF_DIRECT(6);
             next = D_L02_001B3D08_5 + 4;
             D_L02_001B3D08_5 = next;
             remaining -= block;
@@ -383,7 +384,7 @@ int CollideSweptSphere(SweptSphere *sphere)
         FastVecScale(sphere->normal, g_sweep_collision_output.normal.f, 0.0009765625f);
         vec_scale_to_length(sphere->normal, sphere->normal, 1.0f);
         if (FastVecDot(facing, sphere->normal) < sphere->minFacing ||
-            (sphere->moby && *(short *)(*(char **)(sphere->moby + 0x24) + 0x46) == 5 &&
+            (sphere->moby && ((Moby *)sphere->moby)->pclass->type == 5 &&
              sphere->slideOnCreatures)) {
             velocity = sphere->velocity;
             reflect_vector(velocity, velocity, sphere->normal);
@@ -647,7 +648,7 @@ extern void gfx_draw_colored_rectangle(int, int, int, int, int);
 void shop_draw_preview_dim_overlay(void)
 {
     short alpha;
-    VU1_addGSregister(0x42, ((long long)g_preview_dim_alpha << 32) | 0x44);
+    VU1_addGSregister(GS_REG_ALPHA, ((long long)g_preview_dim_alpha << 32) | 0x44);
     alpha = g_preview_dim_alpha;
     gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (alpha << 24) | 0xFFFFFF);
 }

@@ -32,9 +32,6 @@ extern void *moby_get_hit(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern u8 *debris_spawn_pal(u8 *, int, Vec4 *, u8 *, int, int, float, Vec4 *, char *, float, char *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-/* Struct views for the rider lookup: retail schedules these loads as struct-field accesses
- * (no alias with the stack slot of `flag`), unlike plain pointer casts. */
-typedef struct { u8 pad[0x68]; u8 *rider; } TrackTarget;
 
 /* Hoverbike race movement (Barlow and Joba): follows the track target or steers freely, sets
  * speed, hover height and landing, applies the collision result and, on a crash (result 2),
@@ -59,7 +56,7 @@ void hoverbike_update_racing_movement_pal(Moby *object, EnemyHoverbikeVars *bike
     speed = limit;
     flag = 0;
     height = object->position[2] - ground;
-    rider = ((TrackTarget *)bike->target)->rider;
+    rider = ((Moby *)bike->target)->pvars;
     if (GetCollHitMaterial() == 7 && bike->in_air == 0)
         bike->near_hero = 1;
     else

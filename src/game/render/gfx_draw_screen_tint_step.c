@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packet.h"
 #include "game/render.h"
 
 extern int g_vram_zbuffer_address;
@@ -11,15 +12,15 @@ extern short g_screen_adjust_offsets[];
 void gfx_draw_screen_tint_step(char *packet)
 {
     if (*(unsigned long long *)(packet + 8) != 0) {
-        VU1_addGSregister(0x42, *(unsigned long long *)(packet + 8) & 0xFF000000FFULL);
+        VU1_addGSregister(GS_REG_ALPHA, *(unsigned long long *)(packet + 8) & 0xFF000000FFULL);
     }
     if (*(int *)(packet + 4) & 0xFF000000) {
-        VU1_addGSregister(0x4E, (((long long)(g_vram_zbuffer_address >> 13) | 0x1000000) | (1LL << 32)));
+        VU1_addGSregister(GS_REG_ZBUF, (((long long)(g_vram_zbuffer_address >> 13) | 0x1000000) | (1LL << 32)));
         gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], *(unsigned int *)(packet + 4));
-        VU1_addGSregister(0x4E, (g_vram_zbuffer_address >> 13) | 0x1000000);
+        VU1_addGSregister(GS_REG_ZBUF, GS_ZBUF_24(g_vram_zbuffer_address));
     }
     if (*(unsigned long long *)(packet + 8) != 0) {
-        VU1_addGSregister(0x42, 0x8000000044ULL);
+        VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     }
 }
 
@@ -36,11 +37,11 @@ void gfx_set_clear_color_packet(int red, int green, int blue, int alpha)
     rgbaq = (unsigned long)red | ((unsigned long)green << 8);
     rgbaq |= ((unsigned long)blue << 16);
     rgbaq |= ((unsigned long)alpha << 24);
-    VU1_addGSregister(1, rgbaq);
-    *(int *)(g_clear_color_dma_cursor + 0) = 0x30000014;
+    VU1_addGSregister(GS_REG_RGBAQ, rgbaq);
+    *(int *)(g_clear_color_dma_cursor + 0) = DMA_REF(20);
     *(char **)(g_clear_color_dma_cursor + 4) = g_gfx_clear_packet_a;
     *(int *)(g_clear_color_dma_cursor + 8) = 0;
-    *(int *)(g_clear_color_dma_cursor + 0xC) = 0x50000014;
+    *(int *)(g_clear_color_dma_cursor + 0xC) = VIF_DIRECT(20);
     g_clear_color_dma_cursor = g_clear_color_dma_cursor + 16;
 }
 

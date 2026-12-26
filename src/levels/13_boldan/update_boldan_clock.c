@@ -13,7 +13,7 @@ extern u8 *g_object_table_base_gp SDATA(D_L13_001B291C);
  */
 void UpdateBoldanClock(Moby *moby) {
     BoldanClockVars *vars=moby->pvars;
-    u8 *a;
+    Moby *a;
     u8 time[16];
     int slo, mlo, hlo, sec, min, hour, hour12;
     float hour_value, hour_angle;
@@ -40,10 +40,10 @@ void UpdateBoldanClock(Moby *moby) {
         }
         a=CreateMoby(0xEA1);
         if(a) {
-            ((Moby *)a)->update_dist=255; ((Moby *)a)->draw_dist=800; ((Moby *)a)->in_view=1; ((Moby *)a)->state=0;
-            ((Moby *)a)->light=moby->light;
-            qcopy_nc(((Moby *)a)->position,moby->position); qcopy_nc(((Moby *)a)->rot,moby->rot);
-            euler_rotation_basis(((Moby *)a)->rot_rows,*(u8 **)(&vars->hour_hand)+0xF0);
+            a->update_dist=255; a->draw_dist=800; a->in_view=1; a->state=0;
+            a->light=moby->light;
+            qcopy_nc(a->position,moby->position); qcopy_nc(a->rot,moby->rot);
+            euler_rotation_basis(a->rot_rows,*(u8 **)(&vars->hour_hand)+0xF0);
         }
         /* The RTC returns packed BCD hours, minutes and seconds. */
         vars->hour=FloatToInt(time[3]); vars->minute=FloatToInt(time[2]); vars->second=FloatToInt(time[1]);
@@ -75,9 +75,9 @@ void UpdateBoldanClock(Moby *moby) {
             a->collision=0; a->flags=(a->flags&0xEFFF)|0x43;
         }
         if(hour==3) {
-            if(vars->three_oclock_moby!=-1) { u8 *a=*(u8 **)((u8 *)(g_object_table_base_gp+(vars->three_oclock_moby<<8)) + 0x68); if(!*(int *)((u8 *)a + 0x38)) *(int *)((u8 *)a + 0x38)=1; }
+            if(vars->three_oclock_moby!=-1) { u8 *a=*(u8 **)((u8 *)(g_object_table_base_gp+(vars->three_oclock_moby<<8)) + 0x68); if(!*(int *)((char *)a + 0x38)) *(int *)((char *)a + 0x38)=1; }
         } else {
-            if(vars->three_oclock_moby!=-1) { u8 *a=*(u8 **)((u8 *)(g_object_table_base_gp+(vars->three_oclock_moby<<8)) + 0x68); if(*(int *)((u8 *)a + 0x38)) *(int *)((u8 *)a + 0x38)=0; }
+            if(vars->three_oclock_moby!=-1) { u8 *a=*(u8 **)((u8 *)(g_object_table_base_gp+(vars->three_oclock_moby<<8)) + 0x68); if(*(int *)((char *)a + 0x38)) *(int *)((char *)a + 0x38)=0; }
         }
         if(vars->second==0 && vars->minute==0) {
             vars->chime_voice=snd_start_in_slot(0x10,0x21,moby); vars->chime_delay=10; vars->chimes_left=FloatToInt(hour_value);

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/moby.h"
 
 /* spawn_beam_link_pal, the PAL copy of SpawnBeamLink: the same C, where the duration is scaled
    to 50 Hz before both of its uses and anim_start_blended becomes the release's own anim_start_blended_pal. */
@@ -23,11 +24,6 @@ typedef struct {
     int hit_timer;
 } DobboLinkState;
 
-typedef struct {
-    char pad00[0x24];
-    float scale;
-} DobboMobyClass;
-
 /* Fields shared by the beam link and its owner. */
 struct DobboMoby {
     char pad00[0x10];
@@ -35,7 +31,7 @@ struct DobboMoby {
     unsigned char state;
     char pad21[2];
     unsigned char alpha;
-    DobboMobyClass *cls;
+    MobyClass *cls;
     char pad28[4];
     float scale;
     unsigned char f30;

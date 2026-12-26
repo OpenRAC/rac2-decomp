@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/game_mode.h"
 #include "pvars/megacorp_vendor11.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -119,7 +120,7 @@ case 3:
 case 4:
         if(vars->glow>0) vars->glow-=0.1f;
         if(vars->glow<=0) {
-            vars->child->flags|=1;request_begin_slot(5,1,moby,0,0);moby->state=3;break;
+            vars->child->flags|=1;game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,moby,0,0);moby->state=3;break;
         }
         if(vars->bit==3) break;
         ref_L01_003808C0_00(DrawVendorEffects,moby);

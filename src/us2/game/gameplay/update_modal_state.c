@@ -1,7 +1,8 @@
+#include "names.h"
 /* UpdateModalState_us2, the USA v2.00 copy of UpdateModalState: the same C, where the mode 1 accept
  * path also runs when g_save_menu_flags & 0x600 and pending_request_get_us2() hold, and clears those flags
  * with pending_request_take_us2() before closing; the dialogs of modes 1, 9 and 10 close through the
- * exit helper menu_exit_overlay_us2() rather than request_end_slot(0, 0), except case 20's last close.
+ * exit helper menu_exit_overlay_us2() rather than game_mode_end(0, 0), except case 20's last close.
  * It needs its own unit: -O2 -G8 -ffunction-sections -frac2-zero-ti-por
  * (config/cflags.txt). g_camera_vector_scratch's sda declaration gives retail's repeated
  * lui/addiu; *(unsigned char *)g_hero.vehicle_mode, g_message_panel_flags and g_save_packet_buffer need absolute addressing;
@@ -12,6 +13,7 @@
  */
 
 #include "common.h"
+#include "enums/game_mode.h"
 #include "structs/memcard.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -26,19 +28,6 @@
 #include "structs/menu.h"
 #include "globals/modal_state.h"
 
-typedef struct {
-    char reserved00[0x100];
-    float roll;
-    char reserved104[0x44];
-    float horizontal;
-    float vertical;
-    char reserved150[0x54];
-    unsigned int buttons;
-    char reserved1A8[0x18];
-    unsigned int held;
-    unsigned int pressed;
-} ModalInput;
-
 typedef struct CameraObject CameraObject;
 struct CameraObject {
     char reserved00[0x64];
@@ -49,7 +38,7 @@ struct CameraObject {
 };
 
 extern ModalState g_modal_state;
-extern int g_vis_fallback_mode;
+extern int g_occl_fallback_mode;
 extern int g_save_menu_screen;
 extern int g_save_menu_flags;
 extern int g_menu_panel_active;
@@ -113,10 +102,10 @@ void UpdateModalState_us2(void)
     float delta[4], target[4], transform[16];
     float distance;
     ModalState *loadDialog, *saveDialog, *phaseDialog;
-    ModalInput *saveInput;
+    PadState *saveInput;
 
     UpdateSoundVoices();
-    g_vis_fallback_mode = g_modal_state.game_state;
+    g_occl_fallback_mode = g_modal_state.game_state;
     if (g_modal_state.countdown)
         --g_modal_state.countdown;
     if (g_modal_state.timer)
@@ -127,13 +116,13 @@ void UpdateModalState_us2(void)
         if (g_modal_state.elapsed > 90 && g_modal_state.input_delay)
             --g_modal_state.input_delay;
         if (g_save_menu_screen == 2) {
-            request_begin_slot(4, 2, 1, 0, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, 1, 0, 0);
             break;
         }
         if (g_modal_state.elapsed >= 121 && (g_pad_state.pressed & PAD_CROSS)) {
             if (!g_subtitle_history[0x84 / 2])
                 g_subtitle_history[0x84 / 2] = 1;
-            { request_end_slot(0, 0); break; }
+            { game_mode_end(0, 0); break; }
         }
         break;
     case 5:
@@ -163,7 +152,7 @@ void UpdateModalState_us2(void)
             break;
         case 1:
             if (g_pad_state.pressed & PAD_TRIANGLE)
-                { request_end_slot(0, 0); break; }
+                { game_mode_end(0, 0); break; }
             if (g_pad_state.pressed & PAD_CROSS) {
                 FadeToBlack(4);
                 g_render_flag_byte = 0;
@@ -180,17 +169,17 @@ void UpdateModalState_us2(void)
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 FadeToBlack(4);
                 g_render_flag_byte = 1;
-                { request_end_slot(0, 0); break; }
+                { game_mode_end(0, 0); break; }
             } else if (g_pad_state.pressed & PAD_CROSS) {
                 g_render_flag_byte = 0;
-                { request_end_slot(0, 0); break; }
+                { game_mode_end(0, 0); break; }
             }
             break;
         case 3:
             if (!(g_pad_state.pressed & PAD_CROSS))
                 break;
         default:
-            { request_end_slot(0, 0); break; }
+            { game_mode_end(0, 0); break; }
         }
         break;
     case 1:
@@ -274,7 +263,7 @@ void UpdateModalState_us2(void)
                 }
                 break;
             }
-            request_end_slot(0, 0);
+            game_mode_end(0, 0);
             break;
         case 17:
         case 18:
@@ -399,15 +388,15 @@ void UpdateModalState_us2(void)
                     saveDialog = &g_modal_state;
                     if (saveDialog->input_delay)
                         break;
-                    saveInput = (ModalInput *)&g_pad_state;
-                    if (saveInput->buttons & 0x40) {
+                    saveInput = (PadState *)&g_pad_state;
+                    if (saveInput->pressed & 0x40) {
                         save_load_game_data_reset_menu();
                         saveDialog->result = 2;
                         g_save_menu_flags &= ~2;
                         g_save_menu_flags &= ~4;
                         load_data_and_setup_callback();
                     }
-                    if (!saveDialog->input_delay && (saveInput->buttons & 0x10)) {
+                    if (!saveDialog->input_delay && (saveInput->pressed & 0x10)) {
                         saveDialog->result = 1;
                         g_save_menu_flags |= 0x20;
                         g_save_menu_flags &= ~2;
@@ -447,7 +436,7 @@ acceptReload:
             g_modal_state.phase = 1;
             break;
         case 1:
-            g_vis_fallback_mode = 3;
+            g_occl_fallback_mode = 3;
             FastVecSub(delta, g_camera_eye_state.position, g_camera_vector_scratch);
             distance = FastVecLength(delta);
             math_step_value_toward_target(&distance, &g_modal_state.fraction, (float)g_modal_distance,
@@ -459,7 +448,7 @@ acceptReload:
                 g_modal_state.phase = 2;
             break;
         case 2:
-            g_vis_fallback_mode = 3;
+            g_occl_fallback_mode = 3;
             if (g_pad_state.analog_unmasked[2] != 0.0f || g_pad_state.analog_unmasked[3] != 0.0f) {
                 *(VecQuad *)target = 0;
                 target[1] = g_pad_state.analog_unmasked[2];
@@ -476,7 +465,7 @@ acceptReload:
             break;
         case 3: {
             float speed;
-            g_vis_fallback_mode = 3;
+            g_occl_fallback_mode = 3;
             speed = (float)g_modal_distance * 0.00029088825f * g_modal_speed_scale;
             FastVecSub(target, g_modal_state.camera_position, g_camera_vector_scratch);
             vec_scale_to_length(target, target, (float)g_modal_distance);
@@ -507,7 +496,7 @@ acceptReload:
             break;
         }
         case 4:
-            g_vis_fallback_mode = 3;
+            g_occl_fallback_mode = 3;
             math_step_value_toward_target(&g_modal_state.fraction, &g_modal_state.angle,
                     1.0f, 0.00055555557f, 0.00055555557f, 0.025000002f);
             lerp_vector(g_camera_eye_state.position, g_modal_state.return_position,
@@ -519,7 +508,7 @@ acceptReload:
             if (g_cheat_mirrored_levels)
                 FastVecScale(g_camera_eye_state.matrix + 4, g_camera_eye_state.matrix + 4, -1.0f);
             if (g_modal_state.fraction >= 1.0f)
-                request_end_slot(0, 0);
+                game_mode_end(0, 0);
             break;
         }
         g_modal_state.camera_active = 1;
@@ -608,7 +597,7 @@ acceptReload:
                 level_hook_hero_button_hold_timers();
             hud_clear_flag_b();
             hud_clear_flag_a();
-            { request_end_slot(0, 0); break; }
+            { game_mode_end(0, 0); break; }
         }
         break;
     case 8:
@@ -621,7 +610,7 @@ acceptReload:
             ++phaseDialog->phase;
             break;
         }
-        request_begin_slot(3, 2, phaseDialog->selection, 0, 0);
+        game_mode_begin(GAME_MODE_MENU, GAME_MODE_STAYS, phaseDialog->selection, 0, 0);
         request_set_setting_b(3);
         goto advanceModalPhase;
     case 9:
@@ -668,7 +657,7 @@ advanceModalPhase:
             if (g_widescreen_flag) {
                 g_widescreen_flag = !g_widescreen_flag;
                 gfx_apply_screen_aspect_mode();
-                { request_end_slot(0, 0); break; }
+                { game_mode_end(0, 0); break; }
             }
             break;
         case 1:
@@ -677,7 +666,7 @@ advanceModalPhase:
                 ++g_modal_state.phase;
             } else if (g_pad_state.held_unmasked & PAD_TRIANGLE) {
                 g_modal_state.result = 1;
-                { request_end_slot(0, 0); break; }
+                { game_mode_end(0, 0); break; }
             }
             break;
         case 2:
@@ -710,7 +699,7 @@ advanceConfirmation:
             ++g_modal_state.phase;
             break;
         case 5:
-            request_end_slot(0, 0);
+            game_mode_end(0, 0);
             break;
         }
         break;

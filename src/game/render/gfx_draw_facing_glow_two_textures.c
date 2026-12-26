@@ -3,13 +3,7 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "structs/camera.h"
-
-typedef struct {
-    float matrix[16];
-    u32 color[4];
-    float uv[8];
-    u64 state[4];
-} __attribute__((aligned(16))) WorldQuad;
+#include "structs/world_quad.h"
 
 extern CameraSystem g_active_camera;
 extern void gfx_init_large_quad_packet(char *);
@@ -29,25 +23,25 @@ void gfx_draw_facing_glow_two_textures(char *unused, char *pos, float scale, int
     float dx, dy;
 
     gfx_init_large_quad_packet((char *)&packet);
-    packet.uv[0] = 0.0f;
-    packet.uv[3] = 1.0f;
-    packet.uv[4] = 1.0f;
-    packet.uv[6] = 1.0f;
-    packet.uv[7] = 1.0f;
-    packet.uv[1] = 0.0f;
-    packet.uv[2] = 0.0f;
-    packet.uv[5] = 0.0f;
+    packet.uv[0][0] = 0.0f;
+    packet.uv[1][1] = 1.0f;
+    packet.uv[2][0] = 1.0f;
+    packet.uv[3][0] = 1.0f;
+    packet.uv[3][1] = 1.0f;
+    packet.uv[0][1] = 0.0f;
+    packet.uv[1][0] = 0.0f;
+    packet.uv[2][1] = 0.0f;
     texture = GetEffectTextureDescriptor(5);
-    packet.state[0] = 0;
-    packet.state[1] = texture;
-    packet.state[2] = 0xFF9000000260ULL;
-    packet.state[3] = 0x8000000048ULL;
+    packet.clamp = GS_CLAMP_REPEAT;
+    packet.tex0 = texture;
+    packet.tex1 = 0xFF9000000260ULL;
+    packet.alpha = 0x8000000048ULL;
     dx = g_active_camera.pos[0] - *(float *)pos;
     dy = g_active_camera.pos[1] - *(float *)(pos + 4);
-    packet.color[3] = (u32)first + 0x30000000u;
-    packet.color[2] = (u32)first + 0x30000000u;
-    packet.color[1] = (u32)first + 0x30000000u;
-    packet.color[0] = (u32)first + 0x30000000u;
+    packet.colors[3] = (u32)first + 0x30000000u;
+    packet.colors[2] = (u32)first + 0x30000000u;
+    packet.colors[1] = (u32)first + 0x30000000u;
+    packet.colors[0] = (u32)first + 0x30000000u;
     euler[3] = 0.0f;
     euler[2] = fast_arc_tan(dx, dy);
     euler[1] = -fast_arc_tan(vec_distance_xy(pos, g_active_camera.pos),
@@ -60,19 +54,19 @@ void gfx_draw_facing_glow_two_textures(char *unused, char *pos, float scale, int
     matrix[13] = *(float *)(pos + 4) + offset[1];
     matrix[14] = *(float *)(pos + 8) + offset[2];
     matrix[15] = 1.0f;
-    FastVecScale(packet.matrix, packet.matrix, scale);
-    FastVecScale(packet.matrix + 4, packet.matrix + 4, scale);
-    FastVecScale(packet.matrix + 8, packet.matrix + 8, scale);
-    FastVecScale(packet.matrix + 12, packet.matrix + 12, scale);
+    FastVecScale(packet.corners[0], packet.corners[0], scale);
+    FastVecScale(packet.corners[1], packet.corners[1], scale);
+    FastVecScale(packet.corners[2], packet.corners[2], scale);
+    FastVecScale(packet.corners[3], packet.corners[3], scale);
     draw_world_quad(&packet, matrix, 0);
-    packet.state[1] = GetEffectTextureDescriptor(42);
-    packet.color[3] = (u32)second + 0x20000000u;
-    packet.color[2] = (u32)second + 0x20000000u;
-    packet.color[1] = (u32)second + 0x20000000u;
-    packet.color[0] = (u32)second + 0x20000000u;
-    FastVecScale(packet.matrix, packet.matrix, 1.0f);
-    FastVecScale(packet.matrix + 4, packet.matrix + 4, 1.0f);
-    FastVecScale(packet.matrix + 8, packet.matrix + 8, 1.0f);
-    FastVecScale(packet.matrix + 12, packet.matrix + 12, 1.0f);
+    packet.tex0 = GetEffectTextureDescriptor(42);
+    packet.colors[3] = (u32)second + 0x20000000u;
+    packet.colors[2] = (u32)second + 0x20000000u;
+    packet.colors[1] = (u32)second + 0x20000000u;
+    packet.colors[0] = (u32)second + 0x20000000u;
+    FastVecScale(packet.corners[0], packet.corners[0], 1.0f);
+    FastVecScale(packet.corners[1], packet.corners[1], 1.0f);
+    FastVecScale(packet.corners[2], packet.corners[2], 1.0f);
+    FastVecScale(packet.corners[3], packet.corners[3], 1.0f);
     draw_world_quad(&packet, matrix, 0);
 }
